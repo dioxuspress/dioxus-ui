@@ -259,6 +259,42 @@ The `files` and `schedule` blocks left two gaps (M224.2, M224.3 and M224.8). Nei
   - Update `CHANGELOG.md` `[Unreleased]`, `docs/components/source-preview.md`, preview/site generated CSS, and Claude plugin metadata; run workspace tests, Clippy, `verify:docs`, `verify:tailwind-conflicts`, `scripts/generated-fixture-smoke.sh`, and `verify:semver`.
   - Done (9827eb3b): updated `CHANGELOG.md` `[Unreleased]` (Added, Fixed, and 0.8.0 Migration note), regenerated `docs/components/source-preview.md`, `examples/preview-states/assets/preview.generated.css`, and `site/assets/site.generated.css`, and verified workspace check/test (421+ crate tests), registry tests, Clippy `-D warnings`, `verify:docs`, `verify:tailwind-static`, `verify:tailwind-conflicts`, `verify:css-inputs`, `verify:preview-css`, `verify:site-css`, `verify:site-catalog`, `verify:changelog`, `verify:semver`, and `scripts/generated-fixture-smoke.sh`.
 
+## M227 Evidence (measured 2026-11-29 against `v0.8.0` during `folio-reader` Desktop development)
+
+- `folio-reader` (macOS-first Dioxus 0.7 Desktop EPUB reader and annotation workstation) adopted `dioxus-shadcn` 0.8.0 / `dxui` 0.8.0 in source-copy mode and recorded `FB-reader-01` to `FB-reader-06` ([RFC 0084](docs/rfcs/0084-reader-workstation-ergonomics-and-fixes.md)):
+  - `FB-reader-01`: `PopoverContent` / `anchored_overlay` cannot anchor to a virtual viewport rectangle (`anchor_rect: Option<(f64, f64, f64, f64)>`) or reposition while open, and its disconnect `MutationObserver` wakes on pure DOM insertions.
+  - `FB-reader-02`: `Tree` / `TreeItem` couples row click selection with branch expand/collapse and lacks an independent chevron toggle target (`data-dxui-tree-chevron`).
+  - `FB-reader-03`: `ResizableHandle` lacks an `on_resize_commit` pointer-release / keyboard-commit callback matching RFC 0083's `Slider`, and its disconnect `MutationObserver` lacks a `removedNodes` guard.
+  - `FB-reader-04`: `dxui init` invokes online `cargo metadata` unconditionally when `Cargo.toml` exists, failing offline or before `src/main.rs` exists in source-copy apps that do not depend on `dioxus-shadcn`.
+  - `FB-reader-05`: nested `if` / `if let` blocks in `dialog_labels.rs`, `slider.rs`, and `resizable.rs` trigger `clippy::collapsible_if` under Rust 1.100 (Edition 2024) in source-copy apps without a lower MSRV.
+  - `FB-reader-06`: `class_merge` logs no-op identical tokens (`w-72` replaces `w-72`) and routine overrides at `DEBUG`, flooding `dx serve` logs.
+
+## M227 0.9.0 Reader Workstation Ergonomics and Fixes (RFC 0084)
+
+- DONE M227.1 Collapse nested `if` / `if let` and quiet `class_merge` logs (`FB-reader-05`, `FB-reader-06`)
+  - Collapse nested `if` / `if let` chains in `dialog_labels.rs`, `slider.rs`, and `resizable.rs` (crate + CLI templates), and update `class_merge` (crate + CLI template) to skip identical token reports, emit distinct overrides at `trace!`, and keep unclassified tokens at `debug!`.
+  - Exit: unit tests for `class_merge` diagnostic classification, `template_parity`, and Clippy `-D warnings` pass.
+  - Done: collapsed nested `if` / `if let` chains across `dialog_labels`, `slider`, `calendar`, `menu`, `pagination`, and `sidebar` (crate + CLI templates), and updated `class_merge` (crate + CLI template) to skip identical no-op token reports, emit distinct overrides at `tracing::trace!`, and keep unclassified tokens at `tracing::debug!` with unit tests.
+- DONE M227.2 `dxui init`: skip online `cargo metadata` when `dioxus-shadcn` is not a dependency (`FB-reader-04`)
+  - Inspect local `Cargo.toml` (and workspace members / `Cargo.lock`) before running `cargo metadata`; return `Ok(Vec::new())` when `dioxus-shadcn` is absent while preserving strict resolution when declared.
+  - Exit: CLI unit tests covering source-copy manifest without `src/main.rs` / offline and crate-mode manifest strictness; `scripts/generated-fixture-smoke.sh` passes.
+  - Done: added comment-aware TOML manifest / workspace-member / `Cargo.lock` detection (`manifest_may_depend_on_crate`) before calling `cargo metadata` in `crate_sources`; verified 39 CLI unit tests (including offline source-copy without `src/main.rs`) and `scripts/generated-fixture-smoke.sh`.
+- DONE M227.3 `ResizableHandle`: `on_resize_commit` and `removedNodes` observer guard (`FB-reader-03`)
+  - Add `on_resize_commit: Option<EventHandler<f64>>`, emit `["change", target]` / `["commit", lastTarget]` (only when dragged) with clamped values and keyboard commit, and guard `MutationObserver` on `removedNodes.length > 0`, synced across crate, CLI template, and `docs/components/resizable.md`.
+  - Exit: unit & SSR tests, `template_parity`, and Clippy pass.
+  - Done: added `on_resize_commit`, upgraded `resizable_handle_script` to emit `["change", target]` / `["commit", committed]` (skipping click-without-drag), clamped keyboard & pointer commit values, and guarded `MutationObserver` on `removedNodes.length > 0`, synced across crate, CLI template, docs, and tests.
+- DONE M227.4 `Tree`: `toggle_on_select` and independent chevron click target (`FB-reader-02`)
+  - Add `toggle_on_select: bool` (default `true`) on `Tree` and wrap the branch chevron in a `data-dxui-tree-chevron` click target with `stop_propagation`, synced across crate, CLI template, and `docs/components/tree.md`.
+  - Exit: unit & SSR tests covering `toggle_on_select: false` and `data-dxui-tree-chevron`, `template_parity`, and Clippy pass.
+  - Done: added reactive `toggle_on_select: bool` (default `true`) on `Tree` and independent `data-dxui-tree-chevron` click target on branch rows with `stop_propagation`, synced across crate, CLI template, docs, and SSR tests.
+- DONE M227.5 `Popover` / `anchored_overlay`: virtual `anchor_rect`, live reposition while open, and observer guard (`FB-reader-01`)
+  - Add `anchor_rect: Option<(f64, f64, f64, f64)>` to `AnchoredPlacement` and `PopoverContent`, stream live rect updates while open without leaking listeners on close, and filter `MutationObserver` on `attributes` / `removedNodes`, synced across crate, all `AnchoredPlacement` callers, CLI templates, and `docs/components/popover.md`.
+  - Exit: unit & SSR tests for `PopoverContent { anchor_rect }`, script protocol & observer guard assertions, `template_parity`, and Clippy pass.
+  - Done: added `anchor_rect` to `AnchoredPlacement` and `PopoverContent`, updated all 10 other `AnchoredPlacement` callers (crate + CLI templates), implemented leak-free live rect streaming while open (`running` guard + channel cleanup on close) and `MutationObserver` relevance filter, synced docs and tests.
+- DONE M227.6 Sync CHANGELOG, RFC metadata, generated docs/CSS, and verify all gates
+  - Update `CHANGELOG.md` `[Unreleased]`, regenerate `docs/components/source-preview.md` and preview/site CSS if needed, and run workspace tests, Clippy, `verify:docs`, `verify:rfcs`, `verify:tailwind-conflicts`, `scripts/generated-fixture-smoke.sh`, and `verify:semver`.
+  - Done: bumped workspace & plugin metadata to `0.9.0` (matching SemVer for new public `*Props` fields with `0.8.x -> 0.9.0` migration notes in `CHANGELOG.md`), regenerated `docs/components/source-preview.md` and preview/site CSS, and passed workspace tests, Clippy `-D warnings`, `template_parity`, `generated-fixture-smoke.sh`, `verify:docs`, `verify:rfcs` (84 RFCs), `verify:tailwind-*`, `verify:preview-css`, `verify:site-css`, `verify:site-catalog`, `verify:changelog`, `verify:cargo-*`, and `verify:semver`.
+
 ## M215 Dioxus 0.8 Readiness
 
 - DONE M215.1 Browser checks on both `dx` lines

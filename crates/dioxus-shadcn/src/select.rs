@@ -211,7 +211,14 @@ pub fn SelectContent(
   );
   let anchored = use_anchored_overlay(
     open,
-    AnchoredPlacement { anchor_id, anchor_point: None, side, align, side_offset },
+    AnchoredPlacement {
+      anchor_id,
+      anchor_point: None,
+      anchor_rect: None,
+      side,
+      align,
+      side_offset,
+    },
     dismiss,
     Some(context.set_open),
   );

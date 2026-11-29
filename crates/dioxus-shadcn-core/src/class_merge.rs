@@ -28,6 +28,28 @@ fn classify(token: &str) -> Option<Utility<'_>> {
   Some(Utility { variants, important, slots: lookup(utility)? })
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ReportLevel {
+  Debug,
+  Trace,
+}
+
+fn unclassified_report(token: &str) -> (ReportLevel, String) {
+  (
+    ReportLevel::Debug,
+    format!(
+      "`{token}` is not a Tailwind utility the class merge knows, so it replaces no component class"
+    ),
+  )
+}
+
+fn replacement_report(replacement: &str, token: &str) -> Option<(ReportLevel, String)> {
+  if replacement == token {
+    return None;
+  }
+  Some((ReportLevel::Trace, format!("`{replacement}` replaces the component class `{token}`")))
+}
+
 /// Appends the user class to the component classes and drops each component
 /// utility that a user utility replaces: one that sets every longhand the
 /// component utility sets, under the same variants and importance. A user
@@ -42,7 +64,8 @@ pub fn merge_classes(component: String, user: &str) -> String {
     .filter_map(|token| {
       let utility = classify(token);
       if utility.is_none() {
-        report(format!("`{token}` is not a Tailwind utility the class merge knows, so it replaces no component class"));
+        let (level, message) = unclassified_report(token);
+        report(level, message);
       }
       utility.map(|utility| (token, utility))
     })
@@ -57,8 +80,10 @@ pub fn merge_classes(component: String, user: &str) -> String {
         && other.important == own.important
         && is_subset(own.slots, other.slots)
     });
-    if let Some((replacement, _)) = replacement {
-      report(format!("`{replacement}` replaces the component class `{token}`"));
+    if let Some((replacement, _)) = replacement
+      && let Some((level, message)) = replacement_report(replacement, token)
+    {
+      report(level, message);
     }
     replacement.is_none()
   });
@@ -73,7 +98,7 @@ pub fn merge_classes(component: String, user: &str) -> String {
 
 /// Logs each distinct merge decision once, in debug builds, so an override
 /// that did not apply can be traced without reading the stylesheet.
-fn report(message: String) {
+fn report(level: ReportLevel, message: String) {
   #[cfg(debug_assertions)]
   {
     use std::collections::BTreeSet;
@@ -83,11 +108,14 @@ fn report(message: String) {
     if let Ok(mut reported) = REPORTED.lock()
       && reported.insert(message.clone())
     {
-      tracing::debug!("dioxus-shadcn class merge (RFC 0076): {message}");
+      match level {
+        ReportLevel::Debug => tracing::debug!("dioxus-shadcn class merge (RFC 0076): {message}"),
+        ReportLevel::Trace => tracing::trace!("dioxus-shadcn class merge (RFC 0076): {message}"),
+      }
     }
   }
   #[cfg(not(debug_assertions))]
-  let _ = message;
+  let _ = (level, message);
 }
 
 /// Compares a stored name, which the generated data keeps reversed so
@@ -314,5 +342,20 @@ mod tests {
   #[test]
   fn an_empty_user_class_returns_the_component_classes() {
     assert_eq!(merge("inline-flex  h-10", " "), "inline-flex  h-10");
+  }
+
+  #[test]
+  fn diagnostic_levels_filter_noop_and_quiet_routine_overrides() {
+    assert_eq!(replacement_report("w-72", "w-72"), None);
+    assert_eq!(merge("w-72 p-4", "w-72"), "p-4 w-72");
+
+    let (level, message) =
+      replacement_report("p-4", "p-6").expect("distinct replacement should produce trace report");
+    assert_eq!(level, ReportLevel::Trace);
+    assert!(message.contains("`p-4` replaces the component class `p-6`"));
+
+    let (level, message) = unclassified_report("app-card");
+    assert_eq!(level, ReportLevel::Debug);
+    assert!(message.contains("`app-card` is not a Tailwind utility"));
   }
 }

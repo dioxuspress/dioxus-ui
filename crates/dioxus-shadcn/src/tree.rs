@@ -12,6 +12,8 @@ const TREE_BASE_CLASS: &str = "grid gap-0.5 text-sm";
 const TREE_GROUP_BASE_CLASS: &str = "grid gap-0.5";
 const TREE_ITEM_BASE_CLASS: &str = "outline-none";
 const TREE_ITEM_ROW_BASE_CLASS: &str = "flex min-h-8 cursor-pointer select-none items-center gap-1.5 rounded-md py-1 pe-2 hover:bg-accent hover:text-accent-foreground [[aria-selected=true]>&]:bg-accent [[aria-selected=true]>&]:font-medium [[aria-selected=true]>&]:text-accent-foreground [[role=treeitem]:focus-visible>&]:ring-2 [[role=treeitem]:focus-visible>&]:ring-ring [[aria-disabled=true]>&]:cursor-not-allowed [[aria-disabled=true]>&]:opacity-50";
+const TREE_ITEM_CHEVRON_TARGET_CLASS: &str =
+  "inline-flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-muted/60";
 const TREE_ITEM_CHEVRON_CLASS: &str = "size-4 shrink-0 text-muted-foreground transition-transform";
 
 // Runs for the tree's lifetime and reads the items from the DOM on every
@@ -167,6 +169,7 @@ pub fn tree_item_row_class(class: &str) -> String {
 struct TreeContext {
   expanded: Controllable<Vec<String>>,
   selected: Controllable<String>,
+  toggle_on_select: CopyValue<bool>,
 }
 
 impl TreeContext {
@@ -191,8 +194,10 @@ struct TreeLevel(usize);
 /// A tree of items (WAI-ARIA tree). The tree owns which branches are open
 /// and which item is selected (RFC 0077): `expanded` and `selected` control
 /// them, or `default_expanded` and `default_selected` start them, and
-/// `on_expanded_change` and `on_selected_change` hear each change. Name it
-/// with `aria-label` or `aria-labelledby`.
+/// `on_expanded_change` and `on_selected_change` hear each change. Set
+/// `toggle_on_select` to `false` so clicking a branch row only selects it
+/// while clicking its chevron expands or collapses it. Name it with
+/// `aria-label` or `aria-labelledby`.
 #[component]
 pub fn Tree(
   #[props(default)] expanded: ReadSignal<Option<Vec<String>>>,
@@ -201,6 +206,7 @@ pub fn Tree(
   #[props(default)] selected: ReadSignal<Option<String>>,
   #[props(default)] default_selected: String,
   #[props(default)] on_selected_change: Option<EventHandler<String>>,
+  #[props(default = true)] toggle_on_select: bool,
   #[props(default)] class: String,
   #[props(extends = GlobalAttributes, extends = ul)] attributes: Vec<Attribute>,
   children: Element,
@@ -210,7 +216,13 @@ pub fn Tree(
     use_controllable(move || expanded.cloned(), move || default_expanded, on_expanded_change);
   let selected =
     use_controllable(move || selected.cloned(), move || default_selected, on_selected_change);
-  let context = use_context_provider(|| TreeContext { expanded, selected });
+  let mut toggle_on_select_value = use_hook(|| CopyValue::new(toggle_on_select));
+  toggle_on_select_value.set(toggle_on_select);
+  let context = use_context_provider(|| TreeContext {
+    expanded,
+    selected,
+    toggle_on_select: toggle_on_select_value,
+  });
   use_context_provider(|| TreeLevel(1));
   let scope_id = use_hook(|| format!("dxui-tree-{}", next_element_id()));
   let effect_scope_id = scope_id.clone();
@@ -265,6 +277,7 @@ pub fn TreeItem(
   // Each level indents by 1rem from the row's own 0.5rem.
   let indent = format!("padding-inline-start: {}rem;", 0.5 + (level - 1) as f32);
   let click_value = value.clone();
+  let chevron_value = value.clone();
 
   rsx! {
     li {
@@ -284,24 +297,35 @@ pub fn TreeItem(
             return;
           }
           context.selected.set(click_value.clone());
-          if branch {
+          if branch && context.toggle_on_select.cloned() {
             context.set_expanded(&click_value, !open);
           }
         },
         if branch {
-          svg {
-            class: if open { format!("{TREE_ITEM_CHEVRON_CLASS} rotate-90") } else { TREE_ITEM_CHEVRON_CLASS.to_string() },
-            "aria-hidden": "true",
-            view_box: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            stroke_width: "2",
-            stroke_linecap: "round",
-            stroke_linejoin: "round",
-            path { d: "m9 18 6-6-6-6" }
+          span {
+            class: TREE_ITEM_CHEVRON_TARGET_CLASS,
+            "data-dxui-tree-chevron": "",
+            onclick: move |event: MouseEvent| {
+              event.stop_propagation();
+              if disabled {
+                return;
+              }
+              context.set_expanded(&chevron_value, !open);
+            },
+            svg {
+              class: if open { format!("{TREE_ITEM_CHEVRON_CLASS} rotate-90") } else { TREE_ITEM_CHEVRON_CLASS.to_string() },
+              "aria-hidden": "true",
+              view_box: "0 0 24 24",
+              fill: "none",
+              stroke: "currentColor",
+              stroke_width: "2",
+              stroke_linecap: "round",
+              stroke_linejoin: "round",
+              path { d: "m9 18 6-6-6-6" }
+            }
           }
         } else {
-          span { class: "size-4 shrink-0", "aria-hidden": "true" }
+          span { class: "size-5 shrink-0", "aria-hidden": "true" }
         }
         {children}
       }
@@ -372,5 +396,31 @@ mod tests {
   fn row_class_lets_the_caller_override() {
     assert!(tree_item_row_class("rounded-none").contains("rounded-none"));
     assert!(!tree_item_row_class("rounded-none").contains("rounded-md"));
+  }
+
+  #[test]
+  fn toggle_on_select_false_renders_dedicated_chevron_target_for_branches_only() {
+    let html = render(|| {
+      rsx! {
+        Tree {
+          "aria-label": "Outline",
+          default_expanded: vec!["ch1".to_string()],
+          default_selected: "ch1",
+          toggle_on_select: false,
+          TreeItem {
+            value: "ch1",
+            group: rsx! {
+              TreeItem { value: "s1", "Section 1" }
+            },
+            "Chapter 1"
+          }
+          TreeItem { value: "ch2", "Chapter 2" }
+        }
+      }
+    });
+
+    assert_eq!(html.matches("data-dxui-tree-chevron").count(), 1, "{html}");
+    assert!(html.contains(r#"aria-expanded="true" data-value="ch1""#), "{html}");
+    assert!(html.contains(r#"aria-selected="true" aria-expanded="true""#), "{html}");
   }
 }

@@ -72,7 +72,8 @@ pub fn PopoverTrigger(
   overlay_trigger(root, "dialog", class, disabled, attributes, children)
 }
 
-/// Non-modal content, placed next to the `PopoverTrigger` with fixed
+/// Non-modal content, placed next to the `PopoverTrigger` (or the virtual
+/// viewport rectangle `anchor_rect`, `(left, top, width, height)`) with fixed
 /// positioning, flipping and shifting to stay in the viewport. Escape and
 /// outside interactions close it per `dismiss`.
 #[component]
@@ -81,6 +82,7 @@ pub fn PopoverContent(
   #[props(default = OverlaySide::Bottom)] side: OverlaySide,
   #[props(default)] align: OverlayAlign,
   #[props(default = 4)] side_offset: i32,
+  #[props(default)] anchor_rect: Option<(f64, f64, f64, f64)>,
   #[props(default = DismissBehavior::popover_default())] dismiss: DismissBehavior,
   #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
@@ -93,8 +95,9 @@ pub fn PopoverContent(
   let anchored = use_anchored_overlay(
     open,
     AnchoredPlacement {
-      anchor_id: Some(root.trigger_id()),
+      anchor_id: if anchor_rect.is_some() { None } else { Some(root.trigger_id()) },
       anchor_point: None,
+      anchor_rect,
       side,
       align,
       side_offset,
@@ -219,5 +222,26 @@ mod tests {
     assert!(config.open);
     assert_eq!(config.side, OverlaySide::Bottom);
     assert_eq!(config.align, OverlayAlign::Center);
+  }
+
+  #[test]
+  fn ssr_popover_supports_virtual_anchor_rect_without_trigger() {
+    fn app() -> Element {
+      rsx! {
+        Popover { default_open: true,
+          PopoverContent {
+            anchor_rect: Some((120.0, 240.0, 80.0, 20.0)),
+            "aria-label": "Selection actions",
+            "Highlight"
+          }
+        }
+      }
+    }
+    let html = render(app);
+
+    assert!(html.contains(r#"role="dialog""#), "{html}");
+    assert!(html.contains(r#"data-state="open""#), "{html}");
+    assert!(html.contains("Highlight"), "{html}");
+    assert!(!html.contains(" hidden"), "{html}");
   }
 }

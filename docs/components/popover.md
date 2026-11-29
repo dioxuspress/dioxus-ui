@@ -51,11 +51,14 @@ Pass `open` and `on_open_change` to control it, or `default_open` to start it
 open; `on_open_change` hears every change in both modes. The trigger sets
 `aria-expanded` and points `aria-controls` at the content.
 
-- Content is placed next to the trigger on `side` (default `Bottom`) with `align`
-  (default `Center`) and `side_offset` (default `4`) pixels, using fixed
-  positioning. It flips to the opposite side when the preferred side lacks room
-  and shifts along the cross axis to stay 8 pixels inside the viewport. It
-  follows window resize and scroll while open.
+- Content is placed next to the trigger (or a virtual viewport rectangle via
+  `anchor_rect: Option<(f64, f64, f64, f64)>`, `(left, top, width, height)`,
+  for floating toolbars anchored to text selections without a trigger element)
+  on `side` (default `Bottom`) with `align` (default `Center`) and `side_offset`
+  (default `4`) pixels, using fixed positioning. It flips to the opposite side
+  when the preferred side lacks room, shifts along the cross axis to stay 8
+  pixels inside the viewport, follows window resize and scroll while open, and
+  repositions live whenever `anchor_rect` changes while open.
 - Escape, a pointer press outside the content and trigger, and focus moving
   outside close it per `dismiss` (default
   `DismissBehavior::popover_default()`). Presses on the trigger are inside, so it

@@ -210,11 +210,17 @@ fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
 
 /// Returns the `src` directory of every `dioxus-shadcn` package in the
 /// dependency graph of the app at `root`, as `cargo metadata` resolves it.
-/// A directory without `Cargo.toml` has none; a manifest Cargo cannot read is
-/// an error, so a stale `@source` line is never kept without a word.
+/// A directory without `Cargo.toml` or without any `dioxus-shadcn` reference
+/// in its manifests or `Cargo.lock` has none (avoiding online resolution in
+/// freshly scaffolded source-copy projects); when `dioxus-shadcn` is declared,
+/// a manifest Cargo cannot read is an error, so a stale `@source` line is
+/// never kept without a word.
 fn crate_sources(root: &Path) -> Result<Vec<String>, Box<dyn Error>> {
   let manifest = root.join("Cargo.toml");
   if !manifest.is_file() {
+    return Ok(Vec::new());
+  }
+  if !manifest_may_depend_on_crate(root, &manifest, "dioxus-shadcn")? {
     return Ok(Vec::new());
   }
 
@@ -240,6 +246,196 @@ fn crate_sources(root: &Path) -> Result<Vec<String>, Box<dyn Error>> {
 
   let root = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
   crate_sources_from_metadata(&String::from_utf8_lossy(&output.stdout), &root)
+}
+
+/// Checks whether `manifest` (or any workspace member / `Cargo.lock` under
+/// `root`) declares or locks `crate_name`, ignoring TOML comments.
+fn manifest_may_depend_on_crate(
+  root: &Path,
+  manifest: &Path,
+  crate_name: &str,
+) -> Result<bool, Box<dyn Error>> {
+  let content = fs::read_to_string(manifest)
+    .map_err(|error| format!("cannot read {}: {error}", manifest.display()))?;
+  if toml_manifest_mentions_crate(&content, crate_name) {
+    return Ok(true);
+  }
+  for member in toml_workspace_members(&content) {
+    if member.contains('*') || member.contains('?') || member.contains('[') {
+      return Ok(true);
+    }
+    let member_manifest = root.join(&member).join("Cargo.toml");
+    if member_manifest.is_file() {
+      let member_content = fs::read_to_string(&member_manifest)
+        .map_err(|error| format!("cannot read {}: {error}", member_manifest.display()))?;
+      if toml_manifest_mentions_crate(&member_content, crate_name) {
+        return Ok(true);
+      }
+    }
+  }
+  let lockfile = root.join("Cargo.lock");
+  if lockfile.is_file() {
+    let lock = fs::read_to_string(&lockfile)
+      .map_err(|error| format!("cannot read {}: {error}", lockfile.display()))?;
+    let expected = format!("name = \"{crate_name}\"");
+    if lock.lines().any(|line| line.trim() == expected) {
+      return Ok(true);
+    }
+  }
+  Ok(false)
+}
+
+fn strip_toml_comment(line: &str) -> &str {
+  let mut in_double = false;
+  let mut in_single = false;
+  let mut escaped = false;
+  for (index, ch) in line.char_indices() {
+    if escaped {
+      escaped = false;
+      continue;
+    }
+    match ch {
+      '\\' if in_double => escaped = true,
+      '"' if !in_single => in_double = !in_double,
+      '\'' if !in_double => in_single = !in_single,
+      '#' if !in_double && !in_single => return &line[..index],
+      _ => {}
+    }
+  }
+  line
+}
+
+fn is_dependency_section(section: &str) -> bool {
+  let parts: Vec<&str> = section.split('.').map(str::trim).collect();
+  matches!(
+    parts.as_slice(),
+    ["dependencies" | "dev-dependencies" | "build-dependencies"]
+      | ["workspace", "dependencies"]
+      | ["target", _, "dependencies" | "dev-dependencies" | "build-dependencies"]
+  )
+}
+
+fn is_crate_dependency_subtable(section: &str, crate_name: &str) -> bool {
+  let parts: Vec<&str> = section.split('.').map(str::trim).collect();
+  matches!(
+    parts.as_slice(),
+    ["dependencies" | "dev-dependencies" | "build-dependencies", name]
+      | ["workspace", "dependencies", name]
+      | ["target", _, "dependencies" | "dev-dependencies" | "build-dependencies", name]
+      if name.trim_matches('"').trim_matches('\'') == crate_name
+  )
+}
+
+fn toml_manifest_mentions_crate(content: &str, crate_name: &str) -> bool {
+  let mut section = String::new();
+  let pkg_double = format!("\"{crate_name}\"");
+  let pkg_single = format!("'{crate_name}'");
+  for raw in content.lines() {
+    let line = strip_toml_comment(raw).trim();
+    if line.is_empty() {
+      continue;
+    }
+    if let Some(header) = line.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
+      section = header.trim().trim_start_matches('[').trim_end_matches(']').trim().to_string();
+      if is_crate_dependency_subtable(&section, crate_name) {
+        return true;
+      }
+      continue;
+    }
+    let Some((raw_key, raw_value)) = line.split_once('=') else {
+      continue;
+    };
+    let key = raw_key.trim().trim_matches('"').trim_matches('\'');
+    let value = raw_value.trim();
+    if section == "package" && key == "name" && (value == pkg_double || value == pkg_single) {
+      return true;
+    }
+    if is_dependency_section(&section) {
+      let head = key.split('.').next().unwrap_or("").trim_matches('"').trim_matches('\'');
+      if head == crate_name {
+        return true;
+      }
+      if value.contains(&format!("package = {pkg_double}"))
+        || value.contains(&format!("package = {pkg_single}"))
+        || value.contains(&format!("package={pkg_double}"))
+        || value.contains(&format!("package={pkg_single}"))
+      {
+        return true;
+      }
+    }
+    if (section.starts_with("dependencies.")
+      || section.starts_with("dev-dependencies.")
+      || section.starts_with("build-dependencies.")
+      || section.starts_with("workspace.dependencies."))
+      && key == "package"
+      && (value == pkg_double || value == pkg_single)
+    {
+      return true;
+    }
+  }
+  false
+}
+
+fn toml_workspace_members(content: &str) -> Vec<String> {
+  let mut in_workspace = false;
+  let mut collecting = false;
+  let mut array_text = String::new();
+  for raw in content.lines() {
+    let line = strip_toml_comment(raw).trim();
+    if line.is_empty() {
+      continue;
+    }
+    if let Some(header) = line.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
+      let section = header.trim().trim_start_matches('[').trim_end_matches(']').trim();
+      in_workspace = section == "workspace";
+      collecting = false;
+      continue;
+    }
+    if !in_workspace {
+      continue;
+    }
+    if collecting {
+      array_text.push(' ');
+      array_text.push_str(line);
+      if line.contains(']') {
+        collecting = false;
+      }
+      continue;
+    }
+    if let Some((raw_key, raw_value)) = line.split_once('=')
+      && raw_key.trim() == "members"
+    {
+      let value = raw_value.trim();
+      array_text.push_str(value);
+      if !value.contains(']') {
+        collecting = true;
+      }
+    }
+  }
+  let mut members = Vec::new();
+  let mut chars = array_text.chars().peekable();
+  while let Some(ch) = chars.next() {
+    if ch == '"' || ch == '\'' {
+      let quote = ch;
+      let mut item = String::new();
+      while let Some(next) = chars.next() {
+        if next == '\\' && quote == '"' {
+          if let Some(escaped) = chars.next() {
+            item.push(escaped);
+          }
+          continue;
+        }
+        if next == quote {
+          break;
+        }
+        item.push(next);
+      }
+      if !item.is_empty() {
+        members.push(item);
+      }
+    }
+  }
+  members
 }
 
 /// The `@source` path of each `dioxus-shadcn` package in `json`: relative to
@@ -1119,6 +1315,58 @@ mod tests {
     // Running `dxui add` later still creates src/components/ui/mod.rs on demand.
     add_component(&root, "button").expect("add should create ui module on demand");
     assert!(root.join("src").join("components").join("ui").join("mod.rs").is_file());
+  }
+
+  #[test]
+  fn init_command_succeeds_without_network_or_main_in_source_copy_app() {
+    let root = temp_project();
+    fs::create_dir_all(&root).expect("root dir should be created");
+    // No src/main.rs, no Cargo.lock, and a comment mentioning dioxus-shadcn:
+    // source-copy apps must not invoke online `cargo metadata`.
+    fs::write(
+      root.join("Cargo.toml"),
+      "[package]\nname = \"reader-source-copy\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n# Uses dxui source-copy mode instead of dioxus-shadcn crate\n[dependencies]\ndioxus = \"0.7\"\n",
+    )
+    .expect("Cargo.toml should write");
+
+    let args = vec![OsString::from("--root"), root.clone().into_os_string()];
+    init_command(&args).expect("source-copy init should succeed without cargo metadata");
+
+    let css = fs::read_to_string(root.join("assets").join("dioxus-shadcn.css"))
+      .expect("css should be readable");
+    assert!(!css.contains("@source \""), "{css}");
+    assert!(
+      root.join("src").join("components").join("ui").join("mod.rs").is_file(),
+      "source-copy init should still create src/components/ui/mod.rs"
+    );
+  }
+
+  #[test]
+  fn manifest_detector_handles_direct_renamed_workspace_and_comments() {
+    assert!(!toml_manifest_mentions_crate(
+      "[package]\nname = \"app\"\n# dioxus-shadcn = \"0.8\"\n[dependencies]\ndioxus = \"0.7\"\n",
+      "dioxus-shadcn"
+    ));
+    assert!(toml_manifest_mentions_crate(
+      "[dependencies]\ndioxus-shadcn = \"0.8\"\n",
+      "dioxus-shadcn"
+    ));
+    assert!(toml_manifest_mentions_crate(
+      "[dependencies.dioxus-shadcn]\nversion = \"0.8\"\n",
+      "dioxus-shadcn"
+    ));
+    assert!(toml_manifest_mentions_crate(
+      "[dependencies]\nui = { package = \"dioxus-shadcn\", version = \"0.8\" }\n",
+      "dioxus-shadcn"
+    ));
+    assert!(toml_manifest_mentions_crate(
+      "[dependencies.ui]\npackage = \"dioxus-shadcn\"\nversion = \"0.8\"\n",
+      "dioxus-shadcn"
+    ));
+    assert_eq!(
+      toml_workspace_members("[workspace]\nmembers = [\n  \"crates/app\",\n  \"crates/ui\",\n]\n"),
+      ["crates/app", "crates/ui"]
+    );
   }
 
   #[test]

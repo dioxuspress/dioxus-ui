@@ -8,6 +8,40 @@ for commit messages.
 
 ## [Unreleased]
 
+### Added
+- `Popover`: optional `anchor_rect: Option<(f64, f64, f64, f64)>` (`(left, top,
+  width, height)`) on `PopoverContent` for anchoring floating surfaces to
+  virtual viewport rectangles (such as text selections) without a DOM trigger,
+  with live repositioning while open (RFC 0084).
+- `Tree`: optional `toggle_on_select: bool` (defaults to `true`) on `Tree` and
+  a dedicated branch chevron click target (`data-dxui-tree-chevron`) on
+  `TreeItem` so document outlines can decouple row selection from branch
+  expand/collapse (RFC 0084).
+- `ResizableHandle`: optional `on_resize_commit: Option<EventHandler<f64>>`
+  triggered on pointer release (`pointerup` / `pointercancel` after a drag) and
+  keyboard moves, matching `Slider` and `RangeSlider` (RFC 0084).
+
+### Fixed
+- `anchored_overlay` and `ResizableHandle`: filter disconnect
+  `MutationObserver` callbacks to ignore unrelated DOM insertions without
+  `removedNodes` (or `hidden` attribute mutations for overlays; RFC 0084).
+- `dxui init`: skip invoking online `cargo metadata` when the project's
+  manifests and `Cargo.lock` do not reference `dioxus-shadcn`, allowing offline
+  and freshly scaffolded source-copy projects to initialize cleanly (RFC 0084).
+- Collapsed nested `if` / `if let` chains across `dialog_labels`, `slider`,
+  `calendar`, `menu`, `pagination`, and `sidebar` (crate and CLI templates) to
+  eliminate `clippy::collapsible_if` under Rust 1.100 Edition 2024 (RFC 0084).
+- `class_merge`: skip logging identical no-op token replacements, lower routine
+  utility overrides to `tracing::trace!`, and keep unclassified user tokens at
+  `tracing::debug!` (RFC 0084).
+
+### Changed
+- **Migration (`0.8.x` → `0.9.0`)**: All existing RSX call sites remain
+  source-compatible because every new component prop uses `#[props(default)]`.
+  Code constructing `PopoverContentProps`, `TreeProps`, or
+  `ResizableHandleProps` struct literals directly should add the new fields
+  (`anchor_rect`, `toggle_on_select`, `on_resize_commit`).
+
 ## [0.8.0] - 2026-11-26
 
 Version 0.8.0 ships desktop workstation and modal/input ergonomics across

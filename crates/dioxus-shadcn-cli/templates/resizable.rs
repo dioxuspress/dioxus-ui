@@ -92,10 +92,12 @@ fn ordered_bounds(min_size: f64, max_size: f64) -> (f64, f64) {
 }
 
 // Runs for the handle's lifetime. A primary-button press captures the pointer
-// and records the pointer position and `aria-valuenow`; each move sends the
-// target size of the panel before the handle, from the pointer offset over the
-// group (the handle's parent) size along `data-orientation`. Sending targets
-// instead of per-move deltas keeps the edge under the pointer after a limit.
+// and records the pointer position and `aria-valuenow`; each move sends
+// `["change", target]` with the target size of the panel before the handle,
+// from the pointer offset over the group (the handle's parent) size along
+// `data-orientation`, and pointer release/cancel sends `["commit", lastTarget]`
+// when a drag moved the handle. Sending targets instead of per-move deltas
+// keeps the edge under the pointer after a limit.
 // Keep in sync with `resizable_handle_script` in `dioxus-shadcn`'s `resizable.rs`.
 component_script!(resizable_handle_script = r#"
 export async function run(dioxus) {
@@ -105,6 +107,7 @@ export async function run(dioxus) {
   const vertical = () => handle.dataset.orientation === "vertical";
   const position = (event) => (vertical() ? event.clientY : event.clientX);
   let start = null;
+  let lastTarget = null;
   const onPointerDown = (event) => {
     if (handle.getAttribute("aria-disabled") === "true" || event.button !== 0) return;
     // Keeps the press from selecting text; focus moves explicitly instead.
@@ -112,24 +115,31 @@ export async function run(dioxus) {
     handle.setPointerCapture(event.pointerId);
     handle.focus();
     start = { pointer: position(event), value: Number(handle.getAttribute("aria-valuenow")) };
+    lastTarget = null;
   };
   const onPointerMove = (event) => {
     if (!start || !handle.hasPointerCapture(event.pointerId)) return;
     const rect = handle.parentElement.getBoundingClientRect();
     const size = vertical() ? rect.height : rect.width;
     if (size <= 0) return;
-    dioxus.send(start.value + ((position(event) - start.pointer) / size) * 100);
+    const target = start.value + ((position(event) - start.pointer) / size) * 100;
+    lastTarget = target;
+    dioxus.send(["change", target]);
   };
   const onPointerUp = (event) => {
-    if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+    if (!handle.hasPointerCapture(event.pointerId)) return;
+    handle.releasePointerCapture(event.pointerId);
+    const committed = lastTarget;
     start = null;
+    lastTarget = null;
+    if (committed !== null) dioxus.send(["commit", committed]);
   };
   let finish;
   const ended = new Promise((resolve) => {
     finish = resolve;
   });
-  const observer = new MutationObserver(() => {
-    if (!handle.isConnected) finish();
+  const observer = new MutationObserver((records) => {
+    if (records.some((record) => record.removedNodes.length > 0) && !handle.isConnected) finish();
   });
   observer.observe(document.documentElement, { subtree: true, childList: true });
   handle.addEventListener("pointerdown", onPointerDown);
@@ -258,6 +268,7 @@ pub fn ResizableHandle(
   #[props(default = 100.0)] max: f64,
   #[props(default = 10.0)] step: f64,
   #[props(default)] on_resize: Option<EventHandler<f64>>,
+  #[props(default)] on_resize_commit: Option<EventHandler<f64>>,
   #[props(default)] class: String,
   #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
 ) -> Element {
@@ -266,7 +277,8 @@ pub fn ResizableHandle(
     UiDensity::Compact | UiDensity::Comfortable => "",
   };
   let class = resizable_handle_class(disabled, &with_density(touch_class, &class));
-  let scope_id = use_resizable_handle_pointer(value, min, max, disabled, on_resize);
+  let scope_id =
+    use_resizable_handle_pointer(value, min, max, disabled, on_resize, on_resize_commit);
 
   rsx! {
     div {
@@ -295,6 +307,9 @@ pub fn ResizableHandle(
           if let Some(handler) = on_resize {
             handler.call(delta);
           }
+          if let Some(handler) = on_resize_commit {
+            handler.call(resizable_clamp(value + delta, min, max));
+          }
         }
       },
       ..attributes,
@@ -304,18 +319,21 @@ pub fn ResizableHandle(
 
 /// Runs the pointer script for the handle's lifetime and returns the value for
 /// its `data-dxui-resizable-handle` attribute. Targets from the script are
-/// clamped against the latest props and reported as a delta from `value`.
+/// clamped against the latest props and reported as a delta via `on_resize`
+/// during drag and as the clamped final size via `on_resize_commit` on release.
 fn use_resizable_handle_pointer(
   value: f64,
   min: f64,
   max: f64,
   disabled: bool,
   on_resize: Option<EventHandler<f64>>,
+  on_resize_commit: Option<EventHandler<f64>>,
 ) -> String {
   let scope_id = use_hook(|| format!("dxui-resizable-handle-{}", next_element_id()));
   // The receive loop outlives this render, so it reads the latest props here.
-  let mut latest = use_hook(|| CopyValue::new((value, min, max, disabled)));
-  latest.set((value, min, max, disabled));
+  let mut latest =
+    use_hook(|| CopyValue::new((value, min, max, disabled, on_resize, on_resize_commit)));
+  latest.set((value, min, max, disabled, on_resize, on_resize_commit));
   let effect_scope_id = scope_id.clone();
 
   use_effect(move || {
@@ -323,14 +341,32 @@ fn use_resizable_handle_pointer(
     // A send error means the page already finished the script; nothing to track.
     let _ = script.send(effect_scope_id.as_str());
     spawn(async move {
-      while let Ok(target) = script.recv::<f64>().await {
-        let (value, min, max, disabled) = latest();
-        let delta = resizable_clamp(target, min, max) - value;
-        if disabled || delta == 0.0 {
+      while let Ok((kind, target)) = script.recv::<(String, f64)>().await {
+        let (value, min, max, disabled, on_resize, on_resize_commit) = latest();
+        if disabled {
           continue;
         }
-        if let Some(handler) = on_resize {
-          handler.call(delta);
+        let clamped = resizable_clamp(target, min, max);
+        let delta = clamped - value;
+        match kind.as_str() {
+          "change" => {
+            if delta != 0.0
+              && let Some(handler) = on_resize
+            {
+              handler.call(delta);
+            }
+          }
+          "commit" => {
+            if delta != 0.0
+              && let Some(handler) = on_resize
+            {
+              handler.call(delta);
+            }
+            if let Some(handler) = on_resize_commit {
+              handler.call(clamped);
+            }
+          }
+          _ => {}
         }
       }
     });
