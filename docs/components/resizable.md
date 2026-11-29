@@ -62,6 +62,9 @@ rsx! {
 - A primary-button drag captures the pointer and tracks it, measured against
   the handle's parent, so the handle must be a direct child of the group.
   The edge stays under the pointer after a limit stops the resize.
+- Pass `on_resize_commit` to hear the clamped final panel size once a pointer
+  drag finishes (`pointerup` / `pointercancel`) or a keyboard step changes the
+  size, suitable for persisting split layouts or pushing undo entries.
 - `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` mirror `value`,
   `min`, and `max`. Pass `aria-controls` with the panel's `id` and an
   `aria-label`.

@@ -444,10 +444,10 @@ pub fn CalendarWheelColumn(
       return;
     }
     let next = wheel_step_index(clamped, delta, len);
-    if next != clamped {
-      if let Some(handler) = on_select {
-        handler.call(next);
-      }
+    if next != clamped
+      && let Some(handler) = on_select
+    {
+      handler.call(next);
     }
   };
 

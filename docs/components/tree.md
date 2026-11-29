@@ -56,8 +56,11 @@ rsx! {
   text; repeating a letter steps through the items that start with it.
 - Right opens a closed branch, or moves into an open one. Left closes an open
   branch, or moves to the parent. In a right-to-left layout the two swap.
-- Enter or Space selects the focused item. A click selects an item and opens
-  or closes a branch.
+- Enter or Space selects the focused item. A click selects an item and, by
+  default (`toggle_on_select: true`), opens or closes a branch. Set
+  `toggle_on_select: false` (for document outlines or tables of contents) so
+  clicking a branch row only selects it while clicking its chevron
+  (`data-dxui-tree-chevron`) toggles expansion without changing selection.
 - A disabled item is skipped by the keys and cannot be selected.
 - Each level indents its rows by 1rem; `class` styles an item's row and
   `group_class` its group.

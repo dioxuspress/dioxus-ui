@@ -3126,6 +3126,14 @@
         background-color: color-mix(in oklab, var(--muted) 40%, transparent);
       }
     }
+    .hover\:bg-muted\/60:hover {
+      background-color: var(--muted);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-muted\/60:hover {
+        background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+      }
+    }
     .hover\:bg-primary\/20:hover {
       background-color: var(--primary);
     }
