@@ -307,6 +307,7 @@ export function serveDioxusWebWithStrictCsp({ packageName, bin, port }) {
         throw new Error(`${url} already answers before the server started; stop the process listening on port ${port}.`);
       }
       const args = ["build", "--web", "--package", packageName, ...(bin ? ["--bin", bin] : [])];
+      if (process.argv.includes("--fat-binary")) args.push("--fat-binary");
       const build = spawnSync("dx", args, { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
       const output = `${build.stdout ?? ""}${build.stderr ?? ""}`;
       // dx ends a build with `path="<public dir>"`; its log has color codes.

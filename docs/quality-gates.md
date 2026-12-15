@@ -520,6 +520,11 @@ CI. The preview takes its title and `lang` from
 `examples/web-demo/Dioxus.toml` and `index.html`, so what it reports is the
 components'.
 
+Use `npm run verify:csp -- --fat-binary` to check the WebAssembly build used
+for Rust hot patching. This build retains type checks that can import extra
+JavaScript symbols, so a successful compile alone cannot verify that the
+browser can load the preview.
+
 `npm run verify:fullstack-hydration` serves `examples/fullstack-hydration`
 with `dx serve` and runs in the release gate. It fails when three requests
 write different element ids, or when, after hydration, ArrowRight does not
