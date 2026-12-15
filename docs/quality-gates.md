@@ -524,8 +524,9 @@ components'.
 with `dx serve` and runs in the release gate. It fails when three requests
 write different element ids, or when, after hydration, ArrowRight does not
 move focus between tabs or the Select list does not open under its trigger
-([RFC 0075](rfcs/0075-render-scoped-element-ids.md)). It needs `dx` for the
-locked Dioxus version and the `wasm32-unknown-unknown` target.
+([RFC 0075](rfcs/0075-render-scoped-element-ids.md)). It needs the
+`wasm32-unknown-unknown` target. CI and Pages pin `dx` 0.7.12 with the
+Dioxus 0.7.10 libraries. CLI patches ship separately from library releases.
 
 `npm run verify:dioxus-next` is opt-in and outside release gates. It copies
 the tree into a scratch worktree, pins `dioxus` and `dioxus-ssr` to the newest
