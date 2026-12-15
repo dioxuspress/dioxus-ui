@@ -85,19 +85,12 @@ jobs:
         with:
           tool: cargo-semver-checks
 
-      - name: Install cargo-binstall
+      # CLI patches ship independently of the Dioxus crates in Cargo.lock.
+      - name: Install the Dioxus CLI
         if: github.event_name == 'push'
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-binstall
-
-      # The fullstack hydration check serves its example with the dx that
-      # matches the locked Dioxus version.
-      - name: Install dx
-        if: github.event_name == 'push'
-        run: |
-          version="$(awk '/^name = "dioxus"$/ { getline; gsub(/"/, "", $3); print $3 }' Cargo.lock)"
-          cargo binstall "dioxus-cli@${version}" --no-confirm
+          tool: dioxus-cli@0.7.12
 
       - name: Run the release gate
         if: github.event_name == 'push'

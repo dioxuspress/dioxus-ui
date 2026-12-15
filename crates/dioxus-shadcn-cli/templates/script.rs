@@ -108,8 +108,10 @@ mod web {
   // Gives a script its `dioxus` object. Values cross as JSON text; the
   // channel closes when `run` settles, and `detach` stops calls into Rust
   // once the Rust side is gone.
+  // Fat Wasm builds retain wasm-bindgen's instanceof check. Export the
+  // constructor under the same name as the imported Rust type.
   #[wasm_bindgen(inline_js = r#"
-export function channel(onSend, onClose) {
+export function JsChannel(onSend, onClose) {
   const queue = [];
   let waiting = null;
   let attached = true;
@@ -117,40 +119,35 @@ export function channel(onSend, onClose) {
     if (attached) onClose();
     attached = false;
   };
-  return {
-    dioxus: {
-      send: (value) => {
-        if (attached) onSend(JSON.stringify(value ?? null));
-      },
-      recv: () => new Promise((resolve) => (queue.length > 0 ? resolve(queue.shift()) : (waiting = resolve))),
+  this.dioxus = {
+    send: (value) => {
+      if (attached) onSend(JSON.stringify(value ?? null));
     },
-    push(json) {
-      const value = JSON.parse(json);
-      if (waiting) {
-        const resolve = waiting;
-        waiting = null;
-        resolve(value);
-      } else {
-        queue.push(value);
-      }
-    },
-    watch(running) {
-      Promise.resolve(running).catch((error) => console.error(error)).finally(close);
-    },
-    detach() {
-      attached = false;
-    },
+    recv: () => new Promise((resolve) => (queue.length > 0 ? resolve(queue.shift()) : (waiting = resolve))),
+  };
+  this.push = (json) => {
+    const value = JSON.parse(json);
+    if (waiting) {
+      const resolve = waiting;
+      waiting = null;
+      resolve(value);
+    } else {
+      queue.push(value);
+    }
+  };
+  this.watch = (running) => {
+    Promise.resolve(running).catch((error) => console.error(error)).finally(close);
+  };
+  this.detach = () => {
+    attached = false;
   };
 }
 "#)]
   extern "C" {
     type JsChannel;
 
-    #[wasm_bindgen(js_name = channel)]
-    fn js_channel(
-      on_send: &Closure<dyn FnMut(String)>,
-      on_close: &Closure<dyn FnMut()>,
-    ) -> JsChannel;
+    #[wasm_bindgen(constructor)]
+    fn new(on_send: &Closure<dyn FnMut(String)>, on_close: &Closure<dyn FnMut()>) -> JsChannel;
     #[wasm_bindgen(method, getter)]
     fn dioxus(this: &JsChannel) -> JsValue;
     #[wasm_bindgen(method)]
@@ -199,7 +196,7 @@ export function channel(onSend, onClose) {
         inbox.closed = true;
         inbox.wake();
       });
-      let channel = js_channel(&on_send, &on_close);
+      let channel = JsChannel::new(&on_send, &on_close);
       channel.watch(run(&channel.dioxus()));
       Self { channel, inbox, _on_send: on_send, _on_close: on_close }
     }
