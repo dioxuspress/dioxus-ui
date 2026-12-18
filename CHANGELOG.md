@@ -8,6 +8,13 @@ for commit messages.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-18
+
+Version 0.9.0 ships reader workstation ergonomics and fixes across `Popover`,
+`Tree`, `ResizableHandle`, `class_merge`, `script`, and `dxui init` (RFC 0084,
+strictly synced between `dioxus-shadcn` and `dioxus-shadcn-cli` templates),
+alongside WebAssembly hot-patching compatibility and locked dependency updates.
+
 ### Added
 - `Popover`: optional `anchor_rect: Option<(f64, f64, f64, f64)>` (`(left, top,
   width, height)`) on `PopoverContent` for anchoring floating surfaces to
@@ -22,6 +29,10 @@ for commit messages.
   keyboard moves, matching `Slider` and `RangeSlider` (RFC 0084).
 
 ### Fixed
+- `script`: export `JsChannel` as a JavaScript constructor
+  (`#[wasm_bindgen(constructor)]`) in both `dioxus-shadcn` and the `dxui`
+  source-copy template so retained `wasm-bindgen` `instanceof` checks resolve
+  cleanly under fat WebAssembly / Rust hot-patching builds.
 - `anchored_overlay` and `ResizableHandle`: filter disconnect
   `MutationObserver` callbacks to ignore unrelated DOM insertions without
   `removedNodes` (or `hidden` attribute mutations for overlays; RFC 0084).
@@ -34,6 +45,10 @@ for commit messages.
 - `class_merge`: skip logging identical no-op token replacements, lower routine
   utility overrides to `tracing::trace!`, and keep unclassified user tokens at
   `tracing::debug!` (RFC 0084).
+- `class_merge_table`: synchronized the generated Tailwind v4 class merge table
+  with Playwright Chromium for CI release gate parity.
+- Updated locked transitive JSON, cookie, and URL dependencies in `Cargo.lock`
+  to address RustSec advisories without changing public crate APIs.
 
 ### Changed
 - **Migration (`0.8.x` → `0.9.0`)**: All existing RSX call sites remain
