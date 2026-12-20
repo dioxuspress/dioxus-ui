@@ -8,10 +8,10 @@ use crate::element_id::next_element_id;
 use crate::root_state::{Controllable, use_controllable, use_root_context};
 use crate::script::{Script, component_script};
 
-const TREE_BASE_CLASS: &str = "grid gap-0.5 text-sm";
-const TREE_GROUP_BASE_CLASS: &str = "grid gap-0.5";
-const TREE_ITEM_BASE_CLASS: &str = "outline-none";
-const TREE_ITEM_ROW_BASE_CLASS: &str = "flex min-h-8 cursor-pointer select-none items-center gap-1.5 rounded-md py-1 pe-2 hover:bg-accent hover:text-accent-foreground [[aria-selected=true]>&]:bg-accent [[aria-selected=true]>&]:font-medium [[aria-selected=true]>&]:text-accent-foreground [[role=treeitem]:focus-visible>&]:ring-2 [[role=treeitem]:focus-visible>&]:ring-ring [[aria-disabled=true]>&]:cursor-not-allowed [[aria-disabled=true]>&]:opacity-50";
+const TREE_BASE_CLASS: &str = "grid min-w-0 gap-0.5 text-sm";
+const TREE_GROUP_BASE_CLASS: &str = "grid min-w-0 gap-0.5";
+const TREE_ITEM_BASE_CLASS: &str = "min-w-0 outline-none";
+const TREE_ITEM_ROW_BASE_CLASS: &str = "flex min-w-0 min-h-8 cursor-pointer select-none items-center gap-1.5 rounded-md py-1 pe-2 hover:bg-accent hover:text-accent-foreground [[aria-selected=true]>&]:bg-accent [[aria-selected=true]>&]:font-medium [[aria-selected=true]>&]:text-accent-foreground [[role=treeitem]:focus-visible>&]:ring-2 [[role=treeitem]:focus-visible>&]:ring-ring [[aria-disabled=true]>&]:cursor-not-allowed [[aria-disabled=true]>&]:opacity-50";
 const TREE_ITEM_CHEVRON_TARGET_CLASS: &str =
   "inline-flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-muted/60";
 const TREE_ITEM_CHEVRON_CLASS: &str = "size-4 shrink-0 text-muted-foreground transition-transform";
@@ -388,8 +388,20 @@ mod tests {
     assert!(html.contains(r#"aria-level="3" aria-selected="false" data-value="button""#), "{html}");
     assert!(html.contains(r#"aria-disabled="true" data-value="readme""#), "{html}");
     // The closed branch hides its group; the open one does not.
-    assert_eq!(html.matches(r#"role="group" class="grid gap-0.5" hidden"#).count(), 1, "{html}");
+    assert_eq!(
+      html.matches(r#"role="group" class="grid min-w-0 gap-0.5" hidden"#).count(),
+      1,
+      "{html}"
+    );
     assert!(html.contains("padding-inline-start: 2.5rem;"), "{html}");
+  }
+
+  #[test]
+  fn tree_layers_include_min_w_0_for_sidebar_truncation() {
+    assert!(tree_class("").contains("min-w-0"));
+    assert!(tree_group_class("").contains("min-w-0"));
+    assert!(TREE_ITEM_BASE_CLASS.contains("min-w-0"));
+    assert!(tree_item_row_class("").contains("min-w-0"));
   }
 
   #[test]
