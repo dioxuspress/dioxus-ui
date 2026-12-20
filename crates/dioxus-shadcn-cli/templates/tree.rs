@@ -7,10 +7,10 @@ use super::script::{Script, component_script};
 use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
-const TREE_BASE_CLASS: &str = "grid gap-0.5 text-sm";
-const TREE_GROUP_BASE_CLASS: &str = "grid gap-0.5";
-const TREE_ITEM_BASE_CLASS: &str = "outline-none";
-const TREE_ITEM_ROW_BASE_CLASS: &str = "flex min-h-8 cursor-pointer select-none items-center gap-1.5 rounded-md py-1 pe-2 hover:bg-accent hover:text-accent-foreground [[aria-selected=true]>&]:bg-accent [[aria-selected=true]>&]:font-medium [[aria-selected=true]>&]:text-accent-foreground [[role=treeitem]:focus-visible>&]:ring-2 [[role=treeitem]:focus-visible>&]:ring-ring [[aria-disabled=true]>&]:cursor-not-allowed [[aria-disabled=true]>&]:opacity-50";
+const TREE_BASE_CLASS: &str = "grid min-w-0 gap-0.5 text-sm";
+const TREE_GROUP_BASE_CLASS: &str = "grid min-w-0 gap-0.5";
+const TREE_ITEM_BASE_CLASS: &str = "min-w-0 outline-none";
+const TREE_ITEM_ROW_BASE_CLASS: &str = "flex min-w-0 min-h-8 cursor-pointer select-none items-center gap-1.5 rounded-md py-1 pe-2 hover:bg-accent hover:text-accent-foreground [[aria-selected=true]>&]:bg-accent [[aria-selected=true]>&]:font-medium [[aria-selected=true]>&]:text-accent-foreground [[role=treeitem]:focus-visible>&]:ring-2 [[role=treeitem]:focus-visible>&]:ring-ring [[aria-disabled=true]>&]:cursor-not-allowed [[aria-disabled=true]>&]:opacity-50";
 const TREE_ITEM_CHEVRON_TARGET_CLASS: &str =
   "inline-flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-muted/60";
 const TREE_ITEM_CHEVRON_CLASS: &str = "size-4 shrink-0 text-muted-foreground transition-transform";
