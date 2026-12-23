@@ -18,7 +18,9 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["number
 ## API Surface
 
 - `NumberInput`
+- `NumberInputSize`
 - `number_input_class`
+- `number_input_sized_class`
 
 ```rust
 let mut quantity = use_signal(|| 1.0);
@@ -26,21 +28,25 @@ let mut quantity = use_signal(|| 1.0);
 rsx! {
   NumberInput {
     "aria-label": "Quantity",
+    size: NumberInputSize::Sm,
     min: 1.0,
     max: 99.0,
     value: quantity(),
     on_value_change: move |value| quantity.set(value),
+    on_value_commit: move |value| quantity.set(value),
   }
 }
 ```
 
-`value` and `step` (default 1) are `f64`; `min` and `max` are optional. The
-input keeps the text being typed, so "-" or "1." survive a render, and calls
-`on_value_change` with each complete number. On blur it clamps to the bounds
-and rounds to the step's decimals, so 0.1 + 0.2 reads 0.3. The buttons
-disable at a bound. `decrement_label` and `increment_label` name the buttons,
-"Decrease" and "Increase" by default. Other attributes, such as `id` and
-`name`, go to the input.
+`value` and `step` (default 1) are `f64`; `min` and `max` are optional, and
+`size` selects `NumberInputSize::Xs` (28px), `NumberInputSize::Sm` (32px), or
+`NumberInputSize::Md` (40px, default). The input keeps the text being typed,
+so "-" or "1." survive a render, and calls `on_value_change` with each complete
+number. Button clicks, ArrowUp/ArrowDown/Home/End, Enter, and blur clamp to
+the bounds, round to the step's decimals (so 0.1 + 0.2 reads 0.3), and invoke
+`on_value_commit`. The buttons disable at a bound. `decrement_label` and
+`increment_label` name the buttons, "Decrease" and "Increase" by default.
+Other attributes, such as `id` and `name`, go to the input.
 
 ## Accessibility Notes
 

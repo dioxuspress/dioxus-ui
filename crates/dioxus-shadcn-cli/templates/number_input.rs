@@ -4,11 +4,45 @@ use super::utils::{classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
 
+/// Height, text scale, and step-button width of a [`NumberInput`].
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum NumberInputSize {
+  /// Extra-small 28-pixel field for dense inspector sidebars.
+  Xs,
+  /// Compact 32-pixel field aligned with `InputSize::Sm` and `NativeSelectSize::Sm`.
+  Sm,
+  /// Standard 40-pixel field (default).
+  #[default]
+  Md,
+}
+
+impl NumberInputSize {
+  /// The field wrapper height and text-size classes.
+  pub const fn class(self) -> &'static str {
+    match self {
+      Self::Xs => "h-7 text-xs",
+      Self::Sm => "h-8 text-xs",
+      Self::Md => "h-10 text-sm",
+    }
+  }
+
+  /// The decrement and increment button width class.
+  pub const fn button_class(self) -> &'static str {
+    match self {
+      Self::Xs => "w-7",
+      Self::Sm => "w-8",
+      Self::Md => "w-10",
+    }
+  }
+}
+
 // Dim the field only when the input is disabled, not when a button is at a
 // bound.
 const NUMBER_INPUT_BASE_CLASS: &str = "flex h-10 w-full items-stretch overflow-hidden rounded-md border bg-background text-sm transition-colors focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
+const NUMBER_INPUT_CORE_CLASS: &str = "flex w-full items-stretch overflow-hidden rounded-md border bg-background transition-colors focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
 const NUMBER_INPUT_FIELD_CLASS: &str = "min-w-0 flex-1 bg-transparent px-2 text-center tabular-nums outline-none disabled:cursor-not-allowed";
 const NUMBER_INPUT_BUTTON_CLASS: &str = "flex w-10 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50";
+const NUMBER_INPUT_BUTTON_CORE_CLASS: &str = "flex shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the field: base classes, the invalid or normal border and focus ring,
 /// then `class` merged over them.
@@ -20,6 +54,20 @@ pub fn number_input_class(invalid: bool, class: &str) -> String {
   };
 
   merge_classes(classes([Some(NUMBER_INPUT_BASE_CLASS), Some(invalid_class)]), class)
+}
+
+/// Classes for a [`NumberInput`] with an explicit [`NumberInputSize`] and `invalid` state.
+pub fn number_input_sized_class(size: NumberInputSize, invalid: bool, class: &str) -> String {
+  let invalid_class = if invalid {
+    "border-destructive focus-within:ring-destructive"
+  } else {
+    "border-input focus-within:ring-ring"
+  };
+
+  merge_classes(
+    classes([Some(NUMBER_INPUT_CORE_CLASS), Some(size.class()), Some(invalid_class)]),
+    class,
+  )
 }
 
 /// The value kept within the optional bounds.
@@ -59,25 +107,38 @@ fn number_input_parse(text: &str) -> Option<f64> {
 
 /// A number field with decrement and increment buttons. The input keeps the
 /// text being typed and calls `on_value_change` with each complete number;
-/// on blur it clamps to `min` and `max`. ArrowUp and ArrowDown step, and Home
-/// and End go to `min` and `max`. Other attributes, such as `id`, `name`, and
-/// `aria-label`, go to the input.
+/// discrete step actions (button clicks, ArrowUp/ArrowDown/Home/End, Enter,
+/// and blur) clamp to `min` and `max`, round to `step`, and invoke
+/// `on_value_commit` so apps can record single undo/history entries. Other
+/// attributes, such as `id`, `name`, and `aria-label`, go to the input.
 #[component]
 pub fn NumberInput(
   value: f64,
   #[props(default)] min: Option<f64>,
   #[props(default)] max: Option<f64>,
   #[props(default = 1.0)] step: f64,
+  #[props(default)] size: NumberInputSize,
   #[props(default)] disabled: bool,
   #[props(default)] invalid: bool,
   #[props(default = "Decrease".to_string())] decrement_label: String,
   #[props(default = "Increase".to_string())] increment_label: String,
   #[props(default)] class: String,
   #[props(default)] on_value_change: Option<EventHandler<f64>>,
+  #[props(default)] on_value_commit: Option<EventHandler<f64>>,
   #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
-  let class = number_input_class(invalid, &class);
+  let class = if size == NumberInputSize::Md {
+    number_input_class(invalid, &class)
+  } else {
+    number_input_sized_class(size, invalid, &class)
+  };
   let density = use_density();
+  let button_base = if size == NumberInputSize::Md {
+    NUMBER_INPUT_BUTTON_CLASS.to_string()
+  } else {
+    classes([Some(NUMBER_INPUT_BUTTON_CORE_CLASS), Some(size.button_class())])
+  };
+  let button_class = with_density(density_control_class(density), &button_base);
   let mut text = use_signal(|| number_input_format(value));
 
   // Follow a new value from the app unless the text already means it, so
@@ -90,10 +151,12 @@ pub fn NumberInput(
 
   let mut commit = move |next: f64| {
     text.set(number_input_format(next));
-    if next == value {
-      return;
+    if next != value {
+      if let Some(handler) = on_value_change {
+        handler.call(next);
+      }
     }
-    if let Some(handler) = on_value_change {
+    if let Some(handler) = on_value_commit {
       handler.call(next);
     }
   };
@@ -103,7 +166,7 @@ pub fn NumberInput(
   rsx! {
     div { class,
       button {
-        class: with_density(density_control_class(density), NUMBER_INPUT_BUTTON_CLASS),
+        class: button_class.clone(),
         r#type: "button",
         tabindex: "-1",
         "aria-label": decrement_label,
@@ -135,6 +198,12 @@ pub fn NumberInput(
           commit(number_input_clamp(number_input_round(typed, step), min, max));
         },
         onkeydown: move |event| {
+          if event.key() == Key::Enter {
+            event.prevent_default();
+            let typed = number_input_parse(&text.peek()).unwrap_or(value);
+            commit(number_input_clamp(number_input_round(typed, step), min, max));
+            return;
+          }
           let next = match event.key() {
             Key::ArrowUp => Some(number_input_step(value, step, 1.0, min, max)),
             Key::ArrowDown => Some(number_input_step(value, step, -1.0, min, max)),
@@ -150,7 +219,7 @@ pub fn NumberInput(
         ..attributes,
       }
       button {
-        class: with_density(density_control_class(density), NUMBER_INPUT_BUTTON_CLASS),
+        class: button_class,
         r#type: "button",
         tabindex: "-1",
         "aria-label": increment_label,

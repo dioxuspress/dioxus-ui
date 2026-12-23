@@ -20,6 +20,7 @@ export async function run(dioxus) {
   const content = document.querySelector(`[data-dxui-anchored="${scopeId}"]`);
   if (!content) return;
   const anchor = anchorId ? document.getElementById(anchorId) : null;
+  let currentPoint = point;
   let currentRect = initialRect;
   // Without an anchor element, a virtual viewport rect (`[left, top, width,
   // height]`, such as a text selection box) or a viewport point acts as the anchor.
@@ -35,8 +36,15 @@ export async function run(dioxus) {
             width: currentRect[2],
             height: currentRect[3],
           }
-        : point
-          ? { left: point[0], top: point[1], right: point[0], bottom: point[1], width: 0, height: 0 }
+        : currentPoint
+          ? {
+              left: currentPoint[0],
+              top: currentPoint[1],
+              right: currentPoint[0],
+              bottom: currentPoint[1],
+              width: 0,
+              height: 0,
+            }
           : null;
   const padding = 8;
   const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" };
@@ -106,10 +114,16 @@ export async function run(dioxus) {
   let running = true;
   (async () => {
     while (running) {
-      const nextRect = await dioxus.recv();
-      if (!running || !Array.isArray(nextRect)) break;
-      currentRect = nextRect;
-      place();
+      const next = await dioxus.recv();
+      if (!running || !Array.isArray(next)) break;
+      if (next.length === 2) {
+        currentPoint = next;
+        currentRect = null;
+        place();
+      } else if (next.length === 4) {
+        currentRect = next;
+        place();
+      }
     }
   })();
   await new Promise((resolve) => {
@@ -192,6 +206,7 @@ pub(crate) fn use_anchored_overlay(
   let scope_id = use_hook(|| format!("dxui-anchored-{}", next_element_id()));
   let was_open = use_hook(|| Rc::new(Cell::new(false)));
   let channel = use_hook(|| Rc::new(RefCell::new(None::<Rc<Script>>)));
+  let sent_point = use_hook(|| Rc::new(RefCell::new(None::<(f64, f64)>)));
   let sent_rect = use_hook(|| Rc::new(RefCell::new(None::<(f64, f64, f64, f64)>)));
   // Counted among the open overlays, so a dialog under it leaves Escape to
   // it; menus and submenus share Escape through their own scripts.
@@ -204,6 +219,7 @@ pub(crate) fn use_anchored_overlay(
       if !open {
         was_open.set(false);
         *channel.borrow_mut() = None;
+        *sent_point.borrow_mut() = None;
         *sent_rect.borrow_mut() = None;
         return;
       }
@@ -214,6 +230,13 @@ pub(crate) fn use_anchored_overlay(
         {
           let _ = script.send(rect);
           *sent_rect.borrow_mut() = Some(rect);
+        } else if placement.anchor_rect.is_none()
+          && placement.anchor_point != *sent_point.borrow()
+          && let Some(point) = placement.anchor_point
+          && let Some(script) = channel.borrow().clone()
+        {
+          let _ = script.send(point);
+          *sent_point.borrow_mut() = Some(point);
         }
         return;
       }
@@ -229,6 +252,7 @@ pub(crate) fn use_anchored_overlay(
         placement.anchor_rect,
       ));
       *channel.borrow_mut() = Some(script.clone());
+      *sent_point.borrow_mut() = placement.anchor_point;
       *sent_rect.borrow_mut() = placement.anchor_rect;
       spawn(async move {
         while let Ok(message) = script.recv::<String>().await {
@@ -261,10 +285,11 @@ mod tests {
   }
 
   #[test]
-  fn anchored_script_supports_virtual_rect_live_updates_and_observer_filter() {
+  fn anchored_script_supports_virtual_rect_and_point_live_updates_and_observer_filter() {
     let source = include_str!("anchored_overlay.rs");
     assert!(source.contains("initialRect"));
-    assert!(source.contains("currentRect = nextRect"));
+    assert!(source.contains("currentPoint = next"));
+    assert!(source.contains("currentRect = next"));
     assert!(source.contains(r#"record.type === "attributes" || record.removedNodes.length > 0"#));
   }
 }

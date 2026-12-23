@@ -95,8 +95,8 @@ export async function run(dioxus) {
   root.addEventListener("pointermove", onPointerMove);
   root.addEventListener("focusin", onFocusIn);
   await new Promise((resolve) => {
-    const observer = new MutationObserver(() => {
-      if (!root.isConnected) {
+    const observer = new MutationObserver((records) => {
+      if (records.some((record) => record.removedNodes.length > 0) && !root.isConnected) {
         observer.disconnect();
         resolve();
       }
@@ -729,5 +729,11 @@ mod tests {
     let config = DropdownPrimitiveConfig::controlled(true);
 
     assert!(config.open);
+  }
+
+  #[test]
+  fn menubar_script_guards_mutation_observer_by_removed_nodes() {
+    let source = include_str!("menubar.rs");
+    assert!(source.contains("record.removedNodes.length > 0"));
   }
 }

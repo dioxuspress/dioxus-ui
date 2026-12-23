@@ -150,6 +150,7 @@ pub fn Badge(
   #[props(default)] size: BadgeSize,
   #[props(default)] pill: bool,
   #[props(default)] class: String,
+  #[props(extends = GlobalAttributes, extends = span)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let class = if style == BadgeStyle::Solid && size == BadgeSize::Md && !pill {
@@ -161,6 +162,7 @@ pub fn Badge(
   rsx! {
     span {
       class,
+      ..attributes,
       {children}
     }
   }
@@ -177,6 +179,17 @@ mod tests {
     assert!(actual.contains(BADGE_BASE_CLASS));
     assert!(actual.contains("bg-destructive text-destructive-foreground"));
     assert!(actual.ends_with("uppercase"));
+  }
+
+  #[test]
+  fn ssr_badge_forwards_extra_attributes() {
+    fn app() -> Element {
+      rsx! { Badge { "data-testid": "lint-badge", "0 issues" } }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    assert!(html.contains(r#"data-testid="lint-badge""#), "{html}");
   }
 
   #[test]

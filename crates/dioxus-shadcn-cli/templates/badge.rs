@@ -150,6 +150,7 @@ pub fn Badge(
   #[props(default)] size: BadgeSize,
   #[props(default)] pill: bool,
   #[props(default)] class: String,
+  #[props(extends = GlobalAttributes, extends = span)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let class = if style == BadgeStyle::Solid && size == BadgeSize::Md && !pill {
@@ -161,6 +162,7 @@ pub fn Badge(
   rsx! {
     span {
       class,
+      ..attributes,
       {children}
     }
   }

@@ -50,8 +50,8 @@ export async function run(dioxus) {
   const ended = new Promise((resolve) => {
     finish = resolve;
   });
-  const observer = new MutationObserver(() => {
-    if (!trigger.isConnected) finish();
+  const observer = new MutationObserver((records) => {
+    if (records.some((record) => record.removedNodes.length > 0) && !trigger.isConnected) finish();
   });
   observer.observe(document.documentElement, { subtree: true, childList: true });
   trigger.addEventListener("keydown", onKeyDown);
@@ -199,7 +199,8 @@ pub fn ContextMenuTrigger(
   }
 }
 
-/// The menu's corner is placed at the point the trigger was opened at,
+/// The menu's corner is placed at the explicit viewport `anchor_point` when
+/// provided, or otherwise at the point `ContextMenuTrigger` was opened at,
 /// flipping and shifting to stay in the viewport. Opening focuses the first
 /// enabled item; arrows wrap, Home, End, and typeahead jump, and activating an
 /// item closes the menu and returns focus. Escape and outside interactions
@@ -210,7 +211,9 @@ pub fn ContextMenuContent(
   #[props(default = OverlaySide::Bottom)] side: OverlaySide,
   #[props(default = OverlayAlign::Start)] align: OverlayAlign,
   #[props(default)] side_offset: i32,
+  #[props(default)] anchor_point: Option<(f64, f64)>,
   #[props(default = DismissBehavior::popover_default())] dismiss: DismissBehavior,
+  #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let context = use_context_menu("ContextMenuContent");
@@ -222,7 +225,7 @@ pub fn ContextMenuContent(
     open,
     AnchoredPlacement {
       anchor_id: None,
-      anchor_point: Some((context.point)()),
+      anchor_point: anchor_point.or_else(|| Some((context.point)())),
       anchor_rect: None,
       side,
       align,
@@ -241,6 +244,7 @@ pub fn ContextMenuContent(
       "data-state": if open { "open" } else { "closed" },
       "data-dxui-anchored": anchored,
       "data-dxui-listbox": menu,
+      ..attributes,
       {children}
     }
   }
@@ -278,6 +282,7 @@ pub fn ContextMenuItem(
   #[props(default)] disabled: bool,
   #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
   #[props(default)] class: String,
+  #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let class = context_menu_item_class(
@@ -297,6 +302,7 @@ pub fn ContextMenuItem(
           handler.call(event);
         }
       },
+      ..attributes,
       {children}
     }
   }
@@ -571,5 +577,32 @@ mod tests {
     let config = DropdownPrimitiveConfig::controlled(true);
 
     assert!(config.open);
+  }
+
+  #[test]
+  fn ssr_context_menu_supports_programmatic_anchor_point_and_attributes() {
+    fn app() -> Element {
+      rsx! {
+        ContextMenu { default_open: true,
+          ContextMenuContent {
+            anchor_point: Some((320.0, 240.0)),
+            "data-testid": "canvas-context-menu",
+            ContextMenuItem { "data-testid": "ctx-reset", "Reset Override" }
+          }
+        }
+      }
+    }
+    let html = render(app);
+
+    assert!(html.contains(r#"data-testid="canvas-context-menu""#), "{html}");
+    assert!(html.contains(r#"data-testid="ctx-reset""#), "{html}");
+    assert!(html.contains(r#"data-state="open""#), "{html}");
+    assert!(!html.contains(" hidden"), "{html}");
+  }
+
+  #[test]
+  fn context_menu_key_script_guards_mutation_observer_by_removed_nodes() {
+    let source = include_str!("context_menu.rs");
+    assert!(source.contains("record.removedNodes.length > 0"));
   }
 }

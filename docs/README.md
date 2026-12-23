@@ -123,6 +123,7 @@ Read in this order:
 116. [RFC 0082: Blocks and Block-Driven Components](rfcs/0082-blocks-and-block-driven-components.md)
 117. [RFC 0083: Desktop Workstation Ergonomics and Fixes](rfcs/0083-desktop-workstation-ergonomics-and-fixes.md)
 118. [RFC 0084: Reader Workstation Ergonomics and Fixes](rfcs/0084-reader-workstation-ergonomics-and-fixes.md)
+119. [RFC 0085: Canvas Workbench Overlay and Input Ergonomics](rfcs/0085-canvas-workbench-overlay-and-input-ergonomics.md)
 112. [TODO Plan](../TODOs.md)
 
 ## Project Principles

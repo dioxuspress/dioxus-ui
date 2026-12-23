@@ -436,6 +436,7 @@ only.
 - [RFC 0082: Blocks and Block-Driven Components](docs/rfcs/0082-blocks-and-block-driven-components.md)
 - [RFC 0083: Desktop Workstation Ergonomics and Fixes](docs/rfcs/0083-desktop-workstation-ergonomics-and-fixes.md)
 - [RFC 0084: Reader Workstation Ergonomics and Fixes](docs/rfcs/0084-reader-workstation-ergonomics-and-fixes.md)
+- [RFC 0085: Canvas Workbench Overlay and Input Ergonomics](docs/rfcs/0085-canvas-workbench-overlay-and-input-ergonomics.md)
 
 ## Verification Shortcuts
 
