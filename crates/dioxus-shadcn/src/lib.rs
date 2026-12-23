@@ -539,7 +539,8 @@ pub use combobox::{
 pub use command::{
   ActiveDescendantState, Command, CommandEmpty, CommandGroup, CommandInput, CommandItem,
   CommandLabel, CommandList, CommandSeparator, CommandShortcut, CommandStatus, command_class,
-  command_input_class, command_item_class, command_matches,
+  command_fuzzy_matches, command_fuzzy_score, command_input_class, command_item_class,
+  command_matches,
 };
 #[cfg(feature = "context-menu")]
 pub use context_menu::{
@@ -980,7 +981,9 @@ pub use diff::{Diff, DiffAfter, DiffBefore, diff_class, diff_layer_class};
 pub use rating::{Rating, RatingSize, rating_class, rating_star_class};
 
 #[cfg(feature = "number-input")]
-pub use number_input::{NumberInput, number_input_class};
+pub use number_input::{
+  NumberInput, NumberInputSize, number_input_class, number_input_sized_class,
+};
 
 #[cfg(feature = "mask")]
 pub use mask::{Mask, MaskHalf, MaskShape, mask_class, mask_style};

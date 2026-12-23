@@ -72,6 +72,69 @@ pub fn command_matches(label: &str, query: &str) -> bool {
   query.is_empty() || label.to_lowercase().contains(&query.to_lowercase())
 }
 
+/// Scores how well `query` matches `label` as a case-insensitive subsequence,
+/// returning `None` when not every non-whitespace query character appears in
+/// order. Higher scores reward exact matches, prefixes, consecutive runs, and
+/// word-boundary hits (such as `"expng"` matching `"Export PNG"`).
+pub fn command_fuzzy_score(label: &str, query: &str) -> Option<u32> {
+  let trimmed = query.trim();
+  if trimmed.is_empty() {
+    return Some(0);
+  }
+  let needle: Vec<char> =
+    trimmed.to_lowercase().chars().filter(|character| !character.is_whitespace()).collect();
+  if needle.is_empty() {
+    return Some(0);
+  }
+  let haystack: Vec<char> = label.to_lowercase().chars().collect();
+  let mut score: u32 = 0;
+  let mut hay_idx = 0usize;
+  let mut prev_match: Option<usize> = None;
+  let mut first_match: Option<usize> = None;
+
+  for &wanted in &needle {
+    let mut found = None;
+    for (idx, &ch) in haystack.iter().enumerate().skip(hay_idx) {
+      if ch == wanted {
+        found = Some(idx);
+        break;
+      }
+    }
+    let idx = found?;
+    if first_match.is_none() {
+      first_match = Some(idx);
+    }
+    score += 10;
+    if idx == 0 {
+      score += 20;
+    } else if matches!(haystack[idx - 1], ' ' | '-' | '_' | '/' | ':' | '.' | '(' | '[') {
+      score += 12;
+    }
+    if let Some(prev) = prev_match {
+      if idx == prev + 1 {
+        score += 15;
+      }
+    }
+    prev_match = Some(idx);
+    hay_idx = idx + 1;
+  }
+
+  if let (Some(first), Some(last)) = (first_match, prev_match) {
+    let span = last.saturating_sub(first) + 1;
+    let extra = span.saturating_sub(needle.len()) as u32;
+    score += 20_u32.saturating_sub(extra);
+  }
+  if haystack.len() == needle.len() {
+    score += 25;
+  }
+  Some(score)
+}
+
+/// Returns true when `query` fuzzy-matches `label` via [`command_fuzzy_score`].
+pub fn command_fuzzy_matches(label: &str, query: &str) -> bool {
+  command_fuzzy_score(label, query).is_some()
+}
+
 #[derive(Clone, PartialEq)]
 struct CommandContext {
   base_id: String,
@@ -97,6 +160,7 @@ impl CommandContext {
 pub fn Command(
   #[props(default)] on_select: Option<EventHandler<String>>,
   #[props(default)] class: String,
+  #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let class = command_class(&class);
@@ -108,6 +172,7 @@ pub fn Command(
     div {
       class,
       "data-dxui-listbox": listbox,
+      ..attributes,
       {children}
     }
   }
@@ -229,6 +294,7 @@ pub fn CommandItem(
   #[props(default)] value: Option<String>,
   #[props(default)] disabled: bool,
   #[props(default)] class: String,
+  #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let class = command_item_class(&with_density(density_control_class(use_density()), &class));
@@ -242,6 +308,7 @@ pub fn CommandItem(
       "aria-disabled": disabled.to_string(),
       "data-disabled": disabled.to_string(),
       "data-value": value,
+      ..attributes,
       {children}
     }
   }
@@ -334,5 +401,35 @@ mod tests {
   fn command_item_value_falls_back_to_id() {
     assert_eq!(command_item_value("command-calendar", None), "command-calendar");
     assert_eq!(command_item_value("command-calendar", Some("calendar".to_string())), "calendar");
+  }
+
+  #[test]
+  fn command_fuzzy_score_matches_abbreviations_and_ranks_exact_and_prefix_higher() {
+    assert_eq!(command_fuzzy_score("Export PNG", ""), Some(0));
+    assert!(command_fuzzy_matches("Export Dual-Theme SVG + PNG + PDF", "expng"));
+    assert!(command_fuzzy_matches("Switch Theme: Editorial Dark", "edark"));
+    assert!(!command_fuzzy_matches("Calendar", "xyz"));
+
+    let exact = command_fuzzy_score("Export", "export").unwrap_or(0);
+    let prefix = command_fuzzy_score("Export PNG", "export").unwrap_or(0);
+    let scattered = command_fuzzy_score("Example Port", "export").unwrap_or(0);
+    assert!(exact > prefix && prefix > scattered, "{exact} > {prefix} > {scattered}");
+  }
+
+  #[test]
+  fn ssr_command_and_item_forward_extra_attributes() {
+    fn app() -> Element {
+      rsx! {
+        Command { "data-testid": "palette",
+          CommandInput {}
+          CommandList {
+            CommandItem { id: "export", "data-testid": "palette-export", "Export PNG" }
+          }
+        }
+      }
+    }
+    let html = render(app);
+    assert!(html.contains(r#"data-testid="palette""#), "{html}");
+    assert!(html.contains(r#"data-testid="palette-export""#), "{html}");
   }
 }

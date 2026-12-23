@@ -90,8 +90,8 @@ export async function run(dioxus) {
   root.addEventListener("pointermove", onPointerMove);
   root.addEventListener("focusin", onFocusIn);
   await new Promise((resolve) => {
-    const observer = new MutationObserver(() => {
-      if (!root.isConnected) {
+    const observer = new MutationObserver((records) => {
+      if (records.some((record) => record.removedNodes.length > 0) && !root.isConnected) {
         observer.disconnect();
         resolve();
       }

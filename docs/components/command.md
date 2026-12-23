@@ -33,6 +33,8 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["comman
 - `command_input_class`
 - `command_item_class`
 - `command_matches`
+- `command_fuzzy_matches`
+- `command_fuzzy_score`
 
 ## Behavior
 
