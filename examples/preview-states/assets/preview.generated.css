@@ -484,6 +484,9 @@
   .-mx-1 {
     margin-inline: calc(var(--spacing) * -1);
   }
+  .mx-0\.5 {
+    margin-inline: calc(var(--spacing) * 0.5);
+  }
   .mx-1 {
     margin-inline: var(--spacing);
   }
@@ -1015,6 +1018,9 @@
   }
   .min-w-0 {
     min-width: 0px;
+  }
+  .min-w-7 {
+    min-width: calc(var(--spacing) * 7);
   }
   .min-w-8 {
     min-width: calc(var(--spacing) * 8);
@@ -1954,6 +1960,9 @@
   .p-0 {
     padding: 0px;
   }
+  .p-0\.5 {
+    padding: calc(var(--spacing) * 0.5);
+  }
   .p-1 {
     padding: var(--spacing);
   }
@@ -2719,6 +2728,9 @@
   }
   .placeholder\:text-muted-foreground::placeholder {
     color: var(--muted-foreground);
+  }
+  .placeholder\:normal-case::placeholder {
+    text-transform: none;
   }
   .before\:absolute::before {
     content: var(--tw-content);

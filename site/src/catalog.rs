@@ -73,6 +73,12 @@ pub const CATEGORIES: &[Category] = &[
         description: "Toggle Group whose root owns the pressed item, or items.",
         feature: "toggle-group",
       },
+      Component {
+        slug: "toolbar",
+        title: "Toolbar",
+        description: "Accessible composite toolbar with roving arrow-key focus and semantic separators.",
+        feature: "toolbar",
+      },
     ],
   },
   Category {
@@ -90,6 +96,12 @@ pub const CATEGORIES: &[Category] = &[
         title: "Checkbox",
         description: "Checkbox component with checked and disabled states.",
         feature: "checkbox",
+      },
+      Component {
+        slug: "color-picker",
+        title: "Color Picker",
+        description: "Compact hex color input with native swatch trigger and preset swatches.",
+        feature: "color-picker",
       },
       Component {
         slug: "date-picker",

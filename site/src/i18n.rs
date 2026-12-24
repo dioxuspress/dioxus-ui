@@ -388,6 +388,13 @@ fn zh_component_meta(slug: &str) -> Option<(&'static str, &'static str)> {
     "megamenu" => ("Megamenu 超级菜单", "支持多栏分组、Escape 关闭与安全链接过滤的导航展开面板。"),
     "navbar" => ("Navbar 导航栏", "提供左、中、右三栏插槽的顶部应用导航栏容器。"),
     "validator" => ("Validator 表单校验", "声明式包裹表单控件并配合无障碍提示文本的校验容器。"),
+    "color-picker" => (
+      "Color Picker 颜色选择器",
+      "集成原生取色器、规范化十六进制输入与预设色块的紧凑颜色选择控件。",
+    ),
+    "toolbar" => {
+      ("Toolbar 工具栏", "基于单 Tab 停留点与方向键漫游焦点的无障碍复合动作与开关工具栏。")
+    }
     "join" => ("Join 组合拼接", "将相邻输入框、按钮或选择器圆角无缝拼接的布局容器。"),
     "link" => ("Link 链接", "支持语义配色、下划线模式与安全 URL 过滤的链接组件。"),
     "loading" => (
@@ -648,6 +655,8 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "All semantic tones" => "全部语义色调与尺寸",
     "Sizes and accessible labels" => "尺寸阶梯与无障碍标签",
     "Tilt intensity comparison" => "3D 倾斜强度对比",
+    "Swatches and hex input" => "预设色块与十六进制输入",
+    "Workbench controls" => "工作台操作工具栏",
     _ => return None,
   })
 }

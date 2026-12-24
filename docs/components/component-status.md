@@ -13,22 +13,22 @@ parity.
 
 ## Summary
 
-- Public components: 100
-- Registry entries: 125
+- Public components: 102
+- Registry entries: 127
 - Source-copy helpers: anchored-overlay, calendar-grid, choice, class-merge, class-merge-table, default-attribute, density, dialog-labels, dismiss-timer, element-id, hover-open, layer, listbox, media-query, menu-marks, menu-radio, menu-sub, modal-focus, overlay, overlay-root, root-state, roving-group, safe-url, script, utils
-- Templates: 125
-- Crate modules: 100
-- Crate features: 100
-- Component docs pages: 100
-- Complete local wiring: 100
+- Templates: 127
+- Crate modules: 102
+- Crate features: 102
+- Component docs pages: 102
+- Complete local wiring: 102
 - Incomplete local wiring: 0
 
 ## Category Counts
 
 | Category | Components |
 | --- | ---: |
-| Actions | 9 |
-| Forms | 21 |
+| Actions | 10 |
+| Forms | 22 |
 | Overlays | 11 |
 | Navigation | 13 |
 | Layout | 18 |
@@ -49,6 +49,7 @@ parity.
 | Theme Controller | Actions | yes | yes | yes | yes | yes | yes | yes |
 | Toggle | Actions | yes | yes | yes | yes | yes | yes | yes |
 | Toggle Group | Actions | yes | yes | yes | yes | yes | yes | yes |
+| Toolbar | Actions | yes | yes | yes | yes | yes | yes | yes |
 | Avatar | Data Display | yes | yes | yes | yes | yes | yes | yes |
 | Badge | Data Display | yes | yes | yes | yes | yes | yes | yes |
 | Chart | Data Display | yes | yes | yes | yes | yes | yes | yes |
@@ -74,6 +75,7 @@ parity.
 | Toast | Feedback | yes | yes | yes | yes | yes | yes | yes |
 | Calendar | Forms | yes | yes | yes | yes | yes | yes | yes |
 | Checkbox | Forms | yes | yes | yes | yes | yes | yes | yes |
+| Color Picker | Forms | yes | yes | yes | yes | yes | yes | yes |
 | Date Picker | Forms | yes | yes | yes | yes | yes | yes | yes |
 | Date Time Picker | Forms | yes | yes | yes | yes | yes | yes | yes |
 | Field | Forms | yes | yes | yes | yes | yes | yes | yes |
@@ -154,6 +156,7 @@ parity.
 | Theme Controller | Actions | [docs](theme-controller.md) | `dxui add theme-controller` | `theme-controller` | `crates/dioxus-shadcn-cli/templates/theme_controller.rs` | `src/components/ui/theme_controller.rs` |
 | Toggle | Actions | [docs](toggle.md) | `dxui add toggle` | `toggle` | `crates/dioxus-shadcn-cli/templates/toggle.rs` | `src/components/ui/toggle.rs` |
 | Toggle Group | Actions | [docs](toggle-group.md) | `dxui add toggle-group` | `toggle-group` | `crates/dioxus-shadcn-cli/templates/toggle_group.rs` | `src/components/ui/toggle_group.rs` |
+| Toolbar | Actions | [docs](toolbar.md) | `dxui add toolbar` | `toolbar` | `crates/dioxus-shadcn-cli/templates/toolbar.rs` | `src/components/ui/toolbar.rs` |
 | Avatar | Data Display | [docs](avatar.md) | `dxui add avatar` | `avatar` | `crates/dioxus-shadcn-cli/templates/avatar.rs` | `src/components/ui/avatar.rs` |
 | Badge | Data Display | [docs](badge.md) | `dxui add badge` | `badge` | `crates/dioxus-shadcn-cli/templates/badge.rs` | `src/components/ui/badge.rs` |
 | Chart | Data Display | [docs](chart.md) | `dxui add chart` | `chart` | `crates/dioxus-shadcn-cli/templates/chart.rs` | `src/components/ui/chart.rs` |
@@ -179,6 +182,7 @@ parity.
 | Toast | Feedback | [docs](toast.md) | `dxui add toast` | `toast` | `crates/dioxus-shadcn-cli/templates/toast.rs` | `src/components/ui/toast.rs` |
 | Calendar | Forms | [docs](calendar.md) | `dxui add calendar` | `calendar` | `crates/dioxus-shadcn-cli/templates/calendar.rs` | `src/components/ui/calendar.rs` |
 | Checkbox | Forms | [docs](checkbox.md) | `dxui add checkbox` | `checkbox` | `crates/dioxus-shadcn-cli/templates/checkbox.rs` | `src/components/ui/checkbox.rs` |
+| Color Picker | Forms | [docs](color-picker.md) | `dxui add color-picker` | `color-picker` | `crates/dioxus-shadcn-cli/templates/color_picker.rs` | `src/components/ui/color_picker.rs` |
 | Date Picker | Forms | [docs](date-picker.md) | `dxui add date-picker` | `date-picker` | `crates/dioxus-shadcn-cli/templates/date_picker.rs` | `src/components/ui/date_picker.rs` |
 | Date Time Picker | Forms | [docs](date-time-picker.md) | `dxui add date-time-picker` | `date-time-picker` | `crates/dioxus-shadcn-cli/templates/date_time_picker.rs` | `src/components/ui/date_time_picker.rs` |
 | Field | Forms | [docs](field.md) | `dxui add field` | `field` | `crates/dioxus-shadcn-cli/templates/field.rs` | `src/components/ui/field.rs` |

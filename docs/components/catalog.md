@@ -10,7 +10,7 @@ The catalog is derived from registry entries, templates, component docs,
 crate features, and crate modules. It intentionally does not include visual
 preview routes, screenshot artifacts, or generated JSON metadata.
 
-Public components: 100
+Public components: 102
 
 ## Groups
 
@@ -25,11 +25,13 @@ Public components: 100
 - [Theme Controller](theme-controller.md): Applies, follows, and remembers the color theme on the document root.
 - [Toggle](toggle.md): Toggle component for controlled pressed button states.
 - [Toggle Group](toggle-group.md): Toggle Group whose root owns the pressed item, or items.
+- [Toolbar](toolbar.md): Accessible composite toolbar with roving arrow-key focus and semantic separators.
 
 ### Forms
 
 - [Calendar](calendar.md): Calendar components backed by pure date grid primitives.
 - [Checkbox](checkbox.md): Checkbox component with checked and disabled states.
+- [Color Picker](color-picker.md): Compact hex color input with native swatch trigger and preset swatches.
 - [Date Picker](date-picker.md): Date Picker trigger, value, and popover content parts for composing Calendar.
 - [Date Time Picker](date-time-picker.md): Date Time Picker with calendar+time columns, standalone TimePicker, and full-wheel DateTimeWheel.
 - [Field](field.md): Form field layout composition parts.
@@ -161,6 +163,7 @@ Public components: 100
 | [Checkbox](checkbox.md) | Checkbox component with checked and disabled states. | `dxui add checkbox` | `checkbox` | `crates/dioxus-shadcn-cli/templates/checkbox.rs` | `src/components/ui/checkbox.rs` |
 | [Code Tabs](code-tabs.md) | Underlined code comparison tabs with roving keyboard navigation and code panels. | `dxui add code-tabs` | `code-tabs` | `crates/dioxus-shadcn-cli/templates/code_tabs.rs` | `src/components/ui/code_tabs.rs` |
 | [Collapsible](collapsible.md) | Collapsible section whose root owns whether it is open. | `dxui add collapsible` | `collapsible` | `crates/dioxus-shadcn-cli/templates/collapsible.rs` | `src/components/ui/collapsible.rs` |
+| [Color Picker](color-picker.md) | Compact hex color input with native swatch trigger and preset swatches. | `dxui add color-picker` | `color-picker` | `crates/dioxus-shadcn-cli/templates/color_picker.rs` | `src/components/ui/color_picker.rs` |
 | [Combobox](combobox.md) | Controlled searchable selection parts backed by popover primitive configuration. | `dxui add combobox` | `combobox` | `crates/dioxus-shadcn-cli/templates/combobox.rs` | `src/components/ui/combobox.rs` |
 | [Command](command.md) | Command list whose root links the input to the list and highlights options. | `dxui add command` | `command` | `crates/dioxus-shadcn-cli/templates/command.rs` | `src/components/ui/command.rs` |
 | [Context Menu](context-menu.md) | Controlled context menu parts backed by dropdown primitive configuration. | `dxui add context-menu` | `context-menu` | `crates/dioxus-shadcn-cli/templates/context_menu.rs` | `src/components/ui/context_menu.rs` |
@@ -238,6 +241,7 @@ Public components: 100
 | [Toast](toast.md) | Controlled toast notification parts and queue helpers. | `dxui add toast` | `toast` | `crates/dioxus-shadcn-cli/templates/toast.rs` | `src/components/ui/toast.rs` |
 | [Toggle](toggle.md) | Toggle component for controlled pressed button states. | `dxui add toggle` | `toggle` | `crates/dioxus-shadcn-cli/templates/toggle.rs` | `src/components/ui/toggle.rs` |
 | [Toggle Group](toggle-group.md) | Toggle Group whose root owns the pressed item, or items. | `dxui add toggle-group` | `toggle-group` | `crates/dioxus-shadcn-cli/templates/toggle_group.rs` | `src/components/ui/toggle_group.rs` |
+| [Toolbar](toolbar.md) | Accessible composite toolbar with roving arrow-key focus and semantic separators. | `dxui add toolbar` | `toolbar` | `crates/dioxus-shadcn-cli/templates/toolbar.rs` | `src/components/ui/toolbar.rs` |
 | [Tooltip](tooltip.md) | Tooltip content component backed by primitive configuration types. | `dxui add tooltip` | `tooltip` | `crates/dioxus-shadcn-cli/templates/tooltip.rs` | `src/components/ui/tooltip.rs` |
 | [Tree](tree.md) | Tree of items that expand and collapse, with WAI-ARIA tree keyboard navigation. | `dxui add tree` | `tree` | `crates/dioxus-shadcn-cli/templates/tree.rs` | `src/components/ui/tree.rs` |
 | [Typography](typography.md) | Styled semantic typography parts. | `dxui add typography` | `typography` | `crates/dioxus-shadcn-cli/templates/typography.rs` | `src/components/ui/typography.rs` |

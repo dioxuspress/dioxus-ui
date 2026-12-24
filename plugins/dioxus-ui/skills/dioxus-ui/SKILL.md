@@ -9,7 +9,7 @@ Follow this 5-step workflow whenever working with `dioxus-shadcn` (`dioxus-ui`) 
 
 Reference files bundled inside this plugin (`${CLAUDE_PLUGIN_ROOT}/skills/dioxus-ui/references/`):
 
-- [catalog.md](references/catalog.md) — All 100 public components, categories, Cargo features, Rust module names, and `dxui add` commands.
+- [catalog.md](references/catalog.md) — All 102 public components, categories, Cargo features, Rust module names, and `dxui add` commands.
 - [blocks.md](references/blocks.md) — All 11 full-screen blocks, commands, and required component dependencies.
 - [themes.md](references/themes.md) — All 33 WCAG-AA theme presets (`light`/`dark`), semantic tokens, and dark-mode patterns.
 - [api-patterns.md](references/api-patterns.md) — Dioxus 0.7 RSX conventions, controlled/uncontrolled state, `merge_classes`, `DensityProvider`, and no-`'unsafe-eval'` CSP guidance.
