@@ -8,6 +8,46 @@ for commit messages.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-24
+
+Version 0.10.0 ships canvas workbench overlay and input ergonomics alongside
+narrow-sidebar layout fixes across `ContextMenu`, `NumberInput`, `Command`,
+`Badge`, `Menubar`, `Tree`, and `anchored_overlay` (RFC 0085, strictly synced
+between `dioxus-shadcn` and `dioxus-shadcn-cli` templates).
+
+### Added
+- `ContextMenu`: optional `anchor_point: Option<(f64, f64)>` on
+  `ContextMenuContent` to anchor context menus at programmatic viewport
+  coordinates with live point repositioning through `anchored_overlay`
+  (RFC 0085).
+- `NumberInput`: `NumberInputSize` (`Xs`, `Sm`, `Md` default),
+  `number_input_sized_class`, `size` prop, and discrete
+  `on_value_commit: Option<EventHandler<f64>>` invoked on step button clicks,
+  `ArrowUp` / `ArrowDown` / `Home` / `End`, `Enter`, and `blur` (RFC 0085).
+- `Command`: zero-dependency `command_fuzzy_score(label, query) -> Option<u32>`
+  and `command_fuzzy_matches(label, query) -> bool` helpers alongside existing
+  substring `command_matches` (RFC 0085).
+- `ContextMenuContent`, `ContextMenuItem`, `Command`, `CommandItem`, and
+  `Badge`: forward extra HTML/ARIA/test `..attributes` (RFC 0085).
+
+### Fixed
+- `Tree`: add `min-w-0` to `TREE_BASE_CLASS`, `TREE_GROUP_BASE_CLASS`,
+  `TREE_ITEM_BASE_CLASS`, and `TREE_ITEM_ROW_BASE_CLASS` so `truncate` and
+  `line-clamp-*` labels constrain cleanly inside narrow CSS grid sidebars
+  instead of clipping mid-character.
+- `context_menu_key_script` and `menubar_script`: guard disconnect
+  `MutationObserver` callbacks with
+  `records.some((record) => record.removedNodes.length > 0)` to skip unrelated
+  DOM insertions (RFC 0085).
+
+### Changed
+- **Migration (`0.9.x` → `0.10.0`)**: All existing RSX call sites remain
+  source-compatible because every new component prop uses `#[props(default)]`.
+  Code constructing `BadgeProps`, `CommandProps`, `CommandItemProps`,
+  `ContextMenuContentProps`, `ContextMenuItemProps`, or `NumberInputProps`
+  struct literals directly should add the new fields (`attributes`,
+  `anchor_point`, `size`, `on_value_commit`).
+
 ## [0.9.0] - 2026-12-18
 
 Version 0.9.0 ships reader workstation ergonomics and fixes across `Popover`,
