@@ -37,7 +37,7 @@ about the rest.
 you pass `--overwrite`, and says which files it kept. `dxui diff [<name>...]`
 shows how your copies, all of them unless you name some, differ from the
 templates of the installed CLI.
-`dxui list` prints the 100 components. Copied
+`dxui list` prints the 102 components. Copied
 components depend only on `dioxus`.
 
 `dxui add` also takes a block, a whole screen such as `login`: it copies the
@@ -81,7 +81,7 @@ also writes an `@source` line for the crate's source, after the import, from
 
 ```css
 @import "tailwindcss";
-@source "/home/me/.cargo/registry/src/index.crates.io-…/dioxus-shadcn-0.10.0/src";
+@source "/home/me/.cargo/registry/src/index.crates.io-…/dioxus-shadcn-0.10.1/src";
 ```
 
 The path names one version, so run `dxui init` again after upgrading the
@@ -119,7 +119,7 @@ stylesheet; set `data-theme="nord"` on any element to theme its subtree.
 
 Accordion, Alert, Alert Dialog, Aspect Ratio, Attachment, Aura, Avatar, Badge,
 Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart,
-Checkbox, Code Tabs, Collapsible, Combobox, Command, Context Menu, Countdown,
+Checkbox, Code Tabs, Collapsible, Color Picker, Combobox, Command, Context Menu, Countdown,
 Data Table, Date Picker, Date Time Picker, Dialog, Diff, Direction, Dock,
 Drawer, Dropdown, Empty, Fab, Field, File Input, Filter, Footer, Hero, Hover
 3D, Hover Card, Hover Gallery, Indicator, Input, Input Group, Input OTP, Item,
@@ -129,7 +129,7 @@ Number Input, Pagination, Popover, Progress, Radial Progress, Radio Group,
 Rating, Resizable, Scroll Area, Select, Separator, Sheet, Sidebar, Skeleton,
 Slider, Sonner, Spinner, Stack, Stat, Status, Steps, Swap, Switch, Table, Tabs,
 Tags Input, Text Rotate, Textarea, Theme Controller, Timeline, Toast, Toggle,
-Toggle Group, Tooltip, Tree, Typography, and Validator.
+Toggle Group, Toolbar, Tooltip, Tree, Typography, and Validator.
 
 Components are controlled: the app owns state such as `open` or `value` and
 receives changes through callbacks such as `on_open_change`. Overlays handle

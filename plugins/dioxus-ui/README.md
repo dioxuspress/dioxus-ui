@@ -2,11 +2,11 @@
 
 Official, maintainer-owned Claude Code plugin for [`dioxus-shadcn`](https://github.com/dioxuspress/dioxus-ui) (`dioxus-ui`).
 
-It equips Claude Code with a single component-focused skill and compact, source-generated references covering all **100 components**, **11 screen blocks**, **33 WCAG-AA theme presets**, crate-mode vs. source-copy (`dxui`) workflows, and Dioxus 0.7 API conventions.
+It equips Claude Code with a single component-focused skill and compact, source-generated references covering all **102 components**, **11 screen blocks**, **33 WCAG-AA theme presets**, crate-mode vs. source-copy (`dxui`) workflows, and Dioxus 0.7 API conventions.
 
 ## Supported Versions & Release Alignment
 
-- **Plugin version**: `0.10.0` (version-locked to `Cargo.toml` `[workspace.package].version`)
+- **Plugin version**: `0.10.1` (version-locked to `Cargo.toml` `[workspace.package].version`)
 - **Supported library & CLI**: `dioxus-shadcn` `0.10.x`, `dioxus-shadcn-cli` (`dxui`) `0.10.x`, Dioxus `0.7.x`, Rust `1.88+`, Tailwind CSS v4
 - **How guidance stays aligned with releases**:
   - The plugin lives in the same repository as `dioxus-shadcn` and is version-bumped alongside crate releases.
