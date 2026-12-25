@@ -8,6 +8,31 @@ for commit messages.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-25
+
+Version 0.10.1 expands the library from 100 to 102 public components with two
+general-purpose workbench primitives (`ColorPicker` / `ColorSwatch` and
+`Toolbar`, RFC 0086, strictly synced between `dioxus-shadcn` and
+`dioxus-shadcn-cli` templates) while preserving full `0.10.x` semver
+compatibility across all existing crate APIs.
+
+### Added
+- `ColorPicker` & `ColorSwatch` (`color-picker` feature / `dxui add color-picker`):
+  controlled hex color input paired with a native `<input type="color">`
+  trigger, optional preset swatches (`ColorSwatchOption`), compact and default
+  sizes (`ColorPickerSize::{Sm, Md}`), `normalize_hex_color(raw) -> Option<String>`,
+  automatic `aria-invalid` reporting for incomplete/malformed hex drafts,
+  `allow_empty` clearing, and discrete `on_value_change` (live preview) vs.
+  `on_value_commit` (single Undo snapshot) callbacks (RFC 0086).
+- `Toolbar` (`toolbar` feature / `dxui add toolbar`): WAI-ARIA `role="toolbar"`
+  composite bar built on the CSP-safe `roving_group` runtime with
+  `Toolbar`, `ToolbarGroup`, `ToolbarButton` (action button without
+  `aria-pressed`), `ToolbarToggle` (`aria-pressed="true|false"`), and
+  `ToolbarSeparator` with perpendicular `aria-orientation` (RFC 0086).
+- Bilingual EN/ZH component docs, live showcase examples
+  (`color_picker_swatches`, `toolbar_workbench`), generated Tailwind CSS, and
+  synchronized Claude Code plugin catalog references for all 102 components.
+
 ## [0.10.0] - 2026-12-24
 
 Version 0.10.0 ships canvas workbench overlay and input ergonomics alongside
