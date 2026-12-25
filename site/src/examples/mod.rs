@@ -215,6 +215,8 @@ examples! {
   footer_newsletter => FooterNewsletterDemo, "footer", "Newsletter subscription";
   megamenu_columns => MegamenuColumnsDemo, "megamenu", "Megamenu columns";
   validator_states => ValidatorStatesDemo, "validator", "Validation states";
+  color_picker_swatches => ColorPickerSwatchesDemo, "color-picker", "Swatches and hex input";
+  toolbar_workbench => ToolbarWorkbenchDemo, "toolbar", "Workbench controls";
 }
 
 #[cfg(test)]

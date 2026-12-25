@@ -149,6 +149,7 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["button
 | [Chart](chart.md) | `dxui add chart` | `chart` | SVG line/bar/area composition parts |
 | [Code Tabs](code-tabs.md) | `dxui add code-tabs` | `code-tabs` | Underlined code comparison tabs |
 | [Collapsible](collapsible.md) | `dxui add collapsible` | `collapsible` | Controlled disclosure parts |
+| [Color Picker](color-picker.md) | `dxui add color-picker` | `color-picker` | Compact hex input with native swatch trigger and presets |
 | [Command](command.md) | `dxui add command` | `command` | Active descendant command parts |
 | [Combobox](combobox.md) | `dxui add combobox` | `combobox` | Popover-backed searchable choice parts |
 | [Context Menu](context-menu.md) | `dxui add context-menu` | `context-menu` | Dropdown-backed menu parts |
@@ -225,6 +226,7 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["button
 | [Timeline](timeline.md) | `dxui add timeline` | `timeline` | Ordered event timeline parts |
 | [Toggle](toggle.md) | `dxui add toggle` | `toggle` | Controlled styled part |
 | [Toggle Group](toggle-group.md) | `dxui add toggle-group` | `toggle-group` | Primitive-backed styled parts |
+| [Toolbar](toolbar.md) | `dxui add toolbar` | `toolbar` | Composite action & toggle bar with roving focus |
 | [Toast](toast.md) | `dxui add toast` | `toast` | Controlled notification parts |
 | [Tooltip](tooltip.md) | `dxui add tooltip` | `tooltip` | Primitive config + styled part |
 | [Tree](tree.md) | `dxui add tree` | `tree` | Nested items with tree keyboard navigation |

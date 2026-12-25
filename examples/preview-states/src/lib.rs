@@ -925,6 +925,22 @@ pub const COMPONENT_PREVIEW_TARGETS: &[ComponentPreviewTarget] = &[
     coverage_level: "static",
     notes: "Rendered markup and class-state coverage target.",
   },
+  ComponentPreviewTarget {
+    component: "color-picker",
+    label: "Color Picker",
+    panel: "forms",
+    test_id: "component-preview-color-picker",
+    coverage_level: "controlled",
+    notes: "Controlled rendered state target; hex validation and swatch commits remain app-owned.",
+  },
+  ComponentPreviewTarget {
+    component: "toolbar",
+    label: "Toolbar",
+    panel: "actions",
+    test_id: "component-preview-toolbar",
+    coverage_level: "controlled",
+    notes: "Controlled rendered state target; roving arrow-key navigation shares the roving group runtime.",
+  },
 ];
 
 pub fn preview_lines(target: PreviewTarget) -> Vec<PreviewLine> {

@@ -11,7 +11,7 @@ It does not create rendered routes, router code, screenshots, or generated JSON.
 For source preview route metadata, see the
 [Source Preview Manifest](source-preview.md).
 
-Component routes: 100
+Component routes: 102
 Category routes: 8
 
 ## Top-level Routes
@@ -59,6 +59,7 @@ Category routes: 8
 | [Checkbox](checkbox.md) | /components/checkbox | docs/components/checkbox.md | /components#category-forms | /components/checkbox/source |
 | [Code Tabs](code-tabs.md) | /components/code-tabs | docs/components/code-tabs.md | /components#category-navigation | /components/code-tabs/source |
 | [Collapsible](collapsible.md) | /components/collapsible | docs/components/collapsible.md | /components#category-layout | /components/collapsible/source |
+| [Color Picker](color-picker.md) | /components/color-picker | docs/components/color-picker.md | /components#category-forms | /components/color-picker/source |
 | [Combobox](combobox.md) | /components/combobox | docs/components/combobox.md | /components#category-overlays | /components/combobox/source |
 | [Command](command.md) | /components/command | docs/components/command.md | /components#category-actions | /components/command/source |
 | [Context Menu](context-menu.md) | /components/context-menu | docs/components/context-menu.md | /components#category-overlays | /components/context-menu/source |
@@ -136,6 +137,7 @@ Category routes: 8
 | [Toast](toast.md) | /components/toast | docs/components/toast.md | /components#category-feedback | /components/toast/source |
 | [Toggle](toggle.md) | /components/toggle | docs/components/toggle.md | /components#category-actions | /components/toggle/source |
 | [Toggle Group](toggle-group.md) | /components/toggle-group | docs/components/toggle-group.md | /components#category-actions | /components/toggle-group/source |
+| [Toolbar](toolbar.md) | /components/toolbar | docs/components/toolbar.md | /components#category-actions | /components/toolbar/source |
 | [Tooltip](tooltip.md) | /components/tooltip | docs/components/tooltip.md | /components#category-overlays | /components/tooltip/source |
 | [Tree](tree.md) | /components/tree | docs/components/tree.md | /components#category-navigation | /components/tree/source |
 | [Typography](typography.md) | /components/typography | docs/components/typography.md | /components#category-data-display | /components/typography/source |

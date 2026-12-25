@@ -1,0 +1,16 @@
+{
+  "name": "toolbar",
+  "description": "Accessible composite toolbar with roving arrow-key focus and semantic separators.",
+  "files": [
+    {
+      "source": "templates/toolbar.rs",
+      "target": "src/components/ui/toolbar.rs"
+    }
+  ],
+  "dependencies": [
+    "density",
+    "roving-group",
+    "utils"
+  ],
+  "assets": []
+}

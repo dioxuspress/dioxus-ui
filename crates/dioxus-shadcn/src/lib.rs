@@ -61,6 +61,9 @@ pub mod code_tabs;
 #[cfg(feature = "collapsible")]
 pub mod collapsible;
 
+#[cfg(feature = "color-picker")]
+pub mod color_picker;
+
 #[cfg(feature = "command")]
 pub mod command;
 
@@ -115,6 +118,7 @@ pub mod dialog;
   feature = "theme-controller",
   feature = "toast",
   feature = "toggle-group",
+  feature = "toolbar",
   feature = "tooltip",
   feature = "tree"
 ))]
@@ -281,7 +285,8 @@ mod layer;
   feature = "code-tabs",
   feature = "radio-group",
   feature = "tabs",
-  feature = "toggle-group"
+  feature = "toggle-group",
+  feature = "toolbar"
 ))]
 mod roving_group;
 #[cfg(any(
@@ -325,6 +330,7 @@ mod safe_url;
   feature = "theme-controller",
   feature = "toast",
   feature = "toggle-group",
+  feature = "toolbar",
   feature = "tooltip",
   feature = "tree",
   feature = "text-rotate"
@@ -432,6 +438,9 @@ pub mod textarea;
 
 #[cfg(feature = "table")]
 pub mod table;
+
+#[cfg(feature = "toolbar")]
+pub mod toolbar;
 
 #[cfg(feature = "accordion")]
 pub use accordion::{
@@ -584,7 +593,7 @@ pub use dialog::{
   DialogTitle, DialogTrigger, DismissBehavior, FocusReturn, FocusStrategy, PortalTarget,
   dialog_content_class, dialog_overlay_class,
 };
-#[cfg(any(feature = "radio-group", feature = "toggle-group"))]
+#[cfg(any(feature = "radio-group", feature = "toggle-group", feature = "toolbar"))]
 pub use dioxus_shadcn_primitives::{FocusMove, NavigationOrientation, RovingFocusItem};
 #[cfg(feature = "slider")]
 pub use dioxus_shadcn_primitives::{SliderKeyMove, SliderState};
@@ -894,6 +903,11 @@ pub use code_tabs::{
   CodeTabs, CodeTabsActivation, CodeTabsContent, CodeTabsList, CodeTabsTrigger, code_tabs_class,
   code_tabs_content_class, code_tabs_list_class, code_tabs_trigger_class,
 };
+#[cfg(feature = "color-picker")]
+pub use color_picker::{
+  ColorPicker, ColorPickerSize, ColorSwatch, ColorSwatchOption, color_picker_class,
+  color_swatch_class, normalize_hex_color,
+};
 #[cfg(feature = "switch")]
 pub use switch::{
   Switch, SwitchSize, switch_class, switch_sized_class, switch_thumb_class,
@@ -922,6 +936,11 @@ pub use toggle::{Toggle, ToggleSize, ToggleVariant, toggle_class};
 #[cfg(feature = "toggle-group")]
 pub use toggle_group::{
   ToggleGroup, ToggleGroupItem, ToggleGroupType, toggle_group_class, toggle_group_item_class,
+};
+#[cfg(feature = "toolbar")]
+pub use toolbar::{
+  Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator, ToolbarToggle, toolbar_button_class,
+  toolbar_class, toolbar_group_class, toolbar_separator_class,
 };
 #[cfg(feature = "tooltip")]
 pub use tooltip::{

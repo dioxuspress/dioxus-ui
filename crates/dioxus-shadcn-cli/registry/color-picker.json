@@ -1,0 +1,15 @@
+{
+  "name": "color-picker",
+  "description": "Compact hex color input with native swatch trigger and preset swatches.",
+  "files": [
+    {
+      "source": "templates/color_picker.rs",
+      "target": "src/components/ui/color_picker.rs"
+    }
+  ],
+  "dependencies": [
+    "density",
+    "utils"
+  ],
+  "assets": []
+}

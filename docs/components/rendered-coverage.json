@@ -100,6 +100,8 @@
     { "component": "navbar", "label": "Navbar", "category": "navigation", "panel": "navigation", "test_id": "component-preview-navbar", "coverage_level": "static", "notes": "Rendered markup and class-state coverage target." },
     { "component": "stack", "label": "Stack", "category": "layout", "panel": "layout", "test_id": "component-preview-stack", "coverage_level": "static", "notes": "Rendered markup and class-state coverage target." },
     { "component": "text-rotate", "label": "Text Rotate", "category": "data-display", "panel": "data-display", "test_id": "component-preview-text-rotate", "coverage_level": "static", "notes": "Rendered markup and class-state coverage target." },
-    { "component": "validator", "label": "Validator", "category": "forms", "panel": "forms", "test_id": "component-preview-validator", "coverage_level": "static", "notes": "Rendered markup and class-state coverage target." }
+    { "component": "validator", "label": "Validator", "category": "forms", "panel": "forms", "test_id": "component-preview-validator", "coverage_level": "static", "notes": "Rendered markup and class-state coverage target." },
+    { "component": "color-picker", "label": "Color Picker", "category": "forms", "panel": "forms", "test_id": "component-preview-color-picker", "coverage_level": "controlled", "notes": "Controlled rendered state target; hex validation and swatch commits remain app-owned." },
+    { "component": "toolbar", "label": "Toolbar", "category": "actions", "panel": "actions", "test_id": "component-preview-toolbar", "coverage_level": "controlled", "notes": "Controlled rendered state target; roving arrow-key navigation shares the roving group runtime." }
   ]
 }

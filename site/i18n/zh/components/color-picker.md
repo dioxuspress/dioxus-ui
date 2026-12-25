@@ -1,0 +1,35 @@
+## API 概览
+
+- `ColorPicker`
+- `ColorPickerSize`
+- `ColorSwatch`
+- `ColorSwatchOption`
+- `normalize_hex_color`
+- `color_picker_class`
+- `color_swatch_class`
+
+```rust
+let mut color = use_signal(|| "#2563EB".to_string());
+let swatches = vec![
+  ColorSwatchOption::new("Blue", "#2563EB"),
+  ColorSwatchOption::new("Green", "#059669"),
+  ColorSwatchOption::new("Purple", "#7C3AED"),
+];
+
+rsx! {
+  ColorPicker {
+    "aria-label": "Stroke color",
+    size: ColorPickerSize::Sm,
+    value: color(),
+    swatches,
+    on_value_change: move |next| color.set(next),
+    on_value_commit: move |next| color.set(next),
+  }
+}
+```
+
+`size` 支持 `ColorPickerSize::Sm`（32px，与 `InputSize::Sm` 及 `NumberInputSize::Sm` 对齐，适合紧凑属性检查器）与 `ColorPickerSize::Md`（40px 默认高度）。输入过程中组件保留未输完的草稿（如 `"#25"`）不中断光标，对非法非空值自动标记 `aria-invalid="true"`；有效十六进制编辑与原生取色器拖拽触发 `on_value_change` 实时预览，而色板点击、原生取色器 `change`、`Enter` 与失焦则统一规范为大写 `#RRGGBB` 并触发 `on_value_commit`（方便记录单条 Undo 快照）。设置 `allow_empty: true` 可允许清空为 `""` 以恢复主题继承色。
+
+## 无障碍说明
+
+原生 `<input type="color">` 通过 `picker_label`（默认 `"Pick color"`）提供独立无障碍名称，`aria-label`、`id` 等透传属性落在 `#RRGGBB` 文本输入框上，确保两个控件均有清晰读屏标识。预设色板放置在 `role="group"` 容器内，每个色块为带有 `aria-pressed="true|false"` 与装饰性圆点（`aria-hidden="true"`）的原生 `<button type="button">`，并遵循触控密度规范（[RFC 0078](../../../../docs/rfcs/0078-touch-density.md)）与无 `'unsafe-eval'` CSP 策略（[RFC 0086](../../../../docs/rfcs/0086-color-picker-and-toolbar-workbench-primitives.md)）。

@@ -437,6 +437,7 @@ only.
 - [RFC 0083: Desktop Workstation Ergonomics and Fixes](docs/rfcs/0083-desktop-workstation-ergonomics-and-fixes.md)
 - [RFC 0084: Reader Workstation Ergonomics and Fixes](docs/rfcs/0084-reader-workstation-ergonomics-and-fixes.md)
 - [RFC 0085: Canvas Workbench Overlay and Input Ergonomics](docs/rfcs/0085-canvas-workbench-overlay-and-input-ergonomics.md)
+- [RFC 0086: Color Picker and Toolbar Workbench Primitives](docs/rfcs/0086-color-picker-and-toolbar-workbench-primitives.md)
 
 ## Verification Shortcuts
 
