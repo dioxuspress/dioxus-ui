@@ -205,6 +205,21 @@ Chromium checks applied styles, rename and focus return, sorting, filtering
 and row selection under strict CSP. These checks use local packages and
 cached dependencies. They do not verify a published tarball.
 
+Repeat the two Web commands with `--customize` to exercise a consumer
+edit after the clipboard comparison.
+
+```bash
+npm run verify:example-installs -- --run --customize
+npm run verify:example-installs -- --run --customize --copy
+```
+
+The script adds `rounded-[13px] px-[19px]` to the app's Input and runs
+`dxui theme add nord dracula`. The computed radius and padding must
+survive both themes while the background changes. The test verifies
+normal transitions and both opt-outs on the field, Dialog, checkboxes
+and rows. The app then completes its original interactions with motion
+off. Run one command at a time because the servers share ports.
+
 ## Example Smoke Gate
 
 Run after changes to Web or Desktop examples, component demo output, or expanded

@@ -2,11 +2,10 @@
 
 ## Component experience after 0.10.1
 
-The planning baseline is `v0.10.1` on Dioxus 0.7. M228 and M229 cover
-the first round of interaction fixes and installable examples. Follow
-[the active plan](../TODOs.md#active-plan) for current progress and the
-next task. Release numbers, a Dioxus upgrade and the 1.0 candidate schedule
-remain separate decisions.
+The planning baseline is `v0.10.1` on Dioxus 0.7. The development branch
+includes `v0.11.0` and the [M228–M235 changes](../TODOs.md#active-plan).
+Release numbers, a Dioxus upgrade and the 1.0 candidate schedule remain
+separate decisions.
 
 A useful end-to-end test is a developer finding Dialog, trying a form and
 installing it in a fresh app. They can start with the bare component,
@@ -30,6 +29,99 @@ behavior, styled components own Dioxus state and interaction, the CLI resolves
 copy dependencies, and the site owns example composition. Preserve source
 parity, semantic class overrides, SSR and CSP. Start with opt-in visual and
 CSS changes so existing consumers can compare or roll back independently.
+
+### M235 adoption results
+
+The 2026-12-27 checks use the local crate and CLI, the workspace lockfile
+and Dioxus 0.7.10. For reproduction see [consumer projects](quality-gates.md#isolated-site-examples),
+[delivery](quality-gates.md#selective-delivery) and the [Pages checks](quality-gates.md#ci-plan).
+The published 0.11.0 CLI supports the site's `dxui init` instructions.
+Use the development CLI for `doctor` and explicit initialization modes.
+
+`npm run verify:delivery` linked ten Web apps twice. The numbers below
+sum optimized WASM and JS gzip bytes, excluding CSS. Both builds agreed.
+
+| Web app | Gzip bytes | Change from crate Button |
+| --- | ---: | ---: |
+| Button from the crate | 211,227 | 0 |
+| Button copied locally | 210,652 | −575 |
+| Button with Dialog enabled but unused | 211,280 | +53 |
+| Button with all 102 features enabled | 211,275 | +48 |
+| Button and a rendered Swap | 213,744 | +2,517 |
+| Button and a rendered Dialog | 242,208 | +30,981 |
+
+In this fixture, unused features retained only tens of bytes. A clickable
+Button still cost 35,633 bytes over its native clickable control. Source
+ownership also has a maintenance cost. The six copied UI files totalled
+125,757 bytes, including 104,355 for the shared class table.
+
+`npm run verify:scoped-css` preserved computed styles with the app's
+own classes in the scan. For Button the compressed stylesheet fell
+from 16,226 to 4,969 bytes (69%). The interactive fixture went from
+16,201 to 5,794 bytes and the mixed source and crate fixture went
+from 16,242 to 6,581 bytes. Recheck the actual app after switching scans.
+
+Eight fresh Web apps passed in Chromium 149. Each installation mode
+ran the Dialog form and the Data Table both as copied and with app
+overrides. English and Chinese clipboard contents matched before the
+edits. The 13 px input radius and 19 px horizontal padding survived
+Nord and Dracula. The first Data Table run left nine color transitions
+enabled under reduced motion. With the [component fix](rfcs/0087-installable-examples.md#m235-consumer-check),
+all nine honor both preferences. Save, focus return, sorting, filtering
+and selection passed with motion disabled.
+
+`npm run verify:release` passed locally in 4 min 29 s with a populated
+cache. It covered 684 workspace tests including template parity, all
+102 features individually, generated fixtures, 59 strict CSP interactions
+and fullstack hydration (135 IDs across three requests and 27 localized
+pairs through reorder). The three library crates passed the API comparison
+with `v0.11.0`. The check makes no publication or deployment.
+
+Outside that aggregate, `npm run verify:controls` passed in the crate and
+copied app. `npm run verify:motion` passed in Chromium 149 and Playwright
+WebKit 26.5, including rapid toggles, nested Dialog focus and cancellation.
+`npm run verify:visual` covered light, dark, 33 presets and 13 Touch controls
+at nine tap points each in both writing directions.
+
+### Remaining limits
+
+- Browser tests cover Chromium and selected Playwright WebKit scenarios.
+  Search uses synthetic IME events. Physical keyboards and IMEs on mobile
+  still need a device pass. The static route text is English until mount.
+- The earlier [native run](rfcs/0090-motion-and-lifecycle.md) passed on
+  macOS. The iOS 27 simulator stopped in UIKit before the app mounted,
+  and the test machine had no Android emulator. Neither platform has a
+  passing interaction result for the new screens.
+- The default Soft hover on Valentine measured 4.21:1 in the
+  [visual review](rfcs/0089-control-behavior-and-visual-design.md).
+  The raised pilot uses a lighter tint. Keep this state under review
+  before changing defaults. Partial utility overlaps and unclassified
+  values still have [override limits](rfcs/0076-user-class-overrides.md).
+- The pinned `dx` 0.7.12 CLI reports a patch mismatch with Dioxus 0.7.10.
+  The tested builds exited successfully. The checks ran locally. Hosted
+  runner behavior and deployment to the live domain remain unverified.
+
+### Migration and rollback
+
+1. Keep the existing feature list when updating the crate. Use the full
+   example dependencies for a complete form. Refresh Tailwind discovery
+   after a path, version or feature change. For a default build, try
+   `dxui init --crate --scoped` and check `dxui doctor`. To return to a
+   broad scan, run `dxui init --crate` and recompile CSS.
+2. For local sources, save the existing files and inspect `dxui diff`.
+   Merge template changes with local edits. Take `class_merge.rs` and
+   `class_merge_table.rs` from the same revision. For reduced motion in
+   the two sample apps, include Input, Checkbox and DataTableRow as well
+   as Button and Dialog. Rebuild Tailwind. See [the change log](../CHANGELOG.md#unreleased)
+   for direct calls to the two blocks with new embedding props.
+3. Enable raised surfaces explicitly. Remove `data-dxui-surface="raised"`
+   to return to the default finish. Use `data-dxui-motion="off"` on a
+   container to suppress supported transitions in its subtree. System
+   reduced motion continues to take precedence.
+4. For a full rollback, restore the app's saved manifest, lockfile, copied
+   modules and CSS input together. Recompile CSS and repeat the affected
+   browser journey. A site rollback can use the previous verified Pages
+   directory independently of any crate release.
 
 ### Motion demand
 

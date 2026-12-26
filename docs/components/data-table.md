@@ -59,3 +59,6 @@ Use semantic `Table` parts or table markup inside `DataTableContainer`.
 Sorted headers map to `aria-sort`, selected rows map to `data-selected`, hidden
 cells use `hidden`, and loading content uses `role="status"`. Filtering,
 keyboard shortcuts, async loading, and virtualization remain app-owned.
+
+`DataTableRow` changes color immediately when the system requests reduced
+motion or an ancestor sets `data-dxui-motion="off"`.

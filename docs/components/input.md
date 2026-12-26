@@ -52,3 +52,6 @@ text, and the app passes it back as `value`. Other attributes, such as
 
 Pair inputs with `Label` and set `invalid` when the field is invalid; it renders
 `aria-invalid` and the destructive border.
+
+`Input` changes color immediately when the system requests reduced
+motion or an ancestor sets `data-dxui-motion="off"`.

@@ -26,6 +26,9 @@ for commit messages.
 
 ### Fixed
 
+- Input, Checkbox and DataTableRow skip color transitions under reduced
+  motion or `data-dxui-motion="off"`. Rebuild Tailwind after updating the
+  crate or merging these three templates into a source copy.
 - Checked Switch thumbs stay on the track in right-to-left layouts with
   either surface treatment.
 - Context Menu, Dropdown and Menubar panels taller than the available

@@ -12,8 +12,12 @@ const { examples: all, roots } = sourceCopies();
 const wiring = "pub mod components {\n  pub mod ui;\n}\n\n";
 const selected = new Set(process.argv.slice(2));
 const runWeb = selected.delete("--run");
+const customize = selected.delete("--customize");
 const clipboard = selected.delete("--clipboard") || runWeb;
 const sourceCopy = selected.delete("--copy");
+if (customize && (!runWeb || [...selected].some((name) => !["dialog_form", "data_table_users"].includes(name)))) {
+  throw new Error("--customize requires --run with the Dialog form or Data Table users");
+}
 const screens = { dashboard: "DashboardBlock", landing: "LandingBlock" };
 const blocks = sourceCopy && runWeb
   ? roots.filter(({ module, block }) => block && selected.has(module) && Object.hasOwn(screens, module))
@@ -141,15 +145,54 @@ function blockRecipe(block) {
   };
 }
 
+async function checkCustomization(page, module) {
+  const { expect } = await import("@playwright/test");
+  const input = page.getByRole("textbox");
+  const colors = new Set();
+  for (const [theme, scheme] of [["nord", "light"], ["dracula", "dark"]]) {
+    await page.evaluate((name) => document.documentElement.dataset.theme = name, theme);
+    await expect(page.locator("html")).toHaveCSS("color-scheme", scheme);
+    await expect(input).toHaveCSS("border-radius", "13px");
+    await expect(input).toHaveCSS("padding-left", "19px");
+    colors.add(await input.evaluate(async (field) => {
+      await Promise.all(field.getAnimations().map((animation) => animation.finished));
+      return getComputedStyle(field).backgroundColor;
+    }));
+  }
+  assert.equal(colors.size, 2, "Input background must follow the theme");
+
+  const dialog = module === "dialog_form";
+  const controls = page.locator(dialog ? 'input, [role="dialog"]' : "input, tbody tr");
+  await expect(controls).toHaveCount(dialog ? 2 : 9);
+  const transitions = () => controls.evaluateAll((items) => items
+    .filter((item) => getComputedStyle(item).transitionProperty !== "none")
+    .map((item) => item.tagName));
+  assert.equal((await transitions()).length, await controls.count(), module + " normal transitions");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(await transitions(), [], module + " reduced motion");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => document.documentElement.dataset.dxuiMotion = "off");
+  assert.deepEqual(await transitions(), [], module + " local motion opt-out");
+}
+
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
-  writeFileSync(join(cwd, "src/main.rs"), `${recipe.body}\n${recipe.entry}\n`);
+  let body = recipe.body;
+  if (customize) {
+    const classes = "rounded-[13px] px-[19px]";
+    body = module === "dialog_form"
+      ? body.replace("Input {", `Input { class: "${classes}",`)
+      : body.replace('class: "max-w-xs"', `class: "max-w-xs ${classes}"`);
+    assert.notEqual(body, recipe.body, module);
+  }
+  writeFileSync(join(cwd, "src/main.rs"), `${body}\n${recipe.entry}\n`);
   // Save the manifest first. Crate mode needs cargo metadata for @source.
   execFileSync(cli, ["init"], { cwd });
   if (sourceCopy) execFileSync(cli, ["add", ...features], { cwd });
+  if (customize) execFileSync(cli, ["theme", "add", "nord", "dracula"], { cwd });
   copyFileSync("examples/web-demo/index.html", join(cwd, "index.html"));
   mkdirSync(join(cwd, "node_modules"));
   symlinkSync(join(process.cwd(), "node_modules/tailwindcss"), join(cwd, "node_modules/tailwindcss"), "junction");
@@ -185,6 +228,7 @@ async function runApp(cwd, module, features, recipe) {
       await trigger.click();
       const dialog = page.getByRole("dialog", { name: "Rename project" });
       await expect(dialog).toHaveCSS("position", "fixed");
+      if (customize) await checkCustomization(page, module);
       await dialog.getByLabel("Name", { exact: true }).fill("Atlas");
       await dialog.getByRole("button", { name: "Save" }).click();
       await expect(dialog).toBeHidden();
@@ -203,6 +247,7 @@ async function runApp(cwd, module, features, recipe) {
       const rows = page.locator("tbody tr");
       await expect(rows).toHaveCount(4);
       await expect(rows.first()).toContainText("Ada Lovelace");
+      if (customize) await checkCustomization(page, module);
       await page.getByRole("button", { name: "Age" }).click();
       await expect(rows.first()).toContainText("Grace Hopper");
       await page.getByLabel("Filter names").fill("ada");
@@ -216,7 +261,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.locator("#main > *").first()).toBeVisible();
     }
     assert.deepEqual(await csp.violations(), []);
-    console.log(`[${mode}] ${module} Web app passed under strict CSP`);
+    console.log(`[${mode}] ${module} Web app passed under strict CSP${customize ? " with class overrides, both presets and motion off" : ""}`);
   } finally {
     await browser.close();
     await server.stop();

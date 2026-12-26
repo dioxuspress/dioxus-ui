@@ -1,9 +1,9 @@
 # RFC 0087: Installable Examples in Both Modes
 
-- Status: Implemented in M229
+- Status: Implemented in M229 and verified in M235
 - Created: 2026-12-26
 - Baseline: `v0.10.1`, Dioxus 0.7.10
-- Work: [M229](../../TODOs.md#m229-installable-examples)
+- Work: [M229](../../TODOs.md#m229-installable-examples) and [M235](../../TODOs.md#m235-end-to-end-verification)
 
 ## User outcome
 
@@ -121,3 +121,21 @@ goal without changing the compiler version required by the workspace.
 - Preserve bare `dxui add` behavior and [template parity](0066-template-parity.md).
   The site can roll back a presentation change while keeping verified setup
   visible as text. No public component API change is required.
+
+### M235 consumer check
+
+On the development branch after 0.11.0, keep the unedited Web runs as
+controls. Repeat both recipes in separate projects, changing the Input
+radius and padding in the app and adding Nord and Dracula with the CLI.
+Check the computed overrides and theme colors in a mounted app. Verify
+normal transitions before turning motion off, first through the OS setting
+and then on an ancestor. Save a rename and filter, sort and select a row
+with motion off. Cover the input, modal and selection controls used by
+these two screens.
+
+With reduced motion enabled, Chromium still reported transitions on the
+filter, all four checkboxes and all four rows. Three Rust checks reproduced
+the missing classes. Adding the existing system and ancestor variants to
+Input, Checkbox and DataTableRow in the crate and templates resolved the
+failure in both modes. The API, feature sets and CSS build path stayed
+the same. See [the results](../roadmap.md#m235-adoption-results).
