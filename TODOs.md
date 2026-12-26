@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 17 of 30 tasks complete (M228–M235).
+- Active plan: 18 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M232.1, compare the opt-in settings screen and scoped visual tokens.
+- Next: M232.2, apply the raised treatment to six controls.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -263,11 +263,17 @@ before optimizing. Keep the current automatic setup path supported.
 Use [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md) after
 M228, M230.1 and M231.1. Keep the proposed treatment opt-in.
 
-- TODO M232.1 Build a comparable settings screen and scoped tokens
+- DONE M232.1 Build a comparable settings screen and scoped tokens
   - Use the same controls, copy, width and interaction state for both views.
     Trial control and surface radii, semantic edges, depth and spacing.
   - Exit: removing the scope restores the existing appearance. Compare
     narrow and desktop screenshots, light, dark, Acid and a muted preset.
+  - DONE (`a75a03a9`). The Chromium check initially saw three 6 px corners.
+    With the scoped tokens it measured 20/10/20 px on Card, Save and
+    Dialog, then restored default geometry on removal. npm run verify:visual
+    passed at 320 and 1120 px in light, dark, Acid and Nord. Reviewed
+    local captures and tested both languages under strict CSP. Workspace
+    tests, generated smoke and npm run verify passed.
 - TODO M232.2 Refine the first component family
   - Apply the treatment to Button, Badge, Card, Input, Switch and Dialog.
     Map existing variants to tone and surface without changing public props.
