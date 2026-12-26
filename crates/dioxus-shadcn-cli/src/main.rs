@@ -7,6 +7,7 @@ use std::process::Command;
 
 use dioxus_shadcn_core::RegistryComponent;
 
+mod doctor;
 mod scan;
 
 include!(concat!(env!("OUT_DIR"), "/embedded_assets.rs"));
@@ -171,6 +172,7 @@ where
 
   match args.first().and_then(|arg| arg.to_str()) {
     Some("init") => init_command(&args[1..]),
+    Some("doctor") => doctor::run(&args[1..]),
     Some("add") => add_command(&args[1..]),
     Some("diff") => diff_command(&args[1..]),
     Some("list") => list_command(&args[1..]),
@@ -216,8 +218,9 @@ fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
   let sources = if mode == InitMode::Auto && !scan::managed(&css) {
     crate_sources(&root)?
   } else {
-    let metadata = cargo_metadata(&root)?;
-    let package = styled_dependency(&metadata, scoped)?;
+    let metadata = cargo_metadata(&root, &[])?;
+    let package = styled_dependency(&metadata, scoped)?
+      .ok_or("add dioxus-shadcn to the app's [dependencies] or use `dxui init --copy`")?;
     let source = crate_source(package, &fs::canonicalize(&root)?)?;
     if scoped
       || scan::managed(&css)
@@ -275,16 +278,17 @@ fn crate_sources(root: &Path) -> Result<Vec<String>, Box<dyn Error>> {
     return Ok(Vec::new());
   }
 
-  let metadata = cargo_metadata(root)?;
+  let metadata = cargo_metadata(root, &[])?;
   crate_sources_from_metadata(&metadata, &fs::canonicalize(root)?)
 }
 
-fn cargo_metadata(root: &Path) -> Result<serde_json::Value, Box<dyn Error>> {
+fn cargo_metadata(root: &Path, flags: &[&str]) -> Result<serde_json::Value, Box<dyn Error>> {
   let manifest = root.join("Cargo.toml");
   let cargo = env::var_os("CARGO").unwrap_or_else(|| OsString::from("cargo"));
   let output = Command::new(cargo)
     .args(["metadata", "--format-version", "1", "--manifest-path"])
     .arg(&manifest)
+    .args(flags)
     .output()
     .map_err(|error| {
       format!("cannot run cargo metadata: {error}; the @source line was not updated")
@@ -304,17 +308,21 @@ fn cargo_metadata(root: &Path) -> Result<serde_json::Value, Box<dyn Error>> {
   Ok(serde_json::from_slice(&output.stdout)?)
 }
 
+fn app_dependencies(metadata: &serde_json::Value) -> Result<&[serde_json::Value], Box<dyn Error>> {
+  let resolve = &metadata["resolve"];
+  let root = resolve["root"].as_str().ok_or("select an app package with --root <path>")?;
+  let nodes = resolve["nodes"].as_array().ok_or("cargo metadata has no resolved nodes")?;
+  let app = nodes.iter().find(|node| node["id"] == root).ok_or("no resolved app package")?;
+  Ok(app["deps"].as_array().ok_or("no resolved app dependencies")?)
+}
+
 // Cargo lists the entire workspace. Match package IDs so aliases work and
 // another member's dependency cannot make a missing install look valid.
 fn styled_dependency(
   metadata: &serde_json::Value,
   scoped: bool,
-) -> Result<&serde_json::Value, Box<dyn Error>> {
-  let resolve = &metadata["resolve"];
-  let root = resolve["root"].as_str().ok_or("select an app package with --root <path>")?;
-  let nodes = resolve["nodes"].as_array().ok_or("cargo metadata has no resolved nodes")?;
-  let app = nodes.iter().find(|node| node["id"] == root).ok_or("no resolved app package")?;
-  let deps = app["deps"].as_array().ok_or("no resolved app dependencies")?;
+) -> Result<Option<&serde_json::Value>, Box<dyn Error>> {
+  let deps = app_dependencies(metadata)?;
   let packages = metadata["packages"].as_array().ok_or("cargo metadata has no packages")?;
   let mut found = None;
   for package in packages.iter().filter(|pkg| pkg["name"] == "dioxus-shadcn") {
@@ -335,8 +343,7 @@ fn styled_dependency(
       return Err("multiple dioxus-shadcn packages, use `dxui init` for a broad scan".into());
     }
   }
-  found
-    .ok_or_else(|| "add dioxus-shadcn to the app's [dependencies] or use `dxui init --copy`".into())
+  Ok(found)
 }
 
 /// Checks whether `manifest` (or any workspace member / `Cargo.lock` under
@@ -1321,7 +1328,7 @@ fn write_component_file(
 
 fn print_help() {
   println!(
-    "dxui\n\nUsage:\n  dxui init [--copy | --crate [--scoped]] [--root <path>]\n  dxui add <component|block>... [--root <path>] [--overwrite]\n  dxui diff [<component|block>...] [--root <path>]\n  dxui list [blocks]\n  dxui theme list\n  dxui theme add <theme>... [--root <path>]\n  dxui --version\n\nCommands:\n  init    Detect the project mode and refresh the crate @source when present\n          --copy   Set up local modules offline, preserving Cargo and existing CSS\n          --crate  Require the app dependency and refresh its Tailwind source\n          --scoped Scan the resolved default features with --crate\n  add     Copy components, or blocks with their components, into a project\n  diff    Show how the project's copies, or the named ones, differ from the templates\n  list    List the components, or the blocks\n  theme   List theme presets, or add them to assets/dioxus-shadcn.css"
+    "dxui\n\nUsage:\n  dxui doctor [--root <path>]\n  dxui init [--copy | --crate [--scoped]] [--root <path>]\n  dxui add <component|block>... [--root <path>] [--overwrite]\n  dxui diff [<component|block>...] [--root <path>]\n  dxui list [blocks]\n  dxui theme list\n  dxui theme add <theme>... [--root <path>]\n  dxui --version\n\nCommands:\n  doctor  Check setup with locked offline Cargo metadata, without writing files\n  init    Detect the project mode and refresh the crate @source when present\n          --copy   Set up local modules offline, preserving Cargo and existing CSS\n          --crate  Require the app dependency and refresh its Tailwind source\n          --scoped Scan the resolved default features with --crate\n  add     Copy components, or blocks with their components, into a project\n  diff    Show how the project's copies, or the named ones, differ from the templates\n  list    List the components, or the blocks\n  theme   List theme presets, or add them to assets/dioxus-shadcn.css"
   );
 }
 

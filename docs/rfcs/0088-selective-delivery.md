@@ -1,6 +1,6 @@
 # RFC 0088: Selective Delivery and CLI Diagnostics
 
-- Status: Measurement and scoped setup implemented in M231.1–3
+- Status: Measurement, scoped setup and diagnostics implemented in M231.1–4
 - Created: 2026-12-26
 - Baseline: `v0.10.1`, Dioxus 0.7.10
 - Work: [M231](../../TODOs.md#m231-selective-delivery)
@@ -84,7 +84,7 @@ all features took 5.13 and 16.86 s with a shared dependency cache, then
 ## CLI proposal
 
 The development CLI supports `--copy`, `--crate` and `--crate --scoped`.
-`doctor` is proposed. By default
+Run `dxui doctor` to diagnose an existing app. By default
 [`dxui init`](../../crates/dioxus-shadcn-cli/src/main.rs) detects crate mode
 and writes a directory `@source`. Keep the current no-flag behavior.
 
@@ -107,6 +107,16 @@ Use a locked, offline metadata query for diagnostics where possible. If the
 lockfile, cache or workspace selection is insufficient, explain the missing
 input and exit nonzero. Never run a repair implicitly. Keep copy-only
 projects usable without registry access.
+
+### Read-only diagnosis
+
+Use `cargo metadata --locked --offline` for the app and resolve its direct
+normal dependency by ID. Require an app manifest and an up-to-date lock.
+Inspect registered modules on disk as well as declarations to detect a
+missing side of either pair. Allow edited copies. Check the scan against
+the same source selection used by init. A virtual workspace root requires
+`--root` pointing at the member. Compare the complete file tree before
+and after success and failure, including projects with no lockfile.
 
 ## Scoped scan
 

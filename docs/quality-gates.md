@@ -77,6 +77,10 @@ with an in-tree path dependency, switches between broad and scoped
 scans and compares computed styles. It also removes the density input to
 check for an accidentally broad scan and simulates a local patch upgrade.
 
+The setup tests snapshot the complete app directory around `dxui doctor`.
+They check copy, crate and mixed installations, stale CSS, a missing lock,
+ambiguous workspace selection and a script dependency excluded on WASM.
+
 ## Control interactions
 
 Run `npm run verify:controls` with the Dioxus CLI and Playwright Chromium.

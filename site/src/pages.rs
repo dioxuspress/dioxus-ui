@@ -352,6 +352,13 @@ pub fn GettingStarted() -> Element {
           "For smaller CSS with the development CLI, run dxui init --crate --scoped for the default build. Remove the old library scan line if prompted. Rerun after feature or version changes. Use dxui init --crate for non-default builds."
         }
       }
+      p { class: P,
+        if zh {
+          "用开发版 dxui doctor 只读检查组件、依赖和扫描路径。请先准备好 Cargo.lock 和本地依赖缓存。"
+        } else {
+          "Run dxui doctor with the development CLI to check modules, dependencies and scan paths without editing files. Prepare Cargo.lock and cache the dependencies first."
+        }
+      }
       h2 { class: H2, if zh { "运行 Web 示例" } else { "Run a Web example" } }
       p { class: P,
         if zh {

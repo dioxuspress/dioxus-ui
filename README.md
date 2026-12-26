@@ -87,6 +87,10 @@ For smaller Tailwind builds the development CLI offers
 See [scoped scanning](crates/README.md#scoped-scanning) for refresh and
 migration steps.
 
+Run `dxui doctor` with the development CLI to check the mode, resolved
+features, copied modules and scan without editing the project. It needs
+a current Cargo lockfile and cached dependencies.
+
 `dxui add` keeps existing component files by default and reports each file
 as written, unchanged, or kept because it differs from the template. Use
 `dxui add button --overwrite` when you intentionally want to replace a

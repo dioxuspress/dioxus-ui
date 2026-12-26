@@ -137,6 +137,20 @@ before reinitializing. Keep Tailwind's app discovery enabled. An explicit
 `@source not` excludes the library directory from automatic discovery,
 then the selected files are added back.
 
+### Check a project
+
+Run `dxui doctor --root path/to/app` with the development CLI. The default
+root is the current directory. Pick a package in a workspace. Cargo metadata
+runs locked and offline, so prepare the lockfile and dependency cache first
+with `cargo fetch`. The command makes no repairs.
+
+The report lists copy, crate or mixed mode, copied entries, resolved
+features and the Tailwind scan. A missing helper, dependency or module
+declaration, stale scan or incomplete graph exits nonzero with a suggested
+repair. Copied scripts are checked for the Web target. Customized files
+are allowed. Use `dxui diff` to compare their content, and `cargo check`
+to validate your application code.
+
 ## Theme
 
 `assets/dioxus-shadcn.css` is a Tailwind v4 input stylesheet. It defines the

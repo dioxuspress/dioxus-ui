@@ -259,3 +259,116 @@ fn scoped_all_features_include_every_module() {
   }
   fs::remove_dir_all(root).unwrap();
 }
+
+fn snapshot(root: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+  let mut entries = Vec::new();
+  for entry in fs::read_dir(root).unwrap() {
+    let path = entry.unwrap().path();
+    if path.is_dir() {
+      entries.extend(snapshot(&path));
+      entries.push((path, Vec::new()));
+    } else {
+      entries.push((path.clone(), fs::read(path).unwrap()));
+    }
+  }
+  entries.sort();
+  entries
+}
+
+fn doctor(root: &Path, success: bool) -> String {
+  let before = snapshot(root);
+  let text = cli(root, &["doctor"], success);
+  assert_eq!(before, snapshot(root), "doctor must leave the tree unchanged");
+  text
+}
+
+#[test]
+fn doctor_reports_mixed_roots_stale_scans_and_missing_files() {
+  let root = consumer("doctor-mixed", "'date-picker'");
+  let manifest = root.join("Cargo.toml");
+  fs::write(&manifest, fs::read_to_string(&manifest).unwrap() + "dioxus = '0.7'\n").unwrap();
+  cli(&root, SCOPED, true);
+  let report = doctor(&root, true);
+  for word in ["mode: crate", "calendar", "date-picker", "scoped", "dioxus-shadcn", "0.11."] {
+    assert!(report.contains(word), "{word}: {report}");
+  }
+  cli(&root, &["add", "button"], true);
+  let local = root.join("src/components/ui/button.rs");
+  fs::write(&local, "// customized").unwrap();
+  let report = doctor(&root, true);
+  assert!(report.contains("mode: mixed") && report.contains("button"));
+  let css = fs::read_to_string(root.join(CSS)).unwrap();
+  fs::write(root.join(CSS), css.replace("calendar.rs", "stale.rs")).unwrap();
+  assert!(doctor(&root, false).contains("dxui init --crate --scoped"));
+  cli(&root, &["init", "--crate"], true);
+  assert!(doctor(&root, true).contains("broad"));
+  fs::remove_file(root.join("src/components/ui/class_merge.rs")).unwrap();
+  fs::write(root.join(UI), "// missing declarations").unwrap();
+  let report = doctor(&root, false);
+  for word in ["class_merge.rs", "pub mod button", "dxui add button"] {
+    assert!(report.contains(word), "{word}: {report}");
+  }
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn doctor_checks_copy_script_dependencies_and_does_not_create_a_lock() {
+  let root = project("doctor-copy");
+  package(&root, "app", "dioxus = '0.7'");
+  cli(&root, &["init", "--copy"], true);
+  cli(&root, &["add", "dialog"], true);
+  assert!(!root.join("Cargo.lock").exists());
+  assert!(doctor(&root, false).contains("Cargo.lock"));
+  let lock = || {
+    assert!(
+      Command::new("cargo")
+        .args(["generate-lockfile", "--offline"])
+        .current_dir(&root)
+        .status()
+        .unwrap()
+        .success()
+    );
+  };
+  lock();
+  let report = doctor(&root, false);
+  for word in ["mode: copy", "serde", "serde_json", "wasm-bindgen", "Cargo.toml"] {
+    assert!(report.contains(word), "{word}: {report}");
+  }
+  package(
+    &root,
+    "app",
+    "dioxus = '0.7'\nserde = '1'\n[target.'cfg(target_arch = \"wasm32\")'.dependencies]\nserde_json = '1'\nwasm-bindgen = '0.2'",
+  );
+  lock();
+  assert!(doctor(&root, true).contains("dialog"));
+  let manifest = root.join("Cargo.toml");
+  let healthy = fs::read_to_string(&manifest).unwrap();
+  fs::write(
+    &manifest,
+    healthy.replace("cfg(target_arch = \"wasm32\")", "cfg(not(target_arch = \"wasm32\"))"),
+  )
+  .unwrap();
+  assert!(doctor(&root, false).contains("wasm-bindgen"));
+  fs::write(&manifest, healthy).unwrap();
+  fs::remove_file(root.join(CSS)).unwrap();
+  assert!(doctor(&root, false).contains("dxui init --copy"));
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn doctor_rejects_an_unselected_workspace() {
+  let root = project("doctor-virtual");
+  package(&root.join("member"), "app", "");
+  fs::write(root.join("Cargo.toml"), "[workspace]\nmembers = ['member']\nresolver = '2'\n")
+    .unwrap();
+  assert!(
+    Command::new("cargo")
+      .args(["generate-lockfile", "--offline"])
+      .current_dir(&root)
+      .status()
+      .unwrap()
+      .success()
+  );
+  assert!(doctor(&root, false).contains("--root"));
+  fs::remove_dir_all(root).unwrap();
+}

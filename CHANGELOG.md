@@ -15,6 +15,8 @@ for commit messages.
   Plain `dxui init` keeps automatic detection.
 - `dxui init --crate --scoped` limits Tailwind to the default build's
   resolved 0.11 modules and shared helpers. Refresh after feature changes.
+- `dxui doctor` checks the selected app, copied modules, script dependencies
+  and stylesheet scan with locked, offline Cargo metadata.
 
 ### Fixed
 
