@@ -104,6 +104,14 @@ An undeclared file, unknown feature, repeated or unsorted extra, or a page
 without a demo fails before compilation. The site verifier also compares
 the rendered module names and feature lists with these declarations.
 
+Run `npm run verify:example-installs -- --clipboard` to test the three
+Dialog and two DataTable examples from the built site. The command opens
+both languages in Chromium under strict CSP, checks the bare install,
+copies each dependency section and Rust source, and compares the clipboard
+contents with the displayed text. It replaces the version requirement with
+the local crate path before compiling the five projects. To try another
+example, append its module name after `--clipboard`.
+
 ## Example Smoke Gate
 
 Run after changes to Web or Desktop examples, component demo output, or expanded

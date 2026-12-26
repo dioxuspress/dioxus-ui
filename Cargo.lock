@@ -1750,6 +1750,7 @@ dependencies = [
  "dioxus-shadcn",
  "pulldown-cmark",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
 ]
 
 [[package]]

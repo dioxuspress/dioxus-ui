@@ -26,7 +26,12 @@ dialog_form => DialogFormDemo, "dialog", "Form in a dialog", ["button", "input",
 ```
 
 The first feature is always the page component. The bare component keeps
-its own dependency graph. Run `npm run verify:example-installs` for every
+its own dependency graph. In the live example, expand **Dependencies**
+(**示例依赖**) to copy a Cargo.toml section for the complete demo. If the
+project already uses either crate, merge the features into its existing
+entry. The preview and Code tabs share one dependency list.
+
+Run `npm run verify:example-installs` for every
 example or append `-- dialog_form sheet_filter` for a focused check. See
 the [quality gate](quality-gates.md#isolated-site-examples).
 

@@ -74,26 +74,60 @@ fn version_requirement() -> &'static str {
   VERSION.rsplit_once('.').map_or(VERSION, |(requirement, _)| requirement)
 }
 
-// Copies the text it receives, reports whether that worked, and reports
-// again two seconds later so the button can show its label again.
-const COPY_SCRIPT: &str = r#"
-const text = await dioxus.recv();
-try {
-  await navigator.clipboard.writeText(text);
-  dioxus.send(true);
-} catch {
-  dioxus.send(false);
-  return;
+fn example_manifest(features: &[&str]) -> String {
+  let version = version_requirement();
+  format!(
+    r#"[dependencies]
+dioxus = "0.7"
+
+[dependencies.dioxus-shadcn]
+version = "{version}"
+default-features = false
+features = {features:?}"#
+  )
 }
-await new Promise((resolve) => setTimeout(resolve, 2000));
-dioxus.send(false);
-"#;
+
+// A linked Web module can access the clipboard under a strict script policy.
+#[cfg(target_arch = "wasm32")]
+mod clipboard {
+  use wasm_bindgen::prelude::*;
+
+  #[wasm_bindgen(inline_js = r#"
+export async function writeClipboard(text) {
+  await navigator.clipboard.writeText(text);
+}
+export function feedbackDelay() {
+  return new Promise((resolve) => setTimeout(resolve, 2000));
+}
+"#)]
+  extern "C" {
+    #[wasm_bindgen(catch, js_name = writeClipboard)]
+    pub(super) async fn write(text: String) -> Result<(), JsValue>;
+    #[wasm_bindgen(js_name = feedbackDelay)]
+    pub(super) async fn delay();
+  }
+}
+
+async fn copy_text(text: String, mut result: Signal<Option<bool>>) {
+  #[cfg(target_arch = "wasm32")]
+  {
+    result.set(Some(clipboard::write(text).await.is_ok()));
+    clipboard::delay().await;
+    result.set(None);
+  }
+  #[cfg(not(target_arch = "wasm32"))]
+  {
+    let _ = text;
+    result.set(Some(false));
+  }
+}
 
 /// A button over a code block's corner that copies `text`; it reads
 /// "Copied" for two seconds, also announced through a status message.
 #[component]
 fn CopyButton(text: String, label: String) -> Element {
-  let mut copied = use_signal(|| false);
+  let mut result = use_signal(|| None::<bool>);
+  let mut pending = use_signal(|| None::<dioxus::core::Task>);
   let zh = use_site_lang()() == SiteLang::Zh;
 
   rsx! {
@@ -104,25 +138,26 @@ fn CopyButton(text: String, label: String) -> Element {
       "aria-label": "{label}",
       "data-site-copy": "",
       onclick: move |_| {
-        let text = text.clone();
-        spawn(async move {
-          let mut eval = document::eval(COPY_SCRIPT);
-          // A send error means the page already finished the script.
-          let _ = eval.send(text);
-          while let Ok(state) = eval.recv::<bool>().await {
-            copied.set(state);
-          }
-        });
+        if let Some(task) = pending.take() {
+          task.cancel();
+        }
+        result.set(None);
+        pending.set(Some(spawn(copy_text(text.clone(), result))));
       },
-      if copied() {
-        if zh { "已复制" } else { "Copied" }
-      } else {
-        if zh { "复制" } else { "Copy" }
-      }
+      {match (result(), zh) {
+        (Some(true), true) => "已复制",
+        (Some(true), false) => "Copied",
+        (Some(false), true) => "复制失败",
+        (Some(false), false) => "Failed",
+        (None, true) => "复制",
+        (None, false) => "Copy",
+      }}
     }
     span { class: "sr-only", role: "status",
-      if copied() {
+      if result() == Some(true) {
         if zh { "已复制到剪贴板" } else { "Copied to the clipboard" }
+      } else if result() == Some(false) {
+        if zh { "复制失败，请选中文本手动复制。" } else { "Copy failed. Select the text and copy it manually." }
       }
     }
   }
@@ -646,6 +681,7 @@ fn ExampleCard(index: usize) -> Element {
     return rsx! {};
   };
   let shown_title = i18n::example_title(lang, example.title);
+  let manifest = example_manifest(example.features);
 
   rsx! {
     section { class: "mt-6", "data-site-example": example.title,
@@ -713,6 +749,47 @@ fn ExampleCard(index: usize) -> Element {
             } else {
               format!("Copy {} source", example.title)
             },
+          }
+        }
+      }
+      details {
+        class: "group mt-2 rounded-md border border-border text-sm",
+        "data-example-cargo": "",
+        summary {
+          class: "flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+          svg {
+            view_box: "0 0 16 16",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "1.5",
+            class: "size-4 shrink-0 group-open:rotate-90",
+            "aria-hidden": "true",
+            path { d: "m6 3 5 5-5 5" }
+          }
+          span { class: "shrink-0 font-medium",
+            if zh { "示例依赖" } else { "Dependencies" }
+          }
+          code { class: "min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]",
+            {example.features.join(", ")}
+          }
+        }
+        div { class: "relative border-t border-border",
+          div { class: "flex min-h-12 items-center ps-4 pe-24 font-mono text-xs font-medium",
+            "Cargo.toml"
+          }
+          CopyButton {
+            text: manifest.clone(),
+            label: if zh { format!("复制{shown_title}的依赖") } else { format!("Copy dependencies for {shown_title}") },
+          }
+          pre { class: "rounded-b-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+            code { class: "language-toml", dangerous_inner_html: highlight_html(&manifest, "toml") }
+          }
+          p { class: "px-4 py-3 text-xs leading-5 text-muted-foreground",
+            if zh {
+              "已有依赖项时，将上方列出的 features 合并到现有配置中。"
+            } else {
+              "If these dependencies are already in your project, add the listed features to your existing configuration."
+            }
           }
         }
       }
