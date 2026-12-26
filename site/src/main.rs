@@ -84,6 +84,17 @@ export function jumpTo(id) {
   history.replaceState(history.state, "", '#' + id);
   focusSection(id);
 }
+export function syncPage() {
+  const page = document.querySelector("[data-site-root] main [data-site-page]");
+  const heading = page?.querySelector("h1");
+  if (!heading) return;
+  document.getElementById("site-boot-shell")?.remove();
+  const title = heading.textContent;
+  document.title = page.dataset.sitePage === "home" ? title : title + " · dioxus-shadcn";
+  const summary = heading.nextElementSibling;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta && summary?.matches("p")) meta.content = summary.textContent;
+}
 // Router normalizes away an unmodeled fragment on the first mount.
 let initialFragment = location.hash;
 export function restoreSection() {
@@ -125,6 +136,8 @@ extern "C" {
   fn focus_section(id: &str);
   #[wasm_bindgen::prelude::wasm_bindgen(js_name = jumpTo)]
   fn jump_to(id: &str);
+  #[wasm_bindgen::prelude::wasm_bindgen(js_name = syncPage)]
+  fn sync_page();
   #[wasm_bindgen::prelude::wasm_bindgen(js_name = restoreSection)]
   fn restore_section();
   #[wasm_bindgen::prelude::wasm_bindgen(js_name = revealCurrentLink)]
@@ -149,6 +162,7 @@ fn Shell() -> Element {
   {
     let route = use_route::<Route>();
     let open = menu_open();
+    use_effect(use_reactive((&route, &current_lang), |_| sync_page()));
     use_effect(use_reactive((&route,), |_| restore_section()));
     use_effect(use_reactive((&route, &open, &current_lang), |_| reveal_current_link()));
     use_drop(stop_tracking_catalogs);

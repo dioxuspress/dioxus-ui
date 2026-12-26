@@ -729,6 +729,21 @@ an initial `#api` fragment and 200% CSS zoom at 640 px. The two
 `verify:example-installs -- --run` modes now select Touch for `dialog_form`
 and require the standalone trigger to respect the selected minimum height.
 
+Run `npm run verify:site-pages -- "$SITE_DIR"` on the actual Pages
+directory after `npm run site:pages -- "$SITE_DIR"`. Use the output path
+reported by `dx build --release --package dioxus-ui-site --platform web`.
+Repeat with `--base-path showcase` on the build to exercise a subdirectory.
+The writer reads the prefix and follows the JS, WASM and stylesheet
+references even if the directory still contains older hashed files.
+
+The static check uses Chromium at 320 px without JavaScript for all
+117 routes and a real HTTP 404. It checks escaping, titles, descriptions,
+links, theme boot and preloads. With scripts on, it serves those files
+under strict CSP and checks the guides, block index, component, block,
+missing page, back and forward, Chinese titles and Dialog focus. Append
+`--timings` for five paired cold and warm runs on the Dialog page. These
+are local measurements without network or CPU throttling.
+
 Use `npm run verify:site -- --csp` for just the Web script checks.
 They verify the response policy and catch policy violations and page
 errors across navigations. A separate page must reject an injected eval.

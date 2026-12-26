@@ -51,8 +51,8 @@ async function visit(page, path) {
   assert.doesNotMatch(policy, /'unsafe-eval'/);
   const article = page.locator("main [data-site-page]");
   await article.waitFor({ state: "attached", timeout: 60000 });
-  // From `site/Dioxus.toml`, not `document::Title`, which runs through eval.
-  await expect(page).toHaveTitle("dioxus-shadcn");
+  const heading = await article.locator("h1").first().textContent();
+  await expect(page).toHaveTitle(heading === "dioxus-shadcn" ? heading : heading + " · dioxus-shadcn");
   return article;
 }
 
@@ -702,6 +702,9 @@ async function checkNavigation(page) {
           if (article?.sitePage !== page || article.component !== slug || article.block !== block) {
             throw new Error("Wrong route " + path);
           }
+          const heading = document.querySelector("main [data-site-page] h1").textContent;
+          const expected = page === "home" ? heading : heading + " · dioxus-shadcn";
+          if (document.title !== expected) failures.push([path, document.title, expected]);
           const root = document.documentElement;
           if (root.scrollWidth > root.clientWidth) failures.push([path, root.scrollWidth]);
           for (const button of document.querySelectorAll("main [data-site-copy]")) {

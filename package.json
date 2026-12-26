@@ -67,6 +67,7 @@
     "verify:delivery": "node scripts/delivery-verify.mjs",
     "verify:scoped-css": "node scripts/scoped-css-verify.mjs",
     "verify:site": "node scripts/site-verify.mjs",
+    "verify:site-pages": "node scripts/site-pages-verify.mjs",
     "verify:fullstack-hydration": "node scripts/fullstack-hydration-verify.mjs",
     "verify:dioxus-next": "node scripts/dioxus-next-verify.mjs",
     "verify:repo-hygiene": "node scripts/repo-hygiene-verify.mjs",

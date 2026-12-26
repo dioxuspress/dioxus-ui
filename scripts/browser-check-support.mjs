@@ -7,6 +7,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { createRequire } from "node:module";
+import { gzipSync } from "node:zlib";
 import { chromium, expect } from "@playwright/test";
 
 // Check the area a user can actually reach, including rounded or clipped edges.
@@ -345,6 +346,40 @@ const contentTypes = {
   ".wasm": "application/wasm",
   ".woff2": "font/woff2",
 };
+
+// Serve real Pages files without an SPA fallback. Missing routes must
+// return the generated 404, including when the site lives in a subdirectory.
+export async function serveSitePages(root, base) {
+  const cache = new Map();
+  const server = createServer((request, response) => {
+    const pathname = new URL(request.url, "http://localhost").pathname;
+    const path = pathname.startsWith(base + "/") ? pathname.slice(base.length + 1) : null;
+    const asset = /^assets\/[\w.-]+$/.test(path);
+    const route = path !== null && /^(?:[\w-]+\/)*[\w-]*$/.test(path);
+    const file = asset ? path : route ? join(path, "index.html") : null;
+    const found = file && existsSync(join(root, file));
+    const key = found ? file : "404.html";
+    if (!cache.has(key)) {
+      const body = readFileSync(join(root, key));
+      const headers = {
+        "content-type": contentTypes[extname(key)] ?? "application/octet-stream",
+        "cache-control": key.endsWith(".html") ? "no-store" : "public, max-age=3600",
+        "content-encoding": "gzip",
+      };
+      if (key.endsWith(".html")) headers["content-security-policy"] = strictPolicy(body.toString());
+      cache.set(key, { body: gzipSync(body), headers });
+    }
+    const { body, headers } = cache.get(key);
+    response.writeHead(found ? 200 : 404, headers);
+    response.end(body);
+  });
+  server.listen(0, host);
+  await once(server, "listening");
+  return {
+    url: `http://${host}:${server.address().port}${base}`,
+    stop: () => new Promise((done) => server.close(done)),
+  };
+}
 
 // Builds one Dioxus Web package with `dx build` and serves the output from
 // a static server that sends every page with the strict policy. Unlike

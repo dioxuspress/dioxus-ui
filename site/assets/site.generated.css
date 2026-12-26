@@ -919,9 +919,6 @@
   .w-4 {
     width: calc(var(--spacing) * 4);
   }
-  .w-4\/5 {
-    width: calc(4 / 5 * 100%);
-  }
   .w-5 {
     width: calc(var(--spacing) * 5);
   }
@@ -3886,9 +3883,6 @@
     .sm\:flex {
       display: flex;
     }
-    .sm\:inline {
-      display: inline;
-    }
     .sm\:h-full {
       height: 100%;
     }
@@ -3998,9 +3992,6 @@
     .md\:block {
       display: block;
     }
-    .md\:flex {
-      display: flex;
-    }
     .md\:w-48 {
       width: calc(var(--spacing) * 48);
     }
@@ -4050,6 +4041,9 @@
     }
     .md\:p-8 {
       padding: calc(var(--spacing) * 8);
+    }
+    .md\:ps-72 {
+      padding-inline-start: calc(var(--spacing) * 72);
     }
     .md\:text-left {
       text-align: left;

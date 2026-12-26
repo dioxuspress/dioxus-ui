@@ -1,6 +1,6 @@
 # RFC 0091: Find, Try and Install on the Component Site
 
-- Status: Proposed
+- Status: Implemented on the development branch in M230 and M234
 - Created: 2026-12-26
 - Baseline: `v0.10.1` and a 2026-12-26 review of [the site](https://ui.dioxuspress.dev/)
 - Work: [M230](../../TODOs.md#m230-site-reliability) and [M234](../../TODOs.md#m234-site-navigation-and-preview)
@@ -127,3 +127,31 @@ example and successful first interaction on a fixed device profile. Record
 transfer and median timings alongside results. Start with route metadata
 and useful static content. Revisit route splitting only after a controlled
 experiment improves time to interaction beyond run-to-run variation.
+
+## Development results
+
+M234.4 replaces the generic skeleton with an escaped heading, summary
+and links for each of 117 routes plus a separate 404. Static HTML uses
+English. Once mounted, the selected language drives the title and
+description on client navigation, including history traversal. The
+static content is removed. The [artifact checks](../quality-gates.md)
+passed at `/` and `/showcase/`. An incremental build left multiple asset
+hashes in the directory. Selecting the first file preloaded a stale binary
+in a reproduction that made two WASM requests. Following the module's
+references brought this down to one with the same files present.
+
+On 2026-12-27, `dx` 0.7.12, Dioxus 0.7.10, release Web build with the
+Pages `wasm-opt -Oz` flags. Chromium 149, 1280 × 900, local gzip HTTP,
+no throttling. Five pairs used a fresh browser context per pair and a
+new page in that context for each visit. The measurements start at
+navigation to `/components/dialog/`. The test checks the trigger at its
+center, clicks it and waits for focus in the name field.
+
+| Cache | Median to trigger | Median to focused input | Median transfer |
+| --- | ---: | ---: | ---: |
+| Cold | 56.6 ms | 83.8 ms | 1,457,275 bytes |
+| Warm | 54.8 ms | 80.5 ms | 1,400 bytes |
+
+These are local results. The measured time ranges overlap. Use
+`npm run verify:site-pages -- "$SITE_DIR" --timings` for a paired run
+on a candidate build before changing how routes load.

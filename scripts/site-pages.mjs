@@ -1,69 +1,90 @@
 #!/usr/bin/env node
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
 
-// Prepares a `dx build` of the component site for GitHub Pages:
-// 1. Preloads the WASM binary and links the compiled stylesheet directly in
-//    `<head>` so CSS and WASM download in parallel with the JS entry module
-//    instead of waiting for WASM boot to inject `document::Stylesheet`.
-// 2. Renders a zero-JS instant app-shell skeleton that respects the stored
-//    theme from `<head>` and hides via CSS `:has([data-site-root])` the exact
-//    frame Dioxus mounts `Shell`.
-// 3. Writes `index.html` into every static route directory (including `/blocks`
-//    and `/blocks/:slug`) plus `404.html` so deep links load with HTTP 200.
-const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
-const publicDir = process.argv[2];
-if (!publicDir || !existsSync(join(publicDir, "index.html"))) {
-  console.error("usage: node scripts/site-pages.mjs <dx web public dir containing index.html>");
-  process.exit(1);
+const escapeHtml = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+
+// Reuse the prefix dx compiled into the router and its hashed module URL.
+export function siteEntry(html) {
+  const match = html.match(/<script\b[^>]*\bsrc="((?:\/[\w.-]+)*)\/assets\/([\w.-]+\.js)"/);
+  if (!match || match[1].split("/").includes("..")) throw new Error("Expected a local dx release module");
+  return { base: match[1].replace(/\/\.$/, ""), js: match[2] };
 }
 
-const assetsDir = join(publicDir, "assets");
-const assetFiles = existsSync(assetsDir) ? readdirSync(assetsDir).sort() : [];
-const cssFile = assetFiles.find((file) => /^site\.generated.*\.css$/.test(file));
-const wasmFile = assetFiles.find((file) => /\.wasm$/.test(file));
-
-const headInjections = [
-  cssFile ? `<link rel="stylesheet" href="/assets/${cssFile}">` : "",
-  wasmFile ? `<link rel="preload" href="/assets/${wasmFile}" as="fetch" type="application/wasm" crossorigin>` : "",
-]
-  .filter(Boolean)
-  .join("");
-
-const bootShell = `<div id="site-boot-shell" class="min-h-screen bg-background text-foreground [:has([data-site-root])_&]:hidden" aria-hidden="true"><div class="border-b border-border bg-background"><div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4"><span class="inline-flex h-7 items-center gap-1 rounded-md border border-border bg-muted px-2 text-xs font-medium text-foreground">← <span class="hidden sm:inline">DioxusPress</span></span><span class="font-semibold tracking-tight">dioxus-shadcn</span><div class="hidden items-center gap-4 md:flex"><span class="h-4 w-10 animate-pulse rounded bg-muted"></span><span class="h-4 w-20 animate-pulse rounded bg-muted"></span><span class="h-4 w-12 animate-pulse rounded bg-muted"></span><span class="h-4 w-14 animate-pulse rounded bg-muted"></span></div><div class="ml-auto flex items-center gap-2"><span class="h-8 w-28 animate-pulse rounded-md border border-border bg-muted sm:w-36"></span></div></div></div><div class="mx-auto flex max-w-6xl gap-8 px-4"><div class="hidden w-56 shrink-0 space-y-3 py-6 md:block"><div class="h-4 w-28 animate-pulse rounded bg-muted"></div><div class="h-6 w-full animate-pulse rounded bg-muted"></div><div class="h-6 w-4/5 animate-pulse rounded bg-muted"></div><div class="h-6 w-3/4 animate-pulse rounded bg-muted"></div></div><div class="min-w-0 flex-1 space-y-4 py-8"><div class="h-9 w-56 animate-pulse rounded-md bg-muted"></div><div class="h-5 w-full max-w-xl animate-pulse rounded bg-muted"></div><div class="mt-6 grid gap-4 sm:grid-cols-2"><div class="h-32 animate-pulse rounded-md border border-border bg-muted"></div><div class="h-32 animate-pulse rounded-md border border-border bg-muted"></div><div class="h-32 animate-pulse rounded-md border border-border bg-muted"></div><div class="h-32 animate-pulse rounded-md border border-border bg-muted"></div></div></div></div></div>`;
-
-const index = join(publicDir, "index.html");
-let html = readFileSync(index, "utf8");
-if (headInjections && !html.includes("/assets/site.generated")) {
-  html = html.replace("</head>", `  ${headInjections}\n  </head>`);
+function pages() {
+  const blocks = new URL("../crates/dioxus-shadcn-cli/blocks/", import.meta.url);
+  const list = [
+    ["", "dioxus-shadcn", "Accessible Rust components for Dioxus 0.7 and Tailwind CSS v4. Copy the source or enable individual Cargo features.", "components/dialog"],
+    ["docs/getting-started", "Installation", "Install the CLI and set up Tailwind for copied source or a crate dependency.", "components/button"],
+    ["docs/theming", "Theming", "Customize semantic colors, dark mode and theme presets.", "components/theme-controller"],
+    ["blocks", "Blocks", "Build screens with reusable Dioxus components and their dependencies.", "blocks/settings"],
+    ["404.html", "Page not found", "This page does not exist. Browse the component catalog or check the address.", ""],
+  ];
+  for (const { slug, title, description } of buildDocsCatalog().catalog) {
+    list.push(["components/" + slug, title, description, "docs/getting-started"]);
+  }
+  for (const file of readdirSync(blocks).filter((file) => file.endsWith(".json"))) {
+    const { name, description, dependencies } = JSON.parse(readFileSync(new URL(file, blocks), "utf8"));
+    list.push(["blocks/" + name, name[0].toUpperCase() + name.slice(1), description, "components/" + dependencies[0]]);
+  }
+  return list;
 }
-if (!html.includes('id="site-boot-shell"')) {
-  html = html.replace('<div id="main"></div>', `${bootShell}\n    <div id="main"></div>`);
-}
-writeFileSync(index, html);
 
-const blocksDir = join(repoRoot, "crates/dioxus-shadcn-cli/blocks");
-const blockNames = existsSync(blocksDir)
-  ? readdirSync(blocksDir)
-      .filter((file) => file.endsWith(".json"))
-      .map((file) => file.replace(/\.json$/, ""))
-      .sort()
-  : [];
-
-const routes = [
-  "docs/getting-started",
-  "docs/theming",
-  "blocks",
-  ...blockNames.map((name) => `blocks/${name}`),
-  ...buildDocsCatalog().catalog.map((item) => `components/${item.slug}`),
-];
-for (const route of routes) {
-  mkdirSync(join(publicDir, route), { recursive: true });
-  copyFileSync(index, join(publicDir, route, "index.html"));
+export function renderPage(template, { base, css, wasm }, [path, name, summary], links) {
+  const title = escapeHtml(path ? name + " · dioxus-shadcn" : name);
+  const description = escapeHtml(summary);
+  const head = `<title>${title}</title>
+    <meta name="description" content="${description}">
+    <link rel="stylesheet" href="${base}/assets/${escapeHtml(css)}">
+    <link rel="preload" href="${base}/assets/${escapeHtml(wasm)}" as="fetch" type="application/wasm" crossorigin>`;
+  const nav = links.map(([route, label]) =>
+    `<a class="underline underline-offset-4" href="${base}/${route ? escapeHtml(route) + "/" : ""}">${escapeHtml(label)}</a>`,
+  ).join("\n        ");
+  const boot = `<div id="site-boot-shell" class="min-h-screen bg-background text-foreground [:has([data-site-root])_&]:hidden">
+      <header class="border-b border-border"><div class="mx-auto flex h-14 max-w-6xl items-center px-4 font-semibold">dioxus-shadcn</div></header>
+      <main class="mx-auto max-w-6xl px-4 py-8 md:ps-72">
+        <h1 class="text-3xl font-bold">${escapeHtml(name)}</h1>
+        <p class="mt-2 text-lg text-muted-foreground">${description}</p>
+        <nav class="mt-6 flex flex-wrap gap-4 text-sm font-medium">${nav}</nav>
+      </main>
+    </div>`;
+  return template.replace(/<title>[^<]*<\/title>/, () => head)
+    .replace('<div id="main"></div>', () => boot + '\n    <div id="main"></div>');
 }
-copyFileSync(index, join(publicDir, "404.html"));
-console.log(
-  `site pages: ${routes.length} route pages and 404.html in ${publicDir} (css=${cssFile ?? "none"}, wasm=${wasmFile ?? "none"})`,
-);
+
+function writeSite(dir) {
+  if (!dir) throw new Error("usage: npm run site:pages -- <dx release web public directory>");
+  const html = readFileSync(join(dir, "index.html"), "utf8");
+  if (!html.includes('<div id="main"></div>') || !html.includes("<title>")) throw new Error("Missing dx mount or title");
+  const { base, js } = siteEntry(html);
+  const assets = readdirSync(join(dir, "assets"));
+  // dx leaves old hashes in incremental builds. Follow the references in
+  // the active JS and WASM so preload cannot fetch a second binary.
+  function referencedAsset(entry, pattern) {
+    const bytes = readFileSync(join(dir, "assets", entry));
+    const matches = assets.filter((name) => pattern.test(name) && bytes.includes(name));
+    if (matches.length !== 1) throw new Error(`Expected one ${pattern} asset referenced by ${entry}`);
+    return matches[0];
+  }
+  const wasm = referencedAsset(js, /\.wasm$/);
+  const css = referencedAsset(wasm, /^site\.generated.*\.css$/);
+  // Strip our own insertions so re-running the writer is deterministic.
+  const template = html.replace(/<title>[^<]*<\/title>\s*<meta name="description"[^>]*>\s*<link rel="stylesheet"[^>]*>\s*<link rel="preload"[^>]*>/, "<title></title>")
+    .replace(/<div id="site-boot-shell"[\s\S]*?(?=<div id="main">)/, "");
+  const routes = pages();
+  const catalog = new Map(routes.map((entry) => [entry[0], entry]));
+  for (const page of routes) {
+    const [path, , , next] = page;
+    const links = [...new Set([next, "", "blocks", "docs/getting-started", "docs/theming"])]
+      .filter((route) => route !== path).map((route) => catalog.get(route));
+    const output = path === "404.html" ? dir : join(dir, path);
+    mkdirSync(output, { recursive: true });
+    writeFileSync(join(output, path === "404.html" ? path : "index.html"), renderPage(template, { base, css, wasm }, page, links));
+  }
+  console.log(`Wrote ${routes.length - 1} routes and 404.html at ${base}/ in ${dir}`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) writeSite(process.argv[2]);
