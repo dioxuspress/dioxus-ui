@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 16 of 30 tasks complete (M228–M235).
+- Active plan: 17 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M231.5, measure a compact class merge representation.
+- Next: M232.1, compare the opt-in settings screen and scoped visual tokens.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -246,12 +246,17 @@ before optimizing. Keep the current automatic setup path supported.
     Directory snapshots matched after success and failure, including absent
     lockfiles. A Login copy reported seven controls and one block. Workspace
     tests, generated smoke, npm run verify and scoped CSS passed.
-- TODO M231.5 Measure a compact class merge representation
+- DONE M231.5 Measure a compact class merge representation
   - Compare one candidate with the generated table in both modes. Preserve
     the full RFC 0076 override contract.
   - Exit: record paired size results and class-merge, SSR and parity checks.
     Keep the existing implementation if gains are within noise or semantics
     regress. Concatenation is a diagnostic control only.
+  - DONE (`0a251689`). The first compact rows added 754 gzip bytes. Separate columns
+    saved 2564 gzip bytes for crate Button, 2385 for its copy and 6548
+    copied source bytes. Paired links agreed. All 1384 names, class merge
+    gates, parity, workspace tests, generated smoke, npm run verify, scoped
+    CSS, two preview widths, hydration and 59 strict CSP fixtures passed.
 
 ### M232 Visual design
 
