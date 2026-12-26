@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 26 of 30 tasks complete (M228–M235).
+- Active plan: 27 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M234.3, put the first live example and installation together.
+- Next: M234.4, give direct links route-specific HTML.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -369,11 +369,15 @@ Reuse the reviewed M232 and M233 examples.
     empty results, shortcut guards, composing keys, focus return and touch
     selection at 320 px. Closed two reproduction cases in Command and Dialog.
     Generated modules, template parity and the strict CSP fixtures passed.
-- TODO M234.3 Put the live example and installation together
+- DONE M234.3 Put the live example and installation together
   - Lead with a working preview, expose source and install mode alongside
     density, and link to API, keyboard notes and related blocks.
   - Exit: the preview, copied source and setup stay synchronized after mode,
     density and language changes. The first example works at 320 px.
+  - DONE (`888e2c8a`). Both modes passed standalone Web runs from bilingual clipboard samples
+    for Dialog and Data Table under strict CSP. Touch retained its 48 px
+    minimum height. Checked six widths, 200% zoom, a direct API anchor,
+    mode and language changes, and all 468 narrow route visits.
 - TODO M234.4 Give direct links route-specific HTML
   - Generate escaped title, summary, description and links alongside the
     existing preload and theme boot. Synchronize titles on client navigation.
