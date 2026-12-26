@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 10 of 30 tasks complete (M228–M235).
+- Active plan: 11 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M230.3, fix narrow navigation and keyboard access.
+- Next: M230.4, repair accessible examples and block previews.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -177,11 +177,16 @@ samples with M229.1 and M229.3.
     copy modes. All 182 isolated installs passed per mode. After one
     Button timeout, 20 isolated switches took 145–178 ms. The full run
     passed with a fresh page for presets and the same 3 s deadline.
-- TODO M230.3 Fix narrow navigation and keyboard access
+- DONE M230.3 Fix narrow navigation and keyboard access
   - Add a first-focus skip link, keep the active item visible, collapse
     secondary header actions and move copy controls outside scrolling code.
   - Exit: skip reaches main directly. All routes fit at 320 and 375 px in
     EN/ZH and the language, theme and copy actions remain reachable.
+  - DONE (`515edada`). All 117 routes fit in both languages at 320 and 375 px (468 cases).
+    Before the change English pages needed 365 px. With the header removed,
+    nine demos still overflowed. All nine compile in both install modes.
+    The first Tab reaches a skip link, the current menu item takes focus
+    and Copy stays above the code. Full site verification passed.
 - TODO M230.4 Repair accessible examples and block previews
   - Connect Field descriptions and errors, correct Dashboard and Landing
     landmarks, and make the last dashboard statistic discoverable.
