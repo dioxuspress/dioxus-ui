@@ -38,7 +38,7 @@ The styled crate should keep `default = []`.
 Users opt into components:
 
 ```toml
-dioxus-shadcn = { version = "0.10", default-features = false, features = ["button", "dialog"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["button", "dialog"] }
 ```
 
 Feature names should match registry names where possible:

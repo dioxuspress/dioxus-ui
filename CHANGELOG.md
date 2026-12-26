@@ -8,6 +8,13 @@ for commit messages.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-26
+
+Version 0.11.0 hardens anchored overlay placement, submenu chevron rendering,
+and `AlertDialog` button attribute forwarding across `AlertDialog`, `Menubar`,
+`ContextMenu`, `Dropdown`, and `anchored_overlay` (strictly synced between
+`dioxus-shadcn` and `dioxus-shadcn-cli` templates).
+
 ### Added
 - `AlertDialogAction` and `AlertDialogCancel`: forward extra HTML/ARIA/test
   `..attributes` onto their rendered `<button>` elements (parity with
@@ -25,7 +32,7 @@ for commit messages.
   unhandled outside right-clicks or opening a different point-anchored overlay.
 
 ### Changed
-- **Migration (`0.10.x` → next minor)**: All existing RSX call sites remain
+- **Migration (`0.10.x` → `0.11.0`)**: All existing RSX call sites remain
   source-compatible because `attributes` uses `#[props(default)]`. Code
   constructing `AlertDialogActionProps` or `AlertDialogCancelProps` struct
   literals directly should add `attributes`.
