@@ -25,7 +25,7 @@ pub fn NotificationSettings(zh: bool) -> Element {
     (false, false) => "Saved",
   };
   rsx! {
-    Card { class: "settings p-5 sm:p-7 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border-[color:var(--dxui-edge,var(--border))] shadow-[shadow:var(--dxui-depth-surface,var(--shadow-sm))]",
+    Card { class: "settings p-5 sm:p-7",
       div { class: "flex flex-wrap items-center justify-between gap-2",
         h3 { class: "text-xl font-semibold tracking-tight", if zh { "邮件通知" } else { "Email alerts" } }
         Badge {
@@ -51,16 +51,16 @@ pub fn NotificationSettings(zh: bool) -> Element {
         }
       }
       div { class: "flex flex-wrap justify-end gap-3",
-        Button { variant: ButtonVariant::Outline, class: "rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))]", onclick: move |_| draft.set(saved()),
+        Button { variant: ButtonVariant::Outline, onclick: move |_| draft.set(saved()),
           if zh { "重置" } else { "Reset" }
         }
         Dialog { open: open(), on_open_change: move |value| open.set(value),
           DialogTrigger {
-            class: button_class(ButtonVariant::Primary, ButtonSize::Md, use_density(), "min-w-24 rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] shadow-[shadow:var(--dxui-depth-action,0_0_transparent)]"),
+            class: button_class(ButtonVariant::Primary, ButtonSize::Md, use_density(), "min-w-24"),
             if zh { "保存" } else { "Save" }
           }
           DialogOverlay {}
-          DialogContent { class: "w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] overflow-y-auto rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border-[color:var(--dxui-edge,var(--border))]",
+          DialogContent { class: "w-[calc(100%-2rem)] max-w-sm max-h-[90dvh] overflow-y-auto",
             DialogTitle { if zh { "保存更改？" } else { "Save changes?" } }
             DialogDescription {
               if zh { "仅保存在当前预览中。" } else { "These preferences apply only to this preview." }

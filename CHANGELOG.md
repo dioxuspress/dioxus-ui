@@ -17,6 +17,10 @@ for commit messages.
   resolved 0.11 modules and shared helpers. Refresh after feature changes.
 - `dxui doctor` checks the selected app, copied modules, script dependencies
   and stylesheet scan with locked, offline Cargo metadata.
+- Opt into raised Button, Badge, Card, Input, Switch and Dialog surfaces
+  with `data-dxui-surface="raised"` and the current stylesheet. Existing
+  projects can copy the optional block from the Web preview input and
+  rebuild Tailwind. Exact class strings change, including in class helpers.
 
 ### Fixed
 

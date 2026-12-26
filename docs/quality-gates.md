@@ -89,6 +89,11 @@ Run `npm run verify:visual` with Chromium and the Dioxus CLI. Use
 run `dx serve --web --package dioxus-ui-web-demo --bin visual`.
 Toggle a delivery option, cancel a save, then confirm and reset another
 edit. Check the summary, status, keyboard focus and narrow layout.
+The check exercises the six raised components, including class overrides,
+disabled and busy actions, pressed depth, the invalid ring, preset text
+contrast and Switch thumb contrast. `npm run verify:scoped-css` compares
+the default, raised and legacy stylesheet paths and checks that a Button
+build omits the Dialog shadow.
 
 ## Control interactions
 

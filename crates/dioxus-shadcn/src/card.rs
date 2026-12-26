@@ -4,8 +4,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
-const CARD_BASE_CLASS: &str =
-  "rounded-md border border-border bg-card text-card-foreground shadow-sm";
+const CARD_BASE_CLASS: &str = "rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-card text-card-foreground shadow-[shadow:var(--dxui-depth-surface,var(--shadow-sm))]";
 const CARD_HEADER_BASE_CLASS: &str = "flex flex-col gap-1.5";
 const CARD_TITLE_BASE_CLASS: &str = "font-semibold leading-none tracking-normal";
 const CARD_DESCRIPTION_BASE_CLASS: &str = "text-sm";
@@ -87,16 +86,16 @@ fn card_variant_tokens(variant: CardVariant) -> &'static str {
   match variant {
     CardVariant::Default => CARD_BASE_CLASS,
     CardVariant::Border => {
-      "rounded-md border border-border bg-card text-card-foreground shadow-none"
+      "rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-card text-card-foreground shadow-none"
     }
     CardVariant::Dash => {
-      "rounded-md border border-dashed border-border bg-card text-card-foreground shadow-none"
+      "rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-dashed border-[color:var(--dxui-edge,var(--border))] bg-card text-card-foreground shadow-none"
     }
     CardVariant::Primary => {
-      "rounded-md border border-primary/20 bg-primary text-primary-foreground shadow-sm"
+      "rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-primary/20 bg-primary text-primary-foreground shadow-[shadow:var(--dxui-depth-surface,var(--shadow-sm))]"
     }
     CardVariant::Muted => {
-      "rounded-md border border-border/60 bg-muted/50 text-foreground shadow-none"
+      "rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-border/60 bg-muted/50 text-foreground shadow-none"
     }
   }
 }
@@ -145,7 +144,7 @@ pub fn card_class(class: &str) -> String {
 
 fn card_surface_tokens(variant: CardVariant, layout: CardLayout) -> &'static str {
   if layout == CardLayout::ImageFull {
-    "rounded-md border border-border bg-foreground text-background shadow-sm"
+    "rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-border bg-foreground text-background shadow-[shadow:var(--dxui-depth-surface,var(--shadow-sm))]"
   } else {
     card_variant_tokens(variant)
   }
@@ -221,7 +220,7 @@ fn card_media_class(ctx: CardContext, inset: bool, class: &str) -> String {
       if inset {
         card_inset_media_token(ctx.size)
       } else {
-        "overflow-hidden rounded-t-md"
+        "overflow-hidden rounded-t-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))]"
       }
     }
     CardLayout::Side => "shrink-0 overflow-hidden sm:w-48",

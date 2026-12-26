@@ -62,6 +62,7 @@
     --radius-xl: calc(var(--radius) + 4px);
     --radius-3xl: 1.5rem;
     --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --animate-spin: spin 1s linear infinite;
     --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -1474,6 +1475,10 @@
   .rounded-xs {
     border-radius: var(--radius-xs);
   }
+  .rounded-t-\[var\(--dxui-radius-surface\,calc\(var\(--radius\)_-_2px\)\)\] {
+    border-top-left-radius: var(--dxui-radius-surface,calc(var(--radius) - 2px));
+    border-top-right-radius: var(--dxui-radius-surface,calc(var(--radius) - 2px));
+  }
   .rounded-t-md {
     border-top-left-radius: calc(var(--radius) - 2px);
     border-top-right-radius: calc(var(--radius) - 2px);
@@ -1556,6 +1561,12 @@
   }
   .border-\[color\:var\(--dxui-edge\,var\(--border\)\)\] {
     border-color: var(--dxui-edge,var(--border));
+  }
+  .border-\[color\:var\(--dxui-edge\,var\(--input\)\)\] {
+    border-color: var(--dxui-edge,var(--input));
+  }
+  .border-\[color\:var\(--dxui-track\,var\(--input\)\)\] {
+    border-color: var(--dxui-track,var(--input));
   }
   .border-border {
     border-color: var(--border);
@@ -1704,6 +1715,9 @@
   .border-l-transparent {
     border-left-color: transparent;
   }
+  .bg-\[color\:var\(--dxui-track\,var\(--input\)\)\] {
+    background-color: var(--dxui-track,var(--input));
+  }
   .bg-accent {
     background-color: var(--accent);
   }
@@ -1805,9 +1819,6 @@
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--info) 20%, transparent) !important;
     }
-  }
-  .bg-input {
-    background-color: var(--input);
   }
   .bg-muted {
     background-color: var(--muted);
@@ -2483,6 +2494,10 @@
     --tw-shadow: var(--dxui-depth-action,0 0 transparent);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .shadow-\[shadow\:var\(--dxui-depth-surface\,0_0_transparent\)\,var\(--shadow-lg\)\] {
+    --tw-shadow: var(--dxui-depth-surface,0 0 transparent), var(--shadow-lg);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .shadow-\[shadow\:var\(--dxui-depth-surface\,var\(--shadow-sm\)\)\] {
     --tw-shadow: var(--dxui-depth-surface,var(--shadow-sm));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -3100,6 +3115,38 @@
     --tw-ring-color: var(--ring);
   }
   @media (hover: hover) {
+    .hover\:bg-\[color\:color-mix\(in_oklab\,var\(--destructive\)_var\(--dxui-fill\,90\%\)\,transparent\)\]:hover {
+      background-color: var(--destructive);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-\[color\:color-mix\(in_oklab\,var\(--destructive\)_var\(--dxui-fill\,90\%\)\,transparent\)\]:hover {
+        background-color: color-mix(in oklab,var(--destructive) var(--dxui-fill,90%),transparent);
+      }
+    }
+    .hover\:bg-\[color\:color-mix\(in_oklab\,var\(--primary\)_var\(--dxui-fill\,90\%\)\,transparent\)\]:hover {
+      background-color: var(--primary);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-\[color\:color-mix\(in_oklab\,var\(--primary\)_var\(--dxui-fill\,90\%\)\,transparent\)\]:hover {
+        background-color: color-mix(in oklab,var(--primary) var(--dxui-fill,90%),transparent);
+      }
+    }
+    .hover\:bg-\[color\:color-mix\(in_oklab\,var\(--primary\)_var\(--dxui-tint\,20\%\)\,transparent\)\]:hover {
+      background-color: var(--primary);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-\[color\:color-mix\(in_oklab\,var\(--primary\)_var\(--dxui-tint\,20\%\)\,transparent\)\]:hover {
+        background-color: color-mix(in oklab,var(--primary) var(--dxui-tint,20%),transparent);
+      }
+    }
+    .hover\:bg-\[color\:color-mix\(in_oklab\,var\(--secondary\)_var\(--dxui-fill\,80\%\)\,transparent\)\]:hover {
+      background-color: var(--secondary);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-\[color\:color-mix\(in_oklab\,var\(--secondary\)_var\(--dxui-fill\,80\%\)\,transparent\)\]:hover {
+        background-color: color-mix(in oklab,var(--secondary) var(--dxui-fill,80%),transparent);
+      }
+    }
     .hover\:bg-accent:hover {
       background-color: var(--accent);
     }
@@ -3138,28 +3185,12 @@
         background-color: color-mix(in oklab, var(--muted) 60%, transparent);
       }
     }
-    .hover\:bg-primary\/20:hover {
-      background-color: var(--primary);
-    }
-    @supports (color: color-mix(in lab, red, red)) {
-      .hover\:bg-primary\/20:hover {
-        background-color: color-mix(in oklab, var(--primary) 20%, transparent);
-      }
-    }
     .hover\:bg-primary\/90:hover {
       background-color: var(--primary);
     }
     @supports (color: color-mix(in lab, red, red)) {
       .hover\:bg-primary\/90:hover {
         background-color: color-mix(in oklab, var(--primary) 90%, transparent);
-      }
-    }
-    .hover\:bg-secondary\/80:hover {
-      background-color: var(--secondary);
-    }
-    @supports (color: color-mix(in lab, red, red)) {
-      .hover\:bg-secondary\/80:hover {
-        background-color: color-mix(in oklab, var(--secondary) 80%, transparent);
       }
     }
     .hover\:bg-sidebar-accent:hover {
@@ -3241,6 +3272,9 @@
   .focus-visible\:z-10:focus-visible {
     z-index: 10;
   }
+  .focus-visible\:border-\[color\:var\(--dxui-track\,var\(--input\)\)\]:focus-visible {
+    border-color: var(--dxui-track,var(--input));
+  }
   .focus-visible\:border-input:focus-visible {
     border-color: var(--input);
   }
@@ -3253,6 +3287,12 @@
   .focus-visible\:ring-2:focus-visible {
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .focus-visible\:ring-\[color\:var\(--dxui-focus\,currentColor\)\]:focus-visible {
+    --tw-ring-color: var(--dxui-focus,currentColor);
+  }
+  .focus-visible\:ring-\[color\:var\(--dxui-focus\,var\(--ring\)\)\]:focus-visible {
+    --tw-ring-color: var(--dxui-focus,var(--ring));
   }
   .focus-visible\:ring-destructive:focus-visible {
     --tw-ring-color: var(--destructive);
@@ -3267,6 +3307,10 @@
     --tw-ring-offset-width: 2px;
     --tw-ring-offset-shadow: var(--tw-ring-inset,) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   }
+  .focus-visible\:ring-offset-\[length\:var\(--dxui-offset\,0px\)\]:focus-visible {
+    --tw-ring-offset-width: var(--dxui-offset,0px);
+    --tw-ring-offset-shadow: var(--tw-ring-inset,) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  }
   .focus-visible\:ring-offset-background:focus-visible {
     --tw-ring-offset-color: var(--background);
   }
@@ -3276,6 +3320,14 @@
   }
   .focus-visible\:ring-inset:focus-visible {
     --tw-ring-inset: inset;
+  }
+  @media (hover: hover) {
+    .enabled\:hover\:\[--dxui-depth-action\:var\(--dxui-depth-hover\)\]:enabled:hover {
+      --dxui-depth-action: var(--dxui-depth-hover);
+    }
+  }
+  .enabled\:active\:\[--dxui-depth-action\:var\(--dxui-depth-pressed\)\]:enabled:active {
+    --dxui-depth-action: var(--dxui-depth-pressed);
   }
   .disabled\:pointer-events-none:disabled {
     pointer-events: none;
@@ -3488,6 +3540,9 @@
   }
   .data-\[sort\=descending\]\:text-foreground[data-sort="descending"] {
     color: var(--foreground);
+  }
+  .data-\[state\=checked\]\:bg-\[color\:var\(--dxui-thumb\,var\(--background\)\)\][data-state="checked"] {
+    background-color: var(--dxui-thumb,var(--background));
   }
   .data-\[state\=checked\]\:before\:opacity-100[data-state="checked"]::before {
     content: var(--tw-content);
@@ -4058,6 +4113,17 @@
     @supports (color: color-mix(in lab, red, red)) {
       --dxui-edge: color-mix(in oklab, var(--border), var(--foreground) 9%);
     }
+    --dxui-track: var(--foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      --dxui-track: color-mix(in srgb, var(--foreground) 65%, var(--background));
+    }
+    --dxui-thumb: var(--primary-foreground);
+    --dxui-focus: var(--foreground);
+    --dxui-offset: 2px;
+    --dxui-fill: 100%;
+    --dxui-tint: 12%;
+    --dxui-depth-hover: inset 0 1px rgb(255 255 255 / 22%), 0 2px 0 rgb(0 0 0 / 22%), 0 5px 10px -3px rgb(0 0 0 / 22%);
+    --dxui-depth-pressed: inset 0 2px 4px rgb(0 0 0 / 25%);
     --dxui-depth-action: inset 0 1px rgb(255 255 255 / 18%), 0 2px 0 rgb(0 0 0 / 16%), 0 3px 6px -2px rgb(0 0 0 / 14%);
     --dxui-depth-surface: 0 2px 4px -1px rgb(0 0 0 / 6%), 0 14px 30px -14px rgb(0 0 0 / 22%);
   }

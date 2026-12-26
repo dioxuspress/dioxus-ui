@@ -22,7 +22,7 @@ const failures = [];
 
 // ---------------------------------------------------------------- corpus
 
-const utilityList = /^[a-z0-9:[\]=/.%_ -]+$/;
+const utilityList = /^[a-z0-9:[\]=/.%_(), -]+$/;
 const classLists = [];
 const crateRoot = join(repoRoot, "crates/dioxus-shadcn/src");
 for (const entry of readdirSync(crateRoot).sort()) {

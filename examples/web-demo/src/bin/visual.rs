@@ -1,5 +1,9 @@
 //! Local side-by-side review for RFC 0089.
 use dioxus::prelude::*;
+use dioxus_shadcn::{
+  Badge, BadgeStyle, BadgeVariant, Button, ButtonVariant, CardSurface, CardVariant, Input,
+  InputVariant,
+};
 #[path = "visual/settings.rs"]
 mod settings;
 use settings::NotificationSettings;
@@ -42,9 +46,47 @@ fn App() -> Element {
               h2 { class: "mb-3 text-sm font-medium text-muted-foreground", "{title}" }
               div { id, lang: language, "data-dxui-surface": (id == "raised").then_some("raised"),
                 NotificationSettings { zh: zh() }
+                ControlStates {}
               }
             }
           }
+        }
+      }
+    }
+  }
+}
+
+#[component]
+fn ControlStates() -> Element {
+  use ButtonVariant::*;
+  rsx! {
+    div { class: "states mt-8 grid gap-5 border-t border-border pt-6",
+      div { class: "tones flex flex-wrap items-center gap-3",
+        for tone in [Primary, Secondary, Destructive, Outline, Soft, Dash, Ghost, Link] {
+          Button { variant: tone, "{tone:?}" }
+        }
+      }
+      div { class: "flex flex-wrap items-center gap-3",
+        Button { loading: true, "Saving" }
+        Button { disabled: true, "Disabled" }
+        Button { class: "custom rounded-none shadow-none px-2", "Custom" }
+      }
+      div { class: "flex flex-wrap items-center gap-2",
+        for tone in [BadgeVariant::Default, BadgeVariant::Secondary, BadgeVariant::Success, BadgeVariant::Info, BadgeVariant::Warning, BadgeVariant::Destructive, BadgeVariant::Outline] {
+          Badge { variant: tone, "{tone:?}" }
+        }
+        Badge { pill: true, style: BadgeStyle::Dash, "Draft" }
+      }
+      div { class: "grid gap-3 text-sm",
+        label { class: "grid gap-1.5", "Team name" Input { value: "Design" } }
+        label { class: "grid gap-1.5", "Contact email" Input { invalid: true, value: "demo@" } }
+        for variant in [InputVariant::Soft, InputVariant::Ghost] {
+          Input { variant, value: "{variant:?}", "aria-label": "{variant:?} field" }
+        }
+      }
+      div { class: "grid grid-cols-2 gap-3 text-sm",
+        for variant in [CardVariant::Border, CardVariant::Dash, CardVariant::Muted, CardVariant::Primary] {
+          CardSurface { variant, class: "p-4", "{variant:?}" }
         }
       }
     }

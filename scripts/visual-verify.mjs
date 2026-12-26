@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readdirSync } from "node:fs";
 import { expect } from "@playwright/test";
-import { launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } from "./browser-check-support.mjs";
+import { launchBrowser, lowContrastText, serveDioxusWebWithStrictCsp, watchCspViolations } from "./browser-check-support.mjs";
 
 async function snapshot(page, name) {
   if (!process.argv.includes("--screenshots")) return;
@@ -58,7 +58,7 @@ async function settings(page) {
   for (const view of [plain, raised]) {
     const status = view.getByRole("status");
     const toggle = view.getByRole("switch").last();
-    const save = view.getByRole("button", { name: "Save" });
+    const save = view.getByRole("button", { name: "Save", exact: true });
     const modal = view.getByRole("dialog");
     await expect(status).toHaveText("Unsaved");
     await save.click();
@@ -91,14 +91,87 @@ async function settings(page) {
   await page.locator("#language").click();
 }
 
+async function controls(page) {
+  const view = page.locator("#raised");
+  await page.setViewportSize({ width: 1120, height: 960 });
+  await page.locator("#palette").selectOption("light");
+  await expect(view.locator("input").first()).toHaveCSS("border-radius", "10px");
+  await expect(view.locator("[role=status]")).toHaveCSS("border-radius", "10px");
+  await expect(view.locator("[data-variant=border]")).toHaveCSS("border-radius", "20px");
+  await expect(view.locator("[data-variant=dash]")).toHaveCSS("border-style", "dashed");
+  expect(await view.getByText("Draft").evaluate((node) =>
+    parseFloat(getComputedStyle(node).borderRadius) >= node.offsetHeight / 2)).toBe(true);
+  const busy = view.getByRole("button", { name: "Saving", exact: true });
+  await expect(busy).toBeDisabled();
+  await expect(busy).toHaveAttribute("aria-busy", "true");
+  await expect(view.getByText("Disabled")).toBeDisabled();
+  const custom = view.locator(".custom");
+  await expect(custom).toHaveCSS("border-radius", "0px");
+  await expect(custom).toHaveCSS("padding-left", "8px");
+  await expect(custom).not.toHaveClass(/shadow-\[shadow:/);
+  const action = view.locator(".tones button").first();
+  const depth = () => action.evaluate((node) => getComputedStyle(node).boxShadow);
+  await page.mouse.move(0, 0);
+  const idle = await depth();
+  await action.hover();
+  const hover = await depth();
+  expect(hover).not.toBe(idle);
+  await page.mouse.down();
+  expect(await depth()).not.toBe(hover);
+  await page.mouse.up();
+  await custom.focus();
+  await page.keyboard.press("Tab");
+  await expect(view.locator("input").first()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(custom).toBeFocused();
+  await expect(custom).toHaveCSS("box-shadow", /4px/);
+  const invalid = view.locator("input[aria-invalid=true]");
+  await invalid.focus();
+  const destructive = await view.locator(".tones .bg-destructive").evaluate((node) => {
+    for (const transition of node.getAnimations()) transition.finish();
+    return getComputedStyle(node).backgroundColor;
+  });
+  await expect(invalid).toHaveCSS("border-color", destructive);
+  expect(await invalid.evaluate((node) => getComputedStyle(node).boxShadow)).toContain(destructive);
+  await invalid.blur();
+
+  const themes = readdirSync("crates/dioxus-shadcn-cli/themes").filter((file) => file.endsWith(".css"));
+  const failures = [];
+  const switches = "#raised [role=switch]";
+  await expect(page.locator(switches)).toHaveCount(2);
+  for (const button of await view.locator(".tones button").all()) {
+    await button.hover();
+    for (const name of ["light", "dark", ...themes.map((file) => file.slice(0, -4))]) {
+      await page.locator("main").evaluate((node, theme) => {
+        node.classList.toggle("dark", theme === "dark");
+        node.dataset.theme = theme;
+        for (const animation of node.getAnimations({ subtree: true })) {
+          if (animation instanceof CSSTransition) animation.finish();
+        }
+      }, name);
+      for (const failure of await page.evaluate(lowContrastText, { switches })) {
+        failures.push([name, failure]);
+      }
+    }
+  }
+  expect(failures).toEqual([]);
+  // Prove the non-text check catches a thumb that blends into its track.
+  await page.locator(switches).first().evaluate((node) => {
+    node.firstElementChild.style.backgroundColor = getComputedStyle(node).backgroundColor;
+  });
+  expect(await page.evaluate(lowContrastText, { switches })).toContain("Switch unchecked thumb 1.00:1");
+  console.log(themes.length, "presets plus light and dark passed");
+}
+
 const browser = await launchBrowser("scripts/visual-verify.mjs");
-const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-web-demo", bin: "visual", port: 45248 });
+const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-web-demo", bin: "visual", port: 45249 });
 try {
   await server.ready();
   const page = await browser.newPage();
   const csp = await watchCspViolations(page);
   await page.goto(server.url);
   await settings(page);
+  await controls(page);
   expect(await csp.violations()).toEqual([]);
   console.log("Visual comparison passed under strict CSP");
 } finally {

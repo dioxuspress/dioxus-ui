@@ -181,7 +181,7 @@ export async function setDarkTheme(page, dark) {
 // Lists visible text whose color falls below the WCAG AA contrast minimum
 // against its composited background: 4.5:1, or 3:1 for large text. Disabled
 // and faded elements are exempt. Runs in the page.
-export function lowContrastText() {
+export function lowContrastText({ switches } = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
   canvas.height = 1;
@@ -216,6 +216,14 @@ export function lowContrastText() {
     return layers.reverse().reduce((below, layer) => over(layer, below), [255, 255, 255, 1]);
   };
   const failures = [];
+  if (switches) {
+    for (const control of document.querySelectorAll(switches)) {
+      const track = luminance(backgroundOf(control));
+      const thumb = luminance(backgroundOf(control.firstElementChild));
+      const ratio = (Math.max(track, thumb) + 0.05) / (Math.min(track, thumb) + 0.05);
+      if (ratio < 3) failures.push(`Switch ${control.dataset.state} thumb ${ratio.toFixed(2)}:1`);
+    }
+  }
   for (const element of document.querySelectorAll("body *")) {
     const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
     const rect = element.getBoundingClientRect();

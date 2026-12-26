@@ -1,7 +1,9 @@
 //! Dialog: a modal window with a trigger, overlay, content, title, description, and
 //! close button, whose root owns whether it is open.
 use super::default_attribute::default_attribute;
+use super::density::{density_control_class, use_density, with_density};
 use super::dialog_labels::{DialogLabelPart, use_dialog_label_part, use_dialog_labels};
+use super::layer::use_layer;
 use super::modal_focus::use_modal_focus_scope_with_escape;
 pub use super::overlay::{
   DialogPrimitiveConfig, DismissBehavior, FocusReturn, FocusStrategy, PortalTarget,
@@ -9,15 +11,13 @@ pub use super::overlay::{
 use super::overlay_root::{OverlayRoot, overlay_trigger, use_overlay_root};
 use super::root_state::use_root_context;
 use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, use_density, with_density};
-use super::layer::use_layer;
 use dioxus::prelude::*;
 
 const DIALOG_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-50 bg-black/50";
-const DIALOG_CONTENT_BASE_CLASS: &str = "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-md border border-border bg-background p-6 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const DIALOG_CONTENT_BASE_CLASS: &str = "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-background p-6 shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const DIALOG_TITLE_BASE_CLASS: &str = "text-lg font-semibold leading-none text-foreground";
 const DIALOG_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
-const DIALOG_CLOSE_BASE_CLASS: &str = "absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none";
+const DIALOG_CLOSE_BASE_CLASS: &str = "absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] disabled:pointer-events-none";
 
 /// Classes for the overlay: the dimmed full-screen backdrop, then `class` merged over it.
 pub fn dialog_overlay_class(class: &str) -> String {
@@ -124,11 +124,8 @@ pub fn DialogContent(
       root.set_open.call(false);
     }
   });
-  let focus_scope = use_modal_focus_scope_with_escape(
-    open,
-    true,
-    dismiss.escape_key.then_some(on_escape),
-  );
+  let focus_scope =
+    use_modal_focus_scope_with_escape(open, true, dismiss.escape_key.then_some(on_escape));
 
   rsx! {
     div {

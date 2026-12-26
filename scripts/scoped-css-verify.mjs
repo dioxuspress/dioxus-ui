@@ -85,16 +85,30 @@ fn main() {
   const actual = await styles(scoped, html);
   assert.ok(actual.length > 0);
   assert.deepEqual(actual, expected, name);
+  const raised = `<main data-dxui-surface="raised">${html}</main>`;
+  const selected = await styles(scoped, raised);
+  assert.deepEqual(selected, await styles(broad, raised), name);
+  const current = readFileSync(input, "utf8");
+  const legacy = current.replace(/\/\* Optional raised surfaces[^]*?\n\}\n/, "");
+  assert.notEqual(legacy, current);
+  writeFileSync(input, legacy);
+  const fallback = await styles(await compilePreviewCss(input, root), raised);
+  writeFileSync(input, current);
+  assert.deepEqual(fallback.slice(1), actual, "an older stylesheet keeps the default appearance");
   if (name === "button") {
     assert.ok(size(scoped) < size(broad));
     assert.ok(broad.includes(".rotate-90 {") && !scoped.includes(".rotate-90 {"));
     assert.equal(actual[0].minHeight, "48px");
     assert.ok(actual[0].padding.includes("23px"));
     assert.equal(actual[1].animationName, "spin");
+    assert.equal(selected[1].borderRadius, "10px");
+    assert.equal(actual[0].borderRadius, "6px");
+    assert.ok(broad.includes("var(--shadow-lg)") && !scoped.includes("var(--shadow-lg)"));
   } else if (mixed) {
     assert.ok(html.includes("Sign in"));
     assert.ok(actual.some((style) => style.display === "grid"));
   } else {
+    assert.ok(selected.some((node) => node.position === "fixed" && node.borderRadius === "20px"));
     assert.equal(html.match(/role="dialog"/g)?.length, 2);
     assert.ok(html.includes("March") && html.includes('aria-pressed="true"'));
     assert.ok(actual.some((style) => style.position === "fixed"));

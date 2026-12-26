@@ -225,6 +225,27 @@ The token blocks in `examples/web-demo/assets/preview.css`, after its
 repository-relative `@source` lines, match the generated stylesheet;
 `npm run verify:css-inputs` checks that.
 
+#### Raised surfaces (development version)
+
+Use the matching development crate or copies and the current `dxui init`
+stylesheet. Put the switch on a wrapper inside the theme you want.
+
+```rust
+div { "data-dxui-surface": "raised",
+  Card { class: "grid gap-4 p-6",
+    Input { "aria-label": "Team", value: "Design" }
+    Button { "Save" }
+  }
+}
+```
+
+Button, Badge, Card, Input, Switch and Dialog opt in together. Remove the
+attribute to restore the original finish. Existing stylesheets keep their
+defaults. To try the new look, copy the `Optional raised surfaces` block
+from [the current input](examples/web-demo/assets/preview.css) into your
+Tailwind input, refresh any copied components and rebuild CSS. `dxui init`
+preserves existing token edits. See [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md).
+
 ### Crate Mode
 
 ```toml

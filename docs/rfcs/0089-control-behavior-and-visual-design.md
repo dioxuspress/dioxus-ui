@@ -91,3 +91,35 @@ previous finish. Default changes need a separate compatibility decision.
    under all three densities. Limit the 32 px trial to medium controls under
    both Compact and the raised scope. Check both directions, touch targets
    and an effective 200% zoom before deciding what to retain.
+
+### Raised treatment
+
+The pilot uses `data-dxui-surface="raised"` at or below the theme
+boundary. The optional CSS block defines the tokens where the palette is
+known. Repeat the attribute on an inner palette if it needs its own edge,
+thumb and focus colors. The component classes contain literal Tailwind
+utilities with fallbacks for a pre-pilot stylesheet. Keep the same props
+and copy the block when opting an older project in. Removing the attribute
+restores the original presentation. Avoid snapshotting exact class strings.
+
+| Part | Treatment inside the scope |
+| --- | --- |
+| Primary, Secondary, Destructive | Keep each solid semantic pair opaque on hover. Vary depth on enabled hover and press. |
+| Outline, Dash, Ghost, Link, Soft | Only Outline gets raised depth. Dash keeps its dashed edge. Ghost, Link and Soft keep their transparent or tinted fills. |
+| Badge | Use the control radius. Respect an explicit pill and all existing tone and border choices. |
+| Card and Dialog | Use a 20 px surface radius and semantic edge. Keep border, dash and muted cards flat. The modal adds its own larger shadow. |
+| Input | Align with the 10 px action radius. Normal fields use the stronger track color. Invalid fields retain the destructive border and ring. |
+| Switch | Separate the off track from the page and use the primary foreground on the checked thumb. |
+
+The expanded hover check caught Soft text at 4.21:1 on Valentine. The
+raised variant uses a 12% primary tint on hover. The default keeps the
+existing 20% tint for compatibility. The latter still needs review
+before changing defaults. The check exempts disabled text and also tests
+that a 1:1 thumb fails the separate 3:1 Switch check.
+
+In the M232.2 scoped Button test the new input and utilities cost 4,738
+gzip bytes of CSS, up 578 from M231.3. The broad scan cost 15,881 bytes.
+Shared tokens have a cost even when a page never sets the attribute.
+The scoped scan excludes the modal shadow and still resolves the loading
+spinner, Touch floor and user padding. Compare again with
+`npm run verify:scoped-css` after changing the input or selected sources.

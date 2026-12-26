@@ -162,6 +162,24 @@ div { class: "dark min-h-screen bg-background text-foreground", App {} }
 div { "data-theme": "nord", class: "min-h-screen bg-background text-foreground", App {} }
 ```
 
+#### 试用立体外观（开发版）
+
+使用开发版 crate 或同版本的组件副本，以及配套的 `dxui init` 样式表。在所选主题内为一组组件加上作用域。
+
+```rust
+div { "data-dxui-surface": "raised",
+  Card { class: "grid gap-4 p-6",
+    Input { "aria-label": "团队", value: "设计组" }
+    Button { "保存" }
+  }
+}
+```
+
+Button、Badge、Card、Input、Switch 和 Dialog 会一起切换，移除属性即可恢复原样。
+旧样式表会保留原有外观，`dxui init` 会保留已编辑的令牌。已有项目可从[当前样式表](examples/web-demo/assets/preview.css)
+复制 `Optional raised surfaces` 区块到 Tailwind 输入文件，同步使用到的组件副本后重新编译 CSS。
+详见 [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md)。
+
 ### 方式二：Crate 依赖模式（Crate Mode）
 
 ```toml
