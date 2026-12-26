@@ -53,6 +53,7 @@ const requiredScripts = {
   "verify:runtime-interactions": "node scripts/runtime-interactions-verify.mjs",
   "verify:csp": "node scripts/runtime-interactions-verify.mjs --csp",
   "verify:controls": "node scripts/controls-verify.mjs",
+  "verify:example-installs": "node scripts/example-installs-verify.mjs",
   "verify:repo-hygiene": "node scripts/repo-hygiene-verify.mjs",
   "verify:ci-docs": "node scripts/ci-docs-verify.mjs",
   "verify:ci-plan": "node scripts/ci-plan-verify.mjs",

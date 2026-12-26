@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { expect } from "@playwright/test";
-import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
+import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   launchBrowser,
@@ -38,17 +38,7 @@ const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", impor
 // Pages with the most token pairs: the variants, status colors, and muted text.
 const presetPages = ["/", "/components/button", "/components/alert", "/components/badge", "/components/tabs", "/blocks/dashboard"];
 // The examples each page should show, from the site's example list.
-const examplesSource = readFileSync(new URL("../site/src/examples/mod.rs", import.meta.url), "utf8");
-const examples = [...examplesSource.matchAll(/^\s*(\w+) => (\w+), "([a-z0-9-]+)", "([^"]+)";$/gm)].map((match) => ({
-  module: match[1],
-  demo: match[2],
-  slug: match[3],
-  title: match[4],
-}));
-const unknownExamples = examples.filter((example) => !routes.some((route) => route.slug === example.slug));
-const componentsWithoutExamples = routes
-  .filter((route) => route.slug && !examples.some((example) => example.slug === route.slug))
-  .map((route) => route.slug);
+const examples = siteExamples();
 
 async function visit(page, path) {
   await page.goto(`${server.url}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -114,8 +104,9 @@ async function expectExamples(page, route) {
   if (JSON.stringify(rendered) !== JSON.stringify(expected)) {
     throw new Error(`${route.path}: expected examples ${JSON.stringify(expected)}, got ${JSON.stringify(rendered)}`);
   }
-  for (const { title, demo } of listed) {
-    const section = page.locator(`main [data-site-example="${title}"]`);
+  for (const { title, demo, module, features } of listed) {
+    const section = page.locator(`main [data-example-module="${module}"]`);
+    await expect(section).toHaveAttribute("data-example-features", features.join(","));
     // Scope to the card's own tabs; an example may render tabs of its own.
     const tabs = section.getByRole("tablist", { name: `${title} example`, exact: true });
     const preview = section.locator("[data-site-example-preview]");
@@ -158,12 +149,6 @@ async function expectBlock(page, route) {
 }
 
 async function run() {
-  if (unknownExamples.length > 0) {
-    throw new Error(`examples for components outside the catalog: ${unknownExamples.map((example) => example.module).join(", ")}`);
-  }
-  if (componentsWithoutExamples.length > 0) {
-    throw new Error(`catalog components without examples: ${componentsWithoutExamples.join(", ")}`);
-  }
   const browser = await launchBrowser("scripts/site-verify.mjs");
   try {
     const page = await (

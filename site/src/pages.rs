@@ -507,7 +507,7 @@ pub fn ComponentPage(slug: String) -> Element {
       if has_examples {
         h2 { class: H2, if zh { "交互示例" } else { "Examples" } }
         for (index, example) in EXAMPLES.iter().enumerate().filter(|(_, example)| example.slug == component.slug) {
-          ExampleCard { key: "{component.slug}-{example.title}", index }
+          ExampleCard { key: "{example.module}", index }
         }
       }
       if let Some(reference) = reference_html(lang, component.slug) {
@@ -649,6 +649,8 @@ fn ExampleCard(index: usize) -> Element {
 
   rsx! {
     section { class: "mt-6", "data-site-example": example.title,
+      "data-example-module": example.module,
+      "data-example-features": example.features.join(","),
       h3 { class: "font-semibold", "{shown_title}" }
       Tabs { class: "mt-3", default_value: "preview",
         div { class: "flex flex-wrap items-center justify-between gap-2",

@@ -161,6 +161,40 @@ function parseCargoFeatures(repoRoot) {
     .sort();
 }
 
+// Parse every line in the examples! invocation. Independently enumerate the
+// files so an omitted declaration cannot reduce the number of tested demos.
+export function siteExamples(repoRoot = defaultRepoRoot) {
+  const dir = "site/src/examples";
+  const source = readFileSync(join(repoRoot, dir, "mod.rs"), "utf8");
+  const block = /^examples! \{\r?\n([\s\S]*?)^\}/m.exec(source);
+  if (!block) throw new Error("Missing examples! list");
+  const { catalog, featureNames } = buildDocsCatalog({ repoRoot });
+  const slugs = new Map(catalog.map(({ slug, crate_feature }) => [slug, crate_feature]));
+  const files = new Set(namesFromFiles(repoRoot, dir, ".rs").filter((name) => name !== "mod"));
+  const examples = [];
+  for (const line of block[1].trim().split(/\r?\n/)) {
+    const match = /^(\w+) => (\w+), "([a-z0-9-]+)", "([^"]+)"(?:, (\[[^\]]+\]))?;$/.exec(line.trim());
+    if (!match) throw new Error(`Invalid example declaration: ${line}`);
+    const [, module, demo, slug, title, extra] = match;
+    if (!files.delete(module)) throw new Error(`Missing or duplicate example file: ${module}`);
+    const extras = JSON.parse(extra ?? "[]");
+    const features = [slug, ...extras].map((name) => {
+      const feature = slugs.get(name);
+      if (!feature || !featureNames.includes(feature)) throw new Error(`${module}: unknown component ${name}`);
+      return feature;
+    });
+    if (new Set(features).size !== features.length || extras.some((name, i) => i && name < extras[i - 1])) {
+      throw new Error(`${module}: expected distinct components with sorted extras`);
+    }
+    examples.push({ module, demo, slug, title, features });
+  }
+  if (files.size) throw new Error(`Missing example declarations: ${[...files].join(", ")}`);
+  for (const slug of slugs.keys()) {
+    if (!examples.some((example) => example.slug === slug)) throw new Error(`No examples for ${slug}`);
+  }
+  return examples;
+}
+
 function parseLibModules(repoRoot) {
   const lib = readFileSync(join(repoRoot, "crates/dioxus-shadcn/src/lib.rs"), "utf8");
   return [...lib.matchAll(/^pub mod ([a-zA-Z0-9_]+);/gm)]

@@ -87,6 +87,23 @@ This verifies:
 This command invokes Cargo many times and is intentionally separated from the
 default local gate.
 
+## Isolated site examples
+
+Run `npm run verify:example-installs` after changing a site example,
+component export or Cargo feature. Fetch the workspace dependencies first.
+Each module is copied into a separate temporary Rust 2024 library outside
+the workspace with Dioxus 0.7 and a path dependency on the styled crate.
+The check seeds each project with the workspace lockfile and runs
+`cargo check --offline` on the host. No site-wide features are enabled.
+By default a shared temporary target cache is removed on exit. An explicit
+`CARGO_TARGET_DIR` keeps the build cache across runs.
+
+The parser compares all declarations to the example files and catalog,
+even in a focused run such as `npm run verify:example-installs -- dialog_form`.
+An undeclared file, unknown feature, repeated or unsorted extra, or a page
+without a demo fails before compilation. The site verifier also compares
+the rendered module names and feature lists with these declarations.
+
 ## Example Smoke Gate
 
 Run after changes to Web or Desktop examples, component demo output, or expanded

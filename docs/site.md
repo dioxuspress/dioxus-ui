@@ -15,6 +15,21 @@ The next design keeps live previews and source together. See
 browser verification. The [current tasks](../TODOs.md#active-plan) are M229,
 M230, M234 and M235. The milestone notes below describe earlier iterations.
 
+## Example dependencies
+
+Add one file per demo in `site/src/examples`. Register its component,
+page slug and title in `examples!`. Include only extra component slugs,
+sorted and unique. For example, the rename form needs three additions.
+
+```rust
+dialog_form => DialogFormDemo, "dialog", "Form in a dialog", ["button", "input", "label"];
+```
+
+The first feature is always the page component. The bare component keeps
+its own dependency graph. Run `npm run verify:example-installs` for every
+example or append `-- dialog_form sheet_filter` for a focused check. See
+the [quality gate](quality-gates.md#isolated-site-examples).
+
 ## M179 Component Site Shell
 
 Since M179 the repository has a rendered site next to the Markdown docs:
