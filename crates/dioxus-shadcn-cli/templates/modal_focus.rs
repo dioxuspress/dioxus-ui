@@ -49,7 +49,7 @@ export async function run(dioxus) {
   const focusables = () =>
     Array.from(scope.querySelectorAll(selector)).filter((el) => el.tabIndex >= 0 && !el.closest("[inert], [hidden]") && el.getClientRects().length > 0);
   const onDocumentKeyDown = (event) => {
-    if (!listenEscape || event.key !== "Escape" || event.defaultPrevented) return;
+    if (!listenEscape || event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
     // Inside the scope Rust already handles the bubbling key. A second,
     // asynchronous dismissal could reach the parent after the child closes.
     if (!scope.isConnected || scope.hidden || scope.contains(event.target)) return;

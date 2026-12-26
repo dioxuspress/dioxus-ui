@@ -147,7 +147,7 @@ pub fn DialogContent(
       "data-dxui-focus-scope": focus_scope,
       onkeydown: move |event| {
         // An overlay opened inside, such as a popover, takes its Escape first.
-        if event.key() == Key::Escape && dismiss.escape_key && root.is_open() && layer.is_top() {
+        if event.key() == Key::Escape && !event.is_composing() && dismiss.escape_key && root.is_open() && layer.is_top() {
           root.set_open.call(false);
         }
       },

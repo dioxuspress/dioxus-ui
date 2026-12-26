@@ -716,6 +716,12 @@ that Browse and the header reach the catalog. It visits all 117 routes through c
 320 and 375 px in both languages and checks for page overflow and Copy
 buttons overlapping code. The code itself can scroll horizontally.
 
+Add `--webkit-search` to `--navigation` to repeat search in Playwright
+WebKit. The default Chromium run covers Ctrl/Cmd+K, arrow keys, Escape
+and focus return, editing, synthetic IME keys, a touch selection of a
+Chinese block and a component slug. It verifies that theme, language and
+install mode survive these transitions.
+
 Use `npm run verify:site -- --csp` for just the Web script checks.
 They verify the response policy and catch policy violations and page
 errors across navigations. A separate page must reject an injected eval.

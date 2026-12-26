@@ -8,6 +8,7 @@ mod examples;
 mod highlight;
 mod i18n;
 mod pages;
+mod search;
 #[path = "../../examples/web-demo/src/bin/visual/settings.rs"]
 mod settings;
 mod themes;
@@ -193,7 +194,8 @@ fn Shell() -> Element {
           Link {
             class: "whitespace-nowrap text-sm font-semibold tracking-tight sm:text-base",
             to: Route::Home {},
-            "dioxus-shadcn"
+            span { class: "max-[380px]:sr-only", "dioxus-shadcn" }
+            span { class: "min-[380px]:hidden", "aria-hidden": "true", "dx/ui" }
           }
           nav { class: "hidden items-center gap-4 text-sm text-muted-foreground md:flex",
             Link {
@@ -222,6 +224,7 @@ fn Shell() -> Element {
             }
           }
           div { class: "ml-auto flex items-center gap-1.5 sm:gap-2",
+            search::Search {}
             label {
               class: "hidden items-center gap-1.5 text-xs font-medium text-muted-foreground lg:inline-flex",
               r#for: "site-theme",

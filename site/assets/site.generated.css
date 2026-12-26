@@ -303,6 +303,9 @@
   .end-0 {
     inset-inline-end: calc(var(--spacing) * 0);
   }
+  .end-1 {
+    inset-inline-end: calc(var(--spacing) * 1);
+  }
   .end-2 {
     inset-inline-end: calc(var(--spacing) * 2);
   }
@@ -318,6 +321,9 @@
   .top-0 {
     top: 0px;
   }
+  .top-1 {
+    top: var(--spacing);
+  }
   .top-1\/2 {
     top: calc(1 / 2 * 100%);
   }
@@ -332,6 +338,9 @@
   }
   .top-14 {
     top: calc(var(--spacing) * 14);
+  }
+  .top-\[12dvh\] {
+    top: 12dvh;
   }
   .top-full {
     top: 100%;
@@ -800,6 +809,9 @@
   }
   .max-h-\[calc\(100dvh-16px\)\] {
     max-height: calc(100dvh - 16px);
+  }
+  .max-h-\[min\(55dvh\,24rem\)\] {
+    max-height: min(55dvh, 24rem);
   }
   .max-h-full {
     max-height: 100%;
@@ -2257,6 +2269,9 @@
   }
   .pe-8 {
     padding-inline-end: calc(var(--spacing) * 8);
+  }
+  .pe-12 {
+    padding-inline-end: calc(var(--spacing) * 12);
   }
   .pe-24 {
     padding-inline-end: calc(var(--spacing) * 24);
@@ -3840,6 +3855,19 @@
       transition-property: none;
     }
   }
+  @media (width < 380px) {
+    .max-\[380px\]\:sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  }
   @media (width < 40rem) {
     .max-sm\:static {
       position: static;
@@ -3849,6 +3877,11 @@
     }
     .max-sm\:w-8 {
       width: calc(var(--spacing) * 8);
+    }
+  }
+  @media (width >= 380px) {
+    .min-\[380px\]\:hidden {
+      display: none;
     }
   }
   @media (width >= 40rem) {
@@ -4068,6 +4101,9 @@
     .lg\:inline-flex {
       display: inline-flex;
     }
+    .lg\:w-auto {
+      width: auto;
+    }
     .lg\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -4088,6 +4124,16 @@
     }
     .lg\:self-start {
       align-self: flex-start;
+    }
+    .lg\:border {
+      border-style: var(--tw-border-style);
+      border-width: 1px;
+    }
+    .lg\:border-border {
+      border-color: var(--border);
+    }
+    .lg\:px-3 {
+      padding-inline: calc(var(--spacing) * 3);
     }
   }
   @media (width >= 80rem) {

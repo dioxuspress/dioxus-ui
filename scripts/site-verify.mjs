@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readdirSync } from "node:fs";
 import assert from "node:assert/strict";
-import { expect } from "@playwright/test";
+import { expect, webkit } from "@playwright/test";
 import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
@@ -505,6 +505,77 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkSearch(browser) {
+  const page = await browser.newPage({ hasTouch: true, viewport });
+  const errors = await watchSite(page);
+  await visit(page, "/components/command");
+  const demo = page.locator('[data-example-module="command_dialog"]');
+  await demo.getByRole("button", { name: /Open command palette/ }).click();
+  const field = demo.getByRole("combobox");
+  await expect(field).toBeFocused();
+  await field.fill("theme");
+  await expect(field).toHaveAttribute("aria-activedescendant", /themes/);
+  for (const key of ["ArrowDown", "Enter", "Escape"]) {
+    await field.dispatchEvent("keydown", { key, isComposing: true });
+  }
+  await expect(demo.getByRole("dialog")).toBeVisible();
+  await field.press("Escape");
+  await visit(page, "/components/input?lang=en");
+  const editor = page.locator("[data-site-example-preview] input").first();
+  const trigger = page.locator("#site-search");
+  const search = page.getByRole("dialog");
+  const query = search.getByRole("combobox");
+  await editor.press("Control+k");
+  await expect(editor).toBeFocused();
+  await expect(search).toBeHidden();
+  await page.locator("#site-theme").selectOption("dark");
+  const start = page.locator('[data-example-mode="source"]').first();
+  await start.click();
+  await start.dispatchEvent("keydown", { key: "k", ctrlKey: true, isComposing: true });
+  await expect(search).toBeHidden();
+  await start.press("Control+k");
+  await expect(query).toBeFocused();
+  await expect(search).toHaveCSS("opacity", "1");
+  assert.deepEqual(await accessibilityViolations(page), []);
+  await query.fill("no-such-result");
+  await expect(search).toContainText("No results");
+  await query.press("Enter");
+  await query.press("Escape");
+  await expect(start).toBeFocused();
+  await start.press("Meta+k");
+  await expect(query).toBeFocused();
+  await expect(query).toHaveValue("");
+  await query.fill("dialog");
+  await expect(query).toHaveAttribute("aria-activedescendant", "search-component-dialog");
+  await query.press("ArrowDown");
+  await expect(query).toHaveAttribute("aria-activedescendant", "search-component-alert-dialog");
+  await query.press("ArrowUp");
+  await query.press("Enter");
+  await expect(page.locator('[data-component="dialog"]')).toBeVisible();
+  await expect(page.locator('[data-example-mode="source"]').first()).toHaveAttribute("aria-pressed", "true");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.locator("[data-site-lang-toggle]").tap();
+  await expect(trigger).toBeInViewport({ ratio: 1 });
+  await trigger.tap();
+  await expect(query).toBeFocused();
+  await query.fill("对话框");
+  await query.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(search.getByRole("option").first()).toContainText("Dialog 对话框");
+  await query.fill("数据看板");
+  await search.getByRole("option", { name: /Dashboard/ }).tap();
+  await expect(page.locator('[data-block="dashboard"]')).toBeVisible();
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await trigger.tap();
+  await query.fill("data-table");
+  await search.getByRole("option").first().tap();
+  await expect(page.locator('[data-component="data-table"]')).toBeVisible();
+  await expect(page.locator('[data-example-mode="source"]').first()).toHaveAttribute("aria-pressed", "true");
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("Keyboard, IME and touch search passed with retained theme, language and install mode");
+}
+
 async function checkNavigation(page) {
   await visit(page, "/components/dialog");
   await page.keyboard.press("Tab");
@@ -608,6 +679,15 @@ async function run() {
       if (scriptsOnly) return;
     }
     if (!contrastOnly) {
+      await checkSearch(browser);
+      if (process.argv.includes("--webkit-search")) {
+        const safari = await webkit.launch();
+        try {
+          await checkSearch(safari);
+        } finally {
+          await safari.close();
+        }
+      }
       await checkHome(browser);
       const navigation = await context.newPage();
       const navErrors = await watchSite(navigation);

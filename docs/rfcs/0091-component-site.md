@@ -84,6 +84,14 @@ Enter navigates and Escape restores the opener. Check `dialog`, `对话框`,
 a block, an empty result and a Chinese input method. Keep the selected
 language, theme and mode across navigation.
 
+M234.2 searches the in-memory catalog, including category and example
+headings. Exact names and slugs precede partial matches. During testing
+the Command demo executed the highlighted option on a composing Enter
+and closed on a composing Escape. The listbox and Dialog now leave these
+keys to the input method. In WebKit a touch produced pointerdown and
+pointerup but no click. Preventing focus transfer on mousedown preserved
+the click in the same run. See the [search check](../quality-gates.md).
+
 **Component.** Place the first preview directly below the name and purpose.
 Keep Preview and Code labels, the density control, the selected install mode
 and the matching copy action together. Put copy controls on a toolbar outside

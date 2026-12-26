@@ -115,7 +115,8 @@ export async function run(dioxus) {
     }
   };
   const onKeyDown = (event) => {
-    if (event.defaultPrevented) return;
+    // Arrow keys, Enter and Escape belong to the input method while composing.
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
     if (isMenu && event.target instanceof Element && !owns(event.target)) return;
     if (isSubmenu && (event.key === backKey || event.key === "Escape")) {
       // Closes this level only: the outer menu and the document-level
@@ -148,8 +149,7 @@ export async function run(dioxus) {
       !highlighted &&
       mode === "combobox" &&
       anchor instanceof HTMLInputElement &&
-      anchor.dataset.dxuiAllowCustom === "true" &&
-      !event.isComposing
+      anchor.dataset.dxuiAllowCustom === "true"
     ) {
       const custom = anchor.value.trim();
       if (custom !== "") {
@@ -196,7 +196,8 @@ export async function run(dioxus) {
   };
   // Keep focus where the keys are read (the anchor, or the highlighted menu
   // item) when the pointer presses inside.
-  const onPointerDown = (event) => event.preventDefault();
+  // Preventing pointerdown also suppresses the tap-generated click in WebKit.
+  const onMouseDown = (event) => event.preventDefault();
   const onClick = (event) => {
     const option = itemFrom(event.target);
     if (!opensSubmenu(option)) choose(option);
@@ -253,7 +254,7 @@ export async function run(dioxus) {
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "data-disabled", "aria-disabled"] });
   if (resetsOnInput && anchor) anchor.addEventListener("input", onInput);
   listbox.addEventListener("pointermove", onPointerMove);
-  listbox.addEventListener("pointerdown", onPointerDown);
+  listbox.addEventListener("mousedown", onMouseDown);
   listbox.addEventListener("click", onClick);
   if (isMenu) listbox.addEventListener("focusin", onFocusIn);
   await ended;
@@ -261,7 +262,7 @@ export async function run(dioxus) {
   if (keySource) keySource.removeEventListener("keydown", onKeyDown);
   if (resetsOnInput && anchor) anchor.removeEventListener("input", onInput);
   listbox.removeEventListener("pointermove", onPointerMove);
-  listbox.removeEventListener("pointerdown", onPointerDown);
+  listbox.removeEventListener("mousedown", onMouseDown);
   listbox.removeEventListener("click", onClick);
   if (isMenu) listbox.removeEventListener("focusin", onFocusIn);
   highlight(null);
