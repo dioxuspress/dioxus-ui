@@ -13,6 +13,7 @@ use crate::element_id::next_element_id;
 use crate::listbox::{ListboxMode, use_listbox};
 use crate::menu_marks::{
   MENU_CHECKBOX_MARK_CLASS, MENU_RADIO_MARK_CLASS, MENU_SUB_TRIGGER_CLASS, menu_mark_state_class,
+  menu_sub_trigger_chevron,
 };
 use crate::menu_radio::{use_menu_radio_group, use_menu_radio_item};
 use crate::menu_sub::{use_menu_sub, use_menu_sub_content, use_menu_sub_part};
@@ -456,6 +457,7 @@ pub fn ContextMenuSubTrigger(
         }
       },
       {children}
+      {menu_sub_trigger_chevron()}
     }
   }
 }
@@ -604,5 +606,28 @@ mod tests {
   fn context_menu_key_script_guards_mutation_observer_by_removed_nodes() {
     let source = include_str!("context_menu.rs");
     assert!(source.contains("record.removedNodes.length > 0"));
+  }
+
+  #[test]
+  fn ssr_context_menu_sub_trigger_renders_inline_svg_chevron_without_mask_class() {
+    fn app() -> Element {
+      rsx! {
+        ContextMenu { default_open: true,
+          ContextMenuContent {
+            ContextMenuSub {
+              ContextMenuSubTrigger { "More tools" }
+              ContextMenuSubContent { ContextMenuItem { "Save page" } }
+            }
+          }
+        }
+      }
+    }
+    let html = render(app);
+
+    assert!(!context_menu_sub_trigger_class(false, "").contains("after:[mask:"), "{html}");
+    assert!(!html.contains("after:[mask:"), "{html}");
+    assert!(html.contains("<svg"), "{html}");
+    assert!(html.contains(r#"aria-hidden="true""#), "{html}");
+    assert!(html.contains("rtl:rotate-180"), "{html}");
   }
 }

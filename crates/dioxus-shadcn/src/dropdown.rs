@@ -12,6 +12,7 @@ use crate::density::{density_control_class, use_density, with_density};
 use crate::listbox::{ListboxMode, use_listbox};
 use crate::menu_marks::{
   MENU_CHECKBOX_MARK_CLASS, MENU_RADIO_MARK_CLASS, MENU_SUB_TRIGGER_CLASS, menu_mark_state_class,
+  menu_sub_trigger_chevron,
 };
 use crate::menu_radio::{use_menu_radio_group, use_menu_radio_item};
 use crate::menu_sub::{use_menu_sub, use_menu_sub_content, use_menu_sub_part};
@@ -378,6 +379,7 @@ pub fn DropdownSubTrigger(
         }
       },
       {children}
+      {menu_sub_trigger_chevron()}
     }
   }
 }
@@ -510,6 +512,10 @@ mod tests {
     assert_eq!(html.matches("data-dxui-submenu").count(), 2);
     assert_eq!(html.matches(" hidden").count(), 1, "{html}");
     assert!(html.contains(MENU_SUB_TRIGGER_CLASS));
+    assert!(!dropdown_sub_trigger_class(false, "").contains("after:[mask:"));
+    assert!(!html.contains("after:[mask:"), "{html}");
+    assert_eq!(html.matches("<svg").count(), 2, "{html}");
+    assert_eq!(html.matches("rtl:rotate-180").count(), 2, "{html}");
     for sub in ["dxui-menu-sub-", "-trigger", "-content"] {
       assert!(html.contains(sub), "{sub}");
     }

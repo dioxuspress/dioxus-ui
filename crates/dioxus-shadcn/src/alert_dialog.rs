@@ -236,6 +236,7 @@ pub fn AlertDialogAction(
   #[props(default)] class: String,
   #[props(default)] disabled: bool,
   #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
+  #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let root = use_alert_dialog("AlertDialogAction");
@@ -252,6 +253,7 @@ pub fn AlertDialogAction(
         }
         root.set_open.call(false);
       },
+      ..attributes,
       {children}
     }
   }
@@ -262,6 +264,7 @@ pub fn AlertDialogCancel(
   #[props(default)] class: String,
   #[props(default)] disabled: bool,
   #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
+  #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let root = use_alert_dialog("AlertDialogCancel");
@@ -278,6 +281,7 @@ pub fn AlertDialogCancel(
         }
         root.set_open.call(false);
       },
+      ..attributes,
       {children}
     }
   }
@@ -353,5 +357,34 @@ mod tests {
     assert!(config.dismiss.escape_key);
     assert!(!config.dismiss.outside_pointer);
     assert_eq!(config.focus_return, FocusReturn::Trigger);
+  }
+
+  #[test]
+  fn ssr_action_and_cancel_forward_attributes() {
+    fn app() -> Element {
+      rsx! {
+        AlertDialog { default_open: true,
+          AlertDialogContent {
+            AlertDialogCancel {
+              "data-testid": "confirm-cancel",
+              "aria-label": "Keep editing",
+              "Cancel"
+            }
+            AlertDialogAction {
+              variant: AlertDialogActionVariant::Destructive,
+              "data-testid": "confirm-discard",
+              "aria-describedby": "discard-note",
+              "Discard"
+            }
+          }
+        }
+      }
+    }
+    let html = render(app);
+
+    assert!(html.contains(r#"data-testid="confirm-cancel""#), "{html}");
+    assert!(html.contains(r#"aria-label="Keep editing""#), "{html}");
+    assert!(html.contains(r#"data-testid="confirm-discard""#), "{html}");
+    assert!(html.contains(r#"aria-describedby="discard-note""#), "{html}");
   }
 }
