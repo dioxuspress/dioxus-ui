@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 14 of 30 tasks complete (M228–M235).
+- Active plan: 15 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M231.3, scope crate-mode Tailwind sources.
+- Next: M231.4, diagnose setup without changing the project.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -226,11 +226,16 @@ before optimizing. Keep the current automatic setup path supported.
     pass offline, including a renamed path that previously duplicated the
     scan. Cargo check, tests, Clippy, generated smoke, npm run verify and
     the EN/ZH Dialog form copy clipboard and WASM checks passed.
-- TODO M231.3 Scope crate-mode Tailwind sources
+- DONE M231.3 Scope crate-mode Tailwind sources
   - Add the proposed `--crate --scoped` option with an owned CSS region,
     resolved feature dependencies and safe fallback to the broad scan.
   - Exit: Button CSS shrinks. Loading, Touch, Dialog, DatePicker, Swap,
     blocks and custom classes match broad scanning. Missing helpers fail.
+  - DONE (`b9aeca7e`). Ten CLI setup tests passed, including all 122 modules. The new
+    flag first failed as unknown. `npm run verify:scoped-css` matched 38 SSR
+    elements in Chromium, shrank Button from 15054 to 4160 gzip bytes
+    and caught missing Touch styles on Swap. Workspace gates, generated
+    smoke, npm run verify and a simulated local patch upgrade passed.
 - TODO M231.4 Diagnose setup without changing the project
   - Add the proposed `dxui doctor` command with mode, roots, effective
     features, missing dependencies, CSS drift and actionable repairs.
