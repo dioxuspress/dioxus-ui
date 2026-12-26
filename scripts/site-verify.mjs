@@ -335,6 +335,43 @@ async function watchSite(page) {
   return errors;
 }
 
+async function checkFadeRecipes(page) {
+  for (const [slug, module, action, expected] of [
+    ["textarea", "textarea_form", "Submit feedback", "Sent"],
+    ["table", "table_status", "Inspect", "Ada Lovelace"],
+  ]) {
+    await visit(page, "/components/" + slug);
+    const view = page.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+    await view.evaluate((node) => node.style.setProperty("--dxui-duration-fast", "3s"));
+    const submit = view.getByRole("button", { name: action });
+    const status = view.getByRole("status");
+    const preset = view.getByRole("button", { name: "Preset 1" });
+    if (slug === "textarea") await preset.press("Enter");
+    await submit.first().press("Enter");
+    await expect(status).toContainText(expected);
+    await expect(submit.first()).toBeFocused();
+    const fade = await status.evaluateHandle((node) => node.getAnimations().find((a) => a.transitionProperty === "opacity"));
+    assert.equal(await fade.evaluate((animation) => animation?.playState), "running", module);
+    if (slug === "textarea") {
+      await preset.press("Enter");
+      await expect(status).toHaveCount(0);
+      await view.evaluate((node) => node.dataset.dxuiMotion = "off");
+      await submit.press("Enter");
+    } else {
+      await submit.nth(1).press("Enter");
+      await expect(status).toContainText("Grace Hopper");
+      await expect(submit.nth(1)).toBeFocused();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    }
+    await expect.poll(() => fade.evaluate((animation) => animation.playState)).toBe("idle");
+    await fade.dispose();
+    await expect(status).toHaveCSS("opacity", "1");
+    assert.equal(await status.evaluate((node) => node.getAnimations().length), 0);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  console.log("Status fade recipes passed on the feedback and member screens");
+}
+
 async function checkSiteScripts(page, errors) {
   // Measure a live timeout, including cancellation on client-side navigation.
   await page.addInitScript(() => {
@@ -399,6 +436,7 @@ async function checkSiteScripts(page, errors) {
   await code.click();
   await expect.poll(clipboard).toBe("dxui add dialog");
   await expect(code).toHaveText("Copied");
+  await checkFadeRecipes(page);
   assert.deepEqual(errors, []);
 }
 

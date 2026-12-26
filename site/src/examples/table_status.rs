@@ -53,7 +53,7 @@ pub fn TableStatusDemo() -> Element {
         }
       }
       if let Some(member) = selected() {
-        p { class: "text-xs text-muted-foreground", role: "status", "Selected member: {member}" }
+        p { class: "text-xs text-muted-foreground transition-opacity duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] starting:opacity-0 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none", role: "status", "Selected member: {member}" }
       }
     }
   }

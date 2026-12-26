@@ -1,6 +1,6 @@
 # RFC 0090: Motion and Component Lifecycle
 
-- Status: Proposed
+- Status: Implemented on the development branch. Mobile coverage is incomplete.
 - Created: 2026-12-26
 - Baseline: `v0.10.1`, Dioxus 0.7.10
 - Work: [M228.1](../../TODOs.md#m228-interaction-correctness) and [M233](../../TODOs.md#m233-motion)
@@ -191,5 +191,68 @@ API. Defer spring physics, shared layout transitions, a global frame loop and
 gesture dependencies. Reopen that decision for a documented interaction
 that CSS cannot express. Compare a working prototype with its static control
 for retained bytes, dropped frames, cancellation and keyboard behavior.
-Use `npm run verify:motion` (proposed in M233) for the regression cases
+Use `npm run verify:motion` for the regression cases
 and the demand check in the [roadmap](../roadmap.md#motion-demand).
+
+### M233.4 experiment on the 0.11 branch
+
+Try the same entrance-only Fade on the feedback receipt and the selected
+member status in the component site. Keep the existing `role="status"`
+nodes and event handlers. Require immediate keyboard feedback, focus
+retention, removal during entry, a second selection and live preference
+changes. Compare the same two screens without the classes in fresh
+release links. Search issues and check whether either screen needs
+shared coordination beyond a class string.
+
+### Fade decision
+
+Keep the Fade recipe in [feedback](../../site/src/examples/textarea_form.rs)
+and [member selection](../../site/src/examples/table_status.rs). Add the
+following utilities to an element as it appears. The fade lasts 135 ms
+by default. An engine that ignores `@starting-style` shows the text at once.
+
+```rust
+rsx! {
+  p {
+    class: "transition-opacity duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] starting:opacity-0 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none",
+    role: "status",
+    "Changes saved"
+  }
+}
+```
+
+Before the change the browser found no opacity transition. Under strict
+CSP, keyboard submission now exposes the receipt immediately and preserves
+button focus. Editing the draft cancels the transition when the receipt
+unmounts. Under local opt-out a new receipt appears fully opaque. In the
+table, another selection updates the existing status during its entrance.
+Switching the OS preference cancels the fade and leaves that member visible.
+Both examples built independently in crate and copy modes.
+
+| Isolated two-screen app | Static | Fade | Difference |
+| --- | ---: | ---: | ---: |
+| Optimized WASM, gzip bytes | 218240 | 218285 | +45 |
+| Bundled JS, gzip bytes | 12763 | 12763 | 0 |
+| Scoped CSS, minified gzip bytes | 5747 | 5776 | +29 |
+
+For the paired comparison, render `TextareaFormDemo` and `TableStatusDemo`
+in one Web app with `textarea`, `button`, `label`, `table`, `avatar` and
+`badge` enabled. Remove the six utilities from both messages for the
+static control. Both links of each build agreed with the release settings
+from [RFC 0088](0088-selective-delivery.md). Scan those two example files,
+the six component modules and density with automatic scanning off. The
+full site already used the utilities and its generated sheet was unchanged.
+
+On the local Chromium feedback page, alternate ten entries per condition
+and sample 14 frame intervals after each submit. All ten enabled entries
+had a live fade. Median intervals were 8.3 ms in both sets. The maximum
+was 9.4 ms with Fade and 9.3 ms without. Neither set had a gap over 1.5
+times its median. This short headless sample cannot establish device frame
+rates.
+
+The [issue search](../roadmap.md#motion-demand) returned zero matches
+among two issues on 2026-12-26. Neither screen shares event handling or
+lifetime management. A standalone component would only wrap the class
+string. Reopen the proposal when the demand query matches an interaction
+or a second consumer needs the same cancellation logic. Keep the CSS
+implementation until a measured case requires another runtime.

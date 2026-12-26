@@ -33,7 +33,8 @@ CSS changes so existing consumers can compare or roll back independently.
 
 ### Motion demand
 
-Start with current components. M233 evaluates one reusable recipe. A concrete
+M233 kept the entrance fade as a [CSS recipe](rfcs/0090-motion-and-lifecycle.md#fade-decision)
+in two screens. The examples only share styling. A concrete
 request or the [block criteria](rfcs/0082-blocks-and-block-driven-components.md#when-a-block-adds-a-component)
 can justify a separate component proposal. Use this issue query from the
 repository to reopen the discussion. Review each match for a real use case.

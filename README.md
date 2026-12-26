@@ -248,6 +248,16 @@ from [the current input](examples/web-demo/assets/preview.css) into your
 Tailwind input, refresh any copied components and rebuild CSS. `dxui init`
 preserves existing token edits. See [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md).
 
+#### Motion preferences (development version)
+
+Button, Switch, Dialog, TextRotate, Swap, Carousel, Hover3D, Skeleton,
+Spinner, Loading and Sonner honor system reduced motion. To stop their
+effects in one section, set `data-dxui-motion="off"` on an ancestor.
+Status labels, keyboard actions and the app's clock remain available.
+Rebuild Tailwind after updating crate or copy sources. Refresh
+`modal_focus.rs` with copied dialogs. See [RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md)
+for timing variables, a copyable fade and measured cost.
+
 ### Crate Mode
 
 ```toml

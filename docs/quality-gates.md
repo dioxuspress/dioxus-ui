@@ -117,6 +117,9 @@ The `/effects` route checks pointer, keyboard and touch activation under
 Hover3D, a controlled timer, Swap, Carousel, Aura, 13 running animations
 and cancellation on navigation. Pair it with `npm run verify:controls` for
 the TextRotate interval and listener checks in both delivery modes.
+Run `npm run verify:site -- --csp` for the [Fade recipe](rfcs/0090-motion-and-lifecycle.md#fade-decision).
+It exercises the actual feedback and member examples, including interruption
+by editing a draft, a new selection and a runtime preference change.
 
 ## Control interactions
 

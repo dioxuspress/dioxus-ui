@@ -182,6 +182,15 @@ Touch 按钮的宽高至少为 48 像素。
 复制 `Optional raised surfaces` 区块到 Tailwind 输入文件，同步使用到的组件副本后重新编译 CSS。
 详见 [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md)。
 
+#### 动效偏好（开发版）
+
+Button、Switch、Dialog、TextRotate、Swap、Carousel、Hover3D、Skeleton、
+Spinner、Loading 和 Sonner 遵循系统减少动态效果设置。在祖先元素设置
+`data-dxui-motion="off"` 可单独关闭这一区域的效果。状态文字、键盘操作和
+应用计时仍然有效。更新依赖或组件副本后请重新构建 Tailwind，复制 Dialog 时
+一并更新 `modal_focus.rs`。时长变量、淡入写法与体积实测见
+[RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md)。
+
 ### 方式二：Crate 依赖模式（Crate Mode）
 
 ```toml

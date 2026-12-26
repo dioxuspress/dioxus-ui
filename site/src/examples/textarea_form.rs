@@ -83,7 +83,7 @@ pub fn TextareaFormDemo() -> Element {
         }
       }
       if let Some(sent) = submitted() {
-        p { class: "text-sm text-muted-foreground", role: "status", "Sent: \"{sent}\"" }
+        p { class: "text-sm text-muted-foreground transition-opacity duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] starting:opacity-0 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none", role: "status", "Sent: \"{sent}\"" }
       }
     }
   }
