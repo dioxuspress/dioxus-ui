@@ -34,6 +34,11 @@ owns the clock and passes the new value each second, for example from a
 platform crate. `countdown_parts` splits the seconds into days, hours,
 minutes, and seconds for a layout with unit labels in the app's language.
 
+The sale example uses `gloo-timers` with its `futures` feature on Web.
+Unmounting it cancels the pending timeout. Other targets render the initial
+value until the app supplies its own clock. For a real sale, recompute time
+left from the deadline after background tabs resume.
+
 ## Accessibility Notes
 
 Countdown has `role="timer"`, which is not a live region, so screen readers

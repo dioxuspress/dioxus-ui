@@ -31,6 +31,11 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["dialo
 
 ## Behavior
 
+The share example writes the displayed link to the clipboard on Web.
+It reports success only after the write completes. If the browser denies
+access or the platform has no clipboard integration, select and copy the
+read-only URL manually.
+
 `Dialog` owns whether the dialog is open and its parts read it, so they
 must sit inside it (see
 [RFC 0077](../rfcs/0077-component-owned-state.md)). `DialogTrigger` opens

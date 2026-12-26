@@ -7,7 +7,7 @@ import {
   accessibilityViolations,
   launchBrowser,
   lowContrastText,
-  serveDioxusWeb,
+  serveDioxusWebWithStrictCsp,
   setDarkTheme,
 } from "./browser-check-support.mjs";
 
@@ -16,7 +16,8 @@ import {
 // violation (RFC 0054) in either theme, or a sideways scroll at 375px. Every
 // theme preset (RFC 0057) gets the same contrast and axe-core checks on the
 // pages in `presetPages`, chosen through the header theme menu.
-const server = serveDioxusWeb({ packageName: "dioxus-ui-site", port: 45241 });
+const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45241 });
+const scriptsOnly = process.argv.includes("--csp");
 const contrastOnly = process.argv.includes("--contrast");
 const viewport = { width: 1280, height: 900 };
 // Blocks (RFC 0073), one route each.
@@ -43,7 +44,10 @@ const presetPages = ["/", "/components/button", "/components/alert", "/component
 const examples = siteExamples();
 
 async function visit(page, path) {
-  await page.goto(`${server.url}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const response = await page.goto(`${server.url}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const policy = response?.headers()["content-security-policy"] ?? "";
+  assert.match(policy, /script-src 'self' 'wasm-unsafe-eval'/);
+  assert.doesNotMatch(policy, /'unsafe-eval'/);
   const article = page.locator("main [data-site-page]");
   await article.waitFor({ state: "attached", timeout: 60000 });
   // From `site/Dioxus.toml`, not `document::Title`, which runs through eval.
@@ -82,6 +86,7 @@ async function settle(page, timeout = 3000) {
   await page.evaluate((timeout) => new Promise((resolve, reject) => {
     let previous = new Map();
     let stable = 0;
+    let frames = 0;
     let frame;
     let lastChange = "no frames";
     let active = [];
@@ -90,9 +95,10 @@ async function settle(page, timeout = 3000) {
     const deadline = setTimeout(() => {
       cancelAnimationFrame(frame);
       reject(new Error(`${location.pathname} theme=${document.documentElement.dataset.theme}: ` +
-        `unstable colors after ${timeout}ms, ${lastChange}, transitions: ${active.slice(0, 4).join(", ") || "none"}`));
+        `unstable colors after ${timeout}ms (${frames} samples, ${stable} stable), ${lastChange}, transitions: ${active.slice(0, 4).join(", ") || "none"}`));
     }, timeout);
     function sample() {
+      frames++;
       const colors = new Map();
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let changed = false;
@@ -281,24 +287,129 @@ async function checkPresets(page, paths) {
   }
 }
 
+// Install before navigation. A full navigation discards JS state in the
+// document, so retain policy failures in the same log as page errors.
+async function watchSite(page) {
+  // A debug dx build connects to the development socket even when served
+  // statically. Keep that one connection idle without masking console errors.
+  await page.routeWebSocket((url) => url.host === new URL(server.url).host && url.pathname === "/_dioxus", () => {});
+  const errors = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.exposeFunction("reportSiteViolation", (issue) => errors.push(issue));
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      window.reportSiteViolation(`${location.pathname}: ${event.violatedDirective} refused ${event.blockedURI} (${event.sourceFile}:${event.lineNumber})`);
+    });
+  });
+  return errors;
+}
+
+async function checkSiteScripts(page, errors) {
+  // Measure a live timeout, including cancellation on client-side navigation.
+  await page.addInitScript(() => {
+    const start = window.setTimeout;
+    const stop = window.clearTimeout;
+    const live = new Set();
+    window.countdownTimers = live;
+    window.setTimeout = (callback, ms, ...args) => {
+      if (ms !== 1000) return start(callback, ms, ...args);
+      const id = start(() => { live.delete(id); callback(...args); }, ms);
+      live.add(id);
+      return id;
+    };
+    window.clearTimeout = (id) => { live.delete(id); stop(id); };
+  });
+  await visit(page, "/components/countdown");
+  const timer = page.locator('[data-example-module="countdown_sale"] span[role="timer"]');
+  const clock = () => page.evaluate(() => window.countdownTimers.size);
+  const origin = await page.evaluate(() => performance.timeOrigin);
+  const initial = await timer.textContent();
+  await expect.poll(async () => errors.length > 0 || (await timer.textContent()) !== initial).toBe(true);
+  assert.deepEqual(errors, []);
+  await expect.poll(clock).toBe(1);
+  await page.locator("#site-theme").selectOption("dark");
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect(timer).not.toHaveText(await timer.textContent());
+  await expect.poll(clock).toBe(1);
+  await page.locator("#site-theme").selectOption("system");
+  await page.locator('aside a[href$="/components/dialog"]').click();
+  await expect(timer).toHaveCount(0);
+  assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
+  assert.equal(await clock(), 0, "leaving Countdown must cancel its pending timer");
+
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  const code = page.getByRole("button", { name: "Copy code", exact: true }).first();
+  await code.click();
+  await expect.poll(clipboard).toBe("dxui add dialog");
+  const share = page.locator('[data-example-module="dialog_share"]');
+  const dialog = page.getByRole("dialog", { name: "Share link" });
+  const openShare = () => share.getByRole("button", { name: "Share preview" }).click();
+  await openShare();
+  const url = await dialog.getByLabel("Preview URL").inputValue();
+  await dialog.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect.poll(clipboard).toBe(url);
+  await expect(dialog.getByRole("status")).toContainText("Link ready to paste");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await page.context().clearPermissions();
+  await page.context().grantPermissions(["clipboard-read"]);
+  await code.click();
+  await expect(code).toHaveText("Failed");
+  await expect(code.locator("..").getByRole("status")).toContainText("Select the text");
+  await expect.poll(clipboard).toBe(url);
+  await openShare();
+  await dialog.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect(dialog.getByRole("status")).toContainText("Select the link");
+  await expect(dialog.getByLabel("Preview URL")).toHaveValue(url);
+  await expect.poll(clipboard).toBe(url);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.keyboard.press("Escape");
+  await code.click();
+  await expect.poll(clipboard).toBe("dxui add dialog");
+  await expect(code).toHaveText("Copied");
+  assert.deepEqual(errors, []);
+}
+
+async function checkEvalRefused(browser) {
+  const probe = await browser.newPage();
+  try {
+    const errors = await watchSite(probe);
+    await visit(probe, "/");
+    assert.deepEqual(errors, []);
+    // Execute in the page's own script context. DevTools evaluation bypasses CSP.
+    const url = server.url + "/blocked-script.js";
+    await probe.route(url, (route) => route.fulfill({
+      contentType: "text/javascript", body: 'try { eval("void 0"); } catch {}',
+    }));
+    await probe.addScriptTag({ url });
+    await expect.poll(() => errors.join("\n")).toContain("script-src refused eval");
+  } finally {
+    await probe.close();
+  }
+}
+
 async function run() {
   const browser = await launchBrowser("scripts/site-verify.mjs");
   try {
-    const page = await (
-      await browser.newContext({
-        viewport,
-        locale: "en-US",
-        permissions: ["clipboard-read", "clipboard-write"],
-      })
-    ).newPage();
-    const errors = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") {
-        errors.push(message.text());
-      }
+    const context = await browser.newContext({
+      viewport,
+      locale: "en-US",
+      permissions: ["clipboard-read", "clipboard-write"],
     });
-    page.on("pageerror", (error) => errors.push(String(error)));
-
+    if (!contrastOnly) {
+      await checkEvalRefused(browser);
+      const scripts = await context.newPage();
+      await checkSiteScripts(scripts, await watchSite(scripts));
+      await scripts.close();
+      console.log("Strict site CSP passed (eval control, countdown, navigation, theme, clipboard and denial)");
+      if (scriptsOnly) return;
+    }
+    const page = await context.newPage();
+    const errors = await watchSite(page);
     await checkThemeTransition(page);
     if (contrastOnly) {
       await visit(page, "/");
@@ -581,7 +692,15 @@ async function run() {
       await expect(root).toHaveCSS("color-scheme", colorScheme === "dark" ? "dark" : "normal");
     }
 
-    await checkPresets(page, presetPages);
+    // Start timing transitions in a fresh renderer after the full catalog
+    // sweep. Keep the same sampling deadline and CSP as individual visits.
+    const presetPage = await context.newPage();
+    const presetErrors = await watchSite(presetPage);
+    await visit(presetPage, "/");
+    await checkPresets(presetPage, presetPages);
+    assert.deepEqual(presetErrors, []);
+    await presetPage.close();
+    await visit(page, "/");
 
     // Below md the catalog opens from the header menu.
     await page.setViewportSize({ width: 375, height: 800 });
@@ -604,13 +723,7 @@ async function run() {
     });
     try {
       const zhPage = await zhContext.newPage();
-      const zhErrors = [];
-      zhPage.on("console", (message) => {
-        if (message.type() === "error") {
-          zhErrors.push(message.text());
-        }
-      });
-      zhPage.on("pageerror", (error) => zhErrors.push(String(error)));
+      const zhErrors = await watchSite(zhPage);
 
       await visit(zhPage, "/");
       await expect(zhPage.locator("html")).toHaveAttribute("lang", "zh-CN");
@@ -728,7 +841,7 @@ async function run() {
 try {
   await server.ready();
   await run();
-  console.log(contrastOnly
+  if (!scriptsOnly) console.log(contrastOnly
     ? `site contrast passed (two Badge visits, ${presets.length} presets, transition and failure checks)`
     : `site verification passed (${routes.length} routes, ${examples.length} examples, ${presets.length} presets on ${presetPages.length} pages)`,
   );

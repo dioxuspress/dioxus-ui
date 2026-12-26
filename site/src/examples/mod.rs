@@ -18,6 +18,7 @@ pub struct Example {
   pub demo: &'static str,
   pub slug: &'static str,
   pub features: &'static [&'static str],
+  web: &'static [&'static str],
   pub title: &'static str,
   pub source: &'static str,
   copy: CopySetup,
@@ -36,23 +37,40 @@ impl Example {
     format!("pub mod components {{\n  pub mod ui;\n}}\n\n{before}{}{after}", self.copy.imports)
   }
 
-  pub fn local_manifest(&self) -> &'static str {
-    if self.copy.script {
-      r#"[dependencies]
-dioxus = "0.7"
-serde = "1"
+  /// Component scripts need direct dependencies only in source-copy mode.
+  /// Dependencies used by the demo itself apply in both modes.
+  pub fn manifest(&self, crate_version: Option<&str>) -> String {
+    let mut manifest = String::from("[dependencies]\ndioxus = \"0.7\"");
+    let mut web = Vec::new();
+    if let Some(version) = crate_version {
+      manifest.push_str(&format!(
+        r#"
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-serde_json = "1"
-wasm-bindgen = "0.2""#
-    } else {
-      "[dependencies]\ndioxus = \"0.7\""
+[dependencies.dioxus-shadcn]
+version = "{version}"
+default-features = false
+features = {:?}"#,
+        self.features
+      ));
+    } else if self.copy.script {
+      manifest.push_str("\nserde = \"1\"");
+      web.extend([r#"serde_json = "1""#, r#"wasm-bindgen = "0.2""#]);
     }
+    for &line in self.web {
+      if !web.contains(&line) {
+        web.push(line);
+      }
+    }
+    if !web.is_empty() {
+      manifest.push_str("\n\n[target.'cfg(target_arch = \"wasm32\")'.dependencies]\n");
+      manifest.push_str(&web.join("\n"));
+    }
+    manifest
   }
 }
 
 macro_rules! examples {
-  ($($module:ident => $demo:ident, $slug:literal, $title:literal $(, [$($extra:literal),+])?;)*) => {
+  ($($module:ident => $demo:ident, $slug:literal, $title:literal $(, [$($extra:literal),+])? $(, web = [$($web:literal),+])?;)*) => {
     $(mod $module;)*
 
     pub const EXAMPLES: &[Example] = &[
@@ -61,6 +79,7 @@ macro_rules! examples {
         demo: stringify!($demo),
         slug: $slug,
         features: &[$slug, $($($extra),+)?],
+        web: &[$($($web),+)?],
         title: $title,
         source: include_str!(concat!(stringify!($module), ".rs")),
         copy: copy_setup!($module),
@@ -127,7 +146,7 @@ examples! {
   context_menu_submenu => ContextMenuSubmenuDemo, "context-menu", "Submenu and radio";
   dialog_form => DialogFormDemo, "dialog", "Form in a dialog", ["button", "input", "label"];
   dialog_scrollable => DialogScrollableDemo, "dialog", "Scrollable terms", ["button"];
-  dialog_share => DialogShareDemo, "dialog", "Share link with copy", ["badge", "button", "input", "label"];
+  dialog_share => DialogShareDemo, "dialog", "Share link with copy", ["badge", "button", "input", "label"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
   drawer_basic => DrawerBasicDemo, "drawer", "Bottom drawer", ["button"];
   drawer_actions => DrawerActionsDemo, "drawer", "Action sheet", ["button"];
   dropdown_actions => DropdownActionsDemo, "dropdown", "Actions menu", ["button"];
@@ -198,7 +217,7 @@ examples! {
   status_presence => StatusPresenceDemo, "status", "Service health";
   status_sizes => StatusSizesDemo, "status", "Sizes and accessible labels";
   radial_progress_usage => RadialProgressUsageDemo, "radial-progress", "Sizes and labels", ["button"];
-  countdown_sale => CountdownSaleDemo, "countdown", "Sale timer";
+  countdown_sale => CountdownSaleDemo, "countdown", "Sale timer", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
   diff_compare => DiffCompareDemo, "diff", "Design comparison";
   rating_review => RatingReviewDemo, "rating", "Review", ["label"];
   number_input_cart => NumberInputCartDemo, "number-input", "Quantity and weight", ["label"];

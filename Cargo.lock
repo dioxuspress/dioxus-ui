@@ -1748,6 +1748,7 @@ version = "0.11.0"
 dependencies = [
  "dioxus",
  "dioxus-shadcn",
+ "gloo-timers",
  "pulldown-cmark",
  "wasm-bindgen",
  "wasm-bindgen-futures",

@@ -74,19 +74,6 @@ fn version_requirement() -> &'static str {
   VERSION.rsplit_once('.').map_or(VERSION, |(requirement, _)| requirement)
 }
 
-fn example_manifest(features: &[&str]) -> String {
-  let version = version_requirement();
-  format!(
-    r#"[dependencies]
-dioxus = "0.7"
-
-[dependencies.dioxus-shadcn]
-version = "{version}"
-default-features = false
-features = {features:?}"#
-  )
-}
-
 // A linked Web module can access the clipboard under a strict script policy.
 #[cfg(target_arch = "wasm32")]
 mod clipboard {
@@ -717,8 +704,7 @@ fn ExampleCard(index: usize) -> Element {
     "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {} {{}}\n  }});\n}}",
     example.demo
   );
-  let manifest =
-    if local { example.local_manifest().to_string() } else { example_manifest(example.features) };
+  let manifest = example.manifest((!local).then_some(version_requirement()));
   let source = if local { example.local_source() } else { example.source.to_string() };
 
   rsx! {

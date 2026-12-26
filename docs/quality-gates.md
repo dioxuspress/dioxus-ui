@@ -610,7 +610,8 @@ generated fixture smoke, `verify:fullstack-hydration`, and
 (`DIOXUS_NEXT_DX` names one apart from the `dx` on `PATH`). It stops at the
 first failing step and leaves the main tree unchanged.
 
-`npm run verify:site` serves the component site with `dx serve` (see
+`npm run verify:site` serves the static `dx build` output under the
+strict script policy from the first navigation (see
 [RFC 0052](rfcs/0052-component-site.md)) and visits the home, installation,
 and theming pages and every catalog component page. It fails on a console
 error, a route that renders the not found page or the wrong component, text
@@ -625,6 +626,17 @@ routes render the not found page,
 that the header toggle switches the theme, and that the catalog menu opens and
 navigates below `md`. It needs Playwright Chromium and is not part of the
 release gate.
+
+Use `npm run verify:site -- --csp` for just the Web script checks.
+They verify the response policy and catch policy violations and page
+errors across navigations. A separate page must reject an injected eval.
+The static server has no dev server, so Playwright keeps only the debug
+build's `/_dioxus` socket idle. Countdown must tick across a theme switch
+and cancel its outstanding timeout on client navigation. Both a code block
+and the Dialog share example write to the clipboard and announce a manual
+fallback when Chromium denies writes. Test the standalone Web apps with
+`npm run verify:example-installs -- --run countdown_sale dialog_share`,
+then repeat with `--copy` after `--`.
 
 For a focused theme regression run `npm run verify:site -- --contrast`.
 It visits Badge twice and checks the visible `9+` label with every preset.

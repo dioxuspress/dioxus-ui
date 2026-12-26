@@ -33,9 +33,15 @@ entry. The preview and Code tabs share one dependency list.
 
 Select **Source copy** (**拷贝源码**) to switch all examples, including
 those on the next page. The setup now includes `dxui init` and a single
-`dxui add` for this example. Only examples that pull in `script.rs` need
-the extra dependencies. Code includes the module declaration for a fresh
+`dxui add` for this example. Copies that pull in `script.rs` also need
+its dependencies. Code includes the module declaration for a fresh
 crate root. Keep just one declaration if you combine several examples.
+
+If the example itself uses a Web crate, declare its target-specific TOML
+lines in the optional `web = [...]` list after the component slugs. See
+`countdown_sale` and `dialog_share` in the [example list](../site/src/examples/mod.rs).
+These lines appear in both modes. The manifest lists a shared dependency
+such as `wasm-bindgen` once. Keep the bare component install unchanged.
 
 For a new Web app, follow **Run a Web example** in the installation
 guide. Combine the demo and its Web entry point in `src/main.rs`. Save

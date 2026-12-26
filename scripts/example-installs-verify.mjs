@@ -75,10 +75,11 @@ async function copiedExamples() {
             const shell = setup.locator("[data-example-commands]");
             const commands = await copy(shell.locator("[data-site-copy]"), shell.locator("pre code"));
             assert.equal(commands, `dxui init\ndxui add ${features.join(" ")}`, module);
-            assert.equal(manifest, sourceManifest(example.script), module);
+            assert.equal(manifest, sourceManifest(example), module);
           } else {
             assert.ok(manifest.includes(`version = "${version}"`), module);
             assert.deepEqual(JSON.parse(/^features = (.+)$/m.exec(manifest)[1]), features, module);
+            assert.ok(manifest.endsWith(webManifest(example.web)), module);
           }
           const main = setup.locator("[data-example-entry]");
           const entry = await copy(main.locator("[data-site-copy]"), main.locator("pre code"));
@@ -101,14 +102,13 @@ async function copiedExamples() {
   }
 }
 
-function sourceManifest(script) {
-  return `[dependencies]
-dioxus = "0.7"` + (script ? `
-serde = "1"
+function webManifest(lines) {
+  return lines.length ? `\n\n[target.'cfg(target_arch = "wasm32")'.dependencies]\n${[...new Set(lines)].join("\n")}` : "";
+}
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-serde_json = "1"
-wasm-bindgen = "0.2"` : "");
+function sourceManifest({ script, web = [] }) {
+  const dependencies = script ? ['serde_json = "1"', 'wasm-bindgen = "0.2"', ...web] : web;
+  return '[dependencies]\ndioxus = "0.7"' + (script ? '\nserde = "1"' : "") + webManifest(dependencies);
 }
 
 function buildCli() {
@@ -134,7 +134,7 @@ async function runApp(cwd, module, features, recipe) {
   const browser = await launchBrowser("scripts/example-installs-verify.mjs");
   try {
     await server.ready();
-    const page = await browser.newPage();
+    const page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
     const csp = await watchCspViolations(page);
     await page.goto(server.url);
     if (module === "dialog_form") {
@@ -147,6 +147,15 @@ async function runApp(cwd, module, features, recipe) {
       await expect(dialog).toBeHidden();
       await expect(page.getByText("Project: Atlas")).toBeVisible();
       await expect(trigger).toBeFocused();
+    } else if (module === "countdown_sale") {
+      const clock = page.locator('span[role="timer"]');
+      await expect(clock).not.toHaveText(await clock.textContent());
+    } else if (module === "dialog_share") {
+      await page.evaluate(() => navigator.clipboard.writeText("pending"));
+      await page.getByRole("button", { name: "Share preview" }).click();
+      await page.getByRole("button", { name: "Copy", exact: true }).click();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await page.getByLabel("Preview URL").inputValue());
+      await expect(page.getByRole("status")).toContainText("Link ready to paste");
     } else if (module === "data_table_users") {
       const rows = page.locator("tbody tr");
       await expect(rows).toHaveCount(4);
@@ -191,11 +200,11 @@ try {
     copyFileSync("Cargo.lock", join(cwd, "Cargo.lock"));
     const recipe = copied?.get(module);
     const path = `path = ${JSON.stringify(crate)}`;
-    const dependencies = sourceCopy ? recipe?.manifest ?? sourceManifest(script) : recipe
+    const dependencies = sourceCopy ? recipe?.manifest ?? sourceManifest(example) : recipe
       ? recipe.manifest.replace(`version = "${version}"`, path)
       : `[dependencies]
 dioxus = "0.7"
-dioxus-shadcn = { ${path}, default-features = false, features = ${JSON.stringify(features)} }`;
+dioxus-shadcn = { ${path}, default-features = false, features = ${JSON.stringify(features)} }${webManifest(example.web)}`;
     writeFileSync(join(cwd, "Cargo.toml"), `[package]
 name = "dxui-${module.replaceAll("_", "-")}"
 version = "0.0.0"
@@ -218,7 +227,7 @@ ${runWeb ? recipe.web : ""}
     const checkDemo = demo ? `\nconst _: fn() -> dioxus::prelude::Element = ${demo};\n` : "";
     writeFileSync(join(cwd, "src/lib.rs"), source + checkDemo);
     const targets = [[]];
-    if (demo && (script || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source))) {
+    if (demo && (script || example.web.length || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source))) {
       targets.push(["--target", "wasm32-unknown-unknown"]);
     }
     for (const target of targets) {

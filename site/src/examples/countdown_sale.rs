@@ -3,20 +3,15 @@ use dioxus_shadcn::{Countdown, countdown_parts};
 
 #[component]
 pub fn CountdownSaleDemo() -> Element {
-  let mut remaining = use_signal(|| 2 * 86_400 + 10 * 3_600 + 24 * 60 + 59_u64);
+  let remaining = use_signal(|| 2 * 86_400 + 10 * 3_600 + 24 * 60 + 59_u64);
 
-  // The app owns the clock: wait a second in the page, then count down.
+  // Dropping the component cancels both the future and its pending timeout.
+  #[cfg(target_arch = "wasm32")]
   use_future(move || async move {
-    loop {
-      let tick = document::eval("await new Promise((resolve) => setTimeout(resolve, 1000)); return 0;");
-      if tick.await.is_err() {
-        break;
-      }
-      let next = remaining().saturating_sub(1);
-      remaining.set(next);
-      if next == 0 {
-        break;
-      }
+    let mut remaining = remaining;
+    while remaining() > 0 {
+      gloo_timers::future::TimeoutFuture::new(1000).await;
+      remaining -= 1;
     }
   });
 
