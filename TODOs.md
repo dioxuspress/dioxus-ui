@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 29 of 30 tasks complete (M228–M235).
+- Active plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M235.2, verify the adoption journey in clean consumers.
+- Next: No active tasks remain in M228–M235.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -402,13 +402,20 @@ Run after M228–M234. These tasks establish readiness only.
     Missing HTML, an omitted example, denied writes and 1:1 contrast each
     failed in isolation. Recorded costs and commands in the CI plan. Hosted
     Actions and deployment were outside the local run.
-- TODO M235.2 Verify the adoption journey in clean consumers
+- DONE M235.2 Verify the adoption journey in clean consumers
   - Install the displayed Dialog form and a data example in both modes,
     customize classes, switch themes and disable motion. Re-run delivery,
     generated fixtures, CSP, hydration, parity and release checks.
   - Exit: document `npm run verify:release` and the additional browser and
     size results, migration notes, remaining platform gaps and rollback.
     No version bump, publication or deployment is part of this task.
+  - DONE (`08da46d7`). All eight fresh Web apps passed `npm run verify:example-installs -- --run`
+    with and without `--copy` and `--customize`. The reduced-motion test first
+    found nine active transitions, then none after the crate and template fix.
+    `npm run verify:release`, parity, the final Pages artifact, motion, controls,
+    visual, delivery and scoped CSS checks passed. See [the results](docs/roadmap.md#m235-adoption-results)
+    for migration, rollback, iOS and Android gaps and the measured sizes.
+    No version change, publication or deployment.
 
 ## Previous plan and evidence
 
