@@ -48,6 +48,28 @@ This verifies:
 - an app binary that uses Button, Dialog, and Popover builds while denying
   warnings, with that header in place.
 
+## Selective delivery
+
+Run `npm run verify:delivery` after changing packaging, class merging or
+shared helpers. Install the locked npm dependencies, fetch the workspace
+Cargo dependencies and install `wasm32-unknown-unknown`, Binaryen
+(`wasm-opt`) and the `wasm-bindgen` CLI version in `Cargo.lock`. The script
+checks `WASM_BINDGEN`, the Dioxus CLI tool cache and then `PATH`. It builds
+the local CLI and isolated Web consumers offline in temporary directories.
+
+Each row reports Cargo milliseconds and raw and gzip level 9 bytes for
+optimized WASM and bundled JS. The first row uses a fresh target. Later
+rows share the dependency cache. For independent cold builds use
+`npm run verify:delivery -- --cold`. Every warm sample recompiles the app.
+Compare timings only with the same hardware, cache mode and toolchain.
+
+The script also lists copied UI files and measures minified CSS with app
+scanning off. The scoped cases use explicit library files as a reference.
+The code check compares unused features with two rendered controls and
+fails if a delta is closer to the smaller rendered cost than to repeat
+noise. This detects component-sized regressions. Keep the printed deltas
+for smaller changes. See [RFC 0088](rfcs/0088-selective-delivery.md).
+
 ## Control interactions
 
 Run `npm run verify:controls` with the Dioxus CLI and Playwright Chromium.

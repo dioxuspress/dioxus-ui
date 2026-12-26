@@ -1,6 +1,6 @@
 # RFC 0088: Selective Delivery and CLI Diagnostics
 
-- Status: Proposed
+- Status: Delivery measurement implemented in M231.1
 - Created: 2026-12-26
 - Baseline: `v0.10.1`, Dioxus 0.7.10
 - Work: [M231](../../TODOs.md#m231-selective-delivery)
@@ -52,6 +52,35 @@ concatenation saved 31429 compressed code bytes in the copy experiment and
 broke [user overrides](0076-user-class-overrides.md). That measures the
 cost of the whole path and gives no guarantee of recoverable savings.
 
+## Repeatable measurements on the 0.11 line
+
+Use separate manifests with the same app name and release profile. Time
+Cargo separately from binding, optimization and CSS compilation. Start
+with an empty target for native and reuse its dependency cache for the
+remaining comparisons. Repeat after touching the app source so the second
+sample includes a real link. An optional `--cold` run gives every row a
+fresh target. Keep the registry cache warm in both cases.
+
+Check reachability using three controls. Compare native with an unused
+Button dependency, Button with an unused Dialog feature, and Button with
+all features. Calibrate the separation using repeat variation and the
+smaller of the two measured increases from actually rendering Swap or
+Dialog. A run with overlapping controls is inconclusive and must fail.
+Count CSS independently and check for both a Button class and a shared
+Touch class. Removing the density input must fail that check.
+
+On the post-M230 tree (`59238ad2`, rustc 1.101.0, Binaryen 134, esbuild
+0.25.9), the two links agreed in all ten cases. Unused Button cost zero
+compressed code bytes, unused Dialog added 54 and all features added 62.
+Rendering Swap added 2492 and rendering Dialog added 30608. Clickable
+Button cost 37800 more than the clickable native control. Copying Button
+saved 869 code bytes and wrote six UI files totaling 130274 bytes.
+The broad CSS was 14961 gzip bytes, the Button reference 3655 and the
+copy 3629. Native compiled in 23.85 s cold and 3.28 s warm. Button and
+all features took 5.13 and 16.86 s with a shared dependency cache, then
+3.84 and 4.17 s warm. These are observations from one machine. Use
+`--cold` for independent timing comparisons.
+
 ## CLI proposal
 
 The following switches and `doctor` are proposed additions. Today
@@ -102,7 +131,7 @@ projects usable without registry access.
   Remove a used helper to turn the test red. Include default, feature change,
   upgrade, mixed mode, offline, nested workspace and moved checkout tests.
 - Record release sizes and cold/warm build times separately. Change one thing
-  per comparison. The proposed `npm run verify:delivery` compares paired
+  per comparison. `npm run verify:delivery` compares paired
   builds, flags an intentionally retained unrelated component, and accepts
   an unused feature with only measured build noise. Establish noise by repeat
   builds before setting a numeric regression limit.
