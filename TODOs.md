@@ -6,6 +6,16 @@
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
+  - DONE Release review outside the 30 tasks (`e9a5773f`, `0b1faa95`).
+    All four published packages identify the tagged commit. Attribute
+    forwarding and SVG markup passed SSR and template checks. Substituting
+    the two tagged placement scripts in the same Chromium preview showed
+    one hidden transition on repeat right-click in 0.10.1 and none in
+    0.11.0. At 600 px viewport height the 450 px panel ended at 592 px
+    in 0.11.0, while an 850 px panel still ended at 858 px. The local
+    follow-up limits menu height. At 112 px it keeps the bottom at 104 px
+    and Home and End reveal items without moving the page. All 59 strict
+    CSP fixtures and generated copies passed. Native WebViews remain untested.
 - Next: M230.2, check site scripts under strict CSP.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
