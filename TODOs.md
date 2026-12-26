@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 30 tasks complete (M228–M235).
+- Active plan: 2 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
-- Next: M228.2, keep localized group IDs unique.
+- Next: M228.3, preserve ColorPicker drafts and commit once.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -56,10 +56,15 @@ and [RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md).
     visits left zero handles and no ticks over 2800 ms each. Workspace
     tests, parity, `scripts/feature-check.sh`, generated smoke and
     `npm run verify` passed. Chromium only, no native WebView run.
-- TODO M228.2 Keep localized group IDs unique
+- DONE M228.2 Keep localized group IDs unique
   - Fix the shared part ID encoder for Tabs, CodeTabs and Accordion.
   - Exit: SSR and hydration preserve ASCII IDs and unique ARIA pairs for
     Chinese, punctuation, escape characters and emoji through reorder.
+  - DONE (`9689718d`). `cargo test -p dioxus-shadcn --features tabs group_part_id`
+    went from 5 to 11 distinct IDs for 11 values. `npm run verify:fullstack-hydration`
+    reproduced two panels per ID, then passed for 27 pairs through SSR,
+    hydration and reorder. Workspace tests, parity, generated smoke and
+    `npm run verify` passed. Browser coverage was Chromium.
 - TODO M228.3 Preserve the ColorPicker draft and commit once
   - Separate parent echoes from external resets and discrete commits.
   - Exit: typing `#abcdef` yields `#ABCDEF`, Enter then blur commits once,
