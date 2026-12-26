@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 30 tasks complete (M228–M235).
+- Active plan: 3 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
-- Next: M228.3, preserve ColorPicker drafts and commit once.
+- Next: M228.4, make Touch targets fully operable.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -65,10 +65,15 @@ and [RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md).
     reproduced two panels per ID, then passed for 27 pairs through SSR,
     hydration and reorder. Workspace tests, parity, generated smoke and
     `npm run verify` passed. Browser coverage was Chromium.
-- TODO M228.3 Preserve the ColorPicker draft and commit once
+- DONE M228.3 Preserve the ColorPicker draft and commit once
   - Separate parent echoes from external resets and discrete commits.
   - Exit: typing `#abcdef` yields `#ABCDEF`, Enter then blur commits once,
     and shorthand, paste, invalid text, clear, preset and native inputs pass.
+  - DONE (`31bf2bc3`). `npm run verify:controls` caught `#AABBCCdef`, then passed
+    controlled typing, caret, clipboard, reset, clear, invalid draft,
+    preset, native events and commit counts in both modes. Workspace
+    tests, parity, generated smoke and `npm run verify` passed. Chromium
+    input events only, no OS color dialog automation.
 - TODO M228.4 Make the full Touch target operable
   - Fix ColorPicker and NumberInput clipping. Audit other controls with the
     same hit test and record any further failures by component.
