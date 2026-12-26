@@ -51,13 +51,23 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
       # The site is served from https://ui.dioxuspress.dev/.
       - name: Build the site
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
           dx build --release --package dioxus-ui-site --platform web
-          SITE_DIR="$CARGO_TARGET_DIR/dx/dioxus-ui-site/release/web/public"
+          # dx may include a workspace hash between dx/ and the package.
+          shopt -s nullglob globstar
+          sites=("$CARGO_TARGET_DIR"/dx/**/dioxus-ui-site/release/web/public)
+          if (( ${#sites[@]} != 1 )); then
+            echo "Expected one site build, found ${#sites[@]}" >&2
+            exit 1
+          fi
+          SITE_DIR="${sites[0]}"
           test -s "$SITE_DIR/index.html"
           echo "SITE_DIR=$SITE_DIR" >> "$GITHUB_ENV"
           for wasm in "$SITE_DIR"/assets/*.wasm; do
@@ -66,6 +76,11 @@ jobs:
 
       - name: Add route pages
         run: npm run site:pages -- "$SITE_DIR"
+
+      - name: Verify the prepared site before upload
+        run: |
+          npm run verify:site-pages -- "$SITE_DIR"
+          npm run verify:site -- --artifact "$SITE_DIR"
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@v3

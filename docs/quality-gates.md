@@ -894,7 +894,7 @@ Manual release review:
 
 ## CI Plan
 
-Default pull request CI should run:
+Pull requests run formatting, Clippy, the Rust version floor and these checks.
 
 ```bash
 cargo check --workspace --all-features
@@ -902,12 +902,21 @@ cargo test --workspace --all-features
 cargo test -p dioxus-shadcn-cli --test registry
 scripts/generated-fixture-smoke.sh
 npm run verify
+npm run verify:ci-plan
+npm run verify:site-css
+npm run verify:site-catalog
+npm run verify:site -- --pr
 ```
 
-This keeps pull request CI on deterministic Rust, source-copy, preview, example,
-docs metadata, and Markdown drift checks without requiring browser installation.
+The site check needs `dx` 0.7.12, the `wasm32-unknown-unknown` target and
+Playwright Chromium (`npx playwright install --with-deps chromium` on
+Linux). It runs the strict CSP and clipboard checks, search, home, Dialog
+and both languages at 320 and 375 px across the catalog. For the more
+expensive light and dark audits, example tabs and reference checks, the
+PR sample covers home, Dialog, Data Table and the Dashboard block.
 
-Scheduled or release CI should run the full local release aggregate:
+On pushes to `main`, `.github/workflows/ci.yml` runs the full local
+release aggregate.
 
 ```bash
 npm run verify:release
@@ -915,18 +924,43 @@ npm run verify:release
 
 The release aggregate includes the feature gate, generated fixture smoke,
 release documentation checks, package script wiring checks, and CI documentation
-checks. The feature gate recompiles the same crate many times, so keeping it in
-scheduled or release CI is the conservative default:
+checks. The feature gate recompiles the same crate many times. Run it
+independently with the following command.
 
 ```bash
 scripts/feature-check.sh
 ```
 
-`.github/workflows/ci.yml` runs this plan on GitHub Actions: the default set,
-with `cargo fmt --check` and Clippy, on each pull request, and
-`npm run verify:release` on each push to `main`.
+The separate `.github/workflows/pages.yml` job builds for the root of the
+custom domain. To reproduce, set `SITE_DIR` to the public directory
+printed by the build. Run the remaining commands in the same checkout.
 
-Browser smoke remains opt-in and should follow the policy in
+```bash
+dx build --release --package dioxus-ui-site --platform web
+for wasm in "$SITE_DIR"/assets/*.wasm; do
+  wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals -o "$wasm" "$wasm"
+done
+npm run site:pages -- "$SITE_DIR"
+npm run verify:site-pages -- "$SITE_DIR"
+npm run verify:site -- --artifact "$SITE_DIR"
+```
+
+Upload uses this directory only after both checks pass. The first visits
+the static HTML and real 404, then tests mounting, history and language.
+The second serves those files directly under strict CSP and runs the full
+interactive suite, including every example and the preset matrix.
+`npm run verify:site` alone builds a debug site with SPA fallback.
+
+Local elapsed time on 2026-12-27 with Chromium 149 and a warm Rust
+cache was 61 s for the PR command, 3.9 s for the static check and
+314 s for the full interactive check on the optimized directory.
+The latter two exclude the release build. These are local costs, with
+other tests running, and do not predict hosted runner times. Run debug
+site builds sequentially when they share a target directory. A second
+build can replace the JS and WASM during a navigation. See the
+[failure cases](rfcs/0091-component-site.md#ci-controls).
+
+The separate mobile preview screenshot smoke remains opt-in. See
 `docs/ci-browser-smoke.md` and `docs/ci-browser-workflow-template.md`.
 
 ## Runtime Web Verification Gate

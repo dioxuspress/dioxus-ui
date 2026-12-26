@@ -1,9 +1,9 @@
 # RFC 0091: Find, Try and Install on the Component Site
 
-- Status: Implemented on the development branch in M230 and M234
+- Status: Implemented on the development branch in M230, M234 and M235
 - Created: 2026-12-26
 - Baseline: `v0.10.1` and a 2026-12-26 review of [the site](https://ui.dioxuspress.dev/)
-- Work: [M230](../../TODOs.md#m230-site-reliability) and [M234](../../TODOs.md#m234-site-navigation-and-preview)
+- Work: [M230](../../TODOs.md#m230-site-reliability), [M234](../../TODOs.md#m234-site-navigation-and-preview) and [M235](../../TODOs.md#m235-end-to-end-verification)
 
 ## Where readers get stuck
 
@@ -155,3 +155,22 @@ center, clicks it and waits for focus in the name field.
 These are local results. The measured time ranges overlap. Use
 `npm run verify:site-pages -- "$SITE_DIR" --timings` for a paired run
 on a candidate build before changing how routes load.
+
+### CI controls
+
+The [CI plan](../quality-gates.md#ci-plan) splits the PR sample from
+the two checks on the directory Pages uploads. On 2026-12-27 four
+isolated changes each caused that check to exit with status 1.
+
+| Deliberate fault | Observed failure |
+| --- | --- |
+| Move `components/dialog/index.html` outside the expected path | Static navigation received 404 instead of 200 |
+| Remove the first Data Table example from the rendered page | The list contained only Pagination and states |
+| Deny clipboard writes on the first copy attempt | Copy reported Failed. The ordinary denial case still requires a manual fallback |
+| Give the home heading black text on a black background | Settled light theme measured 1.00:1 |
+
+The release build also exposed a race in the test. Pressing Enter on a
+named Cancel locator could move focus before the dialog had acquired it.
+The keyboard path now waits for initial focus, activates Cancel, checks
+focus return, then reopens and tabs to Confirm. A missing focus transfer
+fails at the first step.

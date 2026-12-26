@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
 import assert from "node:assert/strict";
 import { expect, webkit } from "@playwright/test";
 import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
@@ -8,6 +10,7 @@ import {
   launchBrowser,
   lowContrastText,
   serveDioxusWebWithStrictCsp,
+  serveSitePages,
   setDarkTheme,
 } from "./browser-check-support.mjs";
 
@@ -16,10 +19,21 @@ import {
 // violation (RFC 0054) in either theme, or horizontal overflow at 320 or 375px. Every
 // theme preset (RFC 0057) gets the same contrast and axe-core checks on the
 // pages in `presetPages`, chosen through the header theme menu.
-const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45241 });
-const scriptsOnly = process.argv.includes("--csp");
-const navigationOnly = process.argv.includes("--navigation");
-const contrastOnly = process.argv.includes("--contrast");
+const flag = { type: "boolean" };
+const { values: options } = parseArgs({ options: {
+  artifact: { type: "string" }, pr: flag, csp: flag, navigation: flag, contrast: flag,
+  "webkit-search": flag, "fat-binary": flag,
+} });
+const { artifact, pr, csp: scriptsOnly, navigation: navigationOnly, contrast: contrastOnly } = options;
+if ([pr, scriptsOnly, navigationOnly, contrastOnly].filter(Boolean).length > 1) {
+  throw new Error("Choose one site check or omit the subset flag for the complete suite");
+}
+if (artifact !== undefined && (!artifact || !existsSync(join(artifact, "404.html")))) {
+  throw new Error("Expected a prepared Pages artifact with 404.html");
+}
+const server = artifact
+  ? await serveSitePages(artifact, "")
+  : serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45241 });
 const viewport = { width: 1280, height: 900 };
 // Blocks (RFC 0073), one route each.
 const blockNames = readdirSync(new URL("../crates/dioxus-shadcn-cli/blocks/", import.meta.url))
@@ -35,6 +49,7 @@ const routes = [
   ...blockNames.map((name) => ({ path: `/blocks/${name}`, page: "block", block: name })),
 ];
 const missingRoutes = ["/no-such-page", "/components/no-such-component"];
+const prPaths = ["/", "/components/dialog", "/components/data-table", "/blocks/dashboard"];
 const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", import.meta.url))
   .filter((file) => file.endsWith(".css"))
   .map((file) => file.replace(/\.css$/, ""))
@@ -46,11 +61,13 @@ const examples = siteExamples();
 
 async function visit(page, path) {
   const response = await page.goto(`${server.url}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.equal(response?.status(), artifact && missingRoutes.includes(path) ? 404 : 200, path);
   const policy = response?.headers()["content-security-policy"] ?? "";
   assert.match(policy, /script-src 'self' 'wasm-unsafe-eval'/);
   assert.doesNotMatch(policy, /'unsafe-eval'/);
   const article = page.locator("main [data-site-page]");
   await article.waitFor({ state: "attached", timeout: 60000 });
+  if (missingRoutes.includes(path)) await expect(article).toHaveAttribute("data-site-page", "not-found");
   const heading = await article.locator("h1").first().textContent();
   await expect(page).toHaveTitle(heading === "dioxus-shadcn" ? heading : heading + " · dioxus-shadcn");
   return article;
@@ -323,6 +340,8 @@ async function watchSite(page) {
   await page.routeWebSocket((url) => url.host === new URL(server.url).host && url.pathname === "/_dioxus", () => {});
   const errors = [];
   page.on("console", (message) => {
+    if (artifact && message.text().startsWith("Failed to load resource: the server responded with a status of 404")
+      && missingRoutes.some((path) => message.location().url === server.url + path)) return;
     if (message.type() === "error") errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(String(error)));
@@ -407,7 +426,9 @@ async function checkSiteScripts(page, errors) {
 
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
   const code = page.getByRole("button", { name: "Copy code", exact: true }).first();
+  await page.evaluate(() => navigator.clipboard.writeText("pending"));
   await code.click();
+  await expect(code).toHaveText("Copied");
   await expect.poll(clipboard).toBe("dxui add dialog");
   const share = page.locator('[data-example-module="dialog_share"]');
   const dialog = page.getByRole("dialog", { name: "Share link" });
@@ -473,12 +494,25 @@ async function checkHome(browser) {
       await expect(toggle).toBeChecked();
       await activate(save);
       await expect(dialog).toContainText(zh ? "每周摘要开启" : "Weekly digestOn");
-      await activate(dialog.getByRole("button", { name: zh ? "取消" : "Cancel" }));
+      const cancel = dialog.getByRole("button", { name: zh ? "取消" : "Cancel" });
+      // locator.press would move focus itself, racing the dialog's first frame.
+      if (touch) await cancel.tap();
+      else {
+        await expect(cancel).toBeFocused();
+        await page.keyboard.press("Enter");
+      }
       await expect(dialog).toBeHidden();
       if (!touch) await expect(save).toBeFocused();
       await expect(home.locator(".settings [role=status]")).toHaveText(zh ? "未保存" : "Unsaved");
       await activate(save);
-      await activate(dialog.getByRole("button", { name: zh ? "确认" : "Confirm" }));
+      const confirm = dialog.getByRole("button", { name: zh ? "确认" : "Confirm" });
+      if (touch) await confirm.tap();
+      else {
+        await expect(cancel).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(confirm).toBeFocused();
+        await page.keyboard.press("Enter");
+      }
       await expect(home.locator(".settings [role=status]")).toHaveText(zh ? "已保存" : "Saved");
       await activate(toggle);
       await activate(home.getByRole("button", { name: zh ? "重置" : "Reset" }));
@@ -742,7 +776,7 @@ async function run() {
     }
     if (!contrastOnly) {
       await checkSearch(browser);
-      if (process.argv.includes("--webkit-search")) {
+      if (options["webkit-search"]) {
         const safari = await webkit.launch();
         try {
           await checkSearch(safari);
@@ -768,7 +802,9 @@ async function run() {
       assert.deepEqual(errors, []);
       return;
     }
-    for (const route of routes) {
+    const checked = pr ? routes.filter(({ path }) => prPaths.includes(path)) : routes;
+    if (pr) assert.equal(checked.length, prPaths.length, "missing PR sample");
+    for (const route of checked) {
       const article = await visit(page, route.path);
       const rendered = await article.getAttribute("data-site-page");
       if (rendered !== route.page) {
@@ -797,11 +833,12 @@ async function run() {
       }
     }
 
-    console.log(`Checked ${routes.length} routes and ${examples.length} live examples`);
-    for (const path of missingRoutes) {
-      const article = await visit(page, path);
-      await expect(article).toHaveAttribute("data-site-page", "not-found");
+    if (pr) {
+      console.log(`PR site checks passed, including both themes on ${prPaths.join(", ")}`);
+      return;
     }
+    console.log(`Checked ${routes.length} routes and ${examples.length} live examples`);
+    for (const path of missingRoutes) await visit(page, path);
 
     // Code blocks and example sources copy to the clipboard.
     await visit(page, "/components/button");
@@ -1114,7 +1151,7 @@ async function run() {
         "/components/button",
         "/blocks",
         "/blocks/dashboard",
-        "/missing",
+        ...missingRoutes,
       ]) {
         const zhArticle = await visit(zhPage, zhPath);
         if (zhPath === "/components/button") {
@@ -1196,9 +1233,9 @@ async function run() {
 }
 
 try {
-  await server.ready();
+  if (!artifact) await server.ready();
   await run();
-  if (!scriptsOnly && !navigationOnly) console.log(contrastOnly
+  if (!pr && !scriptsOnly && !navigationOnly) console.log(contrastOnly
     ? `site contrast passed (two Badge visits, ${presets.length} presets, transition and failure checks)`
     : `site verification passed (${routes.length} routes, ${examples.length} examples, ${presets.length} presets on ${presetPages.length} pages)`,
   );

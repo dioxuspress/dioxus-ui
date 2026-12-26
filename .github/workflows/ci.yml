@@ -74,9 +74,8 @@ jobs:
           scripts/generated-fixture-smoke.sh
           npm run verify
 
-      # The class merge checks in the release aggregate read styles in Chromium.
+      # Both the site subset and the release checks use a real browser.
       - name: Install Playwright Chromium
-        if: github.event_name == 'push'
         run: npx playwright install --with-deps chromium
 
       - name: Install cargo-semver-checks
@@ -87,10 +86,17 @@ jobs:
 
       # CLI patches ship independently of the Dioxus crates in Cargo.lock.
       - name: Install the Dioxus CLI
-        if: github.event_name == 'push'
         uses: taiki-e/install-action@v2
         with:
           tool: dioxus-cli@0.7.12
+
+      - name: Check the component site
+        if: github.event_name == 'pull_request'
+        run: |
+          npm run verify:ci-plan
+          npm run verify:site-css
+          npm run verify:site-catalog
+          npm run verify:site -- --pr
 
       - name: Run the release gate
         if: github.event_name == 'push'

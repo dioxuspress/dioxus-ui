@@ -2,17 +2,20 @@
 
 ## Current site and proposed changes
 
-At `v0.10.1` the site has 102 components, 182 live examples, 11 blocks,
+The development site has 102 components, 182 live examples, 11 blocks,
 33 theme presets and 117 routes including the guides and indexes. The
 [example list](../site/src/examples/mod.rs) pairs each preview with its
 source. [The build script](../site/build.rs) renders both English and Chinese
 component and block references from Markdown. [The Pages writer](../scripts/site-pages.mjs)
-links the stylesheet, preloads WASM and adds a skeleton to the shared route HTML.
+links the stylesheet, preloads WASM and adds a title, summary and links to each route.
 
-The next design keeps live previews and source together. See
+Press Ctrl+K or Cmd+K to find components, blocks or examples in either
+language. The first live example opens above the installation reference.
+Switch the card to Code or expand its setup to get matching dependencies
+and the Web entry point for the selected install mode and density. See
 [RFC 0087](rfcs/0087-installable-examples.md) for per-example installs and
 [RFC 0091](rfcs/0091-component-site.md) for site usability, static pages and
-browser verification. The [current tasks](../TODOs.md#active-plan) are M229,
+browser verification. The [task log](../TODOs.md#active-plan) covers M229,
 M230, M234 and M235. The milestone notes below describe earlier iterations.
 
 ## Keyboard and narrow screens
@@ -117,13 +120,14 @@ axe-core in each.
 
 ## Deployment
 
-Every push to `main` deploys the site to
+Every push to `main` starts a build for
 <https://ui.dioxuspress.dev/> through `.github/workflows/pages.yml`.
-The workflow runs
-`dx build --release --package dioxus-ui-site --platform web`,
-then `npm run site:pages <public dir>`, which copies `index.html` into a
-directory for each route so deep links load with status 200, and to
-`404.html` so unknown paths reach the router's not found page.
+The workflow optimizes the release WASM and runs `npm run site:pages -- "$SITE_DIR"`.
+Each deep link gets its own HTML. Unknown paths use `404.html` with HTTP 404.
+The initial text is English and the app applies the selected language
+when it mounts. Both static and interactive checks must pass on this
+directory before upload. See the [CI plan](quality-gates.md#ci-plan)
+for the pull request sample and full local reproduction commands.
 
 ## Markdown Reference Docs
 
