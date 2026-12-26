@@ -207,12 +207,12 @@ export function sourceCopies(repoRoot = defaultRepoRoot) {
       entries.set(entry.name, { ...entry, dir });
     }
   }
-  function needsScript(features) {
+  function dependencies(features) {
     const deps = new Set(features);
     for (const name of deps) {
       for (const dep of entries.get(name).dependencies) deps.add(dep);
     }
-    return deps.has("script");
+    return deps;
   }
   // The crate's public re-exports already resolve aliases such as
   // OverlaySide as TooltipSide and distinguish calendar from calendar_grid.
@@ -244,7 +244,8 @@ export function sourceCopies(repoRoot = defaultRepoRoot) {
       return "use crate::components::ui::" + owner + "::" + names + ";";
     }).join("\n");
     const body = source.replace(matches[0][0], imports);
-    return { ...example, imports, body, script: needsScript(features) };
+    const deps = dependencies(features);
+    return { ...example, imports, body, script: deps.has("script"), density: deps.has("density") };
   }
   const examples = siteExamples(repoRoot).map((example) => resolveCopy(example,
     readFileSync(join(repoRoot, "site/src/examples", example.module + ".rs"), "utf8")));
@@ -253,8 +254,8 @@ export function sourceCopies(repoRoot = defaultRepoRoot) {
   }, readFileSync(join(repoRoot, "examples/web-demo/src/bin/visual/settings.rs"), "utf8"));
   const roots = [...entries.values()]
     .filter(({ dir }) => dir !== "helpers")
-    .map(({ name, files }) => ({
-      module: name, features: [name], script: needsScript([name]), block: files[0].target.startsWith("src/blocks/"),
+    .map(({ name, files, dependencies: direct }) => ({
+      module: name, features: [name], direct, script: dependencies([name]).has("script"), block: files[0].target.startsWith("src/blocks/"),
     }));
   return { examples, roots, settings };
 }

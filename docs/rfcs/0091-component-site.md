@@ -100,6 +100,17 @@ related blocks with stable anchors. Make secondary header actions reachable
 through a menu on narrow screens. Check 320, 360, 375, 390, 768 and 1280 px,
 EN and ZH, light and dark, zoom, keyboard and pointer interaction.
 
+M234.3 puts each example's own setup under its preview. The separate
+`#install` target keeps the single-component instructions reachable.
+The catalog resolver found the density helper for 121 of 182 examples.
+Only those examples offer the control. Non-default density changes the
+copied Web entry point and leaves the demo body intact. The 11 block
+manifests directly reference 33 distinct components. The site links
+these pages to the blocks that use them and omits empty sections.
+The original Dialog trigger was entirely below a 320 × 740 viewport.
+With the preview first its bottom edge measured 481 px in English and
+449 px in Chinese.
+
 **Deep links.** Extend [the Pages writer](../../scripts/site-pages.mjs) to
 emit escaped route titles, short descriptions, a heading, summary and a
 useful link from the catalog. Preserve early CSS, WASM preload and theme

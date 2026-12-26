@@ -165,7 +165,7 @@ fn CodeBlock(
         "{lang}"
       }
       CopyButton { text: code, label }
-      pre { class: CODE_BLOCK, ..attributes,
+      pre { class: CODE_BLOCK, tabindex: "0", ..attributes,
         code { class: "language-{lang}", dangerous_inner_html: highlighted }
       }
     }
@@ -585,7 +585,17 @@ pub fn ComponentPage(slug: String) -> Element {
     return rsx! { NotFoundContent { path: format!("/components/{slug}") } };
   };
 
-  let has_examples = EXAMPLES.iter().any(|example| example.slug == component.slug);
+  let examples = EXAMPLES.iter().enumerate().filter(|(_, example)| example.slug == component.slug);
+  let reference = reference_html(lang, component.slug);
+  let has_behavior = reference.as_ref().is_some_and(|html| html.contains(r#"id="keyboard""#));
+  let related = BLOCKS
+    .iter()
+    .filter(|block| {
+      crate::examples::BLOCK_COMPONENTS
+        .iter()
+        .any(|(name, components)| *name == block.slug && components.contains(&component.slug))
+    })
+    .collect::<Vec<_>>();
 
   rsx! {
     article { "data-site-page": "component", "data-component": component.slug,
@@ -594,26 +604,71 @@ pub fn ComponentPage(slug: String) -> Element {
       }
       h1 { class: "{H1} mt-1", "{i18n::component_title(lang, component.slug, component.title)}" }
       p { class: LEAD, "{i18n::component_description(lang, component.slug, component.description)}" }
-      h2 { class: H2, if zh { "安装方式" } else { "Installation" } }
-      p { class: P, if zh { "拷贝源码到你的应用：" } else { "Copy the source into your app:" } }
-      CodeBlock { code: "dxui add {component.slug}" }
-      p { class: P, if zh { "或开启对应的 Crate 特性：" } else { "Or enable the crate feature:" } }
-      CodeBlock {
-        lang: "toml".to_string(),
-        code: format!(
-          "dioxus-shadcn = {{ version = \"{}\", default-features = false, features = [\"{}\"] }}",
-          version_requirement(),
-          component.feature
-        )
-      }
-      if has_examples {
-        h2 { class: H2, if zh { "交互示例" } else { "Examples" } }
-        for (index, example) in EXAMPLES.iter().enumerate().filter(|(_, example)| example.slug == component.slug) {
-          ExampleCard { key: "{example.module}", index }
+      h2 { class: "sr-only", if zh { "交互示例" } else { "Examples" } }
+      for (position, (index, example)) in examples.enumerate() {
+        div { key: "{example.module}",
+          ExampleCard { index }
+          if position == 0 {
+            nav { class: "mt-3 flex flex-wrap gap-x-4 text-sm font-medium",
+              "aria-label": if zh { "本页目录" } else { "On this page" },
+              for (id, label, show) in [
+                ("install", if zh { "单独安装" } else { "Install component" }, true),
+                ("api", "API", true),
+                ("keyboard", if zh { "交互与键盘" } else { "Interaction & keys" }, has_behavior),
+                ("accessibility", if zh { "无障碍" } else { "Accessibility" }, true),
+                ("related", if zh { "相关区块" } else { "Related blocks" }, !related.is_empty()),
+              ] {
+                if show {
+                  a {
+                    class: "inline-flex min-h-9 items-center underline underline-offset-4",
+                    href: "#{id}",
+                    onclick: move |event| {
+                      event.prevent_default();
+                      #[cfg(target_arch = "wasm32")]
+                      crate::jump_to(id);
+                    },
+                    "{label}"
+                  }
+                }
+              }
+            }
+          }
         }
       }
-      if let Some(reference) = reference_html(lang, component.slug) {
-        div { class: PROSE, "data-site-reference": "", dangerous_inner_html: reference }
+      section { "data-site-install": "",
+        h2 { id: "install", tabindex: "-1", class: "{H2} scroll-mt-16",
+          if zh { "单独安装 {component.title}" } else { "Install {component.title} alone" }
+        }
+        p { class: P,
+          if zh { "如需运行完整示例，请使用对应预览下方的依赖。单独使用组件时可选择以下任一方式。" }
+          else { "For a full example, use the dependencies under its preview. For just this component, choose either method below." }
+        }
+        CodeBlock { code: "dxui add {component.slug}" }
+        CodeBlock {
+          lang: "toml".to_string(),
+          code: format!(
+            "dioxus-shadcn = {{ version = \"{}\", default-features = false, features = [\"{}\"] }}",
+            version_requirement(),
+            component.feature
+          )
+        }
+      }
+      if let Some(reference) = reference {
+        div { class: "{PROSE} [&_h2]:scroll-mt-16", "data-site-reference": "", dangerous_inner_html: reference }
+      }
+      if !related.is_empty() {
+        h2 { id: "related", tabindex: "-1", class: "{H2} scroll-mt-16",
+          if zh { "相关区块" } else { "Related blocks" }
+        }
+        ul { class: "mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm",
+          for block in related {
+            li {
+              Link { class: "font-medium underline underline-offset-4", to: Route::BlockPage { slug: block.slug.into() },
+                "{i18n::block_title(lang, block.slug, block.title)}"
+              }
+            }
+          }
+        }
       }
       p { class: "mt-10 text-sm text-muted-foreground",
         a {
@@ -709,7 +764,6 @@ pub fn BlockPage(slug: String) -> Element {
           CodeBlock {
             code: block.source,
             lang: "rust",
-            tabindex: "0",
             "data-site-block-source": "",
             copy_label: if zh {
               format!("复制 {} 源码", block.title)
@@ -833,15 +887,29 @@ fn ExampleCard(index: usize) -> Element {
   let shown_title = i18n::example_title(lang, example.title);
   let local = mode() == InstallMode::Source;
   let commands = format!("dxui init\ndxui add {}", example.features.join(" "));
+  let demo = format!("{} {{}}", example.demo);
+  let content = match density() {
+    UiDensity::Comfortable => demo,
+    value => {
+      let (provider, kind) = if local {
+        (
+          "crate::components::ui::density::DensityProvider",
+          "crate::components::ui::utils::UiDensity",
+        )
+      } else {
+        ("dioxus_shadcn::DensityProvider", "dioxus_shadcn::UiDensity")
+      };
+      format!("{provider} {{ density: {kind}::{value:?},\n      {demo}\n    }}")
+    }
+  };
   let entry = format!(
-    "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {} {{}}\n  }});\n}}",
-    example.demo
+    "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {content}\n  }});\n}}"
   );
   let manifest = example.manifest((!local).then_some(version_requirement()));
   let source = if local { example.local_source() } else { example.source.to_string() };
 
   rsx! {
-    section { class: "mt-6", "data-site-example": example.title,
+    section { class: "mt-6 rounded-xl border border-border bg-background p-3 sm:p-4", "data-site-example": example.title,
       "data-example-module": example.module,
       "data-example-features": example.features.join(","),
       div { class: "flex flex-wrap items-center justify-between gap-2",
@@ -859,38 +927,40 @@ fn ExampleCard(index: usize) -> Element {
             TabsTrigger { value: "preview", if zh { "预览" } else { "Preview" } }
             TabsTrigger { value: "code", if zh { "代码" } else { "Code" } }
           }
-          div {
-            class: "inline-flex items-center gap-1 rounded-md bg-muted p-1 text-xs",
-            role: "group",
-            "aria-label": if zh {
-              format!("{shown_title} 密度")
-            } else {
-              format!("{} density", example.title)
-            },
-            "data-site-density-controls": "",
-            for (value, label_en, label_zh) in [
-              (UiDensity::Compact, "Compact", "紧凑"),
-              (UiDensity::Comfortable, "Default", "默认"),
-              (UiDensity::Touch, "Touch", "触控"),
-            ] {
-              button {
-                key: "{label_en}",
-                r#type: "button",
-                class: if density() == value {
-                  "rounded-sm bg-background px-2.5 py-1 font-medium text-foreground shadow-sm transition-colors"
-                } else {
-                  "rounded-sm px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
-                },
-                "aria-pressed": if density() == value { "true" } else { "false" },
-                onclick: move |_| density.set(value),
-                if zh { "{label_zh}" } else { "{label_en}" }
+          if !crate::examples::FIXED_DENSITY.contains(&example.module) {
+            div {
+              class: "inline-flex items-center gap-1 rounded-md bg-muted p-1 text-xs",
+              role: "group",
+              "aria-label": if zh {
+                format!("{shown_title} 密度")
+              } else {
+                format!("{} density", example.title)
+              },
+              "data-site-density-controls": "",
+              for (value, label_en, label_zh) in [
+                (UiDensity::Compact, "Compact", "紧凑"),
+                (UiDensity::Comfortable, "Default", "默认"),
+                (UiDensity::Touch, "Touch", "触控"),
+              ] {
+                button {
+                  key: "{label_en}",
+                  r#type: "button",
+                  class: if density() == value {
+                    "min-h-8 rounded-sm bg-background px-2.5 py-1 font-medium text-foreground shadow-sm transition-colors"
+                  } else {
+                    "min-h-8 rounded-sm px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  },
+                  "aria-pressed": if density() == value { "true" } else { "false" },
+                  onclick: move |_| density.set(value),
+                  if zh { "{label_zh}" } else { "{label_en}" }
+                }
               }
             }
           }
         }
         TabsContent {
           value: "preview",
-          class: "rounded-md border border-border p-3 sm:p-6",
+          class: "rounded-md border border-border p-2 sm:p-5",
           div { "data-site-example-preview": "",
             DensityProvider { density: density(), ExampleRender { index } }
           }

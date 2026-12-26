@@ -48,7 +48,7 @@ pub fn Search() -> Element {
     Dialog { open: open(), on_open_change: move |value| open.set(value),
       DialogTrigger {
         id: "site-search",
-        class: "inline-flex size-9 shrink-0 items-center justify-center gap-3 rounded-md text-sm hover:bg-accent hover:text-accent-foreground lg:w-auto lg:border lg:border-border lg:px-3",
+        class: "inline-flex size-9 shrink-0 items-center justify-center gap-3 rounded-md text-sm hover:bg-accent hover:text-accent-foreground @[64rem]/site:w-auto @[64rem]/site:border @[64rem]/site:border-border @[64rem]/site:px-3",
         "aria-label": label,
         "aria-keyshortcuts": "Control+K Meta+K",
         svg {
@@ -57,8 +57,8 @@ pub fn Search() -> Element {
           circle { cx: "10", cy: "10", r: "7" }
           path { d: "m15 15 6 6" }
         }
-        span { class: "hidden lg:inline", if zh { "搜索" } else { "Search" } }
-        kbd { class: "hidden font-mono text-xs lg:inline", "⌘K" }
+        span { class: "hidden @[64rem]/site:inline", if zh { "搜索" } else { "Search" } }
+        kbd { class: "hidden font-mono text-xs @[64rem]/site:inline", "⌘K" }
       }
       DialogOverlay {}
       DialogContent { class: "top-[12dvh] w-[calc(100%-2rem)] translate-y-0 gap-0 overflow-hidden p-0",

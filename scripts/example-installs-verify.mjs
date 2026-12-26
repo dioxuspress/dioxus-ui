@@ -59,7 +59,7 @@ async function copiedExamples() {
       for (const slug of new Set(examples.map((example) => example.slug))) {
         await page.goto(`${server.url}/components/${slug}?lang=${lang}`);
         await page.locator(`[data-site-lang="${lang}"] main [data-component="${slug}"]`).waitFor();
-        const bare = page.locator("main pre code.language-toml").first();
+        const bare = page.locator("[data-site-install] pre code.language-toml");
         await expect(bare).toHaveText(`dioxus-shadcn = { version = "${version}", default-features = false, features = ["${slug}"] }`);
         for (const example of examples.filter((example) => example.slug === slug)) {
           const { module, features } = example;
@@ -71,6 +71,9 @@ async function copiedExamples() {
             await expect(page.locator('[data-example-mode="source"][aria-pressed="false"]')).toHaveCount(0);
           }
           const setup = card.locator("[data-example-cargo]");
+          if (module === "dialog_form") {
+            await card.locator("[data-site-density-controls] button").last().click();
+          }
           await expect(setup.locator("summary")).toBeVisible();
           await setup.locator("summary").click();
           const cargo = setup.locator("[data-example-manifest]");
@@ -88,6 +91,9 @@ async function copiedExamples() {
           const main = setup.locator("[data-example-entry]");
           const entry = await copy(main.locator("[data-site-copy]"), main.locator("pre code"));
           assert.ok(entry.includes(example.demo), module);
+          if (module === "dialog_form") {
+            assert.match(entry, /UiDensity::Touch/);
+          }
           await card.getByRole("tab", { name: lang === "zh" ? "代码" : "Code", exact: true }).first().click();
           const source = card.locator("[data-site-example-source]");
           const body = await copy(source.locator("..").locator("[data-site-copy]"), source);
@@ -175,6 +181,7 @@ async function runApp(cwd, module, features, recipe) {
       }
     } else if (module === "dialog_form") {
       const trigger = page.getByRole("button", { name: "Rename project" });
+      await expect(trigger).toHaveCSS("min-height", "48px");
       await trigger.click();
       const dialog = page.getByRole("dialog", { name: "Rename project" });
       await expect(dialog).toHaveCSS("position", "fixed");

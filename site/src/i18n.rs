@@ -745,7 +745,8 @@ mod tests {
         let en = reference_html(SiteLang::En, component.slug)
           .unwrap_or_else(|| panic!("missing English reference HTML for `{}`", component.slug));
         assert!(
-          en.contains("<h2>API Surface</h2>") && en.contains("<h2>Accessibility Notes</h2>"),
+          en.contains(r#"id="api" tabindex="-1">API Surface</h2>"#)
+            && en.contains(r#"id="accessibility" tabindex="-1">Accessibility Notes</h2>"#),
           "English reference HTML for `{}` missing required headings",
           component.slug
         );
@@ -753,18 +754,19 @@ mod tests {
         let zh = reference_html(SiteLang::Zh, component.slug)
           .unwrap_or_else(|| panic!("missing Chinese reference HTML for `{}`", component.slug));
         assert!(
-          zh.contains("<h2>API 概览</h2>") && zh.contains("<h2>无障碍说明</h2>"),
+          zh.contains(r#"id="api" tabindex="-1">API 概览</h2>"#)
+            && zh.contains(r#"id="accessibility" tabindex="-1">无障碍说明</h2>"#),
           "Chinese reference HTML for `{}` must include `API 概览` and `无障碍说明` headings",
           component.slug
         );
         for english_heading in [
-          "<h2>API Surface</h2>",
-          "<h2>Behavior</h2>",
-          "<h2>Keyboard Behavior</h2>",
-          "<h2>Events</h2>",
-          "<h2>Density</h2>",
-          "<h2>Ownership Boundaries</h2>",
-          "<h2>Accessibility Notes</h2>",
+          ">API Surface</h2>",
+          ">Behavior</h2>",
+          ">Keyboard Behavior</h2>",
+          ">Events</h2>",
+          ">Density</h2>",
+          ">Ownership Boundaries</h2>",
+          ">Accessibility Notes</h2>",
         ] {
           assert!(
             !zh.contains(english_heading),

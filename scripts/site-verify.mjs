@@ -576,6 +576,65 @@ async function checkSearch(browser) {
   console.log("Keyboard, IME and touch search passed with retained theme, language and install mode");
 }
 
+async function checkExampleLayout(page) {
+  const article = await visit(page, "/components/dialog?lang=en");
+  const card = article.locator('[data-example-module="dialog_form"]');
+  const rename = card.getByRole("button", { name: "Rename project" });
+  for (const width of [320, 360, 375, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect(rename).toBeInViewport({ ratio: 1 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  await page.setViewportSize({ width: 320, height: 740 });
+  await rename.press("Enter");
+  const dialog = card.getByRole("dialog");
+  await dialog.getByLabel("Name", { exact: true }).fill("Example");
+  await dialog.getByRole("button", { name: "Save" }).press("Enter");
+  await expect(rename).toBeFocused();
+  await card.getByRole("button", { name: "Touch", exact: true }).click();
+  await expect(rename).toHaveCSS("min-height", "48px");
+  await card.locator('[data-example-mode="source"]').click();
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(card.getByText("Project: Example")).toBeVisible();
+  await card.getByRole("tab", { name: "代码", exact: true }).click();
+  await card.locator("summary").click();
+  const manifest = card.locator("[data-example-manifest]");
+  const entry = card.locator("[data-example-entry]");
+  const source = card.locator("[data-site-example-source]");
+  for (const local of [true, false]) {
+    await card.locator(local ? '[data-example-mode="source"]' : '[data-example-mode="crate"]').click();
+    await expect(card.locator("[data-example-commands]")).toHaveCount(local ? 1 : 0);
+    await expect(source).toContainText(local ? "use crate::components::ui" : "use dioxus_shadcn::");
+    await expect(manifest).toContainText(local ? "serde_json" : '"dialog", "button", "input", "label"');
+    await expect(entry).toContainText(local ? "ui::density::DensityProvider" : "dioxus_shadcn::DensityProvider");
+    await entry.locator("[data-site-copy]").click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await entry.locator("code").textContent());
+    await expect(entry).toContainText("UiDensity::Touch");
+  }
+  await card.getByRole("button", { name: "紧凑", exact: true }).click();
+  await expect(entry).toContainText("UiDensity::Compact");
+  await card.getByRole("tab", { name: "预览", exact: true }).click();
+  await expect(card.getByText("Project: Example")).toBeVisible();
+  for (const id of ["api", "keyboard", "accessibility", "install", "related"]) {
+    await article.locator('a[href="#' + id + '"]').first().click();
+    await expect(article.locator("#" + id)).toBeFocused();
+    await expect(article.locator("#" + id)).toBeInViewport({ ratio: 1 });
+  }
+  await expect(article.locator('a[href="/blocks/schedule"]')).toBeVisible();
+  await page.setViewportSize({ width: 640, height: 800 });
+  await visit(page, "/components/dialog?lang=zh#api");
+  await expect(page.locator("#api")).toBeFocused();
+  await expect(page).toHaveURL(/#api$/);
+  await page.evaluate(() => document.body.style.zoom = "200%");
+  await expect(page.locator("[data-site-lang-toggle]")).toBeInViewport({ ratio: 1 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 640);
+  assert.deepEqual(await accessibilityViolations(page), []);
+  await visit(page, "/components/badge?lang=en");
+  await expect(page.locator('[data-example-module="badge_variants"] [data-site-density-controls]')).toHaveCount(0);
+  await page.setViewportSize(viewport);
+  console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
+}
+
 async function checkNavigation(page) {
   await visit(page, "/components/dialog");
   await page.keyboard.press("Tab");
@@ -585,7 +644,7 @@ async function checkNavigation(page) {
   await page.keyboard.press("Enter");
   await expect(page.locator("main")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.locator("main [data-site-copy]").first()).toBeFocused();
+  await expect(page.locator('main [data-example-mode="crate"]').first()).toBeFocused();
   const sidebar = page.locator("aside");
   await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
   await sidebar.getByRole("link", { name: "Installation", exact: true }).click();
@@ -691,6 +750,7 @@ async function run() {
       await checkHome(browser);
       const navigation = await context.newPage();
       const navErrors = await watchSite(navigation);
+      await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
       await navigation.close();

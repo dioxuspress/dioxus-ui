@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { expect } from "@playwright/test";
 import { hitGrid, tapTargets, launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } from "./browser-check-support.mjs";
 import { compilePreviewCss } from "./preview-tailwind.mjs";
-import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
+import { buildDocsCatalog, sourceCopies } from "./docs-catalog-builder.mjs";
 
 function copyFixture(root) {
   const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
@@ -250,6 +250,7 @@ async function auditSite(browser) {
       "button", "input", "select", "textarea", "a[href]", "[tabindex]",
       "[role=button]", "[role=menuitem]", "[role=option]", "[role=slider]",
     ].join(",");
+    const { examples } = sourceCopies();
     for (const { slug } of buildDocsCatalog().catalog) {
       await page.locator(`aside a[href$="/components/${slug}"]`).first().evaluate((link) => link.click());
       const article = page.locator(`main article[data-component="${slug}"]`);
@@ -259,7 +260,8 @@ async function auditSite(browser) {
       if (!samples) throw new Error(`Missing preview for ${slug}`);
       const touch = article.locator("[data-site-density-controls] button").filter({ hasText: /^Touch$/ });
       await touch.evaluateAll((buttons) => buttons.forEach((button) => button.click()));
-      await expect(article.locator('[data-site-density-controls] button[aria-pressed="true"]').filter({ hasText: /^Touch$/ })).toHaveCount(samples);
+      const adjustable = examples.filter((example) => example.slug === slug && example.density).length;
+      await expect(article.locator('[data-site-density-controls] button[aria-pressed="true"]').filter({ hasText: /^Touch$/ })).toHaveCount(adjustable);
       await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       const candidates = previews.locator(`:is(${selectors}):visible:not(:disabled):not([aria-disabled=true]):not([role=tabpanel])`);
       const misses = [];

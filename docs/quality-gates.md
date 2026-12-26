@@ -722,6 +722,13 @@ and focus return, editing, synthetic IME keys, a touch selection of a
 Chinese block and a component slug. It verifies that theme, language and
 install mode survive these transitions.
 
+The layout check opens Dialog at 320, 360, 375, 390, 768 and 1280 px.
+It renames a project, switches language, density and installation, copies
+the matching entry point and follows the reference links. It also checks
+an initial `#api` fragment and 200% CSS zoom at 640 px. The two
+`verify:example-installs -- --run` modes now select Touch for `dialog_form`
+and require the standalone trigger to respect the selected minimum height.
+
 Use `npm run verify:site -- --csp` for just the Web script checks.
 They verify the response policy and catch policy violations and page
 errors across navigations. A separate page must reject an injected eval.

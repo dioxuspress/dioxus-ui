@@ -149,6 +149,36 @@ fn render(markdown: &str, slugs: &BTreeSet<String>, repository: &str, dir: &str)
 
   let mut rendered = String::new();
   html::push_html(&mut rendered, events.into_iter());
+  if dir.ends_with("/components") {
+    for (id, headings) in [
+      ("api", &["API Surface", "API 概览"][..]),
+      ("accessibility", &["Accessibility Notes", "无障碍说明"]),
+      (
+        "keyboard",
+        &[
+          "Keyboard Behavior",
+          "键盘交互",
+          "Keyboard And Pointer Input",
+          "键盘与指针输入",
+          "Behavior",
+          "行为与交互",
+          "Events",
+          "事件处理",
+          "Off-Canvas And Shortcut",
+          "抽屉模式与快捷键",
+        ],
+      ),
+    ] {
+      for heading in headings {
+        let tag = format!("<h2>{heading}</h2>");
+        if rendered.contains(&tag) {
+          rendered =
+            rendered.replacen(&tag, &format!(r#"<h2 id="{id}" tabindex="-1">{heading}</h2>"#), 1);
+          break;
+        }
+      }
+    }
+  }
   rendered
 }
 
