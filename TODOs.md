@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 20 of 30 tasks complete (M228–M235).
+- Active plan: 21 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M233.1, add motion preferences and Button and Switch feedback.
+- Next: M233.2, prove Dialog entrance and exit behavior.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -304,11 +304,16 @@ M228, M230.1 and M231.1. Keep the proposed treatment opt-in.
 Use [RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md) after M228.1 and
 M232.2. Compare delivery with M231.1.
 
-- TODO M233.1 Add motion preferences and Button and Switch feedback
+- DONE M233.1 Add motion preferences and Button and Switch feedback
   - Introduce CSS timing fallbacks, local opt-out and system reduction.
     Add the proposed `npm run verify:motion` check.
   - Exit: rapid toggles reach the right state. Disabled controls stay still.
     Local and OS preferences take effect immediately with no extra JS engine.
+  - DONE (`0b1a08b4`). Before the fix the spinner and a 150 ms thumb slide
+    continued with motion off. Chromium and WebKit verified local and
+    system cancellation, a stable press target, disabled states, busy
+    labels and five rapid toggles. Workspace, generated copies, visual,
+    class merge and npm run verify passed.
 - TODO M233.2 Prove Dialog entrance and exit behavior
   - Use discrete CSS transitions with an immediate fallback. Keep closed
     content inert and preserve focus, Escape order and scroll restoration.
