@@ -534,7 +534,9 @@ JavaScript symbols, so a successful compile alone cannot verify that the
 browser can load the preview.
 
 `npm run verify:fullstack-hydration` serves `examples/fullstack-hydration`
-with `dx serve` and runs in the release gate. It fails when three requests
+with `dx serve` and runs in the release gate. It checks localized Tabs,
+CodeTabs and Accordion trigger and panel IDs in the original HTML, after
+hydration and after reordering. It also fails when three requests
 write different element ids, or when, after hydration, ArrowRight does not
 move focus between tabs or the Select list does not open under its trigger
 ([RFC 0075](rfcs/0075-render-scoped-element-ids.md)). It needs the

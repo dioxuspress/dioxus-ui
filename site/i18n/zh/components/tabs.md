@@ -16,6 +16,8 @@
 
 ## 行为与交互
 
+同一组内每项的 `value` 必须唯一，可以使用中文、空格及标点。生成的 ID 保留 ASCII 字母、数字、`-` 和 `_`。其他字节由原来的连字符改为 `~HH` 编码。查找面板时请读取 `aria-controls` 并调用 `getElementById`。
+
 `Tabs` 负责管理当前选中的标签页并将各子部件关联起来（参见 [RFC 0077](../../../../docs/rfcs/0077-component-owned-state.md)）。可通过 `default_value` 指定初始选中项，或通过 `value` 进行受控管理；两种方式下 `on_value_change` 都会在每次切换时收到通知：
 
 ```rust

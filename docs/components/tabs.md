@@ -33,6 +33,11 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["tabs"]
 
 ## Behavior
 
+Use a distinct `value` for each item. Localized values, spaces and
+punctuation are supported. Generated IDs keep ASCII letters, digits, `-`
+and `_`. Other bytes now use `~HH` escapes instead of hyphens. Read
+`aria-controls` and use `getElementById` to find a panel.
+
 `Tabs` owns which tab is selected and links its parts (see
 [RFC 0077](../rfcs/0077-component-owned-state.md)). Start it with
 `default_value`, or control it with `value`; `on_value_change` hears every

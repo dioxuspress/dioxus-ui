@@ -120,21 +120,22 @@ export async function run(dioxus) {
 );
 
 #[cfg(any(feature = "accordion", feature = "code-tabs", feature = "tabs"))]
-/// Builds a trigger or panel id for a group part. Characters that are not
-/// ASCII letters, digits, `-`, or `_` become `-` so the id is a valid IDREF.
+/// Keep existing safe IDs. Escape every other UTF-8 byte, including `~`,
+/// so a literal escape and the character it represents cannot collide.
 pub(crate) fn group_part_id(base_id: &str, part: &str, value: &str) -> String {
-  let value: String = value
-    .chars()
-    .map(|character| {
-      if character.is_ascii_alphanumeric() || character == '-' || character == '_' {
-        character
-      } else {
-        '-'
-      }
-    })
-    .collect();
-
-  format!("{base_id}-{part}-{value}")
+  const HEX: &[u8; 16] = b"0123456789ABCDEF";
+  let mut id = format!("{base_id}-{part}-");
+  id.reserve(value.len());
+  for byte in value.bytes() {
+    if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_') {
+      id.push(char::from(byte));
+    } else {
+      id.push('~');
+      id.push(char::from(HEX[usize::from(byte >> 4)]));
+      id.push(char::from(HEX[usize::from(byte & 0x0f)]));
+    }
+  }
+  id
 }
 
 /// Runs the roving group script for the component's lifetime. Clicks, and
@@ -162,9 +163,8 @@ pub(crate) fn use_roving_group(on_activate: Option<EventHandler<String>>) -> Str
   scope_id
 }
 
-// The tests cover `group_part_id`, which only Accordion and Tabs build.
 #[cfg(test)]
-#[cfg(any(feature = "accordion", feature = "tabs"))]
+#[cfg(any(feature = "accordion", feature = "code-tabs", feature = "tabs"))]
 mod tests {
   use super::*;
 
@@ -177,10 +177,13 @@ mod tests {
   }
 
   #[test]
-  fn group_part_id_replaces_invalid_characters() {
+  fn group_part_id_encodes_utf8_and_escapes_the_escape() {
+    let values = ["账户", "密码", "a b", "a-b", "a~20b", "a/b", "a:b", "🙂", "🙃", "~", "~7E"];
+    let ids = values.map(|value| group_part_id("dxui-tabs-0", "content", value));
+    assert_eq!(ids.iter().collect::<std::collections::HashSet<_>>().len(), values.len());
     assert_eq!(
       group_part_id("dxui-tabs-0", "content", "team settings/é"),
-      "dxui-tabs-0-content-team-settings--"
+      "dxui-tabs-0-content-team~20settings~2F~C3~A9"
     );
   }
 }
