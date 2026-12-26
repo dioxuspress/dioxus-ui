@@ -122,6 +122,16 @@ and a Rust 2024 binary. These are edition checks with the workspace
 toolchain. Add `--clipboard` to the copy command for the bilingual
 Dialog and DataTable clipboard check, including the exact CLI arguments.
 
+Run `npm run verify:example-installs -- --run` and
+`npm run verify:example-installs -- --run --copy` to exercise the Dialog
+form and DataTable users in four fresh Web apps. Each uses the copied
+manifest, Web feature, demo and entry point. The check invokes the local
+CLI from the app root and compiles its Tailwind input with the workspace
+Tailwind v4 compiler. A minimal local HTML shell avoids external fonts.
+Chromium checks applied styles, rename and focus return, sorting, filtering
+and row selection under strict CSP. These checks use local packages and
+cached dependencies. They do not verify a published tarball.
+
 ## Example Smoke Gate
 
 Run after changes to Web or Desktop examples, component demo output, or expanded
@@ -293,7 +303,9 @@ individual commands below when isolating a specific failure.
 `npm run verify:docs-catalog` checks the docs-site catalog contract in memory
 from registry entries, templates, component docs, crate features, and crate
 modules. It also verifies every public component has static catalog grouping
-metadata. It must not write generated catalog artifacts.
+metadata. It derives the install requirement from `workspace.package.version`,
+compares every component's bare command and feature line and checks the
+install versions in the README files and guides. It writes no catalog artifacts.
 
 `npm run verify:docs-catalog-page` checks that
 `docs/components/catalog.md` matches the Markdown rendered from the shared

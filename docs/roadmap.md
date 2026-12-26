@@ -2,10 +2,11 @@
 
 ## Component experience after 0.10.1
 
-The planning baseline is `v0.10.1` on Dioxus 0.7. The next milestone is
-M228. [The active plan](../TODOs.md#active-plan) lists the work in order.
-RFCs 0087–0091 are proposals. Release numbers, a Dioxus upgrade and the 1.0
-candidate schedule remain separate decisions.
+The planning baseline is `v0.10.1` on Dioxus 0.7. M228 and M229 cover
+the first round of interaction fixes and installable examples. Follow
+[the active plan](../TODOs.md#active-plan) for current progress and the
+next task. Release numbers, a Dioxus upgrade and the 1.0 candidate schedule
+remain separate decisions.
 
 A useful end-to-end test is a developer finding Dialog, trying a form and
 installing it in a fresh app. They can start with the bare component,

@@ -12,7 +12,7 @@ dxui add tree
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["tree"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["tree"] }
 ```
 
 ## API Surface

@@ -15,6 +15,7 @@ struct CopySetup {
 
 pub struct Example {
   pub module: &'static str,
+  pub demo: &'static str,
   pub slug: &'static str,
   pub features: &'static [&'static str],
   pub title: &'static str,
@@ -57,6 +58,7 @@ macro_rules! examples {
     pub const EXAMPLES: &[Example] = &[
       $(Example {
         module: stringify!($module),
+        demo: stringify!($demo),
         slug: $slug,
         features: &[$slug, $($($extra),+)?],
         title: $title,

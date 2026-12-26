@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
+import { buildDocsCatalog, versionRequirement } from "./docs-catalog-builder.mjs";
 
 const {
   repoRoot,
@@ -22,6 +22,24 @@ const {
 } = buildDocsCatalog();
 
 const failures = [];
+const version = versionRequirement(repoRoot);
+const guides = ["README.md", "README.zh-CN.md", "crates/README.md", "docs/design.md", "docs/release.md"];
+const components = new Set(catalog.map((item) => item.docs_path));
+for (const file of readdirSync(join(repoRoot, "docs/components"))) {
+  const path = `docs/components/${file}`;
+  if (file.endsWith(".md") && !components.has(path)) guides.push(path);
+}
+for (const path of guides) {
+  const markdown = readFileSync(join(repoRoot, path), "utf8");
+  for (const line of markdown.split("\n")) {
+    if (/^dioxus-shadcn\s*=/.test(line) && !line.includes(`version = "${version}"`)) {
+      failures.push(`${path}: expected dioxus-shadcn ${version}, found ${line}`);
+    }
+    if (/^cargo install dioxus-shadcn-cli\b/.test(line) && line !== `cargo install dioxus-shadcn-cli --version "${version}"`) {
+      failures.push(`${path}: expected dioxus-shadcn-cli --version "${version}"`);
+    }
+  }
+}
 
 for (const item of catalog) {
   if (!item.description) failures.push(`${item.name}: missing registry description`);
@@ -55,6 +73,11 @@ for (const item of catalog) {
 
   if (!existsSync(join(repoRoot, item.docs_path))) {
     failures.push(`${item.name}: missing docs path ${item.docs_path}`);
+  } else {
+    const lines = readFileSync(join(repoRoot, item.docs_path), "utf8").split(/\r?\n/);
+    for (const expected of [item.source_copy_command, item.crate_feature_toml]) {
+      if (!lines.includes(expected)) failures.push(`${item.docs_path}: expected ${expected}`);
+    }
   }
 
   if (!existsSync(join(repoRoot, item.crate_module))) {

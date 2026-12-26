@@ -11,7 +11,7 @@ dxui add join
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["join"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["join"] }
 ```
 
 ## API Surface

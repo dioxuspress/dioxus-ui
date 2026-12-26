@@ -107,6 +107,11 @@ async function expectExamples(page, route) {
   for (const { title, demo, module, features } of listed) {
     const section = page.locator(`main [data-example-module="${module}"]`);
     await expect(section).toHaveAttribute("data-example-features", features.join(","));
+    // A hidden transition can otherwise stall the first light/dark round trip.
+    const hiddenTransitions = await section.locator("[data-example-cargo]:not([open]) [data-site-copy]").evaluateAll(
+      (buttons) => buttons.filter((button) => getComputedStyle(button).transitionProperty !== "none").length,
+    );
+    if (hiddenTransitions) throw new Error(`${module}: hidden Copy buttons transition on theme changes`);
     // Scope to the card's own tabs; an example may render tabs of its own.
     const tabs = section.getByRole("tablist", { name: `${title} example`, exact: true });
     const preview = section.locator("[data-site-example-preview]");

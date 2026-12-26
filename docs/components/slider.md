@@ -13,7 +13,7 @@ dxui add slider
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["slider"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["slider"] }
 ```
 
 ## API Surface

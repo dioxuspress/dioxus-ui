@@ -11,7 +11,7 @@ dxui add hover-gallery
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["hover-gallery"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["hover-gallery"] }
 ```
 
 ## API Surface

@@ -11,7 +11,7 @@ dxui add megamenu
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["megamenu"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["megamenu"] }
 ```
 
 ## API Surface

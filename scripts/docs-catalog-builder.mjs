@@ -283,7 +283,16 @@ function sourceStats(repoRoot, sourcePath) {
   };
 }
 
+export function versionRequirement(repoRoot = defaultRepoRoot) {
+  const cargo = readFileSync(join(repoRoot, "Cargo.toml"), "utf8");
+  const workspace = cargo.split("[workspace.package]")[1]?.split(/\n\[/)[0];
+  const match = /^version = "(\d+\.\d+)\.\d+"/m.exec(workspace ?? "");
+  if (!match) throw new Error("Missing workspace.package.version in Cargo.toml");
+  return match[1];
+}
+
 function buildCatalogItems(repoRoot, publicComponentNames) {
+  const version = versionRequirement(repoRoot);
   return publicComponentNames.map((name) => {
     const entry = readRegistryEntry(repoRoot, name);
     const primaryFile = entry.files?.[0];
@@ -318,7 +327,7 @@ function buildCatalogItems(repoRoot, publicComponentNames) {
       title: titleCase(name),
       crate_import: crateImport,
       source_copy_command: `dxui add ${name}`,
-      crate_feature_toml: `dioxus-shadcn = { features = ["${name}"] }`,
+      crate_feature_toml: `dioxus-shadcn = { version = "${version}", default-features = false, features = ["${name}"] }`,
     };
   });
 }

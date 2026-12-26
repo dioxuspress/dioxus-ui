@@ -62,10 +62,15 @@ Example run commands are documented in [examples/README.md](examples/README.md).
 
 ## Usage
 
+For a runnable example, open [Dialog](https://ui.dioxuspress.dev/components/dialog/),
+choose **Crate** or **Source copy**, then expand **Dependencies** under
+the form. Copy the setup, the Code tab and the Web entry point for that
+example. Its button, input and label are optional for a bare Dialog.
+
 ### Source-Copy Mode
 
 ```bash
-cargo install dioxus-shadcn-cli
+cargo install dioxus-shadcn-cli --version "0.10"
 
 dxui init
 dxui add button dialog input

@@ -37,6 +37,12 @@ those on the next page. The setup now includes `dxui init` and a single
 the extra dependencies. Code includes the module declaration for a fresh
 crate root. Keep just one declaration if you combine several examples.
 
+For a new Web app, follow **Run a Web example** in the installation
+guide. Combine the demo and its Web entry point in `src/main.rs`. Save
+the manifest before `dxui init` so Cargo can tell the CLI where the crate
+lives. Build `assets/app.css` from `assets/dioxus-shadcn.css` at the project
+root after adding components. The entry point loads the compiled stylesheet.
+
 Keep a single flat `use dioxus_shadcn::…;` in the demo. Run `npm run site:catalog`
 after changing imports, public re-exports or CLI dependencies. It generates
 only the replacement imports and the script flag in `site/src/copy_imports.rs`.
@@ -166,7 +172,8 @@ Derived catalog fields:
 - `title`: title-cased `name`
 - `crate_import`: module name with dashes converted to underscores
 - `source_copy_command`: `dxui add {name}`
-- `crate_feature_toml`: `dioxus-shadcn = { features = ["{name}"] }`
+- `crate_feature_toml` includes the workspace major and minor version,
+  `default-features = false` and the single component feature.
 
 Intentional exceptions:
 

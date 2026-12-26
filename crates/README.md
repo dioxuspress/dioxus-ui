@@ -14,6 +14,10 @@ crate and enable only the components you use.
 
 Most apps need only `dioxus-shadcn-cli` or `dioxus-shadcn`.
 
+For a complete demo, choose **Crate** or **Source copy** on the
+[component site](https://ui.dioxuspress.dev/components/dialog/).
+Expand **Dependencies** under the example for the full setup and Web entry point.
+
 Each library crate follows semver on its whole public API, and every public
 item has a doc comment. `dioxus-shadcn-primitives` makes the same promise as
 `dioxus-shadcn`, so an app may depend on it directly, for example to
@@ -23,7 +27,7 @@ primitive types its components take ([RFC 0079](https://github.com/dioxuspress/d
 ## Copy the source
 
 ```bash
-cargo install dioxus-shadcn-cli
+cargo install dioxus-shadcn-cli --version "0.10"
 dxui init
 dxui add button dialog
 ```
@@ -59,7 +63,7 @@ use components::ui::button::{Button, ButtonVariant};
 
 ```toml
 [dependencies]
-dioxus-shadcn = { version = "0.10", features = ["button", "dialog"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["button", "dialog"] }
 ```
 
 ```rust

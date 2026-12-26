@@ -1,6 +1,6 @@
 # RFC 0087: Installable Examples in Both Modes
 
-- Status: Proposed
+- Status: Implemented in M229
 - Created: 2026-12-26
 - Baseline: `v0.10.1`, Dioxus 0.7.10
 - Work: [M229](../../TODOs.md#m229-installable-examples)
@@ -14,11 +14,35 @@ Save updates the name and focus returns. The developer who only wants a
 Dialog still installs just `dialog`. This is the adoption goal inspired by
 [shadcn/ui](https://ui.shadcn.com/docs).
 
-## Evidence
+## Implementation
 
-The [example macro](../../site/src/examples/mod.rs) renders the same Rust
-file it displays. The [component page](../../site/src/pages.rs) shows one
-feature per page. The site builds with the union of the examples' features,
+The [catalog builder](../../scripts/docs-catalog-builder.mjs) reads the
+public re-exports and follows the CLI dependencies. The generated table
+contains only local imports and a flag for the script helper. Each demo
+keeps one flat component import. New import forms need a matching resolver
+and an isolated build. A shared site signal keeps the mode through route
+and language changes until reload.
+
+The [install checks](../quality-gates.md#isolated-site-examples) exercise
+the CLI and the crate from this checkout. They compile all examples on the
+host and browser-dependent examples on WASM. The Web checks use the
+clipboard to assemble complete apps for the Dialog form and DataTable
+users. The site derives its requirement from Cargo's package version.
+The docs check derives the same major and minor from the workspace and
+compares each Markdown install line.
+
+For the same `dialog_form` clipboard demo, the local Tailwind v4 run
+produced 115,962 bytes of `assets/app.css` in crate mode and 22,236 bytes
+in copy mode. Both used the CLI input and scanned the app root. These
+are unminified, uncompressed files from the Web acceptance check. The
+separate [release experiment](0088-selective-delivery.md#release-experiment)
+measures compressed assets with different scan settings.
+
+## Baseline evidence
+
+At `v0.10.1` the [example macro](../../site/src/examples/mod.rs) rendered the
+same Rust file it displayed. The [component page](../../site/src/pages.rs)
+showed one feature per page. The site builds with the union of the examples' features,
 so that build cannot check the instructions a reader follows.
 
 In separate host builds, 99 of 182 examples failed with E0432 on the page

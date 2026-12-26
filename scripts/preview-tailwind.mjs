@@ -11,6 +11,7 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 // unresolved `@import "tailwindcss"`.
 export async function compilePreviewCss(
   inputPath = join(repoRoot, "examples/web-demo/assets/preview.css"),
+  scanRoot = dirname(inputPath),
 ) {
   const base = dirname(inputPath);
   const compiler = await compile(readFileSync(inputPath, "utf8"), {
@@ -21,7 +22,7 @@ export async function compilePreviewCss(
     compiler.root === "none"
       ? []
       : compiler.root === null
-        ? [{ base, pattern: "**/*", negated: false }]
+        ? [{ base: scanRoot, pattern: "**/*", negated: false }]
         : [{ ...compiler.root, negated: false }];
   const scanner = new Scanner({ sources: [...roots, ...compiler.sources] });
 

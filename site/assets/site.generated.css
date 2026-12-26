@@ -1328,6 +1328,9 @@
     margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
     margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
   }
+  .gap-x-2 {
+    column-gap: calc(var(--spacing) * 2);
+  }
   .gap-x-3 {
     column-gap: calc(var(--spacing) * 3);
   }
@@ -5508,6 +5511,9 @@
   --sidebar-accent-foreground: oklch(0.2 0 0);
   --sidebar-border: oklch(0.94 0 0);
   --sidebar-ring: oklch(0.87 0 0);
+}
+[data-example-cargo]:not([open]) [data-site-copy] {
+  transition-property: none;
 }
 :root {
   --radius: 0.5rem;

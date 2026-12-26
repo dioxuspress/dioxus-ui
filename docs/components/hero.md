@@ -11,7 +11,7 @@ dxui add hero
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["hero"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["hero"] }
 ```
 
 ## API Surface

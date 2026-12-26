@@ -11,7 +11,7 @@ dxui add text-rotate
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["text-rotate"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["text-rotate"] }
 ```
 
 ## API Surface

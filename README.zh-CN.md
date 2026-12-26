@@ -54,10 +54,15 @@ dioxus-ui/
 
 ## 快速使用
 
+试用完整示例时，打开 [Dialog](https://ui.dioxuspress.dev/components/dialog/)，
+选择 **Crate** 或 **拷贝源码**，在表单示例下展开 **示例依赖**。
+复制该示例的配置、「代码」和 Web 入口。单独安装 Dialog 时无需引入表单用到的
+Button、Input 和 Label。
+
 ### 方式一：源码拷贝模式（Source-Copy Mode）
 
 ```bash
-cargo install dioxus-shadcn-cli
+cargo install dioxus-shadcn-cli --version "0.10"
 
 dxui init
 dxui add button dialog input

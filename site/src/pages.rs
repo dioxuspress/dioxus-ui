@@ -264,7 +264,9 @@ pub fn GettingStarted() -> Element {
           ", where you own and edit it."
         }
       }
-      CodeBlock { code: "cargo install dioxus-shadcn-cli\n\ndxui init\ndxui add button\ndxui add dialog" }
+      CodeBlock {
+        code: format!("cargo install dioxus-shadcn-cli --version \"{}\"\n\ndxui init\ndxui add button dialog", version_requirement())
+      }
       if zh {
         p { class: P,
           code { class: INLINE_CODE, "dxui add" }
@@ -344,6 +346,27 @@ pub fn GettingStarted() -> Element {
       CodeBlock {
         lang: "css".to_string(),
         code: format!("@import \"tailwindcss\";\n@source \"/path/to/dioxus-shadcn-{VERSION}/src\";"),
+      }
+      h2 { class: H2, if zh { "运行 Web 示例" } else { "Run a Web example" } }
+      p { class: P,
+        if zh {
+          "从一个空的 Rust 二进制项目开始，安装上方的 CLI。在示例下展开「示例依赖」，将依赖和下方的 Web 特性合并到 Cargo.toml。把「代码」和示例的 Web 入口一起放进 src/main.rs。"
+        } else {
+          "Start in a fresh Rust binary project with the CLI installed. Merge the example’s Dependencies and the Web feature below into Cargo.toml. Paste the Code tab and its Web entry point into src/main.rs."
+        }
+      }
+      div { "data-guide-web-feature": "",
+        CodeBlock { lang: "toml", code: "[features]\nweb = [\"dioxus/web\"]" }
+      }
+      p { class: P,
+        if zh {
+          "Crate 模式下先保存依赖，再运行 dxui init。源码模式下运行示例给出的 dxui init 和 dxui add。最后在项目根目录编译样式并启动 Web 应用。需要 Dioxus CLI 0.7 和 Node.js。"
+        } else {
+          "In crate mode run dxui init after saving dependencies. In source mode run the example’s dxui init and dxui add. Then build the stylesheet and run the app from the project root with Dioxus CLI 0.7 and Node.js."
+        }
+      }
+      CodeBlock {
+        code: "npm install -D tailwindcss@4 @tailwindcss/cli@4\nnpx @tailwindcss/cli -i assets/dioxus-shadcn.css -o assets/app.css\ndx serve --web"
       }
       if zh {
         p { class: P,
@@ -534,7 +557,7 @@ pub fn ComponentPage(slug: String) -> Element {
       CodeBlock {
         lang: "toml".to_string(),
         code: format!(
-          "dioxus-shadcn = {{ version = \"{}\", features = [\"{}\"] }}",
+          "dioxus-shadcn = {{ version = \"{}\", default-features = false, features = [\"{}\"] }}",
           version_requirement(),
           component.feature
         )
@@ -690,6 +713,10 @@ fn ExampleCard(index: usize) -> Element {
   let shown_title = i18n::example_title(lang, example.title);
   let local = mode() == InstallMode::Source;
   let commands = format!("dxui init\ndxui add {}", example.features.join(" "));
+  let entry = format!(
+    "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {} {{}}\n  }});\n}}",
+    example.demo
+  );
   let manifest =
     if local { example.local_manifest().to_string() } else { example_manifest(example.features) };
   let source = if local { example.local_source() } else { example.source.to_string() };
@@ -846,6 +873,21 @@ fn ExampleCard(index: usize) -> Element {
             } else {
               "If these dependencies are already in your project, add the listed features to your existing configuration."
             }
+          }
+        }
+        div { class: "relative border-t border-border", "data-example-entry": "",
+          div { class: "flex min-h-12 flex-wrap items-center gap-x-2 ps-4 pe-24 text-xs font-medium",
+            if zh { "Web 入口" } else { "Web entry point" }
+            Link { class: "underline underline-offset-4", to: Route::GettingStarted {},
+              if zh { "运行步骤" } else { "Setup guide" }
+            }
+          }
+          CopyButton {
+            text: entry.clone(),
+            label: if zh { format!("复制{shown_title}的 Web 入口") } else { format!("Copy Web entry for {shown_title}") },
+          }
+          pre { class: "rounded-b-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+            code { class: "language-rust", dangerous_inner_html: highlight_html(&entry, "rust") }
           }
         }
       }

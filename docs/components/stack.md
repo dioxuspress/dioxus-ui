@@ -11,7 +11,7 @@ dxui add stack
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["stack"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["stack"] }
 ```
 
 ## API Surface

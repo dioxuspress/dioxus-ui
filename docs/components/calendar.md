@@ -29,7 +29,7 @@ copied app with `use crate::components::ui::calendar::{...}` in place of
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["calendar"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["calendar"] }
 ```
 
 ```rust

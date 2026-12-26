@@ -14,7 +14,7 @@ dxui add code-tabs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["code-tabs"] }
+dioxus-shadcn = { version = "0.10", default-features = false, features = ["code-tabs"] }
 ```
 
 ## API Surface

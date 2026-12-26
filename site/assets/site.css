@@ -6,6 +6,12 @@
 @source "../../crates/dioxus-shadcn/src";
 @source "../../scripts/site-pages.mjs";
 
+/* Chromium can leave transition.finished pending inside a closed details
+   element when switching themes twice. Keep feedback on visible buttons. */
+[data-example-cargo]:not([open]) [data-site-copy] {
+  transition-property: none;
+}
+
 /* Semantic color tokens (RFC 0051), in the shadcn/ui v4 layout: `:root` and
    `.dark` hold the values and `@theme inline` maps them to Tailwind colors,
    so `bg-primary` reads `var(--primary)`. Redefine a token to rebrand. The
