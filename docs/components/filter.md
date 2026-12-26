@@ -11,7 +11,7 @@ dxui add filter
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["filter"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["filter"] }
 ```
 
 ## API Surface

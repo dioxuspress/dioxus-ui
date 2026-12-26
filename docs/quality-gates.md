@@ -48,6 +48,26 @@ This verifies:
 - an app binary that uses Button, Dialog, and Popover builds while denying
   warnings, with that header in place.
 
+## Control interactions
+
+Run `npm run verify:controls` with the Dioxus CLI and Playwright Chromium.
+It builds the same Web fixture with Cargo features and with fresh `dxui add`
+copies under strict CSP. TextRotate checks count active intervals, ticks and
+listeners during repeated mount and unmount, simultaneous instances, prop
+changes, hover, simulated visibility changes and motion preferences.
+ColorPicker checks controlled typing, paste, resets, invalid drafts, both
+clear policies, preset clicks, native input and change events, and commit
+counts across Enter and blur.
+Touch checks sample the center, four edge midpoints and four corners of a
+44 px target inset by 1 px, then tap each point for both ColorPicker sizes
+and all three NumberInput sizes. Chromium intercepts the native color click
+before it opens an OS dialog.
+
+Run `node scripts/controls-verify.mjs --audit-site` for a JSON report of
+Touch hit tests on the component site. This survey reports misses without
+clicking the candidates. See the [Touch audit](archive/touch-audit-m228.md)
+for the method, limits and per-component findings.
+
 ## Feature Gate
 
 Run after changes to `crates/dioxus-shadcn/Cargo.toml`, crate exports, or feature
@@ -66,6 +86,51 @@ This verifies:
 
 This command invokes Cargo many times and is intentionally separated from the
 default local gate.
+
+## Isolated site examples
+
+Run `npm run verify:example-installs` after changing a site example,
+component export or Cargo feature. Fetch the workspace dependencies first.
+Each module is copied into a separate temporary Rust 2024 library outside
+the workspace with Dioxus 0.7 and a path dependency on the styled crate.
+The check seeds each project with the workspace lockfile and runs
+`cargo check --offline` on the host. Examples with a page script also
+build for `wasm32-unknown-unknown`. No site-wide features are enabled.
+By default a shared temporary target cache is removed on exit. An explicit
+`CARGO_TARGET_DIR` keeps the build cache across runs.
+
+The parser compares all declarations to the example files and catalog,
+even in a focused run such as `npm run verify:example-installs -- dialog_form`.
+An undeclared file, unknown feature, repeated or unsorted extra, or a page
+without a demo fails before compilation. The site verifier also compares
+the rendered module names and feature lists with these declarations.
+
+Run `npm run verify:example-installs -- --clipboard` to test the three
+Dialog and two DataTable examples from the built site. The command opens
+both languages in Chromium under strict CSP, checks the bare install,
+copies each dependency section and Rust source, and compares the clipboard
+contents with the displayed text. It replaces the version requirement with
+the local crate path before compiling the five projects. To try another
+example, append its module name after `--clipboard`.
+
+Use `npm run verify:example-installs -- --copy` for the source path.
+It builds the local CLI and runs `dxui init` and `dxui add` in a separate
+directory per example without any shadcn crate dependency. An unfiltered
+run also checks each component and block on its own under Rust 2021.
+The aggregate generated fixture checks that edition on the host and Web
+and a Rust 2024 binary. These are edition checks with the workspace
+toolchain. Add `--clipboard` to the copy command for the bilingual
+Dialog and DataTable clipboard check, including the exact CLI arguments.
+
+Run `npm run verify:example-installs -- --run` and
+`npm run verify:example-installs -- --run --copy` to exercise the Dialog
+form and DataTable users in four fresh Web apps. Each uses the copied
+manifest, Web feature, demo and entry point. The check invokes the local
+CLI from the app root and compiles its Tailwind input with the workspace
+Tailwind v4 compiler. A minimal local HTML shell avoids external fonts.
+Chromium checks applied styles, rename and focus return, sorting, filtering
+and row selection under strict CSP. These checks use local packages and
+cached dependencies. They do not verify a published tarball.
 
 ## Example Smoke Gate
 
@@ -238,7 +303,9 @@ individual commands below when isolating a specific failure.
 `npm run verify:docs-catalog` checks the docs-site catalog contract in memory
 from registry entries, templates, component docs, crate features, and crate
 modules. It also verifies every public component has static catalog grouping
-metadata. It must not write generated catalog artifacts.
+metadata. It derives the install requirement from `workspace.package.version`,
+compares every component's bare command and feature line and checks the
+install versions in the README files and guides. It writes no catalog artifacts.
 
 `npm run verify:docs-catalog-page` checks that
 `docs/components/catalog.md` matches the Markdown rendered from the shared
@@ -526,7 +593,9 @@ JavaScript symbols, so a successful compile alone cannot verify that the
 browser can load the preview.
 
 `npm run verify:fullstack-hydration` serves `examples/fullstack-hydration`
-with `dx serve` and runs in the release gate. It fails when three requests
+with `dx serve` and runs in the release gate. It checks localized Tabs,
+CodeTabs and Accordion trigger and panel IDs in the original HTML, after
+hydration and after reordering. It also fails when three requests
 write different element ids, or when, after hydration, ArrowRight does not
 move focus between tabs or the Select list does not open under its trigger
 ([RFC 0075](rfcs/0075-render-scoped-element-ids.md)). It needs the
@@ -556,6 +625,16 @@ routes render the not found page,
 that the header toggle switches the theme, and that the catalog menu opens and
 navigates below `md`. It needs Playwright Chromium and is not part of the
 release gate.
+
+For a focused theme regression run `npm run verify:site -- --contrast`.
+It visits Badge twice and checks the visible `9+` label with every preset.
+The full check covers all presets on six routes. Each preset gets up to
+three seconds for computed text and ancestor colors to settle. Two unchanged
+frames after the last transition are required. A timeout reports the path,
+theme, changed colors and pending transitions. A nested motion fixture
+requires a real child transition, verifies detection of a persistent 1:1
+contrast failure and exercises the timeout. Both commands use the same
+contrast thresholds and axe rules.
 
 `npm run verify:desktop-interactions` builds the Desktop preview and runs its
 in-app self-test (RFC 0017). Ten scenarios cover the compiled preview

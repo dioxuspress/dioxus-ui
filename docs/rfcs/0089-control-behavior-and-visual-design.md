@@ -1,0 +1,76 @@
+# RFC 0089: Control Behavior, Density and Visual Design
+
+- Status: Proposed
+- Created: 2026-12-26
+- Baseline: `v0.10.1`
+- Work: [M228](../../TODOs.md#m228-interaction-correctness) and [M232](../../TODOs.md#m232-visual-design)
+
+## Start with a screen
+
+Use a notification settings card as the reference composition. A status
+Badge, two Switch rows, secondary Reset and primary Save lead to a Dialog
+with a summary, Cancel and Confirm. Toggle a row, cancel a save, then confirm
+it. Changes remain local. Compare the same content, width and state under
+today's theme and the proposed finish. Check a dense toolbar and an invalid
+field beside it. This exercises visual hierarchy and actual behavior together.
+
+The goal drawn from [daisyUI themes](https://daisyui.com/docs/themes/) is
+a coherent relationship between shape, size, surfaces and states across
+themes. The existing 33 palettes and semantic foreground pairs remain the
+color source. Keep styling in the styled crate, templates and CSS. Keep
+behavioral primitives independent of the visual treatment.
+
+## Correctness before visual changes
+
+| Observation | Proposed contract | Regression test |
+| --- | --- | --- |
+| [Group IDs](../../crates/dioxus-shadcn/src/roving_group.rs) turn each unsupported character into a hyphen. `账户` and `密码` produced the same SSR trigger ID. | Preserve safe ASCII values. Encode other UTF-8 bytes deterministically with a reserved escape outside the pass-through alphabet. Encode the escape itself. Keep group scope and part. | Tabs, CodeTabs and Accordion with both Chinese values, `a b`, `a-b`, punctuation and emoji. Verify every ARIA reference resolves exactly once through reorder and hydration. Duplicate logical values remain invalid. |
+| Controlled [ColorPicker](../../crates/dioxus-shadcn/src/color_picker.rs) expands `#abc` on the parent echo while the user is typing `#abcdef`. | Hold the exact draft and caret during editing. An echo of the last preview leaves it intact. A distinct external reset replaces it. Normalize on a valid commit. Keep invalid drafts visible and mark them invalid. | Type one key at a time with a parent echo. Verify `#ABCDEF`, shorthand, paste, deletion, `allow_empty`, external reset, preset and native change. Enter followed by blur commits one edit once. |
+| At a 390 px Touch preview the native color box measured 24 × 24 and the hex input 16 px high. A 44 px NumberInput step button exposed about 38 px vertically inside its clipped row. | Enforce the [RFC 0078](0078-touch-density.md) 44 × 44 CSS px target per action, including the wrapper's clipping and borders. Keep small visual marks. | Check center, corners inset by 1 px and edge midpoints with hit testing and actual activation. Include adjacent controls. A clipped 44 px child must fail. |
+| The [Field example](../../site/src/examples/field_basic.rs) renders a hint and an error without linking them to inputs. | Give each description a scoped ID. Reference the error while it exists and keep the invalid state on the input. The app owns validation. | Check the computed accessible description before and after editing, with two instances on the page. |
+
+## Visual proposal
+
+Offer a scoped, opt-in finish first. A subtree attribute such as
+`data-dxui-surface="raised"` selects the treatment independently of
+`data-theme` and `.dark`. Apply tokens through complete utility strings
+or low-specificity CSS in the component layer. Give each variable a fallback
+to the existing value so a previous `dxui init` stylesheet keeps working.
+Keep component rules next to their selected source where possible. A Button
+app should pay for no Dialog rules under [scoped delivery](0088-selective-delivery.md).
+
+| Proposed input | Initial trial | Review criterion |
+| --- | --- | --- |
+| `--dxui-radius-control` | 10–12 px for fields and actions | Input and Button align in a row. Icon corners stay inside the focus ring. |
+| `--dxui-radius-surface` | 18–22 px for Card and Dialog | The outer curve surrounds the inner rows with consistent padding. |
+| Border and shadow | 1 px semantic edge, shallow action shadow, elevated modal shadow | Light, dark and high-contrast presets distinguish the primary action and the modal boundary without relying on shadow alone. |
+| Text and space | Title, supporting copy, tabular values, grouped row gaps | English and Chinese wrap without moving actions out of view. Long labels and 200% zoom work. |
+
+Use the existing `BadgeVariant` and `BadgeStyle` separation when evaluating
+Button. First map current variants internally to tone and appearance, for
+example Primary to primary/solid, Destructive to destructive/solid, Outline
+to neutral/outline and Soft to primary/soft. Keep `ButtonVariant`,
+`button_class`, existing props, native submission and forwarded attributes.
+Only propose independent public axes if real screens require missing pairs.
+Adding fields even with defaults can break Rust struct literals.
+
+## Density and state review
+
+In the audit the visible examples had the same measured geometry at Compact
+and Comfortable. A default Button measured 83 × 40 in both and 83 × 48 at
+Touch. RFC 0078 originally left Compact close to the default. Treat a smaller
+Compact as a design change. Pilot a 32 px medium control in an opt-in dense
+toolbar beside the 40 px default. Preserve explicit Xs, Sm and Lg sizing,
+the 28 px Xs Button, and the Touch floor. A medium size supplied explicitly
+and a default medium are indistinguishable today. Document that mapping.
+
+Review rest, hover on capable pointers, pressed, keyboard focus, loading,
+disabled, invalid, checked and open where relevant. The loading action stays
+disabled and named. The focus ring stays visible when shadows are removed.
+Use [RFC 0090](0090-motion-and-lifecycle.md) for movement. Compare before
+and after in light, dark, Acid and a low-saturation preset, then check settled
+contrast on all presets. Include RTL, small screens and class overrides such
+as `rounded-none`, `shadow-none` and `px-2`. Capture screenshots and rendered
+dimensions. Require [the override contract](0076-user-class-overrides.md)
+and template parity to pass. Remove the opt-in attribute to restore the
+previous finish. Default changes need a separate compatibility decision.

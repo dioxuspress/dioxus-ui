@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+// Each Cargo invocation has one example and exactly its declared features.
+// Sharing a target cache is safe. A single workspace build would unify features.
+import { execFileSync, spawnSync } from "node:child_process";
+import assert from "node:assert/strict";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { sourceCopies, versionRequirement } from "./docs-catalog-builder.mjs";
+
+const { examples: all, roots } = sourceCopies();
+const wiring = "pub mod components {\n  pub mod ui;\n}\n\n";
+const selected = new Set(process.argv.slice(2));
+const runWeb = selected.delete("--run");
+const clipboard = selected.delete("--clipboard") || runWeb;
+const sourceCopy = selected.delete("--copy");
+if (runWeb && !selected.size) {
+  selected.add("dialog_form");
+  selected.add("data_table_users");
+}
+for (const name of selected) {
+  if (!all.some((example) => example.module === name)) throw new Error(`Unknown example: ${name}`);
+}
+const examples = all.filter(({ module, slug }) =>
+  selected.size ? selected.has(module) : !clipboard || ["dialog", "data-table"].includes(slug),
+);
+const version = versionRequirement();
+
+async function copiedExamples() {
+  const { launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } = await import("./browser-check-support.mjs");
+  const { expect } = await import("@playwright/test");
+  const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45251 });
+  const browser = await launchBrowser("scripts/example-installs-verify.mjs");
+  const copied = new Map();
+  try {
+    await server.ready();
+    const page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
+    const csp = await watchCspViolations(page);
+    const copy = async (button, code) => {
+      const text = await code.textContent();
+      await page.evaluate(() => navigator.clipboard.writeText("pending"));
+      await button.click();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+      return text;
+    };
+    for (const lang of ["en", "zh"]) {
+      await page.goto(`${server.url}/docs/getting-started?lang=${lang}`);
+      const guide = page.locator(`[data-site-lang="${lang}"] main [data-site-page="getting-started"]`);
+      await expect(guide.locator("code.language-bash").first()).toContainText(`cargo install dioxus-shadcn-cli --version "${version}"`);
+      await expect(guide.locator("code.language-toml").first()).toContainText(`version = "${version}"`);
+      const feature = guide.locator("[data-guide-web-feature]");
+      const web = await copy(feature.locator("[data-site-copy]"), feature.locator("pre code"));
+      assert.equal(web, '[features]\nweb = ["dioxus/web"]');
+      assert.deepEqual(await csp.violations(), []);
+      for (const slug of new Set(examples.map((example) => example.slug))) {
+        await page.goto(`${server.url}/components/${slug}?lang=${lang}`);
+        await page.locator(`[data-site-lang="${lang}"] main [data-component="${slug}"]`).waitFor();
+        const bare = page.locator("main pre code.language-toml").first();
+        await expect(bare).toHaveText(`dioxus-shadcn = { version = "${version}", default-features = false, features = ["${slug}"] }`);
+        for (const example of examples.filter((example) => example.slug === slug)) {
+          const { module, features } = example;
+          const card = page.locator(`[data-example-module="${module}"]`);
+          if (sourceCopy) {
+            const mode = card.locator('[data-example-mode="source"]');
+            await expect(mode).toBeVisible();
+            if (await mode.getAttribute("aria-pressed") !== "true") await mode.click();
+            await expect(page.locator('[data-example-mode="source"][aria-pressed="false"]')).toHaveCount(0);
+          }
+          const setup = card.locator("[data-example-cargo]");
+          await expect(setup.locator("summary")).toBeVisible();
+          await setup.locator("summary").click();
+          const cargo = setup.locator("[data-example-manifest]");
+          const manifest = await copy(cargo.locator("[data-site-copy]"), cargo.locator("pre code"));
+          if (sourceCopy) {
+            const shell = setup.locator("[data-example-commands]");
+            const commands = await copy(shell.locator("[data-site-copy]"), shell.locator("pre code"));
+            assert.equal(commands, `dxui init\ndxui add ${features.join(" ")}`, module);
+            assert.equal(manifest, sourceManifest(example.script), module);
+          } else {
+            assert.ok(manifest.includes(`version = "${version}"`), module);
+            assert.deepEqual(JSON.parse(/^features = (.+)$/m.exec(manifest)[1]), features, module);
+          }
+          const main = setup.locator("[data-example-entry]");
+          const entry = await copy(main.locator("[data-site-copy]"), main.locator("pre code"));
+          assert.ok(entry.includes(example.demo), module);
+          await card.getByRole("tab", { name: lang === "zh" ? "代码" : "Code", exact: true }).first().click();
+          const source = card.locator("[data-site-example-source]");
+          const body = await copy(source.locator("..").locator("[data-site-copy]"), source);
+          assert.equal(body, sourceCopy ? wiring + example.body : readFileSync(`site/src/examples/${module}.rs`, "utf8"), module);
+          const recipe = { manifest, body, entry, web };
+          if (lang === "zh") assert.deepEqual(recipe, copied.get(module), module);
+          copied.set(module, recipe);
+        }
+        assert.deepEqual(await csp.violations(), []);
+      }
+    }
+    return copied;
+  } finally {
+    await browser.close();
+    await server.stop();
+  }
+}
+
+function sourceManifest(script) {
+  return `[dependencies]
+dioxus = "0.7"` + (script ? `
+serde = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+serde_json = "1"
+wasm-bindgen = "0.2"` : "");
+}
+
+function buildCli() {
+  const output = execFileSync("cargo", ["build", "-p", "dioxus-shadcn-cli", "--message-format=json"], { encoding: "utf8" });
+  return output.trim().split("\n").map((line) => JSON.parse(line)).find((item) => item.target?.name === "dxui" && item.executable).executable;
+}
+
+async function runApp(cwd, module, features, recipe) {
+  const { compilePreviewCss } = await import("./preview-tailwind.mjs");
+  const { launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } = await import("./browser-check-support.mjs");
+  const { expect } = await import("@playwright/test");
+  writeFileSync(join(cwd, "src/main.rs"), `${recipe.body}\n${recipe.entry}\n`);
+  // Save the manifest first. Crate mode needs cargo metadata for @source.
+  execFileSync(cli, ["init"], { cwd });
+  if (sourceCopy) execFileSync(cli, ["add", ...features], { cwd });
+  copyFileSync("examples/web-demo/index.html", join(cwd, "index.html"));
+  mkdirSync(join(cwd, "node_modules"));
+  symlinkSync(join(process.cwd(), "node_modules/tailwindcss"), join(cwd, "node_modules/tailwindcss"), "junction");
+  const css = await compilePreviewCss(join(cwd, "assets/dioxus-shadcn.css"), cwd);
+  writeFileSync(join(cwd, "assets/app.css"), css);
+  const packageName = `dxui-${module.replaceAll("_", "-")}`;
+  const server = serveDioxusWebWithStrictCsp({ packageName, cwd, port: 45252 });
+  const browser = await launchBrowser("scripts/example-installs-verify.mjs");
+  try {
+    await server.ready();
+    const page = await browser.newPage();
+    const csp = await watchCspViolations(page);
+    await page.goto(server.url);
+    if (module === "dialog_form") {
+      const trigger = page.getByRole("button", { name: "Rename project" });
+      await trigger.click();
+      const dialog = page.getByRole("dialog", { name: "Rename project" });
+      await expect(dialog).toHaveCSS("position", "fixed");
+      await dialog.getByLabel("Name", { exact: true }).fill("Atlas");
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog).toBeHidden();
+      await expect(page.getByText("Project: Atlas")).toBeVisible();
+      await expect(trigger).toBeFocused();
+    } else if (module === "data_table_users") {
+      const rows = page.locator("tbody tr");
+      await expect(rows).toHaveCount(4);
+      await expect(rows.first()).toContainText("Ada Lovelace");
+      await page.getByRole("button", { name: "Age" }).click();
+      await expect(rows.first()).toContainText("Grace Hopper");
+      await page.getByLabel("Filter names").fill("ada");
+      await expect(rows).toHaveCount(1);
+      const checkbox = page.getByRole("checkbox", { name: "Select Ada Lovelace" });
+      await expect(checkbox).toHaveCSS("appearance", "none");
+      await checkbox.click();
+      await expect(rows.first()).toHaveAttribute("data-selected", "true");
+      await expect(page.getByText("1 of 4 row(s) selected")).toBeVisible();
+    } else {
+      await expect(page.locator("#main > *").first()).toBeVisible();
+    }
+    assert.deepEqual(await csp.violations(), []);
+    console.log(`[${mode}] ${module} Web app passed under strict CSP`);
+  } finally {
+    await browser.close();
+    await server.stop();
+  }
+}
+
+const copied = clipboard ? await copiedExamples() : null;
+const cli = (sourceCopy || runWeb) && buildCli();
+const standalone = sourceCopy && !clipboard && !selected.size ? roots : [];
+const mode = sourceCopy ? "copy" : "crate";
+const root = mkdtempSync(join(tmpdir(), "dxui-example-installs-"));
+const crate = join(process.cwd(), "crates/dioxus-shadcn");
+const failures = [];
+try {
+  let wasm = 0;
+  for (const example of [...examples, ...standalone]) {
+    const { module, demo, features, script, block } = example;
+    const cwd = join(root, demo ? "examples" : "roots", module);
+    mkdirSync(join(cwd, "src"), { recursive: true });
+    if (sourceCopy && !runWeb) {
+      execFileSync(cli, ["init"], { cwd });
+      execFileSync(cli, ["add", ...features], { cwd });
+    }
+    copyFileSync("Cargo.lock", join(cwd, "Cargo.lock"));
+    const recipe = copied?.get(module);
+    const path = `path = ${JSON.stringify(crate)}`;
+    const dependencies = sourceCopy ? recipe?.manifest ?? sourceManifest(script) : recipe
+      ? recipe.manifest.replace(`version = "${version}"`, path)
+      : `[dependencies]
+dioxus = "0.7"
+dioxus-shadcn = { ${path}, default-features = false, features = ${JSON.stringify(features)} }`;
+    writeFileSync(join(cwd, "Cargo.toml"), `[package]
+name = "dxui-${module.replaceAll("_", "-")}"
+version = "0.0.0"
+edition = "${sourceCopy && !demo ? "2021" : "2024"}"
+
+[workspace]
+
+${dependencies}
+${runWeb ? recipe.web : ""}
+`);
+    if (runWeb) {
+      await runApp(cwd, module, features, recipe);
+      wasm++;
+      continue;
+    }
+    const source = recipe?.body ?? (sourceCopy
+      ? wiring + (example.body ?? (block ? "pub mod blocks;\n" : ""))
+      : readFileSync(`site/src/examples/${module}.rs`, "utf8"));
+    if (sourceCopy) assert.doesNotMatch(source, /^use dioxus_shadcn/m, module);
+    const checkDemo = demo ? `\nconst _: fn() -> dioxus::prelude::Element = ${demo};\n` : "";
+    writeFileSync(join(cwd, "src/lib.rs"), source + checkDemo);
+    const targets = [[]];
+    if (demo && (script || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source))) {
+      targets.push(["--target", "wasm32-unknown-unknown"]);
+    }
+    for (const target of targets) {
+      const result = spawnSync("cargo", ["check", "--quiet", "--offline", "--color", "never", ...target], {
+        cwd,
+        env: { ...process.env, CARGO_INCREMENTAL: "0", CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR || join(root, "target") },
+        encoding: "utf8",
+      });
+      if (result.error) throw result.error;
+      if (result.status !== 0) {
+        console.error(`[${mode}] ${module} (${features.join(", ")}) ${target.join(" ")}\n${result.stderr}`);
+        failures.push(module);
+        if (!result.stderr.includes("error[")) throw new Error(`${module}: Cargo check failed`);
+        break;
+      }
+      if (target.length) wasm++;
+    }
+  }
+  if (failures.length) throw new Error(`Isolated ${mode} installs failed: ${failures.join(", ")}`);
+  console.log(`Isolated ${mode} installs passed (${examples.length}/${all.length} examples, ${wasm} WASM, ${standalone.length} roots${clipboard ? ", EN/ZH clipboard, strict CSP" : ""})`);
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}

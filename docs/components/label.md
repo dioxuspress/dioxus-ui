@@ -11,7 +11,7 @@ dxui add label
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["label"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["label"] }
 ```
 
 ## API Surface

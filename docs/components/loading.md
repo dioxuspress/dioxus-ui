@@ -11,7 +11,7 @@ dxui add loading
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["loading"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["loading"] }
 ```
 
 ## API Surface

@@ -12,7 +12,7 @@ dxui add countdown
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["countdown"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["countdown"] }
 ```
 
 ## API Surface

@@ -242,16 +242,14 @@ pub(crate) fn use_anchored_overlay(
         return;
       }
       if was_open.replace(true) {
-        if placement.anchor_rect != *sent_rect.borrow()
-          && let Some(rect) = placement.anchor_rect
-          && let Some(script) = channel.borrow().clone()
-        {
-          let _ = script.send(rect);
-          *sent_rect.borrow_mut() = Some(rect);
-        } else if placement.anchor_rect.is_none()
-          && placement.anchor_point != *sent_point.borrow()
-          && let Some(point) = placement.anchor_point
-          && let Some(script) = channel.borrow().clone()
+        let Some(script) = channel.borrow().clone() else { return };
+        if let Some(rect) = placement.anchor_rect {
+          if Some(rect) != *sent_rect.borrow() {
+            let _ = script.send(rect);
+            *sent_rect.borrow_mut() = Some(rect);
+          }
+        } else if let Some(point) =
+          placement.anchor_point.filter(|p| Some(*p) != *sent_point.borrow())
         {
           let _ = script.send(point);
           *sent_point.borrow_mut() = Some(point);

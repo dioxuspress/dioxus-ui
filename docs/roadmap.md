@@ -1,8 +1,62 @@
 # Roadmap
 
-The stages up to 0.4.2 are complete; their full text is archived in
-[Roadmap: Stages 0 to 10](archive/roadmap-20261006-stages-0-10.md). This
-roadmap plans the way from 0.4.2 to 1.0.
+## Component experience after 0.10.1
+
+The planning baseline is `v0.10.1` on Dioxus 0.7. M228 and M229 cover
+the first round of interaction fixes and installable examples. Follow
+[the active plan](../TODOs.md#active-plan) for current progress and the
+next task. Release numbers, a Dioxus upgrade and the 1.0 candidate schedule
+remain separate decisions.
+
+A useful end-to-end test is a developer finding Dialog, trying a form and
+installing it in a fresh app. They can start with the bare component,
+add the controls the form uses, customize its appearance and disable motion.
+They can see which files and bytes each choice adds. Use the same task for
+both Cargo features and local source ownership.
+
+| Order | Outcome | Proof | Design |
+| --- | --- | --- | --- |
+| M228 | Controls work with real input and repeated mounting | No timer left on navigation, unique localized IDs, intact color drafts and usable Touch targets | [Behavior](rfcs/0089-control-behavior-and-visual-design.md), [lifecycle](rfcs/0090-motion-and-lifecycle.md) |
+| M229 | Every example installs on its own | Each displayed recipe compiles in isolation in both modes | [Examples](rfcs/0087-installable-examples.md) |
+| M230 | Site interactions and checks are dependable | Settled contrast, strict CSP, keyboard skip, narrow layouts and block accessibility | [Site](rfcs/0091-component-site.md) |
+| M231 | Users can account for the code they import | Paired release builds, a smaller scoped CSS fixture and safe CLI diagnostics | [Delivery](rfcs/0088-selective-delivery.md) |
+| M232 | The default and the proposed finish can be evaluated side by side | Settings, toolbar and validation states reviewed under the same content, sizes and themes | [Visual design](rfcs/0089-control-behavior-and-visual-design.md) |
+| M233 | Motion works as an enhancement | Same outcome with motion on, off, interrupted and unsupported | [Motion](rfcs/0090-motion-and-lifecycle.md) |
+| M234 | Readers can find, try and share components | Bilingual keyboard search, working home example, preview-first pages and useful static links | [Site](rfcs/0091-component-site.md) |
+| M235 | Verify the complete journey | Built Pages artifact and clean consumer apps pass, with cost and compatibility evidence | [Acceptance tasks](../TODOs.md#m235-end-to-end-verification) |
+
+Keep the existing division of responsibilities. Pure primitives describe
+behavior, styled components own Dioxus state and interaction, the CLI resolves
+copy dependencies, and the site owns example composition. Preserve source
+parity, semantic class overrides, SSR and CSP. Start with opt-in visual and
+CSS changes so existing consumers can compare or roll back independently.
+
+### Motion demand
+
+Start with current components. M233 evaluates one reusable recipe. A concrete
+request or the [block criteria](rfcs/0082-blocks-and-block-driven-components.md#when-a-block-adds-a-component)
+can justify a separate component proposal. Use this issue query from the
+repository to reopen the discussion. Review each match for a real use case.
+
+```bash
+matches=$(gh issue list --state all --limit 1000 --json number,title,body \
+  --jq '.[] | select([.title, .body] | join(" ") | test("\\b(animations?|motion|springs?|FLIP)\\b|动画|动效|弹簧"; "i")) | [.number, .title] | @tsv') &&
+  test -n "$matches" && printf '%s\n' "$matches"
+```
+
+An empty result is meaningful only after a successful query. A request
+justifies an experiment. A dependency still needs a reproducible interaction
+that the CSS design cannot deliver and measured costs from M231. Keep
+unrelated code out of the Button fixture.
+
+## Earlier roadmap
+
+Stages 0 to 10 are [archived](archive/roadmap-20261006-stages-0-10.md).
+The dated measurements and original release targets below preserve the
+reasoning behind the 1.0 criteria. In particular, `v0.7.0` has already shipped
+on the Dioxus 0.7 line. The old Stage 14 version and Stage 15 tag condition
+are historical and cannot authorize an upgrade or a release. See the
+[changelog](../CHANGELOG.md) for shipped versions.
 
 ## Completed Stages
 
@@ -127,6 +181,8 @@ gains the month Calendar that the copied calendar helpers made possible.
 
 ## Stage 14: 0.7.0 Dioxus 0.8
 
+Historical target. See the [current plan](#component-experience-after-0101).
+
 Goal: move to Dioxus 0.8 before 1.0, so 1.x does not start on a Dioxus line
 that is about to be replaced.
 
@@ -147,6 +203,8 @@ Exit criteria:
   fullstack hydration check pass on Dioxus 0.8
 
 ## Stage 15: 1.0
+
+Historical prerequisites. Revisit the version baseline before planning an RC.
 
 Goal: freeze the API after outside use.
 
@@ -175,7 +233,7 @@ Each item is re-evaluated by the command in the
 [TODO Plan](../TODOs.md#deferred-re-evaluate-when):
 
 - form state and validation, chart tooltips, swipe gestures, a DOM portal,
-  Command fuzzy ranking, editing an Input OTP slot in the middle, and
+  editing an Input OTP slot in the middle, and
   right-to-left Slider, Resizable, and Calendar keys
 - generating templates from the crate, while `CRATE_ONLY` in the parity test
   stays at 10 entries or fewer

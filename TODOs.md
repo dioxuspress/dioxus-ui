@@ -2,9 +2,305 @@
 
 ## Progress
 
-- Overall: 88% (42 of 48 tasks)
-- Current milestone: M216 (0.7.0, Dioxus 0.8)
-- Current task: none until the Stage 14 gate exits 0 (then M216.1); M218 and M219 follow `v0.7.0`
+- Active plan: 9 of 30 tasks complete (M228–M235).
+- Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
+- Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
+  original measurements here and in the RFCs tied to their tagged versions.
+- Next: M230.2, check site scripts under strict CSP.
+- Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
+  M216, M218 and M219 retain their original wording for the record. Their
+  old version and publication conditions are outside the active queue.
+
+## Active plan
+
+Follow the [roadmap](docs/roadmap.md#component-experience-after-0101) and
+the [status rules](#status-rules). Work in the order below, one tested commit
+per task. Each milestone names its technical prerequisites. This plan covers
+the Dioxus 0.7 line. Release, push and framework migration are separate.
+
+| Priority | Milestones | What a user should be able to do |
+| --- | --- | --- |
+| P0 | [M228](#m228-interaction-correctness), [M229](#m229-installable-examples) | Use core controls safely and install any example in isolation. |
+| P1 | [M230](#m230-site-reliability), [M231](#m231-selective-delivery) | Trust the documentation and inspect the cost of each import. |
+| P1 | [M232](#m232-visual-design), [M233](#m233-motion), [M234](#m234-site-navigation-and-preview) | Evaluate the finish, opt into motion and find working examples quickly. |
+| Verification | [M235](#m235-end-to-end-verification) | Complete the same workflow in a fresh consumer project and the built site. |
+
+### Completion criteria
+
+- Reproduce the failure or write the failing acceptance case first. Include a
+  passing control. Record the commands, outcome and commit in the task note.
+  A decision task can close with a measured reason to keep today's behavior.
+- Keep styled code and CLI templates in parity. Include the registry, EN/ZH
+  docs, runnable examples, generated assets and migration notes affected by
+  the task. Preserve overrides, no Web `'unsafe-eval'` and SSR hydration.
+- Run the relevant checks in [Quality Gates](docs/quality-gates.md). For
+  component changes include `cargo test -p dioxus-shadcn-cli --test template_parity`,
+  `./scripts/generated-fixture-smoke.sh` and `npm run verify`. Exercise browser
+  behavior separately. Record any platform that was unavailable.
+- New CLI flags and npm checks in the proposals are deliverables. Document
+  and register each check when it is implemented. None is assumed to exist
+  on `v0.10.1`. A visual pilot or prototype alone does not change a default.
+
+### M228 Interaction correctness
+
+Start here. See [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md)
+and [RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md).
+
+- DONE M228.1 Stop TextRotate work on unmount and pause
+  - Exercise three client-side visits and two instances. Dispose the timer,
+    reader and listeners. Handle list, interval, hover, visibility, controlled
+    index and reduced-motion changes.
+  - Exit: one live instance advances and paused instances do no work. Check
+    for zero timers immediately after unmount and zero ticks over the next
+    full period.
+  - DONE (`e7384bb6`). `npm run verify:controls` reproduced a surviving 210 ms
+    interval, then passed in both modes (edition 2024). Three local site
+    visits left zero handles and no ticks over 2800 ms each. Workspace
+    tests, parity, `scripts/feature-check.sh`, generated smoke and
+    `npm run verify` passed. Chromium only, no native WebView run.
+- DONE M228.2 Keep localized group IDs unique
+  - Fix the shared part ID encoder for Tabs, CodeTabs and Accordion.
+  - Exit: SSR and hydration preserve ASCII IDs and unique ARIA pairs for
+    Chinese, punctuation, escape characters and emoji through reorder.
+  - DONE (`9689718d`). `cargo test -p dioxus-shadcn --features tabs group_part_id`
+    went from 5 to 11 distinct IDs for 11 values. `npm run verify:fullstack-hydration`
+    reproduced two panels per ID, then passed for 27 pairs through SSR,
+    hydration and reorder. Workspace tests, parity, generated smoke and
+    `npm run verify` passed. Browser coverage was Chromium.
+- DONE M228.3 Preserve the ColorPicker draft and commit once
+  - Separate parent echoes from external resets and discrete commits.
+  - Exit: typing `#abcdef` yields `#ABCDEF`, Enter then blur commits once,
+    and shorthand, paste, invalid text, clear, preset and native inputs pass.
+  - DONE (`31bf2bc3`). `npm run verify:controls` caught `#AABBCCdef`, then passed
+    controlled typing, caret, clipboard, reset, clear, invalid draft,
+    preset, native events and commit counts in both modes. Workspace
+    tests, parity, generated smoke and `npm run verify` passed. Chromium
+    input events only, no OS color dialog automation.
+- DONE M228.4 Make the full Touch target operable
+  - Fix ColorPicker and NumberInput clipping. Audit other controls with the
+    same hit test and record any further failures by component.
+  - Exit: center and edge presses reach the intended control across 44 × 44
+    CSS px under Touch. A clipped child fails despite a 44 px bounding box.
+  - DONE (`e7681e2a`). `npm run verify:controls` caught six clipped points per step button,
+    then passed 135 taps per mode. `node scripts/controls-verify.mjs --audit-site`
+    checked 182 previews. [28 pages have remaining misses](docs/archive/touch-audit-m228.md).
+    Workspace tests, parity, generated smoke, `npm run verify` and
+    `npm run verify:csp` passed. Chromium touch emulation only.
+
+### M229 Installable examples
+
+Use [RFC 0087](docs/rfcs/0087-installable-examples.md) and the
+[99 affected examples](docs/archive/example-features-0.10.1.md). M229.2
+and M229.3 consume M229.1. M229.4 checks the complete experience.
+
+- DONE M229.1 Record example dependencies and verify isolated compilation
+  - Extend the example declaration and update the site verifier's parser
+    together. Enumerate every demo in an isolated manifest. Add the proposed
+    `npm run verify:example-installs` check.
+  - Exit: 182 of 182 baseline modules compile. Omitting `label` in
+    `dialog_form` or `switch` in `sheet_filter` fails by example name. An
+    omitted declaration cannot silently shrink coverage.
+  - DONE (`dc0e5e5c`). `npm run verify:example-installs` passed 182/182 host builds.
+    Removing `label` or `switch` failed by module, and an omitted
+    `button_sizes` entry failed before compilation. Chromium matched
+    182/182 feature lists in each language. Workspace tests and
+    `npm run verify` passed.
+- DONE M229.2 Show the selected example's Cargo setup
+  - Keep the bare command. Show the required feature list and external crates
+    with each example in both languages. Use the same metadata for copying.
+  - Exit: the clipboard manifest for each Dialog and DataTable example
+    passes isolation. Bare Dialog still needs only `dialog`.
+  - DONE (`b817f6a7`). `npm run verify:example-installs -- --clipboard` failed on the
+    missing section, then passed for five Dialog and DataTable examples
+    from both languages. Chromium checked strict CSP, clipboard denial,
+    retry and 320–1280 px layouts. Bare installs, workspace tests, the
+    WASM site check and `npm run verify` passed.
+- DONE M229.3 Make the source-copy path pasteable
+  - Resolve local imports, module wiring, helper dependencies and `dxui add`
+    arguments from the same example. Share the executable body.
+  - Exit: each example builds from freshly copied modules without an internal
+    crate import. Cover all 102 component and 11 block roots independently.
+    Browser-dependent examples build for WASM.
+  - DONE (`5471867c`). Both modes passed 182 isolated builds and 64 Web checks.
+    All 102 component and 11 block roots compiled separately. The Rust
+    2021 smoke test caught 21 edition errors before the fix. The missing
+    Label, missing Switch and stale crate import checks failed as expected.
+    Both clipboard gates, workspace tests and `npm run verify` passed.
+- DONE M229.4 Prevent stale install versions in published docs
+  - Derive the supported requirement from Cargo and align the component
+    Markdown, EN/ZH guides, README files and site. Verify both modes.
+  - Exit: `npm run verify:docs` rejects a stale `0.6` component install
+    line. The displayed Dialog form and DataTable users demos run in fresh
+    projects with the shown setup.
+  - DONE (`78ac8a58`). A stale Dialog install failed `npm run verify:docs` by path.
+    Restoring the Cargo requirement passed. Both `--run` modes
+    built and exercised fresh Dialog and DataTable Web projects from
+    EN/ZH clipboard text with compiled CSS under strict CSP. Workspace
+    tests, Clippy and `npm run verify` passed. The separate full site
+    check reproduced the Acid Badge timing failure tracked by M230.1.
+
+### M230 Site reliability
+
+Follow [RFC 0091](docs/rfcs/0091-component-site.md). Recheck any changed
+samples with M229.1 and M229.3.
+
+- DONE M230.1 Stabilize the preset contrast test
+  - Check final computed colors across frames with bounded waiting and useful
+    diagnostics. Keep a separate motion test.
+  - Exit: delayed nested transitions settle, a persistent contrast violation
+    fails, and repeated visits include all 33 presets and Acid Badge `9+`.
+  - DONE (`fe1b2869`). The original sample caught Acid at 3.43:1. The settled value
+    was 7.13:1. Delayed nested motion failed before the fix, then passed.
+    Persistent 1:1 contrast and timeout controls triggered as intended.
+    Two Badge sweeps covered all 33 presets. Full site verification passed
+    117 routes, 182 examples and six preset pages with unchanged thresholds.
+- TODO M230.2 Exercise site scripts under strict CSP
+  - Serve the built site under the policy from initial navigation. Fix Copy
+    and Countdown, and make Dialog share feedback truthful.
+  - Exit: clipboard success and denial, countdown tick, unmount and theme
+    change work without policy violations. Injecting eval fails the check.
+- TODO M230.3 Fix narrow navigation and keyboard access
+  - Add a first-focus skip link, keep the active item visible, collapse
+    secondary header actions and move copy controls outside scrolling code.
+  - Exit: skip reaches main directly. All routes fit at 320 and 375 px in
+    EN/ZH and the language, theme and copy actions remain reachable.
+- TODO M230.4 Repair accessible examples and block previews
+  - Connect Field descriptions and errors, correct Dashboard and Landing
+    landmarks, and make the last dashboard statistic discoverable.
+  - Exit: check the field description before and after edits. Run axe on all
+    routes without the block landmark exclusions and check standalone blocks.
+
+### M231 Selective delivery
+
+Use [RFC 0088](docs/rfcs/0088-selective-delivery.md). Establish M231.1
+before optimizing. Keep the current automatic setup path supported.
+
+- TODO M231.1 Make the delivery experiment reproducible
+  - Add the proposed `npm run verify:delivery` comparison for native,
+    unused, Button, all features, copies, Swap and Dialog. Include equivalent
+    click handlers, scoped CSS controls and reachable JS.
+  - Exit: report raw and gzip bytes, copied files, build times and repeat
+    variation. Distinguish an unused feature from a rendered dependency.
+- TODO M231.2 Add explicit CLI setup modes
+  - Implement proposed `dxui init --copy` and `dxui init --crate` with
+    conflict handling, clear help and unchanged no-flag behavior.
+  - Exit: offline copy, missing dependency, repeated init, mixed project,
+    moved checkout and symlink tests preserve user edits.
+- TODO M231.3 Scope crate-mode Tailwind sources
+  - Add the proposed `--crate --scoped` option with an owned CSS region,
+    resolved feature dependencies and safe fallback to the broad scan.
+  - Exit: Button CSS shrinks. Loading, Touch, Dialog, DatePicker, Swap,
+    blocks and custom classes match broad scanning. Missing helpers fail.
+- TODO M231.4 Diagnose setup without changing the project
+  - Add the proposed `dxui doctor` command with mode, roots, effective
+    features, missing dependencies, CSS drift and actionable repairs.
+  - Exit: healthy projects exit zero. Broken or ambiguous projects exit
+    nonzero with a reason. No inspected file or lockfile changes.
+- TODO M231.5 Measure a compact class merge representation
+  - Compare one candidate with the generated table in both modes. Preserve
+    the full RFC 0076 override contract.
+  - Exit: record paired size results and class-merge, SSR and parity checks.
+    Keep the existing implementation if gains are within noise or semantics
+    regress. Concatenation is a diagnostic control only.
+
+### M232 Visual design
+
+Use [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md) after
+M228, M230.1 and M231.1. Keep the proposed treatment opt-in.
+
+- TODO M232.1 Build a comparable settings screen and scoped tokens
+  - Use the same controls, copy, width and interaction state for both views.
+    Trial control and surface radii, semantic edges, depth and spacing.
+  - Exit: removing the scope restores the existing appearance. Compare
+    narrow and desktop screenshots, light, dark, Acid and a muted preset.
+- TODO M232.2 Refine the first component family
+  - Apply the treatment to Button, Badge, Card, Input, Switch and Dialog.
+    Map existing variants to tone and surface without changing public props.
+  - Exit: check pressed, focus, busy, disabled, invalid, selected and open
+    states, all preset contrasts, override classes and scoped delivery.
+- TODO M232.3 Give Compact a measurable purpose
+  - Trial a dense inspector and toolbar beside Comfortable and Touch.
+  - Exit: record computed dimensions for each supported size and density.
+    Check icon alignment, 28 px Xs, RTL, 200% zoom and actual Touch hits.
+    Document any unchanged sizes and the compatibility decision.
+
+### M233 Motion
+
+Use [RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md) after M228.1 and
+M232.2. Compare delivery with M231.1.
+
+- TODO M233.1 Add motion preferences and Button and Switch feedback
+  - Introduce CSS timing fallbacks, local opt-out and system reduction.
+    Add the proposed `npm run verify:motion` check.
+  - Exit: rapid toggles reach the right state. Disabled controls stay still.
+    Local and OS preferences take effect immediately with no extra JS engine.
+- TODO M233.2 Prove Dialog entrance and exit behavior
+  - Use discrete CSS transitions with an immediate fallback. Keep closed
+    content inert and preserve focus, Escape order and scroll restoration.
+  - Exit: test zero duration, interruption, nested dialogs, route change
+    and hydration. Record Chromium, WebKit and native WebView results.
+- TODO M233.3 Audit ongoing and decorative effects
+  - Cover TextRotate, Swap, Carousel, Hover3D, Aura, Skeleton and loaders.
+    Test a clickable child under Hover3D before deciding how to fix it.
+  - Exit: no lost pointer or keyboard actions, orphan work or decorative
+    motion under reduction. Meaningful busy and timer states remain legible.
+- TODO M233.4 Decide whether to extract a standalone motion component
+  - Try Fade or Slide as a recipe in two screens and apply the
+    [demand check](docs/roadmap.md#motion-demand).
+  - Exit: record reuse, behavior, byte cost and cancellation results. Keep
+    the recipe or propose one separately gated feature with copy parity.
+    A general animation engine remains deferred.
+
+### M234 Site navigation and preview
+
+Use [RFC 0091](docs/rfcs/0091-component-site.md) after M229 and M230.
+Reuse the reviewed M232 and M233 examples.
+
+- TODO M234.1 Make the home page demonstrate a complete task
+  - Show the settings flow, browse entry, both quick starts and block links.
+  - Exit: toggle, cancel and confirm work on the first page in EN/ZH,
+    keyboard and touch. Browse reaches the catalog.
+- TODO M234.2 Add keyboard and touch search
+  - Search localized component and block names locally with Command and Dialog.
+  - Exit: search English and Chinese, handle empty results, Escape, input
+    method composition and return focus. Preserve theme, language and mode.
+- TODO M234.3 Put the live example and installation together
+  - Lead with a working preview, expose source and install mode alongside
+    density, and link to API, keyboard notes and related blocks.
+  - Exit: the preview, copied source and setup stay synchronized after mode,
+    density and language changes. The first example works at 320 px.
+- TODO M234.4 Give direct links route-specific HTML
+  - Generate escaped title, summary, description and links alongside the
+    existing preload and theme boot. Synchronize titles on client navigation.
+  - Exit: test initial HTML without JS, mounted content, history, base path
+    and 404. Record cold and warm times to an operable example.
+
+### M235 End-to-end verification
+
+Run after M228–M234. These tasks establish readiness only.
+
+- TODO M235.1 Check the Pages artifact before upload
+  - Add the proven site checks to CI, keeping the PR subset and the complete
+    static run explicit. Document costs, coverage and reproduction commands.
+  - Exit: a broken deep link, missing example, blocked copy or genuine
+    contrast regression fails the corresponding check. A clean build passes
+    `npm run verify:site` and the static artifact suite.
+- TODO M235.2 Verify the adoption journey in clean consumers
+  - Install the displayed Dialog form and a data example in both modes,
+    customize classes, switch themes and disable motion. Re-run delivery,
+    generated fixtures, CSP, hydration, parity and release checks.
+  - Exit: document `npm run verify:release` and the additional browser and
+    size results, migration notes, remaining platform gaps and rollback.
+    No version bump, publication or deployment is part of this task.
+
+## Previous plan and evidence
+
+The following M215–M227 records predate the active plan. Historical publish
+instructions and version gates are retained for context. Use the
+[changelog](CHANGELOG.md) for shipped changes, including RFCs 0085 and 0086.
+
+<details>
+<summary>Earlier goals, release tasks, evidence and deferred items</summary>
 
 ## Backup
 
@@ -357,6 +653,8 @@ The `files` and `schedule` blocks left two gaps (M224.2, M224.3 and M224.8). Nei
 - More blocks: when an issue asks for a screen, by the same command.
 - Attributes on more components (measured 2026-10-09 at 109aa0a4): 270 of 384 styled components take only `class` and `children`. The blocks wrap four of them: `pricing` names each Card with a `section`, `inbox` puts each Item in a `button`, `files` hears a right-click on a `span` inside DataTableCell, and `chat` reads Enter on a `div` around Textarea (event handlers cannot pass through `extends` at all). Re-evaluate when `gh issue list -R yuxuetr/dioxus-ui --state all --search "attributes" --json number -q length` prints more than 0, or a block needs a fifth wrapper; then decide for every component at once in an RFC, not one at a time.
 - Generating templates from the crate: when `CRATE_ONLY` in `crates/dioxus-shadcn-cli/tests/template_parity.rs` passes 10 entries, or M210 needs a template difference the parity rules cannot express. Checked 2026-10-07: 1 entry.
+
+</details>
 
 ## Status Rules
 

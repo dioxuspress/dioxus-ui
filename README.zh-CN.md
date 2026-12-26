@@ -47,17 +47,22 @@ dioxus-ui/
 │  └─ fullstack-hydration/       # 全栈 SSR + 水合一致性验证示例
 ├─ site/                         # 在线组件展示站源码（ui.dioxuspress.dev）
 └─ docs/
-   └─ rfcs/                      # 架构与交互规范 RFC（0001–0082）
+   └─ rfcs/                      # 架构与交互规范 RFC
 ```
 
 发布在 crates.io 上的简要使用说明位于 [crates/README.md](crates/README.md)；本文件面向仓库整体架构、使用方式与研发质量门禁说明。示例运行方式见 [examples/README.md](examples/README.md)。
 
 ## 快速使用
 
+试用完整示例时，打开 [Dialog](https://ui.dioxuspress.dev/components/dialog/)，
+选择 **Crate** 或 **拷贝源码**，在表单示例下展开 **示例依赖**。
+复制该示例的配置、「代码」和 Web 入口。单独安装 Dialog 时无需引入表单用到的
+Button、Input 和 Label。
+
 ### 方式一：源码拷贝模式（Source-Copy Mode）
 
 ```bash
-cargo install dioxus-shadcn-cli
+cargo install dioxus-shadcn-cli --version "0.11"
 
 dxui init
 dxui add button dialog input
@@ -254,7 +259,14 @@ npm run verify:release
 - [质量门禁说明](docs/quality-gates.md)
 - [组件完整目录](docs/components/README.md)
 - [组件预览站设计](docs/site.md)
-- [架构与交互 RFC 列表（0001–0082）](README.md#documentation)
+- [架构与交互 RFC 列表](README.md#documentation)
+- [当前规划与验收条件](TODOs.md#active-plan)
+
+基于 0.10.1 的五份提案仍在评审中，涉及[示例安装](docs/rfcs/0087-installable-examples.md)、
+[按需交付与 CLI 诊断](docs/rfcs/0088-selective-delivery.md)、
+[控件行为、密度与视觉设计](docs/rfcs/0089-control-behavior-and-visual-design.md)、
+[动效与生命周期](docs/rfcs/0090-motion-and-lifecycle.md)和
+[组件网站](docs/rfcs/0091-component-site.md)。提案中的新命令和 API 尚未发布。
 
 ## 开源协议
 

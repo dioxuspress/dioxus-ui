@@ -11,7 +11,7 @@ dxui add hover-3d
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["hover-3d"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["hover-3d"] }
 ```
 
 ## API Surface

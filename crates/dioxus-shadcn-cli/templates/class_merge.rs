@@ -82,8 +82,8 @@ pub fn merge_classes(component: String, user: &str) -> String {
         && other.important == own.important
         && is_subset(own.slots, other.slots)
     });
-    if let Some((replacement, _)) = replacement
-      && let Some((level, message)) = replacement_report(replacement, token)
+    if let Some((level, message)) =
+      replacement.and_then(|(name, _)| replacement_report(name, token))
     {
       report(level, message);
     }
@@ -107,9 +107,7 @@ fn report(level: ReportLevel, message: String) {
     use std::sync::Mutex;
 
     static REPORTED: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
-    if let Ok(mut reported) = REPORTED.lock()
-      && reported.insert(message.clone())
-    {
+    if REPORTED.lock().is_ok_and(|mut reported| reported.insert(message.clone())) {
       match level {
         ReportLevel::Debug => tracing::debug!("dioxus-shadcn class merge (RFC 0076): {message}"),
         ReportLevel::Trace => tracing::trace!("dioxus-shadcn class merge (RFC 0076): {message}"),
@@ -217,10 +215,7 @@ fn value_form(value: &str) -> Option<Form<'_>> {
     return (is_digits(whole) && matches!(quarter, "25" | "5" | "75"))
       .then_some(Form::Plain(Value::Decimal));
   }
-  if let Some((numerator, denominator)) = value.split_once('/')
-    && is_digits(numerator)
-    && is_digits(denominator)
-  {
+  if value.split_once('/').is_some_and(|(a, b)| is_digits(a) && is_digits(b)) {
     return Some(Form::Plain(Value::Fraction));
   }
   // An opacity modifier after a slash does not change the slots.
@@ -231,10 +226,9 @@ fn value_form(value: &str) -> Option<Form<'_>> {
 /// `var(--x)` or a `(--x)` shorthand, a `kind:` hint, or a literal whose kind
 /// the value shows. A value of no inferable kind is `None`.
 fn arbitrary_form(inner: &str, shorthand: bool) -> Option<Value> {
-  if let Some((hint, rest)) = inner.split_once(':')
-    && !hint.is_empty()
-    && hint.bytes().all(|byte| byte.is_ascii_lowercase() || byte == b'-')
-  {
+  if let Some((hint, rest)) = inner.split_once(':').filter(|(hint, _)| {
+    !hint.is_empty() && hint.bytes().all(|byte| byte.is_ascii_lowercase() || byte == b'-')
+  }) {
     let &(_, kind) = HINTS.iter().find(|(name, _)| reversed_cmp(name, hint).is_eq())?;
     let is_var = if shorthand { rest.starts_with("--") } else { rest.starts_with("var(") };
     return is_var.then_some(Value::Hinted(kind));

@@ -31,6 +31,15 @@ pub fn density_control_class(density: UiDensity) -> &'static str {
   }
 }
 
+/// Leave room for a 44 px control inside a bordered, rounded field.
+#[cfg(any(feature = "color-picker", feature = "number-input"))]
+pub(crate) fn density_field_row_class(density: UiDensity) -> &'static str {
+  match density {
+    UiDensity::Touch => "min-h-12",
+    UiDensity::Compact | UiDensity::Comfortable => "",
+  }
+}
+
 /// The Touch hit area for a control drawn smaller than a target: a 44 by 44
 /// CSS pixel `after:` pseudo-element centered on it, which takes the press
 /// without changing the look. `relative` positions it; an inline `position`,

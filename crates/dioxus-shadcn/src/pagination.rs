@@ -218,7 +218,7 @@ fn pagination_control(
 ) -> Element {
   let aria_current = if active { "page" } else { "false" };
   let onclick = move |event: MouseEvent| {
-    if !disabled && let Some(handler) = onclick {
+    if let Some(handler) = onclick.filter(|_| !disabled) {
       handler.call(event);
     }
   };

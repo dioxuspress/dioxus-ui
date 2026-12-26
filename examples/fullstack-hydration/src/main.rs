@@ -5,8 +5,9 @@
 
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsContent, TabsList,
-  TabsTrigger,
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, CodeTabs, CodeTabsContent,
+  CodeTabsList, CodeTabsTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Tabs, TabsContent, TabsList, TabsTrigger,
 };
 
 fn main() {
@@ -31,6 +32,49 @@ fn App() -> Element {
       SelectContent {
         for theme in ["light", "dark", "system"] {
           SelectItem { key: "{theme}", value: theme, "{theme}" }
+        }
+      }
+    }
+    LocalizedGroups {}
+  }
+}
+
+#[component]
+fn LocalizedGroups() -> Element {
+  let mut reversed = use_signal(|| false);
+  let mut keys = ["账户", "密码", "a b", "a-b", "a~20b", "a/b", "a:b", "🙂", "🙃"];
+  if reversed() {
+    keys.reverse();
+  }
+  rsx! {
+    button { id: "reverse", onclick: move |_| reversed.toggle(), "Reverse groups" }
+    div { id: "localized",
+      Tabs { default_value: "账户",
+        TabsList {
+          for key in keys {
+            TabsTrigger { key: "{key}", value: key, "{key}" }
+          }
+        }
+        for key in keys {
+          TabsContent { key: "{key}", value: key, "Panel {key}" }
+        }
+      }
+      CodeTabs { default_value: "账户",
+        CodeTabsList {
+          for key in keys {
+            CodeTabsTrigger { key: "{key}", value: key, "{key}" }
+          }
+        }
+        for key in keys {
+          CodeTabsContent { key: "{key}", value: key, "Panel {key}" }
+        }
+      }
+      Accordion {
+        for key in keys {
+          AccordionItem { key: "{key}", value: key,
+            AccordionTrigger { "{key}" }
+            AccordionContent { "Panel {key}" }
+          }
         }
       }
     }

@@ -439,9 +439,7 @@ pub fn SidebarItem(
   let aria_current = active.then_some("page");
   let has_onclick = onclick.is_some();
   let onclick = move |event: MouseEvent| {
-    if !disabled
-      && let Some(handler) = onclick
-    {
+    if let Some(handler) = onclick.filter(|_| !disabled) {
       handler.call(event);
     }
   };

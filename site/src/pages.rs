@@ -74,26 +74,60 @@ fn version_requirement() -> &'static str {
   VERSION.rsplit_once('.').map_or(VERSION, |(requirement, _)| requirement)
 }
 
-// Copies the text it receives, reports whether that worked, and reports
-// again two seconds later so the button can show its label again.
-const COPY_SCRIPT: &str = r#"
-const text = await dioxus.recv();
-try {
-  await navigator.clipboard.writeText(text);
-  dioxus.send(true);
-} catch {
-  dioxus.send(false);
-  return;
+fn example_manifest(features: &[&str]) -> String {
+  let version = version_requirement();
+  format!(
+    r#"[dependencies]
+dioxus = "0.7"
+
+[dependencies.dioxus-shadcn]
+version = "{version}"
+default-features = false
+features = {features:?}"#
+  )
 }
-await new Promise((resolve) => setTimeout(resolve, 2000));
-dioxus.send(false);
-"#;
+
+// A linked Web module can access the clipboard under a strict script policy.
+#[cfg(target_arch = "wasm32")]
+mod clipboard {
+  use wasm_bindgen::prelude::*;
+
+  #[wasm_bindgen(inline_js = r#"
+export async function writeClipboard(text) {
+  await navigator.clipboard.writeText(text);
+}
+export function feedbackDelay() {
+  return new Promise((resolve) => setTimeout(resolve, 2000));
+}
+"#)]
+  extern "C" {
+    #[wasm_bindgen(catch, js_name = writeClipboard)]
+    pub(super) async fn write(text: String) -> Result<(), JsValue>;
+    #[wasm_bindgen(js_name = feedbackDelay)]
+    pub(super) async fn delay();
+  }
+}
+
+async fn copy_text(text: String, mut result: Signal<Option<bool>>) {
+  #[cfg(target_arch = "wasm32")]
+  {
+    result.set(Some(clipboard::write(text).await.is_ok()));
+    clipboard::delay().await;
+    result.set(None);
+  }
+  #[cfg(not(target_arch = "wasm32"))]
+  {
+    let _ = text;
+    result.set(Some(false));
+  }
+}
 
 /// A button over a code block's corner that copies `text`; it reads
 /// "Copied" for two seconds, also announced through a status message.
 #[component]
 fn CopyButton(text: String, label: String) -> Element {
-  let mut copied = use_signal(|| false);
+  let mut result = use_signal(|| None::<bool>);
+  let mut pending = use_signal(|| None::<dioxus::core::Task>);
   let zh = use_site_lang()() == SiteLang::Zh;
 
   rsx! {
@@ -104,25 +138,26 @@ fn CopyButton(text: String, label: String) -> Element {
       "aria-label": "{label}",
       "data-site-copy": "",
       onclick: move |_| {
-        let text = text.clone();
-        spawn(async move {
-          let mut eval = document::eval(COPY_SCRIPT);
-          // A send error means the page already finished the script.
-          let _ = eval.send(text);
-          while let Ok(state) = eval.recv::<bool>().await {
-            copied.set(state);
-          }
-        });
+        if let Some(task) = pending.take() {
+          task.cancel();
+        }
+        result.set(None);
+        pending.set(Some(spawn(copy_text(text.clone(), result))));
       },
-      if copied() {
-        if zh { "已复制" } else { "Copied" }
-      } else {
-        if zh { "复制" } else { "Copy" }
-      }
+      {match (result(), zh) {
+        (Some(true), true) => "已复制",
+        (Some(true), false) => "Copied",
+        (Some(false), true) => "复制失败",
+        (Some(false), false) => "Failed",
+        (None, true) => "复制",
+        (None, false) => "Copy",
+      }}
     }
     span { class: "sr-only", role: "status",
-      if copied() {
+      if result() == Some(true) {
         if zh { "已复制到剪贴板" } else { "Copied to the clipboard" }
+      } else if result() == Some(false) {
+        if zh { "复制失败，请选中文本手动复制。" } else { "Copy failed. Select the text and copy it manually." }
       }
     }
   }
@@ -229,7 +264,9 @@ pub fn GettingStarted() -> Element {
           ", where you own and edit it."
         }
       }
-      CodeBlock { code: "cargo install dioxus-shadcn-cli\n\ndxui init\ndxui add button\ndxui add dialog" }
+      CodeBlock {
+        code: format!("cargo install dioxus-shadcn-cli --version \"{}\"\n\ndxui init\ndxui add button dialog", version_requirement())
+      }
       if zh {
         p { class: P,
           code { class: INLINE_CODE, "dxui add" }
@@ -309,6 +346,27 @@ pub fn GettingStarted() -> Element {
       CodeBlock {
         lang: "css".to_string(),
         code: format!("@import \"tailwindcss\";\n@source \"/path/to/dioxus-shadcn-{VERSION}/src\";"),
+      }
+      h2 { class: H2, if zh { "运行 Web 示例" } else { "Run a Web example" } }
+      p { class: P,
+        if zh {
+          "从一个空的 Rust 二进制项目开始，安装上方的 CLI。在示例下展开「示例依赖」，将依赖和下方的 Web 特性合并到 Cargo.toml。把「代码」和示例的 Web 入口一起放进 src/main.rs。"
+        } else {
+          "Start in a fresh Rust binary project with the CLI installed. Merge the example’s Dependencies and the Web feature below into Cargo.toml. Paste the Code tab and its Web entry point into src/main.rs."
+        }
+      }
+      div { "data-guide-web-feature": "",
+        CodeBlock { lang: "toml", code: "[features]\nweb = [\"dioxus/web\"]" }
+      }
+      p { class: P,
+        if zh {
+          "Crate 模式下先保存依赖，再运行 dxui init。源码模式下运行示例给出的 dxui init 和 dxui add。最后在项目根目录编译样式并启动 Web 应用。需要 Dioxus CLI 0.7 和 Node.js。"
+        } else {
+          "In crate mode run dxui init after saving dependencies. In source mode run the example’s dxui init and dxui add. Then build the stylesheet and run the app from the project root with Dioxus CLI 0.7 and Node.js."
+        }
+      }
+      CodeBlock {
+        code: "npm install -D tailwindcss@4 @tailwindcss/cli@4\nnpx @tailwindcss/cli -i assets/dioxus-shadcn.css -o assets/app.css\ndx serve --web"
       }
       if zh {
         p { class: P,
@@ -499,7 +557,7 @@ pub fn ComponentPage(slug: String) -> Element {
       CodeBlock {
         lang: "toml".to_string(),
         code: format!(
-          "dioxus-shadcn = {{ version = \"{}\", features = [\"{}\"] }}",
+          "dioxus-shadcn = {{ version = \"{}\", default-features = false, features = [\"{}\"] }}",
           version_requirement(),
           component.feature
         )
@@ -507,7 +565,7 @@ pub fn ComponentPage(slug: String) -> Element {
       if has_examples {
         h2 { class: H2, if zh { "交互示例" } else { "Examples" } }
         for (index, example) in EXAMPLES.iter().enumerate().filter(|(_, example)| example.slug == component.slug) {
-          ExampleCard { key: "{component.slug}-{example.title}", index }
+          ExampleCard { key: "{example.module}", index }
         }
       }
       if let Some(reference) = reference_html(lang, component.slug) {
@@ -636,20 +694,63 @@ fn BlockRender(slug: &'static str) -> Element {
   }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum InstallMode {
+  Crate,
+  Source,
+}
+
 /// One example: its live preview, or its source on the Code tab.
 #[component]
 fn ExampleCard(index: usize) -> Element {
   let lang = use_site_lang()();
   let zh = lang == SiteLang::Zh;
   let mut density = use_signal(|| UiDensity::Comfortable);
+  let mut mode = use_context::<Signal<InstallMode>>();
   let Some(example) = EXAMPLES.get(index) else {
     return rsx! {};
   };
   let shown_title = i18n::example_title(lang, example.title);
+  let local = mode() == InstallMode::Source;
+  let commands = format!("dxui init\ndxui add {}", example.features.join(" "));
+  let entry = format!(
+    "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {} {{}}\n  }});\n}}",
+    example.demo
+  );
+  let manifest =
+    if local { example.local_manifest().to_string() } else { example_manifest(example.features) };
+  let source = if local { example.local_source() } else { example.source.to_string() };
 
   rsx! {
     section { class: "mt-6", "data-site-example": example.title,
-      h3 { class: "font-semibold", "{shown_title}" }
+      "data-example-module": example.module,
+      "data-example-features": example.features.join(","),
+      div { class: "flex flex-wrap items-center justify-between gap-2",
+        h3 { class: "font-semibold", "{shown_title}" }
+        div {
+          class: "inline-flex rounded-md border border-border p-0.5 text-xs font-medium",
+          role: "group",
+          "aria-label": if zh { "示例接入方式" } else { "Example installation" },
+          for (value, key, label) in [
+            (InstallMode::Crate, "crate", "Crate"),
+            (InstallMode::Source, "source", if zh { "拷贝源码" } else { "Source copy" }),
+          ] {
+            button {
+              key: "{key}",
+              r#type: "button",
+              class: if mode() == value {
+                "min-h-9 rounded-sm bg-foreground px-3 text-background"
+              } else {
+                "min-h-9 rounded-sm px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
+              },
+              "data-example-mode": key,
+              "aria-pressed": if mode() == value { "true" } else { "false" },
+              onclick: move |_| mode.set(value),
+              "{label}"
+            }
+          }
+        }
+      }
       Tabs { class: "mt-3", default_value: "preview",
         div { class: "flex flex-wrap items-center justify-between gap-2",
           TabsList {
@@ -701,16 +802,92 @@ fn ExampleCard(index: usize) -> Element {
           pre { class: "{CODE_BLOCK} max-h-[32rem]", "data-site-example-source": "",
             code {
               class: "language-rust",
-              dangerous_inner_html: highlight_html(example.source, "rust"),
+              dangerous_inner_html: highlight_html(&source, "rust"),
             }
           }
           CopyButton {
-            text: example.source.to_string(),
+            text: source.clone(),
             label: if zh {
               format!("复制 {} 源码", shown_title)
             } else {
               format!("Copy {} source", example.title)
             },
+          }
+        }
+      }
+      details {
+        class: "group mt-2 rounded-md border border-border text-sm",
+        "data-example-cargo": "",
+        summary {
+          class: "flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+          svg {
+            view_box: "0 0 16 16",
+            fill: "none",
+            stroke: "currentColor",
+            stroke_width: "1.5",
+            class: "size-4 shrink-0 group-open:rotate-90",
+            "aria-hidden": "true",
+            path { d: "m6 3 5 5-5 5" }
+          }
+          span { class: "shrink-0 font-medium",
+            if zh { "示例依赖" } else { "Dependencies" }
+          }
+          code { class: "min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]",
+            {example.features.join(", ")}
+          }
+        }
+        if local {
+          div { class: "relative border-t border-border", "data-example-commands": "",
+            div { class: "flex min-h-12 items-center ps-4 pe-24 text-xs leading-5",
+              Link { class: "font-medium underline underline-offset-4", to: Route::GettingStarted {},
+                if zh { "安装 CLI 并配置样式" } else { "Install the CLI and set up styles" }
+              }
+            }
+            CopyButton {
+              text: commands.clone(),
+              label: if zh { format!("复制{shown_title}的命令") } else { format!("Copy commands for {shown_title}") },
+            }
+            pre { class: "bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+              code { class: "language-bash", dangerous_inner_html: highlight_html(&commands, "bash") }
+            }
+          }
+        }
+        div { class: "relative border-t border-border", "data-example-manifest": "",
+          div { class: "flex min-h-12 items-center ps-4 pe-24 font-mono text-xs font-medium",
+            "Cargo.toml"
+          }
+          CopyButton {
+            text: manifest.clone(),
+            label: if zh { format!("复制{shown_title}的依赖") } else { format!("Copy dependencies for {shown_title}") },
+          }
+          pre { class: "rounded-b-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+            code { class: "language-toml", dangerous_inner_html: highlight_html(&manifest, "toml") }
+          }
+          p { class: "px-4 py-3 text-xs leading-5 text-muted-foreground",
+            if local && zh {
+              "合并依赖后，将「代码」粘贴到 src/main.rs。已有 components 模块时，只需在其中声明一次 pub mod ui;。"
+            } else if local {
+              "Merge dependencies and paste Code into src/main.rs. If components already exists, declare pub mod ui; there just once."
+            } else if zh {
+              "已有依赖项时，将上方列出的 features 合并到现有配置中。"
+            } else {
+              "If these dependencies are already in your project, add the listed features to your existing configuration."
+            }
+          }
+        }
+        div { class: "relative border-t border-border", "data-example-entry": "",
+          div { class: "flex min-h-12 flex-wrap items-center gap-x-2 ps-4 pe-24 text-xs font-medium",
+            if zh { "Web 入口" } else { "Web entry point" }
+            Link { class: "underline underline-offset-4", to: Route::GettingStarted {},
+              if zh { "运行步骤" } else { "Setup guide" }
+            }
+          }
+          CopyButton {
+            text: entry.clone(),
+            label: if zh { format!("复制{shown_title}的 Web 入口") } else { format!("Copy Web entry for {shown_title}") },
+          }
+          pre { class: "rounded-b-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+            code { class: "language-rust", dangerous_inner_html: highlight_html(&entry, "rust") }
           }
         }
       }

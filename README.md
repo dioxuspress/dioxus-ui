@@ -62,10 +62,15 @@ Example run commands are documented in [examples/README.md](examples/README.md).
 
 ## Usage
 
+For a runnable example, open [Dialog](https://ui.dioxuspress.dev/components/dialog/),
+choose **Crate** or **Source copy**, then expand **Dependencies** under
+the form. Copy the setup, the Code tab and the Web entry point for that
+example. Its button, input and label are optional for a bare Dialog.
+
 ### Source-Copy Mode
 
 ```bash
-cargo install dioxus-shadcn-cli
+cargo install dioxus-shadcn-cli --version "0.11"
 
 dxui init
 dxui add button dialog input
@@ -438,6 +443,11 @@ only.
 - [RFC 0084: Reader Workstation Ergonomics and Fixes](docs/rfcs/0084-reader-workstation-ergonomics-and-fixes.md)
 - [RFC 0085: Canvas Workbench Overlay and Input Ergonomics](docs/rfcs/0085-canvas-workbench-overlay-and-input-ergonomics.md)
 - [RFC 0086: Color Picker and Toolbar Workbench Primitives](docs/rfcs/0086-color-picker-and-toolbar-workbench-primitives.md)
+- [RFC 0087: Installable Examples in Both Modes](docs/rfcs/0087-installable-examples.md)
+- [RFC 0088: Selective Delivery and CLI Diagnostics](docs/rfcs/0088-selective-delivery.md)
+- [RFC 0089: Control Behavior, Density and Visual Design](docs/rfcs/0089-control-behavior-and-visual-design.md)
+- [RFC 0090: Motion and Component Lifecycle](docs/rfcs/0090-motion-and-lifecycle.md)
+- [RFC 0091: Find, Try and Install on the Component Site](docs/rfcs/0091-component-site.md)
 
 ## Verification Shortcuts
 

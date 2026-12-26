@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
+import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
-import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
+import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   launchBrowser,
@@ -16,6 +17,7 @@ import {
 // theme preset (RFC 0057) gets the same contrast and axe-core checks on the
 // pages in `presetPages`, chosen through the header theme menu.
 const server = serveDioxusWeb({ packageName: "dioxus-ui-site", port: 45241 });
+const contrastOnly = process.argv.includes("--contrast");
 const viewport = { width: 1280, height: 900 };
 // Blocks (RFC 0073), one route each.
 const blockNames = readdirSync(new URL("../crates/dioxus-shadcn-cli/blocks/", import.meta.url))
@@ -38,17 +40,7 @@ const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", impor
 // Pages with the most token pairs: the variants, status colors, and muted text.
 const presetPages = ["/", "/components/button", "/components/alert", "/components/badge", "/components/tabs", "/blocks/dashboard"];
 // The examples each page should show, from the site's example list.
-const examplesSource = readFileSync(new URL("../site/src/examples/mod.rs", import.meta.url), "utf8");
-const examples = [...examplesSource.matchAll(/^\s*(\w+) => (\w+), "([a-z0-9-]+)", "([^"]+)";$/gm)].map((match) => ({
-  module: match[1],
-  demo: match[2],
-  slug: match[3],
-  title: match[4],
-}));
-const unknownExamples = examples.filter((example) => !routes.some((route) => route.slug === example.slug));
-const componentsWithoutExamples = routes
-  .filter((route) => route.slug && !examples.some((example) => example.slug === route.slug))
-  .map((route) => route.slug);
+const examples = siteExamples();
 
 async function visit(page, path) {
   await page.goto(`${server.url}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -84,15 +76,92 @@ async function expectReadable(page, label, { audit = false, disabledRules = [] }
   await setDarkTheme(page, false);
 }
 
-// Waits for the color transitions a theme change starts.
-async function settle(page) {
-  await page.evaluate(async () => {
-    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-    await frame();
-    const running = document.getAnimations().filter((animation) => animation instanceof CSSTransition);
-    await Promise.all(running.map((animation) => animation.finished.catch(() => {})));
-    await frame();
+// Re-read computed colors after style/layout. A transition may start after
+// the first frame, restart or be cancelled without settling its old promise.
+async function settle(page, timeout = 3000) {
+  await page.evaluate((timeout) => new Promise((resolve, reject) => {
+    let previous = new Map();
+    let stable = 0;
+    let frame;
+    let lastChange = "no frames";
+    let active = [];
+    const describe = (element) =>
+      `${element.localName}#${element.id} "${element.textContent.trim().slice(0, 35)}"`;
+    const deadline = setTimeout(() => {
+      cancelAnimationFrame(frame);
+      reject(new Error(`${location.pathname} theme=${document.documentElement.dataset.theme}: ` +
+        `unstable colors after ${timeout}ms, ${lastChange}, transitions: ${active.slice(0, 4).join(", ") || "none"}`));
+    }, timeout);
+    function sample() {
+      const colors = new Map();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let changed = false;
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.textContent.trim() || !node.parentElement?.getClientRects().length) continue;
+        for (let el = node.parentElement; el && !colors.has(el); el = el.parentElement) {
+          const style = getComputedStyle(el);
+          const value = `${style.color} on ${style.backgroundColor} opacity=${style.opacity}`;
+          colors.set(el, value);
+          if (previous.get(el) !== value) {
+            changed = true;
+            lastChange = `${describe(el)} ${value}`;
+          }
+        }
+      }
+      active = document.getAnimations()
+        .filter((animation) => animation instanceof CSSTransition &&
+          (animation.pending || animation.playState === "running") && colors.has(animation.effect?.target))
+        .map((animation) => `${describe(animation.effect.target)} ${colors.get(animation.effect.target)} ${animation.transitionProperty}`);
+      stable = changed || active.length || previous.size !== colors.size ? 0 : stable + 1;
+      previous = colors;
+      if (stable >= 2) {
+        clearTimeout(deadline);
+        resolve();
+      } else {
+        frame = requestAnimationFrame(sample);
+      }
+    }
+    frame = requestAnimationFrame(sample);
+  }), timeout);
+}
+
+// A parent's transition can schedule another transition on a nested badge.
+// Run this separately from the contrast check so removing motion cannot pass it.
+async function checkThemeTransition(page) {
+  await page.setContent(`
+    <style>
+      body { background: white; }
+      #parent { background-color: white; transition: background-color 100ms; }
+      #child { color: white; transition: color 120ms 50ms; }
+    </style>
+    <div id="parent"><span id="child">9+</span></div>
+  `);
+  await page.evaluate(() => {
+    const parent = document.getElementById("parent");
+    const child = document.getElementById("child");
+    void getComputedStyle(parent).backgroundColor;
+    parent.addEventListener("transitionend", () => {
+      child.style.color = "black";
+    }, { once: true });
+    child.addEventListener("transitionrun", () => child.dataset.moved = "yes");
+    parent.style.backgroundColor = "#eee";
   });
+  await settle(page);
+  const badge = page.locator("#child");
+  assert.equal(await badge.evaluate((el) => getComputedStyle(el).color), "rgb(0, 0, 0)");
+  assert.equal(await badge.getAttribute("data-moved"), "yes");
+  assert.deepEqual(await page.evaluate(lowContrastText), []);
+
+  await badge.evaluate((el) => { el.style.color = "#eee"; });
+  await settle(page);
+  assert.match((await page.evaluate(lowContrastText)).join(" "), /"9\+" 1\.00:1/);
+
+  await badge.evaluate((el) => {
+    el.style.transition = "color 60s";
+    el.style.color = "black";
+  });
+  await assert.rejects(settle(page, 400), /unstable colors.*transitions: .*#child.*9\+.*color/);
 }
 
 async function expectNoSidewaysScroll(page, label) {
@@ -114,8 +183,14 @@ async function expectExamples(page, route) {
   if (JSON.stringify(rendered) !== JSON.stringify(expected)) {
     throw new Error(`${route.path}: expected examples ${JSON.stringify(expected)}, got ${JSON.stringify(rendered)}`);
   }
-  for (const { title, demo } of listed) {
-    const section = page.locator(`main [data-site-example="${title}"]`);
+  for (const { title, demo, module, features } of listed) {
+    const section = page.locator(`main [data-example-module="${module}"]`);
+    await expect(section).toHaveAttribute("data-example-features", features.join(","));
+    // A hidden transition can otherwise stall the first light/dark round trip.
+    const hiddenTransitions = await section.locator("[data-example-cargo]:not([open]) [data-site-copy]").evaluateAll(
+      (buttons) => buttons.filter((button) => getComputedStyle(button).transitionProperty !== "none").length,
+    );
+    if (hiddenTransitions) throw new Error(`${module}: hidden Copy buttons transition on theme changes`);
     // Scope to the card's own tabs; an example may render tabs of its own.
     const tabs = section.getByRole("tablist", { name: `${title} example`, exact: true });
     const preview = section.locator("[data-site-example-preview]");
@@ -157,13 +232,56 @@ async function expectBlock(page, route) {
   await expect(page.locator("main [data-site-reference]").getByRole("heading", { name: "Behavior" })).toHaveCount(1);
 }
 
+async function checkPresets(page, paths) {
+  const root = page.locator("html");
+  const themeMenu = page.getByRole("combobox", { name: "Theme", exact: true });
+  // Each preset sets data-theme on the root, overrides the default :root
+  // semantic tokens, brings its own color scheme, stays readable, and passes
+  // axe-core.
+  const defaultLightPrimary = await page.evaluate(() => {
+    document.documentElement.removeAttribute("data-theme");
+    document.documentElement.classList.remove("dark");
+    return getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+  });
+  for (const path of paths) {
+    await visit(page, path);
+    if (path === "/components/badge") {
+      await expect(page.getByText("9+", { exact: true })).toBeVisible();
+    }
+    for (const preset of presets) {
+      await themeMenu.selectOption(preset);
+      await expect(root).toHaveAttribute("data-theme", preset);
+      await expect(root).not.toHaveClass(/\bdark\b/);
+      await settle(page);
+      if (preset === "corporate") {
+        const activePrimary = await page.evaluate(() =>
+          getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
+        );
+        if (!activePrimary || activePrimary === defaultLightPrimary) {
+          throw new Error(
+            `${path} (${preset} preset): --primary remained ${activePrimary} (overridden by :root)`,
+          );
+        }
+      }
+      const label = `${path} (${preset} preset)`;
+      const failures = await page.evaluate(lowContrastText);
+      if (failures.length > 0) {
+        throw new Error(`${label}: low contrast text: ${failures.slice(0, 5).join("; ")}`);
+      }
+      const violations = await accessibilityViolations(page, {
+        disabledRules: path.startsWith("/blocks/") ? blockLandmarkRules : [],
+      });
+      if (violations.length > 0) {
+        throw new Error(`${label}: accessibility violations: ${violations.join("; ")}`);
+      }
+    }
+    await themeMenu.selectOption("system");
+    await expect(root).not.toHaveAttribute("data-theme");
+    console.log(`${path}: passed ${presets.length} theme presets`);
+  }
+}
+
 async function run() {
-  if (unknownExamples.length > 0) {
-    throw new Error(`examples for components outside the catalog: ${unknownExamples.map((example) => example.module).join(", ")}`);
-  }
-  if (componentsWithoutExamples.length > 0) {
-    throw new Error(`catalog components without examples: ${componentsWithoutExamples.join(", ")}`);
-  }
   const browser = await launchBrowser("scripts/site-verify.mjs");
   try {
     const page = await (
@@ -181,6 +299,13 @@ async function run() {
     });
     page.on("pageerror", (error) => errors.push(String(error)));
 
+    await checkThemeTransition(page);
+    if (contrastOnly) {
+      await visit(page, "/");
+      await checkPresets(page, ["/components/badge", "/components/badge"]);
+      assert.deepEqual(errors, []);
+      return;
+    }
     for (const route of routes) {
       const article = await visit(page, route.path);
       const rendered = await article.getAttribute("data-site-page");
@@ -211,6 +336,7 @@ async function run() {
       }
     }
 
+    console.log(`Checked ${routes.length} routes and ${examples.length} live examples`);
     for (const path of missingRoutes) {
       const article = await visit(page, path);
       await expect(article).toHaveAttribute("data-site-page", "not-found");
@@ -455,46 +581,7 @@ async function run() {
       await expect(root).toHaveCSS("color-scheme", colorScheme === "dark" ? "dark" : "normal");
     }
 
-    // Each preset sets data-theme on the root, overrides the default :root
-    // semantic tokens, brings its own color scheme, stays readable, and passes
-    // axe-core.
-    const defaultLightPrimary = await page.evaluate(() => {
-      document.documentElement.removeAttribute("data-theme");
-      document.documentElement.classList.remove("dark");
-      return getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
-    });
-    for (const path of presetPages) {
-      await visit(page, path);
-      for (const preset of presets) {
-        await themeMenu.selectOption(preset);
-        await expect(root).toHaveAttribute("data-theme", preset);
-        await expect(root).not.toHaveClass(/\bdark\b/);
-        await settle(page);
-        if (preset === "corporate") {
-          const activePrimary = await page.evaluate(() =>
-            getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
-          );
-          if (!activePrimary || activePrimary === defaultLightPrimary) {
-            throw new Error(
-              `${path} (${preset} preset): --primary remained ${activePrimary} (overridden by :root)`,
-            );
-          }
-        }
-        const label = `${path} (${preset} preset)`;
-        const failures = await page.evaluate(lowContrastText);
-        if (failures.length > 0) {
-          throw new Error(`${label}: low contrast text: ${failures.slice(0, 5).join("; ")}`);
-        }
-        const violations = await accessibilityViolations(page, {
-          disabledRules: path.startsWith("/blocks/") ? blockLandmarkRules : [],
-        });
-        if (violations.length > 0) {
-          throw new Error(`${label}: accessibility violations: ${violations.join("; ")}`);
-        }
-      }
-      await themeMenu.selectOption("system");
-      await expect(root).not.toHaveAttribute("data-theme");
-    }
+    await checkPresets(page, presetPages);
 
     // Below md the catalog opens from the header menu.
     await page.setViewportSize({ width: 375, height: 800 });
@@ -641,8 +728,9 @@ async function run() {
 try {
   await server.ready();
   await run();
-  console.log(
-    `site verification passed (${routes.length} routes, ${examples.length} examples, ${presets.length} presets on ${presetPages.length} pages)`,
+  console.log(contrastOnly
+    ? `site contrast passed (two Badge visits, ${presets.length} presets, transition and failure checks)`
+    : `site verification passed (${routes.length} routes, ${examples.length} examples, ${presets.length} presets on ${presetPages.length} pages)`,
   );
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

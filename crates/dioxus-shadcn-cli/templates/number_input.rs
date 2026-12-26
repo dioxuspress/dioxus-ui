@@ -1,7 +1,7 @@
 //! Number input: a field for a number, such as a quantity, with buttons and arrow keys
 //! that step it within optional bounds.
 use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, use_density, with_density};
+use super::density::{density_control_class, density_field_row_class, use_density, with_density};
 use dioxus::prelude::*;
 
 /// Height, text scale, and step-button width of a [`NumberInput`].
@@ -127,12 +127,13 @@ pub fn NumberInput(
   #[props(default)] on_value_commit: Option<EventHandler<f64>>,
   #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
+  let density = use_density();
+  let class = with_density(density_field_row_class(density), &class);
   let class = if size == NumberInputSize::Md {
     number_input_class(invalid, &class)
   } else {
     number_input_sized_class(size, invalid, &class)
   };
-  let density = use_density();
   let button_base = if size == NumberInputSize::Md {
     NUMBER_INPUT_BUTTON_CLASS.to_string()
   } else {
@@ -175,7 +176,7 @@ pub fn NumberInput(
         "−"
       }
       input {
-        class: with_density(density_control_class(density), NUMBER_INPUT_FIELD_CLASS),
+        class: merge_classes(NUMBER_INPUT_FIELD_CLASS.to_string(), density_control_class(density)),
         r#type: "text",
         inputmode: "decimal",
         role: "spinbutton",

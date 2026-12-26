@@ -1,5 +1,58 @@
 # Documentation Site Plan
 
+## Current site and proposed changes
+
+At `v0.10.1` the site has 102 components, 182 live examples, 11 blocks,
+33 theme presets and 117 routes including the guides and indexes. The
+[example list](../site/src/examples/mod.rs) pairs each preview with its
+source. [The build script](../site/build.rs) renders both English and Chinese
+component and block references from Markdown. [The Pages writer](../scripts/site-pages.mjs)
+links the stylesheet, preloads WASM and adds a skeleton to the shared route HTML.
+
+The next design keeps live previews and source together. See
+[RFC 0087](rfcs/0087-installable-examples.md) for per-example installs and
+[RFC 0091](rfcs/0091-component-site.md) for site usability, static pages and
+browser verification. The [current tasks](../TODOs.md#active-plan) are M229,
+M230, M234 and M235. The milestone notes below describe earlier iterations.
+
+## Example dependencies
+
+Add one file per demo in `site/src/examples`. Register its component,
+page slug and title in `examples!`. Include only extra component slugs,
+sorted and unique. For example, the rename form needs three additions.
+
+```rust
+dialog_form => DialogFormDemo, "dialog", "Form in a dialog", ["button", "input", "label"];
+```
+
+The first feature is always the page component. The bare component keeps
+its own dependency graph. In the live example, expand **Dependencies**
+(**示例依赖**) to copy a Cargo.toml section for the complete demo. If the
+project already uses either crate, merge the features into its existing
+entry. The preview and Code tabs share one dependency list.
+
+Select **Source copy** (**拷贝源码**) to switch all examples, including
+those on the next page. The setup now includes `dxui init` and a single
+`dxui add` for this example. Only examples that pull in `script.rs` need
+the extra dependencies. Code includes the module declaration for a fresh
+crate root. Keep just one declaration if you combine several examples.
+
+For a new Web app, follow **Run a Web example** in the installation
+guide. Combine the demo and its Web entry point in `src/main.rs`. Save
+the manifest before `dxui init` so Cargo can tell the CLI where the crate
+lives. Build `assets/app.css` from `assets/dioxus-shadcn.css` at the project
+root after adding components. The entry point loads the compiled stylesheet.
+
+Keep a single flat `use dioxus_shadcn::…;` in the demo. Run `npm run site:catalog`
+after changing imports, public re-exports or CLI dependencies. It generates
+only the replacement imports and the script flag in `site/src/copy_imports.rs`.
+Both paths use the same function body, including the preview's strings.
+
+Run `npm run verify:example-installs` for every
+example. Add `-- --copy` to check local modules or `-- dialog_form sheet_filter`
+for a focused check. See
+the [quality gate](quality-gates.md#isolated-site-examples).
+
 ## M179 Component Site Shell
 
 Since M179 the repository has a rendered site next to the Markdown docs:
@@ -10,7 +63,8 @@ from `site/src/catalog.rs`, generated from the same docs catalog builder as
 `/docs/getting-started`, `/docs/theming`, and `/components/{slug}` for every
 catalog component. Run it with `dx serve --package dioxus-ui-site`;
 `npm run verify:site` checks every route in a browser. The Markdown docs stay
-the reference; the site links to them rather than rendering them.
+the reference. The original shell linked to them before inline rendering
+was added.
 
 ## M180 Component Pages
 
@@ -118,7 +172,8 @@ Derived catalog fields:
 - `title`: title-cased `name`
 - `crate_import`: module name with dashes converted to underscores
 - `source_copy_command`: `dxui add {name}`
-- `crate_feature_toml`: `dioxus-shadcn = { features = ["{name}"] }`
+- `crate_feature_toml` includes the workspace major and minor version,
+  `default-features = false` and the single component feature.
 
 Intentional exceptions:
 

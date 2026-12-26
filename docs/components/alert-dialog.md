@@ -12,7 +12,7 @@ dxui add alert-dialog
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["alert-dialog"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["alert-dialog"] }
 ```
 
 ## API Surface

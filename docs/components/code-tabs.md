@@ -14,7 +14,7 @@ dxui add code-tabs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["code-tabs"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["code-tabs"] }
 ```
 
 ## API Surface
@@ -30,6 +30,11 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["code-t
 - `code_tabs_content_class`
 
 ## Behavior
+
+Use a distinct `value` for each item. Localized values, spaces and
+punctuation are supported. Generated IDs keep ASCII letters, digits, `-`
+and `_`. Other bytes now use `~HH` escapes instead of hyphens. Read
+`aria-controls` and use `getElementById` to find a panel.
 
 `CodeTabs` owns which code tab is selected and links its triggers and panels
 (see [RFC 0077](../rfcs/0077-component-owned-state.md)). Start it with
