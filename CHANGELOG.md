@@ -29,6 +29,10 @@ for commit messages.
 
 ### Changed
 
+- The core crate and new copies use a smaller class merge index. When
+  updating a source copy, review `dxui diff button` and update
+  `class_merge.rs` and `class_merge_table.rs` together. Both files from
+  0.11.0 still work together. Plain `dxui add` keeps existing files.
 - Newly copied Dashboard and Landing blocks accept `embedded: true` to
   render a named region inside a page that already owns `main`. The usual
   `DashboardBlock {}` and `LandingBlock {}` calls keep a native `main`.

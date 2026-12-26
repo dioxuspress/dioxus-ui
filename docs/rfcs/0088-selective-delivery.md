@@ -1,6 +1,6 @@
 # RFC 0088: Selective Delivery and CLI Diagnostics
 
-- Status: Measurement, scoped setup and diagnostics implemented in M231.1–4
+- Status: Implemented in M231
 - Created: 2026-12-26
 - Baseline: `v0.10.1`, Dioxus 0.7.10
 - Work: [M231](../../TODOs.md#m231-selective-delivery)
@@ -80,6 +80,12 @@ copy 3629. Native compiled in 23.85 s cold and 3.28 s warm. Button and
 all features took 5.13 and 16.86 s with a shared dependency cache, then
 3.84 and 4.17 s warm. These are observations from one machine. Use
 `--cold` for independent timing comparisons.
+
+Repeating the baseline on `61b60b6f` with `--cold` reproduced all ten
+bundle sizes and zero repeat variation. Native, Button, all features and
+copied Button took 33.61, 37.49, 36.30 and 23.52 seconds cold, respectively,
+and 5.88, 3.53, 4.31 and 3.61 seconds to relink. Other builds were running
+on this machine. These times cannot establish a feature-count threshold.
 
 ## CLI proposal
 
@@ -163,6 +169,46 @@ minimum in Touch, so the missing helper check specifically uses Swap.
    damaged markers, leave files untouched and name the broad scan fallback.
    Explicit broad mode replaces the managed region. Re-running either mode
    twice yields identical bytes. Never remove local copies during a switch.
+
+## Compact merge experiment
+
+The post-M231.4 Button copy still puts 111300 of its 130274 UI bytes in
+the generated table. Test a single change to the 861 static utilities and
+523 arbitrary property names. Keep reversed names sorted, concatenate
+each dictionary and replace each pointer and length with two `u16` byte
+offsets alongside the existing `u16` slot-set ID. Compute offsets once at
+compile time. Validate the size bound during generation. Keep the lookup
+allocation-free and logarithmic. Preserve unknown tokens, variant and
+importance checks, partial overlap, and all functional-root logic.
+
+Interleaving the two offsets and set ID cut 6315 raw WASM bytes for Button
+but added 754 bytes after gzip. A separate compression check on the two
+dictionaries alone measured 13953 gzip bytes interleaved and 10804 with
+one shared boundary per adjacent pair and separate columns. The second
+run used that layout in both release bundles.
+
+Keep the separate columns. On the same toolchain as `61b60b6f` the two
+Button consumers each kept 46870 raw JS bytes (12763 after gzip). The
+six copied UI files fell from 130274 to 123726 bytes, including a table
+of 104355 bytes. The scoped and copy CSS sizes stayed unchanged.
+
+| Button consumer | WASM raw before | WASM raw after | WASM + JS gzip before | WASM + JS gzip after | Saved gzip bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Crate | 473269 | 464229 | 213397 | 210833 | 2564 |
+| Source copy | 472290 | 463322 | 212528 | 210143 | 2385 |
+
+Repeat variation was zero. Enabling all features added 54 gzip bytes to
+Button. Rendering Swap or Dialog added 2420 or 30693 bytes. The clickable
+Button still costs 35281 gzip bytes over its clickable native control.
+The experiment supports keeping component features and limiting Tailwind
+scans. It does not establish that the entire Button cost is avoidable.
+
+All 1384 names round-tripped. `npm run verify:class-merge` found zero
+false removals, lost classifiable overrides or dropped user tokens across
+1044 component and 7854 user utilities. Chrome agreed on 43062 longhand
+decisions. The existing 366 unclassified override cases remain outside the
+guarantee in [RFC 0076](0076-user-class-overrides.md). The helper pair in
+existing copies must stay together. Update both from the same CLI version.
 
 ## Decision tests
 

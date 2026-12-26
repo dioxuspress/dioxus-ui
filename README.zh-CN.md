@@ -79,6 +79,9 @@ dxui add button dialog input
 开发版还可运行 `dxui doctor`，只读检查安装模式、已解析的特性、源码模块及扫描路径。
 需有最新的 Cargo.lock 和本地依赖缓存。工作区内用 `--root` 指定应用目录。
 
+从 0.11.0 升级源码副本时，先用 `dxui diff` 检查差异，再一起更新 `class_merge.rs` 和
+`class_merge_table.rs`。新版索引改变了这两个文件之间的接口。已有副本可以继续成对使用。
+
 - `dxui add` 默认保留本地已修改过的组件文件，并逐一汇报每个文件是「新写入」「未变化」还是「因本地改动而保留」；如需强制覆盖模板，可显式传入 `dxui add button --overwrite`。
 - `dxui diff button` 会输出本地拷贝与当前 CLI 模板之间的 unified diff（存在差异或缺失时退出码为 `1`，可直接接入 CI 检查）；不带组件名运行 `dxui diff` 会自动扫描 `src/components/ui/mod.rs` 与 `src/blocks/mod.rs` 中声明的全部组件与区块。
 

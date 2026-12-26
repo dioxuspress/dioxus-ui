@@ -8,7 +8,9 @@
 //! Tailwind scans this file in apps that copy it, so it names no utility
 //! but `static`, the keyword the debug report needs.
 
-use crate::class_merge_table::{GROUPS, HINTS, Kind, PROPERTIES, ROOTS, SETS, STATIC, Value};
+use crate::class_merge_table::{
+  GROUPS, HINTS, Kind, Names, PROPERTIES, ROOTS, SETS, STATIC, Value,
+};
 
 struct Utility<'a> {
   variants: &'a str,
@@ -142,14 +144,29 @@ fn last_top_level_colon(token: &str) -> Option<usize> {
   last
 }
 
+fn named((text, offsets, sets): Names, utility: &str) -> Option<&'static [u16]> {
+  use std::cmp::Ordering;
+  let (mut low, mut high) = (0, sets.len());
+  while low < high {
+    let mid = (low + high) / 2;
+    // Adjacent names share a boundary. Omit the separator at its left.
+    let name = &text[offsets[mid] as usize..offsets[mid + 1] as usize - 1];
+    match reversed_cmp(name, utility) {
+      Ordering::Less => low = mid + 1,
+      Ordering::Greater => high = mid,
+      Ordering::Equal => return Some(SETS[sets[mid] as usize]),
+    }
+  }
+  None
+}
+
 fn lookup(utility: &str) -> Option<&[u16]> {
-  if let Ok(index) = STATIC.binary_search_by(|(name, _)| reversed_cmp(name, utility)) {
-    return Some(SETS[STATIC[index].1 as usize]);
+  if let Some(slots) = named(STATIC, utility) {
+    return Some(slots);
   }
   if let Some(inner) = utility.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
     let (property, _) = inner.split_once(':')?;
-    let index = PROPERTIES.binary_search_by(|(name, _)| reversed_cmp(name, property)).ok()?;
-    return Some(SETS[PROPERTIES[index].1 as usize]);
+    return named(PROPERTIES, property);
   }
 
   // Roots from the longest, so a root with a dash in it wins over the root
@@ -309,6 +326,22 @@ mod tests {
 
   fn merge(component: &str, user: &str) -> String {
     merge_classes(component.to_string(), user)
+  }
+
+  #[test]
+  fn name_indexes_round_trip_every_entry_in_two_u16_columns() {
+    for table @ (text, offsets, sets) in [STATIC, PROPERTIES] {
+      assert_eq!(std::mem::size_of_val(offsets) + std::mem::size_of_val(sets), sets.len() * 4 + 2);
+      let names = text.split_terminator('|').collect::<Vec<_>>();
+      assert_eq!(names.len(), sets.len());
+      assert_eq!(offsets.len(), sets.len() + 1);
+      assert!(names.windows(2).all(|pair| pair[0] < pair[1]));
+      for (key, &set) in names.into_iter().zip(sets) {
+        let utility = key.chars().rev().collect::<String>();
+        assert_eq!(named(table, &utility), Some(SETS[set as usize]), "{utility}");
+      }
+      assert_eq!(named(table, "应用的类"), None);
+    }
   }
 
   #[test]

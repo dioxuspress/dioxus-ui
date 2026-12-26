@@ -10,7 +10,9 @@
 
 use dioxus::logger::tracing;
 
-use super::class_merge_table::{GROUPS, HINTS, Kind, PROPERTIES, ROOTS, SETS, STATIC, Value};
+use super::class_merge_table::{
+  Kind, Names, Value, GROUPS, HINTS, PROPERTIES, ROOTS, SETS, STATIC,
+};
 
 struct Utility<'a> {
   variants: &'a str,
@@ -144,14 +146,29 @@ fn last_top_level_colon(token: &str) -> Option<usize> {
   last
 }
 
+fn named((text, offsets, sets): Names, utility: &str) -> Option<&'static [u16]> {
+  use std::cmp::Ordering;
+  let (mut low, mut high) = (0, sets.len());
+  while low < high {
+    let mid = (low + high) / 2;
+    // Adjacent names share a boundary. Omit the separator at its left.
+    let name = &text[offsets[mid] as usize..offsets[mid + 1] as usize - 1];
+    match reversed_cmp(name, utility) {
+      Ordering::Less => low = mid + 1,
+      Ordering::Greater => high = mid,
+      Ordering::Equal => return Some(SETS[sets[mid] as usize]),
+    }
+  }
+  None
+}
+
 fn lookup(utility: &str) -> Option<&[u16]> {
-  if let Ok(index) = STATIC.binary_search_by(|(name, _)| reversed_cmp(name, utility)) {
-    return Some(SETS[STATIC[index].1 as usize]);
+  if let Some(slots) = named(STATIC, utility) {
+    return Some(slots);
   }
   if let Some(inner) = utility.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
     let (property, _) = inner.split_once(':')?;
-    let index = PROPERTIES.binary_search_by(|(name, _)| reversed_cmp(name, property)).ok()?;
-    return Some(SETS[PROPERTIES[index].1 as usize]);
+    return named(PROPERTIES, property);
   }
 
   // Roots from the longest, so a root with a dash in it wins over the root

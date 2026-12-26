@@ -151,6 +151,12 @@ repair. Copied scripts are checked for the Web target. Customized files
 are allowed. Use `dxui diff` to compare their content, and `cargo check`
 to validate your application code.
 
+When updating an older copy to the development version, keep
+`src/components/ui/class_merge.rs` and `class_merge_table.rs` from the
+same CLI version. The compact index changed their internal interface.
+Review `dxui diff button` (or another installed component) and reconcile
+both helpers together. The public `class` prop is unchanged.
+
 ## Theme
 
 `assets/dioxus-shadcn.css` is a Tailwind v4 input stylesheet. It defines the
