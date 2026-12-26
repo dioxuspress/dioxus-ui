@@ -83,6 +83,18 @@ reduced motion. Verify that Hover3D's nine overlay zones allow a child link
 or button to be activated by pointer and keyboard. The overlay is a risk
 identified by inspection, pending an interaction test.
 
+### M233.1 implementation plan on the 0.11 branch
+
+In the M232 settings preview, even with both preferences set, Chromium
+reported a 150 ms thumb transition and a running loading spinner. Keep the
+fix in the scanned utilities shared by crate and copy users. Read
+`--dxui-duration-fast` (135 ms), `--dxui-duration` (200 ms) and
+`--dxui-ease` (ease-out) with local fallbacks. Change the raised shadow on
+press, keeping the hit rectangle fixed. Focus rings appear immediately.
+Verify actual transitions with the Web demo, interrupt them by toggling
+state and preferences, and check the terminal thumb edge and busy label.
+No provider or additional JavaScript is needed for these CSS properties.
+
 ## 3. Decide when a standalone component earns its cost
 
 Try Fade or Slide first as a recipe in two existing screens. Keep a CSS

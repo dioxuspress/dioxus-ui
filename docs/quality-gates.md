@@ -100,6 +100,14 @@ It checks both writing directions and 200% CSS zoom and reuses the
 control interaction hit grid for 234 Touch taps at 320 px. See the
 [measurements](rfcs/0089-control-behavior-and-visual-design.md#density-decision).
 
+## Motion
+
+Run `npm run verify:motion` with the Dioxus CLI and both Playwright engines
+(`npx playwright install chromium webkit`). Under strict CSP the settings
+preview checks raised Button feedback, the busy label,
+disabled controls and both Switch endpoints. It interrupts live transitions
+with local and OS preferences and checks a sibling outside the scope.
+
 ## Control interactions
 
 Run `npm run verify:controls` with the Dioxus CLI and Playwright Chromium.

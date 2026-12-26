@@ -54,6 +54,7 @@ const requiredScripts = {
   "verify:csp": "node scripts/runtime-interactions-verify.mjs --csp",
   "verify:controls": "node scripts/controls-verify.mjs",
   "verify:visual": "node scripts/visual-verify.mjs",
+  "verify:motion": "node scripts/motion-verify.mjs",
   "verify:example-installs": "node scripts/example-installs-verify.mjs",
   "verify:delivery": "node scripts/delivery-verify.mjs",
   "verify:scoped-css": "node scripts/scoped-css-verify.mjs",

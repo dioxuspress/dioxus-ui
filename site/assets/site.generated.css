@@ -2717,6 +2717,16 @@
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
+  .transition-\[background-color\,color\,border-color\,box-shadow\] {
+    transition-property: background-color,color,border-color,box-shadow;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-\[background-color\] {
+    transition-property: background-color;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
   .transition-\[stroke-dashoffset\] {
     transition-property: stroke-dashoffset;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -2724,6 +2734,11 @@
   }
   .transition-\[translate\,opacity\] {
     transition-property: translate,opacity;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-\[translate\] {
+    transition-property: translate;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
@@ -2763,6 +2778,18 @@
   .duration-300 {
     --tw-duration: 300ms;
     transition-duration: 300ms;
+  }
+  .duration-\[var\(--dxui-duration\,200ms\)\] {
+    --tw-duration: var(--dxui-duration,200ms);
+    transition-duration: var(--dxui-duration,200ms);
+  }
+  .duration-\[var\(--dxui-duration-fast\,135ms\)\] {
+    --tw-duration: var(--dxui-duration-fast,135ms);
+    transition-duration: var(--dxui-duration-fast,135ms);
+  }
+  .ease-\[var\(--dxui-ease\,ease-out\)\] {
+    --tw-ease: var(--dxui-ease,ease-out);
+    transition-timing-function: var(--dxui-ease,ease-out);
   }
   .ease-out {
     --tw-ease: var(--ease-out);
@@ -3484,6 +3511,9 @@
   .focus-visible\:outline-ring:focus-visible {
     outline-color: var(--ring);
   }
+  .focus-visible\:transition-none:focus-visible {
+    transition-property: none;
+  }
   .focus-visible\:outline-none:focus-visible {
     --tw-outline-style: none;
     outline-style: none;
@@ -3507,6 +3537,15 @@
   }
   .disabled\:opacity-50:disabled {
     opacity: 50%;
+  }
+  .disabled\:transition-none:disabled {
+    transition-property: none;
+  }
+  :where(:is(:disabled)) .in-\[\:disabled\]\:transition-none {
+    transition-property: none;
+  }
+  :where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:animate-none {
+    animation: none;
   }
   :where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:transition-none {
     transition-property: none;
@@ -3749,6 +3788,9 @@
     rotate: 180deg;
   }
   @media (prefers-reduced-motion: reduce) {
+    .motion-reduce\:animate-none {
+      animation: none;
+    }
     .motion-reduce\:transition-none {
       transition-property: none;
     }

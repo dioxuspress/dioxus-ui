@@ -72,5 +72,11 @@ interactive component follows the provider the same way.
 
 ## Accessibility Notes
 
+In the development version, a raised button changes depth over 135 ms.
+Set `--dxui-duration-fast` and `--dxui-ease` to change the timing.
+Set `data-dxui-motion="off"` on an ancestor to stop transitions and the
+spinner. The system reduced motion setting does the same. Keep a label
+such as “Saving” alongside the busy indicator.
+
 Use `disabled` for unavailable actions. Icon-only buttons should provide an
 accessible label, such as `aria-label`, through the consuming app.

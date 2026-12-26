@@ -110,7 +110,10 @@ async function controls(page) {
   await expect(custom).toHaveCSS("padding-left", "8px");
   await expect(custom).not.toHaveClass(/shadow-\[shadow:/);
   const action = view.locator(".tones button").first();
-  const depth = () => action.evaluate((node) => getComputedStyle(node).boxShadow);
+  const depth = () => action.evaluate((node) => {
+    for (const animation of node.getAnimations()) animation.finish();
+    return getComputedStyle(node).boxShadow;
+  });
   await page.mouse.move(0, 0);
   const idle = await depth();
   await action.hover();
