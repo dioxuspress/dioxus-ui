@@ -66,6 +66,49 @@ fn App() -> Element {
   }
 }
 
+// Only scroll the catalog. Native scrollIntoView can move the article too.
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen::prelude::wasm_bindgen(inline_js = r#"
+export function focusMain() {
+  const main = document.getElementById("site-main");
+  main.focus({ preventScroll: true });
+  main.scrollIntoView({ block: "start" });
+}
+// The first layout can precede the stylesheet or a breakpoint change.
+const catalogs = new ResizeObserver(entries => {
+  for (const { target: panel } of entries) {
+    const link = panel.querySelector('a[aria-current="page"]');
+    if (!link || !panel.clientHeight) continue;
+    const bounds = panel.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.top < bounds.top || item.bottom > bounds.bottom) {
+      panel.scrollTop += item.top - bounds.top - (panel.clientHeight - item.height) / 2;
+    }
+  }
+});
+export function stopTrackingCatalogs() {
+  catalogs.disconnect();
+}
+export function revealCurrentLink() {
+  catalogs.disconnect();
+  for (const panel of document.querySelectorAll("[data-site-catalog]")) {
+    catalogs.observe(panel);
+    if (panel.role === "dialog" && !panel.hidden) {
+      // Let the sheet's own focus scope choose its initial target.
+      panel.querySelector('a[aria-current="page"]')?.setAttribute("data-dxui-autofocus", "");
+    }
+  }
+}
+"#)]
+extern "C" {
+  #[wasm_bindgen::prelude::wasm_bindgen(js_name = focusMain)]
+  fn focus_main();
+  #[wasm_bindgen::prelude::wasm_bindgen(js_name = revealCurrentLink)]
+  fn reveal_current_link();
+  #[wasm_bindgen::prelude::wasm_bindgen(js_name = stopTrackingCatalogs)]
+  fn stop_tracking_catalogs();
+}
+
 /// The header, the catalog sidebar, and the routed page. The theme menu picks
 /// the system scheme, light, dark, or a preset (RFC 0057), which the
 /// `ThemeController` applies to the document root and remembers (RFC 0071);
@@ -78,24 +121,51 @@ fn Shell() -> Element {
   let current_lang = lang();
   let zh = current_lang == SiteLang::Zh;
 
+  #[cfg(target_arch = "wasm32")]
+  {
+    let route = use_route::<Route>();
+    let open = menu_open();
+    use_effect(use_reactive((&route, &open, &current_lang), |_| reveal_current_link()));
+    use_drop(stop_tracking_catalogs);
+  }
+
   rsx! {
     ThemeController { theme: theme(), on_theme_change: move |stored| theme.set(stored) }
     div {
       class: "min-h-screen bg-background text-foreground",
       "data-site-root": "",
       "data-site-lang": current_lang.code(),
+      a {
+        href: "#site-main",
+        // A hash change would clear the router's current-page marker.
+        onclick: move |event| {
+          event.prevent_default();
+          #[cfg(target_arch = "wasm32")]
+          focus_main();
+        },
+        class: "fixed start-3 top-3 z-50 -translate-y-24 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:translate-y-0",
+        if zh { "跳到正文" } else { "Skip to content" }
+      }
       header { class: "sticky top-0 z-40 border-b border-border bg-background",
-        div { class: "mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-4 sm:gap-3",
+        div { class: "mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-3 sm:gap-3 sm:px-4",
           Button {
-            class: "md:hidden",
+            class: "size-9 shrink-0 px-0 md:hidden",
             variant: ButtonVariant::Ghost,
             size: ButtonSize::Sm,
             "aria-label": if zh { "打开组件导航菜单" } else { "Open the component menu" },
             onclick: move |_| menu_open.set(true),
-            if zh { "菜单" } else { "Menu" }
+            svg {
+              class: "size-5",
+              view_box: "0 0 24 24",
+              stroke: "currentColor",
+              stroke_width: "2",
+              stroke_linecap: "round",
+              "aria-hidden": "true",
+              path { d: "M4 6h16M4 12h16M4 18h16" }
+            }
           }
           a {
-            class: "inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border bg-muted px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+            class: "hidden h-7 shrink-0 items-center gap-1 rounded-md border border-border bg-muted px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:inline-flex",
             href: current_lang.main_site_href(),
             "aria-label": if zh { "返回 DioxusPress 主站" } else { "Back to DioxusPress" },
             title: if zh { "返回 DioxusPress 主站" } else { "Back to DioxusPress main site" },
@@ -113,7 +183,7 @@ fn Shell() -> Element {
                 d: "M10 19l-7-7m0 0l7-7m-7 7h18",
               }
             }
-            span { class: "hidden sm:inline", "DioxusPress" }
+            span { class: "hidden lg:inline", "DioxusPress" }
           }
           Link {
             class: "whitespace-nowrap text-sm font-semibold tracking-tight sm:text-base",
@@ -231,16 +301,20 @@ fn Shell() -> Element {
       }
       div { class: "mx-auto flex max-w-6xl gap-8 px-4",
         aside { class: "sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto py-6 md:block",
+          "data-site-catalog": "",
           SiteNav {}
         }
-        main { class: "min-w-0 flex-1 py-8", Outlet::<Route> {} }
+        main { id: "site-main", tabindex: "-1", class: "min-w-0 flex-1 scroll-mt-14 py-8", Outlet::<Route> {} }
       }
       Sheet { open: menu_open(), on_open_change: move |open| menu_open.set(open),
         SheetOverlay {}
         SheetContent { class: "overflow-y-auto", side: SheetSide::Left,
+          "data-site-catalog": "",
           SheetTitle { class: "mb-4", if zh { "组件目录" } else { "Components" } }
           // A followed link bubbles here, so the menu closes on navigation.
-          div { onclick: move |_| menu_open.set(false), SiteNav {} }
+          if menu_open() {
+            div { onclick: move |_| menu_open.set(false), SiteNav {} }
+          }
         }
       }
     }
@@ -282,9 +356,15 @@ fn SiteNav() -> Element {
           href: lang.main_site_href(),
           if zh { "← 返回 DioxusPress 主站" } else { "← DioxusPress Home" }
         }
+        a { class: "{link} sm:hidden", href: "https://github.com/dioxuspress/dioxus-ui",
+          if zh { "GitHub 源码仓库" } else { "GitHub repository" }
+        }
       }
       section { class: "grid gap-1",
         h2 { class: "px-2 text-sm font-semibold", if zh { "页面区块" } else { "Blocks" } }
+        Link { class: link, active_class: active, to: Route::Blocks {},
+          if zh { "全部区块" } else { "All blocks" }
+        }
         for block in blocks::BLOCKS {
           Link {
             key: "{block.slug}",

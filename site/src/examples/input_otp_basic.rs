@@ -11,13 +11,13 @@ pub fn InputOtpBasicDemo() -> Element {
     InputOtp { class: "mt-2", length: 6, value: code(), on_value_change: move |value| code.set(value),
       InputOtpGroup {
         for index in 0..3 {
-          InputOtpSlot { key: "{index}", index }
+          InputOtpSlot { key: "{index}", index, class: "max-sm:w-8" }
         }
       }
       InputOtpSeparator {}
       InputOtpGroup {
         for index in 3..6 {
-          InputOtpSlot { key: "{index}", index }
+          InputOtpSlot { key: "{index}", index, class: "max-sm:w-8" }
         }
       }
       InputOtpHiddenInput { "aria-labelledby": "input-otp-basic-label" }

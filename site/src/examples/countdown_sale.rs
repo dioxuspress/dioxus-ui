@@ -24,9 +24,9 @@ pub fn CountdownSaleDemo() -> Element {
         Countdown { class: "text-foreground", remaining: remaining(), "aria-label": "Sale ends in" }
       }
       // countdown_parts gives the numbers for a layout with unit labels.
-      div { class: "flex gap-3", role: "timer", "aria-label": "Sale ends in",
+      div { class: "grid max-w-xs grid-cols-4 gap-1 sm:gap-3", role: "timer", "aria-label": "Sale ends in",
         for (value, unit) in [(parts.days, "days"), (parts.hours, "hours"), (parts.minutes, "min"), (parts.seconds, "sec")] {
-          div { key: "{unit}", class: "grid min-w-16 place-items-center rounded-md bg-muted px-3 py-2",
+          div { key: "{unit}", class: "grid place-items-center rounded-md bg-muted px-1 py-2",
             span { class: "text-3xl font-semibold tabular-nums", "{value:02}" }
             span { class: "text-xs text-muted-foreground", "{unit}" }
           }

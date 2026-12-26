@@ -15,8 +15,7 @@ const H1: &str = "text-3xl font-bold tracking-normal";
 const H2: &str = "mt-10 border-b border-border pb-2 text-xl font-semibold";
 const LEAD: &str = "mt-2 text-lg text-muted-foreground";
 const P: &str = "mt-4 leading-7";
-const CODE_BLOCK: &str =
-  "overflow-x-auto rounded-md border border-border bg-muted p-4 pe-20 font-mono text-sm";
+const CODE_BLOCK: &str = "max-h-[32rem] overflow-auto rounded-b-md border-t border-border bg-muted p-4 font-mono text-sm data-[site-block-source]:max-h-[44rem]";
 const INLINE_CODE: &str = "rounded bg-muted px-1.5 py-0.5 font-mono text-sm";
 const DOCS_URL: &str = concat!(env!("CARGO_PKG_REPOSITORY"), "/blob/main/docs/components");
 
@@ -109,8 +108,7 @@ async fn copy_text(text: String, mut result: Signal<Option<bool>>) {
   }
 }
 
-/// A button over a code block's corner that copies `text`; it reads
-/// "Copied" for two seconds, also announced through a status message.
+/// Copies `text` from the toolbar and announces the result for two seconds.
 #[component]
 fn CopyButton(text: String, label: String) -> Element {
   let mut result = use_signal(|| None::<bool>);
@@ -151,18 +149,24 @@ fn CopyButton(text: String, label: String) -> Element {
 }
 
 #[component]
-fn CodeBlock(code: String, #[props(default = "bash".to_string())] lang: String) -> Element {
+fn CodeBlock(
+  code: String,
+  #[props(default = "bash".to_string())] lang: String,
+  #[props(default)] copy_label: Option<String>,
+  #[props(extends = GlobalAttributes, extends = pre)] attributes: Vec<Attribute>,
+) -> Element {
   let zh = use_site_lang()() == SiteLang::Zh;
   let highlighted = highlight_html(&code, &lang);
+  let label = copy_label.unwrap_or_else(|| if zh { "复制代码" } else { "Copy code" }.to_string());
 
   rsx! {
-    div { class: "relative mt-4",
-      pre { class: CODE_BLOCK,
-        code { class: "language-{lang}", dangerous_inner_html: highlighted }
+    div { class: "relative mt-4 rounded-md border border-border",
+      div { class: "flex min-h-12 items-center ps-4 pe-24 font-mono text-xs font-medium text-muted-foreground",
+        "{lang}"
       }
-      CopyButton {
-        text: code.clone(),
-        label: if zh { "复制代码".to_string() } else { "Copy code".to_string() },
+      CopyButton { text: code, label }
+      pre { class: CODE_BLOCK, ..attributes,
+        code { class: "language-{lang}", dangerous_inner_html: highlighted }
       }
     }
   }
@@ -648,16 +652,13 @@ pub fn BlockPage(slug: String) -> Element {
             BlockRender { slug: block.slug }
           }
         }
-        TabsContent { value: "code", class: "relative",
-          pre { class: "{CODE_BLOCK} max-h-[44rem]", tabindex: "0", "data-site-block-source": "",
-            code {
-              class: "language-rust",
-              dangerous_inner_html: highlight_html(block.source, "rust"),
-            }
-          }
-          CopyButton {
-            text: block.source.to_string(),
-            label: if zh {
+        TabsContent { value: "code",
+          CodeBlock {
+            code: block.source,
+            lang: "rust",
+            tabindex: "0",
+            "data-site-block-source": "",
+            copy_label: if zh {
               format!("复制 {} 源码", block.title)
             } else {
               format!("Copy {} source", block.title)
@@ -779,21 +780,17 @@ fn ExampleCard(index: usize) -> Element {
         }
         TabsContent {
           value: "preview",
-          class: "rounded-md border border-border p-6",
+          class: "rounded-md border border-border p-3 sm:p-6",
           div { "data-site-example-preview": "",
             DensityProvider { density: density(), ExampleRender { index } }
           }
         }
-        TabsContent { value: "code", class: "relative",
-          pre { class: "{CODE_BLOCK} max-h-[32rem]", "data-site-example-source": "",
-            code {
-              class: "language-rust",
-              dangerous_inner_html: highlight_html(&source, "rust"),
-            }
-          }
-          CopyButton {
-            text: source.clone(),
-            label: if zh {
+        TabsContent { value: "code",
+          CodeBlock {
+            code: source,
+            lang: "rust",
+            "data-site-example-source": "",
+            copy_label: if zh {
               format!("复制 {} 源码", shown_title)
             } else {
               format!("Copy {} source", example.title)

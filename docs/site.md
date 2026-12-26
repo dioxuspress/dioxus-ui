@@ -15,6 +15,17 @@ The next design keeps live previews and source together. See
 browser verification. The [current tasks](../TODOs.md#active-plan) are M229,
 M230, M234 and M235. The milestone notes below describe earlier iterations.
 
+## Keyboard and narrow screens
+
+Press Tab once for **Skip to content** or **跳到正文**. Enter moves focus
+to the main article without changing the route. The catalog scrolls
+independently to the current page. On phones the menu holds the links to
+DioxusPress, GitHub and all blocks. Theme and language stay in the header.
+
+Each code sample has a toolbar above its scroll area. Copy always takes
+the entire sample, including lines outside the visible area. Check both
+languages with `npm run verify:site -- --navigation`.
+
 ## Example dependencies
 
 Add one file per demo in `site/src/examples`. Register its component,

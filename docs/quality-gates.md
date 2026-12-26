@@ -618,7 +618,7 @@ error, a route that renders the not found page or the wrong component, text
 below the WCAG AA contrast minimum in the light or dark theme, an axe-core
 violation of the WCAG 2.1 A and AA and best-practice rules in either theme
 ([RFC 0054](rfcs/0054-automated-accessibility-audit.md)), or a sideways
-scroll at 375px. Each component page must render exactly the examples
+scroll at 320 or 375 px. Each component page must render exactly the examples
 `site/src/examples/mod.rs` lists for it, each with a drawn preview and a Code
 tab whose source defines the rendered demo component. Every catalog component must have at
 least one example, and no example may name a component outside the catalog. It also checks that unknown
@@ -626,6 +626,12 @@ routes render the not found page,
 that the header toggle switches the theme, and that the catalog menu opens and
 navigates below `md`. It needs Playwright Chromium and is not part of the
 release gate.
+
+Use `npm run verify:site -- --navigation` for the first Tab stop, the
+skip link, the current page in both catalogs, and mobile theme, language
+and Copy actions. It visits all 117 routes through client navigation at
+320 and 375 px in both languages and checks for page overflow and Copy
+buttons overlapping code. The code itself can scroll horizontally.
 
 Use `npm run verify:site -- --csp` for just the Web script checks.
 They verify the response policy and catch policy violations and page

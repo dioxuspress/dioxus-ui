@@ -13,11 +13,12 @@ import {
 
 // Visits every component site route (RFC 0052) and fails on a console error,
 // a route that renders the not found page, low text contrast or an axe-core
-// violation (RFC 0054) in either theme, or a sideways scroll at 375px. Every
+// violation (RFC 0054) in either theme, or horizontal overflow at 320 or 375px. Every
 // theme preset (RFC 0057) gets the same contrast and axe-core checks on the
 // pages in `presetPages`, chosen through the header theme menu.
 const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45241 });
 const scriptsOnly = process.argv.includes("--csp");
+const navigationOnly = process.argv.includes("--navigation");
 const contrastOnly = process.argv.includes("--contrast");
 const viewport = { width: 1280, height: 900 };
 // Blocks (RFC 0073), one route each.
@@ -392,6 +393,89 @@ async function checkEvalRefused(browser) {
   }
 }
 
+async function checkNavigation(page) {
+  await visit(page, "/components/dialog");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("main [data-site-copy]").first()).toBeFocused();
+  const sidebar = page.locator("aside");
+  await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
+  await sidebar.getByRole("link", { name: "Installation", exact: true }).click();
+  await expect(page.locator('[data-site-page="getting-started"]')).toBeVisible();
+  await visit(page, "/components/validator");
+  await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
+  assert.equal(await page.evaluate(() => scrollY), 0);
+
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await visit(page, "/components/dialog?lang=en");
+    await expect(page.locator("[data-site-lang-toggle]")).toBeInViewport({ ratio: 1 });
+    await page.locator("[data-site-lang-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await page.locator("#site-theme").selectOption("dark");
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await page.getByRole("button", { name: "打开组件导航菜单" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
+    await expect(sheet.locator('[aria-current="page"]')).toBeFocused();
+    await expect(sheet.getByRole("link", { name: /GitHub/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("button", { name: "打开组件导航菜单" })).toBeFocused();
+    const card = page.locator('[data-example-module="dialog_form"]');
+    await card.getByRole("tab", { name: "代码", exact: true }).click();
+    const pre = card.locator("[data-site-example-source]");
+    const button = pre.locator("..").locator("[data-site-copy]");
+    await pre.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+    expect(await pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await button.click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await pre.textContent());
+    const control = await button.boundingBox();
+    expect(control.y + control.height).toBeLessThanOrEqual((await pre.boundingBox()).y);
+    await page.locator("#site-theme").selectOption("system");
+    for (const lang of ["en", "zh"]) {
+      await visit(page, "/?lang=" + lang);
+      await expect(page.locator("[data-site-root]")).toHaveAttribute("data-site-lang", lang);
+      // Follow actual router links, including those in the collapsed rail.
+      // The sheet and its focus behavior are exercised separately above.
+      const failures = await page.evaluate(async (routes) => {
+        const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+        const links = [...document.querySelectorAll("aside a, header a")];
+        const failures = [];
+        for (const { path, page, slug, block } of routes) {
+          const link = links.find((a) => a.origin === location.origin && a.pathname === path);
+          if (!link) throw new Error("Missing catalog link " + path);
+          link.click();
+          await frame();
+          await frame();
+          const article = document.querySelector("main [data-site-page]")?.dataset;
+          if (article?.sitePage !== page || article.component !== slug || article.block !== block) {
+            throw new Error("Wrong route " + path);
+          }
+          const root = document.documentElement;
+          if (root.scrollWidth > root.clientWidth) failures.push([path, root.scrollWidth]);
+          for (const button of document.querySelectorAll("main [data-site-copy]")) {
+            const rect = button.getBoundingClientRect();
+            if (!rect.width) continue;
+            const pre = button.parentElement.querySelector("pre")?.getBoundingClientRect();
+            if (!pre || rect.bottom > pre.top || rect.right > root.clientWidth) failures.push([path, "Copy"]);
+          }
+        }
+        return failures;
+      }, routes);
+      assert.deepEqual(failures, [], `${lang} at ${width}px: ${JSON.stringify(failures.slice(0, 10))}`);
+      console.log(`${lang} at ${width}px: ${routes.length} routes fit`);
+    }
+  }
+  await page.setViewportSize(viewport);
+  await visit(page, "/?lang=en");
+}
+
 async function run() {
   const browser = await launchBrowser("scripts/site-verify.mjs");
   try {
@@ -400,13 +484,21 @@ async function run() {
       locale: "en-US",
       permissions: ["clipboard-read", "clipboard-write"],
     });
-    if (!contrastOnly) {
+    if (!contrastOnly && !navigationOnly) {
       await checkEvalRefused(browser);
       const scripts = await context.newPage();
       await checkSiteScripts(scripts, await watchSite(scripts));
       await scripts.close();
       console.log("Strict site CSP passed (eval control, countdown, navigation, theme, clipboard and denial)");
       if (scriptsOnly) return;
+    }
+    if (!contrastOnly) {
+      const navigation = await context.newPage();
+      const navErrors = await watchSite(navigation);
+      await checkNavigation(navigation);
+      assert.deepEqual(navErrors, []);
+      await navigation.close();
+      if (navigationOnly) return;
     }
     const page = await context.newPage();
     const errors = await watchSite(page);
@@ -841,7 +933,7 @@ async function run() {
 try {
   await server.ready();
   await run();
-  if (!scriptsOnly) console.log(contrastOnly
+  if (!scriptsOnly && !navigationOnly) console.log(contrastOnly
     ? `site contrast passed (two Badge visits, ${presets.length} presets, transition and failure checks)`
     : `site verification passed (${routes.length} routes, ${examples.length} examples, ${presets.length} presets on ${presetPages.length} pages)`,
   );
