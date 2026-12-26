@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 22 of 30 tasks complete (M228–M235).
+- Active plan: 23 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M233.3, audit ongoing and decorative effects.
+- Next: M233.4, decide whether to extract a standalone motion component.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -325,11 +325,17 @@ M232.2. Compare delivery with M231.1.
     fixtures and ten macOS WebView scenarios. iOS 27.0 stopped before
     mount with the UIScene launch failure. Android had no emulator.
     Scoped CSS, generated copies and workspace gates passed.
-- TODO M233.3 Audit ongoing and decorative effects
+- DONE M233.3 Audit ongoing and decorative effects
   - Cover TextRotate, Swap, Carousel, Hover3D, Aura, Skeleton and loaders.
     Test a clickable child under Hover3D before deciding how to fix it.
   - Exit: no lost pointer or keyboard actions, orphan work or decorative
     motion under reduction. Meaningful busy and timer states remain legible.
+  - DONE (`61dc7313`). A transparent span intercepted the Hover3D click.
+    Keyboard, mouse and touch now reach the child in both engines.
+    All 13 animations stop with either preference and release on
+    navigation. Both TextRotate delivery modes, workspace, copies and
+    class overrides passed. Paired optimized Button code grew 121 gzip
+    bytes in crate mode and 128 in copy mode since M232.3.
 - TODO M233.4 Decide whether to extract a standalone motion component
   - Try Fade or Slide as a recipe in two screens and apply the
     [demand check](docs/roadmap.md#motion-demand).
