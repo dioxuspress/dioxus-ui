@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 7 of 30 tasks complete (M228–M235).
+- Active plan: 8 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
-- Next: M229.4, guard install versions and run fresh Web apps.
+- Next: M230.1, stabilize the preset contrast check.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -124,12 +124,18 @@ and M229.3 consume M229.1. M229.4 checks the complete experience.
     2021 smoke test caught 21 edition errors before the fix. The missing
     Label, missing Switch and stale crate import checks failed as expected.
     Both clipboard gates, workspace tests and `npm run verify` passed.
-- TODO M229.4 Prevent stale install versions in published docs
+- DONE M229.4 Prevent stale install versions in published docs
   - Derive the supported requirement from Cargo and align the component
     Markdown, EN/ZH guides, README files and site. Verify both modes.
   - Exit: `npm run verify:docs` rejects a stale `0.6` component install
     line. The displayed Dialog form and DataTable users demos run in fresh
     projects with the shown setup.
+  - DONE (`78ac8a58`). A stale Dialog install failed `npm run verify:docs` by path.
+    Restoring the Cargo requirement passed. Both `--run` modes
+    built and exercised fresh Dialog and DataTable Web projects from
+    EN/ZH clipboard text with compiled CSS under strict CSP. Workspace
+    tests, Clippy and `npm run verify` passed. The separate full site
+    check reproduced the Acid Badge timing failure tracked by M230.1.
 
 ### M230 Site reliability
 
