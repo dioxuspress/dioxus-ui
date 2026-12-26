@@ -408,16 +408,12 @@ fn use_slider_pointer(
         let next = state.with_value(value).value;
         match kind.as_str() {
           "change" => {
-            if next != state.value
-              && let Some(handler) = on_value_change
-            {
+            if let Some(handler) = on_value_change.filter(|_| next != state.value) {
               handler.call(next);
             }
           }
           "commit" => {
-            if next != state.value
-              && let Some(handler) = on_value_change
-            {
+            if let Some(handler) = on_value_change.filter(|_| next != state.value) {
               handler.call(next);
             }
             if let Some(handler) = on_value_commit {
@@ -565,16 +561,12 @@ pub fn RangeSlider(
         let next = range_slider_values(values, thumb, target, min, max, step, gap);
         match kind.as_str() {
           "change" => {
-            if next != values
-              && let Some(handler) = on_value_change
-            {
+            if let Some(handler) = on_value_change.filter(|_| next != values) {
               handler.call(next);
             }
           }
           "commit" => {
-            if next != values
-              && let Some(handler) = on_value_change
-            {
+            if let Some(handler) = on_value_change.filter(|_| next != values) {
               handler.call(next);
             }
             if let Some(handler) = on_value_commit {

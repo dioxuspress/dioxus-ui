@@ -59,6 +59,7 @@ fn App() -> Element {
   // Resolve `?lang=` before `Router::<Route>` mounts: Dioxus Router normalizes
   // unknown query strings via `history.replaceState` during `Router` setup.
   use_context_provider(|| Signal::new(i18n::detect_initial_lang()));
+  use_context_provider(|| Signal::new(pages::InstallMode::Crate));
   rsx! {
     document::Stylesheet { href: SITE_CSS }
     Router::<Route> {}

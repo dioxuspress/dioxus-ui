@@ -6,13 +6,48 @@
 
 use dioxus::prelude::*;
 
+include!("../copy_imports.rs");
+
+struct CopySetup {
+  imports: &'static str,
+  script: bool,
+}
+
 pub struct Example {
   pub module: &'static str,
   pub slug: &'static str,
   pub features: &'static [&'static str],
   pub title: &'static str,
   pub source: &'static str,
+  copy: CopySetup,
   pub render: fn() -> Element,
+}
+
+impl Example {
+  pub fn local_source(&self) -> String {
+    // The catalog generator verifies exactly one flat component import.
+    let Some((before, rest)) = self.source.split_once("use dioxus_shadcn::") else {
+      unreachable!("the catalog checks the component import")
+    };
+    let Some((_, after)) = rest.split_once(';') else {
+      unreachable!("the catalog checks the entire import statement")
+    };
+    format!("pub mod components {{\n  pub mod ui;\n}}\n\n{before}{}{after}", self.copy.imports)
+  }
+
+  pub fn local_manifest(&self) -> &'static str {
+    if self.copy.script {
+      r#"[dependencies]
+dioxus = "0.7"
+serde = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+serde_json = "1"
+wasm-bindgen = "0.2""#
+    } else {
+      "[dependencies]\ndioxus = \"0.7\""
+    }
+  }
 }
 
 macro_rules! examples {
@@ -26,6 +61,7 @@ macro_rules! examples {
         features: &[$slug, $($($extra),+)?],
         title: $title,
         source: include_str!(concat!(stringify!($module), ".rs")),
+        copy: copy_setup!($module),
         render: $module::$demo,
       },)*
     ];

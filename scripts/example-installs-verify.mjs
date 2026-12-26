@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // Each Cargo invocation has one example and exactly its declared features.
 // Sharing a target cache is safe. A single workspace build would unify features.
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { siteExamples } from "./docs-catalog-builder.mjs";
+import { sourceCopies } from "./docs-catalog-builder.mjs";
 
-const all = siteExamples();
+const { examples: all, roots } = sourceCopies();
+const wiring = "pub mod components {\n  pub mod ui;\n}\n\n";
 const selected = new Set(process.argv.slice(2));
 const clipboard = selected.delete("--clipboard");
+const sourceCopy = selected.delete("--copy");
 for (const name of selected) {
   if (!all.some((example) => example.module === name)) throw new Error(`Unknown example: ${name}`);
 }
@@ -42,18 +44,33 @@ async function copiedExamples() {
         await page.locator(`[data-site-lang="${lang}"] main [data-component="${slug}"]`).waitFor();
         const bare = page.locator("main pre code.language-toml").first();
         await expect(bare).toContainText(`features = ["${slug}"]`);
-        for (const { module, features } of examples.filter((example) => example.slug === slug)) {
+        for (const example of examples.filter((example) => example.slug === slug)) {
+          const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
+          if (sourceCopy) {
+            const mode = card.locator('[data-example-mode="source"]');
+            await expect(mode).toBeVisible();
+            if (await mode.getAttribute("aria-pressed") !== "true") await mode.click();
+            await expect(page.locator('[data-example-mode="source"][aria-pressed="false"]')).toHaveCount(0);
+          }
           const setup = card.locator("[data-example-cargo]");
           await expect(setup.locator("summary")).toBeVisible();
           await setup.locator("summary").click();
-          const manifest = await copy(setup.locator("[data-site-copy]"), setup.locator("pre code"));
-          assert.ok(manifest.includes(`version = "${version}"`), module);
-          assert.deepEqual(JSON.parse(/^features = (.+)$/m.exec(manifest)[1]), features, module);
+          const cargo = setup.locator("[data-example-manifest]");
+          const manifest = await copy(cargo.locator("[data-site-copy]"), cargo.locator("pre code"));
+          if (sourceCopy) {
+            const shell = setup.locator("[data-example-commands]");
+            const commands = await copy(shell.locator("[data-site-copy]"), shell.locator("pre code"));
+            assert.equal(commands, `dxui init\ndxui add ${features.join(" ")}`, module);
+            assert.equal(manifest, sourceManifest(example.script), module);
+          } else {
+            assert.ok(manifest.includes(`version = "${version}"`), module);
+            assert.deepEqual(JSON.parse(/^features = (.+)$/m.exec(manifest)[1]), features, module);
+          }
           await card.getByRole("tab", { name: lang === "zh" ? "代码" : "Code", exact: true }).first().click();
           const source = card.locator("[data-site-example-source]");
           const body = await copy(source.locator("..").locator("[data-site-copy]"), source);
-          assert.equal(body, readFileSync(`site/src/examples/${module}.rs`, "utf8"), module);
+          assert.equal(body, sourceCopy ? wiring + example.body : readFileSync(`site/src/examples/${module}.rs`, "utf8"), module);
           if (lang === "zh") assert.deepEqual({ manifest, body }, copied.get(module), module);
           copied.set(module, { manifest, body });
         }
@@ -67,18 +84,42 @@ async function copiedExamples() {
   }
 }
 
+function sourceManifest(script) {
+  return `[dependencies]
+dioxus = "0.7"` + (script ? `
+serde = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+serde_json = "1"
+wasm-bindgen = "0.2"` : "");
+}
+
+function buildCli() {
+  const output = execFileSync("cargo", ["build", "-p", "dioxus-shadcn-cli", "--message-format=json"], { encoding: "utf8" });
+  return output.trim().split("\n").map((line) => JSON.parse(line)).find((item) => item.target?.name === "dxui" && item.executable).executable;
+}
+
 const copied = clipboard ? await copiedExamples() : null;
+const cli = sourceCopy && buildCli();
+const standalone = sourceCopy && !clipboard && !selected.size ? roots : [];
+const mode = sourceCopy ? "copy" : "crate";
 const root = mkdtempSync(join(tmpdir(), "dxui-example-installs-"));
 const crate = join(process.cwd(), "crates/dioxus-shadcn");
 const failures = [];
 try {
-  for (const { module, demo, features } of examples) {
-    const cwd = join(root, module);
-    mkdirSync(cwd);
+  let wasm = 0;
+  for (const example of [...examples, ...standalone]) {
+    const { module, demo, features, script, block } = example;
+    const cwd = join(root, demo ? "examples" : "roots", module);
+    mkdirSync(join(cwd, "src"), { recursive: true });
+    if (cli) {
+      execFileSync(cli, ["init"], { cwd });
+      execFileSync(cli, ["add", ...features], { cwd });
+    }
     copyFileSync("Cargo.lock", join(cwd, "Cargo.lock"));
     const recipe = copied?.get(module);
     const path = `path = ${JSON.stringify(crate)}`;
-    const dependencies = recipe
+    const dependencies = sourceCopy ? recipe?.manifest ?? sourceManifest(script) : recipe
       ? recipe.manifest.replace(`version = "${version}"`, path)
       : `[dependencies]
 dioxus = "0.7"
@@ -86,31 +127,40 @@ dioxus-shadcn = { ${path}, default-features = false, features = ${JSON.stringify
     writeFileSync(join(cwd, "Cargo.toml"), `[package]
 name = "dxui-${module.replaceAll("_", "-")}"
 version = "0.0.0"
-edition = "2024"
+edition = "${sourceCopy && !demo ? "2021" : "2024"}"
 
 [workspace]
 
-[lib]
-path = "lib.rs"
-
 ${dependencies}
 `);
-    const source = recipe?.body ?? readFileSync(`site/src/examples/${module}.rs`, "utf8");
-    writeFileSync(join(cwd, "lib.rs"), `${source}\nconst _: fn() -> dioxus::prelude::Element = ${demo};\n`);
-    const result = spawnSync("cargo", ["check", "--quiet", "--offline", "--color", "never"], {
-      cwd,
-      env: { ...process.env, CARGO_INCREMENTAL: "0", CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR || join(root, "target") },
-      encoding: "utf8",
-    });
-    if (result.error) throw result.error;
-    if (result.status !== 0) {
-      console.error(`[crate] ${module} (${features.join(", ")})\n${result.stderr}`);
-      failures.push(module);
-      if (!result.stderr.includes("error[")) break;
+    const source = recipe?.body ?? (sourceCopy
+      ? wiring + (example.body ?? (block ? "pub mod blocks;\n" : ""))
+      : readFileSync(`site/src/examples/${module}.rs`, "utf8"));
+    if (sourceCopy) assert.doesNotMatch(source, /^use dioxus_shadcn/m, module);
+    const checkDemo = demo ? `\nconst _: fn() -> dioxus::prelude::Element = ${demo};\n` : "";
+    writeFileSync(join(cwd, "src/lib.rs"), source + checkDemo);
+    const targets = [[]];
+    if (demo && (script || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source))) {
+      targets.push(["--target", "wasm32-unknown-unknown"]);
+    }
+    for (const target of targets) {
+      const result = spawnSync("cargo", ["check", "--quiet", "--offline", "--color", "never", ...target], {
+        cwd,
+        env: { ...process.env, CARGO_INCREMENTAL: "0", CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR || join(root, "target") },
+        encoding: "utf8",
+      });
+      if (result.error) throw result.error;
+      if (result.status !== 0) {
+        console.error(`[${mode}] ${module} (${features.join(", ")}) ${target.join(" ")}\n${result.stderr}`);
+        failures.push(module);
+        if (!result.stderr.includes("error[")) throw new Error(`${module}: Cargo check failed`);
+        break;
+      }
+      if (target.length) wasm++;
     }
   }
-  if (failures.length) throw new Error(`Isolated crate installs failed: ${failures.join(", ")}`);
-  console.log(`Isolated crate installs passed (${examples.length}/${all.length} examples${clipboard ? ", EN/ZH clipboard, strict CSP" : ""})`);
+  if (failures.length) throw new Error(`Isolated ${mode} installs failed: ${failures.join(", ")}`);
+  console.log(`Isolated ${mode} installs passed (${examples.length}/${all.length} examples, ${wasm} WASM, ${standalone.length} roots${clipboard ? ", EN/ZH clipboard, strict CSP" : ""})`);
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

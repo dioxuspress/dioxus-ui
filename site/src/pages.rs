@@ -671,23 +671,59 @@ fn BlockRender(slug: &'static str) -> Element {
   }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub enum InstallMode {
+  Crate,
+  Source,
+}
+
 /// One example: its live preview, or its source on the Code tab.
 #[component]
 fn ExampleCard(index: usize) -> Element {
   let lang = use_site_lang()();
   let zh = lang == SiteLang::Zh;
   let mut density = use_signal(|| UiDensity::Comfortable);
+  let mut mode = use_context::<Signal<InstallMode>>();
   let Some(example) = EXAMPLES.get(index) else {
     return rsx! {};
   };
   let shown_title = i18n::example_title(lang, example.title);
-  let manifest = example_manifest(example.features);
+  let local = mode() == InstallMode::Source;
+  let commands = format!("dxui init\ndxui add {}", example.features.join(" "));
+  let manifest =
+    if local { example.local_manifest().to_string() } else { example_manifest(example.features) };
+  let source = if local { example.local_source() } else { example.source.to_string() };
 
   rsx! {
     section { class: "mt-6", "data-site-example": example.title,
       "data-example-module": example.module,
       "data-example-features": example.features.join(","),
-      h3 { class: "font-semibold", "{shown_title}" }
+      div { class: "flex flex-wrap items-center justify-between gap-2",
+        h3 { class: "font-semibold", "{shown_title}" }
+        div {
+          class: "inline-flex rounded-md border border-border p-0.5 text-xs font-medium",
+          role: "group",
+          "aria-label": if zh { "示例接入方式" } else { "Example installation" },
+          for (value, key, label) in [
+            (InstallMode::Crate, "crate", "Crate"),
+            (InstallMode::Source, "source", if zh { "拷贝源码" } else { "Source copy" }),
+          ] {
+            button {
+              key: "{key}",
+              r#type: "button",
+              class: if mode() == value {
+                "min-h-9 rounded-sm bg-foreground px-3 text-background"
+              } else {
+                "min-h-9 rounded-sm px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
+              },
+              "data-example-mode": key,
+              "aria-pressed": if mode() == value { "true" } else { "false" },
+              onclick: move |_| mode.set(value),
+              "{label}"
+            }
+          }
+        }
+      }
       Tabs { class: "mt-3", default_value: "preview",
         div { class: "flex flex-wrap items-center justify-between gap-2",
           TabsList {
@@ -739,11 +775,11 @@ fn ExampleCard(index: usize) -> Element {
           pre { class: "{CODE_BLOCK} max-h-[32rem]", "data-site-example-source": "",
             code {
               class: "language-rust",
-              dangerous_inner_html: highlight_html(example.source, "rust"),
+              dangerous_inner_html: highlight_html(&source, "rust"),
             }
           }
           CopyButton {
-            text: example.source.to_string(),
+            text: source.clone(),
             label: if zh {
               format!("复制 {} 源码", shown_title)
             } else {
@@ -773,7 +809,23 @@ fn ExampleCard(index: usize) -> Element {
             {example.features.join(", ")}
           }
         }
-        div { class: "relative border-t border-border",
+        if local {
+          div { class: "relative border-t border-border", "data-example-commands": "",
+            div { class: "flex min-h-12 items-center ps-4 pe-24 text-xs leading-5",
+              Link { class: "font-medium underline underline-offset-4", to: Route::GettingStarted {},
+                if zh { "安装 CLI 并配置样式" } else { "Install the CLI and set up styles" }
+              }
+            }
+            CopyButton {
+              text: commands.clone(),
+              label: if zh { format!("复制{shown_title}的命令") } else { format!("Copy commands for {shown_title}") },
+            }
+            pre { class: "bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+              code { class: "language-bash", dangerous_inner_html: highlight_html(&commands, "bash") }
+            }
+          }
+        }
+        div { class: "relative border-t border-border", "data-example-manifest": "",
           div { class: "flex min-h-12 items-center ps-4 pe-24 font-mono text-xs font-medium",
             "Cargo.toml"
           }
@@ -785,7 +837,11 @@ fn ExampleCard(index: usize) -> Element {
             code { class: "language-toml", dangerous_inner_html: highlight_html(&manifest, "toml") }
           }
           p { class: "px-4 py-3 text-xs leading-5 text-muted-foreground",
-            if zh {
+            if local && zh {
+              "合并依赖后，将「代码」粘贴到 src/main.rs。已有 components 模块时，只需在其中声明一次 pub mod ui;。"
+            } else if local {
+              "Merge dependencies and paste Code into src/main.rs. If components already exists, declare pub mod ui; there just once."
+            } else if zh {
               "已有依赖项时，将上方列出的 features 合并到现有配置中。"
             } else {
               "If these dependencies are already in your project, add the listed features to your existing configuration."

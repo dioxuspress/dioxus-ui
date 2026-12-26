@@ -72,9 +72,8 @@ pub(crate) fn use_dialog_label_part(part: DialogLabelPart) -> Option<String> {
   });
   use_drop(move || {
     // The content may already be gone when the whole dialog unmounts.
-    if let Some(labels) = labels
-      && let Ok(mut flag) = labels.flag(part).try_write()
-    {
+    let Some(labels) = labels else { return };
+    if let Ok(mut flag) = labels.flag(part).try_write() {
       *flag = false;
     }
   });

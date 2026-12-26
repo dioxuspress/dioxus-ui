@@ -31,8 +31,20 @@ its own dependency graph. In the live example, expand **Dependencies**
 project already uses either crate, merge the features into its existing
 entry. The preview and Code tabs share one dependency list.
 
+Select **Source copy** (**拷贝源码**) to switch all examples, including
+those on the next page. The setup now includes `dxui init` and a single
+`dxui add` for this example. Only examples that pull in `script.rs` need
+the extra dependencies. Code includes the module declaration for a fresh
+crate root. Keep just one declaration if you combine several examples.
+
+Keep a single flat `use dioxus_shadcn::…;` in the demo. Run `npm run site:catalog`
+after changing imports, public re-exports or CLI dependencies. It generates
+only the replacement imports and the script flag in `site/src/copy_imports.rs`.
+Both paths use the same function body, including the preview's strings.
+
 Run `npm run verify:example-installs` for every
-example or append `-- dialog_form sheet_filter` for a focused check. See
+example. Add `-- --copy` to check local modules or `-- dialog_form sheet_filter`
+for a focused check. See
 the [quality gate](quality-gates.md#isolated-site-examples).
 
 ## M179 Component Site Shell

@@ -36,6 +36,12 @@ fixture uses edition 2024. For M229.3, check the edition of the destination
 project and reconcile the [earlier 2021 compatibility goal](0066-template-parity.md)
 with the published setup and the editions actually exercised.
 
+M229.3 reproduced 21 edition errors in nine generated files and removed
+the let chains from the shared code and templates. The aggregate smoke
+project now checks edition 2021 on both targets. Independent component
+and block roots use 2021 and examples use 2024. This preserves the edition
+goal without changing the compiler version required by the workspace.
+
 | Selected item | Crate features the example needs | Source command after setup |
 | --- | --- | --- |
 | Bare Dialog | `dialog` | `dxui add dialog` |

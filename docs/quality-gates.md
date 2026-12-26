@@ -94,7 +94,8 @@ component export or Cargo feature. Fetch the workspace dependencies first.
 Each module is copied into a separate temporary Rust 2024 library outside
 the workspace with Dioxus 0.7 and a path dependency on the styled crate.
 The check seeds each project with the workspace lockfile and runs
-`cargo check --offline` on the host. No site-wide features are enabled.
+`cargo check --offline` on the host. Examples with a page script also
+build for `wasm32-unknown-unknown`. No site-wide features are enabled.
 By default a shared temporary target cache is removed on exit. An explicit
 `CARGO_TARGET_DIR` keeps the build cache across runs.
 
@@ -111,6 +112,15 @@ copies each dependency section and Rust source, and compares the clipboard
 contents with the displayed text. It replaces the version requirement with
 the local crate path before compiling the five projects. To try another
 example, append its module name after `--clipboard`.
+
+Use `npm run verify:example-installs -- --copy` for the source path.
+It builds the local CLI and runs `dxui init` and `dxui add` in a separate
+directory per example without any shadcn crate dependency. An unfiltered
+run also checks each component and block on its own under Rust 2021.
+The aggregate generated fixture checks that edition on the host and Web
+and a Rust 2024 binary. These are edition checks with the workspace
+toolchain. Add `--clipboard` to the copy command for the bilingual
+Dialog and DataTable clipboard check, including the exact CLI arguments.
 
 ## Example Smoke Gate
 

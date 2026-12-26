@@ -195,6 +195,66 @@ export function siteExamples(repoRoot = defaultRepoRoot) {
   return examples;
 }
 
+// Resolve only the imports at the start of each demo. The rest of the file,
+// including code in string literals, must still be the live example's body.
+export function sourceCopies(repoRoot = defaultRepoRoot) {
+  const cli = join(repoRoot, "crates/dioxus-shadcn-cli");
+  const entries = new Map();
+  for (const dir of ["registry", "helpers", "blocks"]) {
+    for (const file of readdirSync(join(cli, dir))) {
+      if (file === "schema.json" || !file.endsWith(".json")) continue;
+      const entry = JSON.parse(readFileSync(join(cli, dir, file), "utf8"));
+      entries.set(entry.name, { ...entry, dir });
+    }
+  }
+  function needsScript(features) {
+    const deps = new Set(features);
+    for (const name of deps) {
+      for (const dep of entries.get(name).dependencies) deps.add(dep);
+    }
+    return deps.has("script");
+  }
+  // The crate's public re-exports already resolve aliases such as
+  // OverlaySide as TooltipSide and distinguish calendar from calendar_grid.
+  const lib = readFileSync(join(repoRoot, "crates/dioxus-shadcn/src/lib.rs"), "utf8");
+  const exports = new Map();
+  for (const [, owner, list] of lib.matchAll(/^pub use (\w+)::\{([^}]+)\};/gm)) {
+    for (const item of list.split(",").map((part) => part.trim()).filter(Boolean)) {
+      const name = item.split(" as ").at(-1);
+      if (exports.has(name)) throw new Error("Ambiguous example export: " + name);
+      exports.set(name, { owner, item });
+    }
+  }
+  const examples = siteExamples(repoRoot).map((example) => {
+    const { module, features } = example;
+    const source = readFileSync(join(repoRoot, "site/src/examples", module + ".rs"), "utf8");
+    const matches = [...source.matchAll(/^use dioxus_shadcn::([\w\s,{}]+);/gm)];
+    if (matches.length !== 1) throw new Error(module + ": expected one flat dioxus_shadcn import");
+    const groups = new Map();
+    for (const name of matches[0][1].replace(/[{}\s]/g, "").split(",").filter(Boolean)) {
+      const entry = exports.get(name);
+      if (!entry) throw new Error(module + ": unknown import " + name);
+      // Primitive types are inlined separately into each copied control.
+      const owner = entry.owner === "dioxus_shadcn_primitives"
+        ? example.slug.replaceAll("-", "_") : entry.owner;
+      if (!groups.has(owner)) groups.set(owner, []);
+      groups.get(owner).push(entry.item);
+    }
+    const imports = [...groups].map(([owner, items]) => {
+      const names = items.length === 1 ? items[0] : "{" + items.join(", ") + "}";
+      return "use crate::components::ui::" + owner + "::" + names + ";";
+    }).join("\n");
+    const body = source.replace(matches[0][0], imports);
+    return { ...example, imports, body, script: needsScript(features) };
+  });
+  const roots = [...entries.values()]
+    .filter(({ dir }) => dir !== "helpers")
+    .map(({ name, files }) => ({
+      module: name, features: [name], script: needsScript([name]), block: files[0].target.startsWith("src/blocks/"),
+    }));
+  return { examples, roots };
+}
+
 function parseLibModules(repoRoot) {
   const lib = readFileSync(join(repoRoot, "crates/dioxus-shadcn/src/lib.rs"), "utf8");
   return [...lib.matchAll(/^pub mod ([a-zA-Z0-9_]+);/gm)]
