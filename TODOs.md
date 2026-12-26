@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 18 of 30 tasks complete (M228–M235).
+- Active plan: 19 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M232.2, apply the raised treatment to six controls.
+- Next: M232.3, measure Compact, Comfortable and Touch in a toolbar.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -274,11 +274,17 @@ M228, M230.1 and M231.1. Keep the proposed treatment opt-in.
     passed at 320 and 1120 px in light, dark, Acid and Nord. Reviewed
     local captures and tested both languages under strict CSP. Workspace
     tests, generated smoke and npm run verify passed.
-- TODO M232.2 Refine the first component family
+- DONE M232.2 Refine the first component family
   - Apply the treatment to Button, Badge, Card, Input, Switch and Dialog.
     Map existing variants to tone and surface without changing public props.
   - Exit: check pressed, focus, busy, disabled, invalid, selected and open
     states, all preset contrasts, override classes and scoped delivery.
+  - DONE (`bfa6f6c5`). The unstyled Input measured 6 px. The pilot now
+    measures 10 px and preserves rounded-none, shadow-none and px-2.
+    Valentine Soft hover failed at 4.21:1. A 12% raised tint passed.
+    All eight hover variants and Switch contrast passed across 35 schemes.
+    Scoped Button CSS was 4738 gzip bytes. Class merging, scoped CSS,
+    workspace tests, copy smoke, hydration, preview and npm run verify passed.
 - TODO M232.3 Give Compact a measurable purpose
   - Trial a dense inspector and toolbar beside Comfortable and Touch.
   - Exit: record computed dimensions for each supported size and density.
