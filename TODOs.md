@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 12 of 30 tasks complete (M228–M235).
+- Active plan: 13 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M231.1, make the delivery experiment reproducible.
+- Next: M231.2, add explicit CLI setup modes.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -206,12 +206,17 @@ samples with M229.1 and M229.3.
 Use [RFC 0088](docs/rfcs/0088-selective-delivery.md). Establish M231.1
 before optimizing. Keep the current automatic setup path supported.
 
-- TODO M231.1 Make the delivery experiment reproducible
+- DONE M231.1 Make the delivery experiment reproducible
   - Add the proposed `npm run verify:delivery` comparison for native,
     unused, Button, all features, copies, Swap and Dialog. Include equivalent
     click handlers, scoped CSS controls and reachable JS.
   - Exit: report raw and gzip bytes, copied files, build times and repeat
     variation. Distinguish an unused feature from a rendered dependency.
+  - DONE (`45393274`). `npm run verify:delivery` passed ten paired builds after fixing
+    module wiring. Repeat variation was zero. Unused Button added 0 gzip
+    bytes, all features added 62 and rendered Swap and Dialog added 2492
+    and 30608. Missing density failed. Broad CSS was 14961 gzip bytes and
+    Button with density was 3655. Workspace tests and npm metadata passed.
 - TODO M231.2 Add explicit CLI setup modes
   - Implement proposed `dxui init --copy` and `dxui init --crate` with
     conflict handling, clear help and unchanged no-flag behavior.
