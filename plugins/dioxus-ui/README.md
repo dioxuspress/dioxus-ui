@@ -6,8 +6,8 @@ It equips Claude Code with a single component-focused skill and compact, source-
 
 ## Supported Versions & Release Alignment
 
-- **Plugin version**: `0.10.1` (version-locked to `Cargo.toml` `[workspace.package].version`)
-- **Supported library & CLI**: `dioxus-shadcn` `0.10.x`, `dioxus-shadcn-cli` (`dxui`) `0.10.x`, Dioxus `0.7.x`, Rust `1.88+`, Tailwind CSS v4
+- **Plugin version**: `0.11.0` (version-locked to `Cargo.toml` `[workspace.package].version`)
+- **Supported library & CLI**: `dioxus-shadcn` `0.11.x`, `dioxus-shadcn-cli` (`dxui`) `0.11.x`, Dioxus `0.7.x`, Rust `1.88+`, Tailwind CSS v4
 - **How guidance stays aligned with releases**:
   - The plugin lives in the same repository as `dioxus-shadcn` and is version-bumped alongside crate releases.
   - Its component catalog, block inventory, and theme preset lists (`skills/dioxus-ui/references/*.md`) are generated directly from `crates/dioxus-shadcn-cli/{registry,blocks,themes}` and `crates/dioxus-shadcn` and verified by `npm run verify:claude-plugin` in CI.
@@ -95,7 +95,7 @@ claude plugin marketplace remove dioxuspress
 
 - `.claude-plugin/plugin.json` — Plugin manifest synced with the workspace crate version.
 - `skills/dioxus-ui/SKILL.md` — End-to-end 5-step Dioxus UI implementation workflow.
-- `skills/dioxus-ui/references/catalog.md` — Generated index of all 100 public components, categories, Cargo features, imports, and `dxui add` commands.
+- `skills/dioxus-ui/references/catalog.md` — Generated index of all 102 public components, categories, Cargo features, imports, and `dxui add` commands.
 - `skills/dioxus-ui/references/blocks.md` — Generated index of all 11 full-screen blocks and their component dependencies.
 - `skills/dioxus-ui/references/themes.md` — Generated list of all 33 WCAG-AA theme presets (`light` / `dark`), semantic tokens, and dark-mode setup.
 - `skills/dioxus-ui/references/api-patterns.md` — Component API conventions, controlled/uncontrolled patterns, `merge_classes`, `DensityProvider`, and CSP rules.
