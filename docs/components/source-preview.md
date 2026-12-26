@@ -35,7 +35,7 @@ Source preview routes: 102
 | [Checkbox](checkbox.md) | /components/checkbox/source | crates/dioxus-shadcn-cli/templates/checkbox.rs | src/components/ui/checkbox.rs | rust | 149 | 7108 |
 | [Code Tabs](code-tabs.md) | /components/code-tabs/source | crates/dioxus-shadcn-cli/templates/code_tabs.rs | src/components/ui/code_tabs.rs | rust | 187 | 6549 |
 | [Collapsible](collapsible.md) | /components/collapsible/source | crates/dioxus-shadcn-cli/templates/collapsible.rs | src/components/ui/collapsible.rs | rust | 135 | 4893 |
-| [Color Picker](color-picker.md) | /components/color-picker/source | crates/dioxus-shadcn-cli/templates/color_picker.rs | src/components/ui/color_picker.rs | rust | 353 | 12430 |
+| [Color Picker](color-picker.md) | /components/color-picker/source | crates/dioxus-shadcn-cli/templates/color_picker.rs | src/components/ui/color_picker.rs | rust | 359 | 12699 |
 | [Combobox](combobox.md) | /components/combobox/source | crates/dioxus-shadcn-cli/templates/combobox.rs | src/components/ui/combobox.rs | rust | 418 | 15059 |
 | [Command](command.md) | /components/command/source | crates/dioxus-shadcn-cli/templates/command.rs | src/components/ui/command.rs | rust | 343 | 10299 |
 | [Context Menu](context-menu.md) | /components/context-menu/source | crates/dioxus-shadcn-cli/templates/context_menu.rs | src/components/ui/context_menu.rs | rust | 495 | 16137 |
@@ -80,7 +80,7 @@ Source preview routes: 102
 | [Native Select](native-select.md) | /components/native-select/source | crates/dioxus-shadcn-cli/templates/native_select.rs | src/components/ui/native_select.rs | rust | 149 | 4651 |
 | [Navbar](navbar.md) | /components/navbar/source | crates/dioxus-shadcn-cli/templates/navbar.rs | src/components/ui/navbar.rs | rust | 83 | 2426 |
 | [Navigation Menu](navigation-menu.md) | /components/navigation-menu/source | crates/dioxus-shadcn-cli/templates/navigation_menu.rs | src/components/ui/navigation_menu.rs | rust | 503 | 20036 |
-| [Number Input](number-input.md) | /components/number-input/source | crates/dioxus-shadcn-cli/templates/number_input.rs | src/components/ui/number_input.rs | rust | 233 | 8798 |
+| [Number Input](number-input.md) | /components/number-input/source | crates/dioxus-shadcn-cli/templates/number_input.rs | src/components/ui/number_input.rs | rust | 234 | 8906 |
 | [Pagination](pagination.md) | /components/pagination/source | crates/dioxus-shadcn-cli/templates/pagination.rs | src/components/ui/pagination.rs | rust | 250 | 7816 |
 | [Popover](popover.md) | /components/popover/source | crates/dioxus-shadcn-cli/templates/popover.rs | src/components/ui/popover.rs | rust | 160 | 5202 |
 | [Progress](progress.md) | /components/progress/source | crates/dioxus-shadcn-cli/templates/progress.rs | src/components/ui/progress.rs | rust | 133 | 4003 |

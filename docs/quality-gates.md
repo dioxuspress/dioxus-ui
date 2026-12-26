@@ -58,6 +58,15 @@ changes, hover, simulated visibility changes and motion preferences.
 ColorPicker checks controlled typing, paste, resets, invalid drafts, both
 clear policies, preset clicks, native input and change events, and commit
 counts across Enter and blur.
+Touch checks sample the center, four edge midpoints and four corners of a
+44 px target inset by 1 px, then tap each point for both ColorPicker sizes
+and all three NumberInput sizes. Chromium intercepts the native color click
+before it opens an OS dialog.
+
+Run `node scripts/controls-verify.mjs --audit-site` for a JSON report of
+Touch hit tests on the component site. This survey reports misses without
+clicking the candidates. See the [Touch audit](archive/touch-audit-m228.md)
+for the method, limits and per-component findings.
 
 ## Feature Gate
 

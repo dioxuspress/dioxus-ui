@@ -7,11 +7,12 @@ import { join } from "node:path";
 import { expect } from "@playwright/test";
 import { launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } from "./browser-check-support.mjs";
 import { compilePreviewCss } from "./preview-tailwind.mjs";
+import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
 
 function copyFixture(root) {
   const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
   dxui("init");
-  dxui("add", "text-rotate", "color-picker");
+  dxui("add", "text-rotate", "color-picker", "number-input");
   // Use the same self-contained HTML. The dx fallback imports Google Fonts.
   copyFileSync("examples/web-demo/index.html", join(root, "index.html"));
   writeFileSync(join(root, "Cargo.toml"), `[package]
@@ -30,7 +31,10 @@ wasm-bindgen = "0.2"
   writeFileSync(join(root, "src/main.rs"), fixture.replace(
     /use dioxus_shadcn::\{[^}]+\};/,
     `mod components;
-use components::ui::{color_picker::{ColorPicker, ColorSwatchOption}, text_rotate::TextRotate};`,
+use components::ui::{
+  color_picker::{ColorPicker, ColorPickerSize, ColorSwatchOption}, density::DensityProvider,
+  number_input::{NumberInput, NumberInputSize}, text_rotate::TextRotate, utils::UiDensity,
+};`,
   ));
 }
 
@@ -217,15 +221,113 @@ async function checkColor(page) {
   await expect(commits).toHaveText("6 #ABCDEF,#00FFAA,,#CD12EF,#FF0000,#FAB456");
 }
 
+// Check the area a user can actually reach, including rounded or clipped edges.
+function hitGrid(control) {
+  control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+  const box = control.getBoundingClientRect();
+  const points = [];
+  const misses = [];
+  for (const dx of [-21, 0, 21]) {
+    for (const dy of [-21, 0, 21]) {
+      const x = Math.floor(box.left + box.width / 2) + dx;
+      const y = Math.floor(box.top + box.height / 2) + dy;
+      const hit = document.elementFromPoint(x, y);
+      const label = hit?.closest("label");
+      if (!control.contains(hit) && label?.control !== control) misses.push([dx, dy]);
+      points.push([x, y]);
+    }
+  }
+  const name = control.ariaLabel || control.type || control.role || control.tagName;
+  return { name, width: box.width, height: box.height, points, misses };
+}
+
+async function checkTouch(page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const fields = page.locator("#targets");
+  const controls = fields.locator("input, button");
+  await expect(controls).toHaveCount(15);
+  const heights = () => fields.locator("input[type=text]").evaluateAll(
+    (inputs) => inputs.map((el) => el.parentElement.getBoundingClientRect().height),
+  );
+  expect(await heights()).toEqual([32, 40, 28, 32, 40]);
+  await page.locator("#touch").click();
+  await expect(fields.locator("button").first()).toHaveCSS("min-height", /4[48]px/);
+  const failures = [];
+  for (const control of await controls.all()) {
+    const { points, misses, ...info } = await control.evaluate(hitGrid);
+    if (misses.length) failures.push({ ...info, misses: misses.length });
+  }
+  expect(failures, "44px touch area").toEqual([]);
+
+  await fields.evaluate((root) => {
+    root.addEventListener("click", (event) => {
+      window.lastTap = event.target.closest("input, button");
+      // Observe the trusted activation without opening the OS picker.
+      if (window.lastTap?.type === "color") event.preventDefault();
+    }, true);
+  });
+  for (const control of await controls.all()) {
+    const { points, name } = await control.evaluate(hitGrid);
+    for (const [x, y] of points) {
+      await page.evaluate(() => { window.lastTap = null; });
+      await page.touchscreen.tap(x, y);
+      expect(await control.evaluate((el) => window.lastTap === el), `${name} at ${x}, ${y}`).toBe(true);
+    }
+  }
+  await page.locator("#touch").click();
+  await expect.poll(heights).toEqual([32, 40, 28, 32, 40]);
+}
+
+// Survey the initially visible controls separately from the activation gate.
+// Report misses to investigate, including example-specific overrides.
+async function auditSite(browser) {
+  const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45248 });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const report = [];
+  try {
+    await server.ready();
+    await page.goto(server.url);
+    const selectors = [
+      "button", "input", "select", "textarea", "a[href]", "[tabindex]",
+      "[role=button]", "[role=menuitem]", "[role=option]", "[role=slider]",
+    ].join(",");
+    for (const { slug } of buildDocsCatalog().catalog) {
+      await page.locator(`aside a[href$="/components/${slug}"]`).first().evaluate((link) => link.click());
+      const article = page.locator(`main article[data-component="${slug}"]`);
+      await article.waitFor();
+      const previews = article.locator("[data-site-example-preview]");
+      const samples = await previews.count();
+      if (!samples) throw new Error(`Missing preview for ${slug}`);
+      const touch = article.locator("[data-site-density-controls] button").filter({ hasText: /^Touch$/ });
+      await touch.evaluateAll((buttons) => buttons.forEach((button) => button.click()));
+      await expect(article.locator('[data-site-density-controls] button[aria-pressed="true"]').filter({ hasText: /^Touch$/ })).toHaveCount(samples);
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const candidates = previews.locator(`:is(${selectors}):visible:not(:disabled):not([aria-disabled=true]):not([role=tabpanel])`);
+      const misses = [];
+      const controls = await candidates.all();
+      for (const control of controls) {
+        const { points, ...result } = await control.evaluate(hitGrid);
+        if (result.misses.length) misses.push(result);
+      }
+      report.push({ slug, samples, checked: controls.length, misses });
+    }
+    console.log(JSON.stringify(report));
+  } finally {
+    await page.close();
+    await server.stop();
+  }
+}
+
 async function verify(browser, config) {
   const server = serveDioxusWebWithStrictCsp({ ...config, port: 45247 });
-  const page = await browser.newPage();
+  const page = await browser.newPage({ hasTouch: true });
   try {
     await server.ready();
     const csp = await watchCspViolations(page);
     await page.addInitScript(trackRotation);
     await page.goto(server.url);
     await page.addStyleTag({ content: await compilePreviewCss() });
+    await checkTouch(page);
     await checkColor(page);
     await checkRotation(page);
     expect(await csp.violations()).toEqual([]);
@@ -239,9 +341,13 @@ async function verify(browser, config) {
 const browser = await launchBrowser("scripts/controls-verify.mjs");
 const root = mkdtempSync(join(tmpdir(), "dxui-controls-"));
 try {
-  await verify(browser, { packageName: "dioxus-ui-web-demo", bin: "controls" });
-  copyFixture(root);
-  await verify(browser, { packageName: "dxui-copied-controls", cwd: root });
+  if (process.argv.includes("--audit-site")) {
+    await auditSite(browser);
+  } else {
+    await verify(browser, { packageName: "dioxus-ui-web-demo", bin: "controls" });
+    copyFixture(root);
+    await verify(browser, { packageName: "dxui-copied-controls", cwd: root });
+  }
 } finally {
   await browser.close();
   rmSync(root, { recursive: true, force: true });

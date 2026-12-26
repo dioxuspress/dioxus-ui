@@ -50,6 +50,11 @@ Other attributes, such as `id` and `name`, go to the input.
 
 ## Accessibility Notes
 
+With `UiDensity::Touch`, all sizes reserve at least 48 px for the row so
+the border and rounded corners leave a 44 px target for each step button
+and the text field. Source-copy users should refresh the `density` helper
+with the component.
+
 The input is a text field with `role="spinbutton"`, `inputmode="decimal"`,
 and `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`. ArrowUp and
 ArrowDown step, and Home and End go to the bounds. The buttons are

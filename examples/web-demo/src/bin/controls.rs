@@ -1,6 +1,9 @@
 //! Interactive cases for scripts/controls-verify.mjs, also built from CLI copies.
 use dioxus::prelude::*;
-use dioxus_shadcn::{ColorPicker, ColorSwatchOption, TextRotate};
+use dioxus_shadcn::{
+  ColorPicker, ColorPickerSize, ColorSwatchOption, DensityProvider, NumberInput, NumberInputSize,
+  TextRotate, UiDensity,
+};
 
 fn main() {
   dioxus::launch(App);
@@ -41,6 +44,36 @@ fn App() -> Element {
       TextRotate { id: "other", interval_ms: 160, items: vec!["A".into(), "B".into()] }
     }
     ColorEditor {}
+    TouchFields {}
+  }
+}
+
+#[component]
+fn TouchFields() -> Element {
+  let mut quantity = use_signal(|| 0.0);
+  let mut touch = use_signal(|| false);
+  rsx! {
+    button { id: "touch", onclick: move |_| touch.toggle(), "Touch density" }
+    div { id: "targets", class: "grid gap-2 p-4",
+      DensityProvider { density: if touch() { UiDensity::Touch } else { UiDensity::Comfortable },
+        for size in [ColorPickerSize::Sm, ColorPickerSize::Md] {
+          ColorPicker {
+            key: "{size:?}",
+            size,
+            value: "#123456",
+            swatches: vec![ColorSwatchOption::new("Blue", "#00F")],
+          }
+        }
+        for size in [NumberInputSize::Xs, NumberInputSize::Sm, NumberInputSize::Md] {
+          NumberInput {
+            key: "{size:?}",
+            size,
+            value: quantity(),
+            on_value_change: move |next| quantity.set(next),
+          }
+        }
+      }
+    }
   }
 }
 

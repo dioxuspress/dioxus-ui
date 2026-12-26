@@ -21,4 +21,6 @@ rsx! {
 
 ## 无障碍说明
 
+在 `UiDensity::Touch` 下，所有尺寸的输入行高度至少为 48 px，为边框和圆角留出空间，让加减按钮和数字输入框各自保留至少 44 px 的触控区域。使用源码副本时请同步更新 `density` 辅助模块。
+
 底层输入框是一个带有 `role="spinbutton"`、`inputmode="decimal"` 以及 `aria-valuenow`、`aria-valuemin` 和 `aria-valuemax` 的文本字段。`ArrowUp` 和 `ArrowDown` 按步长增减，`Home` 和 `End` 直接跳转到最小或最大边界。由于方向键已提供相同操作，两侧按钮设置了 `tabindex="-1"`，但仍保留无障碍名称以供触屏屏幕阅读器使用。组件刻意未使用原生的 `type="number"` 输入框，因为原生数字输入框在文本尚未输入完整时会返回空值（参见 [RFC 0060](../../../../docs/rfcs/0060-input-components.md)）。

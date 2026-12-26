@@ -1,9 +1,9 @@
 //! Color picker and swatch controls: a compact hex input paired with a native
 //! color picker trigger and optional preset swatches.
 
-use crate::density::{density_control_class, use_density, with_density};
+use crate::density::{density_control_class, density_field_row_class, use_density, with_density};
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 
 /// Height and text scale of a [`ColorPicker`].
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -250,9 +250,15 @@ pub fn ColorPicker(
   let row_class = color_picker_class(
     size,
     effective_invalid,
-    &with_density(density_control_class(density), &class),
+    &with_density(density_field_row_class(density), &class),
   );
-  let trigger_class = classes([Some(COLOR_PICKER_NATIVE_CLASS), Some(size.trigger_class())]);
+  let trigger_class = if density == UiDensity::Touch {
+    merge_classes(COLOR_PICKER_NATIVE_CLASS.to_string(), "size-11 rounded-xs p-2")
+  } else {
+    classes([Some(COLOR_PICKER_NATIVE_CLASS), Some(size.trigger_class())])
+  };
+  let input_class =
+    merge_classes(COLOR_PICKER_INPUT_CLASS.to_string(), density_control_class(density));
 
   let key_fallback = value.clone();
   let blur_fallback = value;
@@ -312,7 +318,7 @@ pub fn ColorPicker(
         }
         input {
           r#type: "text",
-          class: COLOR_PICKER_INPUT_CLASS,
+          class: input_class,
           disabled,
           placeholder,
           value: "{current_text}",

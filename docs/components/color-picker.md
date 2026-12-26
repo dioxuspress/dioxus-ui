@@ -65,6 +65,11 @@ draft. Invalid non-empty text stays editable, and clearing without
 
 ## Accessibility Notes
 
+With `UiDensity::Touch`, the field row is at least 48 px high. Both the
+native trigger and the hex input have a 44 px minimum target, including
+the small size. Source-copy users should refresh the `density` helper
+with the component.
+
 The native `<input type="color">` carries `aria-label` via `picker_label`
 (`"Pick color"` by default), and extra attributes such as `aria-label` or `id`
 forward to the `#RRGGBB` text input so both controls have distinct accessible
