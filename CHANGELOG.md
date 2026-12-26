@@ -13,6 +13,8 @@ for commit messages.
 - `dxui init --copy` initializes local modules offline. `dxui init --crate`
   checks the selected app dependency and refreshes the Tailwind scan.
   Plain `dxui init` keeps automatic detection.
+- `dxui init --crate --scoped` limits Tailwind to the default build's
+  resolved 0.11 modules and shared helpers. Refresh after feature changes.
 
 ### Fixed
 

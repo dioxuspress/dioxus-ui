@@ -345,6 +345,13 @@ pub fn GettingStarted() -> Element {
         lang: "css".to_string(),
         code: format!("@import \"tailwindcss\";\n@source \"/path/to/dioxus-shadcn-{VERSION}/src\";"),
       }
+      p { class: P,
+        if zh {
+          "开发版可用 dxui init --crate --scoped 只扫描默认构建解析到的组件和辅助模块。按提示移除旧的整库扫描行，修改特性或升级后重新运行。非默认构建请用 dxui init --crate 恢复整库扫描。"
+        } else {
+          "For smaller CSS with the development CLI, run dxui init --crate --scoped for the default build. Remove the old library scan line if prompted. Rerun after feature or version changes. Use dxui init --crate for non-default builds."
+        }
+      }
       h2 { class: H2, if zh { "运行 Web 示例" } else { "Run a Web example" } }
       p { class: P,
         if zh {

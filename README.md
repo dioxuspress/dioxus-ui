@@ -82,6 +82,11 @@ local modules offline, even before Cargo can resolve the project.
 Tailwind scan without creating empty modules. Both keep existing copies.
 Use `dxui init` for automatic detection with the published 0.11.0 CLI.
 
+For smaller Tailwind builds the development CLI offers
+`dxui init --crate --scoped`. It follows Cargo's resolved default features.
+See [scoped scanning](crates/README.md#scoped-scanning) for refresh and
+migration steps.
+
 `dxui add` keeps existing component files by default and reports each file
 as written, unchanged, or kept because it differs from the template. Use
 `dxui add button --overwrite` when you intentionally want to replace a

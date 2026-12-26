@@ -63,6 +63,7 @@
     "verify:controls": "node scripts/controls-verify.mjs",
     "verify:example-installs": "node scripts/example-installs-verify.mjs",
     "verify:delivery": "node scripts/delivery-verify.mjs",
+    "verify:scoped-css": "node scripts/scoped-css-verify.mjs",
     "verify:site": "node scripts/site-verify.mjs",
     "verify:fullstack-hydration": "node scripts/fullstack-hydration-verify.mjs",
     "verify:dioxus-next": "node scripts/dioxus-next-verify.mjs",

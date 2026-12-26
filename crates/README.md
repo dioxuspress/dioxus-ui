@@ -111,6 +111,32 @@ wherever the app is checked out.
 `dxui` writes only inside the app: it refuses to write through a symbolic
 link under `--root`, such as a linked `src/components`, and names it.
 
+### Scoped scanning
+
+The development CLI can scan just the resolved 0.11 component files,
+including shared helpers and transitive features such as Calendar for
+DatePicker. For the default build, after saving the app dependency run
+
+```bash
+dxui init --crate --scoped
+```
+
+Check the printed feature list. Cargo can unify extra features from the
+workspace. Use `--root path/to/member` to select an app. Refresh after a
+feature change, checkout move or upgrade and before compiling CSS in CI.
+Plain `dxui init` refreshes an existing managed scan in its current mode.
+Use `dxui init --crate` to return to a broad scan for other versions,
+target-specific dependencies or non-default feature selections.
+
+The CLI owns the lines between `/* dxui:begin */` and `/* dxui:end */`
+in `assets/dioxus-shadcn.css`. Keep custom sources outside. To migrate an
+old unmarked scan, review and remove the library directory directive named
+in the diagnostic, then rerun the scoped command. If the markers are
+damaged, move any custom rules outside and remove the malformed region
+before reinitializing. Keep Tailwind's app discovery enabled. An explicit
+`@source not` excludes the library directory from automatic discovery,
+then the selected files are added back.
+
 ## Theme
 
 `assets/dioxus-shadcn.css` is a Tailwind v4 input stylesheet. It defines the

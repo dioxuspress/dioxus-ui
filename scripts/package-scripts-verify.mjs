@@ -55,6 +55,7 @@ const requiredScripts = {
   "verify:controls": "node scripts/controls-verify.mjs",
   "verify:example-installs": "node scripts/example-installs-verify.mjs",
   "verify:delivery": "node scripts/delivery-verify.mjs",
+  "verify:scoped-css": "node scripts/scoped-css-verify.mjs",
   "verify:repo-hygiene": "node scripts/repo-hygiene-verify.mjs",
   "verify:ci-docs": "node scripts/ci-docs-verify.mjs",
   "verify:ci-plan": "node scripts/ci-plan-verify.mjs",

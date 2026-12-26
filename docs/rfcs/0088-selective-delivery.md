@@ -1,6 +1,6 @@
 # RFC 0088: Selective Delivery and CLI Diagnostics
 
-- Status: Measurement and explicit setup modes implemented in M231.1–2
+- Status: Measurement and scoped setup implemented in M231.1–3
 - Created: 2026-12-26
 - Baseline: `v0.10.1`, Dioxus 0.7.10
 - Work: [M231](../../TODOs.md#m231-selective-delivery)
@@ -83,8 +83,8 @@ all features took 5.13 and 16.86 s with a shared dependency cache, then
 
 ## CLI proposal
 
-The development CLI supports `--copy` and `--crate`. Scoped scans and
-`doctor` are proposed additions. By default
+The development CLI supports `--copy`, `--crate` and `--crate --scoped`.
+`doctor` is proposed. By default
 [`dxui init`](../../crates/dioxus-shadcn-cli/src/main.rs) detects crate mode
 and writes a directory `@source`. Keep the current no-flag behavior.
 
@@ -109,6 +109,30 @@ input and exit nonzero. Never run a repair implicitly. Keep copy-only
 projects usable without registry access.
 
 ## Scoped scan
+
+For 0.11, `src/lib.rs` declares every component and helper in a separate
+file under a single `cfg(feature)` or `cfg(any(...))` gate. Density is
+unconditional. Match only this layout and check coverage against Cargo's
+feature list. Resolve the normal app dependency and report the features
+Cargo unified for its default build. Reject target-specific selection.
+Revisit the reader when a new layout fails the full feature test.
+
+In a Tailwind 4.3.3 path dependency trial the default scan included all
+123 files even with one explicit Button input. An `@source not` for
+the library directory followed by the explicit file reduced that to one
+while preserving application discovery. Use that exclusion inside the
+managed region and keep a broad switch for users with a different setup.
+
+`npm run verify:scoped-css` measured the following gzip bytes with app
+discovery enabled. Chromium matched computed styles for 38 SSR elements.
+Removing density broke the 44 px Swap target. Button itself sets a 48 px
+minimum in Touch, so the missing helper check specifically uses Swap.
+
+| Consumer | Broad | Scoped |
+| --- | ---: | ---: |
+| Loading Button, Touch, app overrides | 15054 | 4160 |
+| Open Dialog, Swap and DatePicker with Calendar | 15034 | 5209 |
+| Button with a copied Login block | 15071 | 5640 |
 
 1. Resolve the selected app and styled package IDs from Cargo metadata.
    Honor aliases, workspace inheritance and transitive features. Cargo may

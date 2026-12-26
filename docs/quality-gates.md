@@ -70,6 +70,13 @@ fails if a delta is closer to the smaller rendered cost than to repeat
 noise. This detects component-sized regressions. Keep the printed deltas
 for smaller changes. See [RFC 0088](rfcs/0088-selective-delivery.md).
 
+Run `cargo test -p dioxus-shadcn-cli --test setup` and
+`npm run verify:scoped-css` with Chromium after changing feature gates,
+module layout or CLI sources. The browser test compiles real SSR apps
+with an in-tree path dependency, switches between broad and scoped
+scans and compares computed styles. It also removes the density input to
+check for an accidentally broad scan and simulates a local patch upgrade.
+
 ## Control interactions
 
 Run `npm run verify:controls` with the Dioxus CLI and Playwright Chromium.

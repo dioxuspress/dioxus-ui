@@ -131,3 +131,131 @@ fn init_checks_all_destinations_before_writing() {
   assert!(!root.join("assets").exists());
   fs::remove_dir_all(root).unwrap();
 }
+
+fn consumer(name: &str, features: &str) -> PathBuf {
+  let root = project(name);
+  let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
+  let library = workspace.join("crates/dioxus-shadcn").to_string_lossy().replace('\\', "/");
+  package(
+    &root,
+    "consumer",
+    &format!("ui = {{ package = 'dioxus-shadcn', path = '{library}', features = [{features}] }}"),
+  );
+  fs::copy(workspace.join("Cargo.lock"), root.join("Cargo.lock")).unwrap();
+  root
+}
+
+const SCOPED: &[&str] = &["init", "--crate", "--scoped"];
+
+#[test]
+fn scoped_switches_preserve_custom_css_and_copies() {
+  let root = consumer("scoped", "'button'");
+  cli(&root, &["init", "--copy"], true);
+  let custom =
+    "@import \"tailwindcss\";\r\n@source '../other';\r\n/* my theme */\n.local{color:red}";
+  fs::write(root.join(CSS), custom).unwrap();
+  fs::write(root.join(UI), "// keep").unwrap();
+  cli(&root, SCOPED, true);
+  let button = fs::read_to_string(root.join(CSS)).unwrap();
+  assert!(button.contains("@source not ") && button.contains("/button.rs\";"));
+  assert!(button.contains("/density.rs\";") && !button.contains("/dialog.rs"));
+  assert!(button.ends_with(&custom[custom.find("@source").unwrap()..]));
+  for args in [SCOPED, &["init"][..]] {
+    cli(&root, args, true);
+    assert_eq!(fs::read_to_string(root.join(CSS)).unwrap(), button);
+  }
+  let manifest = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+  fs::write(root.join("Cargo.toml"), manifest.replace("'button'", "'date-picker'")).unwrap();
+  let report = cli(&root, SCOPED, true);
+  assert!(report.contains("calendar") && report.contains("date-picker"));
+  let picker = fs::read_to_string(root.join(CSS)).unwrap();
+  for file in ["date_picker", "calendar", "anchored_overlay", "script", "density"] {
+    assert!(picker.contains(&format!("/{file}.rs\";")), "{file}");
+  }
+  assert!(!picker.contains("/button.rs"));
+  cli(&root, &["init", "--crate"], true);
+  let broad = fs::read_to_string(root.join(CSS)).unwrap();
+  assert!(broad.contains("/dioxus-shadcn/src\";") && !broad.contains(".rs\";"));
+  cli(&root, &["init", "--crate"], true);
+  assert_eq!(fs::read_to_string(root.join(CSS)).unwrap(), broad);
+  cli(&root, SCOPED, true);
+  assert_eq!(fs::read_to_string(root.join(CSS)).unwrap(), picker);
+  assert_eq!(fs::read_to_string(root.join(UI)).unwrap(), "// keep");
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn scoped_fails_closed_on_ambiguous_inputs() {
+  let root = consumer("bad-scan", "");
+  for args in [&["init", "--scoped"][..], &["init", "--scoped", "--copy"]] {
+    assert!(cli(&root, args, false).contains("--crate"));
+  }
+  assert!(!root.join("assets").exists());
+  cli(&root, SCOPED, true);
+  let default = fs::read_to_string(root.join(CSS)).unwrap();
+  assert!(default.contains("/density.rs\";") && !default.contains("/button.rs"));
+  for css in [
+    "@import \"tailwindcss\";\n@source \"/old/dioxus-shadcn-0.11.0/src\";\n".to_string(),
+    default.replace("/* dxui:end */", ""),
+    default.replace("/* dxui:begin */", ""),
+    default.repeat(2),
+    default.replace("/* dxui:end */", ".mine {}\n/* dxui:end */"),
+  ] {
+    fs::write(root.join(CSS), &css).unwrap();
+    assert!(cli(&root, SCOPED, false).contains("dxui init --crate"));
+    assert_eq!(fs::read_to_string(root.join(CSS)).unwrap(), css);
+  }
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn scoped_rejects_unknown_layout_before_writing() {
+  let root = project("unsupported-scan");
+  package(&root, "app", "dioxus-shadcn = { path = 'vendor' }");
+  package(&root.join("vendor"), "dioxus-shadcn", "");
+  assert!(cli(&root, SCOPED, false).contains("dxui init --crate"));
+  assert!(!root.join("assets").exists());
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn scoped_rejects_target_only_resolution_and_preserves_broad_css() {
+  let root = consumer("target-scan", "'button'");
+  let manifest = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+  fs::write(
+    root.join("Cargo.toml"),
+    manifest.replace("[dependencies]", "[target.'cfg(unix)'.dependencies]"),
+  )
+  .unwrap();
+  cli(&root, &["init", "--crate"], true);
+  let css = fs::read_to_string(root.join(CSS)).unwrap();
+  assert!(cli(&root, SCOPED, false).contains("target-specific"));
+  assert_eq!(fs::read_to_string(root.join(CSS)).unwrap(), css);
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn scoped_all_features_include_every_module() {
+  let src = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join("dioxus-shadcn/src");
+  let lib = syn::parse_file(&fs::read_to_string(src.join("lib.rs")).unwrap()).unwrap();
+  let modules = lib
+    .items
+    .into_iter()
+    .filter_map(|item| match item {
+      syn::Item::Mod(module) => Some(module),
+      _ => None,
+    })
+    .collect::<Vec<_>>();
+  let features = modules
+    .iter()
+    .filter(|m| matches!(m.vis, syn::Visibility::Public(_)) && m.ident != "density")
+    .map(|m| format!("'{}'", m.ident.to_string().replace('_', "-")))
+    .collect::<Vec<_>>();
+  let root = consumer("all-scan", &features.join(", "));
+  cli(&root, SCOPED, true);
+  let css = fs::read_to_string(root.join(CSS)).unwrap();
+  for module in modules {
+    assert!(css.contains(&format!("/{}.rs\";", module.ident)), "missing {}", module.ident);
+  }
+  fs::remove_dir_all(root).unwrap();
+}

@@ -7,6 +7,8 @@ use std::process::Command;
 
 use dioxus_shadcn_core::RegistryComponent;
 
+mod scan;
+
 include!(concat!(env!("OUT_DIR"), "/embedded_assets.rs"));
 
 const DEFAULT_CSS: &str = r#"@import "tailwindcss";
@@ -190,6 +192,7 @@ enum InitMode {
   Auto,
   Copy,
   Crate,
+  Scoped,
 }
 
 fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
@@ -198,22 +201,51 @@ fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
     return Ok(());
   }
   let (root, mode) = parse_init(args)?;
-  let sources = match mode {
-    InitMode::Auto => crate_sources(&root)?,
-    InitMode::Copy => Vec::new(),
-    InitMode::Crate => {
-      let metadata = cargo_metadata(&root)?;
-      let package = styled_dependency(&metadata)?;
-      vec![crate_source(package, &fs::canonicalize(&root)?)?]
-    }
+  let path = app_path(&root, Path::new("assets/dioxus-shadcn.css"))?;
+  let css = match fs::read_to_string(&path) {
+    Ok(css) => css,
+    Err(error) if error.kind() == std::io::ErrorKind::NotFound => DEFAULT_CSS.to_owned(),
+    Err(error) => return Err(format!("cannot read {}: {error}", path.display()).into()),
   };
-
+  if mode == InitMode::Copy {
+    init_project(&root)?;
+    println!("initialized local modules in {}", root.display());
+    return Ok(());
+  }
+  let scoped = mode == InitMode::Scoped || (mode == InitMode::Auto && scan::is_scoped(&css));
+  let sources = if mode == InitMode::Auto && !scan::managed(&css) {
+    crate_sources(&root)?
+  } else {
+    let metadata = cargo_metadata(&root)?;
+    let package = styled_dependency(&metadata, scoped)?;
+    let source = crate_source(package, &fs::canonicalize(&root)?)?;
+    if scoped
+      || scan::managed(&css)
+      || (crate_source_paths(&css).is_empty()
+        && !css.lines().any(|line| source_path(line) == Some(&source)))
+    {
+      let lines = if scoped {
+        let features = scan::features(&metadata, package)?;
+        println!("dioxus-shadcn {} features [{}]", package["version"], features.join(", "));
+        scan::scoped(package, &features, &source)
+          .map_err(|error| format!("{error}. Use `dxui init --crate` for a broad scan"))?
+      } else {
+        format!("@source \"{source}\";\n")
+      };
+      let refreshed = scan::update(&css, &source, &lines).map_err(|error| {
+        format!("{}: {error}. Broad fallback: `dxui init --crate`", path.display())
+      })?;
+      if refreshed != css {
+        fs::create_dir_all(root.join("assets"))?;
+        fs::write(&path, refreshed)?;
+      }
+      println!("initialized dioxus-shadcn in {}", root.display());
+      return Ok(());
+    }
+    vec![source]
+  };
   init_project_with_mode(&root, !sources.is_empty())?;
   println!("initialized dioxus-shadcn in {}", root.display());
-
-  let path = app_path(&root, Path::new("assets/dioxus-shadcn.css"))?;
-  let css = fs::read_to_string(&path)
-    .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
   if let Some(refreshed) = refresh_crate_sources(&css, &sources) {
     fs::write(&path, refreshed)?;
     let previous = crate_source_paths(&css);
@@ -274,29 +306,37 @@ fn cargo_metadata(root: &Path) -> Result<serde_json::Value, Box<dyn Error>> {
 
 // Cargo lists the entire workspace. Match package IDs so aliases work and
 // another member's dependency cannot make a missing install look valid.
-fn styled_dependency(metadata: &serde_json::Value) -> Result<&serde_json::Value, Box<dyn Error>> {
+fn styled_dependency(
+  metadata: &serde_json::Value,
+  scoped: bool,
+) -> Result<&serde_json::Value, Box<dyn Error>> {
   let resolve = &metadata["resolve"];
   let root = resolve["root"].as_str().ok_or("select an app package with --root <path>")?;
   let nodes = resolve["nodes"].as_array().ok_or("cargo metadata has no resolved nodes")?;
   let app = nodes.iter().find(|node| node["id"] == root).ok_or("no resolved app package")?;
   let deps = app["deps"].as_array().ok_or("no resolved app dependencies")?;
   let packages = metadata["packages"].as_array().ok_or("cargo metadata has no packages")?;
-  let mut matches = packages.iter().filter(|package| {
-    package["name"] == "dioxus-shadcn"
-      && deps.iter().any(|dep| {
-        dep["pkg"] == package["id"]
-          && dep["dep_kinds"]
-            .as_array()
-            .is_some_and(|kinds| kinds.iter().any(|kind| kind["kind"].is_null()))
-      })
-  });
-  let package = matches
-    .next()
-    .ok_or("add dioxus-shadcn to the app's [dependencies] or use `dxui init --copy`")?;
-  if matches.next().is_some() {
-    return Err("multiple dioxus-shadcn packages, use `dxui init` for a broad scan".into());
+  let mut found = None;
+  for package in packages.iter().filter(|pkg| pkg["name"] == "dioxus-shadcn") {
+    let mut kinds = deps
+      .iter()
+      .filter(|dep| dep["pkg"] == package["id"])
+      .filter_map(|dep| dep["dep_kinds"].as_array())
+      .flatten()
+      .filter(|kind| kind["kind"].is_null())
+      .peekable();
+    if kinds.peek().is_none() {
+      continue;
+    }
+    if scoped && !kinds.any(|kind| kind["target"].is_null()) {
+      return Err("target-specific dependency, use `dxui init --crate` for a broad scan".into());
+    }
+    if found.replace(package).is_some() {
+      return Err("multiple dioxus-shadcn packages, use `dxui init` for a broad scan".into());
+    }
   }
-  Ok(package)
+  found
+    .ok_or_else(|| "add dioxus-shadcn to the app's [dependencies] or use `dxui init --copy`".into())
 }
 
 /// Checks whether `manifest` (or any workspace member / `Cargo.lock` under
@@ -948,6 +988,7 @@ fn unknown_theme_error(name: &str) -> String {
 fn parse_init(args: &[OsString]) -> Result<(PathBuf, InitMode), Box<dyn Error>> {
   let mut root = env::current_dir()?;
   let mut mode = InitMode::Auto;
+  let mut scoped = false;
   let mut index = 0;
 
   while index < args.len() {
@@ -959,6 +1000,10 @@ fn parse_init(args: &[OsString]) -> Result<(PathBuf, InitMode), Box<dyn Error>> 
           .ok_or("missing value for --root")?;
         root = PathBuf::from(value);
         index += 2;
+      }
+      Some("--scoped") if !scoped => {
+        scoped = true;
+        index += 1;
       }
       Some(flag @ ("--copy" | "--crate")) => {
         if mode != InitMode::Auto {
@@ -972,6 +1017,12 @@ fn parse_init(args: &[OsString]) -> Result<(PathBuf, InitMode), Box<dyn Error>> 
     }
   }
 
+  if scoped {
+    if mode != InitMode::Crate {
+      return Err("--scoped requires --crate".into());
+    }
+    mode = InitMode::Scoped;
+  }
   Ok((root, mode))
 }
 
@@ -1270,7 +1321,7 @@ fn write_component_file(
 
 fn print_help() {
   println!(
-    "dxui\n\nUsage:\n  dxui init [--copy | --crate] [--root <path>]\n  dxui add <component|block>... [--root <path>] [--overwrite]\n  dxui diff [<component|block>...] [--root <path>]\n  dxui list [blocks]\n  dxui theme list\n  dxui theme add <theme>... [--root <path>]\n  dxui --version\n\nCommands:\n  init    Detect the project mode and refresh the crate @source when present\n          --copy   Set up local modules offline, preserving Cargo and existing CSS\n          --crate  Require the app dependency and refresh its Tailwind source\n  add     Copy components, or blocks with their components, into a project\n  diff    Show how the project's copies, or the named ones, differ from the templates\n  list    List the components, or the blocks\n  theme   List theme presets, or add them to assets/dioxus-shadcn.css"
+    "dxui\n\nUsage:\n  dxui init [--copy | --crate [--scoped]] [--root <path>]\n  dxui add <component|block>... [--root <path>] [--overwrite]\n  dxui diff [<component|block>...] [--root <path>]\n  dxui list [blocks]\n  dxui theme list\n  dxui theme add <theme>... [--root <path>]\n  dxui --version\n\nCommands:\n  init    Detect the project mode and refresh the crate @source when present\n          --copy   Set up local modules offline, preserving Cargo and existing CSS\n          --crate  Require the app dependency and refresh its Tailwind source\n          --scoped Scan the resolved default features with --crate\n  add     Copy components, or blocks with their components, into a project\n  diff    Show how the project's copies, or the named ones, differ from the templates\n  list    List the components, or the blocks\n  theme   List theme presets, or add them to assets/dioxus-shadcn.css"
   );
 }
 

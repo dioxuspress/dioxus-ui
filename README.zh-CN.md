@@ -72,6 +72,10 @@ dxui add button dialog input
 `dxui init --crate` 要求当前应用依赖组件库，只刷新 Tailwind 扫描路径。两种模式都保留已有副本。
 使用已发布的 0.11.0 CLI 时，继续用 `dxui init` 自动识别。
 
+开发版可用 `dxui init --crate --scoped`，让 Tailwind 只扫描 Cargo 默认构建解析出的组件及其辅助模块。
+修改特性、升级依赖或移动项目后请重新运行。已有未标记的整库扫描行时，按提示检查并移除对应行。
+非默认特性构建请用 `dxui init --crate` 恢复整库扫描。详见[扫描说明](crates/README.md#scoped-scanning)。
+
 - `dxui add` 默认保留本地已修改过的组件文件，并逐一汇报每个文件是「新写入」「未变化」还是「因本地改动而保留」；如需强制覆盖模板，可显式传入 `dxui add button --overwrite`。
 - `dxui diff button` 会输出本地拷贝与当前 CLI 模板之间的 unified diff（存在差异或缺失时退出码为 `1`，可直接接入 CI 检查）；不带组件名运行 `dxui diff` 会自动扫描 `src/components/ui/mod.rs` 与 `src/blocks/mod.rs` 中声明的全部组件与区块。
 
