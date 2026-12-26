@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 5 of 30 tasks complete (M228–M235).
+- Active plan: 6 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
-- Next: M229.2, show the selected example's Cargo setup.
+- Next: M229.3, make source-copy examples pasteable.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -103,11 +103,16 @@ and M229.3 consume M229.1. M229.4 checks the complete experience.
     `button_sizes` entry failed before compilation. Chromium matched
     182/182 feature lists in each language. Workspace tests and
     `npm run verify` passed.
-- TODO M229.2 Show the selected example's Cargo setup
+- DONE M229.2 Show the selected example's Cargo setup
   - Keep the bare command. Show the required feature list and external crates
     with each example in both languages. Use the same metadata for copying.
   - Exit: the clipboard manifest for each Dialog and DataTable example
     passes isolation. Bare Dialog still needs only `dialog`.
+  - DONE (`b817f6a7`). `npm run verify:example-installs -- --clipboard` failed on the
+    missing section, then passed for five Dialog and DataTable examples
+    from both languages. Chromium checked strict CSP, clipboard denial,
+    retry and 320–1280 px layouts. Bare installs, workspace tests, the
+    WASM site check and `npm run verify` passed.
 - TODO M229.3 Make the source-copy path pasteable
   - Resolve local imports, module wiring, helper dependencies and `dxui add`
     arguments from the same example. Share the executable body.
