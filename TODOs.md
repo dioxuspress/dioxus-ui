@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 8 of 30 tasks complete (M228–M235).
+- Active plan: 9 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
-- Next: M230.1, stabilize the preset contrast check.
+- Next: M230.2, check site scripts under strict CSP.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -142,11 +142,16 @@ and M229.3 consume M229.1. M229.4 checks the complete experience.
 Follow [RFC 0091](docs/rfcs/0091-component-site.md). Recheck any changed
 samples with M229.1 and M229.3.
 
-- TODO M230.1 Stabilize the preset contrast test
+- DONE M230.1 Stabilize the preset contrast test
   - Check final computed colors across frames with bounded waiting and useful
     diagnostics. Keep a separate motion test.
   - Exit: delayed nested transitions settle, a persistent contrast violation
     fails, and repeated visits include all 33 presets and Acid Badge `9+`.
+  - DONE (`fe1b2869`). The original sample caught Acid at 3.43:1. The settled value
+    was 7.13:1. Delayed nested motion failed before the fix, then passed.
+    Persistent 1:1 contrast and timeout controls triggered as intended.
+    Two Badge sweeps covered all 33 presets. Full site verification passed
+    117 routes, 182 examples and six preset pages with unchanged thresholds.
 - TODO M230.2 Exercise site scripts under strict CSP
   - Serve the built site under the policy from initial navigation. Fix Copy
     and Countdown, and make Dialog share feedback truthful.
