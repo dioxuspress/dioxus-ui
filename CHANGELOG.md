@@ -8,6 +8,12 @@ for commit messages.
 
 ## [Unreleased]
 
+### Added
+
+- `dxui init --copy` initializes local modules offline. `dxui init --crate`
+  checks the selected app dependency and refreshes the Tailwind scan.
+  Plain `dxui init` keeps automatic detection.
+
 ### Fixed
 
 - Context Menu, Dropdown and Menubar panels taller than the available

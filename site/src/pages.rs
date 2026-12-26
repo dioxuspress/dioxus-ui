@@ -293,6 +293,13 @@ pub fn GettingStarted() -> Element {
         code: "use dioxus_shadcn::{Button, ButtonVariant};".to_string(),
       }
       h2 { class: H2, if zh { "样式表与令牌扫描" } else { "Stylesheet" } }
+      p { class: P,
+        if zh {
+          "已发布的 0.11.0 CLI 使用 dxui init 自动识别。开发版也可显式选择模式。用 dxui init --copy 离线创建本地模块，或用 dxui init --crate 检查当前应用的依赖并刷新扫描路径。两者都保留已有副本。"
+        } else {
+          "The published 0.11.0 CLI detects the mode with dxui init. The development CLI also supports dxui init --copy for offline setup and dxui init --crate to check the app dependency and refresh the scan. Both preserve local copies."
+        }
+      }
       if zh {
         p { class: P,
           code { class: INLINE_CODE, "dxui init" }

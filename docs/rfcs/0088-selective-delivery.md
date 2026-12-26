@@ -1,6 +1,6 @@
 # RFC 0088: Selective Delivery and CLI Diagnostics
 
-- Status: Delivery measurement implemented in M231.1
+- Status: Measurement and explicit setup modes implemented in M231.1–2
 - Created: 2026-12-26
 - Baseline: `v0.10.1`, Dioxus 0.7.10
 - Work: [M231](../../TODOs.md#m231-selective-delivery)
@@ -83,7 +83,8 @@ all features took 5.13 and 16.86 s with a shared dependency cache, then
 
 ## CLI proposal
 
-The following switches and `doctor` are proposed additions. Today
+The development CLI supports `--copy` and `--crate`. Scoped scans and
+`doctor` are proposed additions. By default
 [`dxui init`](../../crates/dioxus-shadcn-cli/src/main.rs) detects crate mode
 and writes a directory `@source`. Keep the current no-flag behavior.
 
@@ -95,6 +96,13 @@ and writes a directory `@source`. Keep the current no-flag behavior.
 | `dxui doctor` | Report mode, resolved package and features, missing modules or script crates, stale CSS and a repair command. Make no project edits. |
 
 Reject conflicting mode flags. Keep `add`, `diff` and `theme add` behavior.
+Explicit crate mode selects a normal dependency of the package at
+`--root` by Cargo ID, including a renamed or inherited dependency. A
+sibling package in the same workspace does not qualify. The automatic
+path retains its workspace-wide lookup. Validate the stylesheet and module
+destinations before creating either file. A mixed app can bootstrap copies
+without touching crate scan lines, then refresh those lines independently.
+
 Use a locked, offline metadata query for diagnostics where possible. If the
 lockfile, cache or workspace selection is insufficient, explain the missing
 input and exit nonzero. Never run a repair implicitly. Keep copy-only

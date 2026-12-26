@@ -76,6 +76,12 @@ dxui init
 dxui add button dialog input
 ```
 
+The development CLI adds two explicit choices. `dxui init --copy` creates
+local modules offline, even before Cargo can resolve the project.
+`dxui init --crate` requires the app's dependency and refreshes its
+Tailwind scan without creating empty modules. Both keep existing copies.
+Use `dxui init` for automatic detection with the published 0.11.0 CLI.
+
 `dxui add` keeps existing component files by default and reports each file
 as written, unchanged, or kept because it differs from the template. Use
 `dxui add button --overwrite` when you intentionally want to replace a

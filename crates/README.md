@@ -32,6 +32,11 @@ dxui init
 dxui add button dialog
 ```
 
+With the development CLI, use `dxui init --copy` to bypass Cargo entirely
+and keep existing CSS. Use `dxui init --crate --root path/to/app` to check
+a member's dependency (including aliases) and refresh the scan. The flags
+are mutually exclusive. Plain `dxui init` retains the 0.11.0 behavior.
+
 `dxui init` writes `assets/dioxus-shadcn.css` and `src/components/ui/mod.rs`,
 which starts with `#![allow(dead_code, unused_imports)]`: an app uses a few
 variants and props of each component, and without it a binary crate warns

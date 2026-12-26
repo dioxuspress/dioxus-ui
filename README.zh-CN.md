@@ -68,6 +68,10 @@ dxui init
 dxui add button dialog input
 ```
 
+开发版 CLI 支持显式选择模式。`dxui init --copy` 可在 Cargo 解析项目之前离线创建本地模块。
+`dxui init --crate` 要求当前应用依赖组件库，只刷新 Tailwind 扫描路径。两种模式都保留已有副本。
+使用已发布的 0.11.0 CLI 时，继续用 `dxui init` 自动识别。
+
 - `dxui add` 默认保留本地已修改过的组件文件，并逐一汇报每个文件是「新写入」「未变化」还是「因本地改动而保留」；如需强制覆盖模板，可显式传入 `dxui add button --overwrite`。
 - `dxui diff button` 会输出本地拷贝与当前 CLI 模板之间的 unified diff（存在差异或缺失时退出码为 `1`，可直接接入 CI 检查）；不带组件名运行 `dxui diff` 会自动扫描 `src/components/ui/mod.rs` 与 `src/blocks/mod.rs` 中声明的全部组件与区块。
 
