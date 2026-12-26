@@ -223,13 +223,13 @@ pub fn toast_variant_attribute(variant: ToastVariant) -> &'static str {
 
 const SONNER_VIEWPORT_BASE_CLASS: &str =
   "fixed z-50 flex max-h-screen w-full flex-col gap-2 p-4 sm:max-w-sm";
-const SONNER_TOAST_BASE_CLASS: &str = "pointer-events-auto relative grid w-full grid-cols-[auto_1fr_auto] items-start gap-3 overflow-hidden rounded-md border p-4 shadow-lg transition-all";
+const SONNER_TOAST_BASE_CLASS: &str = "pointer-events-auto relative grid w-full grid-cols-[auto_1fr_auto] items-start gap-3 overflow-hidden rounded-md border p-4 shadow-lg transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 const SONNER_ICON_BASE_CLASS: &str = "mt-0.5 h-2.5 w-2.5 rounded-full";
 const SONNER_CONTENT_BASE_CLASS: &str = "grid gap-1";
 const SONNER_TITLE_BASE_CLASS: &str = "text-sm font-semibold leading-none tracking-normal";
 const SONNER_DESCRIPTION_BASE_CLASS: &str = "text-sm";
-const SONNER_ACTION_BASE_CLASS: &str = "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const SONNER_CLOSE_BASE_CLASS: &str = "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const SONNER_ACTION_BASE_CLASS: &str = "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const SONNER_CLOSE_BASE_CLASS: &str = "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 fn sonner_viewport_class(placement: SonnerPlacement, class: &str) -> String {
   let placement_class = match placement {
@@ -264,7 +264,9 @@ fn sonner_icon_class(variant: SonnerVariant, class: &str) -> String {
     SonnerVariant::Info => "bg-info",
     SonnerVariant::Warning => "bg-warning",
     SonnerVariant::Error => "bg-destructive",
-    SonnerVariant::Loading => "bg-muted-foreground animate-pulse",
+    SonnerVariant::Loading => {
+      "bg-muted-foreground animate-pulse motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none"
+    }
   };
 
   merge_classes(classes([Some(SONNER_ICON_BASE_CLASS), Some(variant_class)]), class)
@@ -291,11 +293,17 @@ fn sonner_description_class(variant: SonnerVariant, class: &str) -> String {
 }
 
 fn sonner_action_class(disabled: bool, class: &str) -> String {
-  merge_classes(classes([Some(SONNER_ACTION_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]), class)
+  merge_classes(
+    classes([Some(SONNER_ACTION_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]),
+    class,
+  )
 }
 
 fn sonner_close_class(disabled: bool, class: &str) -> String {
-  merge_classes(classes([Some(SONNER_CLOSE_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]), class)
+  merge_classes(
+    classes([Some(SONNER_CLOSE_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]),
+    class,
+  )
 }
 
 fn sonner_live_attribute(variant: SonnerVariant) -> &'static str {
@@ -425,7 +433,8 @@ pub fn SonnerAction(
   #[props(default)] on_dismiss: Option<EventHandler<SonnerDismissReason>>,
   children: Element,
 ) -> Element {
-  let class = sonner_action_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let class =
+    sonner_action_class(disabled, &with_density(density_control_class(use_density()), &class));
 
   rsx! {
     button {
@@ -452,7 +461,8 @@ pub fn SonnerClose(
   #[props(default)] on_dismiss: Option<EventHandler<SonnerDismissReason>>,
   children: Element,
 ) -> Element {
-  let class = sonner_close_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let class =
+    sonner_close_class(disabled, &with_density(density_control_class(use_density()), &class));
 
   rsx! {
     button {

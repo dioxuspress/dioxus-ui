@@ -190,6 +190,61 @@ async function dialogs(page) {
   console.log("Dialog entrance, exit, fallback, nested focus and route disposal passed");
 }
 
+async function effects(page) {
+  await page.goto(new URL("/effects", page.url()).href);
+  const main = page.locator("main");
+  const button = page.getByRole("button", { name: "Add a minute" });
+  const timer = page.getByRole("timer", { name: "Reading time" });
+  await button.press("Enter");
+  await expect(timer).toHaveText("00:01:00");
+  const box = await button.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(timer).toHaveText("00:02:00");
+  const tilt = main.locator("[data-hover-3d-active]");
+  const surface = tilt.locator(":scope > div").first();
+  const busy = main.locator("#busy");
+  const swap = main.getByRole("button", { name: "Rotate" });
+  const slide = main.getByText("Draft");
+  const step = (index) => main.getByRole("button", { name: "Step " + index });
+  await expect(busy.getByRole("status", { name: "Saving" })).toHaveCount(7);
+  await expect.poll(async () => (await busy.evaluate(running)).length).toBe(13);
+  await page.mouse.move(box.x + 15, box.y + 15);
+  await expect(tilt).toHaveAttribute("data-hover-3d-active", "true");
+  await expect(surface).not.toHaveCSS("transform", "none");
+  await expect(surface).toHaveCSS("--dxui-tilt", /rotateX\(10deg\) rotateY\(-10deg\)/);
+  await page.mouse.move(box.x + box.width - 15, box.y + box.height - 15);
+  await expect(surface).toHaveCSS("--dxui-tilt", /rotateX\(-10deg\) rotateY\(10deg\)/);
+  await swap.press("Space");
+  await expect(swap).toHaveAttribute("aria-pressed", "true");
+  expect(await swap.evaluate(running)).toContain("rotate");
+  await step(1).press("Enter");
+  expect(await slide.evaluate(running)).toContain("transform");
+  for (const mode of ["local", "system"]) {
+    if (mode === "local") await main.evaluate((node) => node.dataset.dxuiMotion = "off");
+    else await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(surface).toHaveCSS("transform", "none");
+    expect(await main.evaluate(running)).toEqual([]);
+    await expect(busy.getByText("Saving changes")).toBeVisible();
+    await expect(busy.getByRole("status", { name: "Saving" })).toHaveCount(7);
+    await button.click();
+    await expect(timer).toHaveText(mode === "local" ? "00:03:00" : "00:04:00");
+    await swap.press("Space");
+    await expect(main.locator('[aria-pressed="' + (mode === "system") + '"]')).toHaveCount(3);
+    await step(mode === "local" ? 0 : 1).press("Enter");
+    await expect(slide).toHaveAttribute("data-selected", String(mode === "local"));
+    expect(await main.evaluate(running)).toEqual([]);
+    await main.evaluate((node) => delete node.dataset.dxuiMotion);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const handles = await busy.evaluateHandle((node) => node.getAnimations({ subtree: true }));
+  expect(await handles.evaluate((items) => items.length)).toBe(13);
+  await main.getByRole("link", { name: "Back to settings" }).click();
+  await expect(page.locator("#raised")).toBeVisible();
+  await expect.poll(() => handles.evaluate((items) => items.every((item) => item.playState === "idle"))).toBe(true);
+  await handles.dispose();
+  console.log("Hover3D, Aura, Swap, Carousel, Countdown and 13 decorative animations passed");
+}
+
 const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-web-demo", bin: "visual", port: 45250 });
 try {
   await server.ready();
@@ -202,7 +257,15 @@ try {
       await page.goto(server.url);
       await controls(page);
       await dialogs(page);
+      await effects(page);
       expect(await csp.violations()).toEqual([]);
+      const touch = await browser.newPage({ hasTouch: true, viewport: { width: 320, height: 720 } });
+      const mobileCsp = await watchCspViolations(touch);
+      await touch.goto(server.url + "/effects");
+      await touch.getByRole("button", { name: "Add a minute" }).tap();
+      await expect(touch.getByRole("timer")).toHaveText("00:01:00");
+      await expect(touch.locator("[data-hover-3d-active]")).toHaveAttribute("data-hover-3d-active", "false");
+      expect(await mobileCsp.violations()).toEqual([]);
     } finally {
       await browser.close();
     }

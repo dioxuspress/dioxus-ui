@@ -26,6 +26,68 @@ enum Route {
   Settings {},
   #[route("/layers")]
   Layers {},
+  #[route("/effects")]
+  Effects {},
+}
+
+#[component]
+fn Effects() -> Element {
+  use dioxus_shadcn::{
+    Aura, Carousel, CarouselContent, CarouselIndicator, CarouselItem, CarouselViewport, Countdown,
+    Hover3D, Loading, LoadingVariant, Skeleton, SonnerIcon, SonnerTitle, SonnerToast,
+    SonnerVariant, Spinner, Swap, SwapEffect,
+  };
+  let mut edits = use_signal(|| 0u64);
+  let mut active = use_signal(|| false);
+  rsx! {
+    main { class: "mx-auto grid max-w-sm gap-6 p-8",
+      Aura {
+        Hover3D { class: "w-full",
+          button {
+            class: "h-24 w-full bg-card font-medium",
+            onclick: move |_| edits += 1,
+            "Add a minute"
+          }
+        }
+      }
+      Countdown { remaining: edits() * 60, "aria-label": "Reading time" }
+      div { class: "flex justify-between",
+        for effect in [SwapEffect::Fade, SwapEffect::Rotate, SwapEffect::Flip] {
+          Swap {
+            effect, active: active(), on_active_change: move |value| active.set(value),
+            on: rsx! { "Stop" }, off: rsx! { "Start" }, "aria-label": "{effect:?}",
+          }
+        }
+      }
+      Carousel { count: 2, "aria-label": "Steps",
+        CarouselViewport {
+          CarouselContent {
+            CarouselItem { index: 0, "Draft" }
+            CarouselItem { index: 1, "Review" }
+          }
+        }
+        div { class: "flex gap-3",
+          for index in 0..2 {
+            CarouselIndicator { index, "aria-label": "Step {index}" }
+          }
+        }
+      }
+      div { id: "busy", class: "grid gap-4",
+        Skeleton { class: "h-4 w-32" }
+        div { class: "flex justify-between",
+          Spinner { label: "Saving" }
+          for variant in [LoadingVariant::Spinner, LoadingVariant::Dots, LoadingVariant::Ring, LoadingVariant::Ball, LoadingVariant::Bars, LoadingVariant::Infinity] {
+            Loading { variant, label: "Saving" }
+          }
+        }
+        SonnerToast { variant: SonnerVariant::Loading, duration_ms: 0,
+          SonnerIcon { variant: SonnerVariant::Loading }
+          SonnerTitle { "Saving changes" }
+        }
+      }
+      Link { to: Route::Settings {}, "Back to settings" }
+    }
+  }
 }
 
 #[component]

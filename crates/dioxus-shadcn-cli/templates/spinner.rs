@@ -25,8 +25,7 @@ impl SpinnerSize {
   }
 }
 
-const SPINNER_BASE_CLASS: &str =
-  "inline-block shrink-0 animate-spin rounded-full border-border border-t-foreground";
+const SPINNER_BASE_CLASS: &str = "inline-block shrink-0 animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-border border-t-foreground";
 
 /// Classes for the spinner: base classes, the size's, then `class` merged over them.
 pub fn spinner_class(size: SpinnerSize, class: &str) -> String {

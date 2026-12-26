@@ -2,9 +2,9 @@
 //! controls. The app owns the selected index; the parts show it and report clicks
 //! and arrow keys.
 use super::default_attribute::default_attribute;
+use super::density::{density_control_class, density_hit_area_class, use_density, with_density};
 use super::root_state::{Controllable, use_controllable, use_root_context};
 use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, density_hit_area_class, use_density, with_density};
 use dioxus::prelude::*;
 
 pub use self::LayoutOrientation as CarouselOrientation;
@@ -56,9 +56,9 @@ impl CarouselState {
 const CAROUSEL_BASE_CLASS: &str = "relative";
 const CAROUSEL_VIEWPORT_BASE_CLASS: &str = "overflow-hidden";
 const CAROUSEL_CONTENT_BASE_CLASS: &str = "flex data-[orientation=horizontal]:-ml-4 data-[orientation=vertical]:-mt-4 data-[orientation=vertical]:flex-col";
-const CAROUSEL_ITEM_BASE_CLASS: &str = "min-w-0 shrink-0 grow-0 basis-full transition-transform duration-300 motion-reduce:transition-none data-[orientation=horizontal]:pl-4 data-[orientation=vertical]:pt-4";
-const CAROUSEL_CONTROL_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-sm shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const CAROUSEL_INDICATOR_BASE_CLASS: &str = "h-2 w-2 rounded-full transition-colors";
+const CAROUSEL_ITEM_BASE_CLASS: &str = "min-w-0 shrink-0 grow-0 basis-full transition-transform duration-300 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[orientation=horizontal]:pl-4 data-[orientation=vertical]:pt-4";
+const CAROUSEL_CONTROL_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-sm shadow-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const CAROUSEL_INDICATOR_BASE_CLASS: &str = "h-2 w-2 rounded-full transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 
 fn carousel_orientation_attribute(orientation: CarouselOrientation) -> &'static str {
   match orientation {
@@ -137,25 +137,40 @@ fn carousel_content_class(orientation: CarouselOrientation, class: &str) -> Stri
   merge_classes(classes([Some(CAROUSEL_CONTENT_BASE_CLASS), Some(orientation_class)]), class)
 }
 
-fn carousel_item_class(
-  orientation: CarouselOrientation,
-  selected: bool,
-  class: &str,
-) -> String {
+fn carousel_item_class(orientation: CarouselOrientation, selected: bool, class: &str) -> String {
   let orientation_class = match orientation {
     CarouselOrientation::Horizontal => "pl-4",
     CarouselOrientation::Vertical => "pt-4",
   };
 
-  merge_classes(classes([Some(CAROUSEL_ITEM_BASE_CLASS), Some(orientation_class), selected.then_some("data-selected")]), class)
+  merge_classes(
+    classes([
+      Some(CAROUSEL_ITEM_BASE_CLASS),
+      Some(orientation_class),
+      selected.then_some("data-selected"),
+    ]),
+    class,
+  )
 }
 
 fn carousel_control_class(disabled: bool, class: &str) -> String {
-  merge_classes(classes([Some(CAROUSEL_CONTROL_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]), class)
+  merge_classes(
+    classes([
+      Some(CAROUSEL_CONTROL_BASE_CLASS),
+      disabled.then_some("pointer-events-none opacity-50"),
+    ]),
+    class,
+  )
 }
 
 fn carousel_indicator_class(selected: bool, class: &str) -> String {
-  merge_classes(classes([Some(CAROUSEL_INDICATOR_BASE_CLASS), Some(if selected { "bg-primary" } else { "bg-muted-foreground/40" })]), class)
+  merge_classes(
+    classes([
+      Some(CAROUSEL_INDICATOR_BASE_CLASS),
+      Some(if selected { "bg-primary" } else { "bg-muted-foreground/40" }),
+    ]),
+    class,
+  )
 }
 
 /// A slide step requested from the keyboard.
@@ -349,7 +364,8 @@ pub fn CarouselPrevious(
   let carousel = use_carousel("CarouselPrevious");
   let disabled =
     disabled || !carousel_can_go_previous(carousel.current(), carousel.count, carousel.looping);
-  let class = carousel_control_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let class =
+    carousel_control_class(disabled, &with_density(density_control_class(use_density()), &class));
   let aria_label = default_attribute(&attributes, "aria-label", "Previous slide");
 
   rsx! {
@@ -381,7 +397,8 @@ pub fn CarouselNext(
   let carousel = use_carousel("CarouselNext");
   let disabled =
     disabled || !carousel_can_go_next(carousel.current(), carousel.count, carousel.looping);
-  let class = carousel_control_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let class =
+    carousel_control_class(disabled, &with_density(density_control_class(use_density()), &class));
   let aria_label = default_attribute(&attributes, "aria-label", "Next slide");
 
   rsx! {
@@ -410,7 +427,10 @@ pub fn CarouselIndicator(
 ) -> Element {
   let carousel = use_carousel("CarouselIndicator");
   let selected = carousel.current() == index;
-  let class = carousel_indicator_class(selected, &with_density(density_hit_area_class(use_density()), &class));
+  let class = carousel_indicator_class(
+    selected,
+    &with_density(density_hit_area_class(use_density()), &class),
+  );
   let aria_label = default_attribute(&attributes, "aria-label", "Go to slide");
 
   rsx! {

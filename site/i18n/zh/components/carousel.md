@@ -36,6 +36,7 @@ rsx! {
 
 - `CarouselPrevious` 与 `CarouselNext` 用于前后步进切换索引，且在未开启 `looping` 时会在首尾两端自动禁用；传入 `disabled` 也可单独禁用任一按钮。`CarouselIndicator` 点击后会切换至对应幻灯片，并在选中期间设置 `aria-current`。
 - 每个幻灯片项按 `index` 乘以自身尺寸进行平移，因此 `basis-1/2` 等多列同屏视图无需测量 DOM 尺寸即可正常工作。当系统开启减弱动态效果（reduced motion）时会自动关闭过渡动画。
+  开发版还可在祖先元素设置 `data-dxui-motion="off"`，让幻灯片和控制按钮立即切换状态。
 - `CarouselContent` 会将当前索引写入 `--dxui-carousel-index` CSS 自定义属性，并与传入的 `style` 合并；具体的 `transform` 样式由各幻灯片项自身持有。
 - 只要焦点位于根容器内部任意位置（包括某张幻灯片内的表单字段），水平轮播即可通过 `ArrowLeft` 与 `ArrowRight` 前后切换，垂直轮播则通过 `ArrowUp` 与 `ArrowDown` 切换。
 - 所有子部件必须位于 `Carousel` 内部；否则不会渲染任何内容，并会在日志中提示缺少的根组件。

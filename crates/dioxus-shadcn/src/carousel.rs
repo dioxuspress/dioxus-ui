@@ -17,9 +17,9 @@ pub use dioxus_shadcn_primitives::{
 const CAROUSEL_BASE_CLASS: &str = "relative";
 const CAROUSEL_VIEWPORT_BASE_CLASS: &str = "overflow-hidden";
 const CAROUSEL_CONTENT_BASE_CLASS: &str = "flex data-[orientation=horizontal]:-ml-4 data-[orientation=vertical]:-mt-4 data-[orientation=vertical]:flex-col";
-const CAROUSEL_ITEM_BASE_CLASS: &str = "min-w-0 shrink-0 grow-0 basis-full transition-transform duration-300 motion-reduce:transition-none data-[orientation=horizontal]:pl-4 data-[orientation=vertical]:pt-4";
-const CAROUSEL_CONTROL_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-sm shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const CAROUSEL_INDICATOR_BASE_CLASS: &str = "h-2 w-2 rounded-full transition-colors";
+const CAROUSEL_ITEM_BASE_CLASS: &str = "min-w-0 shrink-0 grow-0 basis-full transition-transform duration-300 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[orientation=horizontal]:pl-4 data-[orientation=vertical]:pt-4";
+const CAROUSEL_CONTROL_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-sm shadow-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const CAROUSEL_INDICATOR_BASE_CLASS: &str = "h-2 w-2 rounded-full transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 
 fn carousel_orientation_attribute(orientation: CarouselOrientation) -> &'static str {
   match orientation {
@@ -471,7 +471,7 @@ mod tests {
 
     assert_eq!(
       actual,
-      "min-w-0 shrink-0 grow-0 transition-transform duration-300 motion-reduce:transition-none data-[orientation=horizontal]:pl-4 data-[orientation=vertical]:pt-4 pl-4 data-selected basis-1/2"
+      "min-w-0 shrink-0 grow-0 transition-transform duration-300 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[orientation=horizontal]:pl-4 data-[orientation=vertical]:pt-4 pl-4 data-selected basis-1/2"
     );
     assert!(actual.contains("pl-4"));
     assert!(actual.contains("data-selected"));

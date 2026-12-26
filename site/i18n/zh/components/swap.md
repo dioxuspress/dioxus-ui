@@ -24,4 +24,6 @@ rsx! {
 
 ## 无障碍说明
 
+开发版支持在祖先元素设置 `data-dxui-motion="off"`，三种效果都会立即切换图层。
+
 `Swap` 是带有 `aria-pressed` 的原生按钮，因此辅助技术会将其播报为切换按钮。隐藏层带有 `aria-hidden`；当两个图层均为图标时，请使用 `aria-label` 为按钮命名。在开启 `prefers-reduced-motion` 时过渡动画会自动停用（参见 [RFC 0060](../../../../docs/rfcs/0060-input-components.md)）。

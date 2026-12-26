@@ -125,6 +125,57 @@ No callback depends on the animation clock.
 | iOS 27.0 Simulator | Built and launched on iPhone 17. The crash report recorded `UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption` before the self-test. No older runtime was installed. See the [native check](../components/runtime-desktop-mobile-verification.md). |
 | Android | No emulator executable or local AVD. No interaction result. |
 
+### M233.3 audit plan on the 0.11 branch
+
+Exercise a real button under Hover3D by keyboard and pointer first. If
+the two paths differ, measure the wrapper for tilt without placing
+anything over the child. Test each loader and all three Swap effects,
+Carousel, static Aura and a controlled countdown on a separate Web route.
+Count running animations before reduction, after each opt-out and after
+navigation. Reuse the TextRotate timer and listener probes in both
+installation modes. The audit includes the loading pulse on Sonner.
+
+The first Enter advanced the timer to one minute. A pointer click left
+it there and `elementFromPoint` returned a transparent zone span. Instead,
+let events bubble from the original child. Divide the mounted wrapper's
+client rect into thirds and coalesce moves during a pending measurement.
+Discard the pending point on leave or cancel and never start tilt for
+touch. A failed measurement leaves the control usable. Suppress transforms
+and shine when motion is off. No additional script or dependency is needed.
+
+### M233.3 results
+
+The first run counted 13 CSS animations among Skeleton, Spinner, all six
+Loading variants and the Sonner loading dot with reduced motion enabled.
+Chromium and WebKit now report 13 normally and zero under either preference.
+After leaving the route all 13 previous animation handles are idle. Busy
+labels and visible text remain. The same button advances the supplied
+Countdown value by keyboard, mouse and touch. Opposite corners produce
+opposite tilts. The touch check uses a 320 px viewport.
+
+Swap and Carousel now switch immediately under either preference. Neither
+owns an autoplay clock. Aura was already static and passed without a code
+change. TextRotate passed the separate live timer, listener and disposal
+checks in both a crate build and a generated project. Rerun
+`npm run verify:controls` and `npm run verify:motion` together.
+
+The M233.3 paired `npm run verify:delivery` run used the same toolchain
+as [M231](0088-selective-delivery.md). Both links agreed in all ten apps.
+
+| Button only, WASM + JS gzip bytes | M231.5 | M232.3 | M233.3 | Motion delta |
+| --- | ---: | ---: | ---: | ---: |
+| Crate | 210833 | 211106 | 211227 | +121 |
+| Copy | 210143 | 210524 | 210652 | +128 |
+
+Both Button builds kept 12763 gzip bytes of JS. The copied six files
+totaled 125757 source bytes. The real app in `verify:scoped-css` grew
+from 4818 to 4969 gzip bytes of CSS. The isolated delivery scan measured
+4418 bytes for Button. Enabling all 102 features added 48 bytes to Button
+code and enabling an unused Dialog added 53. Rendering Swap added 2517
+and rendering Dialog added 30974. The clickable Button still costs 35633
+bytes over a clickable native button. None of these builds added a motion
+runtime.
+
 ## 3. Decide when a standalone component earns its cost
 
 Try Fade or Slide first as a recipe in two existing screens. Keep a CSS

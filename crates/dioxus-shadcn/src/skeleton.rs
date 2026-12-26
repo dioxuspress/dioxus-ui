@@ -2,7 +2,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
-const SKELETON_BASE_CLASS: &str = "animate-pulse rounded-md bg-accent";
+const SKELETON_BASE_CLASS: &str = "animate-pulse motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-md bg-accent";
 
 /// Classes for the pulsing placeholder, with `class` merged over them; set its size with `class`.
 pub fn skeleton_class(class: &str) -> String {

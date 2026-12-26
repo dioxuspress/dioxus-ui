@@ -29,4 +29,9 @@ rsx! {
 
 ## Accessibility Notes
 
+In the development version all six variants, Spinner, Skeleton and Sonner's
+loading dot stop moving under reduced motion or inside
+`data-dxui-motion="off"`. Keep a visible message such as “Saving changes”
+alongside the indicator. The accessible status remains available at rest.
+
 `Loading` exposes `role="status"` and an `aria-label` (default `"Loading"`), while marking internal decorative animation nodes `aria-hidden="true"`.

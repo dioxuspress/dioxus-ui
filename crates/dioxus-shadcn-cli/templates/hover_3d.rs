@@ -1,7 +1,8 @@
 //! Hover3D: interactive 3D perspective tilt card that responds to pointer zones without JS eval.
 
-use dioxus::prelude::*;
 use super::utils::{classes, merge_classes};
+use dioxus::prelude::*;
+use std::rc::Rc;
 
 /// Tilt intensity preset for `Hover3D`.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -27,8 +28,7 @@ impl Hover3dIntensity {
 }
 
 const HOVER_3D_BASE_CLASS: &str = "group relative inline-block select-none";
-const HOVER_3D_SURFACE_BASE_CLASS: &str =
-  "relative overflow-hidden rounded-xl transition-transform duration-200 ease-out will-change-transform";
+const HOVER_3D_SURFACE_BASE_CLASS: &str = "relative overflow-hidden rounded-xl transform-[var(--dxui-tilt)] transition-transform duration-200 ease-out motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none motion-reduce:transform-none in-[[data-dxui-motion=off]]:transform-none";
 
 /// Classes for the outer `Hover3D` wrapper.
 pub fn hover_3d_class(class: &str) -> String {
@@ -53,7 +53,21 @@ pub fn hover_3d_transform(
   let deg = intensity.max_degrees();
   let rx = i16::from(rx_factor) * i16::from(deg);
   let ry = i16::from(ry_factor) * i16::from(deg);
-  format!("perspective({perspective_px}px) rotateX({rx}deg) rotateY({ry}deg) scale3d(1.02, 1.02, 1.02)")
+  format!(
+    "perspective({perspective_px}px) rotateX({rx}deg) rotateY({ry}deg) scale3d(1.02, 1.02, 1.02)"
+  )
+}
+
+fn zone(offset: f64, length: f64) -> i8 {
+  if length <= 0.0 {
+    0
+  } else if offset < length / 3.0 {
+    -1
+  } else if offset < length * 2.0 / 3.0 {
+    0
+  } else {
+    1
+  }
 }
 
 /// Wraps card or showcase content in a 3D perspective container that tilts toward the hovered zone.
@@ -74,46 +88,55 @@ pub fn Hover3D(
   let transform = hover_3d_transform(rx_factor, ry_factor, intensity, perspective);
   let active = rx_factor != 0 || ry_factor != 0;
 
-  let zones: [(i8, i8); 9] = [
-    (1, -1),
-    (1, 0),
-    (1, 1),
-    (0, -1),
-    (0, 0),
-    (0, 1),
-    (-1, -1),
-    (-1, 0),
-    (-1, 1),
-  ];
+  let mut mounted = use_signal(|| None::<Rc<MountedData>>);
+  let mut pending = use_signal(|| None);
+  let mut reset = move || {
+    pending.set(None);
+    tilt.set((0, 0));
+  };
 
   rsx! {
     div {
       class: wrapper_class,
       "data-hover-3d-active": active.to_string(),
-      onmouseleave: move |_| tilt.set((0, 0)),
+      onmounted: move |event| mounted.set(Some(event.data())),
+      onpointerleave: move |_| reset(),
+      onpointercancel: move |_| reset(),
+      onpointermove: move |event| {
+        if event.pointer_type() == "touch" {
+          return;
+        }
+        let Some(wrapper) = mounted.peek().clone() else { return };
+        // Measure the stable wrapper, never a transformed child. Native WebViews
+        // may receive more moves while the measurement is in flight.
+        if pending.write().replace(event.client_coordinates()).is_some() {
+          return;
+        }
+        spawn(async move {
+          let rect = wrapper.get_client_rect().await;
+          let (Ok(rect), Some(point)) = (rect, pending.write().take()) else { return };
+          let next = (
+            -zone(point.y - rect.origin.y, rect.size.height),
+            zone(point.x - rect.origin.x, rect.size.width),
+          );
+          if *tilt.peek() != next {
+            tilt.set(next);
+          }
+        });
+      },
       ..attributes,
       div {
         class: inner_class,
-        style: "transform: {transform};",
+        style: "--dxui-tilt: {transform};",
         {children}
         if shine {
           div {
             class: if active {
-              "pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-background/10 to-background/25 opacity-100 transition-opacity duration-200"
+              "pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-background/10 to-background/25 opacity-100 transition-opacity duration-200 motion-reduce:hidden in-[[data-dxui-motion=off]]:hidden"
             } else {
-              "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200"
+              "pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 motion-reduce:hidden in-[[data-dxui-motion=off]]:hidden"
             },
             "aria-hidden": "true",
-          }
-        }
-      }
-      div {
-        class: "absolute inset-0 z-10 grid grid-cols-3 grid-rows-3",
-        "aria-hidden": "true",
-        for (idx, (rx, ry)) in zones.into_iter().enumerate() {
-          span {
-            key: "zone-{idx}",
-            onmouseenter: move |_| tilt.set((rx, ry)),
           }
         }
       }
