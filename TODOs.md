@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 28 of 30 tasks complete (M228–M235).
+- Active plan: 29 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M235.1, check the Pages artifact before upload.
+- Next: M235.2, verify the adoption journey in clean consumers.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -392,12 +392,16 @@ Reuse the reviewed M232 and M233 examples.
 
 Run after M228–M234. These tasks establish readiness only.
 
-- TODO M235.1 Check the Pages artifact before upload
+- DONE M235.1 Check the Pages artifact before upload
   - Add the proven site checks to CI, keeping the PR subset and the complete
     static run explicit. Document costs, coverage and reproduction commands.
   - Exit: a broken deep link, missing example, blocked copy or genuine
     contrast regression fails the corresponding check. A clean build passes
     `npm run verify:site` and the static artifact suite.
+  - DONE (`dfae584f`). The PR sample, complete debug suite and both Pages checks passed locally.
+    Missing HTML, an omitted example, denied writes and 1:1 contrast each
+    failed in isolation. Recorded costs and commands in the CI plan. Hosted
+    Actions and deployment were outside the local run.
 - TODO M235.2 Verify the adoption journey in clean consumers
   - Install the displayed Dialog form and a data example in both modes,
     customize classes, switch themes and disable motion. Re-run delivery,
