@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 9 of 30 tasks complete (M228–M235).
+- Active plan: 10 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M230.2, check site scripts under strict CSP.
+- Next: M230.3, fix narrow navigation and keyboard access.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -164,11 +164,19 @@ samples with M229.1 and M229.3.
     Persistent 1:1 contrast and timeout controls triggered as intended.
     Two Badge sweeps covered all 33 presets. Full site verification passed
     117 routes, 182 examples and six preset pages with unchanged thresholds.
-- TODO M230.2 Exercise site scripts under strict CSP
+- DONE M230.2 Exercise site scripts under strict CSP
   - Serve the built site under the policy from initial navigation. Fix Copy
     and Countdown, and make Dialog share feedback truthful.
   - Exit: clipboard success and denial, countdown tick, unmount and theme
     change work without policy violations. Injecting eval fails the check.
+  - DONE (`e8eaeaaa`). Countdown originally triggered a refused eval and a WASM panic.
+    The share dialog left the previous command on the clipboard. Both
+    now work under a strict policy from first load. An injected eval was
+    blocked, denied writes offered a manual fallback and unmount left
+    zero timers. Both demos ran from EN/ZH clipboard setups in crate and
+    copy modes. All 182 isolated installs passed per mode. After one
+    Button timeout, 20 isolated switches took 145–178 ms. The full run
+    passed with a fresh page for presets and the same 3 s deadline.
 - TODO M230.3 Fix narrow navigation and keyboard access
   - Add a first-focus skip link, keep the active item visible, collapse
     secondary header actions and move copy controls outside scrolling code.
