@@ -18,12 +18,19 @@
 
 ## Trust the checks first
 
-[The current verifier](../../scripts/site-verify.mjs) samples transitions once.
+At the baseline the [verifier](../../scripts/site-verify.mjs) sampled transitions once.
 The Acid preset on Badge measured 3.43 to 1 on the small `9+` label during
 a failing run. A later sample after settling measured 7.13 to 1. All 33
 Badge presets passed the settled text check in the isolated live probe.
 The full site run still failed. This evidence warrants a timing test before
 a palette change.
+
+M230.1 reproduced the same reading on a local Abyss to Acid switch.
+Sampling the `9+` badge every animation frame measured 3.43 to 1 during
+the transition and 7.13 to 1 from 287 ms through the end of a 596 ms
+observation. These timings describe one run. The [focused check](../quality-gates.md)
+uses stable frames and a deadline. It preserves the threshold and leaves
+the preset palette unchanged.
 
 - For final contrast, wait for the intended theme and stable foreground,
   background and ancestor colors over consecutive frames. Resample finite

@@ -626,6 +626,16 @@ that the header toggle switches the theme, and that the catalog menu opens and
 navigates below `md`. It needs Playwright Chromium and is not part of the
 release gate.
 
+For a focused theme regression run `npm run verify:site -- --contrast`.
+It visits Badge twice and checks the visible `9+` label with every preset.
+The full check covers all presets on six routes. Each preset gets up to
+three seconds for computed text and ancestor colors to settle. Two unchanged
+frames after the last transition are required. A timeout reports the path,
+theme, changed colors and pending transitions. A nested motion fixture
+requires a real child transition, verifies detection of a persistent 1:1
+contrast failure and exercises the timeout. Both commands use the same
+contrast thresholds and axe rules.
+
 `npm run verify:desktop-interactions` builds the Desktop preview and runs its
 in-app self-test (RFC 0017). Ten scenarios cover the compiled preview
 stylesheet (RFC 0049), the preview theme toggle (RFC 0050), the dialog focus
