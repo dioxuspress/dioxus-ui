@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 25 of 30 tasks complete (M228–M235).
+- Active plan: 26 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M234.2, add keyboard and touch search.
+- Next: M234.3, put the first live example and installation together.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -361,10 +361,14 @@ Reuse the reviewed M232 and M233 examples.
     keyboard and touch. Both entries focus the catalog. Isolated Web builds of
     the clipboard examples passed with the tagged 0.11.0 CLI and the registry
     crate or local modules. All 468 narrow navigation checks passed.
-- TODO M234.2 Add keyboard and touch search
+- DONE M234.2 Add keyboard and touch search
   - Search localized component and block names locally with Command and Dialog.
   - Exit: search English and Chinese, handle empty results, Escape, input
     method composition and return focus. Preserve theme, language and mode.
+  - DONE (`576b879c`). Chromium and WebKit passed search by title, localized name and slug,
+    empty results, shortcut guards, composing keys, focus return and touch
+    selection at 320 px. Closed two reproduction cases in Command and Dialog.
+    Generated modules, template parity and the strict CSP fixtures passed.
 - TODO M234.3 Put the live example and installation together
   - Lead with a working preview, expose source and install mode alongside
     density, and link to API, keyboard notes and related blocks.
