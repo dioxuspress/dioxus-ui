@@ -5,6 +5,7 @@
 @source "../src";
 @source "../../crates/dioxus-shadcn/src";
 @source "../../crates/dioxus-shadcn-cli/blocks";
+@source "../../examples/web-demo/src/bin/visual/settings.rs";
 @source "../../scripts/site-pages.mjs";
 
 /* Chromium can leave transition.finished pending inside a closed details

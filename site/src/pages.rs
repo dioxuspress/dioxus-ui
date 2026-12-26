@@ -180,29 +180,61 @@ pub fn Home() -> Element {
 
   rsx! {
     article { "data-site-page": "home",
-      h1 { class: H1, "dioxus-shadcn" }
-      p { class: LEAD,
-        if zh {
-          "面向 Dioxus 0.7 的无障碍、Tailwind CSS v4 语义化组件库，设计理念源自 shadcn/ui。"
-          "既可通过 dxui CLI 将组件源码拷贝到你的项目中自由定制，也可作为标准 Cargo crate 按需开启特性依赖。"
-        } else {
-          "Accessible, Tailwind-styled components for Dioxus, in the manner of shadcn/ui. "
-          "Copy a component's source into your app with the CLI, or depend on the crate."
+      div { class: "grid items-center gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8",
+        div {
+          p { class: "mb-3 font-mono text-xs font-medium text-muted-foreground", "Dioxus 0.7  /  Tailwind CSS v4" }
+          h1 { class: "text-4xl font-semibold tracking-tight xl:text-5xl", "dioxus-shadcn" }
+          p { class: "mt-4 max-w-lg text-base leading-relaxed text-muted-foreground",
+            if zh {
+              "按需启用组件，或把源码拷进项目。试着更改邮件通知，看看开关、状态标签和对话框如何配合。"
+            } else {
+              "Enable individual components or copy their Rust source. Try changing an email alert to see a switch, badge and dialog work together."
+            }
+          }
+          div { class: "mt-6 flex flex-wrap gap-2",
+            Link {
+              class: "inline-flex min-h-11 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90",
+              to: Route::GettingStarted {},
+              if zh { "快速开始" } else { "Get started" }
+            }
+            a {
+              class: "inline-flex min-h-11 items-center rounded-md border border-input px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground",
+              href: "#catalog",
+              onclick: move |event| {
+                event.prevent_default();
+                #[cfg(target_arch = "wasm32")]
+                crate::focus_section("catalog");
+              },
+              if zh { "浏览组件" } else { "Browse components" }
+            }
+          }
+        }
+        section { "data-dxui-surface": "raised",
+          h2 { class: "sr-only", if zh { "交互示例" } else { "Live example" } }
+          crate::settings::NotificationSettings { zh }
         }
       }
-      div { class: "mt-6 flex flex-wrap gap-3",
-        Link {
-          class: "inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90",
-          to: Route::GettingStarted {},
-          if zh { "快速开始" } else { "Get started" }
+      details { class: "mt-5 rounded-lg border border-border", "data-example-cargo": "",
+        summary { class: "cursor-pointer px-4 py-3 text-sm font-medium hover:underline",
+          if zh { "查看通知设置的源码和安装步骤" } else { "View source and install this example" }
         }
-        Link {
-          class: "inline-flex h-10 items-center rounded-md border border-input bg-background px-4 text-sm font-medium hover:bg-accent",
-          to: Route::ComponentPage { slug: "button".to_string() },
-          if zh { "浏览组件" } else { "Browse components" }
+        SettingsSetup {}
+      }
+      nav { class: "mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm",
+        "aria-label": if zh { "常见任务" } else { "Common tasks" },
+        for (label, route) in [
+          (if zh { "构建表单" } else { "Build a form" }, Route::ComponentPage { slug: "field".into() }),
+          (if zh { "打开对话框" } else { "Open a dialog" }, Route::ComponentPage { slug: "dialog".into() }),
+          (if zh { "展示数据" } else { "Display data" }, Route::ComponentPage { slug: "data-table".into() }),
+          (if zh { "完整设置页" } else { "Settings block" }, Route::BlockPage { slug: "settings".into() }),
+          (if zh { "全部区块" } else { "All blocks" }, Route::Blocks {}),
+        ] {
+          Link { class: "inline-flex min-h-9 items-center font-medium underline underline-offset-4", to: route, "{label}" }
         }
       }
-      h2 { class: H2, if zh { "{count} 个组件" } else { "{count} components" } }
+      h2 { class: "{H2} scroll-mt-16", id: "catalog", tabindex: "-1",
+        if zh { "{count} 个组件" } else { "{count} components" }
+      }
       div { class: "mt-6 grid gap-4 sm:grid-cols-2",
         for category in CATEGORIES {
           section {
@@ -709,13 +741,92 @@ pub enum InstallMode {
   Source,
 }
 
+#[component]
+fn InstallPicker() -> Element {
+  let zh = use_site_lang()() == SiteLang::Zh;
+  let mut mode = use_context::<Signal<InstallMode>>();
+  rsx! {
+    div {
+      class: "inline-flex rounded-md border border-border p-0.5 text-xs font-medium",
+      role: "group",
+      "aria-label": if zh { "示例接入方式" } else { "Example installation" },
+      for (value, key, label) in [
+        (InstallMode::Crate, "crate", "Crate"),
+        (InstallMode::Source, "source", if zh { "拷贝源码" } else { "Source copy" }),
+      ] {
+        button {
+          key: "{key}",
+          r#type: "button",
+          class: if mode() == value {
+            "min-h-9 rounded-sm bg-foreground px-3 text-background"
+          } else {
+            "min-h-9 rounded-sm px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
+          },
+          "data-example-mode": key,
+          "aria-pressed": if mode() == value { "true" } else { "false" },
+          onclick: move |_| mode.set(value),
+          "{label}"
+        }
+      }
+    }
+  }
+}
+
+#[component]
+fn SettingsSetup() -> Element {
+  let zh = use_site_lang()() == SiteLang::Zh;
+  let local = use_context::<Signal<InstallMode>>()() == InstallMode::Source;
+  let version = version_requirement();
+  let features = crate::examples::SETTINGS_FEATURES;
+  let install = if local {
+    format!(
+      "cargo add serde@1\ncargo add --target 'cfg(target_arch = \"wasm32\")' serde_json@1 wasm-bindgen@0.2\ndxui init\ndxui add {}",
+      features.join(" ")
+    )
+  } else {
+    format!(
+      "cargo add dioxus-shadcn@{version} --no-default-features --features {}\ndxui init",
+      features.join(",")
+    )
+  };
+  let commands = format!(
+    "cargo install dioxus-shadcn-cli --version {version}\ncargo add dioxus@0.7 --features web\n{install}"
+  );
+  let source = format!(
+    r#"{}
+fn main() {{
+  dioxus::launch(|| rsx! {{
+    document::Stylesheet {{ href: asset!("/assets/app.css") }}
+    div {{ "data-dxui-surface": "raised", NotificationSettings {{ zh: {zh} }} }}
+  }});
+}}"#,
+    crate::examples::settings_source(local)
+  );
+  rsx! {
+    div { class: "border-t border-border p-4",
+      InstallPicker {}
+      p { class: "mt-4 text-sm",
+        if zh { "在新建的 Rust 二进制项目中运行以下命令。" } else { "Run in a new Rust binary project." }
+      }
+      CodeBlock { code: commands }
+      p { class: "mt-4 text-sm",
+        if zh { "替换 src/main.rs，然后按" } else { "Replace src/main.rs and follow the " }
+        Link { class: "underline underline-offset-4", to: Route::GettingStarted {},
+          if zh { "安装指南编译样式并启动 Web 应用" } else { "guide to build the CSS and launch the Web app" }
+        }
+      }
+      CodeBlock { code: source, lang: "rust" }
+    }
+  }
+}
+
 /// One example: its live preview, or its source on the Code tab.
 #[component]
 fn ExampleCard(index: usize) -> Element {
   let lang = use_site_lang()();
   let zh = lang == SiteLang::Zh;
   let mut density = use_signal(|| UiDensity::Comfortable);
-  let mut mode = use_context::<Signal<InstallMode>>();
+  let mode = use_context::<Signal<InstallMode>>();
   let Some(example) = EXAMPLES.get(index) else {
     return rsx! {};
   };
@@ -735,29 +846,7 @@ fn ExampleCard(index: usize) -> Element {
       "data-example-features": example.features.join(","),
       div { class: "flex flex-wrap items-center justify-between gap-2",
         h3 { class: "font-semibold", "{shown_title}" }
-        div {
-          class: "inline-flex rounded-md border border-border p-0.5 text-xs font-medium",
-          role: "group",
-          "aria-label": if zh { "示例接入方式" } else { "Example installation" },
-          for (value, key, label) in [
-            (InstallMode::Crate, "crate", "Crate"),
-            (InstallMode::Source, "source", if zh { "拷贝源码" } else { "Source copy" }),
-          ] {
-            button {
-              key: "{key}",
-              r#type: "button",
-              class: if mode() == value {
-                "min-h-9 rounded-sm bg-foreground px-3 text-background"
-              } else {
-                "min-h-9 rounded-sm px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
-              },
-              "data-example-mode": key,
-              "aria-pressed": if mode() == value { "true" } else { "false" },
-              onclick: move |_| mode.set(value),
-              "{label}"
-            }
-          }
-        }
+        InstallPicker {}
       }
       Tabs { class: "mt-3", default_value: "preview",
         div { class: "flex flex-wrap items-center justify-between gap-2",

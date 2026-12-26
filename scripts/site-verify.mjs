@@ -458,6 +458,53 @@ async function checkEvalRefused(browser) {
   }
 }
 
+async function checkHome(browser) {
+  for (const touch of [false, true]) {
+    const page = await browser.newPage({ hasTouch: touch, viewport: touch ? { width: 320, height: 740 } : viewport });
+    const errors = await watchSite(page);
+    const activate = (item) => touch ? item.tap() : item.press("Enter");
+    for (const zh of [false, true]) {
+      const home = await visit(page, zh ? "/?lang=zh" : "/?lang=en");
+      const toggle = home.getByRole("switch", { name: zh ? "每周摘要" : "Weekly digest" });
+      const save = home.getByRole("button", { name: zh ? "保存" : "Save", exact: true });
+      const dialog = home.getByRole("dialog");
+      await expect(toggle).toBeInViewport();
+      await activate(toggle);
+      await expect(toggle).toBeChecked();
+      await activate(save);
+      await expect(dialog).toContainText(zh ? "每周摘要开启" : "Weekly digestOn");
+      await activate(dialog.getByRole("button", { name: zh ? "取消" : "Cancel" }));
+      await expect(dialog).toBeHidden();
+      if (!touch) await expect(save).toBeFocused();
+      await expect(home.locator(".settings [role=status]")).toHaveText(zh ? "未保存" : "Unsaved");
+      await activate(save);
+      await activate(dialog.getByRole("button", { name: zh ? "确认" : "Confirm" }));
+      await expect(home.locator(".settings [role=status]")).toHaveText(zh ? "已保存" : "Saved");
+      await activate(toggle);
+      await activate(home.getByRole("button", { name: zh ? "重置" : "Reset" }));
+      await expect(toggle).toBeChecked();
+      await activate(home.locator("summary"));
+      for (const mode of ["source", "crate"]) {
+        await activate(home.locator('[data-example-mode="' + mode + '"]'));
+        const local = mode === "source";
+        await expect(home.locator("code.language-bash")).toContainText(local ? "dxui add badge button card dialog switch" : "--features badge,button,card,dialog,switch");
+        const source = home.locator("code.language-rust");
+        await expect(source).toContainText(local ? "use crate::components::ui" : "use dioxus_shadcn::");
+        await expect(source).toContainText("fn NotificationSettings");
+        await expect(source).toContainText("fn main()");
+      }
+      await expect(home.locator('a[href="/blocks/settings"]')).toBeVisible();
+      await activate(home.getByRole("link", { name: zh ? "浏览组件" : "Browse components" }));
+      await expect(home.locator("#catalog")).toBeFocused();
+      await expect(home.locator("#catalog")).toBeInViewport({ ratio: 1 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
+}
+
 async function checkNavigation(page) {
   await visit(page, "/components/dialog");
   await page.keyboard.press("Tab");
@@ -472,6 +519,9 @@ async function checkNavigation(page) {
   await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
   await sidebar.getByRole("link", { name: "Installation", exact: true }).click();
   await expect(page.locator('[data-site-page="getting-started"]')).toBeVisible();
+  await page.locator("header").getByRole("link", { name: "Components" }).click();
+  await expect(page.locator("#catalog")).toBeFocused();
+  await expect(page.locator("#catalog")).toBeInViewport({ ratio: 1 });
   await visit(page, "/components/validator");
   await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
   assert.equal(await page.evaluate(() => scrollY), 0);
@@ -558,6 +608,7 @@ async function run() {
       if (scriptsOnly) return;
     }
     if (!contrastOnly) {
+      await checkHome(browser);
       const navigation = await context.newPage();
       const navErrors = await watchSite(navigation);
       await checkNavigation(navigation);

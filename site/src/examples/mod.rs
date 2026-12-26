@@ -25,16 +25,27 @@ pub struct Example {
   pub render: fn() -> Element,
 }
 
-impl Example {
-  pub fn local_source(&self) -> String {
+impl CopySetup {
+  fn rewrite(&self, source: &str) -> String {
     // The catalog generator verifies exactly one flat component import.
-    let Some((before, rest)) = self.source.split_once("use dioxus_shadcn::") else {
+    let Some((before, rest)) = source.split_once("use dioxus_shadcn::") else {
       unreachable!("the catalog checks the component import")
     };
     let Some((_, after)) = rest.split_once(';') else {
       unreachable!("the catalog checks the entire import statement")
     };
-    format!("pub mod components {{\n  pub mod ui;\n}}\n\n{before}{}{after}", self.copy.imports)
+    format!("pub mod components {{\n  pub mod ui;\n}}\n\n{before}{}{after}", self.imports)
+  }
+}
+
+pub fn settings_source(local: bool) -> String {
+  let source = include_str!("../../../examples/web-demo/src/bin/visual/settings.rs");
+  if local { copy_setup!(home_settings).rewrite(source) } else { source.to_string() }
+}
+
+impl Example {
+  pub fn local_source(&self) -> String {
+    self.copy.rewrite(self.source)
   }
 
   /// Component scripts need direct dependencies only in source-copy mode.

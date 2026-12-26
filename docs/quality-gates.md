@@ -709,7 +709,10 @@ audit both themes under strict CSP.
 
 Use `npm run verify:site -- --navigation` for the first Tab stop, the
 skip link, the current page in both catalogs, and mobile theme, language
-and Copy actions. It visits all 117 routes through client navigation at
+and Copy actions. On the home page it toggles a preference, cancels,
+confirms and resets by keyboard and touch in both languages. It checks
+the five dependencies and imports for each install mode and verifies
+that Browse and the header reach the catalog. It visits all 117 routes through client navigation at
 320 and 375 px in both languages and checks for page overflow and Copy
 buttons overlapping code. The code itself can scroll horizontally.
 

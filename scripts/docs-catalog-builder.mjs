@@ -225,9 +225,8 @@ export function sourceCopies(repoRoot = defaultRepoRoot) {
       exports.set(name, { owner, item });
     }
   }
-  const examples = siteExamples(repoRoot).map((example) => {
+  function resolveCopy(example, source) {
     const { module, features } = example;
-    const source = readFileSync(join(repoRoot, "site/src/examples", module + ".rs"), "utf8");
     const matches = [...source.matchAll(/^use dioxus_shadcn::([\w\s,{}]+);/gm)];
     if (matches.length !== 1) throw new Error(module + ": expected one flat dioxus_shadcn import");
     const groups = new Map();
@@ -246,13 +245,18 @@ export function sourceCopies(repoRoot = defaultRepoRoot) {
     }).join("\n");
     const body = source.replace(matches[0][0], imports);
     return { ...example, imports, body, script: needsScript(features) };
-  });
+  }
+  const examples = siteExamples(repoRoot).map((example) => resolveCopy(example,
+    readFileSync(join(repoRoot, "site/src/examples", example.module + ".rs"), "utf8")));
+  const settings = resolveCopy({
+    module: "home_settings", features: ["badge", "button", "card", "dialog", "switch"],
+  }, readFileSync(join(repoRoot, "examples/web-demo/src/bin/visual/settings.rs"), "utf8"));
   const roots = [...entries.values()]
     .filter(({ dir }) => dir !== "helpers")
     .map(({ name, files }) => ({
       module: name, features: [name], script: needsScript([name]), block: files[0].target.startsWith("src/blocks/"),
     }));
-  return { examples, roots };
+  return { examples, roots, settings };
 }
 
 function parseLibModules(repoRoot) {

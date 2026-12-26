@@ -102,6 +102,7 @@ for (const fragment of [
   '@source "../src";',
   '@source "../../crates/dioxus-shadcn/src";',
   '@source "../../crates/dioxus-shadcn-cli/blocks";',
+  '@source "../../examples/web-demo/src/bin/visual/settings.rs";',
 ]) {
   assertIncludes({ label: siteCssLabel, source: siteCss, fragment });
 }

@@ -8,6 +8,8 @@ mod examples;
 mod highlight;
 mod i18n;
 mod pages;
+#[path = "../../examples/web-demo/src/bin/visual/settings.rs"]
+mod settings;
 mod themes;
 
 use dioxus::prelude::*;
@@ -69,10 +71,13 @@ fn App() -> Element {
 // Only scroll the catalog. Native scrollIntoView can move the article too.
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen::prelude::wasm_bindgen(inline_js = r#"
-export function focusMain() {
-  const main = document.getElementById("site-main");
-  main.focus({ preventScroll: true });
-  main.scrollIntoView({ block: "start" });
+export function focusSection(id) {
+  // A header link may have just routed to the page with this section.
+  requestAnimationFrame(() => {
+    const section = document.getElementById(id);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: "start" });
+  });
 }
 // The first layout can precede the stylesheet or a breakpoint change.
 const catalogs = new ResizeObserver(entries => {
@@ -101,8 +106,8 @@ export function revealCurrentLink() {
 }
 "#)]
 extern "C" {
-  #[wasm_bindgen::prelude::wasm_bindgen(js_name = focusMain)]
-  fn focus_main();
+  #[wasm_bindgen::prelude::wasm_bindgen(js_name = focusSection)]
+  fn focus_section(id: &str);
   #[wasm_bindgen::prelude::wasm_bindgen(js_name = revealCurrentLink)]
   fn reveal_current_link();
   #[wasm_bindgen::prelude::wasm_bindgen(js_name = stopTrackingCatalogs)]
@@ -141,7 +146,7 @@ fn Shell() -> Element {
         onclick: move |event| {
           event.prevent_default();
           #[cfg(target_arch = "wasm32")]
-          focus_main();
+          focus_section("site-main");
         },
         class: "fixed start-3 top-3 z-50 -translate-y-24 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:translate-y-0",
         if zh { "跳到正文" } else { "Skip to content" }
@@ -198,7 +203,11 @@ fn Shell() -> Element {
             }
             Link {
               class: "hover:text-foreground",
-              to: Route::ComponentPage { slug: "button".to_string() },
+              to: Route::Home {},
+              onclick: move |_| {
+                #[cfg(target_arch = "wasm32")]
+                focus_section("catalog");
+              },
               if zh { "组件" } else { "Components" }
             }
             Link {

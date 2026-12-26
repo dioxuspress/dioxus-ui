@@ -69,6 +69,14 @@ Show an installation shortcut for each mode. Follow with task-based entry
 points for forms, overlays, data display and blocks. Keep every catalog link
 reachable, including with the mobile menu.
 
+M234.1 reuses the [settings source](../../examples/web-demo/src/bin/visual/settings.rs)
+and the example import resolver. The home page supplies the Web entry
+point and five features. Both clipboard samples passed separate
+`cargo check --target wasm32-unknown-unknown` runs with the tagged 0.11.0
+CLI and the registry crate or generated modules. The raised finish uses
+the development stylesheet. Installing 0.11.0 gives the original finish.
+The [navigation check](../quality-gates.md) covers both ways into the catalog.
+
 **Search.** Index existing catalog and block names, slugs, localized labels
 and headings locally. Reuse Command and Dialog. A visible trigger works on
 touch. Ctrl/Cmd+K outside editing and composition opens it. Arrow keys move,
