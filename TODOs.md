@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 27 of 30 tasks complete (M228–M235).
+- Active plan: 28 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M234.4, give direct links route-specific HTML.
+- Next: M235.1, check the Pages artifact before upload.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -378,11 +378,15 @@ Reuse the reviewed M232 and M233 examples.
     for Dialog and Data Table under strict CSP. Touch retained its 48 px
     minimum height. Checked six widths, 200% zoom, a direct API anchor,
     mode and language changes, and all 468 narrow route visits.
-- TODO M234.4 Give direct links route-specific HTML
+- DONE M234.4 Give direct links route-specific HTML
   - Generate escaped title, summary, description and links alongside the
     existing preload and theme boot. Synchronize titles on client navigation.
   - Exit: test initial HTML without JS, mounted content, history, base path
     and 404. Record cold and warm times to an operable example.
+  - DONE (`d0a76124`). All 117 routes and a real 404 passed without scripts at / and /showcase/.
+    Tested history, titles, escaped HTML, focus and one active WASM with
+    stale assets present. Five paired loopback runs gave median input focus
+    at 83.8 ms cold and 80.5 ms warm. Full site and workspace gates passed.
 
 ### M235 End-to-end verification
 
