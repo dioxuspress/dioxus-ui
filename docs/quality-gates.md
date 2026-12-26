@@ -107,6 +107,12 @@ Run `npm run verify:motion` with the Dioxus CLI and both Playwright engines
 preview checks raised Button feedback, the busy label,
 disabled controls and both Switch endpoints. It interrupts live transitions
 with local and OS preferences and checks a sibling outside the scope.
+Dialog checks cover start and end styles, reopening during exit, inert
+content, nested Escape with and without focus, Tab during exit, zero
+duration, missing discrete transitions and route disposal. Use
+`npm run verify:fullstack-hydration` to check the same closed state on
+the server and after hydration. The native preview exercises focus return,
+scroll release, reopening and the local motion preference.
 
 ## Control interactions
 

@@ -40,12 +40,21 @@ const scenarios = [
     // The header toggle switches the page to the opt-in dark theme (RFC 0050).
     const toggle = $("#preview-theme-toggle");
     const main = $("[data-preview-root]");
-    const light = getComputedStyle(main).backgroundColor;
-    toggle.click();
-    await waitFor(() => getComputedStyle(main).colorScheme === "dark", "the toggle turns on the dark theme");
-    await waitFor(() => getComputedStyle(main).backgroundColor !== light, "the dark theme remaps the page surface");
-    toggle.click();
-    await waitFor(() => getComputedStyle(main).backgroundColor === light, "a second press restores the light theme");
+    // The independent ThemeController example follows a dark OS on <html>.
+    // Isolate the header toggle without writing to its theme storage.
+    const host = document.documentElement;
+    const dark = host.classList.contains("dark");
+    host.classList.remove("dark");
+    try {
+      const light = getComputedStyle(main).backgroundColor;
+      toggle.click();
+      await waitFor(() => getComputedStyle(main).colorScheme === "dark", "the toggle turns on the dark theme");
+      await waitFor(() => getComputedStyle(main).backgroundColor !== light, "the dark theme remaps the page surface");
+      toggle.click();
+      await waitFor(() => getComputedStyle(main).backgroundColor === light, "a second press restores the light theme");
+    } finally {
+      host.classList.toggle("dark", dark);
+    }
   }],
   ["dialog", async () => {
     const root = $('[data-interaction-target="dialog"]');
@@ -57,6 +66,16 @@ const scenarios = [
     pressFocused("Escape");
     await waitFor(() => !visible(content), "Escape closes the dialog");
     await focused(trigger, "dialog returns focus to its trigger");
+    await waitFor(() => content.hasAttribute("inert") && !document.documentElement.dataset.dxuiScrollLocks,
+      "the closing panel no longer traps interaction or scroll");
+    root.dataset.dxuiMotion = "off";
+    trigger.click();
+    await focused(root.querySelector('[data-interaction-control="dialog-input"]'), "dialog reopens during exit");
+    await waitFor(() => !content.hasAttribute("inert") && getComputedStyle(content).transitionProperty === "none",
+      "local motion preference applies inside the WebView");
+    pressFocused("Escape");
+    await focused(trigger, "focus returns without transitions");
+    delete root.dataset.dxuiMotion;
   }],
   ["popover", async () => {
     const root = $('[data-interaction-target="popover"]');

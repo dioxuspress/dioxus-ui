@@ -62,7 +62,13 @@ rsx! {
 - 打开期间，`Tab` 与 `Shift+Tab` 会在内容区域内部循环移动焦点，并跳过 `tabindex="-1"` 的元素。
 - 关闭对话框或将内容从组件树中移除时，焦点会恢复到打开前聚焦的元素，除非焦点已经主动移到了内容区域之外的其他控件。
 
-焦点管理通过 `document::eval` 执行，因此在 Web、Desktop 与 Mobile 渲染器中均可正常工作。Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试，Desktop 渲染器由 `npm run verify:desktop-interactions` 覆盖，iOS 模拟器由 `npm run verify:mobile-interactions` 覆盖，Android 模拟器由 `npm run verify:android-interactions` 覆盖。
+开发版中，支持离散显示过渡的浏览器会让面板和遮罩用 200 毫秒淡入、135 毫秒淡出。
+关闭时 `hidden` 和 `inert` 立即生效。保留节点可以看到淡出效果，也可以直接卸载。
+在祖先元素设置 `data-dxui-motion="off"` 或开启系统减少动态效果即可跳过过渡。
+
+Web 焦点脚本兼容严格 CSP。可用 `npm run verify:motion` 验证浏览器交互，
+用 `npm run verify:desktop-interactions` 验证桌面端，iOS 和 Android 模拟器
+分别使用 `npm run verify:mobile-interactions` 和 `npm run verify:android-interactions`。
 
 ## 无障碍说明
 

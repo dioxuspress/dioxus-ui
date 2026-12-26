@@ -2590,6 +2590,11 @@
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
+  .transition-\[opacity\,display\] {
+    transition-property: opacity,display;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+    transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
   .transition-\[stroke-dashoffset\] {
     transition-property: stroke-dashoffset;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
@@ -2629,6 +2634,9 @@
     transition-property: transform, translate, scale, rotate;
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
+  }
+  .transition-discrete {
+    transition-behavior: allow-discrete;
   }
   .duration-150 {
     --tw-duration: 150ms;
@@ -3602,8 +3610,15 @@
     content: var(--tw-content);
     opacity: 100%;
   }
+  .data-\[state\=closed\]\:pointer-events-none[data-state="closed"] {
+    pointer-events: none;
+  }
   .data-\[state\=closed\]\:opacity-0[data-state="closed"] {
     opacity: 0%;
+  }
+  .data-\[state\=closed\]\:duration-\[var\(--dxui-duration-fast\,135ms\)\][data-state="closed"] {
+    --tw-duration: var(--dxui-duration-fast,135ms);
+    transition-duration: var(--dxui-duration-fast,135ms);
   }
   .data-\[state\=indeterminate\]\:border-primary[data-state="indeterminate"] {
     border-color: var(--primary);
@@ -3849,6 +3864,11 @@
   }
   .rtl\:rotate-180:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
     rotate: 180deg;
+  }
+  @starting-style {
+    .starting\:opacity-0 {
+      opacity: 0%;
+    }
   }
   .\[\&_svg\]\:size-5 svg {
     width: calc(var(--spacing) * 5);

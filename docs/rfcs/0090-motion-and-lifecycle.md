@@ -95,6 +95,36 @@ Verify actual transitions with the Web demo, interrupt them by toggling
 state and preferences, and check the terminal thumb edge and busy label.
 No provider or additional JavaScript is needed for these CSS properties.
 
+### M233.2 implementation plan on the 0.11 branch
+
+A small `[hidden]` experiment in Chromium and WebKit kept the layer
+painted during a discrete display transition. Use opacity on the backdrop
+and panel so nested fixed children keep their viewport and centering.
+Set `inert` immediately on close and remove it on open. The Dioxus 0.7.10
+Web interpreter omits `inert` from its boolean attribute list, so writing
+`inert="false"` would still block interaction. Check the server markup and
+the hydrated DOM. Test returning focus and tabbing while a child still
+paints, interrupt opening and closing, and unmount both layers by navigating.
+Only change the shared focus script if a real interaction fails.
+
+### M233.2 results
+
+With two actual Dialogs, one Escape originally dropped the lock count
+from two to zero. Suppressing only the duplicate document listener left
+the expected one lock. Pressing Tab then escaped the parent because the
+closing child still had client rectangles. The fallback listener now
+handles keys outside its scope, and the tab loop skips hidden or inert
+subtrees. Closed panels also carry `aria-hidden` during the painted exit.
+No callback depends on the animation clock.
+
+| Local run | Observed result |
+| --- | --- |
+| Chromium 149 and Playwright WebKit 26.5 | Both opacity transitions, interrupted reopen, zero duration, local and system cancellation, immediate fallback, nested Tab and Escape including blur, route unmount and restored padding passed. |
+| Chromium fullstack | Three matching SSR responses, 135 generated ID references. The closed panel hydrated inert, opened, took focus and returned it on Escape. |
+| macOS 27.3 Desktop WebView | All ten in-app scenarios passed including Dialog inertness, scroll release, local opt-out and focus return on reopen. The test isolates the header from the independent system theme example. |
+| iOS 27.0 Simulator | Built and launched on iPhone 17. The crash report recorded `UIApplicationEvaluateRuntimeIssueForNoSceneLifecycleAdoption` before the self-test. No older runtime was installed. See the [native check](../components/runtime-desktop-mobile-verification.md). |
+| Android | No emulator executable or local AVD. No interaction result. |
+
 ## 3. Decide when a standalone component earns its cost
 
 Try Fade or Slide first as a recipe in two existing screens. Keep a CSS

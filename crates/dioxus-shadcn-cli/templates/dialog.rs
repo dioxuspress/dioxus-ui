@@ -13,20 +13,21 @@ use super::root_state::use_root_context;
 use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
+const DIALOG_MOTION_CLASS: &str = "transition-[opacity,display] transition-discrete duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none starting:opacity-0 data-[state=closed]:opacity-0 data-[state=closed]:duration-[var(--dxui-duration-fast,135ms)] data-[state=closed]:pointer-events-none";
 const DIALOG_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-50 bg-black/50";
 const DIALOG_CONTENT_BASE_CLASS: &str = "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-background p-6 shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const DIALOG_TITLE_BASE_CLASS: &str = "text-lg font-semibold leading-none text-foreground";
 const DIALOG_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
-const DIALOG_CLOSE_BASE_CLASS: &str = "absolute right-4 top-4 rounded-sm opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] disabled:pointer-events-none";
+const DIALOG_CLOSE_BASE_CLASS: &str = "absolute right-4 top-4 rounded-sm opacity-70 transition-opacity motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] disabled:pointer-events-none";
 
 /// Classes for the overlay: the dimmed full-screen backdrop, then `class` merged over it.
 pub fn dialog_overlay_class(class: &str) -> String {
-  merge_classes(classes([Some(DIALOG_OVERLAY_BASE_CLASS)]), class)
+  merge_classes(classes([Some(DIALOG_OVERLAY_BASE_CLASS), Some(DIALOG_MOTION_CLASS)]), class)
 }
 
 /// Classes for the content: the centered panel, then `class` merged over it.
 pub fn dialog_content_class(class: &str) -> String {
-  merge_classes(classes([Some(DIALOG_CONTENT_BASE_CLASS)]), class)
+  merge_classes(classes([Some(DIALOG_CONTENT_BASE_CLASS), Some(DIALOG_MOTION_CLASS)]), class)
 }
 
 fn dialog_title_class(class: &str) -> String {
@@ -93,6 +94,7 @@ pub fn DialogOverlay(
     div {
       class,
       hidden: !open,
+      inert: (!open).then_some("true"),
       "data-state": if open { "open" } else { "closed" },
       onclick: move |_| {
         if dismiss.outside_pointer {
@@ -135,6 +137,8 @@ pub fn DialogContent(
       "aria-labelledby": labelledby,
       "aria-describedby": describedby,
       hidden: !open,
+      inert: (!open).then_some("true"),
+      "aria-hidden": (!open).then_some("true"),
       tabindex: "-1",
       "aria-modal": "true",
       "data-state": if open { "open" } else { "closed" },

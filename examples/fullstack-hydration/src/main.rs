@@ -6,8 +6,9 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, CodeTabs, CodeTabsContent,
-  CodeTabsList, CodeTabsTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-  Tabs, TabsContent, TabsList, TabsTrigger,
+  CodeTabsList, CodeTabsTrigger, Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle,
+  DialogTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsContent,
+  TabsList, TabsTrigger,
 };
 
 fn main() {
@@ -36,6 +37,14 @@ fn App() -> Element {
       }
     }
     LocalizedGroups {}
+    Dialog {
+      DialogTrigger { "Edit" }
+      DialogOverlay {}
+      DialogContent {
+        DialogTitle { "Edit settings" }
+        DialogClose { "Cancel" }
+      }
+    }
   }
 }
 

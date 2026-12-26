@@ -14,11 +14,55 @@ fn main() {
 
 #[component]
 fn App() -> Element {
+  rsx! {
+    document::Stylesheet { href: dioxus_ui_preview_states::PREVIEW_CSS }
+    Router::<Route> {}
+  }
+}
+
+#[derive(Routable, Clone, PartialEq)]
+enum Route {
+  #[route("/")]
+  Settings {},
+  #[route("/layers")]
+  Layers {},
+}
+
+#[component]
+fn Layers() -> Element {
+  use dioxus_shadcn::{
+    Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle, DialogTrigger,
+  };
+  rsx! {
+    main { class: "p-8",
+      Dialog {
+        DialogTrigger { "Edit alerts" }
+        DialogOverlay {}
+        DialogContent {
+          DialogTitle { "Delivery schedule" }
+          DialogClose { "Cancel" }
+          Dialog {
+            DialogTrigger { "Discard changes" }
+            DialogOverlay {}
+            DialogContent {
+              DialogTitle { "Leave this page?" }
+              DialogClose { "Keep editing" }
+              Link { to: Route::Settings {}, "Leave" }
+            }
+          }
+        }
+      }
+      Link { to: Route::Settings {}, "Back to settings" }
+    }
+  }
+}
+
+#[component]
+fn Settings() -> Element {
   let mut palette = use_signal(|| "light".to_string());
   let mut zh = use_signal(|| false);
   let language = if zh() { "zh-CN" } else { "en" };
   rsx! {
-    document::Stylesheet { href: dioxus_ui_preview_states::PREVIEW_CSS }
     style { {include_str!("../../../../site/assets/themes.css")} }
     main {
       class: "min-h-screen bg-background text-foreground",

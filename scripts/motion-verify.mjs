@@ -85,6 +85,111 @@ async function controls(page) {
   console.log("Button and Switch passed local, system and interrupted motion checks");
 }
 
+async function dialogs(page) {
+  const root = page.locator("html");
+  const locks = (count) => expect.poll(() => root.getAttribute("data-dxui-scroll-locks")).toBe(count);
+  const view = page.locator("#raised");
+  const trigger = view.locator("[aria-haspopup=dialog]");
+  const panel = view.locator("[role=dialog]");
+  const overlay = view.locator("[aria-haspopup=dialog] + div");
+  const cancel = panel.getByRole("button", { name: "Cancel" });
+  const open = async () => {
+    await trigger.press("Enter");
+    await expect(cancel).toBeFocused();
+    await locks("1");
+    expect(await panel.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      return Math.abs(box.x + box.width / 2 - innerWidth / 2) < 1 &&
+        Math.abs(box.y + box.height / 2 - innerHeight / 2) < 1;
+    })).toBe(true);
+  };
+  const close = async () => {
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await locks(null);
+    await expect(view.getByRole("dialog")).toHaveCount(0);
+    for (const part of [overlay, panel]) {
+      expect(await part.evaluate((node) => node.hidden && node.inert &&
+        !node.contains(document.elementFromPoint(innerWidth / 2, innerHeight / 2)))).toBe(true);
+    }
+  };
+  await expect(panel).toHaveCSS("transition-duration", "0.135s");
+  await view.evaluate((node) => {
+    node.style.setProperty("--dxui-duration", "3s");
+    node.style.setProperty("--dxui-duration-fast", "3s");
+  });
+  await open();
+  for (const part of [overlay, panel]) expect(await part.evaluate(running)).toContain("opacity");
+  await close();
+  expect(await panel.evaluate(running)).toContain("display");
+  await open();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(panel).toHaveCSS("transition-property", "none");
+  await expect(panel).toHaveCSS("opacity", "1");
+  await close();
+  expect(await panel.evaluate(running)).toEqual([]);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await open();
+  await panel.evaluate((node) => node.getAnimations().forEach((animation) => animation.finish()));
+  await close();
+  expect(await panel.evaluate(running)).toContain("opacity");
+  await view.evaluate((node) => node.dataset.dxuiMotion = "off");
+  await expect(panel).toHaveCSS("display", "none");
+  for (const mode of ["off", "zero", "fallback"]) {
+    if (mode === "zero") await view.evaluate((node) => {
+      delete node.dataset.dxuiMotion;
+      node.style.setProperty("--dxui-duration", "0ms");
+      node.style.setProperty("--dxui-duration-fast", "0ms");
+    });
+    if (mode === "fallback") await view.evaluate((node) => {
+      node.style.removeProperty("--dxui-duration");
+      node.style.removeProperty("--dxui-duration-fast");
+      for (const child of node.querySelectorAll("div[data-state]")) child.style.transitionBehavior = "normal";
+    });
+    await open();
+    if (mode !== "fallback") expect(await panel.evaluate(running)).toEqual([]);
+    await close();
+    for (const part of [overlay, panel]) await expect(part).toHaveCSS("display", "none", { timeout: 500 });
+  }
+
+  await page.goto(new URL("/layers", page.url()).href);
+  const outer = page.getByRole("button", { name: "Edit alerts" });
+  const inner = page.getByRole("button", { name: "Discard changes" });
+  const leave = page.getByRole("link", { name: "Leave" });
+  await root.evaluate((node) => {
+    node.style.paddingRight = "7px";
+    node.style.setProperty("--dxui-duration-fast", "3s");
+  });
+  await outer.press("Enter");
+  await locks("1");
+  await inner.press("Enter");
+  await locks("2");
+  await expect(page.getByText("Keep editing")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await locks("1");
+  await expect(inner).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByText("Cancel")).toBeFocused();
+  await inner.press("Enter");
+  await locks("2");
+  await page.evaluate(() => document.activeElement.blur());
+  await page.keyboard.press("Escape");
+  await locks("1");
+  await expect(inner).toBeFocused();
+  await page.keyboard.press("Escape");
+  await locks(null);
+  await expect(outer).toBeFocused();
+  await outer.press("Enter");
+  await locks("1");
+  await inner.press("Enter");
+  await locks("2");
+  await leave.press("Enter");
+  await expect(trigger).toBeVisible();
+  await locks(null);
+  expect(await root.evaluate((node) => [node.style.overflow, node.style.paddingRight])).toEqual(["", "7px"]);
+  console.log("Dialog entrance, exit, fallback, nested focus and route disposal passed");
+}
+
 const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-web-demo", bin: "visual", port: 45250 });
 try {
   await server.ready();
@@ -96,6 +201,7 @@ try {
       const csp = await watchCspViolations(page);
       await page.goto(server.url);
       await controls(page);
+      await dialogs(page);
       expect(await csp.violations()).toEqual([]);
     } finally {
       await browser.close();

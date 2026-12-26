@@ -63,7 +63,13 @@ async function checkHydratedPage(browser) {
   });
   try {
     const response = await page.goto(server.url, { waitUntil: "networkidle", timeout: 60000 });
-    const pairs = await page.evaluate(localizedPairs, await response.text());
+    const html = await response.text();
+    const pairs = await page.evaluate(localizedPairs, html);
+    const dialogId = await page.evaluate((html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      return doc.querySelector('[role=dialog][hidden][inert]')?.id;
+    }, html);
+    assert.ok(dialogId, "SSR closes the Dialog before hydration");
     assert.equal(pairs.length, 3 * 9);
 
     // Before hydration ArrowRight does nothing, so keep trying until it moves
@@ -86,6 +92,17 @@ async function checkHydratedPage(browser) {
     }
 
     assert.deepEqual(await page.evaluate(localizedPairs), pairs);
+    const dialog = page.locator("#" + dialogId);
+    const edit = page.locator('[aria-controls="' + dialogId + '"]');
+    assert.equal(await dialog.evaluate((node) => node.hidden && node.inert), true);
+    await edit.press("Enter");
+    await dialog.locator("button").waitFor({ state: "visible" });
+    await page.waitForFunction((id) => document.activeElement === document.getElementById(id).querySelector("button"), dialogId);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction((id) => {
+      const panel = document.getElementById(id);
+      return panel.hidden && panel.inert && document.activeElement.getAttribute("aria-controls") === id;
+    }, dialogId);
     await page.locator("#reverse").click();
     await page.waitForFunction(() => document.querySelector("#localized button")?.dataset.value === "🙃");
     assert.deepEqual(await page.evaluate(localizedPairs), pairs);
@@ -128,7 +145,7 @@ try {
   } finally {
     await browser.close();
   }
-  console.log(`fullstack hydration verification passed (${idCount} ids on 3 requests, 27 localized pairs through reorder, tabs and select after hydration)`);
+  console.log(`fullstack hydration verification passed (${idCount} ids on 3 requests, 27 localized pairs through reorder, tabs, dialog and select after hydration)`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
