@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 23 of 30 tasks complete (M228–M235).
+- Active plan: 24 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M233.4, decide whether to extract a standalone motion component.
+- Next: M234.1, demonstrate a complete settings task on the home page.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -336,12 +336,17 @@ M232.2. Compare delivery with M231.1.
     navigation. Both TextRotate delivery modes, workspace, copies and
     class overrides passed. Paired optimized Button code grew 121 gzip
     bytes in crate mode and 128 in copy mode since M232.3.
-- TODO M233.4 Decide whether to extract a standalone motion component
+- DONE M233.4 Decide whether to extract a standalone motion component
   - Try Fade or Slide as a recipe in two screens and apply the
     [demand check](docs/roadmap.md#motion-demand).
   - Exit: record reuse, behavior, byte cost and cancellation results. Keep
     the recipe or propose one separately gated feature with copy parity.
     A general animation engine remains deferred.
+  - DONE (`d7c1c76a`). The feedback receipt and member selection only share
+    a class string. The demand search matched neither repository issue.
+    Two isolated screens added 45 gzip bytes of WASM and 29 of CSS,
+    with no JS increase. Kept Fade as a recipe. Both installation modes,
+    keyboard and cancellation tests, workspace gates and full site passed.
 
 ### M234 Site navigation and preview
 
