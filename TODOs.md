@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 30 tasks complete (M228–M235).
+- Active plan: 1 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
-- Next: M228.1, reproduce and stop the TextRotate timer leak.
+- Next: M228.2, keep localized group IDs unique.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -44,13 +44,18 @@ the Dioxus 0.7 line. Release, push and framework migration are separate.
 Start here. See [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md)
 and [RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md).
 
-- TODO M228.1 Stop TextRotate work on unmount and pause
+- DONE M228.1 Stop TextRotate work on unmount and pause
   - Exercise three client-side visits and two instances. Dispose the timer,
     reader and listeners. Handle list, interval, hover, visibility, controlled
     index and reduced-motion changes.
   - Exit: one live instance advances and paused instances do no work. Check
     for zero timers immediately after unmount and zero ticks over the next
     full period.
+  - DONE (`e7384bb6`). `npm run verify:controls` reproduced a surviving 210 ms
+    interval, then passed in both modes (edition 2024). Three local site
+    visits left zero handles and no ticks over 2800 ms each. Workspace
+    tests, parity, `scripts/feature-check.sh`, generated smoke and
+    `npm run verify` passed. Chromium only, no native WebView run.
 - TODO M228.2 Keep localized group IDs unique
   - Fix the shared part ID encoder for Tabs, CodeTabs and Accordion.
   - Exit: SSR and hydration preserve ASCII IDs and unique ARIA pairs for
