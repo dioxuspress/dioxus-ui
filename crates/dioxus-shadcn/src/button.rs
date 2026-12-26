@@ -105,11 +105,21 @@ pub fn button_class(
   density: UiDensity,
   class: &str,
 ) -> String {
+  let size_class = match (density, size) {
+    (UiDensity::Compact, ButtonSize::Md) => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] px-4 text-sm"
+    }
+    (UiDensity::Compact, ButtonSize::Icon) => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] w-[var(--dxui-compact-height,calc(var(--spacing)*10))]"
+    }
+    _ => size.class(),
+  };
   let density_class = match density {
     UiDensity::Compact if size == ButtonSize::Xs => None,
     UiDensity::Compact => Some("min-h-8"),
     UiDensity::Comfortable => None,
-    UiDensity::Touch => Some("min-h-12 min-w-11"),
+    // A 44 px wide rounded button loses the corners of the Touch target.
+    UiDensity::Touch => Some("min-h-12 min-w-[var(--dxui-touch-width,calc(var(--spacing)*11))]"),
   };
 
   let depth = match variant {
@@ -123,7 +133,7 @@ pub fn button_class(
     classes([
       Some(BUTTON_BASE_CLASS),
       Some(variant.class()),
-      Some(size.class()),
+      Some(size_class),
       density_class,
       depth,
     ]),

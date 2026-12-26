@@ -48,6 +48,11 @@ Other attributes, such as `id`, `name`, `aria-label`, and
 
 ## Accessibility Notes
 
+The development version moves the checked thumb to the inline end in
+both directions. The three tracks stay 36 × 20, 44 × 24 and 52 × 28 CSS
+px in every density. Leave room around the track for its centered 44 px
+Touch target. A 52 px column fits all three sizes.
+
 Use switch semantics for settings that take effect immediately. Use checkbox
 semantics instead when the value is submitted as part of a form.
 

@@ -1,8 +1,8 @@
 //! Local side-by-side review for RFC 0089.
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Badge, BadgeStyle, BadgeVariant, Button, ButtonVariant, CardSurface, CardVariant, Input,
-  InputVariant,
+  Badge, BadgeStyle, BadgeVariant, Button, ButtonSize, ButtonVariant, CardSurface, CardVariant,
+  DensityProvider, Input, InputSize, InputVariant, Switch, SwitchSize, UiDensity,
 };
 #[path = "visual/settings.rs"]
 mod settings;
@@ -47,6 +47,60 @@ fn App() -> Element {
               div { id, lang: language, "data-dxui-surface": (id == "raised").then_some("raised"),
                 NotificationSettings { zh: zh() }
                 ControlStates {}
+              }
+            }
+          }
+        }
+        div { id: "inspectors", class: "mt-10 grid gap-8 border-t border-border pt-6 lg:grid-cols-3",
+          "data-dxui-surface": "raised",
+          for density in [UiDensity::Compact, UiDensity::Comfortable, UiDensity::Touch] {
+            DensityProvider { density, Inspector { density } }
+          }
+        }
+      }
+    }
+  }
+}
+
+#[component]
+fn Inspector(density: UiDensity) -> Element {
+  let mut guides = use_signal(|| [false, true, false]);
+  let mut values = use_signal(|| ["16".to_string(), "24".to_string(), "32".to_string()]);
+  rsx! {
+    section { class: "min-w-0", "data-density": "{density:?}",
+      h2 { class: "mb-4 font-semibold", "{density:?}" }
+      div { class: "toolbar flex flex-wrap items-center gap-2",
+        for size in [ButtonSize::Xs, ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg] {
+          Button { size, variant: ButtonVariant::Outline, "{size:?}" }
+        }
+      }
+      div { class: "my-4 flex flex-wrap items-center gap-3",
+        for size in [ButtonSize::IconSm, ButtonSize::Icon, ButtonSize::IconLg] {
+          Button { size, "aria-label": "Add layer ({size:?})",
+            svg { width: 16, height: 16, view_box: "0 0 16 16", "aria-hidden": "true",
+              path { d: "M8 2v12M2 8h12", stroke: "currentColor", stroke_width: 2 }
+            }
+          }
+        }
+      }
+      div { class: "grid gap-2 text-sm",
+        for (index, (label, size, switch)) in [
+          ("Margin", InputSize::Sm, SwitchSize::Sm),
+          ("Padding", InputSize::Md, SwitchSize::Md),
+          ("Gap", InputSize::Lg, SwitchSize::Lg),
+        ].into_iter().enumerate() {
+          div { class: "flex items-center gap-3",
+            span { class: "w-16 shrink-0", "{label}" }
+            Input {
+              size, class: "min-w-0", "aria-label": "{label} in pixels",
+              value: values()[index].clone(),
+              on_value_change: move |value| values.write()[index] = value,
+            }
+            div { class: "flex w-13 shrink-0 justify-center",
+              Switch {
+                size: switch, "aria-label": "Show {label} guides",
+                checked: guides()[index],
+                on_checked_change: move |value| guides.write()[index] = value,
               }
             }
           }

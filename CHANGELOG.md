@@ -21,9 +21,13 @@ for commit messages.
   with `data-dxui-surface="raised"` and the current stylesheet. Existing
   projects can copy the optional block from the Web preview input and
   rebuild Tailwind. Exact class strings change, including in class helpers.
+- Raised Compact now uses 32 px for medium Button, Icon and Input.
+  Raised Touch gives buttons a 48 px minimum width for rounded targets.
 
 ### Fixed
 
+- Checked Switch thumbs stay on the track in right-to-left layouts with
+  either surface treatment.
 - Context Menu, Dropdown and Menubar panels taller than the available
   viewport now scroll internally and keep keyboard focus visible. The
   placement change in 0.11.0 alone could only move the panel to the top.

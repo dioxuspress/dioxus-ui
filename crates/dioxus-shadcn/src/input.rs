@@ -1,7 +1,7 @@
 //! Input: a styled single-line text field with an invalid state.
 use crate::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 
 /// Height and text scale of an [`Input`].
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -122,7 +122,13 @@ pub fn Input(
   #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
   let mut composing = use_signal(|| false);
-  let merged_user = with_density(density_control_class(use_density()), &class);
+  let density_class = match (use_density(), size) {
+    (UiDensity::Compact, InputSize::Md) => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] py-[var(--dxui-compact-inset,calc(var(--spacing)*2))]"
+    }
+    (density, _) => density_control_class(density),
+  };
+  let merged_user = with_density(density_class, &class);
   let class = if size == InputSize::Md && variant == InputVariant::Default {
     input_class(invalid, &merged_user)
   } else {
@@ -183,7 +189,6 @@ pub fn Input(
 mod tests {
   use super::*;
   use crate::density::DensityProvider;
-  use dioxus_shadcn_core::UiDensity;
 
   #[test]
   fn touch_raises_the_input_to_a_touch_target_and_the_app_class_wins() {

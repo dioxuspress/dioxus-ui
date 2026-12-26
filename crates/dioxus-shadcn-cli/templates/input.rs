@@ -1,6 +1,6 @@
 //! Input: a styled single-line text field with an invalid state.
 use super::density::{density_control_class, use_density, with_density};
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use dioxus::prelude::*;
 
 /// Height and text scale of an [`Input`].
@@ -122,7 +122,13 @@ pub fn Input(
   #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
   let mut composing = use_signal(|| false);
-  let merged_user = with_density(density_control_class(use_density()), &class);
+  let density_class = match (use_density(), size) {
+    (UiDensity::Compact, InputSize::Md) => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] py-[var(--dxui-compact-inset,calc(var(--spacing)*2))]"
+    }
+    (density, _) => density_control_class(density),
+  };
+  let merged_user = with_density(density_class, &class);
   let class = if size == InputSize::Md && variant == InputVariant::Default {
     input_class(invalid, &merged_user)
   } else {

@@ -241,7 +241,9 @@ div { "data-dxui-surface": "raised",
 
 Button, Badge, Card, Input, Switch and Dialog opt in together. Remove the
 attribute to restore the original finish. Existing stylesheets keep their
-defaults. To try the new look, copy the `Optional raised surfaces` block
+defaults. In the raised scope, `UiDensity::Compact` uses 32 px for medium
+buttons, icon buttons and inputs. Touch buttons are at least 48 px square.
+To try the new look, copy the `Optional raised surfaces` block
 from [the current input](examples/web-demo/assets/preview.css) into your
 Tailwind input, refresh any copied components and rebuild CSS. `dxui init`
 preserves existing token edits. See [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md).

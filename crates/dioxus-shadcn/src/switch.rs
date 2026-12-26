@@ -37,9 +37,9 @@ impl SwitchSize {
   /// The thumb horizontal translation class when checked.
   pub const fn thumb_checked_translate(self) -> &'static str {
     match self {
-      Self::Sm => "translate-x-4",
-      Self::Md => "translate-x-5",
-      Self::Lg => "translate-x-6",
+      Self::Sm => "translate-x-4 rtl:-translate-x-4",
+      Self::Md => "translate-x-5 rtl:-translate-x-5",
+      Self::Lg => "translate-x-6 rtl:-translate-x-6",
     }
   }
 }
@@ -71,7 +71,8 @@ pub fn switch_sized_class(checked: bool, size: SwitchSize, class: &str) -> Strin
 
 /// Classes for the thumb, moved to the end of the track when `checked`.
 pub fn switch_thumb_class(checked: bool) -> String {
-  let checked_class = if checked { "translate-x-5" } else { "translate-x-0" };
+  let checked_class =
+    if checked { SwitchSize::Md.thumb_checked_translate() } else { "translate-x-0" };
 
   classes([Some(SWITCH_THUMB_BASE_CLASS), Some(checked_class)])
 }

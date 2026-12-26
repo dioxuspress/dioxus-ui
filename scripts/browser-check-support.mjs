@@ -7,7 +7,52 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { createRequire } from "node:module";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
+
+// Check the area a user can actually reach, including rounded or clipped edges.
+export function hitGrid(control) {
+  control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+  const box = control.getBoundingClientRect();
+  const points = [];
+  const misses = [];
+  for (const dx of [-21, 0, 21]) {
+    for (const dy of [-21, 0, 21]) {
+      const x = Math.floor(box.left + box.width / 2) + dx;
+      const y = Math.floor(box.top + box.height / 2) + dy;
+      const hit = document.elementFromPoint(x, y);
+      const label = hit?.closest("label");
+      if (!control.contains(hit) && label?.control !== control) misses.push([dx, dy]);
+      points.push([x, y]);
+    }
+  }
+  const name = control.ariaLabel || control.type || control.role || control.tagName;
+  return { name, width: box.width, height: box.height, points, misses };
+}
+
+export async function tapTargets(page, fields, controls) {
+  const failures = [];
+  for (const control of await controls.all()) {
+    const { points, misses, ...info } = await control.evaluate(hitGrid);
+    if (misses.length) failures.push({ ...info, misses: misses.length });
+  }
+  expect(failures, "44px touch area").toEqual([]);
+
+  await fields.evaluate((root) => {
+    root.addEventListener("click", (event) => {
+      window.lastTap = event.target.closest("input, button");
+      // Observe the trusted activation without opening the OS picker.
+      if (window.lastTap?.type === "color") event.preventDefault();
+    }, true);
+  });
+  for (const control of await controls.all()) {
+    const { points, name } = await control.evaluate(hitGrid);
+    for (const [x, y] of points) {
+      await page.evaluate(() => { window.lastTap = null; });
+      await page.touchscreen.tap(x, y);
+      expect(await control.evaluate((el) => window.lastTap === el), `${name} at ${x}, ${y}`).toBe(true);
+    }
+  }
+}
 
 const repoRoot = new URL("..", import.meta.url).pathname;
 const host = "127.0.0.1";

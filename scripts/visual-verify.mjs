@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { mkdirSync, readdirSync } from "node:fs";
 import { expect } from "@playwright/test";
-import { launchBrowser, lowContrastText, serveDioxusWebWithStrictCsp, watchCspViolations } from "./browser-check-support.mjs";
+import { launchBrowser, lowContrastText, tapTargets, serveDioxusWebWithStrictCsp, watchCspViolations } from "./browser-check-support.mjs";
 
 async function snapshot(page, name) {
   if (!process.argv.includes("--screenshots")) return;
@@ -163,6 +163,85 @@ async function controls(page) {
   console.log(themes.length, "presets plus light and dark passed");
 }
 
+function dimensions(root) {
+  // Changing dir or zoom can start a thumb transition. Measure its final edge.
+  for (const animation of root.getAnimations({ subtree: true })) {
+    if (animation instanceof CSSTransition) animation.finish();
+  }
+  const size = (node) => [node.offsetWidth, node.offsetHeight];
+  return Array.from(root.querySelectorAll("[data-density]"), (group) => {
+    const all = (selector) => [...group.querySelectorAll(selector)];
+    const icons = all("button:has(svg)");
+    const switches = all("[role=switch]");
+    const rtl = getComputedStyle(group).direction === "rtl";
+    return {
+      name: group.dataset.density,
+      buttons: all(".toolbar button").map(size),
+      icons: icons.map(size),
+      inputs: all("input").map(size),
+      switches: switches.map(size),
+      centered: icons.every((button) => {
+        const icon = button.firstElementChild.getBoundingClientRect();
+        const box = button.getBoundingClientRect();
+        return Math.abs(icon.x + icon.width / 2 - box.x - box.width / 2) < 1 &&
+          Math.abs(icon.y + icon.height / 2 - box.y - box.height / 2) < 1;
+      }),
+      aligned: switches.every((track) => {
+        const thumb = track.firstElementChild.getBoundingClientRect();
+        const box = track.getBoundingClientRect();
+        const gap = (track.ariaChecked === "true") !== rtl ? box.right - thumb.right : thumb.left - box.left;
+        return Math.abs(gap / (box.width / track.offsetWidth) - 2) < 0.5;
+      }),
+    };
+  });
+}
+
+async function density(page) {
+  const root = page.locator("#inspectors");
+  await root.waitFor();
+  await expect(root.locator("svg").first()).toBeVisible();
+  const touch = root.locator('[data-density="Touch"]');
+  const targets = touch.locator("button, input");
+  await expect(targets).toHaveCount(13);
+  await root.evaluate((node) => node.removeAttribute("data-dxui-surface"));
+  const legacy = await root.evaluate(dimensions);
+  expect(legacy[0].buttons).toEqual(legacy[1].buttons);
+  expect(legacy[0].inputs).toEqual(legacy[1].inputs);
+  expect(legacy[2].icons).toEqual([[44, 48], [44, 48], [48, 48]]);
+  await root.evaluate((node) => node.dataset.dxuiSurface = "raised");
+  const expected = [
+    [[28, 32, 32, 48], [32, 32, 48], [32, 32, 48]],
+    [[28, 32, 40, 48], [32, 40, 48], [32, 40, 48]],
+    [[48, 48, 48, 48], [48, 48, 48], [44, 44, 48]],
+  ];
+  for (const dir of ["ltr", "rtl"]) {
+    await root.evaluate((node, dir) => node.dir = dir, dir);
+    for (const zoom of [1, 2]) {
+      await page.setViewportSize({ width: zoom === 1 ? 1120 : 640, height: 900 });
+      await root.evaluate((node, zoom) => node.style.zoom = zoom, zoom);
+      const report = await root.evaluate(dimensions);
+      if (zoom === 1) console.log(dir, JSON.stringify(report));
+      for (const [index, item] of report.entries()) {
+        const [buttons, icons, inputs] = expected[index];
+        expect(item.buttons.map((size) => size[1]), item.name).toEqual(buttons);
+        expect(item.icons).toEqual(icons.map((n) => [n, n]));
+        expect(item.inputs.map((size) => size[1])).toEqual(inputs);
+        expect(item.switches).toEqual([[36, 20], [44, 24], [52, 28]]);
+        expect(item.centered).toBe(true);
+        expect(item.aligned, dir).toBe(true);
+      }
+      expect(await root.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+      expect(await root.locator("svg").first().evaluate((node) => node.getBoundingClientRect().width)).toBe(16 * zoom);
+    }
+    await root.evaluate((node) => node.style.zoom = 1);
+    await page.setViewportSize({ width: 320, height: 840 });
+    await tapTargets(page, touch, targets);
+    await expect(touch.getByRole("switch").first()).toBeChecked({ checked: dir === "ltr" });
+    expect((await root.evaluate(dimensions))[2].aligned).toBe(true);
+  }
+  console.log("13 Touch controls × 9 taps in both directions passed");
+}
+
 const browser = await launchBrowser("scripts/visual-verify.mjs");
 const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-web-demo", bin: "visual", port: 45249 });
 try {
@@ -170,6 +249,12 @@ try {
   const page = await browser.newPage();
   const csp = await watchCspViolations(page);
   await page.goto(server.url);
+  const mobile = await browser.newPage({ hasTouch: true });
+  const mobileCsp = await watchCspViolations(mobile);
+  await mobile.goto(server.url);
+  await density(mobile);
+  expect(await mobileCsp.violations()).toEqual([]);
+  await mobile.close();
   await settings(page);
   await controls(page);
   expect(await csp.violations()).toEqual([]);

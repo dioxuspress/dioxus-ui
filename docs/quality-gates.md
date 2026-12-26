@@ -95,6 +95,11 @@ contrast and Switch thumb contrast. `npm run verify:scoped-css` compares
 the default, raised and legacy stylesheet paths and checks that a Button
 build omits the Dialog shadow.
 
+The inspector logs all Button, Input and Switch sizes in each density.
+It checks both writing directions and 200% CSS zoom and reuses the
+control interaction hit grid for 234 Touch taps at 320 px. See the
+[measurements](rfcs/0089-control-behavior-and-visual-design.md#density-decision).
+
 ## Control interactions
 
 Run `npm run verify:controls` with the Dioxus CLI and Playwright Chromium.

@@ -155,6 +155,9 @@
     --dxui-radius-control: 0.625rem;
     --dxui-radius-surface: 1.25rem;
     --dxui-row-space: 1.125rem;
+    --dxui-compact-height: 2rem;
+    --dxui-compact-inset: 0.25rem;
+    --dxui-touch-width: 3rem;
     --dxui-edge: color-mix(in oklab, var(--border), var(--foreground) 9%);
     --dxui-track: color-mix(in srgb, var(--foreground) 65%, var(--background));
     --dxui-thumb: var(--primary-foreground);

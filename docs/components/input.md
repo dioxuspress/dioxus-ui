@@ -22,6 +22,13 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["input
 - `input_class`
 - `input_styled_class`
 
+## Density
+
+With the development stylesheet and `data-dxui-surface="raised"` on a
+wrapper, `DensityProvider` set to `UiDensity::Compact` makes a medium
+Input 32 px high. This includes an omitted size. Sm and Lg stay 32 and
+48 px. The standalone class helpers do not read the provider.
+
 ## Change Events
 
 ```rust

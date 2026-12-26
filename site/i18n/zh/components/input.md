@@ -6,6 +6,12 @@
 - `input_class`
 - `input_styled_class`
 
+## 触控密度
+
+开发版配合当前令牌样式表使用时，在外层设置 `data-dxui-surface="raised"`，
+并将 `DensityProvider` 设为 `UiDensity::Compact`，即可让 Md 输入框降至 32 像素高。
+省略尺寸时同样生效。Sm、Lg 仍为 32、48 像素。单独调用类名函数不会读取密度上下文。
+
 ## 变更事件
 
 ```rust

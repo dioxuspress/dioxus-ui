@@ -123,3 +123,51 @@ Shared tokens have a cost even when a page never sets the attribute.
 The scoped scan excludes the modal shadow and still resolves the loading
 spinner, Touch floor and user padding. Compare again with
 `npm run verify:scoped-css` after changing the input or selected sources.
+
+### Density decision
+
+Keep the size changes behind the raised scope. At 1120 CSS px the
+inspector in `npm run verify:visual` produced these Chromium dimensions,
+in CSS px, in both directions. Text button labels are the size names.
+Button widths depend on the font and label. Inputs fill the remaining
+column. The icon and Switch dimensions are independent of the labels.
+
+| Component and sizes | Compact | Comfortable | Touch |
+| --- | --- | --- | --- |
+| Button Xs, Sm, Md, Lg | 37×28, 47×32, 55×32, 68×48 | 37×28, 47×32, 55×40, 68×48 | 48×48, 48×48, 55×48, 68×48 |
+| IconSm, Icon, IconLg | 32×32, 32×32, 48×48 | 32×32, 40×40, 48×48 | 48×48, 48×48, 48×48 |
+| Input Sm, Md, Lg | 185×32, 185×32, 185×48 | 185×32, 185×40, 185×48 | 185×44, 185×44, 185×48 |
+| Switch Sm, Md, Lg | 36×20, 44×24, 52×28 | 36×20, 44×24, 52×28 | 36×20, 44×24, 52×28 |
+
+Compact formerly measured the same as Comfortable. The smaller default
+now saves 8 px per medium row. An explicit Md receives the same size.
+Sm text, padding and Lg geometry remain deliberate size choices. A row
+that includes a large control still needs space for its tallest member.
+Without the raised scope Compact retains its previous geometry.
+
+The 44×48 Touch buttons with 10 px corners missed three of nine points on
+each of Xs, IconSm and Icon in an RTL probe. A 48 px minimum width fixed
+those misses. A centered 52 px Switch column leaves room for the small
+track's extended target, which had overflowed the column by 4 px.
+At 320 px all 13 Touch controls passed nine taps each in both directions.
+Checked Switch thumbs used to move beyond the right edge under RTL.
+Mirror that translation at every density, including the default surface,
+because the selected state must stay visible.
+
+The inspector also passed at 200% CSS zoom inside a 640 px viewport.
+This checks layout, icon centers and settled thumb positions. It does
+not exercise OS scaling or a native WebView. After the density change the
+Button CSS measured 4,818 bytes scoped and 16,002 broad with gzip.
+
+### Cost for a single Button
+
+Two release links per case with `npm run verify:delivery` gave the same
+sizes. Compared with [M231.5](0088-selective-delivery.md#compact-merge-experiment),
+WASM plus JS went from 210,833 to 211,106 gzip bytes in crate mode
+(+273) and from 210,143 to 210,524 in copy mode (+381). JS stayed at
+12,763 gzip bytes. The six copied files grew from 123,726 to 125,374
+source bytes. Enabling all 102 features while still rendering just Button
+added 60 gzip bytes compared with enabling only Button. An unused Dialog
+added 51 bytes. Rendering Dialog added 30,711. CSS numbers above include
+the scoped test application.
+The delivery check disables app scanning to isolate library CSS.
