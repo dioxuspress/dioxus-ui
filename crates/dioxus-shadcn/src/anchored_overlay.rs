@@ -85,17 +85,28 @@ export async function run(dioxus) {
     let y;
     if (vertical(side)) {
       x = clamp(cross(rect.left, rect.width, width), width, viewportWidth);
-      y = side === "top" ? rect.top - height - offset : rect.bottom + offset;
+      y = clamp(side === "top" ? rect.top - height - offset : rect.bottom + offset, height, viewportHeight);
     } else {
-      x = side === "left" ? rect.left - width - offset : rect.right + offset;
+      x = clamp(side === "left" ? rect.left - width - offset : rect.right + offset, width, viewportWidth);
       y = clamp(cross(rect.top, rect.height, height), height, viewportHeight);
     }
     Object.assign(content.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` });
     content.dataset.side = side;
   };
   const inside = (target) => content.contains(target) || (anchor !== null && anchor.contains(target));
+  const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+  const isContextClick = (event) => event.button === 2 || (mac && event.button === 0 && event.ctrlKey);
   const onPointerDown = (event) => {
+    if (currentPoint !== null && isContextClick(event)) return;
     if (!inside(event.target)) dioxus.send("pointer-outside");
+  };
+  const onContextMenu = (event) => {
+    if (currentPoint !== null && !inside(event.target) && !event.defaultPrevented) {
+      dioxus.send("pointer-outside");
+    }
+  };
+  const onPointOverlayOpen = (event) => {
+    if (currentPoint !== null && event.detail !== scopeId) dioxus.send("pointer-outside");
   };
   const onFocusIn = (event) => {
     if (!inside(event.target)) dioxus.send("focus-outside");
@@ -106,9 +117,14 @@ export async function run(dioxus) {
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (!content.isConnected || content.hidden) return;
   place();
+  if (currentPoint !== null) {
+    document.dispatchEvent(new CustomEvent("dxui:point-overlay-open", { detail: scopeId }));
+  }
   window.addEventListener("resize", place);
   window.addEventListener("scroll", place, true);
   document.addEventListener("pointerdown", onPointerDown, true);
+  document.addEventListener("contextmenu", onContextMenu);
+  document.addEventListener("dxui:point-overlay-open", onPointOverlayOpen);
   document.addEventListener("focusin", onFocusIn);
   document.addEventListener("keydown", onKeyDown);
   let running = true;
@@ -142,6 +158,8 @@ export async function run(dioxus) {
   window.removeEventListener("resize", place);
   window.removeEventListener("scroll", place, true);
   document.removeEventListener("pointerdown", onPointerDown, true);
+  document.removeEventListener("contextmenu", onContextMenu);
+  document.removeEventListener("dxui:point-overlay-open", onPointOverlayOpen);
   document.removeEventListener("focusin", onFocusIn);
   document.removeEventListener("keydown", onKeyDown);
   Object.assign(content.style, { position: "", margin: "", left: "", top: "" });
@@ -291,5 +309,15 @@ mod tests {
     assert!(source.contains("currentPoint = next"));
     assert!(source.contains("currentRect = next"));
     assert!(source.contains(r#"record.type === "attributes" || record.removedNodes.length > 0"#));
+    assert!(source.contains("y = clamp(side === \"top\""));
+    assert!(source.contains("x = clamp(side === \"left\""));
+    assert!(source.contains("isContextClick(event)"));
+    assert!(source.contains("!event.defaultPrevented"));
+    assert!(source.contains("dxui:point-overlay-open"));
+    assert!(source.contains(r#"document.removeEventListener("contextmenu", onContextMenu)"#));
+    assert!(
+      source
+        .contains(r#"document.removeEventListener("dxui:point-overlay-open", onPointOverlayOpen)"#)
+    );
   }
 }

@@ -4,6 +4,7 @@ use super::anchored_overlay::{AnchoredPlacement, use_anchored_overlay};
 use super::listbox::{ListboxMode, use_listbox};
 use super::menu_marks::{
   MENU_CHECKBOX_MARK_CLASS, MENU_RADIO_MARK_CLASS, MENU_SUB_TRIGGER_CLASS, menu_mark_state_class,
+  menu_sub_trigger_chevron,
 };
 use super::menu_radio::{use_menu_radio_group, use_menu_radio_item};
 use super::menu_sub::{use_menu_sub, use_menu_sub_content, use_menu_sub_part};
@@ -440,6 +441,7 @@ pub fn ContextMenuSubTrigger(
         }
       },
       {children}
+      {menu_sub_trigger_chevron()}
     }
   }
 }

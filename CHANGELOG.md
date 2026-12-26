@@ -8,6 +8,28 @@ for commit messages.
 
 ## [Unreleased]
 
+### Added
+- `AlertDialogAction` and `AlertDialogCancel`: forward extra HTML/ARIA/test
+  `..attributes` onto their rendered `<button>` elements (parity with
+  `AlertDialogTrigger`, `AlertDialogContent`, and `ContextMenuItem`).
+
+### Fixed
+- `MenubarSubTrigger`, `ContextMenuSubTrigger`, and `DropdownSubTrigger`:
+  render the submenu chevron as an inline `<svg aria-hidden="true">` instead of
+  an arbitrary Tailwind `after:[mask:url(...)]` class so desktop and non-JIT
+  CSS builds render submenu arrows reliably while preserving RTL mirroring.
+- `anchored_overlay`: clamp both main and cross axes (`x` and `y`) inside the
+  padded viewport after side flipping so tall menus never clip past the top or
+  bottom viewport edge; eliminate the secondary right-click `pointer-outside`
+  close race on point-anchored `ContextMenu` overlays while still dismissing on
+  unhandled outside right-clicks or opening a different point-anchored overlay.
+
+### Changed
+- **Migration (`0.10.x` → next minor)**: All existing RSX call sites remain
+  source-compatible because `attributes` uses `#[props(default)]`. Code
+  constructing `AlertDialogActionProps` or `AlertDialogCancelProps` struct
+  literals directly should add `attributes`.
+
 ## [0.10.1] - 2026-12-25
 
 Version 0.10.1 expands the library from 100 to 102 public components with two

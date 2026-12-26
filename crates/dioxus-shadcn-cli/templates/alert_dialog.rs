@@ -238,6 +238,7 @@ pub fn AlertDialogAction(
   #[props(default)] class: String,
   #[props(default)] disabled: bool,
   #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
+  #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let root = use_alert_dialog("AlertDialogAction");
@@ -254,6 +255,7 @@ pub fn AlertDialogAction(
         }
         root.set_open.call(false);
       },
+      ..attributes,
       {children}
     }
   }
@@ -264,6 +266,7 @@ pub fn AlertDialogCancel(
   #[props(default)] class: String,
   #[props(default)] disabled: bool,
   #[props(default)] onclick: Option<EventHandler<MouseEvent>>,
+  #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
   let root = use_alert_dialog("AlertDialogCancel");
@@ -280,6 +283,7 @@ pub fn AlertDialogCancel(
         }
         root.set_open.call(false);
       },
+      ..attributes,
       {children}
     }
   }

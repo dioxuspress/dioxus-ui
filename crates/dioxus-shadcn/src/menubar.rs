@@ -13,6 +13,7 @@ use crate::element_id::next_element_id;
 use crate::listbox::{ListboxMode, use_listbox};
 use crate::menu_marks::{
   MENU_CHECKBOX_MARK_CLASS, MENU_RADIO_MARK_CLASS, MENU_SUB_TRIGGER_CLASS, menu_mark_state_class,
+  menu_sub_trigger_chevron,
 };
 use crate::menu_radio::{use_menu_radio_group, use_menu_radio_item};
 use crate::menu_sub::{use_menu_sub, use_menu_sub_content, use_menu_sub_part};
@@ -575,6 +576,7 @@ pub fn MenubarSubTrigger(
         }
       },
       {children}
+      {menu_sub_trigger_chevron()}
     }
   }
 }
@@ -735,5 +737,32 @@ mod tests {
   fn menubar_script_guards_mutation_observer_by_removed_nodes() {
     let source = include_str!("menubar.rs");
     assert!(source.contains("record.removedNodes.length > 0"));
+  }
+
+  #[test]
+  fn ssr_menubar_sub_trigger_renders_inline_svg_chevron_without_mask_class() {
+    fn app() -> Element {
+      rsx! {
+        Menubar { default_value: "file",
+          MenubarMenu { value: "file",
+            MenubarTrigger { "File" }
+            MenubarContent {
+              MenubarSub {
+                MenubarSubTrigger { "Open Recent" }
+                MenubarSubContent { MenubarItem { "spec.yaml" } }
+              }
+            }
+          }
+        }
+      }
+    }
+    let html = render(app);
+
+    assert!(!menubar_sub_trigger_class(false, "").contains("after:[mask:"), "{html}");
+    assert!(!html.contains("after:[mask:"), "{html}");
+    assert!(html.contains("<svg"), "{html}");
+    assert!(html.contains(r#"aria-hidden="true""#), "{html}");
+    assert!(html.contains("rtl:rotate-180"), "{html}");
+    assert!(html.contains("M6 3.5l4.5 4.5-4.5 4.5"), "{html}");
   }
 }

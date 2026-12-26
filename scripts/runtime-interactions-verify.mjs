@@ -2285,6 +2285,15 @@ async function runBrowserAssertions() {
     if (Math.abs(contextBox.x - (areaBox.x + 120)) > 1) {
       throw new Error(`context menu should follow the new pointer: ${JSON.stringify({ areaBox, contextBox })}`);
     }
+    // Right-clicking again while open must reposition live without closing via pointer-outside race.
+    await contextArea.click({ button: "right", position: { x: 180, y: 45 } });
+    await page.waitForTimeout(80);
+    await expect(contextContent).toBeVisible();
+    contextBox = await contextContent.boundingBox();
+    if (Math.abs(contextBox.x - (areaBox.x + 180)) > 1 || Math.abs(contextBox.y - (areaBox.y + 45)) > 1) {
+      throw new Error(`context menu should reposition while open on secondary right-click: ${JSON.stringify({ areaBox, contextBox })}`);
+    }
+    await expect(contextContent.locator('[aria-haspopup="menu"] svg[aria-hidden="true"]')).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(contextContent).toBeHidden();
     await openContextMenu({ x: 40, y: 30 });
