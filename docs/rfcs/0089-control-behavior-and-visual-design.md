@@ -74,3 +74,20 @@ as `rounded-none`, `shadow-none` and `px-2`. Capture screenshots and rendered
 dimensions. Require [the override contract](0076-user-class-overrides.md)
 and template parity to pass. Remove the opt-in attribute to restore the
 previous finish. Default changes need a separate compatibility decision.
+
+## Pilot on the 0.11 development branch
+
+1. Use one bilingual settings component in the Web demo. Keep the draft
+   separate from the last confirmed values. Cancel preserves the draft,
+   Reset restores the last save and Confirm updates it. Compare both views
+   at matching states, then remove the raised scope on the same nodes.
+   Use 320 and 1120 CSS px in light, dark, Acid and Nord. Keep the PNG files local.
+2. Move the trial out of the example into the six styled components and
+   copies. Keep shared tokens in the CLI stylesheet. Verify that the scoped
+   Button build excludes modal styles and user utilities still win. Test
+   an older stylesheet with no pilot tokens, plus hover, press, keyboard,
+   invalid, disabled and busy states on the current one.
+3. Measure every Button, Input and Switch size in a toolbar and inspector
+   under all three densities. Limit the 32 px trial to medium controls under
+   both Compact and the raised scope. Check both directions, touch targets
+   and an effective 200% zoom before deciding what to retain.

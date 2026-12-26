@@ -149,6 +149,18 @@ const DEFAULT_CSS: &str = r#"@import "tailwindcss";
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 }
+
+/* Optional raised surfaces (RFC 0089). */
+@layer components {
+  [data-dxui-surface="raised"] {
+    --dxui-radius-control: 0.625rem;
+    --dxui-radius-surface: 1.25rem;
+    --dxui-row-space: 1.125rem;
+    --dxui-edge: color-mix(in oklab, var(--border), var(--foreground) 9%);
+    --dxui-depth-action: inset 0 1px rgb(255 255 255 / 18%), 0 2px 0 rgb(0 0 0 / 16%), 0 3px 6px -2px rgb(0 0 0 / 14%);
+    --dxui-depth-surface: 0 2px 4px -1px rgb(0 0 0 / 6%), 0 14px 30px -14px rgb(0 0 0 / 22%);
+  }
+}
 "#;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

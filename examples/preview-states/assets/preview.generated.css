@@ -61,6 +61,7 @@
     --radius-lg: var(--radius);
     --radius-xl: calc(var(--radius) + 4px);
     --radius-3xl: 1.5rem;
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
     --ease-out: cubic-bezier(0, 0, 0.2, 1);
     --animate-spin: spin 1s linear infinite;
     --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -505,6 +506,9 @@
   .my-4 {
     margin-block: calc(var(--spacing) * 4);
   }
+  .my-5 {
+    margin-block: calc(var(--spacing) * 5);
+  }
   .ms-3 {
     margin-inline-start: calc(var(--spacing) * 3);
   }
@@ -564,6 +568,9 @@
   }
   .mb-4 {
     margin-bottom: calc(var(--spacing) * 4);
+  }
+  .mb-8 {
+    margin-bottom: calc(var(--spacing) * 8);
   }
   .-ml-4 {
     margin-left: calc(var(--spacing) * -4);
@@ -788,6 +795,9 @@
   .max-h-\[85vh\] {
     max-height: 85vh;
   }
+  .max-h-\[90dvh\] {
+    max-height: 90dvh;
+  }
   .max-h-\[calc\(100dvh-16px\)\] {
     max-height: calc(100dvh - 16px);
   }
@@ -958,6 +968,9 @@
   }
   .w-96 {
     width: calc(var(--spacing) * 96);
+  }
+  .w-\[calc\(100\%-2rem\)\] {
+    width: calc(100% - 2rem);
   }
   .w-auto {
     width: auto;
@@ -1434,6 +1447,12 @@
   .rounded-\[2\.5rem\] {
     border-radius: 2.5rem;
   }
+  .rounded-\[var\(--dxui-radius-control\,calc\(var\(--radius\)_-_2px\)\)\] {
+    border-radius: var(--dxui-radius-control,calc(var(--radius) - 2px));
+  }
+  .rounded-\[var\(--dxui-radius-surface\,calc\(var\(--radius\)_-_2px\)\)\] {
+    border-radius: var(--dxui-radius-surface,calc(var(--radius) - 2px));
+  }
   .rounded-full {
     border-radius: calc(infinity * 1px);
   }
@@ -1534,6 +1553,9 @@
   .border-solid {
     --tw-border-style: solid;
     border-style: solid;
+  }
+  .border-\[color\:var\(--dxui-edge\,var\(--border\)\)\] {
+    border-color: var(--dxui-edge,var(--border));
   }
   .border-border {
     border-color: var(--border);
@@ -2003,6 +2025,9 @@
   .p-4 {
     padding: calc(var(--spacing) * 4);
   }
+  .p-5 {
+    padding: calc(var(--spacing) * 5);
+  }
   .p-6 {
     padding: calc(var(--spacing) * 6);
   }
@@ -2090,6 +2115,9 @@
   .py-20 {
     padding-block: calc(var(--spacing) * 20);
   }
+  .py-\[var\(--dxui-row-space\,1rem\)\] {
+    padding-block: var(--dxui-row-space,1rem);
+  }
   .ps-2 {
     padding-inline-start: calc(var(--spacing) * 2);
   }
@@ -2146,6 +2174,9 @@
   }
   .pb-4 {
     padding-bottom: calc(var(--spacing) * 4);
+  }
+  .pb-5 {
+    padding-bottom: calc(var(--spacing) * 5);
   }
   .pb-8 {
     padding-bottom: calc(var(--spacing) * 8);
@@ -2446,6 +2477,14 @@
   }
   .shadow-\[0_0_0_1px_var\(--color-border\)\] {
     --tw-shadow: 0 0 0 1px var(--tw-shadow-color, var(--color-border));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-\[shadow\:var\(--dxui-depth-action\,0_0_transparent\)\] {
+    --tw-shadow: var(--dxui-depth-action,0 0 transparent);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  .shadow-\[shadow\:var\(--dxui-depth-surface\,var\(--shadow-sm\)\)\] {
+    --tw-shadow: var(--dxui-depth-surface,var(--shadow-sm));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-lg {
@@ -3539,8 +3578,17 @@
     .sm\:justify-end {
       justify-content: flex-end;
     }
+    .sm\:p-7 {
+      padding: calc(var(--spacing) * 7);
+    }
     .sm\:px-4 {
       padding-inline: calc(var(--spacing) * 4);
+    }
+    .sm\:px-10 {
+      padding-inline: calc(var(--spacing) * 10);
+    }
+    .sm\:py-14 {
+      padding-block: calc(var(--spacing) * 14);
     }
     .sm\:text-left {
       text-align: left;
@@ -4000,6 +4048,19 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.552 0.016 285.938);
+}
+@layer components {
+  [data-dxui-surface="raised"] {
+    --dxui-radius-control: 0.625rem;
+    --dxui-radius-surface: 1.25rem;
+    --dxui-row-space: 1.125rem;
+    --dxui-edge: var(--border);
+    @supports (color: color-mix(in lab, red, red)) {
+      --dxui-edge: color-mix(in oklab, var(--border), var(--foreground) 9%);
+    }
+    --dxui-depth-action: inset 0 1px rgb(255 255 255 / 18%), 0 2px 0 rgb(0 0 0 / 16%), 0 3px 6px -2px rgb(0 0 0 / 14%);
+    --dxui-depth-surface: 0 2px 4px -1px rgb(0 0 0 / 6%), 0 14px 30px -14px rgb(0 0 0 / 22%);
+  }
 }
 @property --tw-translate-x {
   syntax: "*";

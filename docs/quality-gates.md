@@ -81,6 +81,15 @@ The setup tests snapshot the complete app directory around `dxui doctor`.
 They check copy, crate and mixed installations, stale CSS, a missing lock,
 ambiguous workspace selection and a script dependency excluded on WASM.
 
+## Visual review
+
+Run `npm run verify:visual` with Chromium and the Dioxus CLI. Use
+`npm run verify:visual -- --screenshots` to keep comparison PNG files in
+`target/visual/` for local review. To try the same settings side by side
+run `dx serve --web --package dioxus-ui-web-demo --bin visual`.
+Toggle a delivery option, cancel a save, then confirm and reset another
+edit. Check the summary, status, keyboard focus and narrow layout.
+
 ## Control interactions
 
 Run `npm run verify:controls` with the Dioxus CLI and Playwright Chromium.
