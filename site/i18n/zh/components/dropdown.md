@@ -24,6 +24,9 @@
 
 ## 行为与交互
 
+菜单和子菜单默认在视口上下各保留 8 像素。内容过长时，菜单内部可以滚动。
+用方向键、Home 或 End 移动焦点时，菜单会滚动到对应项。自定义高度或溢出样式会影响这一行为。
+
 `Dropdown` 持有下拉菜单是否打开的状态，内部各子部件均读取该状态，因此必须放置在 `Dropdown` 内部（参见 [RFC 0077](../../../../docs/rfcs/0077-component-owned-state.md)）。`DropdownTrigger` 用于切换菜单展开状态并作为菜单锚点；它渲染一个无默认样式的 `button`，请通过 `class` 添加样式。可传入 `open` 与 `on_open_change` 进行受控管理，或传入 `default_open` 默认打开。`DropdownRadioGroup` 以同样的方式通过 `value`、`default_value` 与 `on_value_change` 管理单选值，其子项接收 `value`。复选菜单项持有 `checked` 属性：其 `onclick` 负责上报激活事件，由应用翻转状态：
 
 ```rust

@@ -58,6 +58,14 @@ export async function run(dioxus) {
         // The menu may still be in normal flow before placement makes it fixed;
         // scrolling the page then would move it away from its anchor point.
         option.focus({ preventScroll: true });
+        // Reveal a keyboard target inside a tall menu without scrolling
+        // the page or a parent menu before this level has been placed.
+        if (listbox.scrollHeight > listbox.clientHeight) {
+          const top = listbox.getBoundingClientRect().top + listbox.clientTop;
+          const item = option.getBoundingClientRect();
+          if (item.top < top) listbox.scrollTop += item.top - top;
+          else if (item.bottom > top + listbox.clientHeight) listbox.scrollTop += item.bottom - top - listbox.clientHeight;
+        }
       } else {
         option.scrollIntoView({ block: "nearest" });
         if (anchor) anchor.setAttribute("aria-activedescendant", option.id);

@@ -782,6 +782,9 @@
   .max-h-\[85vh\] {
     max-height: 85vh;
   }
+  .max-h-\[calc\(100dvh-16px\)\] {
+    max-height: calc(100dvh - 16px);
+  }
   .max-h-screen {
     max-height: 100vh;
   }

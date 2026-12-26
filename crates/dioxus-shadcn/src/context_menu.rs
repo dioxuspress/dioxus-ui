@@ -62,7 +62,7 @@ export async function run(dioxus) {
 "#
 );
 
-const CONTEXT_MENU_CONTENT_BASE_CLASS: &str = "z-50 min-w-32 overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md";
+const CONTEXT_MENU_CONTENT_BASE_CLASS: &str = "z-50 min-w-32 max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md";
 const CONTEXT_MENU_GROUP_BASE_CLASS: &str = "p-1";
 const CONTEXT_MENU_LABEL_BASE_CLASS: &str = "px-2 py-1.5 text-xs font-medium text-muted-foreground";
 const CONTEXT_MENU_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";

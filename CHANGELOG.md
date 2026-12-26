@@ -8,6 +8,12 @@ for commit messages.
 
 ## [Unreleased]
 
+### Fixed
+
+- Context Menu, Dropdown and Menubar panels taller than the available
+  viewport now scroll internally and keep keyboard focus visible. The
+  placement change in 0.11.0 alone could only move the panel to the top.
+
 ## [0.11.0] - 2026-12-26
 
 Version 0.11.0 hardens anchored overlay placement, submenu chevron rendering,

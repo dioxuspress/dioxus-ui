@@ -42,6 +42,11 @@ The module also re-exports `DropdownPrimitiveConfig` for users importing from
 
 ## Behavior
 
+By default each menu and submenu reserves 8 px above and below in the
+viewport. A taller list scrolls internally to reveal the focused item,
+including after Home or End. Custom height or overflow classes can change
+that behavior.
+
 `ContextMenu` owns whether the menu is open and its parts read it, so they
 must sit inside it (see
 [RFC 0077](../rfcs/0077-component-owned-state.md)). `ContextMenuTrigger` is

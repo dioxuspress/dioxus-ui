@@ -25,6 +25,9 @@
 
 ## 行为与交互
 
+菜单和子菜单默认在视口上下各保留 8 像素。内容过长时，菜单内部可以滚动。
+用方向键、Home 或 End 移动焦点时，菜单会滚动到对应项。自定义高度或溢出样式会影响这一行为。
+
 与 Radix 一样，`Menubar` 通过其子级 `MenubarMenu` 的 `value` 记录当前处于打开状态的菜单（无任何菜单打开时为空字符串，参见 [RFC 0077](../../../../docs/rfcs/0077-component-owned-state.md)）。每个菜单的触发器与内容容器会自动读取该状态并互相关联 ID。可传入 `value` 与 `on_value_change` 进行受控管理，或传入 `default_value` 默认打开指定菜单。未显式传入 `value` 的 `MenubarMenu` 会自动生成一个唯一值。
 
 `MenubarRadioGroup` 通过 `value`、`default_value` 与 `on_value_change` 管理单选值，其子项接收 `value`；`MenubarCheckboxItem` 接收 `checked`，由应用在 `onclick` 中翻转状态。选中的复选菜单项会在左侧内缩区显示勾选图标，选中的单选菜单项则显示圆点。

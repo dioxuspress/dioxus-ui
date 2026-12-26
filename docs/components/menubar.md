@@ -44,6 +44,11 @@ The module also re-exports `DropdownPrimitiveConfig`, `DismissBehavior`,
 
 ## Behavior
 
+By default each menu and submenu reserves 8 px above and below in the
+viewport. A taller list scrolls internally to reveal the focused item,
+including after Home or End. Custom height or overflow classes can change
+that behavior.
+
 `Menubar` owns which menu is open, by the `value` of its `MenubarMenu`, or
 the empty string while none is, as Radix does (see
 [RFC 0077](../rfcs/0077-component-owned-state.md)). Each menu's trigger and
