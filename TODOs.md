@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 24 of 30 tasks complete (M228–M235).
+- Active plan: 25 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M234.1, demonstrate a complete settings task on the home page.
+- Next: M234.2, add keyboard and touch search.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -353,10 +353,14 @@ M232.2. Compare delivery with M231.1.
 Use [RFC 0091](docs/rfcs/0091-component-site.md) after M229 and M230.
 Reuse the reviewed M232 and M233 examples.
 
-- TODO M234.1 Make the home page demonstrate a complete task
+- DONE M234.1 Make the home page demonstrate a complete task
   - Show the settings flow, browse entry, both quick starts and block links.
   - Exit: toggle, cancel and confirm work on the first page in EN/ZH,
     keyboard and touch. Browse reaches the catalog.
+  - DONE (`55acf6af`). Both languages passed the draft, cancel, confirm and reset flow by
+    keyboard and touch. Both entries focus the catalog. Isolated Web builds of
+    the clipboard examples passed with the tagged 0.11.0 CLI and the registry
+    crate or local modules. All 468 narrow navigation checks passed.
 - TODO M234.2 Add keyboard and touch search
   - Search localized component and block names locally with Command and Dialog.
   - Exit: search English and Chinese, handle empty results, Escape, input
