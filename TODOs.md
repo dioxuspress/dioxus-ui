@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 21 of 30 tasks complete (M228–M235).
+- Active plan: 22 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M233.2, prove Dialog entrance and exit behavior.
+- Next: M233.3, audit ongoing and decorative effects.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -314,11 +314,17 @@ M232.2. Compare delivery with M231.1.
     system cancellation, a stable press target, disabled states, busy
     labels and five rapid toggles. Workspace, generated copies, visual,
     class merge and npm run verify passed.
-- TODO M233.2 Prove Dialog entrance and exit behavior
+- DONE M233.2 Prove Dialog entrance and exit behavior
   - Use discrete CSS transitions with an immediate fallback. Keep closed
     content inert and preserve focus, Escape order and scroll restoration.
   - Exit: test zero duration, interruption, nested dialogs, route change
     and hydration. Record Chromium, WebKit and native WebView results.
+  - DONE (`9c21a3d4`). One Escape closed two dialogs and Tab escaped through
+    a painted child. The fix passed Chromium and WebKit interruption,
+    nesting, route and fallback checks, fullstack hydration, all 59 CSP
+    fixtures and ten macOS WebView scenarios. iOS 27.0 stopped before
+    mount with the UIScene launch failure. Android had no emulator.
+    Scoped CSS, generated copies and workspace gates passed.
 - TODO M233.3 Audit ongoing and decorative effects
   - Cover TextRotate, Swap, Carousel, Hover3D, Aura, Skeleton and loaders.
     Test a clickable child under Hover3D before deciding how to fix it.
