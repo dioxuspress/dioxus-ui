@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 19 of 30 tasks complete (M228–M235).
+- Active plan: 20 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M232.3, measure Compact, Comfortable and Touch in a toolbar.
+- Next: M233.1, add motion preferences and Button and Switch feedback.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -285,11 +285,19 @@ M228, M230.1 and M231.1. Keep the proposed treatment opt-in.
     All eight hover variants and Switch contrast passed across 35 schemes.
     Scoped Button CSS was 4738 gzip bytes. Class merging, scoped CSS,
     workspace tests, copy smoke, hydration, preview and npm run verify passed.
-- TODO M232.3 Give Compact a measurable purpose
+- DONE M232.3 Give Compact a measurable purpose
   - Trial a dense inspector and toolbar beside Comfortable and Touch.
   - Exit: record computed dimensions for each supported size and density.
     Check icon alignment, 28 px Xs, RTL, 200% zoom and actual Touch hits.
     Document any unchanged sizes and the compatibility decision.
+  - DONE (`66f80188`). Compact Md measured 40 px before and 32 px after.
+    Three narrow buttons missed three corner taps each. The 48 px
+    raised Touch minimum passed 234 taps across both directions. Fixed
+    RTL Switch placement. All sizes, icon centers and CSS zoom passed.
+    Workspace, copies, npm run verify, controls, class merge, 59 CSP
+    fixtures, hydration, full site and paired release checks passed.
+    Button added 273 gzip bytes of code in crate mode and 381 in copy
+    mode. Scoped CSS measured 4818 bytes. Native WebViews remain untested.
 
 ### M233 Motion
 
