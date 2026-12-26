@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 11 of 30 tasks complete (M228–M235).
+- Active plan: 12 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M230.4, repair accessible examples and block previews.
+- Next: M231.1, make the delivery experiment reproducible.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -187,11 +187,19 @@ samples with M229.1 and M229.3.
     nine demos still overflowed. All nine compile in both install modes.
     The first Tab reaches a skip link, the current menu item takes focus
     and Copy stays above the code. Full site verification passed.
-- TODO M230.4 Repair accessible examples and block previews
+- DONE M230.4 Repair accessible examples and block previews
   - Connect Field descriptions and errors, correct Dashboard and Landing
     landmarks, and make the last dashboard statistic discoverable.
   - Exit: check the field description before and after edits. Run axe on all
     routes without the block landmark exclusions and check standalone blocks.
+  - DONE (`5bead746`). The Field demo now exposes its email hint and clears and restores
+    the username error on edit. Both install modes compile. The site passed
+    `npm run verify:site` without the four landmark exemptions. The dashboard
+    metrics fit even in a 172 px column. Scanning the missing block sources
+    exposed overlapping schedule days (1.12:1 contrast), now fixed at four
+    widths. Both standalone blocks passed light and dark axe checks with
+    `npm run verify:example-installs -- --copy --run dashboard landing`.
+    Generated smoke, workspace checks and all 59 CSP fixtures passed.
 
 ### M231 Selective delivery
 
