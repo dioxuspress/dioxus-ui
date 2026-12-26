@@ -125,7 +125,12 @@ Read in this order:
 118. [RFC 0084: Reader Workstation Ergonomics and Fixes](rfcs/0084-reader-workstation-ergonomics-and-fixes.md)
 119. [RFC 0085: Canvas Workbench Overlay and Input Ergonomics](rfcs/0085-canvas-workbench-overlay-and-input-ergonomics.md)
 120. [RFC 0086: Color Picker and Toolbar Workbench Primitives](rfcs/0086-color-picker-and-toolbar-workbench-primitives.md)
-112. [TODO Plan](../TODOs.md)
+121. [RFC 0087: Installable Examples in Both Modes](rfcs/0087-installable-examples.md)
+122. [RFC 0088: Selective Delivery and CLI Diagnostics](rfcs/0088-selective-delivery.md)
+123. [RFC 0089: Control Behavior, Density and Visual Design](rfcs/0089-control-behavior-and-visual-design.md)
+124. [RFC 0090: Motion and Component Lifecycle](rfcs/0090-motion-and-lifecycle.md)
+125. [RFC 0091: Find, Try and Install on the Component Site](rfcs/0091-component-site.md)
+126. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

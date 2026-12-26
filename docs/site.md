@@ -1,5 +1,20 @@
 # Documentation Site Plan
 
+## Current site and proposed changes
+
+At `v0.10.1` the site has 102 components, 182 live examples, 11 blocks,
+33 theme presets and 117 routes including the guides and indexes. The
+[example list](../site/src/examples/mod.rs) pairs each preview with its
+source. [The build script](../site/build.rs) renders both English and Chinese
+component and block references from Markdown. [The Pages writer](../scripts/site-pages.mjs)
+links the stylesheet, preloads WASM and adds a skeleton to the shared route HTML.
+
+The next design keeps live previews and source together. See
+[RFC 0087](rfcs/0087-installable-examples.md) for per-example installs and
+[RFC 0091](rfcs/0091-component-site.md) for site usability, static pages and
+browser verification. The [current tasks](../TODOs.md#active-plan) are M229,
+M230, M234 and M235. The milestone notes below describe earlier iterations.
+
 ## M179 Component Site Shell
 
 Since M179 the repository has a rendered site next to the Markdown docs:
@@ -10,7 +25,8 @@ from `site/src/catalog.rs`, generated from the same docs catalog builder as
 `/docs/getting-started`, `/docs/theming`, and `/components/{slug}` for every
 catalog component. Run it with `dx serve --package dioxus-ui-site`;
 `npm run verify:site` checks every route in a browser. The Markdown docs stay
-the reference; the site links to them rather than rendering them.
+the reference. The original shell linked to them before inline rendering
+was added.
 
 ## M180 Component Pages
 
