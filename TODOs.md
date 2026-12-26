@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 13 of 30 tasks complete (M228–M235).
+- Active plan: 14 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,7 +16,7 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: M231.2, add explicit CLI setup modes.
+- Next: M231.3, scope crate-mode Tailwind sources.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -217,11 +217,15 @@ before optimizing. Keep the current automatic setup path supported.
     bytes, all features added 62 and rendered Swap and Dialog added 2492
     and 30608. Missing density failed. Broad CSS was 14961 gzip bytes and
     Button with density was 3655. Workspace tests and npm metadata passed.
-- TODO M231.2 Add explicit CLI setup modes
+- DONE M231.2 Add explicit CLI setup modes
   - Implement proposed `dxui init --copy` and `dxui init --crate` with
     conflict handling, clear help and unchanged no-flag behavior.
   - Exit: offline copy, missing dependency, repeated init, mixed project,
     moved checkout and symlink tests preserve user edits.
+  - DONE (`ca1590e6`). All five new setup cases failed before implementation. They now
+    pass offline, including a renamed path that previously duplicated the
+    scan. Cargo check, tests, Clippy, generated smoke, npm run verify and
+    the EN/ZH Dialog form copy clipboard and WASM checks passed.
 - TODO M231.3 Scope crate-mode Tailwind sources
   - Add the proposed `--crate --scoped` option with an owned CSS region,
     resolved feature dependencies and safe fallback to the broad scan.
