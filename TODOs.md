@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 4 of 30 tasks complete (M228–M235).
+- Active plan: 5 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
-- Next: M229.1, verify each example in an isolated Cargo manifest.
+- Next: M229.2, show the selected example's Cargo setup.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -91,13 +91,18 @@ Use [RFC 0087](docs/rfcs/0087-installable-examples.md) and the
 [99 affected examples](docs/archive/example-features-0.10.1.md). M229.2
 and M229.3 consume M229.1. M229.4 checks the complete experience.
 
-- TODO M229.1 Record example dependencies and verify isolated compilation
+- DONE M229.1 Record example dependencies and verify isolated compilation
   - Extend the example declaration and update the site verifier's parser
     together. Enumerate every demo in an isolated manifest. Add the proposed
     `npm run verify:example-installs` check.
   - Exit: 182 of 182 baseline modules compile. Omitting `label` in
     `dialog_form` or `switch` in `sheet_filter` fails by example name. An
     omitted declaration cannot silently shrink coverage.
+  - DONE (`dc0e5e5c`). `npm run verify:example-installs` passed 182/182 host builds.
+    Removing `label` or `switch` failed by module, and an omitted
+    `button_sizes` entry failed before compilation. Chromium matched
+    182/182 feature lists in each language. Workspace tests and
+    `npm run verify` passed.
 - TODO M229.2 Show the selected example's Cargo setup
   - Keep the bare command. Show the required feature list and external crates
     with each example in both languages. Use the same metadata for copying.
