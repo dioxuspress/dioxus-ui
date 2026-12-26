@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+// Exercise the same controls from a Cargo feature and from a fresh dxui copy.
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect } from "@playwright/test";
+import { launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } from "./browser-check-support.mjs";
+import { compilePreviewCss } from "./preview-tailwind.mjs";
+
+function copyFixture(root) {
+  const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
+  dxui("init");
+  dxui("add", "text-rotate");
+  // Use the same self-contained HTML. The dx fallback imports Google Fonts.
+  copyFileSync("examples/web-demo/index.html", join(root, "index.html"));
+  writeFileSync(join(root, "Cargo.toml"), `[package]
+name = "dxui-copied-controls"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+dioxus = { version = "0.7", features = ["web"] }
+serde = "1"
+serde_json = "1"
+wasm-bindgen = "0.2"
+`);
+  writeFileSync(join(root, "src/components/mod.rs"), "pub mod ui;\n");
+  const fixture = readFileSync("examples/web-demo/src/bin/controls.rs", "utf8");
+  writeFileSync(join(root, "src/main.rs"), fixture.replace(
+    "use dioxus_shadcn::TextRotate;", "mod components;\nuse components::ui::text_rotate::TextRotate;",
+  ));
+}
+
+// Track real browser work, including intervals whose component has gone away.
+function trackRotation() {
+  const timers = new Map();
+  const listeners = new Set();
+  let ticks = 0;
+  const start = window.setInterval;
+  const stop = window.clearInterval;
+  window.setInterval = (fn, ms, ...args) => {
+    if (![160, 210, 270, 2500].includes(ms)) return start(fn, ms, ...args);
+    const id = start(() => { ticks++; fn(...args); }, ms);
+    timers.set(id, ms);
+    return id;
+  };
+  window.clearInterval = (id) => {
+    timers.delete(id);
+    stop(id);
+  };
+  for (const method of ["addEventListener", "removeEventListener"]) {
+    const original = EventTarget.prototype[method];
+    EventTarget.prototype[method] = function (type, fn, ...args) {
+      if ((this === document && type === "visibilitychange") ||
+          (this instanceof MediaQueryList && this.media.includes("prefers-reduced-motion") && type === "change")) {
+        if (method === "addEventListener") listeners.add(fn);
+        else listeners.delete(fn);
+      }
+      return original.call(this, type, fn, ...args);
+    };
+  }
+  window.rotation = () => ({ timers: [...timers.values()].sort(), ticks, listeners: listeners.size });
+}
+
+async function checkRotation(page) {
+  const primary = page.locator("#primary");
+  const click = (id) => page.locator("#" + id).click();
+  const state = () => page.evaluate(() => window.rotation());
+  const timers = (...expected) => expect.poll(async () => (await state()).timers).toEqual(expected);
+  const idle = async () => {
+    await timers();
+    const before = await state();
+    await page.waitForTimeout(320);
+    expect(await state()).toEqual(before);
+  };
+  await page.locator("#visit").waitFor();
+  const baseline = await state();
+  for (let visit = 0; visit < 3; visit++) {
+    await click("visit");
+    await timers(210);
+    await expect(primary).toHaveAttribute("data-active-index", "1");
+    if (visit === 0) {
+      await click("second");
+      await timers(160, 210);
+    }
+    await click("visit");
+    await expect(primary).toHaveCount(0);
+    if (visit === 0) {
+      await timers(160);
+      const other = page.locator("#other");
+      await expect(other).not.toHaveAttribute("data-active-index", await other.getAttribute("data-active-index"));
+      await click("second");
+      await expect(other).toHaveCount(0);
+    }
+    expect((await state()).timers).toEqual([]);
+    expect((await state()).listeners).toBe(baseline.listeners);
+    await idle();
+  }
+
+  await click("visit");
+  await primary.hover();
+  await idle();
+  await page.locator("#hover").evaluate((button) => button.click());
+  await timers(210);
+  await click("delay-270");
+  await timers(270);
+  await click("delay-0");
+  await idle();
+  await click("delay-210");
+  await click("items-3");
+  await expect(primary).toHaveAttribute("data-active-index", "2");
+  await click("control");
+  await expect(primary).toHaveAttribute("data-active-index", "1");
+  await idle();
+  await click("control");
+  await timers(210);
+  for (const n of [1, 0]) {
+    await click("items-" + n);
+    await expect(primary.locator("span")).toHaveCount(n);
+    await idle();
+  }
+  await click("items-2");
+  await timers(210);
+  for (const hidden of [true, false]) {
+    await page.evaluate((value) => {
+      Object.defineProperty(document, "hidden", { configurable: true, value });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+    if (hidden) await idle();
+    else await timers(210);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await idle();
+  await expect(primary.locator("span").first()).toHaveCSS("transition-property", "none");
+  await page.locator("#scope").evaluate((el) => el.dataset.dxuiMotion = "off");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await idle();
+  await expect(primary.locator("span").first()).toHaveCSS("transition-property", "none");
+  await page.locator("#scope").evaluate((el) => delete el.dataset.dxuiMotion);
+  await timers(210);
+  await click("visit");
+  await idle();
+}
+
+async function verify(browser, config) {
+  const server = serveDioxusWebWithStrictCsp({ ...config, port: 45247 });
+  const page = await browser.newPage();
+  try {
+    await server.ready();
+    const csp = await watchCspViolations(page);
+    await page.addInitScript(trackRotation);
+    await page.goto(server.url);
+    await page.addStyleTag({ content: await compilePreviewCss() });
+    await checkRotation(page);
+    expect(await csp.violations()).toEqual([]);
+    console.log(config.packageName, "controls passed under strict CSP");
+  } finally {
+    await page.close();
+    await server.stop();
+  }
+}
+
+const browser = await launchBrowser("scripts/controls-verify.mjs");
+const root = mkdtempSync(join(tmpdir(), "dxui-controls-"));
+try {
+  await verify(browser, { packageName: "dioxus-ui-web-demo", bin: "controls" });
+  copyFixture(root);
+  await verify(browser, { packageName: "dxui-copied-controls", cwd: root });
+} finally {
+  await browser.close();
+  rmSync(root, { recursive: true, force: true });
+}

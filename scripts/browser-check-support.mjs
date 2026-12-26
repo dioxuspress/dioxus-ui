@@ -297,7 +297,7 @@ const contentTypes = {
 // a static server that sends every page with the strict policy. Unlike
 // `dx serve`, which in the release gate held the page request (RFC 0080
 // check, 2026-10-08), the static server answers at once.
-export function serveDioxusWebWithStrictCsp({ packageName, bin, port }) {
+export function serveDioxusWebWithStrictCsp({ packageName, bin, port, cwd = repoRoot }) {
   const url = `http://${host}:${port}`;
   let server = null;
   return {
@@ -308,7 +308,7 @@ export function serveDioxusWebWithStrictCsp({ packageName, bin, port }) {
       }
       const args = ["build", "--web", "--package", packageName, ...(bin ? ["--bin", bin] : [])];
       if (process.argv.includes("--fat-binary")) args.push("--fat-binary");
-      const build = spawnSync("dx", args, { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+      const build = spawnSync("dx", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
       const output = `${build.stdout ?? ""}${build.stderr ?? ""}`;
       // dx ends a build with `path="<public dir>"`; its log has color codes.
       const root = [...output.replace(/\x1b\[[0-9;]*m/g, "").matchAll(/path="([^"]+)"/g)].at(-1)?.[1];

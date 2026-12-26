@@ -48,6 +48,14 @@ This verifies:
 - an app binary that uses Button, Dialog, and Popover builds while denying
   warnings, with that header in place.
 
+## Control interactions
+
+Run `npm run verify:controls` with the Dioxus CLI and Playwright Chromium.
+It builds the same Web fixture with Cargo features and with fresh `dxui add`
+copies under strict CSP. TextRotate checks count active intervals, ticks and
+listeners during repeated mount and unmount, simultaneous instances, prop
+changes, hover, simulated visibility changes and motion preferences.
+
 ## Feature Gate
 
 Run after changes to `crates/dioxus-shadcn/Cargo.toml`, crate exports, or feature

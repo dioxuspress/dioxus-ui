@@ -29,6 +29,13 @@ all 102 individual component copies and 11 block copies compiled with module
 wiring and script dependencies supplied. That second test never compiled a
 pasted site example against the local modules.
 
+During M228.1 the Web fixture from `dxui add text-rotate` also failed to
+compile under Rust edition 2021. The shared `class_merge.rs` uses let chains
+at the replacement, logging, fraction and hint checks. The generated smoke
+fixture uses edition 2024. For M229.3, check the edition of the destination
+project and reconcile the [earlier 2021 compatibility goal](0066-template-parity.md)
+with the published setup and the editions actually exercised.
+
 | Selected item | Crate features the example needs | Source command after setup |
 | --- | --- | --- |
 | Bare Dialog | `dialog` | `dxui add dialog` |
