@@ -22,8 +22,10 @@ Components: Badge, Card, Chart, Data Table, Input, Sidebar, Stat.
 
 ## Accessibility Notes
 
+The standalone dashboard has its own `main`. Inside an existing `main`, use
+`DashboardBlock { embedded: true }` to render a region named "Dashboard".
 The sidebar is a named `aside` landmark (a named dialog when off-canvas), and
 the active section has `aria-current="page"`. Collapsed labels stay in the
-accessibility tree as hidden text. The metrics are a definition list that
-scrolls sideways on narrow screens and takes keyboard focus to do so. The
-chart has a title, a description, and a fallback table.
+accessibility tree as hidden text. The four metrics form a definition
+list. They fit in one, two or four columns depending on the space beside
+the sidebar. The chart has a title, a description, and a fallback table.

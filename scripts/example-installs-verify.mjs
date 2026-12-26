@@ -14,12 +14,16 @@ const selected = new Set(process.argv.slice(2));
 const runWeb = selected.delete("--run");
 const clipboard = selected.delete("--clipboard") || runWeb;
 const sourceCopy = selected.delete("--copy");
+const screens = { dashboard: "DashboardBlock", landing: "LandingBlock" };
+const blocks = sourceCopy && runWeb
+  ? roots.filter(({ module, block }) => block && selected.has(module) && Object.hasOwn(screens, module))
+  : [];
 if (runWeb && !selected.size) {
   selected.add("dialog_form");
   selected.add("data_table_users");
 }
 for (const name of selected) {
-  if (!all.some((example) => example.module === name)) throw new Error(`Unknown example: ${name}`);
+  if (![...all, ...blocks].some((example) => example.module === name)) throw new Error(`Unknown example: ${name}`);
 }
 const examples = all.filter(({ module, slug }) =>
   selected.size ? selected.has(module) : !clipboard || ["dialog", "data-table"].includes(slug),
@@ -116,9 +120,25 @@ function buildCli() {
   return output.trim().split("\n").map((line) => JSON.parse(line)).find((item) => item.target?.name === "dxui" && item.executable).executable;
 }
 
+function blockRecipe(block) {
+  const { module } = block;
+  return {
+    manifest: sourceManifest(block),
+    web: '[features]\nweb = ["dioxus/web"]',
+    body: wiring + "pub mod blocks;\nuse dioxus::prelude::*;",
+    entry: `fn main() {
+  dioxus::launch(|| rsx! {
+    document::Stylesheet { href: asset!("/assets/app.css") }
+    blocks::${module}::${screens[module]} {}
+  });
+}`,
+  };
+}
+
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } = await import("./browser-check-support.mjs");
+  const { accessibilityViolations, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+    await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   writeFileSync(join(cwd, "src/main.rs"), `${recipe.body}\n${recipe.entry}\n`);
   // Save the manifest first. Crate mode needs cargo metadata for @source.
@@ -137,7 +157,23 @@ async function runApp(cwd, module, features, recipe) {
     const page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
     const csp = await watchCspViolations(page);
     await page.goto(server.url);
-    if (module === "dialog_form") {
+    if (Object.hasOwn(screens, module)) {
+      await expect(page.locator("main")).toHaveCount(1);
+      await expect(page.getByRole("main")).toHaveCount(1);
+      await expect(page.locator("main")).toContainText(module === "dashboard" ? "Refund rate" : "Get early access");
+      // The stylesheet loads after the first render and starts color transitions.
+      await expect(page.locator("header").first()).toHaveCSS("display", "flex");
+      for (const dark of [false, true]) {
+        await setDarkTheme(page, dark);
+        assert.deepEqual(await accessibilityViolations(page), []);
+      }
+      if (module === "dashboard") {
+        const terms = page.locator("main dl dt");
+        await expect(terms).toHaveCount(4);
+        const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+        assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
+      }
+    } else if (module === "dialog_form") {
       const trigger = page.getByRole("button", { name: "Rename project" });
       await trigger.click();
       const dialog = page.getByRole("dialog", { name: "Rename project" });
@@ -180,9 +216,9 @@ async function runApp(cwd, module, features, recipe) {
   }
 }
 
-const copied = clipboard ? await copiedExamples() : null;
+const copied = clipboard && examples.length ? await copiedExamples() : null;
 const cli = (sourceCopy || runWeb) && buildCli();
-const standalone = sourceCopy && !clipboard && !selected.size ? roots : [];
+const standalone = sourceCopy && !clipboard && !selected.size ? roots : blocks;
 const mode = sourceCopy ? "copy" : "crate";
 const root = mkdtempSync(join(tmpdir(), "dxui-example-installs-"));
 const crate = join(process.cwd(), "crates/dioxus-shadcn");
@@ -198,7 +234,7 @@ try {
       execFileSync(cli, ["add", ...features], { cwd });
     }
     copyFileSync("Cargo.lock", join(cwd, "Cargo.lock"));
-    const recipe = copied?.get(module);
+    const recipe = runWeb && block ? blockRecipe(example) : copied?.get(module);
     const path = `path = ${JSON.stringify(crate)}`;
     const dependencies = sourceCopy ? recipe?.manifest ?? sourceManifest(example) : recipe
       ? recipe.manifest.replace(`version = "${version}"`, path)
@@ -247,7 +283,7 @@ ${runWeb ? recipe.web : ""}
     }
   }
   if (failures.length) throw new Error(`Isolated ${mode} installs failed: ${failures.join(", ")}`);
-  console.log(`Isolated ${mode} installs passed (${examples.length}/${all.length} examples, ${wasm} WASM, ${standalone.length} roots${clipboard ? ", EN/ZH clipboard, strict CSP" : ""})`);
+  console.log(`Isolated ${mode} installs passed (${examples.length}/${all.length} examples, ${wasm} WASM, ${standalone.length} roots${copied ? ", EN/ZH clipboard" : ""}${clipboard ? ", strict CSP" : ""})`);
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

@@ -25,7 +25,9 @@ Components: Avatar, Badge, Button, Card, Input, Separator.
 ## Accessibility Notes
 
 The header and footer navigation are named "Main" and "Footer", and the
-page content sits in `main`. The feature and early-access sections are
+page content sits in `main`. Inside an existing `main`, use
+`LandingBlock { embedded: true }` for a region named "Product overview".
+The feature and early-access sections are
 named by their headings. The email input is named "Email", described by its
 error after a failed check, and the thank-you message is a `status`, so it
 is announced. The feature icons are hidden from assistive technology.

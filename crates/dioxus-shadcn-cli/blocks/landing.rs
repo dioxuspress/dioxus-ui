@@ -50,9 +50,10 @@ const FEATURES: &[Feature] = &[
 /// A product page: a header, a hero with two actions, a feature grid, a
 /// testimonial, an early-access form, and a footer, all as layout you edit.
 /// `on_get_started` hears the hero's main action and `on_subscribe` an email
-/// the form accepted.
+/// the form accepted. Use `embedded` inside an existing `main`.
 #[component]
 pub fn LandingBlock(
+  #[props(default)] embedded: bool,
   #[props(default)] on_get_started: Option<EventHandler<()>>,
   #[props(default)] on_subscribe: Option<EventHandler<String>>,
 ) -> Element {
@@ -62,6 +63,122 @@ pub fn LandingBlock(
   let get_started = move |_| {
     if let Some(handler) = on_get_started {
       handler.call(());
+    }
+  };
+
+  let content = rsx! {
+    section { class: "mx-auto grid max-w-3xl justify-items-center gap-6 px-4 py-20 text-center",
+      Badge { variant: BadgeVariant::Secondary, "New: offline sync" }
+      h1 { class: "text-4xl font-semibold tracking-tight sm:text-5xl",
+        "Ship the app, not the scaffolding"
+      }
+      p { class: "max-w-xl text-lg text-muted-foreground",
+        "Acme gives your team the parts every product needs, so the first week goes to the idea instead of the plumbing."
+      }
+      div { class: "flex flex-wrap justify-center gap-3",
+        Button { onclick: get_started, "Start free" }
+        Button { variant: ButtonVariant::Outline, "Read the docs" }
+      }
+    }
+    section {
+      id: "features",
+      class: "mx-auto grid max-w-6xl gap-8 px-4 py-16",
+      "aria-labelledby": "landing-features",
+      div { class: "grid gap-2 text-center",
+        h2 { id: "landing-features", class: "text-3xl font-semibold tracking-tight", "What you get" }
+        p { class: "text-muted-foreground", "Six things you would otherwise build first." }
+      }
+      div { class: "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
+        for feature in FEATURES {
+          Card { key: "{feature.title}",
+            CardHeader {
+              svg {
+                class: "mb-2 size-6 text-primary",
+                "aria-hidden": "true",
+                view_box: "0 0 24 24",
+                fill: "none",
+                stroke: "currentColor",
+                stroke_width: "2",
+                stroke_linecap: "round",
+                stroke_linejoin: "round",
+                path { d: feature.icon }
+              }
+              CardTitle {
+                h3 { "{feature.title}" }
+              }
+              CardDescription { "{feature.description}" }
+            }
+          }
+        }
+      }
+    }
+    section {
+      id: "customers",
+      class: "mx-auto max-w-3xl px-4 py-16",
+      "aria-label": "Customer story",
+      Card {
+        CardContent { class: "grid gap-6 pt-6",
+          blockquote { class: "text-xl leading-relaxed",
+            "\u{201c}We replaced three internal libraries in a month. New screens take an afternoon now.\u{201d}"
+          }
+          div { class: "flex items-center gap-3",
+            Avatar {
+              AvatarFallback { "MR" }
+            }
+            div { class: "text-sm",
+              p { class: "font-medium", "Maya Rossi" }
+              p { class: "text-muted-foreground", "Engineering lead, Northwind" }
+            }
+          }
+        }
+      }
+    }
+    section {
+      id: "early-access",
+      class: "border-y bg-muted/50",
+      "aria-labelledby": "landing-early-access",
+      div { class: "mx-auto grid max-w-xl justify-items-center gap-4 px-4 py-16 text-center",
+        h2 { id: "landing-early-access", class: "text-3xl font-semibold tracking-tight", "Get early access" }
+        p { class: "text-muted-foreground", "One email when the next release is out. Nothing else." }
+        if let Some(address) = subscribed() {
+          p { role: "status", class: "font-medium", "Thanks. We will write to {address}." }
+        } else {
+          form {
+            class: "flex w-full max-w-md flex-col gap-2 sm:flex-row",
+            novalidate: true,
+            onsubmit: move |event| {
+              event.prevent_default();
+              let address = email().trim().to_string();
+              if !address.contains('@') {
+                invalid.set(true);
+                return;
+              }
+              if let Some(handler) = on_subscribe {
+                handler.call(address.clone());
+              }
+              subscribed.set(Some(address));
+            },
+            Input {
+              class: "flex-1",
+              r#type: "email",
+              autocomplete: "email",
+              placeholder: "you@example.com",
+              "aria-label": "Email",
+              value: email(),
+              invalid: invalid(),
+              "aria-describedby": invalid().then_some("landing-email-error"),
+              on_value_change: move |value| {
+                invalid.set(false);
+                email.set(value);
+              },
+            }
+            Button { r#type: "submit", "Notify me" }
+          }
+          if invalid() {
+            p { id: "landing-email-error", class: "text-sm text-destructive", "Enter your email address." }
+          }
+        }
+      }
     }
   };
 
@@ -76,120 +193,10 @@ pub fn LandingBlock(
         }
         Button { onclick: get_started, "Get started" }
       }
-      main {
-        section { class: "mx-auto grid max-w-3xl justify-items-center gap-6 px-4 py-20 text-center",
-          Badge { variant: BadgeVariant::Secondary, "New: offline sync" }
-          h1 { class: "text-4xl font-semibold tracking-tight sm:text-5xl",
-            "Ship the app, not the scaffolding"
-          }
-          p { class: "max-w-xl text-lg text-muted-foreground",
-            "Acme gives your team the parts every product needs, so the first week goes to the idea instead of the plumbing."
-          }
-          div { class: "flex flex-wrap justify-center gap-3",
-            Button { onclick: get_started, "Start free" }
-            Button { variant: ButtonVariant::Outline, "Read the docs" }
-          }
-        }
-        section {
-          id: "features",
-          class: "mx-auto grid max-w-6xl gap-8 px-4 py-16",
-          "aria-labelledby": "landing-features",
-          div { class: "grid gap-2 text-center",
-            h2 { id: "landing-features", class: "text-3xl font-semibold tracking-tight", "What you get" }
-            p { class: "text-muted-foreground", "Six things you would otherwise build first." }
-          }
-          div { class: "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
-            for feature in FEATURES {
-              Card { key: "{feature.title}",
-                CardHeader {
-                  svg {
-                    class: "mb-2 size-6 text-primary",
-                    "aria-hidden": "true",
-                    view_box: "0 0 24 24",
-                    fill: "none",
-                    stroke: "currentColor",
-                    stroke_width: "2",
-                    stroke_linecap: "round",
-                    stroke_linejoin: "round",
-                    path { d: feature.icon }
-                  }
-                  CardTitle {
-                    h3 { "{feature.title}" }
-                  }
-                  CardDescription { "{feature.description}" }
-                }
-              }
-            }
-          }
-        }
-        section {
-          id: "customers",
-          class: "mx-auto max-w-3xl px-4 py-16",
-          "aria-label": "Customer story",
-          Card {
-            CardContent { class: "grid gap-6 pt-6",
-              blockquote { class: "text-xl leading-relaxed",
-                "\u{201c}We replaced three internal libraries in a month. New screens take an afternoon now.\u{201d}"
-              }
-              div { class: "flex items-center gap-3",
-                Avatar {
-                  AvatarFallback { "MR" }
-                }
-                div { class: "text-sm",
-                  p { class: "font-medium", "Maya Rossi" }
-                  p { class: "text-muted-foreground", "Engineering lead, Northwind" }
-                }
-              }
-            }
-          }
-        }
-        section {
-          id: "early-access",
-          class: "border-y bg-muted/50",
-          "aria-labelledby": "landing-early-access",
-          div { class: "mx-auto grid max-w-xl justify-items-center gap-4 px-4 py-16 text-center",
-            h2 { id: "landing-early-access", class: "text-3xl font-semibold tracking-tight", "Get early access" }
-            p { class: "text-muted-foreground", "One email when the next release is out. Nothing else." }
-            if let Some(address) = subscribed() {
-              p { role: "status", class: "font-medium", "Thanks. We will write to {address}." }
-            } else {
-              form {
-                class: "flex w-full max-w-md flex-col gap-2 sm:flex-row",
-                novalidate: true,
-                onsubmit: move |event| {
-                  event.prevent_default();
-                  let address = email().trim().to_string();
-                  if !address.contains('@') {
-                    invalid.set(true);
-                    return;
-                  }
-                  if let Some(handler) = on_subscribe {
-                    handler.call(address.clone());
-                  }
-                  subscribed.set(Some(address));
-                },
-                Input {
-                  class: "flex-1",
-                  r#type: "email",
-                  autocomplete: "email",
-                  placeholder: "you@example.com",
-                  "aria-label": "Email",
-                  value: email(),
-                  invalid: invalid(),
-                  "aria-describedby": invalid().then_some("landing-email-error"),
-                  on_value_change: move |value| {
-                    invalid.set(false);
-                    email.set(value);
-                  },
-                }
-                Button { r#type: "submit", "Notify me" }
-              }
-              if invalid() {
-                p { id: "landing-email-error", class: "text-sm text-destructive", "Enter your email address." }
-              }
-            }
-          }
-        }
+      if embedded {
+        section { "aria-label": "Product overview", {content} }
+      } else {
+        main { {content} }
       }
       footer { class: "mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-muted-foreground",
         div { class: "flex flex-wrap items-center justify-between gap-4",

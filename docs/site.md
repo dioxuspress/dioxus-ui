@@ -26,6 +26,14 @@ Each code sample has a toolbar above its scroll area. Copy always takes
 the entire sample, including lines outside the visible area. Check both
 languages with `npm run verify:site -- --navigation`.
 
+## Block previews
+
+The site compiles the same files that `dxui add` copies. Keep
+`crates/dioxus-shadcn-cli/blocks` in the Tailwind sources in
+`site/assets/site.css` so classes used only in a block reach its preview.
+Dashboard and Landing use `embedded: true` in the site to keep a single
+`main` on the page. In a standalone app, omit the prop.
+
 ## Example dependencies
 
 Add one file per demo in `site/src/examples`. Register its component,

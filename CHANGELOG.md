@@ -13,6 +13,17 @@ for commit messages.
 - Context Menu, Dropdown and Menubar panels taller than the available
   viewport now scroll internally and keep keyboard focus visible. The
   placement change in 0.11.0 alone could only move the panel to the top.
+- Block previews now include utilities used only in CLI block sources.
+  Dashboard metrics and Schedule days wrap to fit their containers.
+  The Field demo associates help and error text with the matching inputs.
+
+### Changed
+
+- Newly copied Dashboard and Landing blocks accept `embedded: true` to
+  render a named region inside a page that already owns `main`. The usual
+  `DashboardBlock {}` and `LandingBlock {}` calls keep a native `main`.
+  When updating a copy that calls `DashboardBlock()` directly, switch to
+  RSX or pass the new props. Existing local copies stay unchanged.
 
 ## [0.11.0] - 2026-12-26
 

@@ -16,7 +16,9 @@ use crate::components::ui::sidebar::{
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader,
   SidebarItem, SidebarProvider, SidebarTrigger,
 };
-use crate::components::ui::stat::{Stat, StatDescription, StatGroup, StatTitle, StatValue};
+use crate::components::ui::stat::{
+  Stat, StatDescription, StatGroup, StatGroupOrientation, StatTitle, StatValue,
+};
 
 const SECTIONS: [(&str, &str); 4] = [
   ("overview", "Overview"),
@@ -39,9 +41,9 @@ const ORDERS: [(&str, &str, &str, u32); 5] = [
 /// An app shell: a sidebar that collapses on wide screens and slides in on
 /// phones (Ctrl or Command and B toggle it), a header with search, key
 /// metrics, a revenue chart, and a sortable orders table. Replace the sample
-/// constants with your data.
+/// constants with your data. Use `embedded` inside an existing `main`.
 #[component]
-pub fn DashboardBlock() -> Element {
+pub fn DashboardBlock(#[props(default)] embedded: bool) -> Element {
   let mut section = use_signal(|| "overview");
   let mut collapsed = use_signal(|| false);
   let mut mobile_open = use_signal(|| false);
@@ -77,6 +79,97 @@ pub fn DashboardBlock() -> Element {
   let y = ChartScale::new(ChartDomain::new(0.0, 40.0), ChartDomain::new(288.0, 24.0));
   let rows = chart_fallback_rows(std::slice::from_ref(&revenue));
 
+  const CONTENT: &str = "@container grid min-w-0 grid-cols-1 gap-6 p-4 md:p-6";
+  let content = rsx! {
+    StatGroup {
+      orientation: StatGroupOrientation::Vertical,
+      class: "w-full grid-cols-1 gap-px divide-y-0 overflow-hidden bg-border @sm:grid-cols-2 @3xl:grid-cols-4 [&>div]:grid-cols-1 [&>div]:bg-card [&>div]:px-4",
+      "aria-label": "Key metrics",
+      Stat {
+        StatTitle { "Revenue" }
+        StatValue { "$36,240" }
+        StatDescription { "+16% from last month" }
+      }
+      Stat {
+        StatTitle { "Orders" }
+        StatValue { "1,284" }
+        StatDescription { "+8% from last month" }
+      }
+      Stat {
+        StatTitle { "Customers" }
+        StatValue { "932" }
+        StatDescription { "+42 this week" }
+      }
+      Stat {
+        StatTitle { "Refund rate" }
+        StatValue { "1.4%" }
+        StatDescription { "-0.3% from last month" }
+      }
+    }
+    Card {
+      CardHeader {
+        CardTitle { "Revenue" }
+        CardDescription { "Thousands of dollars per month, January to June." }
+      }
+      CardContent {
+        ChartRoot {
+          ChartTitle { id: "dashboard-revenue-title", class: "sr-only", "Revenue" }
+          ChartDescription { id: "dashboard-revenue-description", class: "sr-only",
+            "Monthly revenue in thousands of dollars, January to June."
+          }
+          ChartSvg { title_id: "dashboard-revenue-title", description_id: "dashboard-revenue-description",
+            ChartAreaSeries { series: revenue.clone(), x_scale: x, y_scale: y, color: ChartColorToken::Primary, baseline: 0.0 }
+            ChartLineSeries { series: revenue.clone(), x_scale: x, y_scale: y, color: ChartColorToken::Primary }
+          }
+          div { class: "sr-only", ChartFallbackTable { rows, caption: "Revenue by month" } }
+        }
+      }
+    }
+    Card {
+      CardHeader {
+        CardTitle { "Recent orders" }
+        CardDescription { "The last five orders, by amount." }
+      }
+      CardContent {
+        DataTable {
+          DataTableContainer {
+            table { class: "w-full text-sm",
+              thead {
+                tr {
+                  DataTableHeaderCell { "Order" }
+                  DataTableHeaderCell { "Customer" }
+                  DataTableHeaderCell { "Status" }
+                  DataTableHeaderCell { sorted: true, direction,
+                    button { class: "font-medium", onclick: move |_| ascending.toggle(), "Amount" }
+                  }
+                }
+              }
+              tbody {
+                for (id, customer, status, amount) in orders {
+                  DataTableRow { key: "{id}",
+                    DataTableCell { class: "font-medium", "{id}" }
+                    DataTableCell { "{customer}" }
+                    DataTableCell {
+                      Badge {
+                        variant: match status {
+                          "Paid" => BadgeVariant::Success,
+                          "Pending" => BadgeVariant::Warning,
+                          _ => BadgeVariant::Secondary,
+                        },
+                        "{status}"
+                      }
+                    }
+                    DataTableCell { "${amount}" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  };
+
   rsx! {
     // A full-height shell: the sidebar fills it and the content scrolls.
     // The labels read `collapsed` and items close the panel, so the app
@@ -87,7 +180,7 @@ pub fn DashboardBlock() -> Element {
       off_canvas: true,
       mobile_open: mobile_open(),
       on_mobile_open_change: move |next| mobile_open.set(next),
-      div { class: "flex h-screen bg-background text-foreground",
+      div { class: "flex h-dvh max-h-full bg-background text-foreground",
         Sidebar { "aria-label": "Main", shortcut: 'b',
           SidebarHeader { span { class: "truncate font-semibold", "Acme" } }
           SidebarContent {
@@ -119,12 +212,12 @@ pub fn DashboardBlock() -> Element {
           }
         }
         div { class: "flex min-w-0 flex-1 flex-col overflow-y-auto",
-          header { class: "flex h-14 items-center gap-3 border-b border-border px-4",
+          header { class: "@container flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2",
             SidebarTrigger { "aria-label": "Toggle sidebar",
               span { "aria-hidden": "true", "☰" }
             }
             h1 { class: "text-lg font-semibold", "Overview" }
-            div { class: "ms-auto w-full max-w-56",
+            div { class: "ms-auto w-full @sm:max-w-56",
               Input {
                 r#type: "search",
                 "aria-label": "Search customers",
@@ -134,91 +227,10 @@ pub fn DashboardBlock() -> Element {
               }
             }
           }
-          main { class: "grid min-w-0 gap-6 p-4 md:p-6",
-            StatGroup { class: "w-full", tabindex: "0", "aria-label": "Key metrics",
-              Stat {
-                StatTitle { "Revenue" }
-                StatValue { "$36,240" }
-                StatDescription { "+16% from last month" }
-              }
-              Stat {
-                StatTitle { "Orders" }
-                StatValue { "1,284" }
-                StatDescription { "+8% from last month" }
-              }
-              Stat {
-                StatTitle { "Customers" }
-                StatValue { "932" }
-                StatDescription { "+42 this week" }
-              }
-              Stat {
-                StatTitle { "Refund rate" }
-                StatValue { "1.4%" }
-                StatDescription { "-0.3% from last month" }
-              }
-            }
-            Card {
-              CardHeader {
-                CardTitle { "Revenue" }
-                CardDescription { "Thousands of dollars per month, January to June." }
-              }
-              CardContent {
-                ChartRoot {
-                  ChartTitle { id: "dashboard-revenue-title", class: "sr-only", "Revenue" }
-                  ChartDescription { id: "dashboard-revenue-description", class: "sr-only",
-                    "Monthly revenue in thousands of dollars, January to June."
-                  }
-                  ChartSvg { title_id: "dashboard-revenue-title", description_id: "dashboard-revenue-description",
-                    ChartAreaSeries { series: revenue.clone(), x_scale: x, y_scale: y, color: ChartColorToken::Primary, baseline: 0.0 }
-                    ChartLineSeries { series: revenue.clone(), x_scale: x, y_scale: y, color: ChartColorToken::Primary }
-                  }
-                  div { class: "sr-only", ChartFallbackTable { rows, caption: "Revenue by month" } }
-                }
-              }
-            }
-            Card {
-              CardHeader {
-                CardTitle { "Recent orders" }
-                CardDescription { "The last five orders, by amount." }
-              }
-              CardContent {
-                DataTable {
-                  DataTableContainer {
-                    table { class: "w-full text-sm",
-                      thead {
-                        tr {
-                          DataTableHeaderCell { "Order" }
-                          DataTableHeaderCell { "Customer" }
-                          DataTableHeaderCell { "Status" }
-                          DataTableHeaderCell { sorted: true, direction,
-                            button { class: "font-medium", onclick: move |_| ascending.toggle(), "Amount" }
-                          }
-                        }
-                      }
-                      tbody {
-                        for (id, customer, status, amount) in orders {
-                          DataTableRow { key: "{id}",
-                            DataTableCell { class: "font-medium", "{id}" }
-                            DataTableCell { "{customer}" }
-                            DataTableCell {
-                              Badge {
-                                variant: match status {
-                                  "Paid" => BadgeVariant::Success,
-                                  "Pending" => BadgeVariant::Warning,
-                                  _ => BadgeVariant::Secondary,
-                                },
-                                "{status}"
-                              }
-                            }
-                            DataTableCell { "${amount}" }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
+          if embedded {
+            section { class: CONTENT, "aria-label": "Dashboard", {content} }
+          } else {
+            main { class: CONTENT, {content} }
           }
         }
       }

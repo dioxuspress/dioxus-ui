@@ -627,6 +627,13 @@ that the header toggle switches the theme, and that the catalog menu opens and
 navigates below `md`. It needs Playwright Chromium and is not part of the
 release gate.
 
+The site runs axe on block previews with all landmark rules enabled.
+It checks the Field hints before and after editing, and verifies that all
+Dashboard metrics fit at 320, 375, 768 and 1280 px. Run
+`npm run verify:example-installs -- --copy --run dashboard landing` to
+install each block in a separate Web app, check for one native `main` and
+audit both themes under strict CSP.
+
 Use `npm run verify:site -- --navigation` for the first Tab stop, the
 skip link, the current page in both catalogs, and mobile theme, language
 and Copy actions. It visits all 117 routes through client navigation at

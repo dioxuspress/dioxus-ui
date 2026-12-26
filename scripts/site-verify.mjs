@@ -56,16 +56,7 @@ async function visit(page, path) {
   return article;
 }
 
-// A block is a whole app screen with its own main and sidebar landmarks; on
-// the site it sits inside the page's main, which only the preview causes.
-const blockLandmarkRules = [
-  "landmark-main-is-top-level",
-  "landmark-no-duplicate-main",
-  "landmark-unique",
-  "landmark-complementary-is-top-level",
-];
-
-async function expectReadable(page, label, { audit = false, disabledRules = [] } = {}) {
+async function expectReadable(page, label, { audit = false } = {}) {
   for (const dark of [false, true]) {
     await setDarkTheme(page, dark);
     const theme = dark ? "dark" : "light";
@@ -73,7 +64,7 @@ async function expectReadable(page, label, { audit = false, disabledRules = [] }
     if (failures.length > 0) {
       throw new Error(`${label} (${theme} theme): low contrast text: ${failures.slice(0, 5).join("; ")}`);
     }
-    const violations = audit ? await accessibilityViolations(page, { disabledRules }) : [];
+    const violations = audit ? await accessibilityViolations(page) : [];
     if (violations.length > 0) {
       throw new Error(`${label} (${theme} theme): accessibility violations: ${violations.join("; ")}`);
     }
@@ -239,6 +230,44 @@ async function expectBlock(page, route) {
   await expect(page.locator("main [data-site-reference]").getByRole("heading", { name: "Behavior" })).toHaveCount(1);
 }
 
+async function checkField(page) {
+  const form = page.locator('[data-example-module="field_basic"]');
+  const email = form.getByRole("textbox", { name: "Email" });
+  const username = form.getByRole("textbox", { name: "Username" });
+  await expect(email).toHaveAccessibleDescription("We never share your email.");
+  await expect(username).toHaveAccessibleDescription("Use at least 3 characters.");
+  await username.fill("Ada");
+  await expect(username).toHaveAttribute("aria-invalid", "false");
+  await expect(username).not.toHaveAttribute("aria-describedby");
+  await expect(username).toHaveAccessibleDescription("");
+  await username.fill("ab");
+  await expect(username).toHaveAttribute("aria-invalid", "true");
+  await expect(username).toHaveAccessibleDescription("Use at least 3 characters.");
+}
+
+async function checkMetrics(page) {
+  const preview = page.locator("[data-site-block-preview]");
+  const metrics = preview.locator('dl[aria-label="Key metrics"]');
+  const search = preview.getByRole("searchbox", { name: "Search customers" });
+  await expect(metrics.getByRole("term")).toHaveText(["Revenue", "Orders", "Customers", "Refund rate"]);
+  // At 768 the site and dashboard sidebars are both expanded.
+  for (const width of [1280, 768, 375, 320]) {
+    await page.setViewportSize({ ...viewport, width });
+    await expect.poll(() => preview.evaluate((frame) => frame.scrollHeight - frame.clientHeight),
+      { message: `Nested Dashboard scroll at ${width}px` }).toBe(0);
+    await expect.poll(() => search.evaluate((input) => input.clientWidth),
+      { message: `Clipped customer search at ${width}px` }).toBeGreaterThanOrEqual(160);
+    await expect.poll(() => metrics.evaluate((list) => list.scrollWidth - list.clientWidth),
+      { message: `Dashboard metrics overflow at ${width}px` }).toBe(0);
+    // Scroll the article to the preview, never the metrics to one value.
+    await preview.scrollIntoViewIfNeeded();
+    await expect(metrics).toBeInViewport({ ratio: 1 });
+    await expect(metrics.getByText("Refund rate")).toBeInViewport({ ratio: 1 });
+    await expect(metrics.getByText("1.4%")).toBeInViewport({ ratio: 1 });
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkPresets(page, paths) {
   const root = page.locator("html");
   const themeMenu = page.getByRole("combobox", { name: "Theme", exact: true });
@@ -275,9 +304,7 @@ async function checkPresets(page, paths) {
       if (failures.length > 0) {
         throw new Error(`${label}: low contrast text: ${failures.slice(0, 5).join("; ")}`);
       }
-      const violations = await accessibilityViolations(page, {
-        disabledRules: path.startsWith("/blocks/") ? blockLandmarkRules : [],
-      });
+      const violations = await accessibilityViolations(page);
       if (violations.length > 0) {
         throw new Error(`${label}: accessibility violations: ${violations.join("; ")}`);
       }
@@ -529,10 +556,9 @@ async function run() {
       if (route.block) {
         await expectBlock(page, route);
       }
-      await expectReadable(page, route.path, {
-        audit: true,
-        disabledRules: route.block ? blockLandmarkRules : [],
-      });
+      await expectReadable(page, route.path, { audit: true });
+      if (route.slug === "field") await checkField(page);
+      if (route.block === "dashboard") await checkMetrics(page);
       await expectNoSidewaysScroll(page, route.path);
       if (errors.length > 0) {
         throw new Error(`${route.path}: console errors: ${errors.join("; ")}`);
@@ -680,6 +706,16 @@ async function run() {
     // follows the week picked in its month calendar.
     await visit(page, "/blocks/schedule");
     const schedule = page.locator("main [data-site-block-preview]");
+    const days = schedule.locator("section[aria-label]");
+    await expect(days).toHaveCount(7);
+    for (const width of [1280, 1024, 768, 320]) {
+      await page.setViewportSize({ ...viewport, width });
+      assert.ok(await days.evaluateAll((cols) => cols.every((col) => col.scrollWidth <= col.clientWidth)),
+        `Schedule days overlap at ${width}px`);
+      assert.ok(await schedule.evaluate((frame) => frame.scrollWidth <= frame.clientWidth),
+        `Schedule preview overflows at ${width}px`);
+    }
+    await page.setViewportSize(viewport);
     const thursday = schedule.getByRole("region", { name: "Thursday, October 15" });
     await expect(thursday.getByRole("listitem")).toHaveCount(2);
     await schedule.getByRole("button", { name: "New event", exact: true }).click();
@@ -864,10 +900,7 @@ async function run() {
           }
           await expect(zhBlockRef.getByRole("heading", { name: "Behavior", exact: true })).toHaveCount(0);
         }
-        await expectReadable(zhPage, `${zhPath} (zh-CN)`, {
-          audit: true,
-          disabledRules: zhPath.startsWith("/blocks/dashboard") ? blockLandmarkRules : [],
-        });
+        await expectReadable(zhPage, `${zhPath} (zh-CN)`, { audit: true });
         await expectNoSidewaysScroll(zhPage, `${zhPath} (zh-CN)`);
       }
 
