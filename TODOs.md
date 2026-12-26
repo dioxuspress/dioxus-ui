@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 6 of 30 tasks complete (M228–M235).
+- Active plan: 7 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
-- Next: M229.3, make source-copy examples pasteable.
+- Next: M229.4, guard install versions and run fresh Web apps.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
@@ -113,12 +113,17 @@ and M229.3 consume M229.1. M229.4 checks the complete experience.
     from both languages. Chromium checked strict CSP, clipboard denial,
     retry and 320–1280 px layouts. Bare installs, workspace tests, the
     WASM site check and `npm run verify` passed.
-- TODO M229.3 Make the source-copy path pasteable
+- DONE M229.3 Make the source-copy path pasteable
   - Resolve local imports, module wiring, helper dependencies and `dxui add`
     arguments from the same example. Share the executable body.
   - Exit: each example builds from freshly copied modules without an internal
     crate import. Cover all 102 component and 11 block roots independently.
     Browser-dependent examples build for WASM.
+  - DONE (`5471867c`). Both modes passed 182 isolated builds and 64 Web checks.
+    All 102 component and 11 block roots compiled separately. The Rust
+    2021 smoke test caught 21 edition errors before the fix. The missing
+    Label, missing Switch and stale crate import checks failed as expected.
+    Both clipboard gates, workspace tests and `npm run verify` passed.
 - TODO M229.4 Prevent stale install versions in published docs
   - Derive the supported requirement from Cargo and align the component
     Markdown, EN/ZH guides, README files and site. Verify both modes.
