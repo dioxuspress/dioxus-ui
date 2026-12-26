@@ -55,6 +55,9 @@ It builds the same Web fixture with Cargo features and with fresh `dxui add`
 copies under strict CSP. TextRotate checks count active intervals, ticks and
 listeners during repeated mount and unmount, simultaneous instances, prop
 changes, hover, simulated visibility changes and motion preferences.
+ColorPicker checks controlled typing, paste, resets, invalid drafts, both
+clear policies, preset clicks, native input and change events, and commit
+counts across Enter and blur.
 
 ## Feature Gate
 

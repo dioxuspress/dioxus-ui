@@ -11,7 +11,7 @@ import { compilePreviewCss } from "./preview-tailwind.mjs";
 function copyFixture(root) {
   const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
   dxui("init");
-  dxui("add", "text-rotate");
+  dxui("add", "text-rotate", "color-picker");
   // Use the same self-contained HTML. The dx fallback imports Google Fonts.
   copyFileSync("examples/web-demo/index.html", join(root, "index.html"));
   writeFileSync(join(root, "Cargo.toml"), `[package]
@@ -28,7 +28,9 @@ wasm-bindgen = "0.2"
   writeFileSync(join(root, "src/components/mod.rs"), "pub mod ui;\n");
   const fixture = readFileSync("examples/web-demo/src/bin/controls.rs", "utf8");
   writeFileSync(join(root, "src/main.rs"), fixture.replace(
-    "use dioxus_shadcn::TextRotate;", "mod components;\nuse components::ui::text_rotate::TextRotate;",
+    /use dioxus_shadcn::\{[^}]+\};/,
+    `mod components;
+use components::ui::{color_picker::{ColorPicker, ColorSwatchOption}, text_rotate::TextRotate};`,
   ));
 }
 
@@ -143,6 +145,78 @@ async function checkRotation(page) {
   await idle();
 }
 
+async function checkColor(page) {
+  const hex = page.locator("#hex");
+  const preview = page.locator("#preview");
+  const commits = page.locator("#commits");
+  await expect(hex).toHaveValue("#112233");
+  await hex.fill("");
+  await hex.pressSequentially("#abc", { delay: 40 });
+  await expect(preview).toHaveText("#AABBCC");
+  await hex.pressSequentially("def", { delay: 40 });
+  await expect(hex).toHaveValue("#abcdef");
+  expect(await hex.evaluate((el) => el.selectionStart)).toBe(7);
+  await expect(preview).toHaveText("#ABCDEF");
+  await expect(commits).toHaveText("0");
+  await hex.press("Enter");
+  await expect(hex).toHaveValue("#ABCDEF");
+  await hex.blur();
+  await hex.focus();
+  await hex.blur();
+  await expect(commits).toHaveText("1 #ABCDEF");
+
+  await hex.fill("#0fA");
+  await expect(preview).toHaveText("#00FFAA");
+  await expect(hex).toHaveValue("#0fA");
+  await hex.blur();
+  await expect(hex).toHaveValue("#00FFAA");
+  await expect(commits).toHaveText("2 #ABCDEF,#00FFAA");
+  await hex.fill("#bad-x");
+  await hex.press("Enter");
+  await hex.blur();
+  await expect(hex).toHaveValue("#bad-x");
+  await expect(hex).toHaveAttribute("aria-invalid", "true");
+  await hex.fill("");
+  await hex.blur();
+  await expect(hex).toHaveValue("#00FFAA");
+  await expect(commits).toHaveText("2 #ABCDEF,#00FFAA");
+
+  await hex.fill("#13");
+  await hex.evaluate((el) => el.setSelectionRange(2, 2));
+  await hex.press("2");
+  await expect(preview).toHaveText("#112233");
+  await expect(hex).toHaveValue("#123");
+  expect(await hex.evaluate((el) => el.selectionStart)).toBe(3);
+  await page.locator("#reset").evaluate((button) => button.click());
+  await expect(hex).toHaveValue("#778899");
+  await hex.blur();
+  await expect(commits).toHaveText("2 #ABCDEF,#00FFAA");
+  await page.locator("#clearable").click();
+  await hex.fill("");
+  await hex.press("Enter");
+  await hex.blur();
+  await expect(commits).toHaveText("3 #ABCDEF,#00FFAA,");
+  await expect(hex).toHaveAttribute("aria-invalid", "false");
+
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => navigator.clipboard.writeText("#cd12EF"));
+  await hex.focus();
+  await hex.press("ControlOrMeta+v");
+  await expect(preview).toHaveText("#CD12EF");
+  await hex.blur();
+  await page.getByRole("button", { name: "Red", exact: true }).click();
+  await expect(hex).toHaveValue("#FF0000");
+  const native = page.locator('#editor input[type="color"]');
+  await native.evaluate((input) => {
+    input.value = "#fab456";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(preview).toHaveText("#FAB456");
+  await expect(commits).toHaveText("5 #ABCDEF,#00FFAA,,#CD12EF,#FF0000");
+  await native.dispatchEvent("change");
+  await expect(commits).toHaveText("6 #ABCDEF,#00FFAA,,#CD12EF,#FF0000,#FAB456");
+}
+
 async function verify(browser, config) {
   const server = serveDioxusWebWithStrictCsp({ ...config, port: 45247 });
   const page = await browser.newPage();
@@ -152,6 +226,7 @@ async function verify(browser, config) {
     await page.addInitScript(trackRotation);
     await page.goto(server.url);
     await page.addStyleTag({ content: await compilePreviewCss() });
+    await checkColor(page);
     await checkRotation(page);
     expect(await csp.violations()).toEqual([]);
     console.log(config.packageName, "controls passed under strict CSP");

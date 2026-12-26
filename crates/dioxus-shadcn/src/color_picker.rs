@@ -149,14 +149,28 @@ pub fn ColorSwatch(
   }
 }
 
+struct ColorDraft {
+  text: String,
+  // Keep the last preview across incomplete edits, e.g. #abc followed by #abcd.
+  preview: Option<String>,
+  dirty: bool,
+}
+
+impl ColorDraft {
+  fn new(text: String) -> Self {
+    Self { text, preview: None, dirty: false }
+  }
+}
+
 fn commit_color_value(
-  mut draft: Signal<String>,
+  mut draft: Signal<ColorDraft>,
   next: String,
   on_value_change: Option<EventHandler<String>>,
   on_value_commit: Option<EventHandler<String>>,
 ) {
-  draft.set(next.clone());
-  if let Some(handler) = on_value_change {
+  let previewed = draft.peek().preview.as_ref() == Some(&next);
+  draft.set(ColorDraft::new(next.clone()));
+  if let Some(handler) = on_value_change.filter(|_| !previewed) {
     handler.call(next.clone());
   }
   if let Some(handler) = on_value_commit {
@@ -165,19 +179,22 @@ fn commit_color_value(
 }
 
 fn commit_color_draft(
-  mut draft: Signal<String>,
+  mut draft: Signal<ColorDraft>,
   fallback: &str,
   allow_empty: bool,
   on_value_change: Option<EventHandler<String>>,
   on_value_commit: Option<EventHandler<String>>,
 ) {
-  let current = draft.peek().clone();
+  if !draft.peek().dirty {
+    return;
+  }
+  let current = draft.peek().text.clone();
   let trimmed = current.trim();
   if trimmed.is_empty() {
     if allow_empty {
       commit_color_value(draft, String::new(), on_value_change, on_value_commit);
     } else {
-      draft.set(fallback.to_string());
+      draft.set(ColorDraft::new(fallback.to_string()));
     }
     return;
   }
@@ -211,16 +228,16 @@ pub fn ColorPicker(
   #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
   let density = use_density();
-  let mut draft = use_signal(|| value.clone());
+  let mut draft = use_signal(|| ColorDraft::new(value.clone()));
 
   use_effect(use_reactive((&value,), move |(value,)| {
-    let current = draft.peek().clone();
-    if normalize_hex_color(&current) != normalize_hex_color(&value) || current != value {
-      draft.set(value);
+    // A controlled parent may echo #AABBCC before the user finishes #abcdef.
+    if draft.peek().preview.as_ref() != Some(&value) && draft.peek().text != value {
+      draft.set(ColorDraft::new(value));
     }
   }));
 
-  let current_text = draft();
+  let current_text = draft.read().text.clone();
   let trimmed = current_text.trim();
   let draft_invalid = if trimmed.is_empty() {
     !allow_empty && !value.trim().is_empty()
@@ -277,7 +294,11 @@ pub fn ColorPicker(
           "aria-label": picker_label,
           oninput: move |event: FormEvent| {
             if let Some(normalized) = normalize_hex_color(&event.value()) {
-              draft.set(normalized.clone());
+              draft.set(ColorDraft {
+                text: normalized.clone(),
+                preview: Some(normalized.clone()),
+                dirty: false,
+              });
               if let Some(handler) = on_value_change {
                 handler.call(normalized);
               }
@@ -298,19 +319,21 @@ pub fn ColorPicker(
           spellcheck: "false",
           "aria-invalid": effective_invalid.to_string(),
           oninput: move |event: FormEvent| {
-            let next = event.value();
-            draft.set(next.clone());
-            let trimmed = next.trim();
-            if trimmed.is_empty() {
-              if allow_empty {
-                if let Some(handler) = on_value_change {
-                  handler.call(String::new());
-                }
+            let text = event.value();
+            let preview = if text.trim().is_empty() && allow_empty {
+              Some(String::new())
+            } else {
+              normalize_hex_color(&text)
+            };
+            draft.with_mut(|draft| {
+              draft.text = text;
+              draft.dirty = true;
+              if preview.is_some() {
+                draft.preview.clone_from(&preview);
               }
-            } else if let Some(normalized) = normalize_hex_color(trimmed) {
-              if let Some(handler) = on_value_change {
-                handler.call(normalized);
-              }
+            });
+            if let (Some(handler), Some(next)) = (on_value_change, preview) {
+              handler.call(next);
             }
           },
           onkeydown: move |event: KeyboardEvent| {

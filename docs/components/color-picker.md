@@ -56,6 +56,13 @@ and `blur` normalize `#RGB`/`#RRGGBB` to uppercase `#RRGGBB` and emit
 inheriting a default theme color. Other attributes forward to the hex text
 input.
 
+When the parent echoes a live preview, the text and caret stay in place.
+For example, typing `#abc` previews `#AABBCC` and you can continue to
+`#abcdef`. Enter normalizes it to `#ABCDEF`. A subsequent blur without a
+new edit no longer commits again. A different parent value replaces the
+draft. Invalid non-empty text stays editable, and clearing without
+`allow_empty` restores the parent value on blur.
+
 ## Accessibility Notes
 
 The native `<input type="color">` carries `aria-label` via `picker_label`

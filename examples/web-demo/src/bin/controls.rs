@@ -1,6 +1,6 @@
 //! Interactive cases for scripts/controls-verify.mjs, also built from CLI copies.
 use dioxus::prelude::*;
-use dioxus_shadcn::TextRotate;
+use dioxus_shadcn::{ColorPicker, ColorSwatchOption, TextRotate};
 
 fn main() {
   dioxus::launch(App);
@@ -39,6 +39,30 @@ fn App() -> Element {
     }
     if second() {
       TextRotate { id: "other", interval_ms: 160, items: vec!["A".into(), "B".into()] }
+    }
+    ColorEditor {}
+  }
+}
+
+#[component]
+fn ColorEditor() -> Element {
+  let mut value = use_signal(|| "#112233".to_string());
+  let mut commits = use_signal(Vec::<String>::new);
+  let mut clearable = use_signal(|| false);
+  rsx! {
+    div { id: "editor",
+      ColorPicker {
+        id: "hex",
+        value: value(),
+        allow_empty: clearable(),
+        swatches: vec![ColorSwatchOption::new("Red", "#F00")],
+        on_value_change: move |next| value.set(next),
+        on_value_commit: move |next| commits.write().push(next),
+      }
+      output { id: "preview", "{value}" }
+      output { id: "commits", "{commits.read().len()} {commits.read().join(\",\")}" }
+      button { id: "clearable", onclick: move |_| clearable.toggle(), "Allow empty" }
+      button { id: "reset", onclick: move |_| value.set("#778899".into()), "Reset" }
     }
   }
 }
