@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M251).
-- Next: M251.1
+- Active plan: 1 of 2 tasks complete (M251).
+- Next: M251.2
 - Previous plan: 4 of 4 tasks complete (M250).
 - Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
@@ -43,8 +43,12 @@
 Follow [RFC 0106](docs/rfcs/0106-command-input-and-install-palette.md)
 from `ebe19b02` and the [completion criteria](#completion-criteria).
 
-- TODO M251.1 Restore native Command editing and contain list scrolling.
+- DONE M251.1 Restore native Command editing and contain list scrolling.
   - Check focus, caret placement, page position, keyboard and source parity.
+  - DONE (`e4dd83ad`). Click focus, caret editing, tap and CSS zoom
+    checks failed before the fix. Chrome and WebKit now pass. Both
+    Clippy targets, 691 workspace tests, registry, template parity,
+    fixture smoke, npm run verify, 59 CSP fixtures and hydration passed.
 - TODO M251.2 Make both Command examples bilingual and copy real commands.
   - Check search, key hints, clipboard failure, recovery and both Web installs.
 
