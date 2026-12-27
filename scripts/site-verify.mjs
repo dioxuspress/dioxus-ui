@@ -659,6 +659,30 @@ async function checkSearch(browser) {
   console.log("Keyboard, IME and touch search passed with retained theme, language and install mode");
 }
 
+async function checkThemeExport(page, article) {
+  const code = article.locator("[data-theme-wrapper]");
+  const command = article.locator("[data-theme-command]");
+  const copy = async (snippet) => {
+    const shown = await snippet.textContent();
+    await page.evaluate(() => navigator.clipboard.writeText("pending"));
+    await snippet.locator("..").locator("[data-site-copy]").press("Enter");
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(shown);
+    return shown;
+  };
+  await expect(command).toHaveText("dxui theme add acid");
+  await copy(command);
+  for (const mode of ["source", "crate"]) {
+    await article.locator(`[data-example-mode="${mode}"]`).press("Enter");
+    const rust = await copy(code);
+    assert.match(rust, mode === "source" ? /crate::components::ui/ : /dioxus_shadcn::/);
+    assert.match(rust, /"data-theme": "acid"/);
+    assert.match(rust, /"data-dxui-surface": "raised"/);
+    assert.match(rust, /UiDensity::Compact/);
+    assert.match(rust, /--dxui-radius-control: 14px/);
+    assert.doesNotMatch(rust, /Egret|Notes/);
+  }
+}
+
 async function checkThemePreview(page) {
   for (const zh of [false, true]) {
     await page.setViewportSize(zh ? { width: 320, height: 740 } : viewport);
@@ -709,7 +733,11 @@ async function checkThemePreview(page) {
     const round = article.getByRole("button", { name: "14 px", exact: true });
     await round.press("Enter");
     await expect(name).toHaveCSS("border-radius", "14px");
+    await checkThemeExport(page, article);
     await raised.press("Space");
+    const wrapper = article.locator("[data-theme-wrapper]");
+    await expect(wrapper).not.toContainText("data-dxui-surface");
+    await expect(wrapper).toContainText("--radius: 16px");
     await expect(name).toHaveCSS("height", "40px");
     await expect(name).toHaveCSS("border-radius", "14px");
     await expect(preview.locator("textarea")).toHaveValue("Notes");
@@ -719,6 +747,9 @@ async function checkThemePreview(page) {
     await expect(menu).toHaveValue("nord");
     await expect(density).toHaveValue("comfortable");
     await expect(name).toHaveCSS("border-radius", "10px");
+    await expect(article.locator("[data-theme-command]")).toHaveText("dxui theme add nord");
+    await expect(wrapper).toContainText("UiDensity::Comfortable");
+    await expect(wrapper).not.toContainText("style:");
     await expect(name).toHaveValue("白鹭 / Egret");
     await preview.getByRole("button", { name: zh ? "预览项目" : "Preview project" }).press("Enter");
     await expect(preview).toContainText("白鹭 / Egret");

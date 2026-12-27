@@ -1,6 +1,6 @@
 # RFC 0093: Raised Fields and a Local Theme Preview
 
-- Status: Planned for the development branch
+- Status: Implemented on the development branch in M237
 - Created: 2026-12-27
 - Baseline: `5150886b`, Dioxus 0.7.10 and published CLI 0.11.0
 - Work: [M237](../../TODOs.md#m237-raised-fields-and-theme-preview)
@@ -117,3 +117,41 @@ After the height fix Chromium and WebKit both computed 64, 96 and
 when switching to Touch. The scoped field fixture still costs 5,327
 gzip bytes. Using extra utilities only in the Rust test had increased
 that figure by 13 bytes because Tailwind scans the test module too.
+
+## Export and adoption
+
+In the optimized Chinese guide at 1366 px, the preview begins at
+y = 185 and the first input at y = 337. At 375 px they begin at 439
+and 583. Both controls and form are in the article. The header keeps
+the site theme even when a reference swatch opens a different preset.
+
+The exported `ProjectTheme` uses the provider from the selected install
+mode. A 14 px control corner sets a 28 px card radius on raised surfaces.
+The standard finish sets `--radius` to 16 px to account for the medium
+utility's 2 px subtraction. Auto omits the inline style. An explicit
+density overrides an outer provider. The export contains no form data.
+
+For each row below, run both an isolated crate consumer and a source
+copy. Use a Web app with Input, NativeSelect and a small Textarea. Save
+the clipboard component unchanged to `src/theme.rs`, wrap those controls,
+run the copied command and rebuild Tailwind. All four local builds
+rendered under strict CSP. At 375 px in Chromium the heights, corners,
+background, text and border colors matched the preview. Typing in both
+fields and changing the selection worked.
+
+| Components and CLI | Settings | Input and select | Textarea |
+| --- | --- | --- | --- |
+| 0.11.0 | Dracula, standard, Compact, 14 px | 40 px | 64 px |
+| Development branch | Acid, raised, Compact, 14 px | 32 px | 64 px |
+
+The development crate test used `dxui init --crate --scoped` on a
+fresh project. First running plain `dxui init` generated an unmarked
+directory scan, which scoped mode refused to replace. Follow the
+[scoped scan migration](../../crates/README.md#scoped-scanning) for
+existing projects. The 0.11.0 tests used plain `dxui init`.
+
+Using the [M236 asset count](0092-site-showcase.md#local-results), the
+three active files in the optimized local build total 1,474,833 gzip
+bytes, up 14,607 bytes (1.00%). The WASM accounts for 1,411,885 bytes,
+JavaScript 23,457 and CSS 39,491. This is the cost of the documentation
+site. See [field results](#field-results) for consumer CSS.

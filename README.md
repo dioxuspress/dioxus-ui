@@ -370,6 +370,12 @@ format!("bg-{}-500", color)
 
 ## Component Site
 
+On the development site, open **Theming** to compare the 33 presets
+on one editable form. Choose corners, density and finish, then copy the
+theme command and Rust component for your installation mode. Turn off
+**Raised** for 0.11.0. [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+describes the component versions and browser checks.
+
 `site/` is a Dioxus Web app that browses the catalog in the manner of the
 shadcn/ui site: a sidebar grouped by category, a page per component with its
 install commands and live examples (each with a Preview and a Code tab
@@ -389,11 +395,9 @@ the registry, catalog, or theme presets, run `npm run site:catalog`. The release
 when either generated file is stale, and `npm run verify:site` checks every
 route in a browser.
 
-Every push to `main` deploys the site to
-<https://ui.dioxuspress.dev/> through `.github/workflows/pages.yml`:
-`npm run site:pages` copies
-`index.html` to each route and to `404.html`, since GitHub Pages serves files
-only.
+On each push to `main`, `.github/workflows/pages.yml` builds and checks
+the site for <https://ui.dioxuspress.dev/>. `npm run site:pages` writes
+a static introduction for each route and a separate `404.html`.
 
 ## Documentation
 

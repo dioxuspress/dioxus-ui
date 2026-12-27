@@ -262,6 +262,10 @@ claude plugin install dioxus-ui@dioxuspress --scope user
 
 ## 在线组件预览站（Component Site）
 
+在开发版站点打开**主题定制**，可以在同一张表单上比较 33 套预设，调整密度、圆角和立体外观。
+选择 Crate 或拷贝源码后，复制对应的主题命令和 Rust 组件。使用 0.11.0 时请先关闭立体外观。
+版本说明与浏览器验证见 [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)。
+
 `site/` 是一个完整的 Dioxus Web 应用（在线地址：[`https://ui.dioxuspress.dev/`](https://ui.dioxuspress.dev/)），按分类展示全部组件的实时交互预览（Preview）、源码标签页（Code）、安装命令、33 套主题预设切换与明暗模式对比（[RFC 0052](docs/rfcs/0052-component-site.md)）。本地启动预览站：
 
 ```bash

@@ -5,10 +5,12 @@ use dioxus_shadcn::{
   NativeSelectOption, Switch, Textarea, TextareaSize, UiDensity,
 };
 
+use super::{CodeBlock, InstallMode, InstallPicker};
 use crate::themes::THEMES;
 
 #[component]
 pub(super) fn ThemePreview(zh: bool, mut preset: Signal<&'static str>) -> Element {
+  let local = use_context::<Signal<InstallMode>>()() == InstallMode::Source;
   let mut density = use_signal(|| UiDensity::Comfortable);
   let mut raised = use_signal(|| true);
   let mut radius = use_signal(|| None::<u8>);
@@ -21,6 +23,7 @@ pub(super) fn ThemePreview(zh: bool, mut preset: Signal<&'static str>) -> Elemen
     }
   });
 
+  let wrapper = theme_wrapper(preset(), density(), raised(), corners.as_deref(), local);
   rsx! {
     div { class: "@container/appearance mt-6",
       div { class: "grid items-center gap-5 @[42rem]/appearance:grid-cols-[14rem_1fr] @[42rem]/appearance:gap-8",
@@ -112,8 +115,80 @@ pub(super) fn ThemePreview(zh: bool, mut preset: Signal<&'static str>) -> Elemen
         if zh { "部分浏览器会为原生选择框保留系统圆角。" }
         else { "Some browsers keep their own corners on native selects." }
       }
+      div { class: "mt-8 flex flex-wrap items-center justify-between gap-3",
+        h2 { class: "text-xl font-semibold", if zh { "在项目中使用" } else { "Use in your project" } }
+        InstallPicker {}
+      }
+      p { class: "mt-3 leading-7",
+        if zh {
+          "在已初始化的项目中添加预设，重新构建 Tailwind CSS。将 Rust 代码保存到 "
+          code { class: super::INLINE_CODE, "src/theme.rs" }
+          "，在入口声明 "
+          code { class: super::INLINE_CODE, "mod theme;" }
+          "，用 "
+          code { class: super::INLINE_CODE, "theme::ProjectTheme" }
+          " 包裹需要应用主题的内容。"
+          if local { "源码模式需要已拷贝支持密度的组件，例如 Input。" }
+        } else {
+          "Add the preset to an initialized project and rebuild Tailwind. Save the Rust code as "
+          code { class: super::INLINE_CODE, "src/theme.rs" }
+          ", declare "
+          code { class: super::INLINE_CODE, "mod theme;" }
+          " and wrap your content in "
+          code { class: super::INLINE_CODE, "theme::ProjectTheme" }
+          "."
+          if local { " Copy a component with density support, such as Input, first." }
+        }
+      }
+      if raised() {
+        p { class: "mt-2 text-sm font-medium",
+          if zh { "立体外观需要开发版组件和配套样式表。使用 0.11.0 时，请先关闭立体外观。" }
+          else { "Raised requires the development components and matching stylesheet. Turn it off for 0.11.0." }
+        }
+      }
+      CodeBlock {
+        code: format!("dxui theme add {preset}"),
+        copy_label: if zh { "复制主题命令" } else { "Copy theme command" },
+        "data-theme-command": "",
+      }
+      CodeBlock {
+        code: wrapper, lang: "rust".to_string(),
+        copy_label: if zh { "复制主题组件" } else { "Copy theme component" },
+        "data-theme-wrapper": "",
+      }
     }
   }
+}
+
+fn theme_wrapper(
+  preset: &str,
+  density: UiDensity,
+  raised: bool,
+  corners: Option<&str>,
+  local: bool,
+) -> String {
+  let imports = if local {
+    "use crate::components::ui::{density::DensityProvider, utils::UiDensity};"
+  } else {
+    "use dioxus_shadcn::{DensityProvider, UiDensity};"
+  };
+  let surface = if raised { "\n      \"data-dxui-surface\": \"raised\"," } else { "" };
+  let style = corners.map(|css| format!("\n      style: \"{css}\",")).unwrap_or_default();
+  format!(
+    r#"use dioxus::prelude::*;
+{imports}
+
+#[component]
+pub fn ProjectTheme(children: Element) -> Element {{
+  rsx! {{
+    div {{
+      class: "bg-background text-foreground",
+      "data-theme": "{preset}",{surface}{style}
+      DensityProvider {{ density: UiDensity::{density:?}, {{children}} }}
+    }}
+  }}
+}}"#
+  )
 }
 
 #[component]

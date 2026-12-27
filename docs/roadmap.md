@@ -4,7 +4,7 @@
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
 opt-in finish to four more form components. The [theme guide](rfcs/0093-raised-fields-and-theme-preview.md)
-will let users compare presets on a live form and copy the selected settings.
+lets users compare presets on a live form and copy the selected settings.
 
 ## Visual catalog after PR 41
 
