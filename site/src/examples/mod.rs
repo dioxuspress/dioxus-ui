@@ -278,8 +278,8 @@ examples! {
   filter_pills => FilterPillsDemo, "filter", "Filter pills";
   link_variants => LinkVariantsDemo, "link", "Link variants";
   loading_variants => LoadingVariantsDemo, "loading", "Loading variants";
-  join_items => JoinItemsDemo, "join", "Joined controls", ["button", "input"];
-  join_vertical => JoinVerticalDemo, "join", "Vertical stack and filter bar", ["button", "input"];
+  join_items => JoinItemsDemo(zh), "join", "Joined controls", ["button", "input"];
+  join_vertical => JoinVerticalDemo(zh), "join", "Vertical stack and filter bar", ["button", "input"];
   navbar_slots => NavbarSlotsDemo, "navbar", "Navbar slots", ["button"];
   navbar_search => NavbarSearchDemo, "navbar", "Search and avatar", ["avatar", "badge", "input"];
   navbar_surface => NavbarSurfaceDemo, "navbar", "Primary and subtle surfaces", ["button"];

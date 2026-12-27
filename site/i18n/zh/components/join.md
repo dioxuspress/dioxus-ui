@@ -7,12 +7,16 @@
 
 ```rust
 rsx! {
-  Join { orientation: JoinOrientation::Horizontal,
-    Input { placeholder: "搜索组件..." }
-    Button { "搜索" }
+  Join {
+    Input { class: "h-auto min-w-0", "aria-label": "搜索 Rust 包", placeholder: "搜索 Rust 包" }
+    Button { r#type: "submit", "搜索" }
   }
 }
 ```
+
+把这段代码放在表单中，并为用到的控件一并安装 `button`、`input` 和 `join`。
+在横排示例中，按回车或点击搜索可查询四个本地示例包。提交空白查询可恢复两页结果。
+在竖排示例中，选择「浮层」，输入 `dia` 查找 `Dialog`。点击清空后可以直接继续输入。
 
 ## 无障碍说明
 

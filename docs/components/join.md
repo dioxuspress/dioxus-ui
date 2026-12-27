@@ -23,12 +23,18 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["join"
 
 ```rust
 rsx! {
-  Join { orientation: JoinOrientation::Horizontal,
-    Input { placeholder: "Search crates..." }
-    Button { "Search" }
+  Join {
+    Input { class: "h-auto min-w-0", "aria-label": "Search crates", placeholder: "Search crates" }
+    Button { r#type: "submit", "Search" }
   }
 }
 ```
+
+The example above goes inside a form. Add `button` and `input` alongside
+`join` when using those controls. In the live example, search the four
+local crates with Enter or Search. Submit an empty query to restore both
+pages. In the vertical example, choose Overlays and type `dia` to find
+`Dialog`. Clear returns focus to the field.
 
 ## Accessibility Notes
 

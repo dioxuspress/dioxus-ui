@@ -1588,6 +1588,69 @@ async function checkCarouselLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkJoinLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/join?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const preview = (name) => article.locator(`[data-example-module="join_${name}"] [data-site-example-preview]`);
+  const search = preview("items");
+  const sections = preview("vertical");
+  const query = search.getByRole("textbox");
+  const filter = sections.getByRole("textbox");
+  const results = search.getByRole("listitem");
+  const pages = search.getByRole("group");
+  const current = pages.locator('[aria-current="page"]');
+  for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
+    await button.click();
+  }
+  await pages.getByText("2", { exact: true }).click();
+  await expect(current).toHaveText("2");
+  await expect(pages.getByText("Next")).toBeDisabled();
+  await query.fill(" DIO ");
+  await sections.getByRole("button", { name: "Overlays" }).press("Enter");
+  await filter.fill("dia");
+  await toggle.click();
+  await expect(query).toHaveAccessibleName("搜索 Rust 包");
+  await expect(query).toHaveValue(" DIO ");
+  await expect(results).toHaveText(["serde", "serde_json"]);
+  await expect(current).toHaveText("2");
+  await expect(sections.getByRole("button", { pressed: true })).toHaveText("浮层");
+  await expect(sections.getByRole("listitem")).toHaveText(["Dialog"]);
+  await filter.fill("none");
+  await expect(sections.getByRole("status")).toContainText("没有匹配的组件");
+  await sections.getByRole("button", { name: "清空" }).click();
+  await expect(filter).toBeFocused();
+  await expect(filter).toHaveValue("");
+  await expect(sections.getByRole("listitem")).toHaveCount(3);
+  const first = pages.getByText("1", { exact: true });
+  const { points } = await first.evaluate(hitGrid);
+  await page.mouse.click(...points[7]);
+  await expect(current).toHaveText("1");
+  await expect(pages.getByText("上一页")).toBeDisabled();
+  await pages.getByText("下一页").press("Space");
+  await expect(current).toHaveText("2");
+  await query.press("Enter");
+  await expect(results).toHaveText(["dioxus", "dioxus-shadcn"]);
+  await expect(pages).toHaveCount(0);
+  await query.fill("missing");
+  await search.getByText("搜索", { exact: true }).click();
+  await expect(search.getByRole("status")).toContainText("没有匹配的包");
+  await toggle.click();
+  await expect(search.getByRole("status")).toContainText("No matching crates");
+  await query.fill("  ");
+  await query.press("Enter");
+  await expect(current).toHaveText("1");
+  await pages.getByText("Next").click();
+  await expect(current).toHaveText("2");
+  await pages.getByText("Prev").click();
+  await expect(current).toHaveText("1");
+  for (const input of [query, filter]) {
+    const heights = await input.evaluate((el) => [el.offsetHeight, el.nextElementSibling.offsetHeight]);
+    assert.deepEqual(heights, [48, 48]);
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkCalendarLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/calendar?lang=en");
@@ -2223,6 +2286,7 @@ async function run() {
       await checkRadioLanguage(navigation);
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
+      await checkJoinLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);
       await checkDateTimeLanguage(navigation);

@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || ["carousel", "calendar", "date-picker", "date-time-picker"].includes(slug);
+          const touch = module === "dialog_form" || ["carousel", "calendar", "date-picker", "join", "date-time-picker"].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
@@ -238,6 +238,24 @@ async function runApp(cwd, module, features, recipe) {
       await expect(dialog).toBeHidden();
       await expect(page.getByText("项目：Atlas")).toBeVisible();
       await expect(trigger).toBeFocused();
+    } else if (module === "join_items") {
+      const first = page.getByRole("group").getByText("1", { exact: true });
+      await page.getByRole("button", { name: "下一页" }).click();
+      await expect(first).toHaveCSS("height", "48px");
+      await expect(first).toHaveCSS("margin-left", "0px");
+      await first.click();
+      await expect(first).toHaveAttribute("aria-current", "page");
+      await page.getByLabel("搜索 Rust 包").fill("serde");
+      await page.getByRole("button", { name: "搜索" }).click();
+      await expect(page.getByRole("listitem")).toHaveText(["serde", "serde_json"]);
+    } else if (module === "join_vertical") {
+      const overlays = page.getByRole("button", { name: "浮层" });
+      await overlays.click();
+      await expect(overlays).toHaveCSS("margin-top", "0px");
+      await page.getByLabel("筛选组件").fill("dia");
+      await expect(page.getByRole("listitem")).toHaveText(["Dialog"]);
+      await page.getByRole("button", { name: "清空" }).click();
+      await expect(page.getByLabel("筛选组件")).toBeFocused();
     } else if (module === "calendar_month" || module === "calendar_wheel") {
       await page.setViewportSize({ width: 320, height: 640 });
       const grid = page.getByRole("grid");
