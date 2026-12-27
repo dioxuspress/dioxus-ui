@@ -500,6 +500,9 @@
   .ms-4 {
     margin-inline-start: calc(var(--spacing) * 4);
   }
+  .ms-6 {
+    margin-inline-start: calc(var(--spacing) * 6);
+  }
   .ms-auto {
     margin-inline-start: auto;
   }
@@ -568,9 +571,6 @@
   }
   .ml-1 {
     margin-left: var(--spacing);
-  }
-  .ml-6 {
-    margin-left: calc(var(--spacing) * 6);
   }
   .ml-auto {
     margin-left: auto;

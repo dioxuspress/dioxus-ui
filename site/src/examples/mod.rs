@@ -128,8 +128,8 @@ examples! {
   toggle_group_formatting => ToggleGroupFormattingDemo, "toggle-group", "Multiple formatting";
   calendar_month => CalendarMonthDemo, "calendar", "Month";
   calendar_wheel => CalendarWheelDemo, "calendar", "Year/Month dropdown & wheel";
-  checkbox_basic => CheckboxBasicDemo, "checkbox", "States", ["label"];
-  checkbox_cards => CheckboxCardsDemo, "checkbox", "Selectable cards", ["badge", "label"];
+  checkbox_basic => CheckboxBasicDemo(zh), "checkbox", "States", ["label"];
+  checkbox_cards => CheckboxCardsDemo(zh), "checkbox", "Selectable cards", ["badge", "label"];
   date_picker_basic => DatePickerBasicDemo, "date-picker", "Date picker", ["label"];
   date_picker_input => DatePickerInputDemo, "date-picker", "Typed date", ["label"];
   date_time_picker_calendar => DateTimePickerCalendarDemo, "date-time-picker", "Calendar & time picker", ["button", "label"];

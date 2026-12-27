@@ -218,6 +218,8 @@ export function sourceCopies(repoRoot = defaultRepoRoot) {
   // OverlaySide as TooltipSide and distinguish calendar from calendar_grid.
   const lib = readFileSync(join(repoRoot, "crates/dioxus-shadcn/src/lib.rs"), "utf8");
   const exports = new Map();
+  // The standalone core re-export lives alongside the copied class utilities.
+  exports.set("UiDensity", { owner: "utils", item: "UiDensity" });
   for (const [, owner, list] of lib.matchAll(/^pub use (\w+)::\{([^}]+)\};/gm)) {
     for (const item of list.split(",").map((part) => part.trim()).filter(Boolean)) {
       const name = item.split(" as ").at(-1);

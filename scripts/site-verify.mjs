@@ -8,6 +8,7 @@ import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   checkEarlyDialogClose,
+  hitGrid,
   launchBrowser,
   lowContrastText,
   serveDioxusWebWithStrictCsp,
@@ -1324,6 +1325,73 @@ async function checkOtpLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkChoiceTargets(article, count) {
+  for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
+    if (await button.getAttribute("aria-pressed") !== "true") await button.click();
+  }
+  const controls = article.locator("[data-site-example-preview] :is(input[type=checkbox], [role=radio], [role=switch])");
+  await expect(controls).toHaveCount(count);
+  for (const control of await controls.all()) {
+    const fits = await control.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const preview = node.closest("[data-site-example-preview]").getBoundingClientRect();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      return x - 22 >= preview.left && x + 22 <= preview.right &&
+        y - 22 >= preview.top && y + 22 <= preview.bottom;
+    });
+    assert.ok(fits, `Touch target must fit the standalone example: ${await control.getAttribute("id")}`);
+    const { misses } = await control.evaluate(hitGrid);
+    assert.deepEqual(misses, [], `Touch target ${await control.getAttribute("id")}`);
+  }
+}
+
+async function clickLowerEdge(page, control) {
+  const { points } = await control.evaluate(hitGrid);
+  const [x, y] = points[5]; // Center column, 21 px below the center.
+  await page.mouse.click(x, y);
+}
+
+async function checkCheckboxLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/checkbox?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const email = article.locator("#checkbox-basic-Email");
+  const push = article.locator("#checkbox-basic-Push");
+  const all = article.locator("#checkbox-basic-all");
+  const cards = article.locator('[data-example-module="checkbox_cards"]');
+  const count = cards.getByRole("status");
+  await checkChoiceTargets(article, 10);
+  await expect(all).toHaveJSProperty("indeterminate", true);
+  await clickLowerEdge(page, email);
+  await expect(email).not.toBeChecked();
+  await expect(push).not.toBeChecked();
+  await expect(all).toHaveJSProperty("indeterminate", false);
+  await push.press("Space");
+  await expect(all).toHaveJSProperty("indeterminate", true);
+  await cards.getByText("Automated backups", { exact: true }).click();
+  await expect(count).toHaveText("0 of 3 add-ons enabled");
+  await cards.getByText("Audit logs", { exact: true }).click();
+  await toggle.click();
+  await expect(email).toHaveAccessibleName("邮件");
+  await checkChoiceTargets(article, 10);
+  await expect(push).toBeChecked();
+  await expect(all).toHaveJSProperty("indeterminate", true);
+  await article.getByText("全选", { exact: true }).click();
+  await expect(email).toBeChecked();
+  await expect(push).toBeChecked();
+  await expect(all).toHaveJSProperty("indeterminate", false);
+  await clickLowerEdge(page, article.getByLabel("已禁用", { exact: true }));
+  await expect(all).toBeChecked();
+  await expect(cards.getByLabel("审计日志")).toBeChecked();
+  await expect(count).toHaveText("已启用 1 项，共 3 项");
+  await cards.getByLabel("自动备份").press("Space");
+  await toggle.click();
+  await expect(count).toHaveText("2 of 3 add-ons enabled");
+  await expect(all).toBeChecked();
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1717,6 +1785,7 @@ async function run() {
       await checkValidatorLanguage(navigation);
       await checkInputGroupLanguage(navigation);
       await checkOtpLanguage(navigation);
+      await checkCheckboxLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

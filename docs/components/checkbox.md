@@ -79,6 +79,12 @@ theme and every theme preset ([RFC 0057](../rfcs/0057-theme-presets.md)).
 
 ## Accessibility Notes
 
+Touch centers a 44 px target on each box. Leave at least 44 px between
+centers, including wrapped rows. The example combines `min-h-8` on each
+centered row with `gap-3` and `py-1.5 ps-4` on its parent under Touch.
+Padding keeps the first and last targets inside a standalone page. Keep labels linked
+to stable IDs when changing the display language.
+
 Pair checkboxes with a visible label or accessible name. Keep checked state in
 application state so form and keyboard behavior remain predictable.
 
