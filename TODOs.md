@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M243).
-- Next: M243.1, correct the username boundary and localize Field and Label.
+- Active plan: 1 of 3 tasks complete (M243).
+- Next: M243.2, synchronize the Validator states and descriptions.
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
@@ -35,8 +35,12 @@
 Follow [RFC 0098](docs/rfcs/0098-bilingual-fields.md) from `b45c9739`
 and the [completion criteria](#completion-criteria).
 
-- TODO M243.1 Correct the username boundary and localize Field and Label.
+- DONE M243.1 Correct the username boundary and localize Field and Label.
   - Check whitespace, raw drafts, label activation, errors and switch state.
+  - DONE (`86e0a81d`). Three spaces used to clear the error. The 320 px
+    Chromium and WebKit checks in `verify:site` now pass with trimmed
+    Chinese and ASCII names, both label actions and retained drafts.
+    Site tests, Clippy for host and WASM, CSS, catalog and docs passed.
 - TODO M243.2 Synchronize Validator hints with native validity in both languages.
   - Check valid, invalid and neutral states, descriptions and both Web installs.
 - TODO M243.3 Localize InputGroup and InputOtp and keep their controls reachable.
