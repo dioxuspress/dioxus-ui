@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 4 tasks complete (M244).
-- Next: M244.3, localize all three radio examples and exercise custom rows.
+- Active plan: 3 of 4 tasks complete (M244).
+- Next: M244.4, space switch rows and verify the complete set.
 - Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
@@ -54,8 +54,13 @@ and the [completion criteria](#completion-criteria).
     Fresh checkout copies no longer select Express at the lower edge
     of Standard at 320, 390 and 1280 px. Registry, parity, Clippy,
     generated fixtures, both stylesheets and npm run verify passed.
-- TODO M244.3 Localize all three RadioGroup examples and space custom rows.
+- DONE M244.3 Localize all three RadioGroup examples and space custom rows.
   - Check focus, selection, wrap, summary and group names across languages.
+  - DONE (`3856d1a9`). Free and the wrapped Monthly option both lost
+    their lower edge. The three demos passed the 320 px verify:site
+    cases in Chromium and WebKit. Enabled and disabled targets, stable
+    selection, localized summaries and arrow focus survived both language
+    changes. Site tests, host and WASM Clippy, CSS and docs passed.
 - TODO M244.4 Correct Switch touch rows and localize both examples.
   - Check counts and required settings. Verify all seven examples,
     published consumers, workspace gates and the optimized site.
