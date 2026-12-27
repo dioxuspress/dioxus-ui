@@ -196,8 +196,8 @@ examples! {
   card_basic => CardBasicDemo, "card", "Form card", ["button", "input", "label"];
   card_variants => CardVariantsDemo, "card", "Border, dash, and sizes", ["badge", "button"];
   card_media => CardMediaDemo, "card", "Media, side, and overlay", ["badge", "button"];
-  carousel_basic => CarouselBasicDemo, "carousel", "Slides";
-  carousel_vertical => CarouselVerticalDemo, "carousel", "Vertical looping slides";
+  carousel_basic => CarouselBasicDemo(zh), "carousel", "Slides";
+  carousel_vertical => CarouselVerticalDemo(zh), "carousel", "Vertical looping slides";
   collapsible_basic => CollapsibleBasicDemo, "collapsible", "Show more";
   direction_rtl => DirectionRtlDemo, "direction", "Right to left", ["toggle"];
   item_list => ItemListDemo, "item", "People", ["badge"];

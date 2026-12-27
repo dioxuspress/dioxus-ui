@@ -308,6 +308,9 @@
   .start-0 {
     inset-inline-start: calc(var(--spacing) * 0);
   }
+  .start-2 {
+    inset-inline-start: calc(var(--spacing) * 2);
+  }
   .start-3 {
     inset-inline-start: calc(var(--spacing) * 3);
   }
@@ -346,6 +349,9 @@
   }
   .top-3 {
     top: calc(var(--spacing) * 3);
+  }
+  .top-3\/8 {
+    top: calc(3 / 8 * 100%);
   }
   .top-4 {
     top: calc(var(--spacing) * 4);
@@ -1063,6 +1069,9 @@
   }
   .max-w-48 {
     max-width: calc(var(--spacing) * 48);
+  }
+  .max-w-64 {
+    max-width: calc(var(--spacing) * 64);
   }
   .max-w-80 {
     max-width: calc(var(--spacing) * 80);
@@ -3725,8 +3734,21 @@
   .disabled\:cursor-not-allowed:disabled {
     cursor: not-allowed;
   }
+  .disabled\:bg-muted:disabled {
+    background-color: var(--muted);
+  }
+  .disabled\:text-muted-foreground:disabled {
+    color: var(--muted-foreground);
+  }
   .disabled\:opacity-50:disabled {
     opacity: 50%;
+  }
+  .disabled\:opacity-100:disabled {
+    opacity: 100%;
+  }
+  .disabled\:shadow-none:disabled {
+    --tw-shadow: 0 0 #0000;
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .disabled\:transition-none:disabled {
     transition-property: none;

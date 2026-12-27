@@ -1325,13 +1325,14 @@ async function checkOtpLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
-async function checkChoiceTargets(article, count) {
+async function checkTouchTargets(article, count, selector = ":is(input[type=checkbox], [role=radio], [role=switch])") {
   for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
     if (await button.getAttribute("aria-pressed") !== "true") await button.click();
   }
-  const controls = article.locator("[data-site-example-preview] :is(input[type=checkbox], [role=radio], [role=switch])");
+  const controls = article.locator("[data-site-example-preview]").locator(selector);
   await expect(controls).toHaveCount(count);
   for (const control of await controls.all()) {
+    const label = await control.getAttribute("id") || await control.getAttribute("aria-label");
     const fits = await control.evaluate((node) => {
       const box = node.getBoundingClientRect();
       const preview = node.closest("[data-site-example-preview]").getBoundingClientRect();
@@ -1340,9 +1341,9 @@ async function checkChoiceTargets(article, count) {
       return x - 22 >= preview.left && x + 22 <= preview.right &&
         y - 22 >= preview.top && y + 22 <= preview.bottom;
     });
-    assert.ok(fits, `Touch target must fit the standalone example: ${await control.getAttribute("id")}`);
+    assert.ok(fits, `Touch target must fit the standalone example: ${label}`);
     const { misses } = await control.evaluate(hitGrid);
-    assert.deepEqual(misses, [], `Touch target ${await control.getAttribute("id")}`);
+    assert.deepEqual(misses, [], `Touch target ${label}`);
   }
 }
 
@@ -1361,7 +1362,7 @@ async function checkCheckboxLanguage(page) {
   const all = article.locator("#checkbox-basic-all");
   const cards = article.locator('[data-example-module="checkbox_cards"]');
   const count = cards.getByRole("status");
-  await checkChoiceTargets(article, 10);
+  await checkTouchTargets(article, 10);
   // Chrome retargeted diagonal taps between these offset rows up to 46 px apart.
   const parentBox = await all.boundingBox();
   const childBox = await email.boundingBox();
@@ -1379,7 +1380,7 @@ async function checkCheckboxLanguage(page) {
   await cards.getByText("Audit logs", { exact: true }).click();
   await toggle.click();
   await expect(email).toHaveAccessibleName("邮件");
-  await checkChoiceTargets(article, 10);
+  await checkTouchTargets(article, 10);
   await expect(push).toBeChecked();
   await expect(all).toHaveJSProperty("indeterminate", true);
   await article.getByText("全选", { exact: true }).click();
@@ -1409,7 +1410,7 @@ async function checkRadioLanguage(page) {
   const quarterly = article.locator("#radio-horizontal-quarterly");
   const tier = article.locator('[data-example-module="radio_group_cards"]');
   const billing = article.locator('[data-example-module="radio_group_horizontal"]');
-  await checkChoiceTargets(article, 9);
+  await checkTouchTargets(article, 9);
   await expect(pro).toBeChecked();
   await clickLowerEdge(page, free);
   await expect(free).toBeChecked();
@@ -1419,7 +1420,7 @@ async function checkRadioLanguage(page) {
   await expect(monthly).toBeChecked();
   await toggle.click();
   await expect(free).toHaveAccessibleName("免费版");
-  await checkChoiceTargets(article, 9);
+  await checkTouchTargets(article, 9);
   await expect(article.getByRole("radiogroup", { name: "套餐", exact: true })).toHaveAttribute("data-value", "free");
   await expect(team).toBeDisabled();
   await expect(team).toHaveAccessibleName("团队版（已售罄）");
@@ -1459,7 +1460,7 @@ async function checkSwitchLanguage(page) {
   const settings = article.locator('[data-example-module="switch_settings"]');
   const security = settings.locator("#switch-settings-security");
   const count = settings.getByRole("status");
-  await checkChoiceTargets(article, 8);
+  await checkTouchTargets(article, 8);
   await clickLowerEdge(page, compact);
   await expect(compact).not.toBeChecked();
   await expect(wifi).toBeChecked();
@@ -1471,7 +1472,7 @@ async function checkSwitchLanguage(page) {
   await expect(count).toHaveText("1 optional channel active");
   await toggle.click();
   await expect(focus).toHaveAccessibleName("专注模式（大号）");
-  await checkChoiceTargets(article, 8);
+  await checkTouchTargets(article, 8);
   await expect(focus).toBeChecked();
   await expect(compact).not.toBeChecked();
   await expect(settings.getByLabel("版本更新")).not.toBeChecked();
@@ -1488,6 +1489,91 @@ async function checkSwitchLanguage(page) {
   await expect(count).toHaveText("1 optional channel active");
   await expect(security).toHaveAccessibleDescription(/Required.*sign-in/);
   await expect(settings.getByLabel("Weekly digest")).toBeChecked();
+  await page.setViewportSize(viewport);
+}
+
+async function checkCarouselLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/carousel?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const region = (name) => article.locator(`[data-example-module="${name}"] [data-site-example-preview] [role=region]`);
+  const day = region("carousel_basic");
+  const tips = region("carousel_vertical");
+  const dots = (root) => root.locator("button[aria-current]");
+  const current = async (root, index) => {
+    await expect(root.locator('[aria-current="true"]')).toHaveCount(1);
+    await expect(dots(root).nth(index)).toHaveAttribute("aria-current", "true");
+    const slide = root.getByRole("group").nth(index);
+    await expect(slide).toHaveAttribute("data-selected", "true");
+    await root.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(slide.locator("div").first()).toBeInViewport({ ratio: 0.99 });
+  };
+  for (const zh of [false, true]) {
+    await checkTouchTargets(article, 7, "button[aria-current]");
+    for (const root of [day, tips]) {
+      const vertical = root === tips;
+      const previous = root.getByRole("button", { name: zh ? "上一张" : "Previous slide" });
+      const next = root.getByRole("button", { name: zh ? "下一张" : "Next slide" });
+      const first = dots(root).first();
+      const last = dots(root).last();
+      await current(root, zh ? 1 : 0);
+      await expect(root).toHaveAttribute("aria-roledescription", zh ? "轮播" : "carousel");
+      await expect(root.getByRole("group").first()).toHaveAttribute("aria-roledescription", zh ? "幻灯片" : "slide");
+      await expect(first).toHaveAccessibleName(zh ? "显示第 1 张" : "Show slide 1");
+      for (let i = (vertical ? 2 : 3); i >= 0; i--) {
+        const { points } = await dots(root).nth(i).evaluate(hitGrid);
+        await page.mouse.click(...points[4]);
+        await current(root, i);
+      }
+      await first.press(vertical ? "ArrowRight" : "ArrowDown");
+      await current(root, 0);
+      if (vertical) {
+        await previous.click();
+        await current(root, 2);
+        await expect(root.getByRole("status")).toHaveText(zh ? "3 / 3 · 循环" : "3 / 3 · Looping");
+        await next.click();
+        await current(root, 0);
+        await first.press("ArrowUp");
+        await current(root, 2);
+        await first.press("ArrowDown");
+      } else {
+        await expect(previous).toBeDisabled();
+        await first.press("ArrowLeft");
+        await current(root, 0);
+        await last.press("Space");
+        await expect(next).toBeDisabled();
+        await previous.click();
+        await current(root, 2);
+        await next.click();
+        await current(root, 3);
+        await first.press("Enter");
+      }
+      await first.press(vertical ? "ArrowDown" : "ArrowRight");
+      await expect(first).toBeFocused();
+      await current(root, 1);
+    }
+    await expect(day).toHaveAccessibleName(zh ? "山间一日" : "A day in the mountains");
+    await expect(tips).toHaveAccessibleName(zh ? "轮播操作提示" : "Carousel tips");
+    await expect(day.getByRole("group").nth(1)).toHaveAccessibleName(zh ? "第 2 张，共 4 张" : "2 of 4");
+    await expect(day.getByRole("group").nth(1)).toContainText(zh ? "上午" : "Morning");
+    await expect(tips.getByRole("group").nth(1)).toContainText(zh ? "直接跳转" : "Jump to a slide");
+    await expect(tips.getByRole("status")).toHaveText(zh ? "2 / 3 · 循环" : "2 / 3 · Looping");
+    await toggle.click();
+  }
+  // At this breakpoint zoom leaves only 230 CSS pixels inside the preview.
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.evaluate(() => document.body.style.zoom = "200%");
+  for (const root of [day, tips]) {
+    assert.equal(await root.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
+  }
+  await page.evaluate(() => document.body.style.removeProperty("zoom"));
+  for (const button of await article.locator("[data-site-density-controls] button:first-child").all()) {
+    await button.click();
+  }
+  for (const root of [day, tips]) {
+    await expect(dots(root).first()).toHaveCSS("margin", "0px");
+    await current(root, 1);
+  }
   await page.setViewportSize(viewport);
 }
 
@@ -1887,6 +1973,7 @@ async function run() {
       await checkCheckboxLanguage(navigation);
       await checkRadioLanguage(navigation);
       await checkSwitchLanguage(navigation);
+      await checkCarouselLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

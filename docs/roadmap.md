@@ -60,21 +60,32 @@ a 28 px gap between 16 px items. Checkout also reserves room around
 Standard and Express. See the [reproduction](rfcs/0099-bilingual-choices.md#checkout-reproduction-and-result)
 for existing source copies.
 
-### Next candidate for M245
+## Bilingual Carousel
 
-Prioritize both Carousel demos. At 320 px in M244 Chromium and WebKit, the
-indicator centers are only 16 px apart. With Touch enabled, clicking
-the exact center of the first dot selects slide 2. Clicking the second
-selects slide 3. Both horizontal and vertical demos reproduce this.
-The same clicks under Comfortable select slides 1 and 2.
+[M245](rfcs/0100-bilingual-carousel.md) covers both slide examples.
+Select Touch and click the first two dots at 320 px. Each now selects
+its own slide. The horizontal example places arrows over the view and
+gives the dots their own row. The vertical example loops through keyboard
+tips. Both preserve the slide when switching languages or density.
+See the [Carousel guide](components/carousel.md#accessibility-notes) for
+spacing in published 0.11.0 projects.
 
-Check `document.elementFromPoint` and `aria-current` after a coordinate
-click. Include previous and next buttons, keyboard navigation, wrapping
-and the looping counter. Six 44 px targets need 264 px and a 320 px
-preview has 262 px available, so check the standalone recipe as well as
-the preview. Review the vertical example's release copy and localize
-the accessible labels. Audit the calendar grids and Join separately.
-Their edge misses need an activation test to confirm which value changes.
+### Next candidate for M246
+
+Start with the Calendar grid. In Chromium and WebKit at 320 px, select
+Touch in the month example. Click the center of October 13, 2026, then
+21 px to the right of that center. The 44 px button still covers that
+point, but October 14 receives the click and the selected date changes.
+Seven 44 px columns need 308 px before padding and gaps. Inspect the
+date pickers with their popovers open. Test day selection and arrow-key
+focus across month changes before picking a narrow layout. Measure
+wheel scrolling separately from grid selection.
+
+Join has a smaller boundary issue. In the same browsers and viewport,
+clicking 21 px to the right of the center of page 1 delivers a click to
+page 2. The buttons share a 1 px border and the example has no page
+handlers. Verify the effect with an interactive example before changing
+the default join styles.
 
 ## Fields and themes
 

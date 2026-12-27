@@ -73,7 +73,8 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          if (module === "dialog_form") {
+          const touch = module === "dialog_form" || slug === "carousel";
+          if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
           await expect(setup.locator("summary")).toBeVisible();
@@ -94,7 +95,7 @@ async function copiedExamples() {
           const entry = await copy(main.locator("[data-site-copy]"), main.locator("pre code"));
           const call = example.demo + (example.bilingual && lang === "zh" ? " { zh: true }" : " {}");
           assert.ok(entry.includes(call), module);
-          if (module === "dialog_form") {
+          if (touch) {
             assert.match(entry, /UiDensity::Touch/);
           }
           await card.getByRole("tab", { name: lang === "zh" ? "代码" : "Code", exact: true }).first().click();
@@ -237,6 +238,21 @@ async function runApp(cwd, module, features, recipe) {
       await expect(dialog).toBeHidden();
       await expect(page.getByText("项目：Atlas")).toBeVisible();
       await expect(trigger).toBeFocused();
+    } else if (module === "carousel_basic" || module === "carousel_vertical") {
+      await page.setViewportSize({ width: 320, height: 568 });
+      const dots = page.locator("button[aria-current]");
+      await expect(dots.first()).toHaveCSS("margin", "18px");
+      await dots.last().click();
+      await expect(dots.last()).toHaveAttribute("aria-current", "true");
+      await dots.first().click();
+      await expect(dots.first()).toHaveAttribute("aria-current", "true");
+      const previous = page.getByRole("button", { name: "上一张" });
+      if (module === "carousel_vertical") {
+        await previous.click();
+        await expect(page.getByRole("status")).toHaveText("3 / 3 · 循环");
+      } else {
+        await expect(previous).toBeDisabled();
+      }
     } else if (module === "validator_states") {
       const field = page.getByLabel("邮箱地址");
       await expect(field).toHaveAttribute("aria-invalid", "true");

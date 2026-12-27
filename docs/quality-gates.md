@@ -757,6 +757,13 @@ the example without relying on the site's padding. It clicks the lower
 edge of adjacent rows and verifies mixed state, selection, keyboard
 focus and settings counts across language changes.
 
+On Carousel, the same check probes all seven indicator targets and
+clicks their centers. It follows both arrow axes, checks the visible
+slide, buttons at the ends, looping status and translated names, then
+returns to Compact. For standalone Touch installs, run
+`npm run verify:example-installs -- --run carousel_basic carousel_vertical`
+and repeat with `--copy`.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. The default Chromium run covers Ctrl/Cmd+K, arrow keys, Escape
 and focus return, editing, synthetic IME keys, a touch selection of a

@@ -44,3 +44,53 @@ the two clipboard recipes in both installation modes, including published
 Web builds. Measure the delivery cost. Keep the shared density helper
 unchanged unless an appropriately spaced target still fails these checks.
 This work adds no gesture handling, dependencies or public props.
+
+## Results
+
+The no-gap fixture lost all nine points on its first indicator and
+intercepted two points on the NumberInput above it. Reserving the
+margin and keeping the dot from shrinking fixes both. The rendered
+dot stays 8 px wide. SSR previously emitted two role descriptions
+when the caller supplied one. The region and slide now use the same
+attribute fallback as the controls.
+
+The horizontal example follows the sun over a mountain range. Its
+arrows sit over the illustration, leaving a full row for the four
+dots. The vertical example gives three tips for operating the carousel.
+Its fixed 8 px gaps fit at 320 px but spilled 11 px beyond the preview
+at 640 px with 200% CSS zoom. At this breakpoint the preview has more
+padding and only 230 px of content width. Distributing the remaining
+width between five 44 px targets keeps the controls inside the example.
+
+At 320 px in English and Chinese, simulated taps in Chrome and WebKit
+reached all nine points on each indicator. The center and four edge
+midpoints of each circular arrow stepped once when enabled and kept
+the same slide when disabled. That is 252 indicator taps, 80 enabled
+arrow taps and 40 disabled arrow taps. With reduced motion, the
+illustrations and all tip text fit in the slide viewport at 320 px
+and at 640 px with 200% CSS zoom. The extra zoom check also revealed
+a separate problem with the site header in WebKit.
+
+Both examples fit at 320 px in English and Chinese across 36 theme
+options. All 24 light and dark checks passed axe and text contrast
+after changing slides at 320, 375 and 1366 px. The catalog scan found
+110 previews with shared Latin strings, down from 112. Identifiers
+and sample data count too. No physical devices, native WebViews or
+Firefox were tested.
+
+Run `npm run verify:example-installs -- --run carousel_basic carousel_vertical`
+and repeat with `--copy`. Both modes passed under strict CSP. The
+[published version check](0095-bilingual-overlay-examples.md#published-version-check)
+also passed with four fresh 0.11.0 Web projects. Choose Chinese and Touch
+before copying. Only the development version includes the default
+spacing and SSR fix. Existing copies need to update `carousel.rs`
+and recompile Tailwind.
+
+## Delivery cost
+
+Using the [copy measurement](0099-bilingual-choices.md#delivery-cost)
+with `dxui add carousel`, swapping only the template between `a87296da`
+and `9a4b809c` raised the gzip size from 3,825 to 3,839 bytes.
+Button-only scoped CSS remains 4,969 bytes. The optimized M245.2
+site entry grew by 4,176 bytes to 1,533,501 at gzip level 9, including
+the code examples. Those examples ship only with the site.
