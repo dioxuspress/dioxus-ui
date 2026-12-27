@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 3 of 4 tasks complete (M237).
-- Next: M237.3, verify exported theme settings in consumer projects.
+- Active plan: 4 of 4 tasks complete (M237).
+- Next: No active tasks remain in M237.
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
@@ -54,9 +54,19 @@ from `5150886b` and the [completion criteria](#completion-criteria).
     and 44 px for the app override after the fix. `npm run verify:scoped-css`,
     `npm run verify:site -- --navigation`, parity, registry, generated
     fixtures, workspace tests, Clippy and `npm run verify` passed.
-- TODO M237.3 Export the selected theme and verify adoption.
+- DONE M237.3 Export the selected theme and verify adoption.
   - Check clipboard text and compile a consumer using the copied settings.
     Verify the optimized Pages artifact and record the results.
+  - DONE (`f20b0f4d`). The preview first lacked a copyable command.
+    The final Pages build passed `npm run verify:site-pages` and
+    `npm run verify:site -- --artifact "$SITE_DIR" --webkit-search`
+    for 117 routes, 182 examples, local and global theme checks, keyboard,
+    narrow views and strict CSP. The four [consumer builds](docs/rfcs/0093-raised-fields-and-theme-preview.md#export-and-adoption)
+    matched the optimized clipboard and preview. Workspace tests (685),
+    Clippy, docs, `verify:motion`, `verify:controls` and all 59 `verify:csp`
+    fixtures passed. WebKit touch retained the draft across EN/ZH changes
+    at 320, 375, 768 and 1366 px. No physical devices were tested.
+    The dx 0.7.12 mismatch message with Dioxus 0.7.10 remains nonfatal.
 
 ## Previous plan
 
