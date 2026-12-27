@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M242).
-- Next: M242.2, align live email hints with native validity and localize Input.
+- Active plan: 2 of 3 tasks complete (M242).
+- Next: M242.3, localize Tabs and replace stale repository claims.
 - Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
@@ -41,8 +41,13 @@ from `08c69f32` and the [completion criteria](#completion-criteria).
     including emoji on WebKit. Chromium passed motion and opt-out with
     a supplementary Han character. See the [local browser limitation](docs/rfcs/0097-bilingual-forms-and-tabs.md#textarea-results).
     Site tests, both Clippy targets, CSS, catalog and docs passed.
-- TODO M242.2 Align live email hints with native validity and localize Input.
+- DONE M242.2 Align live email hints with native validity and localize Input.
   - Check all three examples, the reveal button, retained edits and both Web installs.
+  - DONE (`e89161bb`). The old hint accepted `@a.b`. The new check
+    passed with native validity, hints and ARIA state aligned in Chromium
+    and WebKit. Keyboard reveal and retained drafts passed. Both modes
+    of `verify:example-installs -- --run input_validation` passed under
+    strict CSP, along with site tests, Clippy, docs and lockfile checks.
 - TODO M242.3 Localize all three Tabs examples and replace stale repository claims.
   - Exercise keyboard navigation, focus, stable IDs and drafts. Check the eight
     example installs, narrow layouts, workspace and optimized Pages build.
