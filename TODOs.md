@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M238–M239).
-- Next: M239.1, apply Dialog motion and dismissal to the other modals.
+- Active plan: 2 of 3 tasks complete (M238–M239).
+- Next: M239.2, preview the draft in a bottom or side panel.
 - Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
@@ -42,9 +42,16 @@ from `91c4dceb` and the [completion criteria](#completion-criteria).
 
 ### M239 Overlay motion and preview
 
-- TODO M239.1 Apply the Dialog lifecycle to Drawer, Sheet and AlertDialog.
+- DONE M239.1 Apply the Dialog lifecycle to Drawer, Sheet and AlertDialog.
   - Verify cancellation, reduced motion, focus, scroll and positioning in
     both engines. Keep the three new exits safe during rapid reopening.
+  - DONE (`275658c3`). SSR first found zero inert parts and Chromium
+    found no fade. Both engines passed `npm run verify:motion` after the
+    fixes. The left Sheet used to switch to the right on close. All four
+    edges now hold. Three isolated examples passed native and WASM checks
+    in both modes after retrying a missing local dxui binary. Workspace,
+    Clippy, generated copies, parity, registry, `npm run verify`, scoped CSS,
+    hydration and all 59 CSP cases passed. No device runs.
 - TODO M239.2 Try the same draft in a Drawer or Sheet on the theme page.
   - Include the popup selector and motion export. Verify the optimized
     bilingual site, clipboard, keyboard, accessibility and narrow screens.
