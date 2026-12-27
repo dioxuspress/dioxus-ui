@@ -45,7 +45,7 @@ export function renderPage(template, { base, css, wasm }, [path, name, summary],
   ).join("\n        ");
   const boot = `<div id="site-boot-shell" class="min-h-screen bg-background text-foreground [:has([data-site-root])_&]:hidden">
       <header class="border-b border-border"><div class="mx-auto flex h-14 max-w-6xl items-center px-4 font-semibold">dioxus-shadcn</div></header>
-      <main class="mx-auto max-w-6xl px-4 py-8 md:ps-72">
+      <main class="mx-auto max-w-6xl px-4 py-8${path ? " md:ps-72" : ""}">
         <h1 class="text-3xl font-bold">${escapeHtml(name)}</h1>
         <p class="mt-2 text-lg text-muted-foreground">${description}</p>
         <nav class="mt-6 flex flex-wrap gap-4 text-sm font-medium">${nav}</nav>

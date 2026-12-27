@@ -194,6 +194,8 @@ async function expectExamples(page, route) {
   const listed = examples.filter((example) => example.slug === route.slug);
   const expected = listed.map((example) => example.title);
   const sections = page.locator("main [data-site-example]");
+  await expect(page.locator("main [data-example-mode]")).toHaveCount(2);
+  await expect(sections.locator("[data-example-mode]")).toHaveCount(0);
   const rendered = await sections.evaluateAll((elements) => elements.map((element) => element.dataset.siteExample));
   if (JSON.stringify(rendered) !== JSON.stringify(expected)) {
     throw new Error(`${route.path}: expected examples ${JSON.stringify(expected)}, got ${JSON.stringify(rendered)}`);
@@ -659,10 +661,11 @@ async function checkSearch(browser) {
 
 async function checkExampleLayout(page) {
   const article = await visit(page, "/components/dialog?lang=en");
+  await expect(article.getByRole("group", { name: "Example installation" })).toHaveCount(1);
   const card = article.locator('[data-example-module="dialog_form"]');
   const rename = card.getByRole("button", { name: "Rename project" });
   for (const width of [320, 360, 375, 390, 768, 1280]) {
-    await page.setViewportSize({ width, height: 740 });
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 740 });
     await expect(rename).toBeInViewport({ ratio: 1 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
   }
@@ -674,7 +677,12 @@ async function checkExampleLayout(page) {
   await expect(rename).toBeFocused();
   await card.getByRole("button", { name: "Touch", exact: true }).click();
   await expect(rename).toHaveCSS("min-height", "48px");
-  await card.locator('[data-example-mode="source"]').click();
+  const terms = article.locator('[data-example-module="dialog_scrollable"]');
+  await expect(terms.getByRole("button", { name: "Default" })).toHaveAttribute("aria-pressed", "true");
+  await article.locator('[data-example-mode="source"]').click();
+  await expect(article.locator("[data-example-commands]")).toHaveCount(3);
+  await expect(terms.locator("[data-example-commands]")).toContainText("dxui add dialog button");
+  await expect(terms.locator("[data-example-entry]")).not.toContainText("UiDensity");
   await page.locator("[data-site-lang-toggle]").click();
   await expect(card.getByText("Project: Example")).toBeVisible();
   await card.getByRole("tab", { name: "代码", exact: true }).click();
@@ -683,7 +691,8 @@ async function checkExampleLayout(page) {
   const entry = card.locator("[data-example-entry]");
   const source = card.locator("[data-site-example-source]");
   for (const local of [true, false]) {
-    await card.locator(local ? '[data-example-mode="source"]' : '[data-example-mode="crate"]').click();
+    await article.locator(local ? '[data-example-mode="source"]' : '[data-example-mode="crate"]').click();
+    await expect(article.locator("[data-example-commands]")).toHaveCount(local ? 3 : 0);
     await expect(card.locator("[data-example-commands]")).toHaveCount(local ? 1 : 0);
     await expect(source).toContainText(local ? "use crate::components::ui" : "use dioxus_shadcn::");
     await expect(manifest).toContainText(local ? "serde_json" : '"dialog", "button", "input", "label"');

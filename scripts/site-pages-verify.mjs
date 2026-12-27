@@ -56,6 +56,13 @@ async function withoutScripts(browser, url) {
     assert.ok(css.startsWith(base + "/assets/") && wasm.startsWith(base + "/assets/"), path);
     assert.ok(css.endsWith(".css") && wasm.endsWith(".wasm"), path);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, path);
+    if (!path) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const heading = await page.locator("main h1").boundingBox();
+      const brand = await page.locator("header div").boundingBox();
+      assert.equal(heading.x, brand.x + 16, "Home reserves no space for a sidebar before mount");
+      await page.setViewportSize({ width: 320, height: 640 });
+    }
     assert.match(await page.locator("head script:not([src])").textContent(), /dxui-theme/);
     seen.add(await page.title());
   }

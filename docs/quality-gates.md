@@ -930,9 +930,11 @@ npm run verify:site -- --pr
 The site check needs `dx` 0.7.12, the `wasm32-unknown-unknown` target and
 Playwright Chromium (`npx playwright install --with-deps chromium` on
 Linux). It runs the strict CSP and clipboard checks, search, home, Dialog
-and both languages at 320 and 375 px across the catalog. For the more
-expensive light and dark audits, example tabs and reference checks, the
-PR sample covers home, Dialog, Data Table and the Dashboard block.
+and both languages at 320 and 375 px across the catalog. It also checks
+the [gallery](rfcs/0092-site-showcase.md), draft retention across theme
+changes, one shared install choice and the Dialog trigger at 320 × 568.
+The PR sample runs the more expensive light and dark audits, example tabs
+and reference checks on home, Dialog, Data Table and the Dashboard block.
 
 On pushes to `main`, `.github/workflows/ci.yml` runs the full local
 release aggregate.

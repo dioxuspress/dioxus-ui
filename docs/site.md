@@ -9,20 +9,30 @@ source. [The build script](../site/build.rs) renders both English and Chinese
 component and block references from Markdown. [The Pages writer](../scripts/site-pages.mjs)
 links the stylesheet, preloads WASM and adds a title, summary and links to each route.
 
+On the home page, change an email preference, try a theme swatch and
+open the example source. **Browse components** jumps to the visual catalog.
+Choose a category or switch to the compact list. Each diagram is one
+link to the working example. When adding a component, add its diagram in
+[gallery.rs](../site/src/gallery.rs) and check both layouts with
+`npm run verify:site -- --navigation`. See [RFC 0092](rfcs/0092-site-showcase.md).
+
 Press Ctrl+K or Cmd+K to find components, blocks or examples in either
 language. The first live example opens above the installation reference.
-Switch the card to Code or expand its setup to get matching dependencies
-and the Web entry point for the selected install mode and density. See
+Choose **Crate** or **Source copy** once at the top. This choice follows
+you across examples and component pages during client navigation. Each
+example has its own density where applicable. Switch to Code or open
+Dependencies to get the matching source, manifest and Web entry point. See
 [RFC 0087](rfcs/0087-installable-examples.md) for per-example installs and
 [RFC 0091](rfcs/0091-component-site.md) for site usability, static pages and
-browser verification. The [task log](../TODOs.md#active-plan) covers M229,
-M230, M234 and M235. The milestone notes below describe earlier iterations.
+browser verification. The [task log](../TODOs.md#active-plan) records
+the latest checks. The milestone notes below describe earlier iterations.
 
 ## Keyboard and narrow screens
 
 Press Tab once for **Skip to content** or **跳到正文**. Enter moves focus
-to the main article without changing the route. The catalog scrolls
-independently to the current page. On phones the menu holds the links to
+to the main article without changing the route. On guides, blocks and
+component pages the sidebar scrolls independently to the current link.
+On phones the menu holds the links to
 DioxusPress, GitHub and all blocks. Theme and language stay in the header.
 
 Each code sample has a toolbar above its scroll area. Copy always takes

@@ -52,6 +52,10 @@
   }
 }
 
+[data-component="dialog"] [data-site-example-preview] {
+  justify-self: center;
+}
+
 /* Chromium can leave transition.finished pending inside a closed details
    element when switching themes twice. Keep feedback on visible buttons. */
 [data-example-cargo]:not([open]) [data-site-copy] {

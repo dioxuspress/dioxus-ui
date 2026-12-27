@@ -65,15 +65,13 @@ async function copiedExamples() {
         await page.locator(`[data-site-lang="${lang}"] main [data-component="${slug}"]`).waitFor();
         const bare = page.locator("[data-site-install] pre code.language-toml");
         await expect(bare).toHaveText(`dioxus-shadcn = { version = "${version}", default-features = false, features = ["${slug}"] }`);
+        const mode = page.locator(sourceCopy ? '[data-example-mode="source"]' : '[data-example-mode="crate"]');
+        await expect(mode).toHaveCount(1);
+        await mode.click();
+        await expect(mode).toHaveAttribute("aria-pressed", "true");
         for (const example of examples.filter((example) => example.slug === slug)) {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
-          if (sourceCopy) {
-            const mode = card.locator('[data-example-mode="source"]');
-            await expect(mode).toBeVisible();
-            if (await mode.getAttribute("aria-pressed") !== "true") await mode.click();
-            await expect(page.locator('[data-example-mode="source"][aria-pressed="false"]')).toHaveCount(0);
-          }
           const setup = card.locator("[data-example-cargo]");
           if (module === "dialog_form") {
             await card.locator("[data-site-density-controls] button").last().click();

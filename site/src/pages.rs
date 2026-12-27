@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, DensityProvider, Tabs, TabsContent,
-  TabsList, TabsTrigger, Theme, UiDensity,
+  TabsList, TabsTrigger, TabsVariant, Theme, UiDensity,
 };
 
 use crate::Route;
@@ -614,41 +614,45 @@ pub fn ComponentPage(slug: String) -> Element {
 
   rsx! {
     article { "data-site-page": "component", "data-component": component.slug,
-      p { class: "text-sm text-muted-foreground",
-        "{i18n::category_label(lang, category.id, category.label)}"
+      div { class: "flex flex-wrap items-start justify-between gap-4",
+        div { class: "min-w-0 flex-[1_1_19rem]",
+          p { class: "mb-1 text-sm font-medium text-muted-foreground",
+            "{i18n::category_label(lang, category.id, category.label)}"
+          }
+          h1 { class: "text-3xl font-semibold tracking-tight sm:text-4xl", "{i18n::component_title(lang, component.slug, component.title)}" }
+          p { class: "mt-2 text-base leading-relaxed text-muted-foreground", "{i18n::component_description(lang, component.slug, component.description)}" }
+        }
+        div { class: "flex flex-wrap items-center gap-3 text-sm text-muted-foreground",
+          span { if zh { "示例接入方式" } else { "Example setup" } }
+          InstallPicker {}
+        }
       }
-      h1 { class: "{H1} mt-1", "{i18n::component_title(lang, component.slug, component.title)}" }
-      p { class: LEAD, "{i18n::component_description(lang, component.slug, component.description)}" }
-      h2 { class: "sr-only", if zh { "交互示例" } else { "Examples" } }
-      for (position, (index, example)) in examples.enumerate() {
-        div { key: "{example.module}",
-          ExampleCard { index }
-          if position == 0 {
-            nav { class: "mt-3 flex flex-wrap gap-x-4 text-sm font-medium",
-              "aria-label": if zh { "本页目录" } else { "On this page" },
-              for (id, label, show) in [
-                ("install", if zh { "单独安装" } else { "Install component" }, true),
-                ("api", "API", true),
-                ("keyboard", if zh { "交互与键盘" } else { "Interaction & keys" }, has_behavior),
-                ("accessibility", if zh { "无障碍" } else { "Accessibility" }, true),
-                ("related", if zh { "相关区块" } else { "Related blocks" }, !related.is_empty()),
-              ] {
-                if show {
-                  a {
-                    class: "inline-flex min-h-9 items-center underline underline-offset-4",
-                    href: "#{id}",
-                    onclick: move |event| {
-                      event.prevent_default();
-                      #[cfg(target_arch = "wasm32")]
-                      crate::jump_to(id);
-                    },
-                    "{label}"
-                  }
-                }
-              }
+      nav { class: "mt-2 flex flex-wrap gap-x-4 border-b border-border pb-2 text-sm font-medium text-muted-foreground sm:mt-3 sm:gap-x-5 sm:pb-3",
+        "aria-label": if zh { "本页目录" } else { "On this page" },
+        for (id, label, show) in [
+          ("install", if zh { "单独安装" } else { "Install" }, true),
+          ("api", "API", true),
+          ("keyboard", if zh { "交互与键盘" } else { "Keyboard" }, has_behavior),
+          ("accessibility", if zh { "无障碍" } else { "Accessibility" }, true),
+          ("related", if zh { "相关区块" } else { "Related blocks" }, !related.is_empty()),
+        ] {
+          if show {
+            a {
+              class: "inline-flex min-h-9 items-center hover:text-foreground hover:underline",
+              href: "#{id}",
+              onclick: move |event| {
+                event.prevent_default();
+                #[cfg(target_arch = "wasm32")]
+                crate::jump_to(id);
+              },
+              "{label}"
             }
           }
         }
+      }
+      h2 { class: "sr-only", if zh { "交互示例" } else { "Examples" } }
+      for (index, example) in examples {
+        ExampleCard { key: "{example.module}", index }
       }
       section { "data-site-install": "",
         h2 { id: "install", tabindex: "-1", class: "{H2} scroll-mt-16",
@@ -924,16 +928,14 @@ fn ExampleCard(index: usize) -> Element {
   let source = if local { example.local_source() } else { example.source.to_string() };
 
   rsx! {
-    section { class: "mt-6 rounded-xl border border-border bg-background p-3 sm:p-4", "data-site-example": example.title,
+    section { class: "@container/example mt-5 sm:mt-7", "data-site-example": example.title,
       "data-example-module": example.module,
       "data-example-features": example.features.join(","),
-      div { class: "flex flex-wrap items-center justify-between gap-2",
-        h3 { class: "font-semibold", "{shown_title}" }
-        InstallPicker {}
-      }
-      Tabs { class: "mt-3", default_value: "preview",
-        div { class: "flex flex-wrap items-center justify-between gap-2",
+      Tabs { variant: TabsVariant::Underline, default_value: "preview",
+        div { class: "flex flex-wrap items-center gap-x-1 gap-y-2 @[36rem]/example:gap-x-6",
+          h3 { class: "w-full text-lg font-semibold tracking-tight @[36rem]/example:me-auto @[36rem]/example:w-auto", "{shown_title}" }
           TabsList {
+            class: "gap-2 border-b-0 sm:gap-4",
             "aria-label": if zh {
               format!("{shown_title} 示例")
             } else {
@@ -944,7 +946,7 @@ fn ExampleCard(index: usize) -> Element {
           }
           if !crate::examples::FIXED_DENSITY.contains(&example.module) {
             div {
-              class: "inline-flex items-center gap-1 rounded-md bg-muted p-1 text-xs",
+              class: "ms-auto inline-flex items-center rounded-lg bg-muted p-0.5 text-xs @[36rem]/example:ms-0",
               role: "group",
               "aria-label": if zh {
                 format!("{shown_title} 密度")
@@ -961,9 +963,9 @@ fn ExampleCard(index: usize) -> Element {
                   key: "{label_en}",
                   r#type: "button",
                   class: if density() == value {
-                    "min-h-8 rounded-sm bg-background px-2.5 py-1 font-medium text-foreground shadow-sm transition-colors"
+                    "min-h-8 rounded-md bg-background px-1.5 py-1 font-medium text-foreground shadow-sm sm:px-2"
                   } else {
-                    "min-h-8 rounded-sm px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    "min-h-8 rounded-md px-1.5 py-1 font-medium text-muted-foreground hover:text-foreground sm:px-2"
                   },
                   "aria-pressed": if density() == value { "true" } else { "false" },
                   onclick: move |_| density.set(value),
@@ -975,7 +977,7 @@ fn ExampleCard(index: usize) -> Element {
         }
         TabsContent {
           value: "preview",
-          class: "rounded-md border border-border p-2 sm:p-5",
+          class: "grid min-h-32 grid-cols-1 items-center rounded-xl border border-border px-3 py-6 sm:min-h-40 sm:p-7",
           div { "data-site-example-preview": "",
             DensityProvider { density: density(), ExampleRender { index } }
           }
@@ -994,10 +996,10 @@ fn ExampleCard(index: usize) -> Element {
         }
       }
       details {
-        class: "group mt-2 rounded-md border border-border text-sm",
+        class: "group mt-1 rounded-lg text-sm open:ring-1 open:ring-border",
         "data-example-cargo": "",
         summary {
-          class: "flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+          class: "flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-md px-2 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
           svg {
             view_box: "0 0 16 16",
             fill: "none",
