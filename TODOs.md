@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M242).
-- Next: M242.3, localize Tabs and replace stale repository claims.
+- Active plan: 3 of 3 tasks complete (M242).
+- Next: No active tasks remain in M242. See the
+  [M243 field review](docs/roadmap.md#next-candidate-for-m243).
 - Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
@@ -48,9 +49,20 @@ from `08c69f32` and the [completion criteria](#completion-criteria).
     and WebKit. Keyboard reveal and retained drafts passed. Both modes
     of `verify:example-installs -- --run input_validation` passed under
     strict CSP, along with site tests, Clippy, docs and lockfile checks.
-- TODO M242.3 Localize all three Tabs examples and replace stale repository claims.
+- DONE M242.3 Localize all three Tabs examples and replace stale repository claims.
   - Exercise keyboard navigation, focus, stable IDs and drafts. Check the eight
     example installs, narrow layouts, workspace and optimized Pages build.
+  - DONE (`872cc58a`). The old repository triggers occupied two rows
+    at 320 px. Chromium and WebKit passed the bilingual keyboard checks.
+    Both `verify:example-installs -- --clipboard` modes and 16 published
+    Web apps passed under strict CSP. All 685 workspace tests, Clippy,
+    registry, template parity, generated fixtures, `npm run verify`,
+    `verify:motion` and 59 `verify:csp` fixtures passed. Optimized
+    `verify:site-pages` and `verify:site` covered 117 routes, a 404,
+    182 examples and 33 presets on six pages. The additional checks
+    covered 576 layouts and 36 axe and contrast cases after interaction.
+    [Results and limits](docs/rfcs/0097-bilingual-forms-and-tabs.md#tabs-and-narrow-layouts)
+    include the site size change and the lack of physical device tests.
 
 ## Previous plan
 
