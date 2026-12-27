@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M250).
-- Next: M250.2
+- Active plan: 2 of 3 tasks complete (M250).
+- Next: M250.3
 - Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
@@ -49,8 +49,13 @@ Follow [RFC 0105](docs/rfcs/0105-theme-picker-and-toolbar.md) from
     strict CSP. Chromium and WebKit passed the navigation test. Chrome
     and WebKit also followed OS changes and fit a 64-character preset.
     Both Clippy targets, site tests and npm run verify:docs passed.
-- TODO M250.2 Keep short Toolbar actions and toggles clickable in Touch.
+- DONE M250.2 Keep short Toolbar actions and toggles clickable in Touch.
   - Verify all nine points in both installs and return to Comfortable.
+  - DONE (`b9cd0a83`). npm run verify:controls reproduced one missed
+    corner per short control. Both installs now pass. Scoped CSS is
+    byte-identical. Clippy, 691 workspace tests, registry, template
+    parity, fixture smoke, npm run verify, 59 CSP fixtures, motion,
+    hydration and scoped CSS checks passed. See RFC 0105.
 - TODO M250.3 Connect the bilingual Toolbar to a canvas and history.
   - Check editing, focus, undo, branching, narrow layouts and both installs.
 
