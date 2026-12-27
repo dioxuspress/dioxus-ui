@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 3 of 6 tasks complete (M246).
-- Next: M246.2a, preserve wheel changes on drag release.
+- Active plan: 4 of 6 tasks complete (M246).
+- Next: M246.3, localize both Date Picker examples.
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
@@ -54,8 +54,12 @@ and the [completion criteria](#completion-criteria).
   - DONE (`71ebce58`). Both engines passed the Calendar language and
     keyboard checks including February 29. All 12 active light and dark
     checks, host and WASM Clippy, site tests and generated copies passed.
-- TODO M246.2a Keep the wheel selection when a drag ends.
+- DONE M246.2a Keep the wheel selection when a drag ends.
   - Verify the release, a new click and keyboard changes independently.
+  - DONE (`00b4101e`). March used to return to January after a 53 px drag.
+    Chromium and WebKit now keep March. A new click selects April.
+    Chrome touch simulation also passed with zero page movement.
+    Template parity, Clippy and Tailwind checks passed.
 - TODO M246.3 Localize both Date Picker examples and repair focus.
   - Test the open grids, typed input, dismissal and reopening.
 - TODO M246.4 Localize both Date Time Picker examples and verify time edits.
