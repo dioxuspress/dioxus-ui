@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 4 tasks complete (M244).
-- Next: M244.2, space the default radio group and verify shipping.
+- Active plan: 2 of 4 tasks complete (M244).
+- Next: M244.3, localize all three radio examples and exercise custom rows.
 - Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
@@ -45,8 +45,15 @@ and the [completion criteria](#completion-criteria).
     and WebKit. The same verify:site cases cover mixed and disabled
     states, both languages and counts. Copy installs, site tests, Clippy
     for host and WASM, CSS and docs passed.
-- TODO M244.2 Separate default RadioGroup Touch targets in both installs.
+- DONE M244.2 Separate default RadioGroup Touch targets in both installs.
   - Verify direct items, overrides, disabled neighbors and checkout shipping.
+  - DONE (`cb40b0f8`). Both axes missed three points per first item in the
+    old grid. Direct items now have a 28 px Touch gap. SSR checks keep
+    the 8 px defaults elsewhere and explicit gaps. Both strict CSP
+    verify:controls fixtures passed the nine taps and disabled checks.
+    Fresh checkout copies no longer select Express at the lower edge
+    of Standard at 320, 390 and 1280 px. Registry, parity, Clippy,
+    generated fixtures, both stylesheets and npm run verify passed.
 - TODO M244.3 Localize all three RadioGroup examples and space custom rows.
   - Check focus, selection, wrap, summary and group names across languages.
 - TODO M244.4 Correct Switch touch rows and localize both examples.
