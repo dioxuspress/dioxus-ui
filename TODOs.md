@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M243).
-- Next: M243.2, synchronize the Validator states and descriptions.
+- Active plan: 2 of 3 tasks complete (M243).
+- Next: M243.3, keep the grouped controls and OTP reachable.
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
@@ -41,8 +41,13 @@ and the [completion criteria](#completion-criteria).
     Chromium and WebKit checks in `verify:site` now pass with trimmed
     Chinese and ASCII names, both label actions and retained drafts.
     Site tests, Clippy for host and WASM, CSS, catalog and docs passed.
-- TODO M243.2 Synchronize Validator hints with native validity in both languages.
+- DONE M243.2 Synchronize Validator hints with native validity in both languages.
   - Check valid, invalid and neutral states, descriptions and both Web installs.
+  - DONE (`8a727bf7`). The invalid email reported false to assistive
+    technology. Chromium and WebKit now agree on all three states,
+    including the linked hint, alert role and native validity. Both
+    modes of `verify:example-installs -- --run validator_states` passed
+    under strict CSP. Site tests, both Clippy targets and docs passed.
 - TODO M243.3 Localize InputGroup and InputOtp and keep their controls reachable.
   - Check Clear, handle edits, OTP focus, filtering, progress and Touch layout.
     Verify the five examples, published installs, workspace and optimized site.
