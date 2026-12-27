@@ -1588,6 +1588,81 @@ async function checkCarouselLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkCalendarLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/calendar?lang=en");
+  const preview = (name) => article.locator(`[data-example-module="calendar_${name}"] [data-site-example-preview]`);
+  const month = preview("month");
+  const wheel = preview("wheel");
+  const day = (root, date) => root.locator(`[data-date="${date}"]`);
+  const stop = (root) => root.locator('[role=gridcell][tabindex="0"]');
+  for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
+    await button.click();
+  }
+  // Home on a Sunday already at the start of the week must not leave
+  // a focus request that the next change in a different grid can take.
+  const sunday = day(month, "2026-10-11");
+  await day(month, "2026-10-15").press("Home");
+  await expect(sunday).toBeFocused();
+  await sunday.press("Home");
+  const monthWheel = wheel.getByRole("listbox", { name: "Month" });
+  await monthWheel.press("ArrowDown");
+  await expect(day(wheel, "2026-11-15")).toHaveAttribute("aria-selected", "true");
+  await expect(monthWheel).toBeFocused();
+  await monthWheel.press("ArrowUp");
+  await expect(day(wheel, "2026-10-15")).toHaveAttribute("aria-selected", "true");
+  for (const root of [month, wheel]) {
+    const thirteenth = day(root, "2026-10-13");
+    const box = await thirteenth.evaluate((el) => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      return el.getBoundingClientRect().toJSON();
+    });
+    assert.equal(box.height, 44);
+    await page.mouse.click(Math.floor(box.right - 1), box.y + 22);
+    await expect(thirteenth).toHaveAttribute("aria-selected", "true");
+    await expect(stop(root)).toHaveAttribute("data-date", "2026-10-13");
+    await thirteenth.press("ArrowRight");
+    await expect(day(root, "2026-10-14")).toBeFocused();
+    await expect(root.getByRole("status")).toContainText("2026-10-13");
+    await day(root, "2026-10-31").click();
+    await day(root, "2026-10-31").press("ArrowRight");
+    await expect(day(root, "2026-11-01")).toBeFocused();
+    await expect(stop(root)).toHaveAttribute("data-date", "2026-11-01");
+    await expect(root.getByRole("status")).toHaveText("Selected: 2026-10-31");
+  }
+  const next = month.getByRole("button", { name: "Next month" });
+  await next.press("Enter");
+  await expect(next).toBeFocused();
+  await expect(stop(month)).toHaveAttribute("data-date", "2026-12-01");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(month.getByRole("grid")).toHaveAccessibleName("2026年12月");
+  for (const root of [month, wheel]) {
+    await expect(root.getByRole("columnheader")).toHaveText(["日", "一", "二", "三", "四", "五", "六"]);
+    await expect(root.getByRole("status")).toHaveText("已选日期：2026-10-31");
+  }
+  await month.getByRole("button", { name: "上个月" }).click();
+  await expect(stop(month)).toHaveAttribute("data-date", "2026-11-01");
+  await stop(month).press("PageUp");
+  await expect(day(month, "2026-10-01")).toBeFocused();
+  await stop(month).press("Enter");
+  await expect(month.getByRole("status")).toContainText("2026-10-01");
+  const year = wheel.getByRole("combobox", { name: "年", exact: true });
+  await year.selectOption("2028");
+  await wheel.getByRole("combobox", { name: "月", exact: true }).selectOption("1");
+  await expect(stop(wheel)).toHaveAttribute("data-date", "2028-01-01");
+  await day(wheel, "2028-01-31").click();
+  const months = wheel.getByRole("listbox", { name: "月", exact: true });
+  await months.press("ArrowDown");
+  await expect(wheel.getByRole("status")).toContainText("2028-02-29");
+  await wheel.getByRole("listbox", { name: "年", exact: true }).press("ArrowDown");
+  await expect(stop(wheel)).toHaveAttribute("data-date", "2029-02-28");
+  await expect(wheel.getByRole("listbox", { name: "日", exact: true }).getByRole("option")).toHaveCount(28);
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(wheel.getByRole("status")).toHaveText("Selected: 2029-02-28");
+  await expect(wheel.getByRole("combobox", { name: "Year" })).toHaveValue("2029");
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1985,6 +2060,7 @@ async function run() {
       await checkRadioLanguage(navigation);
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
+      await checkCalendarLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

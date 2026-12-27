@@ -126,8 +126,8 @@ examples! {
   toggle_sizes => ToggleSizesDemo, "toggle", "Sizes and toolbar states";
   toggle_group_single => ToggleGroupSingleDemo, "toggle-group", "Single selection";
   toggle_group_formatting => ToggleGroupFormattingDemo, "toggle-group", "Multiple formatting";
-  calendar_month => CalendarMonthDemo, "calendar", "Month";
-  calendar_wheel => CalendarWheelDemo, "calendar", "Year/Month dropdown & wheel";
+  calendar_month => CalendarMonthDemo(zh), "calendar", "Month";
+  calendar_wheel => CalendarWheelDemo(zh), "calendar", "Year/Month dropdown & wheel";
   checkbox_basic => CheckboxBasicDemo(zh), "checkbox", "States", ["label"];
   checkbox_cards => CheckboxCardsDemo(zh), "checkbox", "Selectable cards", ["badge", "label"];
   date_picker_basic => DatePickerBasicDemo, "date-picker", "Date picker", ["label"];

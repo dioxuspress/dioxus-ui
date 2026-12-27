@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || slug === "carousel";
+          const touch = module === "dialog_form" || ["carousel", "calendar"].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
@@ -238,6 +238,21 @@ async function runApp(cwd, module, features, recipe) {
       await expect(dialog).toBeHidden();
       await expect(page.getByText("项目：Atlas")).toBeVisible();
       await expect(trigger).toBeFocused();
+    } else if (module === "calendar_month" || module === "calendar_wheel") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const grid = page.getByRole("grid");
+      await expect(grid).toHaveAccessibleName("2026年10月");
+      const day = grid.locator('[data-date="2026-10-31"]');
+      await expect(day).toHaveCSS("height", "44px");
+      await day.click();
+      await day.press("ArrowRight");
+      await expect(grid.locator('[data-date="2026-11-01"]')).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("status")).toHaveText("已选日期：2026-11-01");
+      if (module === "calendar_wheel") {
+        await page.getByRole("listbox", { name: "月" }).press("ArrowDown");
+        await expect(page.getByRole("status")).toContainText("2026-12-01");
+      }
     } else if (module === "carousel_basic" || module === "carousel_vertical") {
       await page.setViewportSize({ width: 320, height: 568 });
       const dots = page.locator("button[aria-current]");

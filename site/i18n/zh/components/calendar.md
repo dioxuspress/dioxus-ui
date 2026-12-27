@@ -37,15 +37,11 @@
 当前可见月份、聚焦日期和选中日期均由应用受控管理。为每个日期单元格传入 `on_key_move` 即可启用网格的键盘导航管理：
 
 ```rust
-let mut month = use_signal(|| CalendarMonth::unchecked(2026, 10));
 let mut focused = use_signal(|| CalendarDate::unchecked(2026, 10, 15));
 let mut selected = use_signal(|| None::<CalendarDate>);
-let mut move_focus = move |date: CalendarDate| {
-  focused.set(date);
-  month.set(CalendarMonth::unchecked(date.year, date.month));
-};
+let month = CalendarMonth::unchecked(focused().year, focused().month);
 
-// Inside the week loop over `calendar_month_grid(month(), ...)`:
+// Inside the week loop over `calendar_month_grid(month, ...)`:
 rsx! {
   CalendarDay {
     date: day.date,
@@ -53,11 +49,11 @@ rsx! {
     outside_month: day.outside_month,
     focused: day.date == focused(),
     on_key_move: move |key_move| {
-      move_focus(calendar_move_date(focused(), key_move, CalendarWeekday::Sunday));
+      focused.set(calendar_move_date(day.date, key_move, CalendarWeekday::Sunday));
     },
     on_select: move |date| {
       selected.set(Some(date));
-      move_focus(date);
+      focused.set(date);
     },
     "{day.date.day}"
   }
@@ -70,7 +66,7 @@ rsx! {
 - 点击、`Enter` 和 `Space` 会携带当天日期调用 `on_select`。
 - 开发版的每个 `CalendarGrid` 各自处理键盘请求。在周首或周末重复按 `Home` 或 `End`，随后操作下拉框或滚轮时，焦点会保留在该控件上。脱离网格使用的日期按钮在同一应用内共享焦点请求。
 - `CalendarNavButton` 接收 `onclick` 以处理月份切换导航。
-- 源码拷贝（source-copy）模板包含 `CalendarKeyMove` 与 `calendar_key_move`，但不内置日期运算逻辑；自行构建网格的应用可使用自身的日期库应用移动偏移。
+- 从 `focused` 推导月份可保留一个 Tab 停靠点。用 `focused().add_months(1)` 或 `focused().add_months(-1)` 更新焦点日期，即可浏览相邻月份并保留原有选择。CLI 源码副本也包含日期运算函数。
 - 移动到禁用日期上会导致目标变为无法接收焦点的禁用按钮；若有需要，请在应用逻辑中跳过禁用日期。
 
 ## 无障碍说明

@@ -23,8 +23,8 @@ src/components/ui/calendar_grid.rs
 `CalendarPrimitiveDay`, `CalendarRangeState`, `CalendarKeyMove`,
 `calendar_month_grid`, `calendar_move_date`, `calendar_range_state`,
 `days_in_month`, and `is_leap_year`. The examples on this page build in a
-copied app with `use crate::components::ui::calendar::{...}` in place of
-`use dioxus_shadcn::{...}`.
+copied app. The source tab imports the calendar parts from `calendar`,
+`use_density` from `density` and `UiDensity` from `utils`.
 
 ## Crate Feature
 
@@ -79,15 +79,11 @@ The visible month, focused date, and selected date stay controlled by the app.
 Pass `on_key_move` to every day to make the grid keyboard-managed:
 
 ```rust
-let mut month = use_signal(|| CalendarMonth::unchecked(2026, 10));
 let mut focused = use_signal(|| CalendarDate::unchecked(2026, 10, 15));
 let mut selected = use_signal(|| None::<CalendarDate>);
-let mut move_focus = move |date: CalendarDate| {
-  focused.set(date);
-  month.set(CalendarMonth::unchecked(date.year, date.month));
-};
+let month = CalendarMonth::unchecked(focused().year, focused().month);
 
-// Inside the week loop over `calendar_month_grid(month(), ...)`:
+// Inside the week loop over `calendar_month_grid(month, ...)`:
 rsx! {
   CalendarDay {
     date: day.date,
@@ -95,11 +91,11 @@ rsx! {
     outside_month: day.outside_month,
     focused: day.date == focused(),
     on_key_move: move |key_move| {
-      move_focus(calendar_move_date(focused(), key_move, CalendarWeekday::Sunday));
+      focused.set(calendar_move_date(day.date, key_move, CalendarWeekday::Sunday));
     },
     on_select: move |date| {
       selected.set(Some(date));
-      move_focus(date);
+      focused.set(date);
     },
     "{day.date.day}"
   }
@@ -119,9 +115,9 @@ rsx! {
   requests. Repeating Home or End leaves no pending move for a later
   dropdown or wheel change. Standalone days share one fallback per app.
 - `CalendarNavButton` accepts `onclick` for month navigation.
-- Source-copy templates include `CalendarKeyMove` and `calendar_key_move` but
-  not date arithmetic; apps that build the grid themselves apply the move with
-  their own date code.
+- Deriving the month from `focused` keeps one Tab stop in view. To browse
+  without changing the selection, set `focused` to `focused().add_months(1)`
+  or `focused().add_months(-1)`. The CLI copy includes the date helpers.
 - Moving onto a disabled date leaves focus on a disabled button, which cannot
   take focus. Skip disabled dates in the app when that matters.
 
