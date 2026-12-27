@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 4 tasks complete (M237).
-- Next: M237.2a, preserve multiline height in Touch.
+- Active plan: 3 of 4 tasks complete (M237).
+- Next: M237.3, verify exported theme settings in consumer projects.
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
@@ -47,8 +47,13 @@ from `5150886b` and the [completion criteria](#completion-criteria).
     the palette jump, draft retention, EN/ZH controls and 468 narrow routes.
     Clippy, CSS and docs passed. WebKit touch at 320/375/768/1366 px
     revealed a multiline sizing issue and a platform corner difference.
-- TODO M237.2a Preserve multiline height in Touch and explain native corners.
+- DONE M237.2a Preserve multiline height in Touch and explain native corners.
   - Check Sm, Md, Lg, user overrides and both engines before export.
+  - DONE (`2742a0de`). The Touch SSR test first failed with missing size
+    classes. Chromium and WebKit measured 64, 96 and 128 px on both finishes
+    and 44 px for the app override after the fix. `npm run verify:scoped-css`,
+    `npm run verify:site -- --navigation`, parity, registry, generated
+    fixtures, workspace tests, Clippy and `npm run verify` passed.
 - TODO M237.3 Export the selected theme and verify adoption.
   - Check clipboard text and compile a consumer using the copied settings.
     Verify the optimized Pages artifact and record the results.
