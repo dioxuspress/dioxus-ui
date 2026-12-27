@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M250).
-- Next: M250.1
+- Active plan: 1 of 3 tasks complete (M250).
+- Next: M250.2
 - Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
@@ -42,8 +42,13 @@
 Follow [RFC 0105](docs/rfcs/0105-theme-picker-and-toolbar.md) from
 `ef748e25` and the [completion criteria](#completion-criteria).
 
-- TODO M250.1 Make the bilingual theme picker work outside the site.
+- DONE M250.1 Make the bilingual theme picker work outside the site.
   - Check the header, persistence, wrapping, keyboard and both Web installs.
+  - DONE (`256bbfcc`). The previous clipboard app panicked on a missing
+    theme context. Both verify:example-installs modes now pass under
+    strict CSP. Chromium and WebKit passed the navigation test. Chrome
+    and WebKit also followed OS changes and fit a 64-character preset.
+    Both Clippy targets, site tests and npm run verify:docs passed.
 - TODO M250.2 Keep short Toolbar actions and toggles clickable in Touch.
   - Verify all nine points in both installs and return to Comfortable.
 - TODO M250.3 Connect the bilingual Toolbar to a canvas and history.
