@@ -11,7 +11,7 @@ dxui add hover-3d
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["hover-3d"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["hover-3d"] }
 ```
 
 ## API Surface
@@ -37,4 +37,7 @@ rsx! {
 
 ## Accessibility Notes
 
-The 3×3 pointer zone grid is marked `aria-hidden="true"` and does not add keyboard traps. Use `Hover3D` for non-interactive showcase cards or keep primary actions outside the tilt overlay.
+In the development version pointer movement over the wrapper selects one of
+nine zones. Links and buttons inside the card receive pointer and keyboard
+input directly. Touch skips tilt. System reduced motion or an ancestor with
+`data-dxui-motion="off"` suppresses both tilt and shine.

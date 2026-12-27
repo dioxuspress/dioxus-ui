@@ -1,0 +1,155 @@
+#!/usr/bin/env node
+// Compare real SSR markup under broad and scoped Tailwind scans in the same app.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
+import { transform } from "lightningcss";
+import { launchBrowser } from "./browser-check-support.mjs";
+import { compilePreviewCss } from "./preview-tailwind.mjs";
+
+const env = { ...process.env, CARGO_NET_OFFLINE: "true" };
+const built = execFileSync("cargo", ["build", "-p", "dioxus-shadcn-cli", "--message-format=json"], { env, encoding: "utf8" });
+const cli = built.trim().split("\n").map(JSON.parse).find((item) => item.target?.name === "dxui" && item.executable).executable;
+const browser = await launchBrowser("scripts/scoped-css-verify.mjs");
+const root = mkdtempSync(join(tmpdir(), "dxui-styles-"));
+const input = join(root, "assets/dioxus-shadcn.css");
+const run = (command, ...args) => execFileSync(command, args, { cwd: root, env, encoding: "utf8" });
+const size = (css) => gzipSync(transform({ filename: "app.css", code: Buffer.from(css), minify: true }).code, { level: 9 }).length;
+
+async function styles(css, html) {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<!doctype html><style>${css}</style>${html}`);
+    // Snapshot both spinners at the same frame, keeping the animation name.
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+    });
+    return await page.locator("body *").evaluateAll((nodes) => nodes.map((node) => {
+      const style = getComputedStyle(node);
+      return Object.fromEntries(["display", "position", "width", "height", "minHeight", "padding",
+        "color", "backgroundColor", "borderRadius", "boxShadow", "transform", "rotate",
+        "opacity", "perspective", "fontSize", "animationName", "gap", "gridTemplateColumns"]
+        .map((name) => [name, style[name]]));
+    }));
+  } finally {
+    await page.close();
+  }
+}
+
+const button = 'DensityProvider { density: UiDensity::Touch, Button { loading: true, class: "bg-red-500 px-[23px]", "Saving" } }';
+const interactive = `Dialog { default_open: true, DialogOverlay {} DialogContent { DialogTitle { "Edit" } } }
+  DensityProvider { density: UiDensity::Touch,
+    Swap { active: true, effect: SwapEffect::Rotate, on: rsx! { "On" }, off: rsx! { "Off" } }
+  }
+  DatePicker { default_open: true, DatePickerTrigger { "Due" }
+    DatePickerContent { Calendar { CalendarHeader { CalendarCaption { "March" } } } }
+  }`;
+
+async function compare(name, features, body) {
+  const mixed = name === "mixed";
+  writeFileSync(join(root, "Cargo.toml"), `[package]
+name = "dxui-style-check"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+dioxus = "0.7"
+dioxus-ssr = "0.7"
+dioxus-shadcn = { path = "vendor/crates/dioxus-shadcn", features = ${JSON.stringify(features)} }
+${mixed ? 'serde = "1"' : ''}
+`);
+  writeFileSync(join(root, "src/main.rs"), `use dioxus::prelude::*;
+use dioxus_shadcn::*;
+${mixed ? "pub mod components { pub mod ui; } mod blocks; use blocks::login::LoginBlock;" : ""}
+fn app() -> Element { rsx! { ${body} } }
+fn main() {
+  let mut dom = VirtualDom::new(app);
+  dom.rebuild_in_place();
+  dom.rebuild_in_place();
+  print!("{}", dioxus_ssr::render(&dom));
+}
+`);
+  if (mixed) run(cli, "add", "login");
+  const html = run("cargo", "run", "--quiet");
+  run(cli, "init", "--crate");
+  const broad = await compilePreviewCss(input, root);
+  run(cli, "init", "--crate", "--scoped");
+  const scoped = await compilePreviewCss(input, root);
+  const expected = await styles(broad, html);
+  const actual = await styles(scoped, html);
+  assert.ok(actual.length > 0);
+  assert.deepEqual(actual, expected, name);
+  const raised = `<main data-dxui-surface="raised">${html}</main>`;
+  const selected = await styles(scoped, raised);
+  assert.deepEqual(selected, await styles(broad, raised), name);
+  const current = readFileSync(input, "utf8");
+  const legacy = current.replace(/\/\* Optional raised surfaces[^]*?\n\}\n/, "");
+  assert.notEqual(legacy, current);
+  writeFileSync(input, legacy);
+  const fallback = await styles(await compilePreviewCss(input, root), raised);
+  writeFileSync(input, current);
+  assert.deepEqual(fallback.slice(1), actual, "an older stylesheet keeps the default appearance");
+  if (name === "button") {
+    assert.ok(size(scoped) < size(broad));
+    assert.ok(broad.includes(".rotate-90 {") && !scoped.includes(".rotate-90 {"));
+    assert.equal(actual[0].minHeight, "48px");
+    assert.ok(actual[0].padding.includes("23px"));
+    assert.equal(actual[1].animationName, "spin");
+    assert.equal(selected[1].borderRadius, "10px");
+    assert.equal(actual[0].borderRadius, "6px");
+    assert.ok(broad.includes("var(--shadow-lg)") && !scoped.includes("var(--shadow-lg)"));
+  } else if (mixed) {
+    assert.ok(html.includes("Sign in"));
+    assert.ok(actual.some((style) => style.display === "grid"));
+  } else {
+    assert.ok(selected.some((node) => node.position === "fixed" && node.borderRadius === "20px"));
+    assert.equal(html.match(/role="dialog"/g)?.length, 2);
+    assert.ok(html.includes("March") && html.includes('aria-pressed="true"'));
+    assert.ok(actual.some((style) => style.position === "fixed"));
+    const swap = actual.findIndex((style) => style.perspective === "600px");
+    assert.equal(actual[swap].minHeight, "44px");
+    const valid = readFileSync(input, "utf8");
+    writeFileSync(input, valid.replace(/^@source .*\/density\.rs";\n/m, ""));
+    const broken = await styles(await compilePreviewCss(input, root), html);
+    assert.notEqual(broken[swap].minHeight, "44px", "automatic scan masked a missing helper");
+    writeFileSync(input, valid);
+    assert.ok(scoped.includes(".rotate-90 {"));
+  }
+  console.log(name, actual.length, "elements, CSS gzip", size(broad), "broad,", size(scoped), "scoped");
+}
+
+try {
+  mkdirSync(join(root, "src"));
+  copyFileSync("Cargo.lock", join(root, "Cargo.lock"));
+  symlinkSync(resolve("node_modules"), join(root, "node_modules"), "junction");
+  // Exercise auto-discovery of an actual in-tree path dependency.
+  const vendor = join(root, "vendor");
+  for (const name of ["dioxus-shadcn", "dioxus-shadcn-core", "dioxus-shadcn-primitives"]) {
+    cpSync(join("crates", name), join(vendor, "crates", name), { recursive: true });
+  }
+  const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
+  writeFileSync(join(vendor, "Cargo.toml"), manifest);
+  await compare("button", ["button"], button);
+  await compare("interactive", ["dialog", "swap", "date-picker"], interactive);
+  await compare("mixed", ["button"], button + " LoginBlock {}");
+  // A path upgrade must replace old paths, even with an existing copy.
+  const library = join(vendor, "crates/dioxus-shadcn");
+  const updated = join(vendor, "crates/ui-next");
+  cpSync(library, updated, { recursive: true });
+  writeFileSync(join(updated, "Cargo.toml"), readFileSync(join(updated, "Cargo.toml"), "utf8")
+    .replace("version.workspace = true", 'version = "0.11.1"'));
+  const manifestPath = join(root, "Cargo.toml");
+  writeFileSync(manifestPath, readFileSync(manifestPath, "utf8").replace("crates/dioxus-shadcn", "crates/ui-next"));
+  const report = run(cli, "init", "--crate", "--scoped");
+  const upgraded = readFileSync(input, "utf8");
+  assert.ok(report.includes("0.11.1") && upgraded.includes("/ui-next/src/button.rs") && !upgraded.includes("/dioxus-shadcn/src"));
+} finally {
+  await browser.close();
+  rmSync(root, { recursive: true, force: true });
+}

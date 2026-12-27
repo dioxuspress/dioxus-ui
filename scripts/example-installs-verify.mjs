@@ -1,0 +1,341 @@
+#!/usr/bin/env node
+// Each Cargo invocation has one example and exactly its declared features.
+// Sharing a target cache is safe. A single workspace build would unify features.
+import { execFileSync, spawnSync } from "node:child_process";
+import assert from "node:assert/strict";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { sourceCopies, versionRequirement } from "./docs-catalog-builder.mjs";
+
+const { examples: all, roots } = sourceCopies();
+const wiring = "pub mod components {\n  pub mod ui;\n}\n\n";
+const selected = new Set(process.argv.slice(2));
+const runWeb = selected.delete("--run");
+const customize = selected.delete("--customize");
+const clipboard = selected.delete("--clipboard") || runWeb;
+const sourceCopy = selected.delete("--copy");
+if (customize && (!runWeb || [...selected].some((name) => !["dialog_form", "data_table_users"].includes(name)))) {
+  throw new Error("--customize requires --run with the Dialog form or Data Table users");
+}
+const screens = { dashboard: "DashboardBlock", landing: "LandingBlock" };
+const blocks = sourceCopy && runWeb
+  ? roots.filter(({ module, block }) => block && selected.has(module) && Object.hasOwn(screens, module))
+  : [];
+if (runWeb && !selected.size) {
+  selected.add("dialog_form");
+  selected.add("data_table_users");
+}
+for (const name of selected) {
+  if (![...all, ...blocks].some((example) => example.module === name)) throw new Error(`Unknown example: ${name}`);
+}
+const examples = all.filter(({ module, slug }) =>
+  selected.size ? selected.has(module) : !clipboard || ["dialog", "data-table"].includes(slug),
+);
+const version = versionRequirement();
+
+async function copiedExamples() {
+  const { launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } = await import("./browser-check-support.mjs");
+  const { expect } = await import("@playwright/test");
+  const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45251 });
+  const browser = await launchBrowser("scripts/example-installs-verify.mjs");
+  const copied = new Map();
+  try {
+    await server.ready();
+    const page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
+    const csp = await watchCspViolations(page);
+    const copy = async (button, code) => {
+      const text = await code.textContent();
+      await page.evaluate(() => navigator.clipboard.writeText("pending"));
+      await button.click();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+      return text;
+    };
+    for (const lang of ["en", "zh"]) {
+      await page.goto(`${server.url}/docs/getting-started?lang=${lang}`);
+      const guide = page.locator(`[data-site-lang="${lang}"] main [data-site-page="getting-started"]`);
+      await expect(guide.locator("code.language-bash").first()).toContainText(`cargo install dioxus-shadcn-cli --version "${version}"`);
+      await expect(guide.locator("code.language-toml").first()).toContainText(`version = "${version}"`);
+      const feature = guide.locator("[data-guide-web-feature]");
+      const web = await copy(feature.locator("[data-site-copy]"), feature.locator("pre code"));
+      assert.equal(web, '[features]\nweb = ["dioxus/web"]');
+      assert.deepEqual(await csp.violations(), []);
+      for (const slug of new Set(examples.map((example) => example.slug))) {
+        await page.goto(`${server.url}/components/${slug}?lang=${lang}`);
+        await page.locator(`[data-site-lang="${lang}"] main [data-component="${slug}"]`).waitFor();
+        const bare = page.locator("[data-site-install] pre code.language-toml");
+        await expect(bare).toHaveText(`dioxus-shadcn = { version = "${version}", default-features = false, features = ["${slug}"] }`);
+        for (const example of examples.filter((example) => example.slug === slug)) {
+          const { module, features } = example;
+          const card = page.locator(`[data-example-module="${module}"]`);
+          if (sourceCopy) {
+            const mode = card.locator('[data-example-mode="source"]');
+            await expect(mode).toBeVisible();
+            if (await mode.getAttribute("aria-pressed") !== "true") await mode.click();
+            await expect(page.locator('[data-example-mode="source"][aria-pressed="false"]')).toHaveCount(0);
+          }
+          const setup = card.locator("[data-example-cargo]");
+          if (module === "dialog_form") {
+            await card.locator("[data-site-density-controls] button").last().click();
+          }
+          await expect(setup.locator("summary")).toBeVisible();
+          await setup.locator("summary").click();
+          const cargo = setup.locator("[data-example-manifest]");
+          const manifest = await copy(cargo.locator("[data-site-copy]"), cargo.locator("pre code"));
+          if (sourceCopy) {
+            const shell = setup.locator("[data-example-commands]");
+            const commands = await copy(shell.locator("[data-site-copy]"), shell.locator("pre code"));
+            assert.equal(commands, `dxui init\ndxui add ${features.join(" ")}`, module);
+            assert.equal(manifest, sourceManifest(example), module);
+          } else {
+            assert.ok(manifest.includes(`version = "${version}"`), module);
+            assert.deepEqual(JSON.parse(/^features = (.+)$/m.exec(manifest)[1]), features, module);
+            assert.ok(manifest.endsWith(webManifest(example.web)), module);
+          }
+          const main = setup.locator("[data-example-entry]");
+          const entry = await copy(main.locator("[data-site-copy]"), main.locator("pre code"));
+          assert.ok(entry.includes(example.demo), module);
+          if (module === "dialog_form") {
+            assert.match(entry, /UiDensity::Touch/);
+          }
+          await card.getByRole("tab", { name: lang === "zh" ? "代码" : "Code", exact: true }).first().click();
+          const source = card.locator("[data-site-example-source]");
+          const body = await copy(source.locator("..").locator("[data-site-copy]"), source);
+          assert.equal(body, sourceCopy ? wiring + example.body : readFileSync(`site/src/examples/${module}.rs`, "utf8"), module);
+          const recipe = { manifest, body, entry, web };
+          if (lang === "zh") assert.deepEqual(recipe, copied.get(module), module);
+          copied.set(module, recipe);
+        }
+        assert.deepEqual(await csp.violations(), []);
+      }
+    }
+    return copied;
+  } finally {
+    await browser.close();
+    await server.stop();
+  }
+}
+
+function webManifest(lines) {
+  return lines.length ? `\n\n[target.'cfg(target_arch = "wasm32")'.dependencies]\n${[...new Set(lines)].join("\n")}` : "";
+}
+
+function sourceManifest({ script, web = [] }) {
+  const dependencies = script ? ['serde_json = "1"', 'wasm-bindgen = "0.2"', ...web] : web;
+  return '[dependencies]\ndioxus = "0.7"' + (script ? '\nserde = "1"' : "") + webManifest(dependencies);
+}
+
+function buildCli() {
+  const output = execFileSync("cargo", ["build", "-p", "dioxus-shadcn-cli", "--message-format=json"], { encoding: "utf8" });
+  return output.trim().split("\n").map((line) => JSON.parse(line)).find((item) => item.target?.name === "dxui" && item.executable).executable;
+}
+
+function blockRecipe(block) {
+  const { module } = block;
+  return {
+    manifest: sourceManifest(block),
+    web: '[features]\nweb = ["dioxus/web"]',
+    body: wiring + "pub mod blocks;\nuse dioxus::prelude::*;",
+    entry: `fn main() {
+  dioxus::launch(|| rsx! {
+    document::Stylesheet { href: asset!("/assets/app.css") }
+    blocks::${module}::${screens[module]} {}
+  });
+}`,
+  };
+}
+
+async function checkCustomization(page, module) {
+  const { expect } = await import("@playwright/test");
+  const input = page.getByRole("textbox");
+  const colors = new Set();
+  for (const [theme, scheme] of [["nord", "light"], ["dracula", "dark"]]) {
+    await page.evaluate((name) => document.documentElement.dataset.theme = name, theme);
+    await expect(page.locator("html")).toHaveCSS("color-scheme", scheme);
+    await expect(input).toHaveCSS("border-radius", "13px");
+    await expect(input).toHaveCSS("padding-left", "19px");
+    colors.add(await input.evaluate(async (field) => {
+      await Promise.all(field.getAnimations().map((animation) => animation.finished));
+      return getComputedStyle(field).backgroundColor;
+    }));
+  }
+  assert.equal(colors.size, 2, "Input background must follow the theme");
+
+  const dialog = module === "dialog_form";
+  const controls = page.locator(dialog ? 'input, [role="dialog"]' : "input, tbody tr");
+  await expect(controls).toHaveCount(dialog ? 2 : 9);
+  const transitions = () => controls.evaluateAll((items) => items
+    .filter((item) => getComputedStyle(item).transitionProperty !== "none")
+    .map((item) => item.tagName));
+  assert.equal((await transitions()).length, await controls.count(), module + " normal transitions");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(await transitions(), [], module + " reduced motion");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => document.documentElement.dataset.dxuiMotion = "off");
+  assert.deepEqual(await transitions(), [], module + " local motion opt-out");
+}
+
+async function runApp(cwd, module, features, recipe) {
+  const { compilePreviewCss } = await import("./preview-tailwind.mjs");
+  const { accessibilityViolations, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+    await import("./browser-check-support.mjs");
+  const { expect } = await import("@playwright/test");
+  let body = recipe.body;
+  if (customize) {
+    const classes = "rounded-[13px] px-[19px]";
+    body = module === "dialog_form"
+      ? body.replace("Input {", `Input { class: "${classes}",`)
+      : body.replace('class: "max-w-xs"', `class: "max-w-xs ${classes}"`);
+    assert.notEqual(body, recipe.body, module);
+  }
+  writeFileSync(join(cwd, "src/main.rs"), `${body}\n${recipe.entry}\n`);
+  // Save the manifest first. Crate mode needs cargo metadata for @source.
+  execFileSync(cli, ["init"], { cwd });
+  if (sourceCopy) execFileSync(cli, ["add", ...features], { cwd });
+  if (customize) execFileSync(cli, ["theme", "add", "nord", "dracula"], { cwd });
+  copyFileSync("examples/web-demo/index.html", join(cwd, "index.html"));
+  mkdirSync(join(cwd, "node_modules"));
+  symlinkSync(join(process.cwd(), "node_modules/tailwindcss"), join(cwd, "node_modules/tailwindcss"), "junction");
+  const css = await compilePreviewCss(join(cwd, "assets/dioxus-shadcn.css"), cwd);
+  writeFileSync(join(cwd, "assets/app.css"), css);
+  const packageName = `dxui-${module.replaceAll("_", "-")}`;
+  const server = serveDioxusWebWithStrictCsp({ packageName, cwd, port: 45252 });
+  const browser = await launchBrowser("scripts/example-installs-verify.mjs");
+  try {
+    await server.ready();
+    const page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
+    const csp = await watchCspViolations(page);
+    await page.goto(server.url);
+    if (Object.hasOwn(screens, module)) {
+      await expect(page.locator("main")).toHaveCount(1);
+      await expect(page.getByRole("main")).toHaveCount(1);
+      await expect(page.locator("main")).toContainText(module === "dashboard" ? "Refund rate" : "Get early access");
+      // The stylesheet loads after the first render and starts color transitions.
+      await expect(page.locator("header").first()).toHaveCSS("display", "flex");
+      for (const dark of [false, true]) {
+        await setDarkTheme(page, dark);
+        assert.deepEqual(await accessibilityViolations(page), []);
+      }
+      if (module === "dashboard") {
+        const terms = page.locator("main dl dt");
+        await expect(terms).toHaveCount(4);
+        const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+        assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
+      }
+    } else if (module === "dialog_form") {
+      const trigger = page.getByRole("button", { name: "Rename project" });
+      await expect(trigger).toHaveCSS("min-height", "48px");
+      await trigger.click();
+      const dialog = page.getByRole("dialog", { name: "Rename project" });
+      await expect(dialog).toHaveCSS("position", "fixed");
+      if (customize) await checkCustomization(page, module);
+      await dialog.getByLabel("Name", { exact: true }).fill("Atlas");
+      await dialog.getByRole("button", { name: "Save" }).click();
+      await expect(dialog).toBeHidden();
+      await expect(page.getByText("Project: Atlas")).toBeVisible();
+      await expect(trigger).toBeFocused();
+    } else if (module === "countdown_sale") {
+      const clock = page.locator('span[role="timer"]');
+      await expect(clock).not.toHaveText(await clock.textContent());
+    } else if (module === "dialog_share") {
+      await page.evaluate(() => navigator.clipboard.writeText("pending"));
+      await page.getByRole("button", { name: "Share preview" }).click();
+      await page.getByRole("button", { name: "Copy", exact: true }).click();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await page.getByLabel("Preview URL").inputValue());
+      await expect(page.getByRole("status")).toContainText("Link ready to paste");
+    } else if (module === "data_table_users") {
+      const rows = page.locator("tbody tr");
+      await expect(rows).toHaveCount(4);
+      await expect(rows.first()).toContainText("Ada Lovelace");
+      if (customize) await checkCustomization(page, module);
+      await page.getByRole("button", { name: "Age" }).click();
+      await expect(rows.first()).toContainText("Grace Hopper");
+      await page.getByLabel("Filter names").fill("ada");
+      await expect(rows).toHaveCount(1);
+      const checkbox = page.getByRole("checkbox", { name: "Select Ada Lovelace" });
+      await expect(checkbox).toHaveCSS("appearance", "none");
+      await checkbox.click();
+      await expect(rows.first()).toHaveAttribute("data-selected", "true");
+      await expect(page.getByText("1 of 4 row(s) selected")).toBeVisible();
+    } else {
+      await expect(page.locator("#main > *").first()).toBeVisible();
+    }
+    assert.deepEqual(await csp.violations(), []);
+    console.log(`[${mode}] ${module} Web app passed under strict CSP${customize ? " with class overrides, both presets and motion off" : ""}`);
+  } finally {
+    await browser.close();
+    await server.stop();
+  }
+}
+
+const copied = clipboard && examples.length ? await copiedExamples() : null;
+const cli = (sourceCopy || runWeb) && buildCli();
+const standalone = sourceCopy && !clipboard && !selected.size ? roots : blocks;
+const mode = sourceCopy ? "copy" : "crate";
+const root = mkdtempSync(join(tmpdir(), "dxui-example-installs-"));
+const crate = join(process.cwd(), "crates/dioxus-shadcn");
+const failures = [];
+try {
+  let wasm = 0;
+  for (const example of [...examples, ...standalone]) {
+    const { module, demo, features, script, block } = example;
+    const cwd = join(root, demo ? "examples" : "roots", module);
+    mkdirSync(join(cwd, "src"), { recursive: true });
+    if (sourceCopy && !runWeb) {
+      execFileSync(cli, ["init"], { cwd });
+      execFileSync(cli, ["add", ...features], { cwd });
+    }
+    copyFileSync("Cargo.lock", join(cwd, "Cargo.lock"));
+    const recipe = runWeb && block ? blockRecipe(example) : copied?.get(module);
+    const path = `path = ${JSON.stringify(crate)}`;
+    const dependencies = sourceCopy ? recipe?.manifest ?? sourceManifest(example) : recipe
+      ? recipe.manifest.replace(`version = "${version}"`, path)
+      : `[dependencies]
+dioxus = "0.7"
+dioxus-shadcn = { ${path}, default-features = false, features = ${JSON.stringify(features)} }${webManifest(example.web)}`;
+    writeFileSync(join(cwd, "Cargo.toml"), `[package]
+name = "dxui-${module.replaceAll("_", "-")}"
+version = "0.0.0"
+edition = "${sourceCopy && !demo ? "2021" : "2024"}"
+
+[workspace]
+
+${dependencies}
+${runWeb ? recipe.web : ""}
+`);
+    if (runWeb) {
+      await runApp(cwd, module, features, recipe);
+      wasm++;
+      continue;
+    }
+    const source = recipe?.body ?? (sourceCopy
+      ? wiring + (example.body ?? (block ? "pub mod blocks;\n" : ""))
+      : readFileSync(`site/src/examples/${module}.rs`, "utf8"));
+    if (sourceCopy) assert.doesNotMatch(source, /^use dioxus_shadcn/m, module);
+    const checkDemo = demo ? `\nconst _: fn() -> dioxus::prelude::Element = ${demo};\n` : "";
+    writeFileSync(join(cwd, "src/lib.rs"), source + checkDemo);
+    const targets = [[]];
+    if (demo && (script || example.web.length || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source))) {
+      targets.push(["--target", "wasm32-unknown-unknown"]);
+    }
+    for (const target of targets) {
+      const result = spawnSync("cargo", ["check", "--quiet", "--offline", "--color", "never", ...target], {
+        cwd,
+        env: { ...process.env, CARGO_INCREMENTAL: "0", CARGO_TARGET_DIR: process.env.CARGO_TARGET_DIR || join(root, "target") },
+        encoding: "utf8",
+      });
+      if (result.error) throw result.error;
+      if (result.status !== 0) {
+        console.error(`[${mode}] ${module} (${features.join(", ")}) ${target.join(" ")}\n${result.stderr}`);
+        failures.push(module);
+        if (!result.stderr.includes("error[")) throw new Error(`${module}: Cargo check failed`);
+        break;
+      }
+      if (target.length) wasm++;
+    }
+  }
+  if (failures.length) throw new Error(`Isolated ${mode} installs failed: ${failures.join(", ")}`);
+  console.log(`Isolated ${mode} installs passed (${examples.length}/${all.length} examples, ${wasm} WASM, ${standalone.length} roots${copied ? ", EN/ZH clipboard" : ""}${clipboard ? ", strict CSP" : ""})`);
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}

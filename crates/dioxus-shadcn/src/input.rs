@@ -1,7 +1,7 @@
 //! Input: a styled single-line text field with an invalid state.
 use crate::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 
 /// Height and text scale of an [`Input`].
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -38,8 +38,8 @@ pub enum InputVariant {
   Soft,
 }
 
-const INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const INPUT_CORE_CLASS: &str = "flex w-full rounded-md border transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const INPUT_CORE_CLASS: &str = "flex w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const fn input_surface_class(variant: InputVariant, invalid: bool) -> &'static str {
   if invalid {
@@ -54,12 +54,14 @@ const fn input_surface_class(variant: InputVariant, invalid: bool) -> &'static s
     }
   } else {
     match variant {
-      InputVariant::Default => "bg-background border-input focus-visible:ring-ring",
+      InputVariant::Default => {
+        "bg-background border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+      }
       InputVariant::Ghost => {
-        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-input focus-visible:ring-ring"
+        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
       }
       InputVariant::Soft => {
-        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-input focus-visible:ring-ring"
+        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
       }
     }
   }
@@ -71,7 +73,7 @@ pub fn input_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
   };
 
   merge_classes(classes([Some(INPUT_BASE_CLASS), Some(invalid_class)]), class)
@@ -120,7 +122,13 @@ pub fn Input(
   #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
   let mut composing = use_signal(|| false);
-  let merged_user = with_density(density_control_class(use_density()), &class);
+  let density_class = match (use_density(), size) {
+    (UiDensity::Compact, InputSize::Md) => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] py-[var(--dxui-compact-inset,calc(var(--spacing)*2))]"
+    }
+    (density, _) => density_control_class(density),
+  };
+  let merged_user = with_density(density_class, &class);
   let class = if size == InputSize::Md && variant == InputVariant::Default {
     input_class(invalid, &merged_user)
   } else {
@@ -181,7 +189,6 @@ pub fn Input(
 mod tests {
   use super::*;
   use crate::density::DensityProvider;
-  use dioxus_shadcn_core::UiDensity;
 
   #[test]
   fn touch_raises_the_input_to_a_touch_target_and_the_app_class_wins() {
@@ -207,7 +214,7 @@ mod tests {
 
     assert_eq!(
       actual,
-      "flex h-10 rounded-md border bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 border-destructive focus-visible:ring-destructive w-64"
+      "flex h-10 rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 border-destructive focus-visible:ring-destructive w-64"
     );
     assert!(actual.contains("border-destructive focus-visible:ring-destructive"));
     assert!(actual.ends_with("w-64"));

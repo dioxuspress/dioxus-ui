@@ -10,19 +10,25 @@ pub fn FieldBasicDemo() -> Element {
     FieldGroup { class: "max-w-sm",
       Field {
         FieldLabel { r#for: "field-basic-email", "Email" }
-        Input { id: "field-basic-email", r#type: "email", placeholder: "you@example.com" }
-        FieldDescription { "We never share your email." }
+        Input {
+          id: "field-basic-email",
+          r#type: "email",
+          placeholder: "you@example.com",
+          "aria-describedby": "field-basic-email-hint",
+        }
+        FieldDescription { id: "field-basic-email-hint", "We never share your email." }
       }
       Field { invalid: too_short,
         FieldLabel { r#for: "field-basic-username", "Username" }
         Input {
           id: "field-basic-username",
           invalid: too_short,
+          "aria-describedby": too_short.then_some("field-basic-username-error"),
           value: username(),
           on_value_change: move |value| username.set(value),
         }
         if too_short {
-          FieldError { "Use at least 3 characters." }
+          FieldError { id: "field-basic-username-error", "Use at least 3 characters." }
         }
       }
       Field { disabled: true,

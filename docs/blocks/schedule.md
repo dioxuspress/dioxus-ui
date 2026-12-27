@@ -12,6 +12,8 @@ Components: Badge, Button, Calendar, Dialog, Field, Input.
 
 ## Behavior
 
+- The seven days wrap into rows when the block has too little room for
+  a full week across. The month calendar moves above the days on narrow screens.
 - `ScheduleBlock` takes `today`, a `CalendarDate`, which picks the first
   week shown and the highlighted column, and `on_create`, called with each
   `ScheduleEvent` (`id`, `title`, `day`, `start`, `end`) the dialog adds.

@@ -11,7 +11,7 @@ dxui add text-rotate
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["text-rotate"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["text-rotate"] }
 ```
 
 ## API Surface
@@ -34,4 +34,12 @@ rsx! {
 
 ## Accessibility Notes
 
-Inactive phrases are marked `aria-hidden="true"` so screen readers announce only the currently visible phrase. Set `index: Some(...)` for controlled playback or reduced-motion scenarios.
+Inactive phrases use `aria-hidden="true"`. Set `index: Some(...)` to control
+the active phrase. Use a button to set `interval_ms` to `0` to pause without
+losing the current position. Previously zero fell back to 2500 ms.
+
+Autoplay pauses on hover by default, while the document is hidden, when the
+system requests reduced motion or inside `data-dxui-motion="off"`. It waits a
+full interval on resume. The two motion preferences also suppress transitions
+on controlled changes. Refresh the `element-id` helper along with an existing
+source copy and rebuild your Tailwind CSS.

@@ -13,7 +13,7 @@ dxui add toolbar
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.10", default-features = false, features = ["toolbar"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["toolbar"] }
 ```
 
 ## API Surface

@@ -12,7 +12,7 @@ dxui add checkbox
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["checkbox"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["checkbox"] }
 ```
 
 ## API Surface
@@ -81,3 +81,6 @@ theme and every theme preset ([RFC 0057](../rfcs/0057-theme-presets.md)).
 
 Pair checkboxes with a visible label or accessible name. Keep checked state in
 application state so form and keyboard behavior remain predictable.
+
+`Checkbox` changes color immediately when the system requests reduced
+motion or an ancestor sets `data-dxui-motion="off"`.

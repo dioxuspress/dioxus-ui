@@ -12,7 +12,7 @@ dxui add swap
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["swap"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["swap"] }
 ```
 
 ## API Surface
@@ -47,3 +47,5 @@ Swap is a native button with `aria-pressed`, so assistive technology
 announces it as a toggle. The hidden layer is `aria-hidden`; when the layers
 are icons, name the button with `aria-label`. Motion stops under
 `prefers-reduced-motion` (see [RFC 0060](../rfcs/0060-input-components.md)).
+In the development version an ancestor with `data-dxui-motion="off"` also
+switches the two layers immediately, including Rotate and Flip.

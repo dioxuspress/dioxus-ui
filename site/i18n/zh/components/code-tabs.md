@@ -12,6 +12,8 @@
 
 ## 行为与交互
 
+同一组内每项的 `value` 必须唯一，可以使用中文、空格及标点。生成的 ID 保留 ASCII 字母、数字、`-` 和 `_`。其他字节由原来的连字符改为 `~HH` 编码。查找面板时请读取 `aria-controls` 并调用 `getElementById`。
+
 `CodeTabs` 持有当前选中的代码标签页，并将触发器与面板互相关联（参见 [RFC 0077](../../../../docs/rfcs/0077-component-owned-state.md)）。可通过 `default_value` 指定初始标签页，或通过 `value` 进行受控管理；无论哪种模式，`on_value_change` 都会接收每一次切换变更：
 
 ```rust

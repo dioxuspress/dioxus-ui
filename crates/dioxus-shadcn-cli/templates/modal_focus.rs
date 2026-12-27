@@ -13,7 +13,8 @@ use super::script::{Script, component_script};
 // `listenEscape` is set, a document-level keydown listener is attached
 // immediately (before the focus-settle animation frame) so Escape closes the
 // topmost modal even right after open or when focus has blurred outside.
-component_script!(modal_focus_scope_script = r#"
+component_script!(
+  modal_focus_scope_script = r#"
 export async function run(dioxus) {
   const [scopeId, locksScroll, listenEscape] = await dioxus.recv();
   const scope = document.querySelector(`[data-dxui-focus-scope="${scopeId}"]`);
@@ -46,14 +47,16 @@ export async function run(dioxus) {
   const selector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
   // Roving grids keep inactive items at tabindex -1; they are not Tab stops.
   const focusables = () =>
-    Array.from(scope.querySelectorAll(selector)).filter((el) => el.tabIndex >= 0 && el.getClientRects().length > 0);
+    Array.from(scope.querySelectorAll(selector)).filter((el) => el.tabIndex >= 0 && !el.closest("[inert], [hidden]") && el.getClientRects().length > 0);
   const onDocumentKeyDown = (event) => {
-    if (!listenEscape || event.key !== "Escape" || event.defaultPrevented) return;
-    if (!scope.isConnected || scope.hidden) return;
+    if (!listenEscape || event.key !== "Escape" || event.isComposing || event.defaultPrevented) return;
+    // Inside the scope Rust already handles the bubbling key. A second,
+    // asynchronous dismissal could reach the parent after the child closes.
+    if (!scope.isConnected || scope.hidden || scope.contains(event.target)) return;
     dioxus.send("escape");
   };
   const onKeyDown = (event) => {
-    if (event.key !== "Tab") return;
+    if (event.key !== "Tab" || event.defaultPrevented) return;
     const items = focusables();
     if (items.length === 0) {
       event.preventDefault();
@@ -99,7 +102,8 @@ export async function run(dioxus) {
   const focusLeft = active !== null && active !== document.body && !scope.contains(active);
   if (!focusLeft && previous instanceof HTMLElement && previous.isConnected) previous.focus();
 }
-"#);
+"#
+);
 
 /// Starts the modal focus scope each time `open` turns true, locking page
 /// scroll while it is open when `lock_scroll` is set.

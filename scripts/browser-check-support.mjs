@@ -7,7 +7,53 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { createRequire } from "node:module";
-import { chromium } from "@playwright/test";
+import { gzipSync } from "node:zlib";
+import { chromium, expect } from "@playwright/test";
+
+// Check the area a user can actually reach, including rounded or clipped edges.
+export function hitGrid(control) {
+  control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+  const box = control.getBoundingClientRect();
+  const points = [];
+  const misses = [];
+  for (const dx of [-21, 0, 21]) {
+    for (const dy of [-21, 0, 21]) {
+      const x = Math.floor(box.left + box.width / 2) + dx;
+      const y = Math.floor(box.top + box.height / 2) + dy;
+      const hit = document.elementFromPoint(x, y);
+      const label = hit?.closest("label");
+      if (!control.contains(hit) && label?.control !== control) misses.push([dx, dy]);
+      points.push([x, y]);
+    }
+  }
+  const name = control.ariaLabel || control.type || control.role || control.tagName;
+  return { name, width: box.width, height: box.height, points, misses };
+}
+
+export async function tapTargets(page, fields, controls) {
+  const failures = [];
+  for (const control of await controls.all()) {
+    const { points, misses, ...info } = await control.evaluate(hitGrid);
+    if (misses.length) failures.push({ ...info, misses: misses.length });
+  }
+  expect(failures, "44px touch area").toEqual([]);
+
+  await fields.evaluate((root) => {
+    root.addEventListener("click", (event) => {
+      window.lastTap = event.target.closest("input, button");
+      // Observe the trusted activation without opening the OS picker.
+      if (window.lastTap?.type === "color") event.preventDefault();
+    }, true);
+  });
+  for (const control of await controls.all()) {
+    const { points, name } = await control.evaluate(hitGrid);
+    for (const [x, y] of points) {
+      await page.evaluate(() => { window.lastTap = null; });
+      await page.touchscreen.tap(x, y);
+      expect(await control.evaluate((el) => window.lastTap === el), `${name} at ${x}, ${y}`).toBe(true);
+    }
+  }
+}
 
 const repoRoot = new URL("..", import.meta.url).pathname;
 const host = "127.0.0.1";
@@ -181,7 +227,7 @@ export async function setDarkTheme(page, dark) {
 // Lists visible text whose color falls below the WCAG AA contrast minimum
 // against its composited background: 4.5:1, or 3:1 for large text. Disabled
 // and faded elements are exempt. Runs in the page.
-export function lowContrastText() {
+export function lowContrastText({ switches } = {}) {
   const canvas = document.createElement("canvas");
   canvas.width = 1;
   canvas.height = 1;
@@ -216,6 +262,14 @@ export function lowContrastText() {
     return layers.reverse().reduce((below, layer) => over(layer, below), [255, 255, 255, 1]);
   };
   const failures = [];
+  if (switches) {
+    for (const control of document.querySelectorAll(switches)) {
+      const track = luminance(backgroundOf(control));
+      const thumb = luminance(backgroundOf(control.firstElementChild));
+      const ratio = (Math.max(track, thumb) + 0.05) / (Math.min(track, thumb) + 0.05);
+      if (ratio < 3) failures.push(`Switch ${control.dataset.state} thumb ${ratio.toFixed(2)}:1`);
+    }
+  }
   for (const element of document.querySelectorAll("body *")) {
     const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
     const rect = element.getBoundingClientRect();
@@ -293,11 +347,45 @@ const contentTypes = {
   ".woff2": "font/woff2",
 };
 
+// Serve real Pages files without an SPA fallback. Missing routes must
+// return the generated 404, including when the site lives in a subdirectory.
+export async function serveSitePages(root, base) {
+  const cache = new Map();
+  const server = createServer((request, response) => {
+    const pathname = new URL(request.url, "http://localhost").pathname;
+    const path = pathname.startsWith(base + "/") ? pathname.slice(base.length + 1) : null;
+    const asset = /^assets\/[\w.-]+$/.test(path);
+    const route = path !== null && /^(?:[\w-]+\/)*[\w-]*$/.test(path);
+    const file = asset ? path : route ? join(path, "index.html") : null;
+    const found = file && existsSync(join(root, file));
+    const key = found ? file : "404.html";
+    if (!cache.has(key)) {
+      const body = readFileSync(join(root, key));
+      const headers = {
+        "content-type": contentTypes[extname(key)] ?? "application/octet-stream",
+        "cache-control": key.endsWith(".html") ? "no-store" : "public, max-age=3600",
+        "content-encoding": "gzip",
+      };
+      if (key.endsWith(".html")) headers["content-security-policy"] = strictPolicy(body.toString());
+      cache.set(key, { body: gzipSync(body), headers });
+    }
+    const { body, headers } = cache.get(key);
+    response.writeHead(found ? 200 : 404, headers);
+    response.end(body);
+  });
+  server.listen(0, host);
+  await once(server, "listening");
+  return {
+    url: `http://${host}:${server.address().port}${base}`,
+    stop: () => new Promise((done) => server.close(done)),
+  };
+}
+
 // Builds one Dioxus Web package with `dx build` and serves the output from
 // a static server that sends every page with the strict policy. Unlike
 // `dx serve`, which in the release gate held the page request (RFC 0080
 // check, 2026-10-08), the static server answers at once.
-export function serveDioxusWebWithStrictCsp({ packageName, bin, port }) {
+export function serveDioxusWebWithStrictCsp({ packageName, bin, port, cwd = repoRoot }) {
   const url = `http://${host}:${port}`;
   let server = null;
   return {
@@ -308,7 +396,7 @@ export function serveDioxusWebWithStrictCsp({ packageName, bin, port }) {
       }
       const args = ["build", "--web", "--package", packageName, ...(bin ? ["--bin", bin] : [])];
       if (process.argv.includes("--fat-binary")) args.push("--fat-binary");
-      const build = spawnSync("dx", args, { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+      const build = spawnSync("dx", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
       const output = `${build.stdout ?? ""}${build.stderr ?? ""}`;
       // dx ends a build with `path="<public dir>"`; its log has color codes.
       const root = [...output.replace(/\x1b\[[0-9;]*m/g, "").matchAll(/path="([^"]+)"/g)].at(-1)?.[1];

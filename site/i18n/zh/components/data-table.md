@@ -24,3 +24,5 @@
 ## 无障碍说明
 
 请在 `DataTableContainer` 内使用语义化的 `Table` 部件或原生表格标记。排序表头映射为 `aria-sort`，选中行映射为 `data-selected`，隐藏单元格使用 `hidden` 属性，加载状态内容使用 `role="status"`。筛选、键盘快捷键、异步数据加载与虚拟滚动仍由应用自行管理。
+
+系统开启“减少动态效果”或祖先元素设置 `data-dxui-motion="off"` 时，`DataTableRow` 的颜色变化会立即生效。

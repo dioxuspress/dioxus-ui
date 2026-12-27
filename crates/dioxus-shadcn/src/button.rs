@@ -29,17 +29,27 @@ impl ButtonVariant {
   /// The variant's color and hover classes.
   pub const fn class(self) -> &'static str {
     match self {
-      Self::Primary => "bg-primary text-primary-foreground hover:bg-primary/90",
-      Self::Secondary => "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-      Self::Destructive => "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-      Self::Outline => "border border-input bg-background hover:bg-accent",
+      Self::Primary => {
+        "bg-primary text-primary-foreground hover:bg-[color:color-mix(in_oklab,var(--primary)_var(--dxui-fill,90%),transparent)]"
+      }
+      Self::Secondary => {
+        "bg-secondary text-secondary-foreground hover:bg-[color:color-mix(in_oklab,var(--secondary)_var(--dxui-fill,80%),transparent)]"
+      }
+      Self::Destructive => {
+        "bg-destructive text-destructive-foreground hover:bg-[color:color-mix(in_oklab,var(--destructive)_var(--dxui-fill,90%),transparent)]"
+      }
+      Self::Outline => {
+        "border border-[color:var(--dxui-edge,var(--input))] bg-background hover:bg-accent"
+      }
       Self::Ghost => "bg-transparent hover:bg-accent",
       Self::Link => {
         "bg-transparent text-foreground decoration-primary underline-offset-4 hover:underline"
       }
-      Self::Soft => "bg-primary/10 text-foreground hover:bg-primary/20",
+      Self::Soft => {
+        "bg-primary/10 text-foreground hover:bg-[color:color-mix(in_oklab,var(--primary)_var(--dxui-tint,20%),transparent)]"
+      }
       Self::Dash => {
-        "border border-dashed border-input bg-background text-foreground hover:bg-accent"
+        "border border-dashed border-[color:var(--dxui-edge,var(--input))] bg-background text-foreground hover:bg-accent"
       }
     }
   }
@@ -80,9 +90,10 @@ impl ButtonSize {
   }
 }
 
-const BUTTON_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50";
-const BUTTON_SPINNER_CLASS: &str = "me-2 inline-block size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent";
-const BUTTON_COMPACT_SPINNER_CLASS: &str = "me-1.5 inline-block size-3 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent";
+const BUTTON_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] font-medium transition-[background-color,color,border-color,box-shadow] duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none disabled:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,currentColor)] focus-visible:ring-offset-[length:var(--dxui-offset,0px)] focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
+const BUTTON_DEPTH_CLASS: &str = "shadow-[shadow:var(--dxui-depth-action,0_0_transparent)] enabled:hover:[--dxui-depth-action:var(--dxui-depth-hover)] enabled:active:[--dxui-depth-action:var(--dxui-depth-pressed)]";
+const BUTTON_SPINNER_CLASS: &str = "me-2 inline-block size-4 shrink-0 animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-2 border-current border-t-transparent";
+const BUTTON_COMPACT_SPINNER_CLASS: &str = "me-1.5 inline-block size-3 shrink-0 animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-2 border-current border-t-transparent";
 
 /// Classes for the button: base classes, the variant's, the size's, a minimum
 /// height for `density` (and a minimum width at Touch), then `class` merged over them.
@@ -94,15 +105,38 @@ pub fn button_class(
   density: UiDensity,
   class: &str,
 ) -> String {
+  let size_class = match (density, size) {
+    (UiDensity::Compact, ButtonSize::Md) => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] px-4 text-sm"
+    }
+    (UiDensity::Compact, ButtonSize::Icon) => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] w-[var(--dxui-compact-height,calc(var(--spacing)*10))]"
+    }
+    _ => size.class(),
+  };
   let density_class = match density {
     UiDensity::Compact if size == ButtonSize::Xs => None,
     UiDensity::Compact => Some("min-h-8"),
     UiDensity::Comfortable => None,
-    UiDensity::Touch => Some("min-h-12 min-w-11"),
+    // A 44 px wide rounded button loses the corners of the Touch target.
+    UiDensity::Touch => Some("min-h-12 min-w-[var(--dxui-touch-width,calc(var(--spacing)*11))]"),
   };
 
+  let depth = match variant {
+    ButtonVariant::Primary
+    | ButtonVariant::Secondary
+    | ButtonVariant::Destructive
+    | ButtonVariant::Outline => Some(BUTTON_DEPTH_CLASS),
+    ButtonVariant::Link | ButtonVariant::Ghost | ButtonVariant::Soft | ButtonVariant::Dash => None,
+  };
   merge_classes(
-    classes([Some(BUTTON_BASE_CLASS), Some(variant.class()), Some(size.class()), density_class]),
+    classes([
+      Some(BUTTON_BASE_CLASS),
+      Some(variant.class()),
+      Some(size_class),
+      density_class,
+      depth,
+    ]),
     class,
   )
 }
@@ -180,7 +214,7 @@ mod tests {
       button_class(ButtonVariant::Destructive, ButtonSize::Lg, UiDensity::Touch, "w-full");
 
     assert!(actual.contains(BUTTON_BASE_CLASS));
-    assert!(actual.contains("bg-destructive text-destructive-foreground hover:bg-destructive/90"));
+    assert!(actual.contains("bg-destructive text-destructive-foreground hover:bg-[color:color-mix(in_oklab,var(--destructive)_var(--dxui-fill,90%),transparent)]"));
     assert!(actual.contains("h-12 px-6 text-base"));
     assert!(actual.contains("min-h-12"));
     assert!(actual.ends_with("w-full"));
@@ -200,7 +234,9 @@ mod tests {
     let actual = button_class(ButtonVariant::Primary, ButtonSize::Md, UiDensity::Comfortable, "");
 
     assert!(actual.contains("bg-primary"));
-    assert!(actual.contains("hover:bg-primary/90"));
+    assert!(actual.contains(
+      "hover:bg-[color:color-mix(in_oklab,var(--primary)_var(--dxui-fill,90%),transparent)]"
+    ));
     assert!(!actual.contains("{}"));
   }
 

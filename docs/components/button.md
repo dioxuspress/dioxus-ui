@@ -11,7 +11,7 @@ dxui add button
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["button"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["button"] }
 ```
 
 ## API Surface
@@ -23,9 +23,10 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["button
 - `DensityProvider`, `use_density`, `UiDensity`
 
 `ButtonVariant::Link` draws foreground-colored text with a primary underline
-on hover, and `ButtonVariant::Soft` / `ButtonVariant::Dash` pair subtle tinted
-or dashed borders with `text-foreground` so every variant stays readable across
-all theme presets ([RFC 0057](../rfcs/0057-theme-presets.md)). Setting
+on hover. `ButtonVariant::Soft` and `ButtonVariant::Dash` use `text-foreground`
+on a tinted fill or with a dashed border ([RFC 0057](../rfcs/0057-theme-presets.md)).
+On Valentine, the default Soft hover tint measured 4.21:1. The development
+version's raised surface reduces that tint to 12% for contrast. Setting
 `loading: true` disables the button, sets `aria-busy="true"`, and prepends an
 inline spinner (`size-3` at `Xs` and `IconSm`, `size-4` otherwise).
 
@@ -44,6 +45,12 @@ button. Inside a form the button keeps the native `submit` type; pass
 `r#type: "button"` for a button that should not submit.
 
 ## Density
+
+In the development version, put `data-dxui-surface="raised"` on a wrapper
+with the current token stylesheet to try the density changes. Compact
+uses 32 px for Md and Icon. Touch uses a 48 px minimum in both dimensions
+so even a small rounded icon button keeps a 44 px hit area. Xs stays 28 px
+high outside Touch. Removing the attribute restores the original sizes.
 
 `Button` takes its density from the nearest `DensityProvider`
 ([RFC 0078](../rfcs/0078-touch-density.md)), `Comfortable` without one. Under
@@ -64,6 +71,12 @@ density to `button_class(variant, size, use_density(), "")`. Every
 interactive component follows the provider the same way.
 
 ## Accessibility Notes
+
+In the development version, a raised button changes depth over 135 ms.
+Set `--dxui-duration-fast` and `--dxui-ease` to change the timing.
+Set `data-dxui-motion="off"` on an ancestor to stop transitions and the
+spinner. The system reduced motion setting does the same. Keep a label
+such as “Saving” alongside the busy indicator.
 
 Use `disabled` for unavailable actions. Icon-only buttons should provide an
 accessible label, such as `aria-label`, through the consuming app.

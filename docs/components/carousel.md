@@ -14,7 +14,7 @@ dxui add carousel
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["carousel"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["carousel"] }
 ```
 
 ## API Surface
@@ -62,7 +62,8 @@ rsx! {
   selects its slide and sets `aria-current` while it is selected.
 - Each item translates by `index` times its own size, so `basis-1/2` and other
   multi-item views work without measurement. The transition is turned off for
-  reduced motion.
+  reduced motion. The development version also disables slide and control
+  transitions inside `data-dxui-motion="off"`. The selected index still changes.
 - `CarouselContent` sets the index as the `--dxui-carousel-index` style
   property, which merges with a passed `style`. Items own the `transform`
   style.

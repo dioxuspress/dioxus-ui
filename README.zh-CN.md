@@ -47,21 +47,40 @@ dioxus-ui/
 │  └─ fullstack-hydration/       # 全栈 SSR + 水合一致性验证示例
 ├─ site/                         # 在线组件展示站源码（ui.dioxuspress.dev）
 └─ docs/
-   └─ rfcs/                      # 架构与交互规范 RFC（0001–0082）
+   └─ rfcs/                      # 架构与交互规范 RFC
 ```
 
 发布在 crates.io 上的简要使用说明位于 [crates/README.md](crates/README.md)；本文件面向仓库整体架构、使用方式与研发质量门禁说明。示例运行方式见 [examples/README.md](examples/README.md)。
 
 ## 快速使用
 
+试用完整示例时，打开 [Dialog](https://ui.dioxuspress.dev/components/dialog/)，
+选择 **Crate** 或 **拷贝源码**，在表单示例下展开 **示例依赖**。
+复制该示例的配置、「代码」和 Web 入口。单独安装 Dialog 时无需引入表单用到的
+Button、Input 和 Label。
+
 ### 方式一：源码拷贝模式（Source-Copy Mode）
 
 ```bash
-cargo install dioxus-shadcn-cli
+cargo install dioxus-shadcn-cli --version "0.11"
 
 dxui init
 dxui add button dialog input
 ```
+
+开发版 CLI 支持显式选择模式。`dxui init --copy` 可在 Cargo 解析项目之前离线创建本地模块。
+`dxui init --crate` 要求当前应用依赖组件库，只刷新 Tailwind 扫描路径。两种模式都保留已有副本。
+使用已发布的 0.11.0 CLI 时，继续用 `dxui init` 自动识别。
+
+开发版可用 `dxui init --crate --scoped`，让 Tailwind 只扫描 Cargo 默认构建解析出的组件及其辅助模块。
+修改特性、升级依赖或移动项目后请重新运行。已有未标记的整库扫描行时，按提示检查并移除对应行。
+非默认特性构建请用 `dxui init --crate` 恢复整库扫描。详见[扫描说明](crates/README.md#scoped-scanning)。
+
+开发版还可运行 `dxui doctor`，只读检查安装模式、已解析的特性、源码模块及扫描路径。
+需有最新的 Cargo.lock 和本地依赖缓存。工作区内用 `--root` 指定应用目录。
+
+从 0.11.0 升级源码副本时，先用 `dxui diff` 检查差异，再一起更新 `class_merge.rs` 和
+`class_merge_table.rs`。新版索引改变了这两个文件之间的接口。已有副本可以继续成对使用。
 
 - `dxui add` 默认保留本地已修改过的组件文件，并逐一汇报每个文件是「新写入」「未变化」还是「因本地改动而保留」；如需强制覆盖模板，可显式传入 `dxui add button --overwrite`。
 - `dxui diff button` 会输出本地拷贝与当前 CLI 模板之间的 unified diff（存在差异或缺失时退出码为 `1`，可直接接入 CI 检查）；不带组件名运行 `dxui diff` 会自动扫描 `src/components/ui/mod.rs` 与 `src/blocks/mod.rs` 中声明的全部组件与区块。
@@ -142,6 +161,35 @@ div { class: "dark min-h-screen bg-background text-foreground", App {} }
 ```rust
 div { "data-theme": "nord", class: "min-h-screen bg-background text-foreground", App {} }
 ```
+
+#### 试用立体外观（开发版）
+
+使用开发版 crate 或同版本的组件副本，以及配套的 `dxui init` 样式表。在所选主题内为一组组件加上作用域。
+
+```rust
+div { "data-dxui-surface": "raised",
+  Card { class: "grid gap-4 p-6",
+    Input { "aria-label": "团队", value: "设计组" }
+    Button { "保存" }
+  }
+}
+```
+
+Button、Badge、Card、Input、Switch 和 Dialog 会一起切换，移除属性即可恢复原样。
+在该作用域内，`UiDensity::Compact` 将中号按钮、图标按钮和输入框的高度调整为 32 像素，
+Touch 按钮的宽高至少为 48 像素。
+旧样式表会保留原有外观，`dxui init` 会保留已编辑的令牌。已有项目可从[当前样式表](examples/web-demo/assets/preview.css)
+复制 `Optional raised surfaces` 区块到 Tailwind 输入文件，同步使用到的组件副本后重新编译 CSS。
+详见 [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md)。
+
+#### 动效偏好（开发版）
+
+Button、Switch、Dialog、TextRotate、Swap、Carousel、Hover3D、Skeleton、
+Spinner、Loading 和 Sonner 遵循系统减少动态效果设置。在祖先元素设置
+`data-dxui-motion="off"` 可单独关闭这一区域的效果。状态文字、键盘操作和
+应用计时仍然有效。更新依赖或组件副本后请重新构建 Tailwind，复制 Dialog 时
+一并更新 `modal_focus.rs`。时长变量、淡入写法与体积实测见
+[RFC 0090](docs/rfcs/0090-motion-and-lifecycle.md)。
 
 ### 方式二：Crate 依赖模式（Crate Mode）
 
@@ -254,7 +302,14 @@ npm run verify:release
 - [质量门禁说明](docs/quality-gates.md)
 - [组件完整目录](docs/components/README.md)
 - [组件预览站设计](docs/site.md)
-- [架构与交互 RFC 列表（0001–0082）](README.md#documentation)
+- [架构与交互 RFC 列表](README.md#documentation)
+- [当前规划与验收条件](TODOs.md#active-plan)
+
+基于 0.10.1 的五份提案仍在评审中，涉及[示例安装](docs/rfcs/0087-installable-examples.md)、
+[按需交付与 CLI 诊断](docs/rfcs/0088-selective-delivery.md)、
+[控件行为、密度与视觉设计](docs/rfcs/0089-control-behavior-and-visual-design.md)、
+[动效与生命周期](docs/rfcs/0090-motion-and-lifecycle.md)和
+[组件网站](docs/rfcs/0091-component-site.md)。提案中的新命令和 API 尚未发布。
 
 ## 开源协议
 

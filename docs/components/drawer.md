@@ -13,7 +13,7 @@ dxui add drawer
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["drawer"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["drawer"] }
 ```
 
 ## API Surface

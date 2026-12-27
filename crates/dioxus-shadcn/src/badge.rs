@@ -77,8 +77,7 @@ impl BadgeSize {
   }
 }
 
-const BADGE_BASE_CLASS: &str =
-  "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold transition-colors";
+const BADGE_BASE_CLASS: &str = "inline-flex items-center rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border px-2 py-0.5 text-xs font-semibold transition-colors";
 const BADGE_CORE_CLASS: &str = "inline-flex items-center border font-semibold transition-colors";
 
 const fn badge_tone_class(variant: BadgeVariant, style: BadgeStyle) -> &'static str {
@@ -129,7 +128,11 @@ pub fn badge_styled_class(
   pill: bool,
   class: &str,
 ) -> String {
-  let radius = if pill { "rounded-full" } else { "rounded-md" };
+  let radius = if pill {
+    "rounded-full"
+  } else {
+    "rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))]"
+  };
 
   merge_classes(
     classes([

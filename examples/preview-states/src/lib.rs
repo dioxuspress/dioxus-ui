@@ -1036,7 +1036,7 @@ pub fn preview_smoke_lines(target: PreviewTarget) -> Vec<String> {
 
 // Compiled Tailwind for every preview target; regenerate with
 // `npm run css:preview` after class changes (RFC 0049).
-const PREVIEW_CSS: Asset = asset!("/assets/preview.generated.css");
+pub const PREVIEW_CSS: Asset = asset!("/assets/preview.generated.css");
 
 #[component]
 pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {

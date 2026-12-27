@@ -13,7 +13,7 @@ dxui add color-picker
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.10", default-features = false, features = ["color-picker"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["color-picker"] }
 ```
 
 ## API Surface
@@ -56,7 +56,19 @@ and `blur` normalize `#RGB`/`#RRGGBB` to uppercase `#RRGGBB` and emit
 inheriting a default theme color. Other attributes forward to the hex text
 input.
 
+When the parent echoes a live preview, the text and caret stay in place.
+For example, typing `#abc` previews `#AABBCC` and you can continue to
+`#abcdef`. Enter normalizes it to `#ABCDEF`. A subsequent blur without a
+new edit no longer commits again. A different parent value replaces the
+draft. Invalid non-empty text stays editable, and clearing without
+`allow_empty` restores the parent value on blur.
+
 ## Accessibility Notes
+
+With `UiDensity::Touch`, the field row is at least 48 px high. Both the
+native trigger and the hex input have a 44 px minimum target, including
+the small size. Source-copy users should refresh the `density` helper
+with the component.
 
 The native `<input type="color">` carries `aria-label` via `picker_label`
 (`"Pick color"` by default), and extra attributes such as `aria-label` or `id`

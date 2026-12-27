@@ -161,6 +161,105 @@ function parseCargoFeatures(repoRoot) {
     .sort();
 }
 
+// Parse every line in the examples! invocation. Independently enumerate the
+// files so an omitted declaration cannot reduce the number of tested demos.
+export function siteExamples(repoRoot = defaultRepoRoot) {
+  const dir = "site/src/examples";
+  const source = readFileSync(join(repoRoot, dir, "mod.rs"), "utf8");
+  const block = /^examples! \{\r?\n([\s\S]*?)^\}/m.exec(source);
+  if (!block) throw new Error("Missing examples! list");
+  const { catalog, featureNames } = buildDocsCatalog({ repoRoot });
+  const slugs = new Map(catalog.map(({ slug, crate_feature }) => [slug, crate_feature]));
+  const files = new Set(namesFromFiles(repoRoot, dir, ".rs").filter((name) => name !== "mod"));
+  const examples = [];
+  for (const line of block[1].trim().split(/\r?\n/)) {
+    const match = /^(\w+) => (\w+), "([a-z0-9-]+)", "([^"]+)"(?:, (\[[^\]]+\]))?(?:, web = (\[.+\]))?;$/.exec(line.trim());
+    if (!match) throw new Error(`Invalid example declaration: ${line}`);
+    const [, module, demo, slug, title, extra, web] = match;
+    if (!files.delete(module)) throw new Error(`Missing or duplicate example file: ${module}`);
+    const extras = JSON.parse(extra ?? "[]");
+    const features = [slug, ...extras].map((name) => {
+      const feature = slugs.get(name);
+      if (!feature || !featureNames.includes(feature)) throw new Error(`${module}: unknown component ${name}`);
+      return feature;
+    });
+    if (new Set(features).size !== features.length || extras.some((name, i) => i && name < extras[i - 1])) {
+      throw new Error(`${module}: expected distinct components with sorted extras`);
+    }
+    examples.push({ module, demo, slug, title, features, web: JSON.parse(web ?? "[]") });
+  }
+  if (files.size) throw new Error(`Missing example declarations: ${[...files].join(", ")}`);
+  for (const slug of slugs.keys()) {
+    if (!examples.some((example) => example.slug === slug)) throw new Error(`No examples for ${slug}`);
+  }
+  return examples;
+}
+
+// Resolve only the imports at the start of each demo. The rest of the file,
+// including code in string literals, must still be the live example's body.
+export function sourceCopies(repoRoot = defaultRepoRoot) {
+  const cli = join(repoRoot, "crates/dioxus-shadcn-cli");
+  const entries = new Map();
+  for (const dir of ["registry", "helpers", "blocks"]) {
+    for (const file of readdirSync(join(cli, dir))) {
+      if (file === "schema.json" || !file.endsWith(".json")) continue;
+      const entry = JSON.parse(readFileSync(join(cli, dir, file), "utf8"));
+      entries.set(entry.name, { ...entry, dir });
+    }
+  }
+  function dependencies(features) {
+    const deps = new Set(features);
+    for (const name of deps) {
+      for (const dep of entries.get(name).dependencies) deps.add(dep);
+    }
+    return deps;
+  }
+  // The crate's public re-exports already resolve aliases such as
+  // OverlaySide as TooltipSide and distinguish calendar from calendar_grid.
+  const lib = readFileSync(join(repoRoot, "crates/dioxus-shadcn/src/lib.rs"), "utf8");
+  const exports = new Map();
+  for (const [, owner, list] of lib.matchAll(/^pub use (\w+)::\{([^}]+)\};/gm)) {
+    for (const item of list.split(",").map((part) => part.trim()).filter(Boolean)) {
+      const name = item.split(" as ").at(-1);
+      if (exports.has(name)) throw new Error("Ambiguous example export: " + name);
+      exports.set(name, { owner, item });
+    }
+  }
+  function resolveCopy(example, source) {
+    const { module, features } = example;
+    const matches = [...source.matchAll(/^use dioxus_shadcn::([\w\s,{}]+);/gm)];
+    if (matches.length !== 1) throw new Error(module + ": expected one flat dioxus_shadcn import");
+    const groups = new Map();
+    for (const name of matches[0][1].replace(/[{}\s]/g, "").split(",").filter(Boolean)) {
+      const entry = exports.get(name);
+      if (!entry) throw new Error(module + ": unknown import " + name);
+      // Primitive types are inlined separately into each copied control.
+      const owner = entry.owner === "dioxus_shadcn_primitives"
+        ? example.slug.replaceAll("-", "_") : entry.owner;
+      if (!groups.has(owner)) groups.set(owner, []);
+      groups.get(owner).push(entry.item);
+    }
+    const imports = [...groups].map(([owner, items]) => {
+      const names = items.length === 1 ? items[0] : "{" + items.join(", ") + "}";
+      return "use crate::components::ui::" + owner + "::" + names + ";";
+    }).join("\n");
+    const body = source.replace(matches[0][0], imports);
+    const deps = dependencies(features);
+    return { ...example, imports, body, script: deps.has("script"), density: deps.has("density") };
+  }
+  const examples = siteExamples(repoRoot).map((example) => resolveCopy(example,
+    readFileSync(join(repoRoot, "site/src/examples", example.module + ".rs"), "utf8")));
+  const settings = resolveCopy({
+    module: "home_settings", features: ["badge", "button", "card", "dialog", "switch"],
+  }, readFileSync(join(repoRoot, "examples/web-demo/src/bin/visual/settings.rs"), "utf8"));
+  const roots = [...entries.values()]
+    .filter(({ dir }) => dir !== "helpers")
+    .map(({ name, files, dependencies: direct }) => ({
+      module: name, features: [name], direct, script: dependencies([name]).has("script"), block: files[0].target.startsWith("src/blocks/"),
+    }));
+  return { examples, roots, settings };
+}
+
 function parseLibModules(repoRoot) {
   const lib = readFileSync(join(repoRoot, "crates/dioxus-shadcn/src/lib.rs"), "utf8");
   return [...lib.matchAll(/^pub mod ([a-zA-Z0-9_]+);/gm)]
@@ -189,7 +288,16 @@ function sourceStats(repoRoot, sourcePath) {
   };
 }
 
+export function versionRequirement(repoRoot = defaultRepoRoot) {
+  const cargo = readFileSync(join(repoRoot, "Cargo.toml"), "utf8");
+  const workspace = cargo.split("[workspace.package]")[1]?.split(/\n\[/)[0];
+  const match = /^version = "(\d+\.\d+)\.\d+"/m.exec(workspace ?? "");
+  if (!match) throw new Error("Missing workspace.package.version in Cargo.toml");
+  return match[1];
+}
+
 function buildCatalogItems(repoRoot, publicComponentNames) {
+  const version = versionRequirement(repoRoot);
   return publicComponentNames.map((name) => {
     const entry = readRegistryEntry(repoRoot, name);
     const primaryFile = entry.files?.[0];
@@ -224,7 +332,7 @@ function buildCatalogItems(repoRoot, publicComponentNames) {
       title: titleCase(name),
       crate_import: crateImport,
       source_copy_command: `dxui add ${name}`,
-      crate_feature_toml: `dioxus-shadcn = { features = ["${name}"] }`,
+      crate_feature_toml: `dioxus-shadcn = { version = "${version}", default-features = false, features = ["${name}"] }`,
     };
   });
 }

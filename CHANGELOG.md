@@ -8,6 +8,48 @@ for commit messages.
 
 ## [Unreleased]
 
+### Added
+
+- `dxui init --copy` initializes local modules offline. `dxui init --crate`
+  checks the selected app dependency and refreshes the Tailwind scan.
+  Plain `dxui init` keeps automatic detection.
+- `dxui init --crate --scoped` limits Tailwind to the default build's
+  resolved 0.11 modules and shared helpers. Refresh after feature changes.
+- `dxui doctor` checks the selected app, copied modules, script dependencies
+  and stylesheet scan with locked, offline Cargo metadata.
+- Opt into raised Button, Badge, Card, Input, Switch and Dialog surfaces
+  with `data-dxui-surface="raised"` and the current stylesheet. Existing
+  projects can copy the optional block from the Web preview input and
+  rebuild Tailwind. Exact class strings change, including in class helpers.
+- Raised Compact now uses 32 px for medium Button, Icon and Input.
+  Raised Touch gives buttons a 48 px minimum width for rounded targets.
+
+### Fixed
+
+- Input, Checkbox and DataTableRow skip color transitions under reduced
+  motion or `data-dxui-motion="off"`. Rebuild Tailwind after updating the
+  crate or merging these three templates into a source copy.
+- Checked Switch thumbs stay on the track in right-to-left layouts with
+  either surface treatment.
+- Context Menu, Dropdown and Menubar panels taller than the available
+  viewport now scroll internally and keep keyboard focus visible. The
+  placement change in 0.11.0 alone could only move the panel to the top.
+- Block previews now include utilities used only in CLI block sources.
+  Dashboard metrics and Schedule days wrap to fit their containers.
+  The Field demo associates help and error text with the matching inputs.
+
+### Changed
+
+- The core crate and new copies use a smaller class merge index. When
+  updating a source copy, review `dxui diff button` and update
+  `class_merge.rs` and `class_merge_table.rs` together. Both files from
+  0.11.0 still work together. Plain `dxui add` keeps existing files.
+- Newly copied Dashboard and Landing blocks accept `embedded: true` to
+  render a named region inside a page that already owns `main`. The usual
+  `DashboardBlock {}` and `LandingBlock {}` calls keep a native `main`.
+  When updating a copy that calls `DashboardBlock()` directly, switch to
+  RSX or pass the new props. Existing local copies stay unchanged.
+
 ## [0.11.0] - 2026-12-26
 
 Version 0.11.0 hardens anchored overlay placement, submenu chevron rendering,

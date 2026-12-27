@@ -13,7 +13,7 @@ dxui add accordion
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["accordion"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["accordion"] }
 ```
 
 ## API Surface
@@ -27,6 +27,11 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["accord
 - `accordion_content_class`
 
 ## Behavior
+
+Use a distinct `value` for each item. Localized values, spaces and
+punctuation are supported. Generated IDs keep ASCII letters, digits, `-`
+and `_`. Other bytes now use `~HH` escapes instead of hyphens. Read
+`aria-controls` and use `getElementById` to find a panel.
 
 `Accordion` opens one item at a time. Start it with `default_value`, or
 control it with `value`; the empty string means every item is closed.

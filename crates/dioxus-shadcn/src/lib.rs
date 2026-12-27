@@ -115,6 +115,7 @@ pub mod dialog;
   feature = "slider",
   feature = "sonner",
   feature = "tabs",
+  feature = "text-rotate",
   feature = "theme-controller",
   feature = "toast",
   feature = "toggle-group",

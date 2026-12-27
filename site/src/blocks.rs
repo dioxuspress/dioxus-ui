@@ -53,7 +53,7 @@ pub const BLOCKS: &[Block] = &[
     title: "Dashboard",
     description: "App shell with an off-canvas sidebar, metrics, a chart, and an orders table.",
     source: include_str!("../../crates/dioxus-shadcn-cli/blocks/dashboard.rs"),
-    render: || rsx! { dashboard::DashboardBlock {} },
+    render: || rsx! { dashboard::DashboardBlock { embedded: true } },
   },
   Block {
     slug: "files",
@@ -74,7 +74,7 @@ pub const BLOCKS: &[Block] = &[
     title: "Landing",
     description: "Product page with a hero, features, a testimonial, an early-access form, and a footer.",
     source: include_str!("../../crates/dioxus-shadcn-cli/blocks/landing.rs"),
-    render: || rsx! { landing::LandingBlock {} },
+    render: || rsx! { landing::LandingBlock { embedded: true } },
   },
   Block {
     slug: "login",

@@ -26,7 +26,7 @@ pub fn FabSpeedDialDemo() -> Element {
 
   rsx! {
     // A phone-sized frame; in an app the Fab is fixed to the viewport.
-    div { class: "relative mx-auto flex h-80 w-72 flex-col justify-between overflow-hidden rounded-xl border border-border p-4",
+    div { class: "relative mx-auto flex h-80 w-72 max-w-full flex-col justify-between overflow-hidden rounded-xl border border-border p-4",
       p { class: "text-sm text-muted-foreground", "{last}" }
       Fab {
         class: "self-end",

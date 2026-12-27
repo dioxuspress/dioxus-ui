@@ -11,7 +11,7 @@ dxui add aura
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["aura"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["aura"] }
 ```
 
 ## API Surface

@@ -13,7 +13,7 @@ const roots = ["crates/dioxus-shadcn/src", "crates/dioxus-shadcn-cli/templates"]
 // base class with every other class source the function can reach: other
 // constants, string literals, and the literals and constants of helper
 // functions and methods in the same file that it calls.
-const utilityList = /^[a-z0-9:[\]=/.%_ -]+$/;
+const utilityList = /^[a-z0-9:[\]=/.%_(), -]+$/;
 const failures = [];
 let functionCount = 0;
 

@@ -12,7 +12,7 @@ dxui add number-input
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["number-input"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["number-input"] }
 ```
 
 ## API Surface
@@ -49,6 +49,11 @@ the bounds, round to the step's decimals (so 0.1 + 0.2 reads 0.3), and invoke
 Other attributes, such as `id` and `name`, go to the input.
 
 ## Accessibility Notes
+
+With `UiDensity::Touch`, all sizes reserve at least 48 px for the row so
+the border and rounded corners leave a 44 px target for each step button
+and the text field. Source-copy users should refresh the `density` helper
+with the component.
 
 The input is a text field with `role="spinbutton"`, `inputmode="decimal"`,
 and `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`. ArrowUp and

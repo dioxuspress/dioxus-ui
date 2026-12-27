@@ -2285,16 +2285,25 @@ async function runBrowserAssertions() {
     if (Math.abs(contextBox.x - (areaBox.x + 120)) > 1) {
       throw new Error(`context menu should follow the new pointer: ${JSON.stringify({ areaBox, contextBox })}`);
     }
-    // Right-clicking again while open must reposition live without closing via pointer-outside race.
+    // The final position alone also passes if the menu closes and reopens.
+    const hidden = await contextContent.evaluateHandle((el) => {
+      const changes = [];
+      const observer = new MutationObserver((records) => changes.push(...records));
+      observer.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+      return { changes, observer };
+    });
     await contextArea.click({ button: "right", position: { x: 180, y: 45 } });
-    await page.waitForTimeout(80);
-    await expect(contextContent).toBeVisible();
-    contextBox = await contextContent.boundingBox();
-    if (Math.abs(contextBox.x - (areaBox.x + 180)) > 1 || Math.abs(contextBox.y - (areaBox.y + 45)) > 1) {
-      throw new Error(`context menu should reposition while open on secondary right-click: ${JSON.stringify({ areaBox, contextBox })}`);
-    }
+    await expect.poll(async () => {
+      const box = await contextContent.boundingBox();
+      return box ? Math.max(Math.abs(box.x - areaBox.x - 180), Math.abs(box.y - areaBox.y - 45)) : Infinity;
+    }).toBeLessThanOrEqual(1);
+    expect(await hidden.evaluate(({ changes, observer }) => {
+      observer.disconnect();
+      return changes.length;
+    })).toBe(0);
+    await hidden.dispose();
     await expect(contextContent.locator('[aria-haspopup="menu"] svg[aria-hidden="true"]')).toHaveCount(1);
-    await page.keyboard.press("Escape");
+    await page.mouse.click(4, 4, { button: "right" });
     await expect(contextContent).toBeHidden();
     await openContextMenu({ x: 40, y: 30 });
     await contextItem("Back").click();
@@ -2319,6 +2328,30 @@ async function runBrowserAssertions() {
     expectInViewport(contextBox, "context menu flip");
     await contextMenu.getByRole("heading", { name: "Context menu interaction" }).click();
     await expect(contextContent).toBeHidden();
+    // First the menu fits the viewport but neither side. Then it needs
+    // internal scrolling. Changing height keeps the fixture's real items.
+    for (const height of [200, 112]) {
+      await page.setViewportSize({ width: viewport.width, height });
+      await contextArea.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await openContextMenu({ x: 40, y: 48 });
+      const box = await contextContent.boundingBox();
+      expect(box.y).toBeGreaterThanOrEqual(8);
+      expect(box.y + box.height).toBeLessThanOrEqual(height - 8);
+      if (height === 112) {
+        await expect(contextContent).toHaveCSS("overflow-y", "auto");
+        const before = await page.evaluate(() => scrollY);
+        for (const [key, label] of [["End", "More tools"], ["Home", "Back"]]) {
+          await page.keyboard.press(key);
+          const option = contextItem(label);
+          await expect(option).toBeFocused();
+          await expect(option).toBeInViewport({ ratio: 1 });
+          expect(await page.evaluate(() => scrollY)).toBe(before);
+        }
+      }
+      await page.keyboard.press("Escape");
+      await expect(contextContent).toBeHidden();
+    }
+    await page.setViewportSize(viewport);
     // Shift+F10 and the ContextMenu key open it at the focused element.
     const contextKeyTarget = contextMenu.locator('[data-interaction-control="context-key-target"]');
     await contextArea.evaluate((element) => element.scrollIntoView({ block: "center" }));

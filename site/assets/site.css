@@ -4,7 +4,15 @@
 
 @source "../src";
 @source "../../crates/dioxus-shadcn/src";
+@source "../../crates/dioxus-shadcn-cli/blocks";
+@source "../../examples/web-demo/src/bin/visual/settings.rs";
 @source "../../scripts/site-pages.mjs";
+
+/* Chromium can leave transition.finished pending inside a closed details
+   element when switching themes twice. Keep feedback on visible buttons. */
+[data-example-cargo]:not([open]) [data-site-copy] {
+  transition-property: none;
+}
 
 /* Semantic color tokens (RFC 0051), in the shadcn/ui v4 layout: `:root` and
    `.dark` hold the values and `@theme inline` maps them to Tailwind colors,
@@ -140,6 +148,29 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/* Optional raised surfaces (RFC 0089). */
+@layer components {
+  [data-dxui-surface="raised"] {
+    --dxui-radius-control: 0.625rem;
+    --dxui-radius-surface: 1.25rem;
+    --dxui-row-space: 1.125rem;
+    --dxui-compact-height: 2rem;
+    --dxui-compact-inset: 0.25rem;
+    --dxui-touch-width: 3rem;
+    --dxui-edge: color-mix(in oklab, var(--border), var(--foreground) 9%);
+    --dxui-track: color-mix(in srgb, var(--foreground) 65%, var(--background));
+    --dxui-thumb: var(--primary-foreground);
+    --dxui-focus: var(--foreground);
+    --dxui-offset: 2px;
+    --dxui-fill: 100%;
+    --dxui-tint: 12%;
+    --dxui-depth-hover: inset 0 1px rgb(255 255 255 / 22%), 0 2px 0 rgb(0 0 0 / 22%), 0 5px 10px -3px rgb(0 0 0 / 22%);
+    --dxui-depth-pressed: inset 0 2px 4px rgb(0 0 0 / 25%);
+    --dxui-depth-action: inset 0 1px rgb(255 255 255 / 18%), 0 2px 0 rgb(0 0 0 / 16%), 0 3px 6px -2px rgb(0 0 0 / 14%);
+    --dxui-depth-surface: 0 2px 4px -1px rgb(0 0 0 / 6%), 0 14px 30px -14px rgb(0 0 0 / 22%);
+  }
 }
 
 /* Syntax highlighting tokens emitted by `site/src/highlight.rs`.

@@ -1,7 +1,7 @@
 //! Swap: a toggle button that switches between two elements, such as a menu icon
 //! that becomes a close icon.
-use super::utils::{classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
+use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
 /// How a `Swap` moves from one layer to the other.
@@ -31,7 +31,7 @@ impl SwapEffect {
 }
 
 const SWAP_BASE_CLASS: &str = "relative inline-grid cursor-pointer place-items-center rounded-md [perspective:600px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const SWAP_LAYER_BASE_CLASS: &str = "col-start-1 row-start-1 transition duration-300 [backface-visibility:hidden] motion-reduce:transition-none";
+const SWAP_LAYER_BASE_CLASS: &str = "col-start-1 row-start-1 transition-[opacity,rotate,transform] duration-300 [backface-visibility:hidden] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 
 /// Classes for the button that stacks both layers in one cell, with `class` merged over them.
 pub fn swap_class(class: &str) -> String {

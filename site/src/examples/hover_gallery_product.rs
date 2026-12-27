@@ -10,7 +10,7 @@ pub fn HoverGalleryProductDemo() -> Element {
   rsx! {
     div { class: "flex flex-col items-start gap-2",
       HoverGallery {
-        class: "aspect-4/3 w-72 border border-border",
+        class: "aspect-4/3 w-72 max-w-full border border-border",
         images: vec![
           HoverGalleryImage::new(FRAME_ONE, "Front view"),
           HoverGalleryImage::new(FRAME_TWO, "Side profile"),

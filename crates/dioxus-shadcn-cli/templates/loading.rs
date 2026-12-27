@@ -94,43 +94,43 @@ pub fn Loading(
         LoadingVariant::Spinner => rsx! {
           span {
             "aria-hidden": "true",
-            class: "h-full w-full animate-spin rounded-full border-2 border-current/25 border-t-current",
+            class: "h-full w-full animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-2 border-current/25 border-t-current",
           }
         },
         LoadingVariant::Ring => rsx! {
           span {
             "aria-hidden": "true",
-            class: "h-full w-full animate-spin rounded-full border-2 border-current border-b-transparent border-l-transparent",
+            class: "h-full w-full animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-2 border-current border-b-transparent border-l-transparent",
           }
         },
         LoadingVariant::Dots => rsx! {
           span {
             "aria-hidden": "true",
             class: "flex h-full w-full items-center justify-between gap-0.5",
-            span { class: "h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-0.3s]" }
-            span { class: "h-1.5 w-1.5 animate-bounce rounded-full bg-current [animation-delay:-0.15s]" }
-            span { class: "h-1.5 w-1.5 animate-bounce rounded-full bg-current" }
+            span { class: "h-1.5 w-1.5 animate-bounce motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full bg-current [animation-delay:-0.3s]" }
+            span { class: "h-1.5 w-1.5 animate-bounce motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full bg-current [animation-delay:-0.15s]" }
+            span { class: "h-1.5 w-1.5 animate-bounce motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full bg-current" }
           }
         },
         LoadingVariant::Ball => rsx! {
           span {
             "aria-hidden": "true",
-            class: "h-3/4 w-3/4 animate-bounce rounded-full bg-current",
+            class: "h-3/4 w-3/4 animate-bounce motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full bg-current",
           }
         },
         LoadingVariant::Bars => rsx! {
           span {
             "aria-hidden": "true",
             class: "flex h-full w-full items-end justify-between gap-0.5",
-            span { class: "h-full w-1/4 animate-pulse rounded-xs bg-current [animation-delay:-0.3s]" }
-            span { class: "h-3/4 w-1/4 animate-pulse rounded-xs bg-current [animation-delay:-0.15s]" }
-            span { class: "h-full w-1/4 animate-pulse rounded-xs bg-current" }
+            span { class: "h-full w-1/4 animate-pulse motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-xs bg-current [animation-delay:-0.3s]" }
+            span { class: "h-3/4 w-1/4 animate-pulse motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-xs bg-current [animation-delay:-0.15s]" }
+            span { class: "h-full w-1/4 animate-pulse motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-xs bg-current" }
           }
         },
         LoadingVariant::Infinity => rsx! {
           svg {
             "aria-hidden": "true",
-            class: "h-full w-full animate-pulse",
+            class: "h-full w-full animate-pulse motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none",
             view_box: "0 0 24 12",
             fill: "none",
             stroke: "currentColor",

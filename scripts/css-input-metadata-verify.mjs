@@ -97,7 +97,13 @@ const siteCss = readRepoFile(siteCssLabel);
 if (cliBody && !siteCss.includes(cliBody)) {
   failures.push(`${siteCssLabel} token blocks differ from the CLI DEFAULT_CSS`);
 }
-for (const fragment of ['@import "tailwindcss";', '@source "../src";', '@source "../../crates/dioxus-shadcn/src";']) {
+for (const fragment of [
+  '@import "tailwindcss";',
+  '@source "../src";',
+  '@source "../../crates/dioxus-shadcn/src";',
+  '@source "../../crates/dioxus-shadcn-cli/blocks";',
+  '@source "../../examples/web-demo/src/bin/visual/settings.rs";',
+]) {
   assertIncludes({ label: siteCssLabel, source: siteCss, fragment });
 }
 

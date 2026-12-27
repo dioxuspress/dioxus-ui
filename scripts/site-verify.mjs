@@ -1,21 +1,39 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync } from "node:fs";
-import { expect } from "@playwright/test";
-import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import assert from "node:assert/strict";
+import { expect, webkit } from "@playwright/test";
+import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   launchBrowser,
   lowContrastText,
-  serveDioxusWeb,
+  serveDioxusWebWithStrictCsp,
+  serveSitePages,
   setDarkTheme,
 } from "./browser-check-support.mjs";
 
 // Visits every component site route (RFC 0052) and fails on a console error,
 // a route that renders the not found page, low text contrast or an axe-core
-// violation (RFC 0054) in either theme, or a sideways scroll at 375px. Every
+// violation (RFC 0054) in either theme, or horizontal overflow at 320 or 375px. Every
 // theme preset (RFC 0057) gets the same contrast and axe-core checks on the
 // pages in `presetPages`, chosen through the header theme menu.
-const server = serveDioxusWeb({ packageName: "dioxus-ui-site", port: 45241 });
+const flag = { type: "boolean" };
+const { values: options } = parseArgs({ options: {
+  artifact: { type: "string" }, pr: flag, csp: flag, navigation: flag, contrast: flag,
+  "webkit-search": flag, "fat-binary": flag,
+} });
+const { artifact, pr, csp: scriptsOnly, navigation: navigationOnly, contrast: contrastOnly } = options;
+if ([pr, scriptsOnly, navigationOnly, contrastOnly].filter(Boolean).length > 1) {
+  throw new Error("Choose one site check or omit the subset flag for the complete suite");
+}
+if (artifact !== undefined && (!artifact || !existsSync(join(artifact, "404.html")))) {
+  throw new Error("Expected a prepared Pages artifact with 404.html");
+}
+const server = artifact
+  ? await serveSitePages(artifact, "")
+  : serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45241 });
 const viewport = { width: 1280, height: 900 };
 // Blocks (RFC 0073), one route each.
 const blockNames = readdirSync(new URL("../crates/dioxus-shadcn-cli/blocks/", import.meta.url))
@@ -31,6 +49,7 @@ const routes = [
   ...blockNames.map((name) => ({ path: `/blocks/${name}`, page: "block", block: name })),
 ];
 const missingRoutes = ["/no-such-page", "/components/no-such-component"];
+const prPaths = ["/", "/components/dialog", "/components/data-table", "/blocks/dashboard"];
 const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", import.meta.url))
   .filter((file) => file.endsWith(".css"))
   .map((file) => file.replace(/\.css$/, ""))
@@ -38,37 +57,23 @@ const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", impor
 // Pages with the most token pairs: the variants, status colors, and muted text.
 const presetPages = ["/", "/components/button", "/components/alert", "/components/badge", "/components/tabs", "/blocks/dashboard"];
 // The examples each page should show, from the site's example list.
-const examplesSource = readFileSync(new URL("../site/src/examples/mod.rs", import.meta.url), "utf8");
-const examples = [...examplesSource.matchAll(/^\s*(\w+) => (\w+), "([a-z0-9-]+)", "([^"]+)";$/gm)].map((match) => ({
-  module: match[1],
-  demo: match[2],
-  slug: match[3],
-  title: match[4],
-}));
-const unknownExamples = examples.filter((example) => !routes.some((route) => route.slug === example.slug));
-const componentsWithoutExamples = routes
-  .filter((route) => route.slug && !examples.some((example) => example.slug === route.slug))
-  .map((route) => route.slug);
+const examples = siteExamples();
 
 async function visit(page, path) {
-  await page.goto(`${server.url}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  const response = await page.goto(`${server.url}${path}`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.equal(response?.status(), artifact && missingRoutes.includes(path) ? 404 : 200, path);
+  const policy = response?.headers()["content-security-policy"] ?? "";
+  assert.match(policy, /script-src 'self' 'wasm-unsafe-eval'/);
+  assert.doesNotMatch(policy, /'unsafe-eval'/);
   const article = page.locator("main [data-site-page]");
   await article.waitFor({ state: "attached", timeout: 60000 });
-  // From `site/Dioxus.toml`, not `document::Title`, which runs through eval.
-  await expect(page).toHaveTitle("dioxus-shadcn");
+  if (missingRoutes.includes(path)) await expect(article).toHaveAttribute("data-site-page", "not-found");
+  const heading = await article.locator("h1").first().textContent();
+  await expect(page).toHaveTitle(heading === "dioxus-shadcn" ? heading : heading + " · dioxus-shadcn");
   return article;
 }
 
-// A block is a whole app screen with its own main and sidebar landmarks; on
-// the site it sits inside the page's main, which only the preview causes.
-const blockLandmarkRules = [
-  "landmark-main-is-top-level",
-  "landmark-no-duplicate-main",
-  "landmark-unique",
-  "landmark-complementary-is-top-level",
-];
-
-async function expectReadable(page, label, { audit = false, disabledRules = [] } = {}) {
+async function expectReadable(page, label, { audit = false } = {}) {
   for (const dark of [false, true]) {
     await setDarkTheme(page, dark);
     const theme = dark ? "dark" : "light";
@@ -76,7 +81,7 @@ async function expectReadable(page, label, { audit = false, disabledRules = [] }
     if (failures.length > 0) {
       throw new Error(`${label} (${theme} theme): low contrast text: ${failures.slice(0, 5).join("; ")}`);
     }
-    const violations = audit ? await accessibilityViolations(page, { disabledRules }) : [];
+    const violations = audit ? await accessibilityViolations(page) : [];
     if (violations.length > 0) {
       throw new Error(`${label} (${theme} theme): accessibility violations: ${violations.join("; ")}`);
     }
@@ -84,15 +89,94 @@ async function expectReadable(page, label, { audit = false, disabledRules = [] }
   await setDarkTheme(page, false);
 }
 
-// Waits for the color transitions a theme change starts.
-async function settle(page) {
-  await page.evaluate(async () => {
-    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-    await frame();
-    const running = document.getAnimations().filter((animation) => animation instanceof CSSTransition);
-    await Promise.all(running.map((animation) => animation.finished.catch(() => {})));
-    await frame();
+// Re-read computed colors after style/layout. A transition may start after
+// the first frame, restart or be cancelled without settling its old promise.
+async function settle(page, timeout = 3000) {
+  await page.evaluate((timeout) => new Promise((resolve, reject) => {
+    let previous = new Map();
+    let stable = 0;
+    let frames = 0;
+    let frame;
+    let lastChange = "no frames";
+    let active = [];
+    const describe = (element) =>
+      `${element.localName}#${element.id} "${element.textContent.trim().slice(0, 35)}"`;
+    const deadline = setTimeout(() => {
+      cancelAnimationFrame(frame);
+      reject(new Error(`${location.pathname} theme=${document.documentElement.dataset.theme}: ` +
+        `unstable colors after ${timeout}ms (${frames} samples, ${stable} stable), ${lastChange}, transitions: ${active.slice(0, 4).join(", ") || "none"}`));
+    }, timeout);
+    function sample() {
+      frames++;
+      const colors = new Map();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let changed = false;
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.textContent.trim() || !node.parentElement?.getClientRects().length) continue;
+        for (let el = node.parentElement; el && !colors.has(el); el = el.parentElement) {
+          const style = getComputedStyle(el);
+          const value = `${style.color} on ${style.backgroundColor} opacity=${style.opacity}`;
+          colors.set(el, value);
+          if (previous.get(el) !== value) {
+            changed = true;
+            lastChange = `${describe(el)} ${value}`;
+          }
+        }
+      }
+      active = document.getAnimations()
+        .filter((animation) => animation instanceof CSSTransition &&
+          (animation.pending || animation.playState === "running") && colors.has(animation.effect?.target))
+        .map((animation) => `${describe(animation.effect.target)} ${colors.get(animation.effect.target)} ${animation.transitionProperty}`);
+      stable = changed || active.length || previous.size !== colors.size ? 0 : stable + 1;
+      previous = colors;
+      if (stable >= 2) {
+        clearTimeout(deadline);
+        resolve();
+      } else {
+        frame = requestAnimationFrame(sample);
+      }
+    }
+    frame = requestAnimationFrame(sample);
+  }), timeout);
+}
+
+// A parent's transition can schedule another transition on a nested badge.
+// Run this separately from the contrast check so removing motion cannot pass it.
+async function checkThemeTransition(page) {
+  await page.setContent(`
+    <style>
+      body { background: white; }
+      #parent { background-color: white; transition: background-color 100ms; }
+      #child { color: white; transition: color 120ms 50ms; }
+    </style>
+    <div id="parent"><span id="child">9+</span></div>
+  `);
+  await page.evaluate(() => {
+    const parent = document.getElementById("parent");
+    const child = document.getElementById("child");
+    void getComputedStyle(parent).backgroundColor;
+    parent.addEventListener("transitionend", () => {
+      child.style.color = "black";
+    }, { once: true });
+    child.addEventListener("transitionrun", () => child.dataset.moved = "yes");
+    parent.style.backgroundColor = "#eee";
   });
+  await settle(page);
+  const badge = page.locator("#child");
+  assert.equal(await badge.evaluate((el) => getComputedStyle(el).color), "rgb(0, 0, 0)");
+  assert.equal(await badge.getAttribute("data-moved"), "yes");
+  assert.deepEqual(await page.evaluate(lowContrastText), []);
+
+  await badge.evaluate((el) => { el.style.color = "#eee"; });
+  await settle(page);
+  assert.match((await page.evaluate(lowContrastText)).join(" "), /"9\+" 1\.00:1/);
+
+  await badge.evaluate((el) => {
+    el.style.transition = "color 60s";
+    el.style.color = "black";
+  });
+  await assert.rejects(settle(page, 400), /unstable colors.*transitions: .*#child.*9\+.*color/);
 }
 
 async function expectNoSidewaysScroll(page, label) {
@@ -114,8 +198,14 @@ async function expectExamples(page, route) {
   if (JSON.stringify(rendered) !== JSON.stringify(expected)) {
     throw new Error(`${route.path}: expected examples ${JSON.stringify(expected)}, got ${JSON.stringify(rendered)}`);
   }
-  for (const { title, demo } of listed) {
-    const section = page.locator(`main [data-site-example="${title}"]`);
+  for (const { title, demo, module, features } of listed) {
+    const section = page.locator(`main [data-example-module="${module}"]`);
+    await expect(section).toHaveAttribute("data-example-features", features.join(","));
+    // A hidden transition can otherwise stall the first light/dark round trip.
+    const hiddenTransitions = await section.locator("[data-example-cargo]:not([open]) [data-site-copy]").evaluateAll(
+      (buttons) => buttons.filter((button) => getComputedStyle(button).transitionProperty !== "none").length,
+    );
+    if (hiddenTransitions) throw new Error(`${module}: hidden Copy buttons transition on theme changes`);
     // Scope to the card's own tabs; an example may render tabs of its own.
     const tabs = section.getByRole("tablist", { name: `${title} example`, exact: true });
     const preview = section.locator("[data-site-example-preview]");
@@ -157,31 +247,564 @@ async function expectBlock(page, route) {
   await expect(page.locator("main [data-site-reference]").getByRole("heading", { name: "Behavior" })).toHaveCount(1);
 }
 
+async function checkField(page) {
+  const form = page.locator('[data-example-module="field_basic"]');
+  const email = form.getByRole("textbox", { name: "Email" });
+  const username = form.getByRole("textbox", { name: "Username" });
+  await expect(email).toHaveAccessibleDescription("We never share your email.");
+  await expect(username).toHaveAccessibleDescription("Use at least 3 characters.");
+  await username.fill("Ada");
+  await expect(username).toHaveAttribute("aria-invalid", "false");
+  await expect(username).not.toHaveAttribute("aria-describedby");
+  await expect(username).toHaveAccessibleDescription("");
+  await username.fill("ab");
+  await expect(username).toHaveAttribute("aria-invalid", "true");
+  await expect(username).toHaveAccessibleDescription("Use at least 3 characters.");
+}
+
+async function checkMetrics(page) {
+  const preview = page.locator("[data-site-block-preview]");
+  const metrics = preview.locator('dl[aria-label="Key metrics"]');
+  const search = preview.getByRole("searchbox", { name: "Search customers" });
+  await expect(metrics.getByRole("term")).toHaveText(["Revenue", "Orders", "Customers", "Refund rate"]);
+  // At 768 the site and dashboard sidebars are both expanded.
+  for (const width of [1280, 768, 375, 320]) {
+    await page.setViewportSize({ ...viewport, width });
+    await expect.poll(() => preview.evaluate((frame) => frame.scrollHeight - frame.clientHeight),
+      { message: `Nested Dashboard scroll at ${width}px` }).toBe(0);
+    await expect.poll(() => search.evaluate((input) => input.clientWidth),
+      { message: `Clipped customer search at ${width}px` }).toBeGreaterThanOrEqual(160);
+    await expect.poll(() => metrics.evaluate((list) => list.scrollWidth - list.clientWidth),
+      { message: `Dashboard metrics overflow at ${width}px` }).toBe(0);
+    // Scroll the article to the preview, never the metrics to one value.
+    await preview.scrollIntoViewIfNeeded();
+    await expect(metrics).toBeInViewport({ ratio: 1 });
+    await expect(metrics.getByText("Refund rate")).toBeInViewport({ ratio: 1 });
+    await expect(metrics.getByText("1.4%")).toBeInViewport({ ratio: 1 });
+  }
+  await page.setViewportSize(viewport);
+}
+
+async function checkPresets(page, paths) {
+  const root = page.locator("html");
+  const themeMenu = page.getByRole("combobox", { name: "Theme", exact: true });
+  // Each preset sets data-theme on the root, overrides the default :root
+  // semantic tokens, brings its own color scheme, stays readable, and passes
+  // axe-core.
+  const defaultLightPrimary = await page.evaluate(() => {
+    document.documentElement.removeAttribute("data-theme");
+    document.documentElement.classList.remove("dark");
+    return getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+  });
+  for (const path of paths) {
+    await visit(page, path);
+    if (path === "/components/badge") {
+      await expect(page.getByText("9+", { exact: true })).toBeVisible();
+    }
+    for (const preset of presets) {
+      await themeMenu.selectOption(preset);
+      await expect(root).toHaveAttribute("data-theme", preset);
+      await expect(root).not.toHaveClass(/\bdark\b/);
+      await settle(page);
+      if (preset === "corporate") {
+        const activePrimary = await page.evaluate(() =>
+          getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
+        );
+        if (!activePrimary || activePrimary === defaultLightPrimary) {
+          throw new Error(
+            `${path} (${preset} preset): --primary remained ${activePrimary} (overridden by :root)`,
+          );
+        }
+      }
+      const label = `${path} (${preset} preset)`;
+      const failures = await page.evaluate(lowContrastText);
+      if (failures.length > 0) {
+        throw new Error(`${label}: low contrast text: ${failures.slice(0, 5).join("; ")}`);
+      }
+      const violations = await accessibilityViolations(page);
+      if (violations.length > 0) {
+        throw new Error(`${label}: accessibility violations: ${violations.join("; ")}`);
+      }
+    }
+    await themeMenu.selectOption("system");
+    await expect(root).not.toHaveAttribute("data-theme");
+    console.log(`${path}: passed ${presets.length} theme presets`);
+  }
+}
+
+// Install before navigation. A full navigation discards JS state in the
+// document, so retain policy failures in the same log as page errors.
+async function watchSite(page) {
+  // A debug dx build connects to the development socket even when served
+  // statically. Keep that one connection idle without masking console errors.
+  await page.routeWebSocket((url) => url.host === new URL(server.url).host && url.pathname === "/_dioxus", () => {});
+  const errors = [];
+  page.on("console", (message) => {
+    if (artifact && message.text().startsWith("Failed to load resource: the server responded with a status of 404")
+      && missingRoutes.some((path) => message.location().url === server.url + path)) return;
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.exposeFunction("reportSiteViolation", (issue) => errors.push(issue));
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      window.reportSiteViolation(`${location.pathname}: ${event.violatedDirective} refused ${event.blockedURI} (${event.sourceFile}:${event.lineNumber})`);
+    });
+  });
+  return errors;
+}
+
+async function checkFadeRecipes(page) {
+  for (const [slug, module, action, expected] of [
+    ["textarea", "textarea_form", "Submit feedback", "Sent"],
+    ["table", "table_status", "Inspect", "Ada Lovelace"],
+  ]) {
+    await visit(page, "/components/" + slug);
+    const view = page.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+    await view.evaluate((node) => node.style.setProperty("--dxui-duration-fast", "3s"));
+    const submit = view.getByRole("button", { name: action });
+    const status = view.getByRole("status");
+    const preset = view.getByRole("button", { name: "Preset 1" });
+    if (slug === "textarea") await preset.press("Enter");
+    await submit.first().press("Enter");
+    await expect(status).toContainText(expected);
+    await expect(submit.first()).toBeFocused();
+    const fade = await status.evaluateHandle((node) => node.getAnimations().find((a) => a.transitionProperty === "opacity"));
+    assert.equal(await fade.evaluate((animation) => animation?.playState), "running", module);
+    if (slug === "textarea") {
+      await preset.press("Enter");
+      await expect(status).toHaveCount(0);
+      await view.evaluate((node) => node.dataset.dxuiMotion = "off");
+      await submit.press("Enter");
+    } else {
+      await submit.nth(1).press("Enter");
+      await expect(status).toContainText("Grace Hopper");
+      await expect(submit.nth(1)).toBeFocused();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    }
+    await expect.poll(() => fade.evaluate((animation) => animation.playState)).toBe("idle");
+    await fade.dispose();
+    await expect(status).toHaveCSS("opacity", "1");
+    assert.equal(await status.evaluate((node) => node.getAnimations().length), 0);
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  console.log("Status fade recipes passed on the feedback and member screens");
+}
+
+async function checkSiteScripts(page, errors) {
+  // Measure a live timeout, including cancellation on client-side navigation.
+  await page.addInitScript(() => {
+    const start = window.setTimeout;
+    const stop = window.clearTimeout;
+    const live = new Set();
+    window.countdownTimers = live;
+    window.setTimeout = (callback, ms, ...args) => {
+      if (ms !== 1000) return start(callback, ms, ...args);
+      const id = start(() => { live.delete(id); callback(...args); }, ms);
+      live.add(id);
+      return id;
+    };
+    window.clearTimeout = (id) => { live.delete(id); stop(id); };
+  });
+  await visit(page, "/components/countdown");
+  const timer = page.locator('[data-example-module="countdown_sale"] span[role="timer"]');
+  const clock = () => page.evaluate(() => window.countdownTimers.size);
+  const origin = await page.evaluate(() => performance.timeOrigin);
+  const initial = await timer.textContent();
+  await expect.poll(async () => errors.length > 0 || (await timer.textContent()) !== initial).toBe(true);
+  assert.deepEqual(errors, []);
+  await expect.poll(clock).toBe(1);
+  await page.locator("#site-theme").selectOption("dark");
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect(timer).not.toHaveText(await timer.textContent());
+  await expect.poll(clock).toBe(1);
+  await page.locator("#site-theme").selectOption("system");
+  await page.locator('aside a[href$="/components/dialog"]').click();
+  await expect(timer).toHaveCount(0);
+  assert.equal(await page.evaluate(() => performance.timeOrigin), origin);
+  assert.equal(await clock(), 0, "leaving Countdown must cancel its pending timer");
+
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  const code = page.getByRole("button", { name: "Copy code", exact: true }).first();
+  await page.evaluate(() => navigator.clipboard.writeText("pending"));
+  await code.click();
+  await expect(code).toHaveText("Copied");
+  await expect.poll(clipboard).toBe("dxui add dialog");
+  const share = page.locator('[data-example-module="dialog_share"]');
+  const dialog = page.getByRole("dialog", { name: "Share link" });
+  const openShare = () => share.getByRole("button", { name: "Share preview" }).click();
+  await openShare();
+  const url = await dialog.getByLabel("Preview URL").inputValue();
+  await dialog.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect.poll(clipboard).toBe(url);
+  await expect(dialog.getByRole("status")).toContainText("Link ready to paste");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+
+  await page.context().clearPermissions();
+  await page.context().grantPermissions(["clipboard-read"]);
+  await code.click();
+  await expect(code).toHaveText("Failed");
+  await expect(code.locator("..").getByRole("status")).toContainText("Select the text");
+  await expect.poll(clipboard).toBe(url);
+  await openShare();
+  await dialog.getByRole("button", { name: "Copy", exact: true }).click();
+  await expect(dialog.getByRole("status")).toContainText("Select the link");
+  await expect(dialog.getByLabel("Preview URL")).toHaveValue(url);
+  await expect.poll(clipboard).toBe(url);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.keyboard.press("Escape");
+  await code.click();
+  await expect.poll(clipboard).toBe("dxui add dialog");
+  await expect(code).toHaveText("Copied");
+  await checkFadeRecipes(page);
+  assert.deepEqual(errors, []);
+}
+
+async function checkEvalRefused(browser) {
+  const probe = await browser.newPage();
+  try {
+    const errors = await watchSite(probe);
+    await visit(probe, "/");
+    assert.deepEqual(errors, []);
+    // Execute in the page's own script context. DevTools evaluation bypasses CSP.
+    const url = server.url + "/blocked-script.js";
+    await probe.route(url, (route) => route.fulfill({
+      contentType: "text/javascript", body: 'try { eval("void 0"); } catch {}',
+    }));
+    await probe.addScriptTag({ url });
+    await expect.poll(() => errors.join("\n")).toContain("script-src refused eval");
+  } finally {
+    await probe.close();
+  }
+}
+
+async function checkHome(browser) {
+  for (const touch of [false, true]) {
+    const page = await browser.newPage({ hasTouch: touch, viewport: touch ? { width: 320, height: 740 } : viewport });
+    const errors = await watchSite(page);
+    const activate = (item) => touch ? item.tap() : item.press("Enter");
+    for (const zh of [false, true]) {
+      const home = await visit(page, zh ? "/?lang=zh" : "/?lang=en");
+      const toggle = home.getByRole("switch", { name: zh ? "每周摘要" : "Weekly digest" });
+      const save = home.getByRole("button", { name: zh ? "保存" : "Save", exact: true });
+      const dialog = home.getByRole("dialog");
+      await expect(toggle).toBeInViewport();
+      await activate(toggle);
+      await expect(toggle).toBeChecked();
+      await activate(save);
+      await expect(dialog).toContainText(zh ? "每周摘要开启" : "Weekly digestOn");
+      const cancel = dialog.getByRole("button", { name: zh ? "取消" : "Cancel" });
+      // locator.press would move focus itself, racing the dialog's first frame.
+      if (touch) await cancel.tap();
+      else {
+        await expect(cancel).toBeFocused();
+        await page.keyboard.press("Enter");
+      }
+      await expect(dialog).toBeHidden();
+      if (!touch) await expect(save).toBeFocused();
+      await expect(home.locator(".settings [role=status]")).toHaveText(zh ? "未保存" : "Unsaved");
+      await activate(save);
+      const confirm = dialog.getByRole("button", { name: zh ? "确认" : "Confirm" });
+      if (touch) await confirm.tap();
+      else {
+        await expect(cancel).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(confirm).toBeFocused();
+        await page.keyboard.press("Enter");
+      }
+      await expect(home.locator(".settings [role=status]")).toHaveText(zh ? "已保存" : "Saved");
+      await activate(toggle);
+      await activate(home.getByRole("button", { name: zh ? "重置" : "Reset" }));
+      await expect(toggle).toBeChecked();
+      await activate(home.locator("summary"));
+      for (const mode of ["source", "crate"]) {
+        await activate(home.locator('[data-example-mode="' + mode + '"]'));
+        const local = mode === "source";
+        await expect(home.locator("code.language-bash")).toContainText(local ? "dxui add badge button card dialog switch" : "--features badge,button,card,dialog,switch");
+        const source = home.locator("code.language-rust");
+        await expect(source).toContainText(local ? "use crate::components::ui" : "use dioxus_shadcn::");
+        await expect(source).toContainText("fn NotificationSettings");
+        await expect(source).toContainText("fn main()");
+      }
+      await expect(home.locator('a[href="/blocks/settings"]')).toBeVisible();
+      await activate(home.getByRole("link", { name: zh ? "浏览组件" : "Browse components" }));
+      await expect(home.locator("#catalog")).toBeFocused();
+      await expect(home.locator("#catalog")).toBeInViewport({ ratio: 1 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+  console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
+}
+
+async function checkSearch(browser) {
+  const page = await browser.newPage({ hasTouch: true, viewport });
+  const errors = await watchSite(page);
+  await visit(page, "/components/command");
+  const demo = page.locator('[data-example-module="command_dialog"]');
+  await demo.getByRole("button", { name: /Open command palette/ }).click();
+  const field = demo.getByRole("combobox");
+  await expect(field).toBeFocused();
+  await field.fill("theme");
+  await expect(field).toHaveAttribute("aria-activedescendant", /themes/);
+  for (const key of ["ArrowDown", "Enter", "Escape"]) {
+    await field.dispatchEvent("keydown", { key, isComposing: true });
+  }
+  await expect(demo.getByRole("dialog")).toBeVisible();
+  await field.press("Escape");
+  await visit(page, "/components/input?lang=en");
+  const editor = page.locator("[data-site-example-preview] input").first();
+  const trigger = page.locator("#site-search");
+  const search = page.getByRole("dialog");
+  const query = search.getByRole("combobox");
+  await editor.press("Control+k");
+  await expect(editor).toBeFocused();
+  await expect(search).toBeHidden();
+  await page.locator("#site-theme").selectOption("dark");
+  const start = page.locator('[data-example-mode="source"]').first();
+  await start.click();
+  await start.dispatchEvent("keydown", { key: "k", ctrlKey: true, isComposing: true });
+  await expect(search).toBeHidden();
+  await start.press("Control+k");
+  await expect(query).toBeFocused();
+  await expect(search).toHaveCSS("opacity", "1");
+  assert.deepEqual(await accessibilityViolations(page), []);
+  await query.fill("no-such-result");
+  await expect(search).toContainText("No results");
+  await query.press("Enter");
+  await query.press("Escape");
+  await expect(start).toBeFocused();
+  await start.press("Meta+k");
+  await expect(query).toBeFocused();
+  await expect(query).toHaveValue("");
+  await query.fill("dialog");
+  await expect(query).toHaveAttribute("aria-activedescendant", "search-component-dialog");
+  await query.press("ArrowDown");
+  await expect(query).toHaveAttribute("aria-activedescendant", "search-component-alert-dialog");
+  await query.press("ArrowUp");
+  await query.press("Enter");
+  await expect(page.locator('[data-component="dialog"]')).toBeVisible();
+  await expect(page.locator('[data-example-mode="source"]').first()).toHaveAttribute("aria-pressed", "true");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.locator("[data-site-lang-toggle]").tap();
+  await expect(trigger).toBeInViewport({ ratio: 1 });
+  await trigger.tap();
+  await expect(query).toBeFocused();
+  await query.fill("对话框");
+  await query.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(search.getByRole("option").first()).toContainText("Dialog 对话框");
+  await query.fill("数据看板");
+  await search.getByRole("option", { name: /Dashboard/ }).tap();
+  await expect(page.locator('[data-block="dashboard"]')).toBeVisible();
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  await trigger.tap();
+  await query.fill("data-table");
+  await search.getByRole("option").first().tap();
+  await expect(page.locator('[data-component="data-table"]')).toBeVisible();
+  await expect(page.locator('[data-example-mode="source"]').first()).toHaveAttribute("aria-pressed", "true");
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log("Keyboard, IME and touch search passed with retained theme, language and install mode");
+}
+
+async function checkExampleLayout(page) {
+  const article = await visit(page, "/components/dialog?lang=en");
+  const card = article.locator('[data-example-module="dialog_form"]');
+  const rename = card.getByRole("button", { name: "Rename project" });
+  for (const width of [320, 360, 375, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect(rename).toBeInViewport({ ratio: 1 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  await page.setViewportSize({ width: 320, height: 740 });
+  await rename.press("Enter");
+  const dialog = card.getByRole("dialog");
+  await dialog.getByLabel("Name", { exact: true }).fill("Example");
+  await dialog.getByRole("button", { name: "Save" }).press("Enter");
+  await expect(rename).toBeFocused();
+  await card.getByRole("button", { name: "Touch", exact: true }).click();
+  await expect(rename).toHaveCSS("min-height", "48px");
+  await card.locator('[data-example-mode="source"]').click();
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(card.getByText("Project: Example")).toBeVisible();
+  await card.getByRole("tab", { name: "代码", exact: true }).click();
+  await card.locator("summary").click();
+  const manifest = card.locator("[data-example-manifest]");
+  const entry = card.locator("[data-example-entry]");
+  const source = card.locator("[data-site-example-source]");
+  for (const local of [true, false]) {
+    await card.locator(local ? '[data-example-mode="source"]' : '[data-example-mode="crate"]').click();
+    await expect(card.locator("[data-example-commands]")).toHaveCount(local ? 1 : 0);
+    await expect(source).toContainText(local ? "use crate::components::ui" : "use dioxus_shadcn::");
+    await expect(manifest).toContainText(local ? "serde_json" : '"dialog", "button", "input", "label"');
+    await expect(entry).toContainText(local ? "ui::density::DensityProvider" : "dioxus_shadcn::DensityProvider");
+    await entry.locator("[data-site-copy]").click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await entry.locator("code").textContent());
+    await expect(entry).toContainText("UiDensity::Touch");
+  }
+  await card.getByRole("button", { name: "紧凑", exact: true }).click();
+  await expect(entry).toContainText("UiDensity::Compact");
+  await card.getByRole("tab", { name: "预览", exact: true }).click();
+  await expect(card.getByText("Project: Example")).toBeVisible();
+  for (const id of ["api", "keyboard", "accessibility", "install", "related"]) {
+    await article.locator('a[href="#' + id + '"]').first().click();
+    await expect(article.locator("#" + id)).toBeFocused();
+    await expect(article.locator("#" + id)).toBeInViewport({ ratio: 1 });
+  }
+  await expect(article.locator('a[href="/blocks/schedule"]')).toBeVisible();
+  await page.setViewportSize({ width: 640, height: 800 });
+  await visit(page, "/components/dialog?lang=zh#api");
+  await expect(page.locator("#api")).toBeFocused();
+  await expect(page).toHaveURL(/#api$/);
+  await page.evaluate(() => document.body.style.zoom = "200%");
+  await expect(page.locator("[data-site-lang-toggle]")).toBeInViewport({ ratio: 1 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 640);
+  assert.deepEqual(await accessibilityViolations(page), []);
+  await visit(page, "/components/badge?lang=en");
+  await expect(page.locator('[data-example-module="badge_variants"] [data-site-density-controls]')).toHaveCount(0);
+  await page.setViewportSize(viewport);
+  console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
+}
+
+async function checkNavigation(page) {
+  await visit(page, "/components/dialog");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator('main [data-example-mode="crate"]').first()).toBeFocused();
+  const sidebar = page.locator("aside");
+  await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
+  await sidebar.getByRole("link", { name: "Installation", exact: true }).click();
+  await expect(page.locator('[data-site-page="getting-started"]')).toBeVisible();
+  await page.locator("header").getByRole("link", { name: "Components" }).click();
+  await expect(page.locator("#catalog")).toBeFocused();
+  await expect(page.locator("#catalog")).toBeInViewport({ ratio: 1 });
+  await visit(page, "/components/validator");
+  await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
+  assert.equal(await page.evaluate(() => scrollY), 0);
+
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 800 });
+    await visit(page, "/components/dialog?lang=en");
+    await expect(page.locator("[data-site-lang-toggle]")).toBeInViewport({ ratio: 1 });
+    await page.locator("[data-site-lang-toggle]").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await page.locator("#site-theme").selectOption("dark");
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+    await page.getByRole("button", { name: "打开组件导航菜单" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
+    await expect(sheet.locator('[aria-current="page"]')).toBeFocused();
+    await expect(sheet.getByRole("link", { name: /GitHub/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("button", { name: "打开组件导航菜单" })).toBeFocused();
+    const card = page.locator('[data-example-module="dialog_form"]');
+    await card.getByRole("tab", { name: "代码", exact: true }).click();
+    const pre = card.locator("[data-site-example-source]");
+    const button = pre.locator("..").locator("[data-site-copy]");
+    await pre.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+    expect(await pre.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await button.click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await pre.textContent());
+    const control = await button.boundingBox();
+    expect(control.y + control.height).toBeLessThanOrEqual((await pre.boundingBox()).y);
+    await page.locator("#site-theme").selectOption("system");
+    for (const lang of ["en", "zh"]) {
+      await visit(page, "/?lang=" + lang);
+      await expect(page.locator("[data-site-root]")).toHaveAttribute("data-site-lang", lang);
+      // Follow actual router links, including those in the collapsed rail.
+      // The sheet and its focus behavior are exercised separately above.
+      const failures = await page.evaluate(async (routes) => {
+        const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+        const links = [...document.querySelectorAll("aside a, header a")];
+        const failures = [];
+        for (const { path, page, slug, block } of routes) {
+          const link = links.find((a) => a.origin === location.origin && a.pathname === path);
+          if (!link) throw new Error("Missing catalog link " + path);
+          link.click();
+          await frame();
+          await frame();
+          const article = document.querySelector("main [data-site-page]")?.dataset;
+          if (article?.sitePage !== page || article.component !== slug || article.block !== block) {
+            throw new Error("Wrong route " + path);
+          }
+          const heading = document.querySelector("main [data-site-page] h1").textContent;
+          const expected = page === "home" ? heading : heading + " · dioxus-shadcn";
+          if (document.title !== expected) failures.push([path, document.title, expected]);
+          const root = document.documentElement;
+          if (root.scrollWidth > root.clientWidth) failures.push([path, root.scrollWidth]);
+          for (const button of document.querySelectorAll("main [data-site-copy]")) {
+            const rect = button.getBoundingClientRect();
+            if (!rect.width) continue;
+            const pre = button.parentElement.querySelector("pre")?.getBoundingClientRect();
+            if (!pre || rect.bottom > pre.top || rect.right > root.clientWidth) failures.push([path, "Copy"]);
+          }
+        }
+        return failures;
+      }, routes);
+      assert.deepEqual(failures, [], `${lang} at ${width}px: ${JSON.stringify(failures.slice(0, 10))}`);
+      console.log(`${lang} at ${width}px: ${routes.length} routes fit`);
+    }
+  }
+  await page.setViewportSize(viewport);
+  await visit(page, "/?lang=en");
+}
+
 async function run() {
-  if (unknownExamples.length > 0) {
-    throw new Error(`examples for components outside the catalog: ${unknownExamples.map((example) => example.module).join(", ")}`);
-  }
-  if (componentsWithoutExamples.length > 0) {
-    throw new Error(`catalog components without examples: ${componentsWithoutExamples.join(", ")}`);
-  }
   const browser = await launchBrowser("scripts/site-verify.mjs");
   try {
-    const page = await (
-      await browser.newContext({
-        viewport,
-        locale: "en-US",
-        permissions: ["clipboard-read", "clipboard-write"],
-      })
-    ).newPage();
-    const errors = [];
-    page.on("console", (message) => {
-      if (message.type() === "error") {
-        errors.push(message.text());
-      }
+    const context = await browser.newContext({
+      viewport,
+      locale: "en-US",
+      permissions: ["clipboard-read", "clipboard-write"],
     });
-    page.on("pageerror", (error) => errors.push(String(error)));
-
-    for (const route of routes) {
+    if (!contrastOnly && !navigationOnly) {
+      await checkEvalRefused(browser);
+      const scripts = await context.newPage();
+      await checkSiteScripts(scripts, await watchSite(scripts));
+      await scripts.close();
+      console.log("Strict site CSP passed (eval control, countdown, navigation, theme, clipboard and denial)");
+      if (scriptsOnly) return;
+    }
+    if (!contrastOnly) {
+      await checkSearch(browser);
+      if (options["webkit-search"]) {
+        const safari = await webkit.launch();
+        try {
+          await checkSearch(safari);
+        } finally {
+          await safari.close();
+        }
+      }
+      await checkHome(browser);
+      const navigation = await context.newPage();
+      const navErrors = await watchSite(navigation);
+      await checkExampleLayout(navigation);
+      await checkNavigation(navigation);
+      assert.deepEqual(navErrors, []);
+      await navigation.close();
+      if (navigationOnly) return;
+    }
+    const page = await context.newPage();
+    const errors = await watchSite(page);
+    await checkThemeTransition(page);
+    if (contrastOnly) {
+      await visit(page, "/");
+      await checkPresets(page, ["/components/badge", "/components/badge"]);
+      assert.deepEqual(errors, []);
+      return;
+    }
+    const checked = pr ? routes.filter(({ path }) => prPaths.includes(path)) : routes;
+    if (pr) assert.equal(checked.length, prPaths.length, "missing PR sample");
+    for (const route of checked) {
       const article = await visit(page, route.path);
       const rendered = await article.getAttribute("data-site-page");
       if (rendered !== route.page) {
@@ -201,20 +824,21 @@ async function run() {
       if (route.block) {
         await expectBlock(page, route);
       }
-      await expectReadable(page, route.path, {
-        audit: true,
-        disabledRules: route.block ? blockLandmarkRules : [],
-      });
+      await expectReadable(page, route.path, { audit: true });
+      if (route.slug === "field") await checkField(page);
+      if (route.block === "dashboard") await checkMetrics(page);
       await expectNoSidewaysScroll(page, route.path);
       if (errors.length > 0) {
         throw new Error(`${route.path}: console errors: ${errors.join("; ")}`);
       }
     }
 
-    for (const path of missingRoutes) {
-      const article = await visit(page, path);
-      await expect(article).toHaveAttribute("data-site-page", "not-found");
+    if (pr) {
+      console.log(`PR site checks passed, including both themes on ${prPaths.join(", ")}`);
+      return;
     }
+    console.log(`Checked ${routes.length} routes and ${examples.length} live examples`);
+    for (const path of missingRoutes) await visit(page, path);
 
     // Code blocks and example sources copy to the clipboard.
     await visit(page, "/components/button");
@@ -351,6 +975,16 @@ async function run() {
     // follows the week picked in its month calendar.
     await visit(page, "/blocks/schedule");
     const schedule = page.locator("main [data-site-block-preview]");
+    const days = schedule.locator("section[aria-label]");
+    await expect(days).toHaveCount(7);
+    for (const width of [1280, 1024, 768, 320]) {
+      await page.setViewportSize({ ...viewport, width });
+      assert.ok(await days.evaluateAll((cols) => cols.every((col) => col.scrollWidth <= col.clientWidth)),
+        `Schedule days overlap at ${width}px`);
+      assert.ok(await schedule.evaluate((frame) => frame.scrollWidth <= frame.clientWidth),
+        `Schedule preview overflows at ${width}px`);
+    }
+    await page.setViewportSize(viewport);
     const thursday = schedule.getByRole("region", { name: "Thursday, October 15" });
     await expect(thursday.getByRole("listitem")).toHaveCount(2);
     await schedule.getByRole("button", { name: "New event", exact: true }).click();
@@ -455,46 +1089,15 @@ async function run() {
       await expect(root).toHaveCSS("color-scheme", colorScheme === "dark" ? "dark" : "normal");
     }
 
-    // Each preset sets data-theme on the root, overrides the default :root
-    // semantic tokens, brings its own color scheme, stays readable, and passes
-    // axe-core.
-    const defaultLightPrimary = await page.evaluate(() => {
-      document.documentElement.removeAttribute("data-theme");
-      document.documentElement.classList.remove("dark");
-      return getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
-    });
-    for (const path of presetPages) {
-      await visit(page, path);
-      for (const preset of presets) {
-        await themeMenu.selectOption(preset);
-        await expect(root).toHaveAttribute("data-theme", preset);
-        await expect(root).not.toHaveClass(/\bdark\b/);
-        await settle(page);
-        if (preset === "corporate") {
-          const activePrimary = await page.evaluate(() =>
-            getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
-          );
-          if (!activePrimary || activePrimary === defaultLightPrimary) {
-            throw new Error(
-              `${path} (${preset} preset): --primary remained ${activePrimary} (overridden by :root)`,
-            );
-          }
-        }
-        const label = `${path} (${preset} preset)`;
-        const failures = await page.evaluate(lowContrastText);
-        if (failures.length > 0) {
-          throw new Error(`${label}: low contrast text: ${failures.slice(0, 5).join("; ")}`);
-        }
-        const violations = await accessibilityViolations(page, {
-          disabledRules: path.startsWith("/blocks/") ? blockLandmarkRules : [],
-        });
-        if (violations.length > 0) {
-          throw new Error(`${label}: accessibility violations: ${violations.join("; ")}`);
-        }
-      }
-      await themeMenu.selectOption("system");
-      await expect(root).not.toHaveAttribute("data-theme");
-    }
+    // Start timing transitions in a fresh renderer after the full catalog
+    // sweep. Keep the same sampling deadline and CSP as individual visits.
+    const presetPage = await context.newPage();
+    const presetErrors = await watchSite(presetPage);
+    await visit(presetPage, "/");
+    await checkPresets(presetPage, presetPages);
+    assert.deepEqual(presetErrors, []);
+    await presetPage.close();
+    await visit(page, "/");
 
     // Below md the catalog opens from the header menu.
     await page.setViewportSize({ width: 375, height: 800 });
@@ -517,13 +1120,7 @@ async function run() {
     });
     try {
       const zhPage = await zhContext.newPage();
-      const zhErrors = [];
-      zhPage.on("console", (message) => {
-        if (message.type() === "error") {
-          zhErrors.push(message.text());
-        }
-      });
-      zhPage.on("pageerror", (error) => zhErrors.push(String(error)));
+      const zhErrors = await watchSite(zhPage);
 
       await visit(zhPage, "/");
       await expect(zhPage.locator("html")).toHaveAttribute("lang", "zh-CN");
@@ -554,7 +1151,7 @@ async function run() {
         "/components/button",
         "/blocks",
         "/blocks/dashboard",
-        "/missing",
+        ...missingRoutes,
       ]) {
         const zhArticle = await visit(zhPage, zhPath);
         if (zhPath === "/components/button") {
@@ -572,10 +1169,7 @@ async function run() {
           }
           await expect(zhBlockRef.getByRole("heading", { name: "Behavior", exact: true })).toHaveCount(0);
         }
-        await expectReadable(zhPage, `${zhPath} (zh-CN)`, {
-          audit: true,
-          disabledRules: zhPath.startsWith("/blocks/dashboard") ? blockLandmarkRules : [],
-        });
+        await expectReadable(zhPage, `${zhPath} (zh-CN)`, { audit: true });
         await expectNoSidewaysScroll(zhPage, `${zhPath} (zh-CN)`);
       }
 
@@ -639,10 +1233,11 @@ async function run() {
 }
 
 try {
-  await server.ready();
+  if (!artifact) await server.ready();
   await run();
-  console.log(
-    `site verification passed (${routes.length} routes, ${examples.length} examples, ${presets.length} presets on ${presetPages.length} pages)`,
+  if (!pr && !scriptsOnly && !navigationOnly) console.log(contrastOnly
+    ? `site contrast passed (two Badge visits, ${presets.length} presets, transition and failure checks)`
+    : `site verification passed (${routes.length} routes, ${examples.length} examples, ${presets.length} presets on ${presetPages.length} pages)`,
   );
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);

@@ -1,0 +1,101 @@
+//! Interactive cases for scripts/controls-verify.mjs, also built from CLI copies.
+use dioxus::prelude::*;
+use dioxus_shadcn::{
+  ColorPicker, ColorPickerSize, ColorSwatchOption, DensityProvider, NumberInput, NumberInputSize,
+  TextRotate, UiDensity,
+};
+
+fn main() {
+  dioxus::launch(App);
+}
+
+#[component]
+fn App() -> Element {
+  let mut mounted = use_signal(|| false);
+  let mut second = use_signal(|| false);
+  let mut period = use_signal(|| 210_u64);
+  let mut count = use_signal(|| 2);
+  let mut controlled = use_signal(|| false);
+  let mut pause = use_signal(|| true);
+
+  rsx! {
+    button { id: "visit", onclick: move |_| mounted.toggle(), "Visit or leave" }
+    button { id: "second", onclick: move |_| second.toggle(), "Second instance" }
+    button { id: "control", onclick: move |_| controlled.toggle(), "Controlled" }
+    button { id: "hover", onclick: move |_| pause.toggle(), "Pause on hover" }
+    for delay in [0, 210, 270] {
+      button { id: "delay-{delay}", onclick: move |_| period.set(delay), "{delay} ms" }
+    }
+    for n in 0..=3 {
+      button { id: "items-{n}", onclick: move |_| count.set(n), "{n} items" }
+    }
+    div { id: "scope",
+      if mounted() {
+        TextRotate {
+          id: "primary",
+          interval_ms: period(),
+          items: (0..count()).map(|n| format!("Item {n}")).collect::<Vec<_>>(),
+          index: controlled().then_some(1),
+          pause_on_hover: pause(),
+        }
+      }
+    }
+    if second() {
+      TextRotate { id: "other", interval_ms: 160, items: vec!["A".into(), "B".into()] }
+    }
+    ColorEditor {}
+    TouchFields {}
+  }
+}
+
+#[component]
+fn TouchFields() -> Element {
+  let mut quantity = use_signal(|| 0.0);
+  let mut touch = use_signal(|| false);
+  rsx! {
+    button { id: "touch", onclick: move |_| touch.toggle(), "Touch density" }
+    div { id: "targets", class: "grid gap-2 p-4",
+      DensityProvider { density: if touch() { UiDensity::Touch } else { UiDensity::Comfortable },
+        for size in [ColorPickerSize::Sm, ColorPickerSize::Md] {
+          ColorPicker {
+            key: "{size:?}",
+            size,
+            value: "#123456",
+            swatches: vec![ColorSwatchOption::new("Blue", "#00F")],
+          }
+        }
+        for size in [NumberInputSize::Xs, NumberInputSize::Sm, NumberInputSize::Md] {
+          NumberInput {
+            key: "{size:?}",
+            size,
+            value: quantity(),
+            on_value_change: move |next| quantity.set(next),
+          }
+        }
+      }
+    }
+  }
+}
+
+#[component]
+fn ColorEditor() -> Element {
+  let mut value = use_signal(|| "#112233".to_string());
+  let mut commits = use_signal(Vec::<String>::new);
+  let mut clearable = use_signal(|| false);
+  rsx! {
+    div { id: "editor",
+      ColorPicker {
+        id: "hex",
+        value: value(),
+        allow_empty: clearable(),
+        swatches: vec![ColorSwatchOption::new("Red", "#F00")],
+        on_value_change: move |next| value.set(next),
+        on_value_commit: move |next| commits.write().push(next),
+      }
+      output { id: "preview", "{value}" }
+      output { id: "commits", "{commits.read().len()} {commits.read().join(\",\")}" }
+      button { id: "clearable", onclick: move |_| clearable.toggle(), "Allow empty" }
+      button { id: "reset", onclick: move |_| value.set("#778899".into()), "Reset" }
+    }
+  }
+}

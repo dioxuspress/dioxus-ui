@@ -53,6 +53,7 @@ pub fn ChartBarDemo() -> Element {
           ChartBarSeries { series: mobile, x_scale: x, y_scale: y, color: ChartColorToken::Chart2, bar_width: 24.0 }
         }
         ChartTooltipSlot {
+          class: "max-sm:static max-sm:mt-2",
           visible: active().is_some(),
           x: active().map_or(0.0, |i| 24.0 + i as f64 * 68.0),
           y: 12.0,

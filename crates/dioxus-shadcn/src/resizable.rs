@@ -277,16 +277,12 @@ fn use_resizable_handle_pointer(
         let delta = clamped - value;
         match kind.as_str() {
           "change" => {
-            if delta != 0.0
-              && let Some(handler) = on_resize
-            {
+            if let Some(handler) = on_resize.filter(|_| delta != 0.0) {
               handler.call(delta);
             }
           }
           "commit" => {
-            if delta != 0.0
-              && let Some(handler) = on_resize
-            {
+            if let Some(handler) = on_resize.filter(|_| delta != 0.0) {
               handler.call(delta);
             }
             if let Some(handler) = on_resize_commit {

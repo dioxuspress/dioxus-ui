@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
+import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,6 +8,35 @@ const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const qualityGatesPath = join(repoRoot, "docs/quality-gates.md");
 const activeWorkflowPath = join(repoRoot, ".github/workflows/browser-smoke.yml");
 const qualityGates = readFileSync(qualityGatesPath, "utf8");
+
+// A check after upload or on a rebuilt debug site cannot protect the artifact.
+function checkSteps(workflow, commands) {
+  const lines = readFileSync(join(repoRoot, ".github/workflows", workflow), "utf8")
+    .split("\n").map((line) => line.trim().replace(/^run: /, "").replace(/@v?\d+(?:\.\d+)*$/, ""));
+  let previous = -1;
+  for (const command of commands) {
+    const index = lines.indexOf(command, previous + 1);
+    assert.ok(index > previous, `${workflow}: missing or out of order: ${command}`);
+    previous = index;
+  }
+}
+
+checkSteps("ci.yml", [
+  "npx playwright install --with-deps chromium",
+  "tool: dioxus-cli",
+  "if: github.event_name == 'pull_request'",
+  "npm run verify:site-css",
+  "npm run verify:site-catalog",
+  "npm run verify:site -- --pr",
+]);
+checkSteps("pages.yml", [
+  "npx playwright install --with-deps chromium",
+  'npm run site:pages -- "$SITE_DIR"',
+  'npm run verify:site-pages -- "$SITE_DIR"',
+  'npm run verify:site -- --artifact "$SITE_DIR"',
+  "uses: actions/upload-pages-artifact",
+  "path: ${{ env.SITE_DIR }}",
+]);
 
 const ciPlanStart = qualityGates.indexOf("## CI Plan");
 const runtimeGateStart = qualityGates.indexOf("## Runtime Web Verification Gate");
@@ -39,6 +69,18 @@ const requiredSnippets = [
   {
     label: "local deterministic aggregate command",
     snippet: "npm run verify",
+  },
+  {
+    label: "PR site sample",
+    snippet: "npm run verify:site -- --pr",
+  },
+  {
+    label: "Pages static checks",
+    snippet: 'npm run verify:site-pages -- "$SITE_DIR"',
+  },
+  {
+    label: "Pages interactive checks",
+    snippet: 'npm run verify:site -- --artifact "$SITE_DIR"',
   },
   {
     label: "release aggregate command",

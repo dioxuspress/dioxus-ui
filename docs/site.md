@@ -1,5 +1,86 @@
 # Documentation Site Plan
 
+## Current site and proposed changes
+
+The development site has 102 components, 182 live examples, 11 blocks,
+33 theme presets and 117 routes including the guides and indexes. The
+[example list](../site/src/examples/mod.rs) pairs each preview with its
+source. [The build script](../site/build.rs) renders both English and Chinese
+component and block references from Markdown. [The Pages writer](../scripts/site-pages.mjs)
+links the stylesheet, preloads WASM and adds a title, summary and links to each route.
+
+Press Ctrl+K or Cmd+K to find components, blocks or examples in either
+language. The first live example opens above the installation reference.
+Switch the card to Code or expand its setup to get matching dependencies
+and the Web entry point for the selected install mode and density. See
+[RFC 0087](rfcs/0087-installable-examples.md) for per-example installs and
+[RFC 0091](rfcs/0091-component-site.md) for site usability, static pages and
+browser verification. The [task log](../TODOs.md#active-plan) covers M229,
+M230, M234 and M235. The milestone notes below describe earlier iterations.
+
+## Keyboard and narrow screens
+
+Press Tab once for **Skip to content** or **跳到正文**. Enter moves focus
+to the main article without changing the route. The catalog scrolls
+independently to the current page. On phones the menu holds the links to
+DioxusPress, GitHub and all blocks. Theme and language stay in the header.
+
+Each code sample has a toolbar above its scroll area. Copy always takes
+the entire sample, including lines outside the visible area. Check both
+languages with `npm run verify:site -- --navigation`.
+
+## Block previews
+
+The site compiles the same files that `dxui add` copies. Keep
+`crates/dioxus-shadcn-cli/blocks` in the Tailwind sources in
+`site/assets/site.css` so classes used only in a block reach its preview.
+Dashboard and Landing use `embedded: true` in the site to keep a single
+`main` on the page. In a standalone app, omit the prop.
+
+## Example dependencies
+
+Add one file per demo in `site/src/examples`. Register its component,
+page slug and title in `examples!`. Include only extra component slugs,
+sorted and unique. For example, the rename form needs three additions.
+
+```rust
+dialog_form => DialogFormDemo, "dialog", "Form in a dialog", ["button", "input", "label"];
+```
+
+The first feature is always the page component. The bare component keeps
+its own dependency graph. In the live example, expand **Dependencies**
+(**示例依赖**) to copy a Cargo.toml section for the complete demo. If the
+project already uses either crate, merge the features into its existing
+entry. The preview and Code tabs share one dependency list.
+
+Select **Source copy** (**拷贝源码**) to switch all examples, including
+those on the next page. The setup now includes `dxui init` and a single
+`dxui add` for this example. Copies that pull in `script.rs` also need
+its dependencies. Code includes the module declaration for a fresh
+crate root. Keep just one declaration if you combine several examples.
+
+If the example itself uses a Web crate, declare its target-specific TOML
+lines in the optional `web = [...]` list after the component slugs. See
+`countdown_sale` and `dialog_share` in the [example list](../site/src/examples/mod.rs).
+These lines appear in both modes. The manifest lists a shared dependency
+such as `wasm-bindgen` once. Keep the bare component install unchanged.
+
+For a new Web app, follow **Run a Web example** in the installation
+guide. Combine the demo and its Web entry point in `src/main.rs`. Save
+the manifest before `dxui init` so Cargo can tell the CLI where the crate
+lives. Build `assets/app.css` from `assets/dioxus-shadcn.css` at the project
+root after adding components. The entry point loads the compiled stylesheet.
+
+Keep a single flat `use dioxus_shadcn::…;` in the demo. Run `npm run site:catalog`
+after changing imports, public re-exports or CLI dependencies. It generates
+only the replacement imports and the script flag in `site/src/copy_imports.rs`.
+Both paths use the same function body, including the preview's strings.
+
+Run `npm run verify:example-installs` for every
+example. Add `-- --copy` to check local modules or `-- dialog_form sheet_filter`
+for a focused check. See
+the [quality gate](quality-gates.md#isolated-site-examples).
+
 ## M179 Component Site Shell
 
 Since M179 the repository has a rendered site next to the Markdown docs:
@@ -10,7 +91,8 @@ from `site/src/catalog.rs`, generated from the same docs catalog builder as
 `/docs/getting-started`, `/docs/theming`, and `/components/{slug}` for every
 catalog component. Run it with `dx serve --package dioxus-ui-site`;
 `npm run verify:site` checks every route in a browser. The Markdown docs stay
-the reference; the site links to them rather than rendering them.
+the reference. The original shell linked to them before inline rendering
+was added.
 
 ## M180 Component Pages
 
@@ -38,13 +120,14 @@ axe-core in each.
 
 ## Deployment
 
-Every push to `main` deploys the site to
+Every push to `main` starts a build for
 <https://ui.dioxuspress.dev/> through `.github/workflows/pages.yml`.
-The workflow runs
-`dx build --release --package dioxus-ui-site --platform web`,
-then `npm run site:pages <public dir>`, which copies `index.html` into a
-directory for each route so deep links load with status 200, and to
-`404.html` so unknown paths reach the router's not found page.
+The workflow optimizes the release WASM and runs `npm run site:pages -- "$SITE_DIR"`.
+Each deep link gets its own HTML. Unknown paths use `404.html` with HTTP 404.
+The initial text is English and the app applies the selected language
+when it mounts. Both static and interactive checks must pass on this
+directory before upload. See the [CI plan](quality-gates.md#ci-plan)
+for the pull request sample and full local reproduction commands.
 
 ## Markdown Reference Docs
 
@@ -118,7 +201,8 @@ Derived catalog fields:
 - `title`: title-cased `name`
 - `crate_import`: module name with dashes converted to underscores
 - `source_copy_command`: `dxui add {name}`
-- `crate_feature_toml`: `dioxus-shadcn = { features = ["{name}"] }`
+- `crate_feature_toml` includes the workspace major and minor version,
+  `default-features = false` and the single component feature.
 
 Intentional exceptions:
 

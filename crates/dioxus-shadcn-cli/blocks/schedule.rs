@@ -138,11 +138,11 @@ pub fn ScheduleBlock(
   };
 
   rsx! {
-    div { class: "grid min-h-screen content-start gap-4 bg-background p-4 text-foreground",
+    div { class: "@container grid min-h-screen grid-cols-1 content-start gap-4 bg-background px-2 py-4 text-foreground sm:px-4",
       header { class: "flex flex-wrap items-center gap-3",
         h1 { class: "text-xl font-semibold", "Schedule" }
         p { class: "text-sm text-muted-foreground", "aria-live": "polite", "{range}" }
-        div { class: "ms-auto flex items-center gap-2",
+        div { class: "ms-auto flex flex-wrap items-center gap-2",
           Button {
             variant: ButtonVariant::Outline,
             size: ButtonSize::Sm,
@@ -173,8 +173,8 @@ pub fn ScheduleBlock(
           }
         }
       }
-      div { class: "grid items-start gap-4 lg:grid-cols-[auto_1fr]",
-        Calendar { class: "justify-self-start rounded-md border",
+      div { class: "grid grid-cols-1 items-start gap-4 @2xl:grid-cols-[auto_minmax(0,1fr)]",
+        Calendar { class: "justify-self-start p-2",
           CalendarHeader {
             CalendarCaption { id: "schedule-month-caption",
               "{month_name(month().month)} {month().year}"
@@ -220,7 +220,7 @@ pub fn ScheduleBlock(
             }
           }
         }
-        div { class: "grid gap-3 md:grid-cols-7",
+        div { class: "grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-3 wrap-anywhere",
           for day in days {
             {
               let mut items: Vec<ScheduleEvent> = events().into_iter().filter(|event| event.day == day).collect();
@@ -231,7 +231,7 @@ pub fn ScheduleBlock(
                   key: "{iso(day)}",
                   class: if day == today { "grid content-start gap-2 rounded-md border border-primary p-2" } else { "grid content-start gap-2 rounded-md border p-2" },
                   "aria-label": "{label}",
-                  h2 { class: "flex items-baseline gap-1 text-sm font-medium",
+                  h2 { class: "flex flex-wrap items-baseline gap-1 text-sm font-medium",
                     span { "{&weekday_name(day)[..3]}" }
                     span { class: "text-muted-foreground", "{day.day}" }
                     if day == today {

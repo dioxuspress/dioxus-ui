@@ -12,7 +12,7 @@ dxui add context-menu
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["context-menu"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["context-menu"] }
 ```
 
 ## API Surface
@@ -41,6 +41,11 @@ The module also re-exports `DropdownPrimitiveConfig` for users importing from
 `dioxus_shadcn::context_menu`.
 
 ## Behavior
+
+By default each menu and submenu reserves 8 px above and below in the
+viewport. A taller list scrolls internally to reveal the focused item,
+including after Home or End. Custom height or overflow classes can change
+that behavior.
 
 `ContextMenu` owns whether the menu is open and its parts read it, so they
 must sit inside it (see

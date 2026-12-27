@@ -12,7 +12,7 @@ dxui add dialog
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.6", default-features = false, features = ["dialog"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["dialog"] }
 ```
 
 ## API Surface
@@ -30,6 +30,11 @@ dioxus-shadcn = { version = "0.6", default-features = false, features = ["dialog
 - `dialog_content_class`
 
 ## Behavior
+
+The share example writes the displayed link to the clipboard on Web.
+It reports success only after the write completes. If the browser denies
+access or the platform has no clipboard integration, select and copy the
+read-only URL manually.
 
 `Dialog` owns whether the dialog is open and its parts read it, so they
 must sit inside it (see
@@ -90,8 +95,14 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
   that was focused before opening, unless focus had already moved to a control
   outside the content.
 
-Focus handling runs through `document::eval`, so it works in the Web, Desktop,
-and Mobile renderers. The Web renderer is covered by `npm run verify:runtime-interactions` and the
+In the development version the panel and overlay fade in over 200 ms and
+out over 135 ms where the browser supports discrete display transitions.
+Closing sets `hidden` and `inert` immediately. Keep the parts mounted
+to see the exit. Removing them immediately is safe. Set
+`data-dxui-motion="off"` on an ancestor to skip both fades. A system
+request for reduced motion also disables them.
+
+The focus script runs under strict CSP on Web. The Web renderer is covered by `npm run verify:runtime-interactions` and the
 Desktop renderer by `npm run verify:desktop-interactions`, and the iOS
 Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 `npm run verify:android-interactions`.

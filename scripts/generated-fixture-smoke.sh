@@ -89,7 +89,7 @@ cat > "${fixture_root}/Cargo.toml" <<'TOML'
 [package]
 name = "dxui-generated-fixture"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
 publish = false
 
 [dependencies]

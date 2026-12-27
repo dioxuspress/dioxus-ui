@@ -14,6 +14,10 @@ crate and enable only the components you use.
 
 Most apps need only `dioxus-shadcn-cli` or `dioxus-shadcn`.
 
+For a complete demo, choose **Crate** or **Source copy** on the
+[component site](https://ui.dioxuspress.dev/components/dialog/).
+Expand **Dependencies** under the example for the full setup and Web entry point.
+
 Each library crate follows semver on its whole public API, and every public
 item has a doc comment. `dioxus-shadcn-primitives` makes the same promise as
 `dioxus-shadcn`, so an app may depend on it directly, for example to
@@ -23,10 +27,15 @@ primitive types its components take ([RFC 0079](https://github.com/dioxuspress/d
 ## Copy the source
 
 ```bash
-cargo install dioxus-shadcn-cli
+cargo install dioxus-shadcn-cli --version "0.11"
 dxui init
 dxui add button dialog
 ```
+
+With the development CLI, use `dxui init --copy` to bypass Cargo entirely
+and keep existing CSS. Use `dxui init --crate --root path/to/app` to check
+a member's dependency (including aliases) and refresh the scan. The flags
+are mutually exclusive. Plain `dxui init` retains the 0.11.0 behavior.
 
 `dxui init` writes `assets/dioxus-shadcn.css` and `src/components/ui/mod.rs`,
 which starts with `#![allow(dead_code, unused_imports)]`: an app uses a few
@@ -59,7 +68,7 @@ use components::ui::button::{Button, ButtonVariant};
 
 ```toml
 [dependencies]
-dioxus-shadcn = { version = "0.11", features = ["button", "dialog"] }
+dioxus-shadcn = { version = "0.11", default-features = false, features = ["button", "dialog"] }
 ```
 
 ```rust
@@ -101,6 +110,52 @@ wherever the app is checked out.
 
 `dxui` writes only inside the app: it refuses to write through a symbolic
 link under `--root`, such as a linked `src/components`, and names it.
+
+### Scoped scanning
+
+The development CLI can scan just the resolved 0.11 component files,
+including shared helpers and transitive features such as Calendar for
+DatePicker. For the default build, after saving the app dependency run
+
+```bash
+dxui init --crate --scoped
+```
+
+Check the printed feature list. Cargo can unify extra features from the
+workspace. Use `--root path/to/member` to select an app. Refresh after a
+feature change, checkout move or upgrade and before compiling CSS in CI.
+Plain `dxui init` refreshes an existing managed scan in its current mode.
+Use `dxui init --crate` to return to a broad scan for other versions,
+target-specific dependencies or non-default feature selections.
+
+The CLI owns the lines between `/* dxui:begin */` and `/* dxui:end */`
+in `assets/dioxus-shadcn.css`. Keep custom sources outside. To migrate an
+old unmarked scan, review and remove the library directory directive named
+in the diagnostic, then rerun the scoped command. If the markers are
+damaged, move any custom rules outside and remove the malformed region
+before reinitializing. Keep Tailwind's app discovery enabled. An explicit
+`@source not` excludes the library directory from automatic discovery,
+then the selected files are added back.
+
+### Check a project
+
+Run `dxui doctor --root path/to/app` with the development CLI. The default
+root is the current directory. Pick a package in a workspace. Cargo metadata
+runs locked and offline, so prepare the lockfile and dependency cache first
+with `cargo fetch`. The command makes no repairs.
+
+The report lists copy, crate or mixed mode, copied entries, resolved
+features and the Tailwind scan. A missing helper, dependency or module
+declaration, stale scan or incomplete graph exits nonzero with a suggested
+repair. Copied scripts are checked for the Web target. Customized files
+are allowed. Use `dxui diff` to compare their content, and `cargo check`
+to validate your application code.
+
+When updating an older copy to the development version, keep
+`src/components/ui/class_merge.rs` and `class_merge_table.rs` from the
+same CLI version. The compact index changed their internal interface.
+Review `dxui diff button` (or another installed component) and reconcile
+both helpers together. The public `class` prop is unchanged.
 
 ## Theme
 

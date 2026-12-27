@@ -5,10 +5,32 @@ use dioxus_shadcn::{
   use_density,
 };
 
+const PREVIEW_URL: &str = "https://ui.dioxuspress.dev/components/dialog";
+
+async fn copy_preview_url() -> bool {
+  #[cfg(target_arch = "wasm32")]
+  {
+    use wasm_bindgen::prelude::*;
+
+    #[wasm_bindgen(inline_js = "export async function copyLink(url) { await navigator.clipboard.writeText(url); }")]
+    extern "C" {
+      #[wasm_bindgen(catch, js_name = copyLink)]
+      async fn copy_link(url: &str) -> Result<(), JsValue>;
+    }
+
+    copy_link(PREVIEW_URL).await.is_ok()
+  }
+  #[cfg(not(target_arch = "wasm32"))]
+  {
+    false
+  }
+}
+
 #[component]
 pub fn DialogShareDemo() -> Element {
   let mut open = use_signal(|| false);
-  let mut copied = use_signal(|| false);
+  let mut copied = use_signal(|| None::<bool>);
+  let mut pending = use_signal(|| None::<dioxus::core::Task>);
 
   rsx! {
     Dialog {
@@ -16,7 +38,10 @@ pub fn DialogShareDemo() -> Element {
       on_open_change: move |next| {
         open.set(next);
         if !next {
-          copied.set(false);
+          if let Some(task) = pending.take() {
+            task.cancel();
+          }
+          copied.set(None);
         }
       },
       DialogTrigger {
@@ -35,18 +60,28 @@ pub fn DialogShareDemo() -> Element {
           div { class: "flex gap-2",
             Input {
               id: "dialog-share-url",
-              value: "https://ui.dioxuspress.dev/components/dialog",
+              value: PREVIEW_URL,
               readonly: true,
             }
             Button {
               variant: ButtonVariant::Outline,
-              onclick: move |_| copied.set(true),
-              if copied() { "Copied" } else { "Copy" }
+              onclick: move |_| {
+                if let Some(task) = pending.take() {
+                  task.cancel();
+                }
+                copied.set(None);
+                pending.set(Some(spawn(async move { copied.set(Some(copy_preview_url().await)) })));
+              },
+              if copied() == Some(true) { "Copied" } else { "Copy" }
             }
           }
         }
-        if copied() {
-          p { class: "text-xs text-muted-foreground", role: "status", "Link ready to paste." }
+        p { class: "text-xs text-muted-foreground", role: "status",
+          if copied() == Some(true) {
+            "Link ready to paste."
+          } else if copied() == Some(false) {
+            "Copy failed. Select the link and copy it manually."
+          }
         }
         DialogClose { "×" }
       }

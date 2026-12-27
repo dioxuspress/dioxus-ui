@@ -30,7 +30,7 @@ pub fn DockPhoneDemo() -> Element {
 
   rsx! {
     // A phone-sized frame; in an app the Dock is fixed to the viewport.
-    div { class: "mx-auto flex h-72 w-72 flex-col overflow-hidden rounded-xl border border-border",
+    div { class: "mx-auto flex h-72 w-72 max-w-full flex-col overflow-hidden rounded-xl border border-border",
       div { class: "grid flex-1 place-items-center text-sm text-muted-foreground", "{current} screen" }
       Dock { fixed: false, "aria-label": "Main",
         for (label, path) in TABS {

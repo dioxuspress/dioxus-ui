@@ -5,6 +5,7 @@
 // between tabs only when the browser's roving group id matches the server's,
 // and the Select list opens under its trigger only when its anchor id does.
 import { launchBrowser, serveDioxusWeb } from "./browser-check-support.mjs";
+import assert from "node:assert/strict";
 
 const server = serveDioxusWeb({ packageName: "dioxus-ui-fullstack-hydration", port: 45242 });
 
@@ -34,6 +35,25 @@ async function checkRequests() {
   return first.length;
 }
 
+// Parse the response independently so a client-side repair cannot hide bad SSR.
+function localizedPairs(html) {
+  const doc = html ? new DOMParser().parseFromString(html, "text/html") : document;
+  const unique = (id) => {
+    const nodes = doc.querySelectorAll("#" + CSS.escape(id));
+    if (nodes.length !== 1) throw new Error(`${id} resolves to ${nodes.length} elements`);
+    return nodes[0];
+  };
+  const triggers = doc.querySelectorAll("#localized button[aria-controls]");
+  return [...triggers].map((trigger) => {
+    const panel = unique(trigger.getAttribute("aria-controls"));
+    if (unique(panel.getAttribute("aria-labelledby")) !== trigger ||
+        panel.textContent !== "Panel " + trigger.dataset.value) {
+      throw new Error("Wrong panel for " + trigger.id);
+    }
+    return [trigger.id, panel.id, trigger.dataset.value];
+  }).sort();
+}
+
 async function checkHydratedPage(browser) {
   const page = await browser.newPage();
   const errors = [];
@@ -42,7 +62,15 @@ async function checkHydratedPage(browser) {
     if (message.type() === "error") errors.push(message.text());
   });
   try {
-    await page.goto(server.url, { waitUntil: "networkidle", timeout: 60000 });
+    const response = await page.goto(server.url, { waitUntil: "networkidle", timeout: 60000 });
+    const html = await response.text();
+    const pairs = await page.evaluate(localizedPairs, html);
+    const dialogId = await page.evaluate((html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      return doc.querySelector('[role=dialog][hidden][inert]')?.id;
+    }, html);
+    assert.ok(dialogId, "SSR closes the Dialog before hydration");
+    assert.equal(pairs.length, 3 * 9);
 
     // Before hydration ArrowRight does nothing, so keep trying until it moves
     // focus or the deadline passes.
@@ -61,6 +89,27 @@ async function checkHydratedPage(browser) {
     }
     if ((await second.getAttribute("aria-selected")) !== "true") {
       throw new Error("after hydration, ArrowRight moved focus but did not select the second tab");
+    }
+
+    assert.deepEqual(await page.evaluate(localizedPairs), pairs);
+    const dialog = page.locator("#" + dialogId);
+    const edit = page.locator('[aria-controls="' + dialogId + '"]');
+    assert.equal(await dialog.evaluate((node) => node.hidden && node.inert), true);
+    await edit.press("Enter");
+    await dialog.locator("button").waitFor({ state: "visible" });
+    await page.waitForFunction((id) => document.activeElement === document.getElementById(id).querySelector("button"), dialogId);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction((id) => {
+      const panel = document.getElementById(id);
+      return panel.hidden && panel.inert && document.activeElement.getAttribute("aria-controls") === id;
+    }, dialogId);
+    await page.locator("#reverse").click();
+    await page.waitForFunction(() => document.querySelector("#localized button")?.dataset.value === "🙃");
+    assert.deepEqual(await page.evaluate(localizedPairs), pairs);
+    for (const trigger of await page.locator('#localized button[data-value="密码"]').all()) {
+      await trigger.click();
+      const id = await trigger.getAttribute("aria-controls");
+      await page.locator(`[id="${id}"]`).waitFor({ state: "visible", timeout: 5000 });
     }
 
     const trigger = page.locator('[role="combobox"]');
@@ -96,7 +145,7 @@ try {
   } finally {
     await browser.close();
   }
-  console.log(`fullstack hydration verification passed (${idCount} ids on 3 requests, tabs and select after hydration)`);
+  console.log(`fullstack hydration verification passed (${idCount} ids on 3 requests, 27 localized pairs through reorder, tabs, dialog and select after hydration)`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

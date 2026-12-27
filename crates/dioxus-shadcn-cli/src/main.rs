@@ -7,6 +7,9 @@ use std::process::Command;
 
 use dioxus_shadcn_core::RegistryComponent;
 
+mod doctor;
+mod scan;
+
 include!(concat!(env!("OUT_DIR"), "/embedded_assets.rs"));
 
 const DEFAULT_CSS: &str = r#"@import "tailwindcss";
@@ -146,6 +149,29 @@ const DEFAULT_CSS: &str = r#"@import "tailwindcss";
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 }
+
+/* Optional raised surfaces (RFC 0089). */
+@layer components {
+  [data-dxui-surface="raised"] {
+    --dxui-radius-control: 0.625rem;
+    --dxui-radius-surface: 1.25rem;
+    --dxui-row-space: 1.125rem;
+    --dxui-compact-height: 2rem;
+    --dxui-compact-inset: 0.25rem;
+    --dxui-touch-width: 3rem;
+    --dxui-edge: color-mix(in oklab, var(--border), var(--foreground) 9%);
+    --dxui-track: color-mix(in srgb, var(--foreground) 65%, var(--background));
+    --dxui-thumb: var(--primary-foreground);
+    --dxui-focus: var(--foreground);
+    --dxui-offset: 2px;
+    --dxui-fill: 100%;
+    --dxui-tint: 12%;
+    --dxui-depth-hover: inset 0 1px rgb(255 255 255 / 22%), 0 2px 0 rgb(0 0 0 / 22%), 0 5px 10px -3px rgb(0 0 0 / 22%);
+    --dxui-depth-pressed: inset 0 2px 4px rgb(0 0 0 / 25%);
+    --dxui-depth-action: inset 0 1px rgb(255 255 255 / 18%), 0 2px 0 rgb(0 0 0 / 16%), 0 3px 6px -2px rgb(0 0 0 / 14%);
+    --dxui-depth-surface: 0 2px 4px -1px rgb(0 0 0 / 6%), 0 14px 30px -14px rgb(0 0 0 / 22%);
+  }
+}
 "#;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -169,6 +195,7 @@ where
 
   match args.first().and_then(|arg| arg.to_str()) {
     Some("init") => init_command(&args[1..]),
+    Some("doctor") => doctor::run(&args[1..]),
     Some("add") => add_command(&args[1..]),
     Some("diff") => diff_command(&args[1..]),
     Some("list") => list_command(&args[1..]),
@@ -185,16 +212,66 @@ where
   }
 }
 
-fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
-  let root = parse_root(args, "init")?;
-  let sources = crate_sources(&root)?;
+#[derive(PartialEq)]
+enum InitMode {
+  Auto,
+  Copy,
+  Crate,
+  Scoped,
+}
 
+fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
+  if matches!(args, [flag] if flag == "--help" || flag == "-h") {
+    print_help();
+    return Ok(());
+  }
+  let (root, mode) = parse_init(args)?;
+  let path = app_path(&root, Path::new("assets/dioxus-shadcn.css"))?;
+  let css = match fs::read_to_string(&path) {
+    Ok(css) => css,
+    Err(error) if error.kind() == std::io::ErrorKind::NotFound => DEFAULT_CSS.to_owned(),
+    Err(error) => return Err(format!("cannot read {}: {error}", path.display()).into()),
+  };
+  if mode == InitMode::Copy {
+    init_project(&root)?;
+    println!("initialized local modules in {}", root.display());
+    return Ok(());
+  }
+  let scoped = mode == InitMode::Scoped || (mode == InitMode::Auto && scan::is_scoped(&css));
+  let sources = if mode == InitMode::Auto && !scan::managed(&css) {
+    crate_sources(&root)?
+  } else {
+    let metadata = cargo_metadata(&root, &[])?;
+    let package = styled_dependency(&metadata, scoped)?
+      .ok_or("add dioxus-shadcn to the app's [dependencies] or use `dxui init --copy`")?;
+    let source = crate_source(package, &fs::canonicalize(&root)?)?;
+    if scoped
+      || scan::managed(&css)
+      || (crate_source_paths(&css).is_empty()
+        && !css.lines().any(|line| source_path(line) == Some(&source)))
+    {
+      let lines = if scoped {
+        let features = scan::features(&metadata, package)?;
+        println!("dioxus-shadcn {} features [{}]", package["version"], features.join(", "));
+        scan::scoped(package, &features, &source)
+          .map_err(|error| format!("{error}. Use `dxui init --crate` for a broad scan"))?
+      } else {
+        format!("@source \"{source}\";\n")
+      };
+      let refreshed = scan::update(&css, &source, &lines).map_err(|error| {
+        format!("{}: {error}. Broad fallback: `dxui init --crate`", path.display())
+      })?;
+      if refreshed != css {
+        fs::create_dir_all(root.join("assets"))?;
+        fs::write(&path, refreshed)?;
+      }
+      println!("initialized dioxus-shadcn in {}", root.display());
+      return Ok(());
+    }
+    vec![source]
+  };
   init_project_with_mode(&root, !sources.is_empty())?;
   println!("initialized dioxus-shadcn in {}", root.display());
-
-  let path = app_path(&root, Path::new("assets/dioxus-shadcn.css"))?;
-  let css = fs::read_to_string(&path)
-    .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
   if let Some(refreshed) = refresh_crate_sources(&css, &sources) {
     fs::write(&path, refreshed)?;
     let previous = crate_source_paths(&css);
@@ -224,10 +301,17 @@ fn crate_sources(root: &Path) -> Result<Vec<String>, Box<dyn Error>> {
     return Ok(Vec::new());
   }
 
+  let metadata = cargo_metadata(root, &[])?;
+  crate_sources_from_metadata(&metadata, &fs::canonicalize(root)?)
+}
+
+fn cargo_metadata(root: &Path, flags: &[&str]) -> Result<serde_json::Value, Box<dyn Error>> {
+  let manifest = root.join("Cargo.toml");
   let cargo = env::var_os("CARGO").unwrap_or_else(|| OsString::from("cargo"));
   let output = Command::new(cargo)
     .args(["metadata", "--format-version", "1", "--manifest-path"])
     .arg(&manifest)
+    .args(flags)
     .output()
     .map_err(|error| {
       format!("cannot run cargo metadata: {error}; the @source line was not updated")
@@ -244,8 +328,45 @@ fn crate_sources(root: &Path) -> Result<Vec<String>, Box<dyn Error>> {
     );
   }
 
-  let root = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
-  crate_sources_from_metadata(&String::from_utf8_lossy(&output.stdout), &root)
+  Ok(serde_json::from_slice(&output.stdout)?)
+}
+
+fn app_dependencies(metadata: &serde_json::Value) -> Result<&[serde_json::Value], Box<dyn Error>> {
+  let resolve = &metadata["resolve"];
+  let root = resolve["root"].as_str().ok_or("select an app package with --root <path>")?;
+  let nodes = resolve["nodes"].as_array().ok_or("cargo metadata has no resolved nodes")?;
+  let app = nodes.iter().find(|node| node["id"] == root).ok_or("no resolved app package")?;
+  Ok(app["deps"].as_array().ok_or("no resolved app dependencies")?)
+}
+
+// Cargo lists the entire workspace. Match package IDs so aliases work and
+// another member's dependency cannot make a missing install look valid.
+fn styled_dependency(
+  metadata: &serde_json::Value,
+  scoped: bool,
+) -> Result<Option<&serde_json::Value>, Box<dyn Error>> {
+  let deps = app_dependencies(metadata)?;
+  let packages = metadata["packages"].as_array().ok_or("cargo metadata has no packages")?;
+  let mut found = None;
+  for package in packages.iter().filter(|pkg| pkg["name"] == "dioxus-shadcn") {
+    let mut kinds = deps
+      .iter()
+      .filter(|dep| dep["pkg"] == package["id"])
+      .filter_map(|dep| dep["dep_kinds"].as_array())
+      .flatten()
+      .filter(|kind| kind["kind"].is_null())
+      .peekable();
+    if kinds.peek().is_none() {
+      continue;
+    }
+    if scoped && !kinds.any(|kind| kind["target"].is_null()) {
+      return Err("target-specific dependency, use `dxui init --crate` for a broad scan".into());
+    }
+    if found.replace(package).is_some() {
+      return Err("multiple dioxus-shadcn packages, use `dxui init` for a broad scan".into());
+    }
+  }
+  Ok(found)
 }
 
 /// Checks whether `manifest` (or any workspace member / `Cargo.lock` under
@@ -438,48 +559,49 @@ fn toml_workspace_members(content: &str) -> Vec<String> {
   members
 }
 
-/// The `@source` path of each `dioxus-shadcn` package in `json`: relative to
+fn crate_sources_from_metadata(
+  metadata: &serde_json::Value,
+  root: &Path,
+) -> Result<Vec<String>, Box<dyn Error>> {
+  let packages = metadata["packages"].as_array().ok_or("cargo metadata has no packages")?;
+  let mut sources = Vec::new();
+  for package in packages.iter().filter(|package| package["name"] == "dioxus-shadcn") {
+    sources.push(crate_source(package, root)?);
+  }
+  sources.sort();
+  sources.dedup();
+  Ok(sources)
+}
+
+/// The `@source` path of a `dioxus-shadcn` package, relative to
 /// the stylesheet in `assets/` when the package is inside the app at `root`,
 /// such as a vendored or path dependency, so it holds wherever the app is
 /// checked out; absolute otherwise, as for a crate in Cargo's registry,
 /// whose place differs between machines.
-fn crate_sources_from_metadata(json: &str, root: &Path) -> Result<Vec<String>, Box<dyn Error>> {
-  let metadata: serde_json::Value = serde_json::from_str(json)?;
-  let packages = metadata["packages"].as_array().ok_or("cargo metadata has no packages")?;
-  let mut sources = Vec::new();
-
-  for package in packages.iter().filter(|package| package["name"] == "dioxus-shadcn") {
-    let manifest =
-      package["manifest_path"].as_str().ok_or("cargo metadata package has no manifest_path")?;
-    let dir =
-      Path::new(manifest).parent().ok_or("cargo metadata manifest_path has no directory")?;
-    let dir = fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
-    let source = match dir.strip_prefix(root) {
-      Ok(inside) => Path::new("..").join(inside).join("src"),
-      Err(_) => dir.join("src"),
-    };
-    // CSS strings treat `\` as an escape; Tailwind reads `/` on every platform.
-    let source = source.to_string_lossy().replace('\\', "/");
-    if source.contains('"') {
-      return Err(
-        format!("cannot write an @source line for `{source}`, which contains a quote").into(),
-      );
-    }
-    sources.push(source);
+fn crate_source(package: &serde_json::Value, root: &Path) -> Result<String, Box<dyn Error>> {
+  let manifest =
+    package["manifest_path"].as_str().ok_or("cargo metadata package has no manifest_path")?;
+  let dir = Path::new(manifest).parent().ok_or("cargo metadata manifest_path has no directory")?;
+  let dir = fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+  let source = match dir.strip_prefix(root) {
+    Ok(inside) => Path::new("..").join(inside).join("src"),
+    Err(_) => dir.join("src"),
+  };
+  // CSS strings treat `\` as an escape; Tailwind reads `/` on every platform.
+  let source = source.to_string_lossy().replace('\\', "/");
+  if source.contains(['"', '\n', '\r']) {
+    return Err(
+      format!("cannot write an @source line for `{source}` with a quote or newline").into(),
+    );
   }
-
-  sources.sort();
-  sources.dedup();
-  Ok(sources)
+  Ok(source)
 }
 
 /// The path of an `@source` line that names a `dioxus-shadcn` source
 /// directory: `.../dioxus-shadcn/src` for path and git dependencies, or
 /// `.../dioxus-shadcn-<version>/src` for registry ones.
 fn crate_source_path(line: &str) -> Option<&str> {
-  let rest = line.trim().strip_prefix("@source")?.trim_start();
-  let quote = rest.chars().next().filter(|quote| *quote == '"' || *quote == '\'')?;
-  let path = rest[1..].strip_suffix(';')?.trim_end().strip_suffix(quote)?;
+  let path = source_path(line)?;
   let mut components = path.trim_end_matches('/').rsplit('/');
   let (Some("src"), Some(dir)) = (components.next(), components.next()) else {
     return None;
@@ -489,6 +611,12 @@ fn crate_source_path(line: &str) -> Option<&str> {
       .strip_prefix("dioxus-shadcn-")
       .is_some_and(|version| version.starts_with(|c: char| c.is_ascii_digit()));
   names_crate.then_some(path)
+}
+
+fn source_path(line: &str) -> Option<&str> {
+  let rest = line.trim().strip_prefix("@source")?.trim_start();
+  let quote = rest.chars().next().filter(|quote| *quote == '"' || *quote == '\'')?;
+  rest[1..].strip_suffix(';')?.trim_end().strip_suffix(quote)
 }
 
 fn crate_source_paths(css: &str) -> Vec<String> {
@@ -504,7 +632,20 @@ fn refresh_crate_sources(css: &str, sources: &[String]) -> Option<String> {
     return None;
   }
 
-  let wanted = sources.iter().map(|source| format!("@source \"{source}\";\n")).collect::<String>();
+  // A path dependency can live in a directory with any name. Leave an
+  // existing exact match there in place, even though it has no crate prefix.
+  let wanted = sources
+    .iter()
+    .filter(|source| {
+      !css
+        .lines()
+        .any(|line| crate_source_path(line).is_none() && source_path(line) == Some(source.as_str()))
+    })
+    .map(|source| format!("@source \"{source}\";\n"))
+    .collect::<String>();
+  if wanted.is_empty() && crate_source_paths(css).is_empty() {
+    return None;
+  }
   let lines = css.split_inclusive('\n').collect::<Vec<_>>();
   let anchor = lines.iter().position(|line| crate_source_path(line).is_some());
   let after_import = lines.iter().position(|line| {
@@ -874,23 +1015,45 @@ fn unknown_theme_error(name: &str) -> String {
   format!("unknown theme `{name}`. available themes: {available}")
 }
 
-fn parse_root(args: &[OsString], command: &str) -> Result<PathBuf, Box<dyn Error>> {
+fn parse_init(args: &[OsString]) -> Result<(PathBuf, InitMode), Box<dyn Error>> {
   let mut root = env::current_dir()?;
+  let mut mode = InitMode::Auto;
+  let mut scoped = false;
   let mut index = 0;
 
   while index < args.len() {
     match args[index].to_str() {
       Some("--root") => {
-        let value = args.get(index + 1).ok_or("missing value for --root")?;
+        let value = args
+          .get(index + 1)
+          .filter(|s| !s.to_string_lossy().starts_with("--"))
+          .ok_or("missing value for --root")?;
         root = PathBuf::from(value);
         index += 2;
       }
-      Some(flag) => return Err(format!("unknown {command} option `{flag}`").into()),
-      None => return Err(format!("{command} option is not valid UTF-8").into()),
+      Some("--scoped") if !scoped => {
+        scoped = true;
+        index += 1;
+      }
+      Some(flag @ ("--copy" | "--crate")) => {
+        if mode != InitMode::Auto {
+          return Err("choose only one of --copy and --crate".into());
+        }
+        mode = if flag == "--copy" { InitMode::Copy } else { InitMode::Crate };
+        index += 1;
+      }
+      Some(flag) => return Err(format!("unknown init option `{flag}`").into()),
+      None => return Err("init option is not valid UTF-8".into()),
     }
   }
 
-  Ok(root)
+  if scoped {
+    if mode != InitMode::Crate {
+      return Err("--scoped requires --crate".into());
+    }
+    mode = InitMode::Scoped;
+  }
+  Ok((root, mode))
 }
 
 fn parse_add_options(args: &[OsString]) -> Result<(Vec<String>, AddOptions), Box<dyn Error>> {
@@ -938,14 +1101,14 @@ fn init_project(root: &Path) -> Result<(), Box<dyn Error>> {
 }
 
 fn init_project_with_mode(root: &Path, crate_mode: bool) -> Result<(), Box<dyn Error>> {
-  let assets_dir = app_path(root, Path::new("assets"))?;
-  fs::create_dir_all(&assets_dir)?;
-  write_new_file(&app_path(root, Path::new("assets/dioxus-shadcn.css"))?, DEFAULT_CSS)?;
-
-  if !crate_mode {
-    let ui_dir = app_path(root, Path::new("src/components/ui"))?;
-    fs::create_dir_all(&ui_dir)?;
-    write_new_file(&app_path(root, Path::new("src/components/ui/mod.rs"))?, UI_MOD_HEADER)?;
+  let css = app_path(root, Path::new("assets/dioxus-shadcn.css"))?;
+  let module =
+    (!crate_mode).then(|| app_path(root, Path::new("src/components/ui/mod.rs"))).transpose()?;
+  fs::create_dir_all(root.join("assets"))?;
+  write_new_file(&css, DEFAULT_CSS)?;
+  if let Some(module) = module {
+    fs::create_dir_all(root.join("src/components/ui"))?;
+    write_new_file(&module, UI_MOD_HEADER)?;
   }
 
   Ok(())
@@ -1188,7 +1351,7 @@ fn write_component_file(
 
 fn print_help() {
   println!(
-    "dxui\n\nUsage:\n  dxui init [--root <path>]\n  dxui add <component|block>... [--root <path>] [--overwrite]\n  dxui diff [<component|block>...] [--root <path>]\n  dxui list [blocks]\n  dxui theme list\n  dxui theme add <theme>... [--root <path>]\n  dxui --version\n\nCommands:\n  init    Prepare a Dioxus project for dioxus-shadcn, and keep the crate's @source line current\n  add     Copy components, or blocks with their components, into a project\n  diff    Show how the project's copies, or the named ones, differ from the templates\n  list    List the components, or the blocks\n  theme   List theme presets, or add them to assets/dioxus-shadcn.css"
+    "dxui\n\nUsage:\n  dxui doctor [--root <path>]\n  dxui init [--copy | --crate [--scoped]] [--root <path>]\n  dxui add <component|block>... [--root <path>] [--overwrite]\n  dxui diff [<component|block>...] [--root <path>]\n  dxui list [blocks]\n  dxui theme list\n  dxui theme add <theme>... [--root <path>]\n  dxui --version\n\nCommands:\n  doctor  Check setup with locked offline Cargo metadata, without writing files\n  init    Detect the project mode and refresh the crate @source when present\n          --copy   Set up local modules offline, preserving Cargo and existing CSS\n          --crate  Require the app dependency and refresh its Tailwind source\n          --scoped Scan the resolved default features with --crate\n  add     Copy components, or blocks with their components, into a project\n  diff    Show how the project's copies, or the named ones, differ from the templates\n  list    List the components, or the blocks\n  theme   List theme presets, or add them to assets/dioxus-shadcn.css"
   );
 }
 
@@ -1494,7 +1657,8 @@ mod tests {
     ]}"#;
 
     let sources =
-      crate_sources_from_metadata(json, Path::new("/app")).expect("metadata should parse");
+      crate_sources_from_metadata(&serde_json::from_str(json).unwrap(), Path::new("/app"))
+        .expect("metadata should parse");
 
     assert_eq!(sources, ["/r/dioxus-shadcn-0.4.2/src", "/r/dioxus-shadcn-0.4.3/src"]);
   }
@@ -1506,7 +1670,8 @@ mod tests {
     ]}"#;
 
     let sources =
-      crate_sources_from_metadata(json, Path::new("/app")).expect("metadata should parse");
+      crate_sources_from_metadata(&serde_json::from_str(json).unwrap(), Path::new("/app"))
+        .expect("metadata should parse");
 
     assert_eq!(sources, ["../vendor/dioxus-shadcn/src"]);
     assert_eq!(

@@ -37,31 +37,31 @@ impl SwitchSize {
   /// The thumb horizontal translation class when checked.
   pub const fn thumb_checked_translate(self) -> &'static str {
     match self {
-      Self::Sm => "translate-x-4",
-      Self::Md => "translate-x-5",
-      Self::Lg => "translate-x-6",
+      Self::Sm => "translate-x-4 rtl:-translate-x-4",
+      Self::Md => "translate-x-5 rtl:-translate-x-5",
+      Self::Lg => "translate-x-6 rtl:-translate-x-6",
     }
   }
 }
 
-const SWITCH_BASE_CLASS: &str = "inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-const SWITCH_CORE_CLASS: &str = "inline-flex shrink-0 items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-const SWITCH_THUMB_BASE_CLASS: &str =
-  "pointer-events-none block h-5 w-5 rounded-full bg-background shadow transition-transform";
-const SWITCH_THUMB_CORE_CLASS: &str =
-  "pointer-events-none block rounded-full bg-background shadow transition-transform";
+const SWITCH_BASE_CLASS: &str = "inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-[background-color] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] focus-visible:ring-offset-[length:var(--dxui-offset,0px)] focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
+const SWITCH_CORE_CLASS: &str = "inline-flex shrink-0 items-center rounded-full border-2 border-transparent transition-[background-color] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] focus-visible:ring-offset-[length:var(--dxui-offset,0px)] focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
+const SWITCH_THUMB_BASE_CLASS: &str = "pointer-events-none block h-5 w-5 rounded-full bg-background data-[state=checked]:bg-[color:var(--dxui-thumb,var(--background))] shadow transition-[translate] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none in-[:disabled]:transition-none";
+const SWITCH_THUMB_CORE_CLASS: &str = "pointer-events-none block rounded-full bg-background data-[state=checked]:bg-[color:var(--dxui-thumb,var(--background))] shadow transition-[translate] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none in-[:disabled]:transition-none";
 
 /// Classes for the track: base classes, the primary fill when `checked`, then `class`
 /// merged over them.
 pub fn switch_class(checked: bool, class: &str) -> String {
-  let checked_class = if checked { "bg-primary" } else { "bg-input" };
+  let checked_class =
+    if checked { "bg-primary" } else { "bg-[color:var(--dxui-track,var(--input))]" };
 
   merge_classes(classes([Some(SWITCH_BASE_CLASS), Some(checked_class)]), class)
 }
 
 /// Classes for the track with an explicit [`SwitchSize`].
 pub fn switch_sized_class(checked: bool, size: SwitchSize, class: &str) -> String {
-  let checked_class = if checked { "bg-primary" } else { "bg-input" };
+  let checked_class =
+    if checked { "bg-primary" } else { "bg-[color:var(--dxui-track,var(--input))]" };
 
   merge_classes(
     classes([Some(SWITCH_CORE_CLASS), Some(size.track_class()), Some(checked_class)]),
@@ -71,7 +71,8 @@ pub fn switch_sized_class(checked: bool, size: SwitchSize, class: &str) -> Strin
 
 /// Classes for the thumb, moved to the end of the track when `checked`.
 pub fn switch_thumb_class(checked: bool) -> String {
-  let checked_class = if checked { "translate-x-5" } else { "translate-x-0" };
+  let checked_class =
+    if checked { SwitchSize::Md.thumb_checked_translate() } else { "translate-x-0" };
 
   classes([Some(SWITCH_THUMB_BASE_CLASS), Some(checked_class)])
 }

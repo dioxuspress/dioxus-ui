@@ -100,6 +100,10 @@ keep it under `src/`, where Tailwind's source scan would otherwise generate
 CSS for every utility it names; the generator fails when a scan of either
 copied helper finds a utility other than `static`, a Rust keyword.
 
+[RFC 0088](0088-selective-delivery.md#compact-merge-experiment) records
+the compact dictionary for static utilities and arbitrary property names.
+It preserves the sorting and classification rules above.
+
 ### The ground-truth gate
 
 `scripts/class-merge-gate.mjs` asks Tailwind and Chrome, not a hand-written
