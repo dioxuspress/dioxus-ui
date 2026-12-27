@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M248).
-- Next: No active tasks remain in M248. See the
-  [M249 candidate](docs/roadmap.md#next-candidate-for-m249).
+- Active plan: 0 of 2 tasks complete (M249).
+- Next: M249.1
+- Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
 - Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
@@ -35,6 +35,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M249 Bilingual Toggle
+
+Follow [RFC 0104](docs/rfcs/0104-bilingual-toggle.md) from `7e75128a`
+and the [completion criteria](#completion-criteria).
+
+- TODO M249.1 Match Toggle names to labels and preview independent states.
+  - Verify formatting, disabled state, selected sizes and both Web installs.
+- TODO M249.2 Wrap the bilingual Toggle Group examples and show selections.
+  - Verify focus, clearing, language changes, narrow layouts and both installs.
 
 ### M248 Bilingual Button
 

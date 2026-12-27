@@ -521,6 +521,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0101: Bilingual Calendar](docs/rfcs/0101-bilingual-calendar.md)
 - [RFC 0102: Joined Controls](docs/rfcs/0102-joined-controls.md)
 - [RFC 0103: Bilingual Button Examples](docs/rfcs/0103-bilingual-button.md)
+- [RFC 0104: Bilingual Toggle Examples](docs/rfcs/0104-bilingual-toggle.md)
 
 ## Verification Shortcuts
 
