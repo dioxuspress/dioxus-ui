@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 4 tasks complete (M250).
-- Next: M250.4
+- Active plan: 4 of 4 tasks complete (M250).
+- Next: No active tasks remain in M250. See the
+  [M251 candidate](docs/roadmap.md#next-candidate-for-m251).
 - Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
@@ -63,8 +64,15 @@ Follow [RFC 0105](docs/rfcs/0105-theme-picker-and-toolbar.md) from
     0.11.0 installs passed under strict CSP. Clippy, site tests and
     npm run verify passed. Two full site runs exposed an existing
     Alert Dialog focus failure, tracked in M250.4.
-- TODO M250.4 Preserve focus already inside an opening modal.
+- DONE M250.4 Preserve focus already inside an opening modal.
   - Check first-frame activation, default focus, restoration and both installs.
+  - DONE (`dfb53e31`). Cancel lost focus in every opening-frame probe
+    on both browsers before the fix. All ten probes, ten updated
+    transfer runs and twenty original runs passed after the fix.
+    Both dialog_form installs, Clippy, 691 workspace tests, registry,
+    parity, fixture smoke, npm run verify, 59 CSP fixtures, motion and
+    hydration passed. npm run verify:site passed for 117 routes, 182
+    examples and 33 presets on six pages. See RFC 0105 for measurements.
 
 ### M249 Bilingual Toggle
 
