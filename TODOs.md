@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M251).
-- Next: M251.2
+- Active plan: 2 of 2 tasks complete (M251).
+- Next: No active tasks remain in M251. See the
+  [M252 candidate](docs/roadmap.md#next-candidate-for-m252).
 - Previous plan: 4 of 4 tasks complete (M250).
 - Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
@@ -49,8 +50,15 @@ from `ebe19b02` and the [completion criteria](#completion-criteria).
     checks failed before the fix. Chrome and WebKit now pass. Both
     Clippy targets, 691 workspace tests, registry, template parity,
     fixture smoke, npm run verify, 59 CSP fixtures and hydration passed.
-- TODO M251.2 Make both Command examples bilingual and copy real commands.
+- DONE M251.2 Make both Command examples bilingual and copy real commands.
   - Check search, key hints, clipboard failure, recovery and both Web installs.
+  - DONE (`528772bf`). The old action only displayed an ID. Both
+    local verify:example-installs modes now pass, including clipboard
+    reads. Both published 0.11.0 inline installs still require Tab.
+    Clippy, 691 workspace tests, npm run verify and 59 CSP fixtures
+    passed. The optimized site passed 117 routes, 182 examples and
+    33 presets on six pages with WebKit search. See RFC 0106 for
+    the empty state, Touch, zoom and scoped CSS results.
 
 ### M250 Theme picker and toolbar
 
