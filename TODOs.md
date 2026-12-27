@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M249).
-- Next: M249.3
+- Active plan: 3 of 3 tasks complete (M249).
+- Next: No active tasks remain in M249. See the
+  [M250 candidate](docs/roadmap.md#next-candidate-for-m250).
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
 - Previous plan: 6 of 6 tasks complete (M246).
@@ -55,8 +56,17 @@ and the [completion criteria](#completion-criteria).
     Chrome and WebKit each passed 144 layouts and 378 simulated taps.
     Both Clippy targets, site tests, npm run verify:docs and the four
     verify:example-installs apps passed under strict CSP.
-- TODO M249.3 Keep short Toggle and Toggle Group Touch targets clickable.
+- DONE M249.3 Keep short Toggle and Toggle Group Touch targets clickable.
   - Check rounded corners in both installs and restore Comfortable sizing.
+  - DONE (`5d9b7a6c`). Three short buttons missed three points each.
+    npm run verify:controls passed after the fix in both installs.
+    The scoped CSS was byte-identical before and after. Both 0.11.0
+    and local installs passed all eight Web apps under strict CSP.
+    The 691 workspace tests, Clippy, template parity, fixture smoke,
+    npm run verify, 59 CSP fixtures, motion and hydration passed.
+    npm run verify:site passed for 117 routes, 182 live examples
+    and 33 presets on six pages with the updated references.
+    See RFC 0104 for browser coverage, layout and size measurements.
 
 ### M248 Bilingual Button
 
