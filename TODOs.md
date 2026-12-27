@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M243).
-- Next: M243.3, keep the grouped controls and OTP reachable.
+- Active plan: 3 of 3 tasks complete (M243).
+- Next: No active tasks remain in M243. See the
+  [M244 touch target review](docs/roadmap.md#next-candidate-for-m244).
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
@@ -48,9 +49,20 @@ and the [completion criteria](#completion-criteria).
     including the linked hint, alert role and native validity. Both
     modes of `verify:example-installs -- --run validator_states` passed
     under strict CSP. Site tests, both Clippy targets and docs passed.
-- TODO M243.3 Localize InputGroup and InputOtp and keep their controls reachable.
+- DONE M243.3 Localize InputGroup and InputOtp and keep their controls reachable.
   - Check Clear, handle edits, OTP focus, filtering, progress and Touch layout.
     Verify the five examples, published installs, workspace and optimized site.
+  - DONE (`2ea41670`). Clear used to drop focus and Touch slots
+    overflowed by 49 px. Chromium and WebKit passed focus, editing and
+    digit checks. Both modes of `verify:example-installs -- --clipboard`
+    and all ten published 0.11.0 Web apps passed under strict CSP.
+    All 685 workspace tests, Clippy, registry, parity, generated fixtures,
+    `npm run verify`, `verify:motion` and 59 `verify:csp` fixtures passed.
+    Optimized `verify:site-pages` and `verify:site` covered 117 routes,
+    a 404, 182 examples and 33 presets on six pages. The extra checks
+    covered 360 Touch layouts and 54 axe and contrast cases.
+    [Results and limits](docs/rfcs/0098-bilingual-fields.md#coverage-and-cost)
+    include site cost, device and SMS autofill limits.
 
 ## Previous plan
 
