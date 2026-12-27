@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 5 tasks complete (M241).
-- Next: M241.3a, keyboard access to the metrics table.
+- Active plan: 3 of 5 tasks complete (M241).
+- Next: M241.3b, early modal dismissal and final acceptance.
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
@@ -57,9 +57,13 @@ from `cdd24587` and the [completion criteria](#completion-criteria).
     Web builds, both published DataTable apps, the workspace and the
     static Pages checks passed. Final acceptance depends on the
     [two browser findings](docs/rfcs/0096-bilingual-data-examples.md#empty-actions-and-additional-findings).
-- TODO M241.3a Make the regional metrics keyboard scrollable.
+- DONE M241.3a Make the regional metrics keyboard scrollable.
   - Test real horizontal keyboard scrolling at 320 px and audit axe
     in both themes. Keep the example compatible with 0.11.0.
+  - DONE (`8ab82399`). The 320 px test initially found no region.
+    Chromium and WebKit now reach the last column using arrow keys.
+    Both clipboard modes, CSS, Tailwind, catalog and the two-theme
+    axe and contrast checks at 320, 375 and 1366 px passed.
 - TODO M241.3b Restore modal focus on close before initial focus.
   - Cover both dismissal paths, outside focus and scroll locks in the
     crate and copied code. Repeat the optimized Pages and workspace checks.
