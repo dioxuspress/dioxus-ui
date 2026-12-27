@@ -134,13 +134,13 @@ examples! {
   date_picker_input => DatePickerInputDemo, "date-picker", "Typed date", ["label"];
   date_time_picker_calendar => DateTimePickerCalendarDemo, "date-time-picker", "Calendar & time picker", ["button", "label"];
   date_time_picker_wheel => DateTimePickerWheelDemo, "date-time-picker", "Full wheel & time input", ["label"];
-  field_basic => FieldBasicDemo, "field", "Description and error", ["input"];
+  field_basic => FieldBasicDemo(zh), "field", "Description and error", ["input"];
   input_states => InputStatesDemo(zh), "input", "States", ["label"];
   input_icons => InputIconsDemo(zh), "input", "Leading icon and password toggle", ["button", "label"];
   input_validation => InputValidationDemo(zh), "input", "Live email validation", ["label"], web = ["wasm-bindgen = \"0.2\"", "web-sys = { version = \"0.3\", features = [\"Event\", \"HtmlInputElement\", \"ValidityState\"] }"];
   input_group_addons => InputGroupAddonsDemo, "input-group", "Addons";
   input_otp_basic => InputOtpBasicDemo, "input-otp", "Six digits", ["label"];
-  label_basic => LabelBasicDemo, "label", "Labels", ["input", "switch"];
+  label_basic => LabelBasicDemo(zh), "label", "Labels", ["input", "switch"];
   native_select_basic => NativeSelectBasicDemo, "native-select", "Groups", ["label"];
   radio_group_basic => RadioGroupBasicDemo, "radio-group", "Plan picker", ["label"];
   radio_group_cards => RadioGroupCardsDemo, "radio-group", "Card option group", ["badge", "label"];

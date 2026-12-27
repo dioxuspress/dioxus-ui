@@ -1153,6 +1153,52 @@ async function checkTabsLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkFieldLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const field = await visit(page, "/components/field?lang=en");
+  const username = field.locator("#field-basic-username");
+  const email = field.locator("#field-basic-email");
+  await field.getByText("Username", { exact: true }).click();
+  await expect(username).toBeFocused();
+  for (const draft of ["   ", " ab ", "　张三　"]) {
+    await username.fill(draft);
+    await expect(username).toHaveAttribute("aria-invalid", "true");
+    await expect(username).toHaveAccessibleDescription("Use at least 3 characters.");
+  }
+  await email.fill("ada@example.org");
+  await toggle.click();
+  await expect(username).toHaveValue("　张三　");
+  await expect(username).toHaveAccessibleName("用户名");
+  await expect(username).toHaveAccessibleDescription(/至少.*3/);
+  await expect(email).toHaveAccessibleDescription(/邮箱/);
+  await expect(email).toHaveValue("ada@example.org");
+  await expect(field.getByLabel("工作区")).toBeDisabled();
+  await username.fill("  张三丰  ");
+  await expect(username).toHaveAttribute("aria-invalid", "false");
+  await expect(username).not.toHaveAttribute("aria-describedby");
+  await toggle.click();
+  await expect(username).toHaveValue("  张三丰  ");
+  await expect(username).toHaveAccessibleDescription("");
+
+  const labels = await visit(page, "/components/label?lang=zh");
+  const name = labels.locator("#label-basic-name");
+  const notify = labels.locator("#label-basic-notify");
+  await labels.getByText("显示名称", { exact: true }).click();
+  await expect(name).toBeFocused();
+  await name.fill("Ada 张");
+  await labels.getByText("邮件通知", { exact: true }).click();
+  await expect(notify).toBeChecked();
+  await toggle.click();
+  await expect(name).toHaveAccessibleName("Display name");
+  await expect(name).toHaveValue("Ada 张");
+  await expect(notify).toHaveAccessibleName("Email notifications");
+  await expect(notify).toBeChecked();
+  await notify.press("Space");
+  await expect(notify).not.toBeChecked();
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1542,6 +1588,7 @@ async function run() {
       await checkTextareaLanguage(navigation);
       await checkInputLanguage(navigation);
       await checkTabsLanguage(navigation);
+      await checkFieldLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
