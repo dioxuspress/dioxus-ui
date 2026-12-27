@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M247).
-- Next: M247.1
+- Active plan: 1 of 3 tasks complete (M247).
+- Next: M247.2
 - Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
@@ -39,8 +39,12 @@
 Follow [RFC 0102](docs/rfcs/0102-joined-controls.md) from `9f32dc10`
 and the [completion criteria](#completion-criteria).
 
-- TODO M247.1 Verify and separate adjacent Join targets.
+- DONE M247.1 Verify and separate adjacent Join targets.
   - Test horizontal and vertical activation, focus and single borders in both installs.
+  - DONE (`18fdd9db`). The first button stayed unselected before the fix.
+    Both installs passed verify:controls under strict CSP. Chromium Tab
+    and WebKit Option+Tab followed native button order. Workspace tests,
+    Clippy, parity, fixture smoke, class merge and npm run verify passed.
 - TODO M247.2 Make both Join demos bilingual and interactive.
   - Test search, pagination, live filtering, recovery and Touch layout.
 - TODO M247.3 Connect the bilingual Button Group commands to the preview.
