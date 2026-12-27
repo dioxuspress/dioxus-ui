@@ -78,8 +78,14 @@ page slug and title in `examples!`. Include only extra component slugs,
 sorted and unique. For example, the rename form needs three additions.
 
 ```rust
-dialog_form => DialogFormDemo, "dialog", "Form in a dialog", ["button", "input", "label"];
+dialog_form => DialogFormDemo(zh), "dialog", "Form in a dialog", ["button", "input", "label"];
 ```
+
+Mark a bilingual demo with `(zh)` and declare `#[props(default)] zh: bool`
+on its component. The preview receives the site language. Web entries use
+`DialogFormDemo {}` in English and `DialogFormDemo { zh: true }` in Chinese.
+Store user data and selection state independently of labels so switching
+language preserves edits. See [RFC 0095](rfcs/0095-bilingual-overlay-examples.md).
 
 The first feature is always the page component. The bare component keeps
 its own dependency graph. In the live example, expand **Dependencies**

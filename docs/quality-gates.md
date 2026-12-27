@@ -190,6 +190,11 @@ contents with the displayed text. It replaces the version requirement with
 the local crate path before compiling the five projects. To try another
 example, append its module name after `--clipboard`.
 
+The two languages must have identical manifests, features and source.
+For demos marked `(zh)` only the Chinese Web entry adds `zh: true`.
+Both calls compile in isolation. The Web check runs the last recipe
+copied, so it exercises the Chinese controls in the Dialog demos.
+
 Use `npm run verify:example-installs -- --copy` for the source path.
 It builds the local CLI and runs `dxui init` and `dxui add` in a separate
 directory per example without any shadcn crate dependency. An unfiltered

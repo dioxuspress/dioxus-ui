@@ -22,7 +22,8 @@ pub struct Example {
   pub title: &'static str,
   pub source: &'static str,
   copy: CopySetup,
-  pub render: fn() -> Element,
+  pub bilingual: bool,
+  pub render: fn(bool) -> Element,
 }
 
 impl CopySetup {
@@ -81,7 +82,9 @@ features = {:?}"#,
 }
 
 macro_rules! examples {
-  ($($module:ident => $demo:ident, $slug:literal, $title:literal $(, [$($extra:literal),+])? $(, web = [$($web:literal),+])?;)*) => {
+  (@render $module:ident, $demo:ident) => { |_| $module::$demo() };
+  (@render $module:ident, $demo:ident, zh) => { |zh| rsx! { $module::$demo { zh } } };
+  ($($module:ident => $demo:ident $(($lang:ident))?, $slug:literal, $title:literal $(, [$($extra:literal),+])? $(, web = [$($web:literal),+])?;)*) => {
     $(mod $module;)*
 
     pub const EXAMPLES: &[Example] = &[
@@ -94,7 +97,8 @@ macro_rules! examples {
         title: $title,
         source: include_str!(concat!(stringify!($module), ".rs")),
         copy: copy_setup!($module),
-        render: $module::$demo,
+        bilingual: !stringify!($($lang)?).is_empty(),
+        render: examples!(@render $module, $demo $(, $lang)?),
       },)*
     ];
 
@@ -155,9 +159,9 @@ examples! {
   combobox_groups => ComboboxGroupsDemo, "combobox", "Grouped options and status", ["label"];
   context_menu_basic => ContextMenuBasicDemo, "context-menu", "Right-click menu";
   context_menu_submenu => ContextMenuSubmenuDemo, "context-menu", "Submenu and radio";
-  dialog_form => DialogFormDemo, "dialog", "Form in a dialog", ["button", "input", "label"];
-  dialog_scrollable => DialogScrollableDemo, "dialog", "Scrollable terms", ["button"];
-  dialog_share => DialogShareDemo, "dialog", "Share link with copy", ["badge", "button", "input", "label"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
+  dialog_form => DialogFormDemo(zh), "dialog", "Form in a dialog", ["button", "input", "label"];
+  dialog_scrollable => DialogScrollableDemo(zh), "dialog", "Scrollable terms", ["button"];
+  dialog_share => DialogShareDemo(zh), "dialog", "Share link with copy", ["badge", "button", "input", "label"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
   drawer_basic => DrawerBasicDemo, "drawer", "Bottom drawer", ["button"];
   drawer_actions => DrawerActionsDemo, "drawer", "Action sheet", ["button"];
   dropdown_actions => DropdownActionsDemo, "dropdown", "Actions menu", ["button"];

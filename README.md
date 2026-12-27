@@ -66,6 +66,8 @@ For a runnable example, open [Dialog](https://ui.dioxuspress.dev/components/dial
 choose **Crate** or **Source copy**, then expand **Dependencies** under
 the form. Copy the setup, the Code tab and the Web entry point for that
 example. Its button, input and label are optional for a bare Dialog.
+On the development branch, the Chinese Web entry uses
+`DialogFormDemo { zh: true }`. Omit `zh` to use English.
 
 ### Source-Copy Mode
 

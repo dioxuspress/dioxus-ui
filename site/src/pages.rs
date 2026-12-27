@@ -923,7 +923,9 @@ fn ExampleCard(index: usize) -> Element {
   let shown_title = i18n::example_title(lang, example.title);
   let local = mode() == InstallMode::Source;
   let commands = format!("dxui init\ndxui add {}", example.features.join(" "));
-  let demo = format!("{} {{}}", example.demo);
+  let demo_zh = zh && example.bilingual;
+  let props = if demo_zh { " zh: true " } else { "" };
+  let demo = format!("{} {{{props}}}", example.demo);
   let content = match density() {
     UiDensity::Comfortable => demo,
     value => {
@@ -996,7 +998,7 @@ fn ExampleCard(index: usize) -> Element {
           value: "preview",
           class: "grid min-h-32 grid-cols-1 items-center rounded-xl border border-border px-3 py-6 sm:min-h-40 sm:p-7",
           div { "data-site-example-preview": "",
-            DensityProvider { density: density(), ExampleRender { index } }
+            DensityProvider { density: density(), ExampleRender { index, zh: demo_zh } }
           }
         }
         TabsContent { value: "code",
@@ -1094,9 +1096,9 @@ fn ExampleCard(index: usize) -> Element {
 
 /// Renders an example in its own scope, so its hooks belong to it.
 #[component]
-fn ExampleRender(index: usize) -> Element {
+fn ExampleRender(index: usize, zh: bool) -> Element {
   match EXAMPLES.get(index) {
-    Some(example) => (example.render)(),
+    Some(example) => (example.render)(zh),
     None => rsx! {},
   }
 }

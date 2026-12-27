@@ -92,7 +92,8 @@ async function copiedExamples() {
           }
           const main = setup.locator("[data-example-entry]");
           const entry = await copy(main.locator("[data-site-copy]"), main.locator("pre code"));
-          assert.ok(entry.includes(example.demo), module);
+          const call = example.demo + (example.bilingual && lang === "zh" ? " { zh: true }" : " {}");
+          assert.ok(entry.includes(call), module);
           if (module === "dialog_form") {
             assert.match(entry, /UiDensity::Touch/);
           }
@@ -101,7 +102,10 @@ async function copiedExamples() {
           const body = await copy(source.locator("..").locator("[data-site-copy]"), source);
           assert.equal(body, sourceCopy ? wiring + example.body : readFileSync(`site/src/examples/${module}.rs`, "utf8"), module);
           const recipe = { manifest, body, entry, web };
-          if (lang === "zh") assert.deepEqual(recipe, copied.get(module), module);
+          if (lang === "zh") {
+            const english = entry.replace(call, example.demo + " {}");
+            assert.deepEqual({ ...recipe, entry: english }, copied.get(module), module);
+          }
           copied.set(module, recipe);
         }
         assert.deepEqual(await csp.violations(), []);
@@ -221,26 +225,26 @@ async function runApp(cwd, module, features, recipe) {
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
     } else if (module === "dialog_form") {
-      const trigger = page.getByRole("button", { name: "Rename project" });
+      const trigger = page.getByRole("button", { name: "重命名项目" });
       await expect(trigger).toHaveCSS("min-height", "48px");
       await trigger.click();
-      const dialog = page.getByRole("dialog", { name: "Rename project" });
+      const dialog = page.getByRole("dialog", { name: "重命名项目" });
       await expect(dialog).toHaveCSS("position", "fixed");
       if (customize) await checkCustomization(page, module);
-      await dialog.getByLabel("Name", { exact: true }).fill("Atlas");
-      await dialog.getByRole("button", { name: "Save" }).click();
+      await dialog.getByLabel("项目名称", { exact: true }).fill("Atlas");
+      await dialog.getByRole("button", { name: "保存" }).click();
       await expect(dialog).toBeHidden();
-      await expect(page.getByText("Project: Atlas")).toBeVisible();
+      await expect(page.getByText("项目：Atlas")).toBeVisible();
       await expect(trigger).toBeFocused();
     } else if (module === "countdown_sale") {
       const clock = page.locator('span[role="timer"]');
       await expect(clock).not.toHaveText(await clock.textContent());
     } else if (module === "dialog_share") {
       await page.evaluate(() => navigator.clipboard.writeText("pending"));
-      await page.getByRole("button", { name: "Share preview" }).click();
-      await page.getByRole("button", { name: "Copy", exact: true }).click();
-      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await page.getByLabel("Preview URL").inputValue());
-      await expect(page.getByRole("status")).toContainText("Link ready to paste");
+      await page.getByRole("button", { name: "分享预览" }).click();
+      await page.getByRole("button", { name: "复制", exact: true }).click();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await page.getByLabel("预览链接").inputValue());
+      await expect(page.getByRole("status")).toContainText("链接已复制");
     } else if (module === "data_table_users") {
       const rows = page.locator("tbody tr");
       await expect(rows).toHaveCount(4);
@@ -310,7 +314,8 @@ ${runWeb ? recipe.web : ""}
       ? wiring + (example.body ?? (block ? "pub mod blocks;\n" : ""))
       : readFileSync(`site/src/examples/${module}.rs`, "utf8"));
     if (sourceCopy) assert.doesNotMatch(source, /^use dioxus_shadcn/m, module);
-    const checkDemo = demo ? `\nconst _: fn() -> dioxus::prelude::Element = ${demo};\n` : "";
+    const render = example.bilingual ? `|| rsx! { ${demo} {} ${demo} { zh: true } }` : demo;
+    const checkDemo = demo ? `\nconst _: fn() -> dioxus::prelude::Element = ${render};\n` : "";
     writeFileSync(join(cwd, "src/lib.rs"), source + checkDemo);
     const targets = [[]];
     if (demo && (script || example.web.length || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source))) {

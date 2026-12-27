@@ -54,3 +54,15 @@ Use `npm run verify:site -- --navigation` for the interaction checks,
 and again with `--copy` for the isolated installs. See the
 [quality gates](../quality-gates.md#isolated-site-examples) for running
 the pasted Web applications.
+
+## Dialog findings
+
+The original Chinese trigger lookup failed on the M239 Pages artifact.
+In the first translated form, **复制** occupied two lines at 320 × 568
+in Touch density. The page width still matched the viewport. The URL
+field now shrinks before the button. The browser check measures text
+lines both before and after copying, checks a 200-character project name,
+and verifies translated fallback instructions when writes are denied.
+With English defaults and explicit Chinese props the same source builds
+in both modes. DataTable users serves as an unchanged example in the
+clipboard comparison.

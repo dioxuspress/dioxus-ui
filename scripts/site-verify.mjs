@@ -200,7 +200,7 @@ async function expectExamples(page, route) {
   if (JSON.stringify(rendered) !== JSON.stringify(expected)) {
     throw new Error(`${route.path}: expected examples ${JSON.stringify(expected)}, got ${JSON.stringify(rendered)}`);
   }
-  for (const { title, demo, module, features } of listed) {
+  for (const { title, demo, module, features, bilingual } of listed) {
     const section = page.locator(`main [data-example-module="${module}"]`);
     await expect(section).toHaveAttribute("data-example-features", features.join(","));
     // A hidden transition can otherwise stall the first light/dark round trip.
@@ -221,7 +221,8 @@ async function expectExamples(page, route) {
     await tabs.getByRole("tab", { name: "Code" }).click();
     const source = section.locator("[data-site-example-source]");
     await expect(source).toBeVisible();
-    if (!(await source.textContent())?.includes(`fn ${demo}()`)) {
+    const args = bilingual ? "#[props(default)] zh: bool" : "";
+    if (!(await source.textContent())?.includes(`fn ${demo}(${args})`)) {
       throw new Error(`${route.path}: the ${title} example has no source`);
     }
     await expectReadable(page, `${route.path} ${title} source`);
@@ -454,8 +455,16 @@ async function checkSiteScripts(page, errors) {
   await expect(dialog.getByRole("status")).toContainText("Select the link");
   await expect(dialog.getByLabel("Preview URL")).toHaveValue(url);
   await expect.poll(clipboard).toBe(url);
+  await page.keyboard.press("Escape");
+  await page.locator("[data-site-lang-toggle]").click();
+  await share.getByRole("button", { name: "分享预览" }).click();
+  const translated = share.getByRole("dialog", { name: "分享链接" });
+  await translated.getByRole("button", { name: "复制", exact: true }).click();
+  await expect(translated.getByRole("status")).toContainText("请选中链接并手动复制");
+  await expect(translated.getByLabel("预览链接")).toHaveValue(url);
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.keyboard.press("Escape");
+  await page.locator("[data-site-lang-toggle]").click();
   await code.click();
   await expect.poll(clipboard).toBe("dxui add dialog");
   await expect(code).toHaveText("Copied");
@@ -819,6 +828,63 @@ async function checkThemePreview(page) {
   console.log("Local theme preview passed for all presets, EN/ZH forms and keyboard controls");
 }
 
+async function checkDialogLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/dialog?lang=zh");
+  const form = article.locator('[data-example-module="dialog_form"]');
+  const trigger = form.getByRole("button", { name: "重命名项目" });
+  await trigger.press("Enter");
+  const panel = form.getByRole("dialog", { name: "重命名项目" });
+  const field = panel.getByLabel("项目名称");
+  await expect(field).toBeFocused();
+  await field.fill("白鹭 Egret");
+  await panel.getByRole("button", { name: "保存" }).press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(form.getByText("项目：白鹭 Egret")).toBeVisible();
+  await trigger.press("Enter");
+  await expect(field).toHaveValue("白鹭 Egret");
+  await panel.getByRole("button", { name: "关闭" }).press("Enter");
+  await expect(trigger).toBeFocused();
+
+  const terms = article.locator('[data-example-module="dialog_scrollable"]');
+  await terms.getByRole("button", { name: "查看发布条款" }).press("Enter");
+  const review = terms.getByRole("dialog", { name: "发布清单与条款" });
+  await expect(review).toHaveAccessibleDescription(/确认发布/);
+  assert.ok(await review.locator('[tabindex="0"]').evaluate((n) => n.scrollHeight > n.clientHeight));
+  await review.getByRole("button", { name: "同意并发布" }).press("Enter");
+  await expect(terms.getByRole("status")).toHaveText("已接受条款。");
+
+  const share = article.locator('[data-example-module="dialog_share"]');
+  await share.getByRole("button", { name: "触控", exact: true }).click();
+  await share.getByRole("button", { name: "分享预览" }).press("Enter");
+  const link = share.getByRole("dialog", { name: "分享链接" });
+  const copy = link.getByRole("button", { name: /复制/ });
+  const lines = () => copy.evaluate((button) => {
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    return new Set([...range.getClientRects()].map((rect) => rect.top)).size;
+  });
+  assert.equal(await lines(), 1, "Copy should fit on one line");
+  await page.evaluate(() => navigator.clipboard.writeText("pending"));
+  await copy.click();
+  await expect(link.getByRole("status")).toHaveText("链接已复制，可以粘贴了。");
+  assert.equal(await lines(), 1, "Copied should fit on one line");
+  await expect(copy).toBeInViewport({ ratio: 1 });
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await link.getByLabel("预览链接").inputValue());
+  await link.getByRole("button", { name: "关闭" }).press("Enter");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(terms.getByRole("status")).toHaveText("Terms accepted.");
+  await expect(form.getByText("Project: 白鹭 Egret")).toBeVisible();
+  await form.getByRole("button", { name: "Rename project" }).press("Enter");
+  await form.getByLabel("Name", { exact: true }).fill("Egret".repeat(40));
+  await form.getByRole("button", { name: "Save" }).press("Enter");
+  assert.ok(await form.evaluate((node) => node.scrollWidth <= node.clientWidth));
+  await share.getByRole("button", { name: "Share preview" }).press("Enter");
+  await expect(share.getByRole("status")).toBeEmpty();
+  await share.getByRole("button", { name: "Close", exact: true }).press("Enter");
+  await page.setViewportSize(viewport);
+}
+
 async function checkExampleLayout(page) {
   const sheets = await visit(page, "/components/sheet?lang=en");
   const sides = sheets.locator('[data-example-module="sheet_side"]');
@@ -858,7 +924,7 @@ async function checkExampleLayout(page) {
   await expect(terms.locator("[data-example-commands]")).toContainText("dxui add dialog button");
   await expect(terms.locator("[data-example-entry]")).not.toContainText("UiDensity");
   await page.locator("[data-site-lang-toggle]").click();
-  await expect(card.getByText("Project: Example")).toBeVisible();
+  await expect(card.getByText("项目：Example")).toBeVisible();
   await card.getByRole("tab", { name: "代码", exact: true }).click();
   await card.locator("summary").click();
   const manifest = card.locator("[data-example-manifest]");
@@ -874,11 +940,12 @@ async function checkExampleLayout(page) {
     await entry.locator("[data-site-copy]").click();
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await entry.locator("code").textContent());
     await expect(entry).toContainText("UiDensity::Touch");
+    await expect(entry).toContainText("DialogFormDemo { zh: true }");
   }
   await card.getByRole("button", { name: "紧凑", exact: true }).click();
   await expect(entry).toContainText("UiDensity::Compact");
   await card.getByRole("tab", { name: "预览", exact: true }).click();
-  await expect(card.getByText("Project: Example")).toBeVisible();
+  await expect(card.getByText("项目：Example")).toBeVisible();
   for (const id of ["api", "keyboard", "accessibility", "install", "related"]) {
     await article.locator('a[href="#' + id + '"]').first().click();
     await expect(article.locator("#" + id)).toBeFocused();
@@ -1018,6 +1085,7 @@ async function run() {
       const navigation = await context.newPage();
       const navErrors = await watchSite(navigation);
       await checkThemePreview(navigation);
+      await checkDialogLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

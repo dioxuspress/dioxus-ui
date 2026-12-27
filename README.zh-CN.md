@@ -58,6 +58,8 @@ dioxus-ui/
 选择 **Crate** 或 **拷贝源码**，在表单示例下展开 **示例依赖**。
 复制该示例的配置、「代码」和 Web 入口。单独安装 Dialog 时无需引入表单用到的
 Button、Input 和 Label。
+开发分支的中文 Web 入口使用 `DialogFormDemo { zh: true }`。
+省略 `zh` 就能切换到英文，无需添加语言包。
 
 ### 方式一：源码拷贝模式（Source-Copy Mode）
 
