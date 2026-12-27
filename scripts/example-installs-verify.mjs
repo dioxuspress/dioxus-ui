@@ -237,6 +237,16 @@ async function runApp(cwd, module, features, recipe) {
       await expect(dialog).toBeHidden();
       await expect(page.getByText("项目：Atlas")).toBeVisible();
       await expect(trigger).toBeFocused();
+    } else if (module === "validator_states") {
+      const field = page.getByLabel("邮箱地址");
+      await expect(field).toHaveAttribute("aria-invalid", "true");
+      await expect(field).toHaveAccessibleDescription(/有效的邮箱地址/);
+      await field.fill("ada@example.org");
+      await expect(field).toHaveAttribute("aria-invalid", "false");
+      await expect(field).toHaveAccessibleDescription(/格式正确/);
+      await expect(page.getByRole("alert")).toHaveCount(0);
+      await field.clear();
+      await expect(field).toHaveAccessibleDescription(/选填/);
     } else if (module === "input_validation") {
       const field = page.getByLabel("工作邮箱");
       await expect(field).toHaveAttribute("aria-invalid", "true");

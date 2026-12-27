@@ -1199,6 +1199,45 @@ async function checkFieldLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkValidatorLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/validator?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const email = preview.locator('input[type="email"]');
+  const hint = preview.locator("p").last();
+  const check = async (state, description) => {
+    const invalid = state === "invalid";
+    assert.equal(await email.evaluate((el) => el.validity.valid), !invalid);
+    await expect(email).toHaveAttribute("aria-invalid", String(invalid));
+    await expect(email.locator("..")).toHaveAttribute("data-state", state);
+    await expect(hint).toHaveAttribute("data-state", state);
+    await expect(preview.getByRole("alert")).toHaveCount(invalid ? 1 : 0);
+    await expect(email).toHaveAccessibleDescription(description);
+  };
+  await check("invalid", /valid email/);
+  const pkg = preview.getByLabel("Package name");
+  await expect(pkg).not.toBeEditable();
+  await expect(pkg).toHaveAccessibleDescription(/format/i);
+  await email.fill("ada@example.org");
+  await check("valid", /valid format/i);
+  const toggle = page.locator("[data-site-lang-toggle]");
+  await toggle.click();
+  await expect(email).toHaveAccessibleName("邮箱地址");
+  await expect(email).toHaveValue("ada@example.org");
+  await check("valid", /格式正确/);
+  await expect(preview.getByLabel("包名")).toHaveValue("dioxus-shadcn");
+  await email.clear();
+  await check("neutral", /选填/);
+  await email.fill("ada@local");
+  await check("valid", /格式正确/);
+  await email.fill("a@b.c@d");
+  await check("invalid", /有效的邮箱地址/);
+  await toggle.click();
+  await expect(email).toHaveValue("a@b.c@d");
+  await check("invalid", /valid email/);
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1589,6 +1628,7 @@ async function run() {
       await checkInputLanguage(navigation);
       await checkTabsLanguage(navigation);
       await checkFieldLanguage(navigation);
+      await checkValidatorLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
