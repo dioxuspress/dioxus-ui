@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M237).
-- Next: M237.1, align fields in raised forms.
+- Active plan: 1 of 3 tasks complete (M237).
+- Next: M237.2, preview themes on an editable project form.
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
@@ -30,9 +30,15 @@
 Follow [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)
 from `5150886b` and the [completion criteria](#completion-criteria).
 
-- TODO M237.1 Align Textarea, NativeSelect, Select and Combobox with Input.
+- DONE M237.1 Align Textarea, NativeSelect, Select and Combobox with Input.
   - Verify scoped, broad and older CSS, overrides, motion, density,
     generated copies and the cost of a single Button.
+  - DONE (`7e5c3c2c`). `npm run verify:scoped-css` failed the original row
+    at 32/40/40/40/40 px and passed at 32/32/32/32/32 px. Scoped Button CSS
+    stayed at 4,969 gzip bytes. Field-only Clippy failed on an unused modal
+    method and now passes. Template parity caught a missing brace pair in
+    the copy. Parity, registry, generated fixtures, workspace tests, Clippy,
+    `npm run verify` and `npm run verify:visual` passed after the fixes.
 - TODO M237.2 Preview all presets on a local editable form in the theme guide.
   - Keep the site theme and draft intact. Verify density, corners, finish,
     reset, keyboard and responsive layout in English and Chinese.
