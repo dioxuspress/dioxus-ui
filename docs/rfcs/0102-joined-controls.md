@@ -55,3 +55,41 @@ For M247.4, use logical start and end on attached horizontal groups as
 on Join. Check the rendered borders and radii in both directions. Keep
 vertical and detached classes unchanged. Existing 0.11.0 applications
 need the newer styles for right-to-left groups.
+
+## Results
+
+An interactive pair of 44 px buttons reproduced the missed selection
+before M247.1. In `npm run verify:controls` the horizontal, vertical and
+right-to-left pairs now select the intended button in both installations.
+With the development styles, neighboring controls meet without overlap.
+Button Group also preserves the outer edges. The RTL test failed against
+the earlier site and passed after M247.4. It waits for the attached gap
+to reach zero because grid items can compute `inline-flex` as `flex`.
+
+On the optimized site, Chrome and WebKit each passed 132 simulated
+edge taps on pagination, categories and alignment at 320, 375 and 640 px
+in English and Chinese. The three examples passed 216 Touch layouts
+across 36 theme options and both languages. The two pages passed 30
+light and dark accessibility and contrast checks including filtered,
+empty and undone states. The [roadmap survey](../roadmap.md#bilingual-overlay-examples)
+went from 104 to 101 previews with unchanged Latin text in controls.
+The difference is exactly the three examples. Identifiers still count.
+
+Run the following command and repeat with `--copy` before `--run`.
+
+```sh
+npm run verify:example-installs -- --run join_items join_vertical button_group_basic
+```
+
+All six local apps passed. Following the [published version check](0095-bilingual-overlay-examples.md#published-version-check),
+the Chinese recipes also ran in six Web apps with 0.11.0 under strict
+CSP. The Join recipes neutralize the old negative margins. The library
+fixes require newer sources and a Tailwind rebuild. Physical devices
+and native WebViews were not tested.
+
+At gzip level 9, the active WASM, CSS and JS assets grew from 1,545,249
+to 1,553,763 bytes (+8,514 bytes, 0.55%). For each component, start with
+`dxui init --copy`, add that component alone, compile and minify Tailwind,
+then gzip. Join went from 2,751 to 2,769 bytes and Button Group from
+3,576 to 3,590 bytes. The scoped Button stylesheet stayed at 4,969
+bytes. Neither registry entry gained a dependency.

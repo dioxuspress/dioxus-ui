@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 4 tasks complete (M247).
-- Next: M247.4
+- Active plan: 4 of 4 tasks complete (M247).
+- Next: No active tasks remain in M247. See the
+  [M248 candidate](docs/roadmap.md#next-candidate-for-m248).
 - Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
@@ -56,8 +57,12 @@ and the [completion criteria](#completion-criteria).
   - DONE (`b77f83d5`). The old Right and Undo sequence left Right selected.
     Both engines passed both languages, branching and selection checks.
     Both verify:example-installs apps passed under strict CSP.
-- TODO M247.4 Keep attached Button Group outer edges in both text directions.
+- DONE M247.4 Keep attached Button Group outer edges in both text directions.
   - Verify both installs and preserve vertical and detached layouts.
+  - DONE (`2837bfe0`). The RTL edge assertion failed on b77f83d5 and
+    passed on the new site and both installs. The component tests,
+    class merge checks, template parity, generated fixtures, workspace
+    tests, Clippy and npm run verify passed. See RFC 0102 for measurements.
 
 ### M246 Bilingual Calendar
 

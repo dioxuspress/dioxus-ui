@@ -84,13 +84,23 @@ requests and drag release require the development calendar or an updated
 source copy. Review [the calendar guide](components/calendar.md#accessibility-notes)
 before updating a copy.
 
-### Next candidate for M247
+## Joined controls
 
-Start with Join. In Chromium and WebKit at 320 px in Touch,
-clicking 21 px to the right of the center of page 1 delivers a click to
-page 2. The buttons share a 1 px border and the example has no page
-handlers. Verify the effect with an interactive example before changing
-the default join styles.
+[M247](rfcs/0102-joined-controls.md) covers both Join demos and Button
+Group. Search for a crate, switch pages, or filter a component category.
+Switch language while editing. The submitted results and draft stay
+separate. The alignment preview supports undo and redo. Join keeps
+adjacent targets separate, and both components place the outside
+corners correctly in right-to-left layouts.
+
+### Next candidate for M248
+
+On the Chinese Button page in Touch, activate Add item and Save changes,
+then switch languages. The count and loading state survive but the labels
+and status stay in English. In Chrome and WebKit, Download produced no
+download or feedback. Review the three Button examples. Exercise the
+actions with local data and check accessible names and reduced motion
+without adding dependencies to the Button feature.
 
 ## Fields and themes
 
