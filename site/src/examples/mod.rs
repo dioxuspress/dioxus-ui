@@ -142,9 +142,9 @@ examples! {
   input_otp_basic => InputOtpBasicDemo(zh), "input-otp", "Six digits", ["label"];
   label_basic => LabelBasicDemo(zh), "label", "Labels", ["input", "switch"];
   native_select_basic => NativeSelectBasicDemo, "native-select", "Groups", ["label"];
-  radio_group_basic => RadioGroupBasicDemo, "radio-group", "Plan picker", ["label"];
-  radio_group_cards => RadioGroupCardsDemo, "radio-group", "Card option group", ["badge", "label"];
-  radio_group_horizontal => RadioGroupHorizontalDemo, "radio-group", "Horizontal alignment", ["label"];
+  radio_group_basic => RadioGroupBasicDemo(zh), "radio-group", "Plan picker", ["label"];
+  radio_group_cards => RadioGroupCardsDemo(zh), "radio-group", "Card option group", ["badge", "label"];
+  radio_group_horizontal => RadioGroupHorizontalDemo(zh), "radio-group", "Horizontal alignment", ["label"];
   select_basic => SelectBasicDemo, "select", "Select", ["label"];
   select_multiple => SelectMultipleDemo, "select", "Multiple";
   slider_basic => SliderBasicDemo, "slider", "Orientation and states", ["label"];

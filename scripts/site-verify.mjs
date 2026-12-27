@@ -1392,6 +1392,58 @@ async function checkCheckboxLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkRadioLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/radio-group?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const free = article.locator("#radio-group-basic-free");
+  const pro = article.locator("#radio-group-basic-pro");
+  const team = article.locator("#radio-group-basic-team");
+  const starter = article.locator("#radio-cards-starter");
+  const monthly = article.locator("#radio-horizontal-monthly");
+  const quarterly = article.locator("#radio-horizontal-quarterly");
+  const tier = article.locator('[data-example-module="radio_group_cards"]');
+  const billing = article.locator('[data-example-module="radio_group_horizontal"]');
+  await checkChoiceTargets(article, 9);
+  await expect(pro).toBeChecked();
+  await clickLowerEdge(page, free);
+  await expect(free).toBeChecked();
+  await tier.getByText("Starter", { exact: true }).click();
+  await expect(tier.getByRole("status")).toHaveText("Selected tier: Starter");
+  await clickLowerEdge(page, monthly);
+  await expect(monthly).toBeChecked();
+  await toggle.click();
+  await expect(free).toHaveAccessibleName("免费版");
+  await checkChoiceTargets(article, 9);
+  await expect(article.getByRole("radiogroup", { name: "套餐", exact: true })).toHaveAttribute("data-value", "free");
+  await expect(team).toBeDisabled();
+  await expect(team).toHaveAccessibleName("团队版（已售罄）");
+  await free.press("ArrowUp");
+  await expect(pro).toBeFocused();
+  await expect(pro).toBeChecked();
+  await expect(free).toHaveAttribute("tabindex", "-1");
+  await expect(pro).toHaveAttribute("tabindex", "0");
+  await pro.press("ArrowDown");
+  await expect(free).toBeFocused();
+  await expect(tier.getByRole("radiogroup")).toHaveAccessibleName("订阅方案");
+  await expect(starter).toBeChecked();
+  await expect(starter).toHaveAccessibleDescription(/3 个项目/);
+  await expect(tier.getByRole("status")).toHaveText("已选方案：入门版");
+  await starter.press("End");
+  await expect(tier.getByRole("status")).toHaveText("已选方案：企业版");
+  await expect(billing.getByRole("radiogroup")).toHaveAccessibleName("计费周期");
+  await expect(billing.getByRole("status")).toHaveText("计费周期：按月");
+  await monthly.press("ArrowRight");
+  await expect(quarterly).toBeFocused();
+  await expect(quarterly).toBeChecked();
+  await toggle.click();
+  await expect(free).toBeChecked();
+  await expect(tier.getByRole("status")).toHaveText("Selected tier: Scale");
+  await expect(billing.getByRole("status")).toHaveText("Billing cycle: Quarterly");
+  await expect(quarterly).toHaveAttribute("tabindex", "0");
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1786,6 +1838,7 @@ async function run() {
       await checkInputGroupLanguage(navigation);
       await checkOtpLanguage(navigation);
       await checkCheckboxLanguage(navigation);
+      await checkRadioLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
