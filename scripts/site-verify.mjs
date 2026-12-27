@@ -765,6 +765,20 @@ async function checkThemePreview(page) {
 }
 
 async function checkExampleLayout(page) {
+  const sheets = await visit(page, "/components/sheet?lang=en");
+  const sides = sheets.locator('[data-example-module="sheet_side"]');
+  const panel = sides.locator('[aria-modal="true"]');
+  await sides.evaluate((node) => node.style.setProperty("--dxui-duration-fast", "2s"));
+  for (const side of ["Left", "Top", "Bottom", "Right"]) {
+    const trigger = sides.getByRole("button", { name: side, exact: true });
+    await trigger.press("Enter");
+    await expect(panel).toHaveAttribute("data-side", side.toLowerCase());
+    await expect(sides.getByRole("button", { name: "Save changes" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await expect(panel).toHaveAttribute("data-state", "closed");
+    assert.equal(await panel.getAttribute("data-side"), side.toLowerCase());
+  }
   const article = await visit(page, "/components/dialog?lang=en");
   await expect(article.getByRole("group", { name: "Example installation" })).toHaveCount(1);
   const card = article.locator('[data-example-module="dialog_form"]');

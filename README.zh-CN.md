@@ -186,7 +186,7 @@ Touch 按钮的宽高至少为 48 像素。
 
 #### 动效偏好（开发版）
 
-Button、Switch、Dialog、TextRotate、Swap、Carousel、Hover3D、Skeleton、
+Button、Switch、Dialog、AlertDialog、Drawer、Sheet、TextRotate、Swap、Carousel、Hover3D、Skeleton、
 Spinner、Loading 和 Sonner 遵循系统减少动态效果设置。在祖先元素设置
 `data-dxui-motion="off"` 可单独关闭这一区域的效果。状态文字、键盘操作和
 应用计时仍然有效。更新依赖或组件副本后请重新构建 Tailwind，复制 Dialog 时

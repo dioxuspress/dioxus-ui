@@ -253,7 +253,7 @@ preserves existing token edits. See [RFC 0089](docs/rfcs/0089-control-behavior-a
 
 #### Motion preferences (development version)
 
-Button, Switch, Dialog, TextRotate, Swap, Carousel, Hover3D, Skeleton,
+Button, Switch, Dialog, AlertDialog, Drawer, Sheet, TextRotate, Swap, Carousel, Hover3D, Skeleton,
 Spinner, Loading and Sonner honor system reduced motion. To stop their
 effects in one section, set `data-dxui-motion="off"` on an ancestor.
 Status labels, keyboard actions and the app's clock remain available.

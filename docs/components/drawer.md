@@ -36,8 +36,8 @@ The module also re-exports `DialogPrimitiveConfig` for users importing from
 
 ## Behavior
 
-`open` stays controlled by the app. Pass the same `on_open_change` handler to
-`DrawerOverlay`, `DrawerContent`, and `DrawerClose` to receive close requests.
+Pass `open` and `on_open_change` to `Drawer` for controlled state.
+Use `default_open` for an initial value. The parts read that state from the root.
 
 While open, the drawer locks page scroll and pads the root element for the
 hidden scrollbar; nested modals share the lock, and the last to close
@@ -46,7 +46,7 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
 - Escape on the content requests close when `dismiss.escape_key` is set.
 - A click on the overlay requests close when `dismiss.outside_pointer` is set.
   The default `DismissBehavior::dialog_default()` leaves it off.
-- `DrawerClose` always requests close.
+- `DrawerClose` requests close unless `disabled`.
 - Opening focuses the element marked `data-dxui-autofocus`, such as a
   keyboard-managed Calendar day, otherwise the first focusable element, or the
   content itself.
@@ -56,14 +56,16 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
   that was focused before opening, unless focus had already moved to a control
   outside the content.
 
-Drawer shares the Dialog focus scope; the browser smoke covers it through Dialog
-and Alert Dialog.
-
 ## Raised panels
 
 With the development components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `DrawerContent` rounds only the upper corners.
+
+In the development version the panel and backdrop fade in over 200 ms
+and out over 135 ms. Focus and scroll release immediately on close.
+The fading panel ignores clicks. System reduced motion or an ancestor
+with `data-dxui-motion="off"` disables the effect.
 
 ## Accessibility Notes
 

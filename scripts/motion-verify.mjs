@@ -169,7 +169,7 @@ async function dialogs(page) {
   await locks("1");
   await expect(inner).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByText("Cancel")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();
   await inner.press("Enter");
   await locks("2");
   await page.evaluate(() => document.activeElement.blur());
@@ -188,6 +188,74 @@ async function dialogs(page) {
   await locks(null);
   expect(await root.evaluate((node) => [node.style.overflow, node.style.paddingRight])).toEqual(["", "7px"]);
   console.log("Dialog entrance, exit, fallback, nested focus and route disposal passed");
+}
+
+async function panels(page) {
+  await page.goto(new URL("/layers", page.url()).href);
+  const root = page.locator("#panels");
+  const sections = root.locator("section");
+  await expect(sections).toHaveCount(6);
+  await root.evaluate((node) => {
+    node.style.setProperty("--dxui-duration", "3s");
+    node.style.setProperty("--dxui-duration-fast", "3s");
+  });
+  for (const [index, side] of [null, "bottom", "left", "right", "top", "bottom"].entries()) {
+    const section = sections.nth(index);
+    const trigger = section.locator("[aria-haspopup]");
+    const panel = section.locator("[aria-modal]");
+    const overlay = section.locator("div[data-state]:not([role])");
+    const open = async () => {
+      await trigger.press("Enter");
+      await expect(panel.locator("button")).toBeFocused();
+      await expect(page.locator("html")).toHaveAttribute("data-dxui-scroll-locks", "1");
+      if (side) {
+        const box = await panel.boundingBox();
+        const { width, height } = page.viewportSize();
+        expect({ left: box.x, right: width - box.x - box.width, top: box.y,
+          bottom: height - box.y - box.height }[side]).toBeCloseTo(0, 0);
+      }
+    };
+    const close = async () => {
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
+      await expect(page.locator("html")).not.toHaveAttribute("data-dxui-scroll-locks");
+      await expect(section.getByRole(index ? "dialog" : "alertdialog")).toHaveCount(0);
+      for (const part of [overlay, panel]) {
+        expect(await part.evaluate((node) => node.hidden && node.inert &&
+          getComputedStyle(node).pointerEvents === "none")).toBe(true);
+      }
+    };
+    await open();
+    for (const part of [overlay, panel]) expect(await part.evaluate(running)).toContain("opacity");
+    await panel.locator("button").dispatchEvent("keydown", { key: "Escape", isComposing: true, bubbles: true });
+    await expect(panel).toHaveAttribute("data-state", "open");
+    await close();
+    expect(await panel.evaluate(running)).toContain("display");
+    await open();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(panel).toHaveCSS("transition-property", "none");
+    await close();
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open();
+    await close();
+    await section.evaluate((node) => node.dataset.dxuiMotion = "off");
+    await expect(panel).toHaveCSS("display", "none");
+    for (const mode of ["off", "zero", "fallback"]) {
+      if (mode === "zero") await section.evaluate((node) => {
+        delete node.dataset.dxuiMotion;
+        node.style.cssText = "--dxui-duration:0ms;--dxui-duration-fast:0ms";
+      });
+      if (mode === "fallback") await section.evaluate((node) => {
+        node.style.cssText = "";
+        for (const part of node.querySelectorAll("div[data-state]")) part.style.transitionBehavior = "normal";
+      });
+      await open();
+      if (mode !== "fallback") expect(await section.evaluate(running)).toEqual([]);
+      await close();
+      await expect(panel).toHaveCSS("display", "none", { timeout: 500 });
+    }
+  }
+  console.log("Drawer, AlertDialog and four Sheet sides passed motion, focus and dismissal checks");
 }
 
 async function effects(page) {
@@ -257,6 +325,7 @@ try {
       await page.goto(server.url);
       await controls(page);
       await dialogs(page);
+      await panels(page);
       await effects(page);
       expect(await csp.violations()).toEqual([]);
       const touch = await browser.newPage({ hasTouch: true, viewport: { width: 320, height: 720 } });

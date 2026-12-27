@@ -6,31 +6,36 @@ use dioxus_shadcn::{
 
 #[component]
 pub fn SheetSideDemo() -> Element {
-  let mut side = use_signal(|| None::<SheetSide>);
+  let mut open = use_signal(|| false);
+  let mut side = use_signal(SheetSide::default);
 
   rsx! {
     div { class: "flex flex-wrap gap-2",
       for (label, value) in [("Left", SheetSide::Left), ("Right", SheetSide::Right), ("Top", SheetSide::Top), ("Bottom", SheetSide::Bottom)] {
-        Button { key: "{label}", variant: ButtonVariant::Outline, onclick: move |_| side.set(Some(value)), "{label}" }
+        Button {
+          key: "{label}",
+          variant: ButtonVariant::Outline,
+          onclick: move |_| {
+            side.set(value);
+            open.set(true);
+          },
+          "{label}"
+        }
       }
     }
     Sheet {
-      open: side().is_some(),
-      on_open_change: move |next: bool| {
-        if !next {
-          side.set(None);
-        }
-      },
+      open: open(),
+      on_open_change: move |next| open.set(next),
       SheetOverlay {}
-      SheetContent { side: side().unwrap_or_default(),
+      SheetContent { side: side(),
         SheetHeader {
           SheetTitle { "Edit profile" }
           SheetDescription { "Make changes to your profile here." }
         }
         SheetFooter {
-          Button { onclick: move |_| side.set(None), "Save changes" }
+          Button { onclick: move |_| open.set(false), "Save changes" }
         }
-        SheetClose { "×" }
+        SheetClose { span { class: "sr-only", "Close" } span { "aria-hidden": "true", "×" } }
       }
     }
   }

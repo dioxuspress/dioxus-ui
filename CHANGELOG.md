@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Drawer, Sheet and AlertDialog ignore Escape during IME composition
+  and the same motion preferences as Dialog. Panels and backdrops can
+  fade on close while focus and scrolling are released immediately.
 - Touch respects Textarea's 64, 96 and 128 px minimum heights in all
   themes. Override with a `min-h-*` class to request a shorter field.
 - Builds with Select or Combobox and no modal components no longer

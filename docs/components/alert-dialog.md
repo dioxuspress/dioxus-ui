@@ -88,13 +88,18 @@ With the development components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `AlertDialogContent` uses the same corners and depth as Dialog.
 
+In the development version the panel and backdrop fade in over 200 ms
+and out over 135 ms. Focus and scroll release immediately on close.
+The fading panel ignores clicks. System reduced motion or an ancestor
+with `data-dxui-motion="off"` disables the effect.
+
 ## Accessibility Notes
 
 Content uses `role="alertdialog"` and `aria-modal="true"`. Destructive actions
 should be clearly labeled by the consuming app, and the cancel action should be
 available before committing the destructive operation.
 
-Portal mounting and transitions remain app-owned.
+The app owns portal mounting.
 
 `AlertDialogContent` takes its name from a `AlertDialogTitle` inside it and its description from a
 `AlertDialogDescription`: the parts get generated ids, and the content points

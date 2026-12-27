@@ -120,13 +120,19 @@ const panels = `Dropdown { default_open: true, DropdownContent { class: "panel",
   AlertDialog { default_open: true, AlertDialogContent { class: "panel", "Delete" } }
   Drawer { default_open: true, DrawerContent { class: "panel", "Goal" } }
   Sheet { default_open: true, SheetContent { class: "panel", "Filter" } }
-  Popover { default_open: true, PopoverContent { class: "panel rounded-none shadow-none border-transparent", "Flat" } }`;
+  Popover { default_open: true, PopoverContent { class: "panel rounded-none shadow-none border-transparent", "Flat" } }
+  AlertDialog { AlertDialogOverlay {} AlertDialogContent { "Closed" } }
+  Drawer { DrawerOverlay {} DrawerContent { "Closed" } }
+  Sheet { SheetOverlay {} SheetContent { "Closed" } }`;
 
 async function checkPanels(css, html) {
   const page = await browser.newPage();
   try {
     await page.setContent(`<!doctype html><style>${css}</style><main>${html}</main>`);
     const main = page.locator("main");
+    assert.equal(await main.locator("[hidden][inert]").count(), 6);
+    assert.equal(await main.locator('[aria-modal=true][aria-hidden=true][inert]').count(), 3);
+    assert.equal(await main.locator('[data-state=open][inert]').count(), 0);
     const read = () => main.locator(".panel").evaluateAll((nodes) => nodes.map((node) => {
       const s = getComputedStyle(node);
       return [s.borderRadius, s.borderColor, s.boxShadow];

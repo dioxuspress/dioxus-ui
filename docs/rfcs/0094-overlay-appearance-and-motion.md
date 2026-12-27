@@ -72,3 +72,31 @@ The existing components already own open state and focus. Reconsider a
 separate motion component under the [demand test](../roadmap.md#motion-demand)
 when two consumers require shared lifecycle logic beyond a CSS transition.
 This work needs no new public component or route.
+
+### Modal findings
+
+The first Chromium run saw the existing Dialog transition and no opacity
+transition on AlertDialog. SSR found zero of six closed panels and
+backdrops marked inert. All six now have both `hidden` and `inert`. The
+three panels also have `aria-hidden` while closing. Escape during IME
+composition leaves the modal open. Both Chromium 149 and WebKit 26.5
+passed interrupted reopen, instantaneous close, live preference changes
+and fallback without discrete transitions. The existing nested Dialog
+and route disposal cases ran in the same strict CSP test.
+
+Two additional failures changed the implementation.
+
+- At zero duration AlertDialogCancel still ran an outline-color transition
+  for 150 ms. Built-in close and confirmation controls now read the fast
+  duration and respect both reduced motion settings.
+- In the site's four-edge example the left Sheet reported `right` as
+  soon as Escape closed it. Keep `side` independent of `open` so the
+  closing frame stays on the selected edge. `npm run verify:site -- --navigation`
+  checks all four positions and focus return.
+
+Keep the static utility strings in the relevant component modules.
+The focus helper is also scanned by picker and sidebar users. Putting
+the animation there would add modal CSS to those projects. The existing
+focus script and the component registry remain unchanged.
+After M239.1 the scoped twelve-panel fixture measured 7,109 gzip bytes
+(+165). The Button and field scans stayed at 4,969 and 5,367 respectively.
