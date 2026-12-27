@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M242).
-- Next: M242.1, correct feedback length checks and localize both Textarea examples.
+- Active plan: 1 of 3 tasks complete (M242).
+- Next: M242.2, align live email hints with native validity and localize Input.
 - Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
@@ -34,8 +34,13 @@
 Follow [RFC 0097](docs/rfcs/0097-bilingual-forms-and-tabs.md)
 from `08c69f32` and the [completion criteria](#completion-criteria).
 
-- TODO M242.1 Correct feedback length checks and localize both Textarea examples.
+- DONE M242.1 Correct feedback length checks and localize both Textarea examples.
   - Cover Unicode boundaries, retained drafts, presets, receipts and motion.
+  - DONE (`583a4dd7`). The old form accepted four Chinese characters.
+    The Chromium and WebKit boundary, draft and preset checks passed,
+    including emoji on WebKit. Chromium passed motion and opt-out with
+    a supplementary Han character. See the [local browser limitation](docs/rfcs/0097-bilingual-forms-and-tabs.md#textarea-results).
+    Site tests, both Clippy targets, CSS, catalog and docs passed.
 - TODO M242.2 Align live email hints with native validity and localize Input.
   - Check all three examples, the reveal button, retained edits and both Web installs.
 - TODO M242.3 Localize all three Tabs examples and replace stale repository claims.
