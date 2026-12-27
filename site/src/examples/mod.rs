@@ -153,8 +153,8 @@ examples! {
   switch_settings => SwitchSettingsDemo, "switch", "Notification settings", ["badge", "label"];
   textarea_basic => TextareaBasicDemo, "textarea", "Character count", ["label"];
   textarea_form => TextareaFormDemo, "textarea", "Feedback form with validation", ["button", "label"];
-  alert_dialog_confirm => AlertDialogConfirmDemo, "alert-dialog", "Confirm deletion", ["button"];
-  alert_dialog_input => AlertDialogInputDemo, "alert-dialog", "Typed confirmation", ["button", "input", "label"];
+  alert_dialog_confirm => AlertDialogConfirmDemo(zh), "alert-dialog", "Confirm deletion", ["button"];
+  alert_dialog_input => AlertDialogInputDemo(zh), "alert-dialog", "Typed confirmation", ["button", "input", "label"];
   combobox_search => ComboboxSearchDemo, "combobox", "Search", ["label"];
   combobox_groups => ComboboxGroupsDemo, "combobox", "Grouped options and status", ["label"];
   context_menu_basic => ContextMenuBasicDemo, "context-menu", "Right-click menu";

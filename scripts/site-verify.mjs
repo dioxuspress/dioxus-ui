@@ -828,6 +828,58 @@ async function checkThemePreview(page) {
   console.log("Local theme preview passed for all presets, EN/ZH forms and keyboard controls");
 }
 
+async function checkAlertLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/alert-dialog?lang=zh");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const confirm = article.locator('[data-example-module="alert_dialog_confirm"] [data-site-example-preview]');
+  const remove = confirm.getByRole("button", { name: "删除项目" });
+  const warning = confirm.getByRole("alertdialog", { name: "删除项目？" });
+  await expect(confirm.getByRole("status")).toHaveText("结果：待确认");
+  for (const [button, zh, en] of [["取消", "已取消", "cancelled"], ["删除", "已删除", "deleted"]]) {
+    await remove.press("Enter");
+    await expect(warning).toHaveAccessibleDescription(/永久删除/);
+    await expect(warning.getByRole("button", { name: "取消" })).toBeFocused();
+    await warning.getByRole("button", { name: button, exact: true }).press("Enter");
+    await expect(remove).toBeFocused();
+    await expect(confirm.getByRole("status")).toHaveText("结果：" + zh);
+    await toggle.click();
+    await expect(confirm.getByRole("status")).toHaveText("Result: " + en);
+    await toggle.click();
+  }
+
+  const transfer = article.locator('[data-example-module="alert_dialog_input"] [data-site-example-preview]');
+  const open = transfer.getByRole("button", { name: "转移工作区" });
+  const panel = transfer.getByRole("alertdialog");
+  const slug = panel.getByLabel("工作区标识");
+  const submit = panel.getByRole("button", { name: "确认转移" });
+  await open.press("Enter");
+  await expect(panel).toHaveAccessibleName("确认转移工作区");
+  await expect(panel).toHaveAccessibleDescription(/acme-prod/);
+  await expect(submit).toBeDisabled();
+  await slug.fill("acme-pro");
+  await expect(submit).toBeDisabled();
+  await slug.press("Escape");
+  await expect(open).toBeFocused();
+  await toggle.click();
+  await transfer.getByRole("button", { name: "Transfer workspace" }).press("Enter");
+  await expect(panel.getByLabel("Workspace slug")).toHaveValue("acme-pro");
+  await panel.getByRole("button", { name: "Cancel" }).press("Enter");
+  await expect(transfer.getByRole("status")).toHaveText("Status: transfer cancelled");
+  await toggle.click();
+  await expect(transfer.getByRole("status")).toHaveText("状态：已取消转移");
+  await open.press("Enter");
+  await expect(slug).toHaveValue("");
+  await slug.fill(" acme-prod ");
+  await expect(submit).toBeEnabled();
+  await submit.press("Enter");
+  await expect(open).toBeFocused();
+  await expect(transfer.getByRole("status")).toHaveText("状态：已安排转移");
+  await toggle.click();
+  await expect(transfer.getByRole("status")).toHaveText("Status: transfer scheduled");
+  await page.setViewportSize(viewport);
+}
+
 async function checkDialogLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/dialog?lang=zh");
@@ -1086,6 +1138,7 @@ async function run() {
       const navErrors = await watchSite(navigation);
       await checkThemePreview(navigation);
       await checkDialogLanguage(navigation);
+      await checkAlertLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
