@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M248).
-- Next: M248.2
+- Active plan: 2 of 2 tasks complete (M248).
+- Next: No active tasks remain in M248. See the
+  [M249 candidate](docs/roadmap.md#next-candidate-for-m249).
 - Previous plan: 4 of 4 tasks complete (M247).
 - Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
@@ -47,8 +48,16 @@ and the [completion criteria](#completion-criteria).
     and three items. The four verify:example-installs apps passed under
     strict CSP. Chrome and WebKit each passed 162 simulated icon taps.
     Both Clippy targets, site tests and npm run verify:docs passed.
-- TODO M248.2 Connect the icon actions to a local project.
+- DONE M248.2 Connect the icon actions to a local project.
   - Verify download contents, finite loading, reduced motion and both installs.
+  - DONE (`825b0006`). The 150% layout check failed on the old controls.
+    The first revision still overflowed at 200%. Chromium and WebKit
+    now pass the wider text, download and save checks. All six local
+    and six published 0.11.0 Web installs passed under strict CSP.
+    npm run verify:site passed for 117 routes, 182 demos and 33 presets
+    on six pages. The 691 workspace tests, Clippy, fixture smoke,
+    npm run verify, motion, CSP, scoped CSS and hydration passed.
+    See RFC 0103 for size and device coverage.
 
 ### M247 Joined controls
 
