@@ -115,8 +115,8 @@ examples! {
   button_sizes => ButtonSizesDemo(zh), "button", "Sizes and states";
   button_icons => ButtonIconsDemo(zh), "button", "Icons, loading, and full width", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
   button_group_basic => ButtonGroupBasicDemo(zh), "button-group", "Orientation";
-  command_palette => CommandPaletteDemo, "command", "Command palette";
-  command_dialog => CommandDialogDemo, "command", "Dialog command palette", ["button", "dialog", "kbd"];
+  command_palette => CommandPaletteDemo(zh), "command", "Command palette";
+  command_dialog => CommandDialogDemo(zh), "command", "Dialog command palette", ["button", "dialog"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
   kbd_shortcuts => KbdShortcutsDemo, "kbd", "Shortcuts";
   menu_docs => MenuDocsDemo, "menu", "Docs navigation";
   mockup_frames => MockupFramesDemo, "mockup", "Browser, code, and phone";

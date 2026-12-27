@@ -811,6 +811,16 @@ change clears Redo. Check that larger text keeps the Touch area inside
 each button. Run `npm run verify:example-installs -- --run toolbar_workbench`
 and repeat with `--copy` for the two standalone entries.
 
+On Command, click or tap the input, filter in both languages and switch
+languages with a query and selection. Open the install palette. Check
+composition, Escape, focus return, a fresh query on reopen and a 320 px
+square viewport with 200% text. Deny clipboard writes, compare the
+manual fallback with the selected command and restore permission.
+Check both empty lists and empty site search with axe.
+Run `npm run verify:example-installs -- --run command_palette command_dialog`
+and repeat with `--copy`. Both check the selected Touch recipe, real
+input focus and the full example's `dxui add` command under strict CSP.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium

@@ -501,6 +501,7 @@ async function runBrowserAssertions() {
     await commandInput.fill("zzz");
     await expect(command.getByText("No results found.")).toBeVisible();
     await expect(commandStatus).toHaveText("No results");
+    await expect(commandList).toBeEmpty();
     await expect(commandInput).not.toHaveAttribute("aria-activedescendant", /./);
     await page.keyboard.press("Enter");
     await expect(command).toHaveAttribute("data-result", "settings");

@@ -78,8 +78,9 @@ rsx! {
 - Click or tap the input to focus it and place the caret. The highlight
   scrolls within the list, including on initial render. When using a
   0.11.0 source copy, refresh `listbox.rs` to pick up both fixes.
-- When nothing matches, render `CommandEmpty`; the input then has no
-  `aria-activedescendant` and Enter does nothing.
+- When nothing matches, keep `CommandList` mounted and render
+  `CommandEmpty` beside it. This keeps plain text outside the listbox.
+  The input then has no `aria-activedescendant` and Enter does nothing.
 - `command_matches(label, query)` is true when the trimmed query is empty or
   the label contains it, ignoring case.
 - The input has an id and `aria-controls` naming the list, both generated.

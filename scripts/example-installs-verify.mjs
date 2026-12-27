@@ -74,7 +74,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = module === "dialog_form" || [
-            "button", "button-group", "calendar", "carousel", "date-picker",
+            "button", "button-group", "calendar", "carousel", "command", "date-picker",
             "date-time-picker", "join", "toggle", "toggle-group", "theme-controller", "toolbar",
           ].includes(slug);
           if (touch) {
@@ -320,6 +320,27 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toHaveText("当前主题为深色");
       await page.getByRole("button", { name: "浅色" }).click();
       await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+    } else if (module === "command_palette") {
+      const input = page.getByRole("combobox", { name: "筛选命令" });
+      await expect(input).toHaveCSS("min-height", "44px");
+      await input.click();
+      await expect(input).toBeFocused();
+      await page.keyboard.type("bill");
+      await expect(page.getByRole("option")).toHaveAccessibleName("账单");
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("status").last()).toHaveText("已选择账单");
+    } else if (module === "command_dialog") {
+      const trigger = page.getByRole("button", { name: "打开命令面板" });
+      await page.evaluate(() => navigator.clipboard.writeText("pending"));
+      await trigger.press("Enter");
+      const field = page.getByRole("combobox", { name: "筛选安装命令" });
+      await expect(field).toBeFocused();
+      await field.fill("示例");
+      await expect(page.getByRole("option")).toHaveCount(1);
+      await page.keyboard.press("Enter");
+      await expect(trigger).toBeFocused();
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
+      await expect(page.getByRole("status")).toContainText("已复制");
     } else if (module === "toolbar_workbench") {
       const bar = page.getByRole("toolbar", { name: "画布工具" });
       const undo = bar.getByRole("button", { name: "撤销" });

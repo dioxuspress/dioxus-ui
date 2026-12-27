@@ -143,10 +143,10 @@ fn Results(lang: SiteLang, on_choose: EventHandler<Route>) -> Element {
         }
       }
       CommandStatus { if zh { "{count} 个结果" } else { "{count} results" } }
+      if count == 0 {
+        CommandEmpty { if zh { "没有匹配结果" } else { "No results" } }
+      }
       CommandList { class: "max-h-[min(55dvh,24rem)] p-1",
-        if count == 0 {
-          CommandEmpty { if zh { "没有匹配结果" } else { "No results" } }
-        }
         for (_, kind, slug, title, group) in hits {
           CommandItem {
             key: "{kind}-{slug}",

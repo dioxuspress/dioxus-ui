@@ -49,7 +49,7 @@ rsx! {
 - 在选项上按 `Enter` 或点击会以该项的 `value`（若未设置则为 `id`）调用 `on_select`。焦点始终停留在输入框内。禁用项会被跳过且无法选中。
 - 指针移入某个选项时会将其高亮。
 - 点击或轻触输入框可以聚焦并定位光标。高亮项仅在结果列表内滚动，初次渲染也不会带动页面。如果使用 0.11.0 的源码副本，请更新 `listbox.rs` 以获取这两项修复。
-- 当没有匹配结果时，请渲染 `CommandEmpty`；此时输入框不包含 `aria-activedescendant`，按 `Enter` 也不会触发任何操作。
+- 当没有匹配结果时，保留 `CommandList`，将 `CommandEmpty` 放在它的同级，避免把提示文本放进选项列表。此时输入框不包含 `aria-activedescendant`，按 `Enter` 也不会触发任何操作。
 - 当去除首尾空白后的查询词为空，或标签忽略大小写包含该查询词时，`command_matches(label, query)` 返回 `true`。
 - 输入框拥有自动生成的 `id` 以及指向列表的 `aria-controls`。
 - `CommandInput` 和 `CommandList` 必须位于 `Command` 内部；否则它们不会渲染任何内容，并会在日志中提示缺失的根组件。

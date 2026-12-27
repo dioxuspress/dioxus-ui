@@ -1608,10 +1608,10 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
                 oninput: move |event: FormEvent| command_query.set(event.value()),
               }
               CommandStatus { "{command_status}" }
+              if !INTERACTION_COMMANDS.iter().any(|(_, _, label, _)| command_matches(label, &command_query())) {
+                CommandEmpty { "No results found." }
+              }
               CommandList {
-                if !INTERACTION_COMMANDS.iter().any(|(_, _, label, _)| command_matches(label, &command_query())) {
-                  CommandEmpty { "No results found." }
-                }
                 for group in ["Suggestions", "Settings"] {
                   if INTERACTION_COMMANDS
                     .iter()

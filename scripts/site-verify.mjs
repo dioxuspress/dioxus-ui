@@ -630,7 +630,8 @@ async function checkSearch(browser) {
     el.style.removeProperty("max-height");
   });
   const demo = page.locator('[data-example-module="command_dialog"]');
-  await demo.getByRole("button", { name: /Open command palette/ }).click();
+  const openPalette = demo.getByRole("button", { name: "Open command palette", exact: true });
+  await openPalette.press("Enter");
   const field = demo.getByRole("combobox");
   await expect(field).toBeFocused();
   await field.fill("theme");
@@ -640,6 +641,12 @@ async function checkSearch(browser) {
   }
   await expect(demo.getByRole("dialog")).toBeVisible();
   await field.press("Escape");
+  await expect(openPalette).toBeFocused();
+  await openPalette.press("Enter");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("");
+  await demo.getByRole("option", { name: /Theme controller/ }).tap();
+  await expect(demo.locator("[data-site-example-preview]").getByRole("status")).toContainText("dxui add theme-controller");
   await visit(page, "/components/input?lang=en");
   const editor = page.locator("[data-site-example-preview] input").first();
   const trigger = page.locator("#site-search");
@@ -659,6 +666,7 @@ async function checkSearch(browser) {
   assert.deepEqual(await accessibilityViolations(page), []);
   await query.fill("no-such-result");
   await expect(search).toContainText("No results");
+  assert.deepEqual(await accessibilityViolations(page), []);
   await query.press("Enter");
   await query.press("Escape");
   await expect(start).toBeFocused();
@@ -1910,6 +1918,86 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkCommandLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 540 });
+  const article = await visit(page, "/components/command?lang=en");
+  const preview = (id) => article.locator(`[data-example-module="command_${id}"] [data-site-example-preview]`);
+  const inline = preview("palette");
+  const input = inline.getByRole("combobox");
+  const language = page.locator("[data-site-lang-toggle]");
+  await expect(input).toHaveAccessibleName("Filter commands");
+  await input.click();
+  await page.keyboard.type(" se ");
+  await expect(inline.getByRole("option")).toHaveCount(2);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(inline.getByRole("status").last()).toHaveText("Selected Settings");
+  await language.click();
+  await expect(input).toHaveValue(" se ");
+  await expect(input).toHaveAccessibleName("筛选命令");
+  await expect(inline.getByRole("status").first()).toHaveText("2 个结果");
+  await expect(inline.getByRole("status").last()).toHaveText("已选择设置");
+  await input.fill("找不到");
+  await expect(input).not.toHaveAttribute("aria-activedescendant", /./);
+  assert.deepEqual(await accessibilityViolations(page), []);
+  await page.keyboard.press("Enter");
+  await expect(inline.getByRole("status").last()).toHaveText("已选择设置");
+  await input.fill("资料");
+  await inline.getByRole("option", { name: "个人资料" }).click();
+  await expect(input).toBeFocused();
+  await language.click();
+  await expect(inline.getByRole("option")).toHaveAccessibleName("Profile");
+  await expect(inline.getByRole("status").last()).toHaveText("Selected Profile");
+
+  const demo = preview("dialog");
+  const trigger = demo.getByRole("button", { name: /Open command palette|打开命令面板/ });
+  const dialog = demo.getByRole("dialog");
+  const field = dialog.getByRole("combobox");
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await page.evaluate(() => navigator.clipboard.writeText("pending"));
+  await trigger.press("Enter");
+  await expect(field).toBeFocused();
+  await field.fill("zzz");
+  await expect(dialog.getByRole("status")).toHaveText("No results");
+  await expect(dialog).toHaveCSS("opacity", "1");
+  assert.deepEqual(await accessibilityViolations(page), []);
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeVisible();
+  await field.fill("dxui add command");
+  await expect(dialog.getByRole("option")).toHaveCount(2);
+  await page.keyboard.press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect.poll(clipboard).toBe("dxui add command");
+  await expect(demo.getByRole("status")).toContainText("Copied");
+  await language.click();
+  await expect(demo.getByRole("status")).toContainText("已复制");
+  await page.context().clearPermissions();
+  await page.context().grantPermissions(["clipboard-read"]);
+  try {
+    await trigger.press("Space");
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue("");
+    await field.fill("示例");
+    await dialog.getByRole("option").click();
+    await expect(trigger).toBeFocused();
+    await expect(demo.getByRole("status")).toContainText("手动复制");
+    await expect(demo.getByRole("status").locator("code")).toHaveText("dxui add command button dialog");
+    await expect.poll(clipboard).toBe("dxui add command");
+  } finally {
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  }
+  await trigger.press("Enter");
+  await expect(field).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 320 });
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await dialog.getByRole("option", { name: /主题/ }).click();
+  await expect.poll(clipboard).toBe("dxui add theme-controller");
+  await expect(demo.getByRole("status")).toContainText("已复制");
+  await page.setViewportSize(viewport);
+}
+
 async function checkToolbarLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/toolbar?lang=en");
@@ -2661,6 +2749,7 @@ async function run() {
       await checkToggleGroupLanguage(navigation);
       await checkThemePicker(navigation);
       await checkToolbarLanguage(navigation);
+      await checkCommandLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);

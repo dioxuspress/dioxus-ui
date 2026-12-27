@@ -118,14 +118,22 @@ Try changing the grid, snapping the image and fitting the canvas in
 the Toolbar example. Switch languages, undo a change and create a
 different one to clear Redo.
 
-### Next candidate for M251
+## Command input and install palette
 
-On `/components/command?lang=zh`, open the dialog and choose
-“Copy dxui add command”. The status changes to `copy-cli` while
-the clipboard keeps its old contents. Both Command examples still
-show English controls. Review the displayed key bindings, filter
-and activation behavior, focus return, clipboard access and the
-standalone installs. Keep the site search shortcut working.
+[M251](rfcs/0106-command-input-and-install-palette.md) restores native
+input focus and scrolls the results inside their list. Search in
+English or Chinese, choose an item and change languages. Open the
+dialog to copy one component's install command or all three components
+for that example. Ctrl or Cmd + K still opens site search outside
+editors and modal dialogs.
+
+### Next candidate for M252
+
+At 320 px and 150% root font size, the multiple Select preview needs
+384 px in 234 px and the documentation Menu needs 360 px. Chrome and
+WebKit agree. At 200% those widths reach 512 and 480 px in 206 px.
+Check the bilingual Select, Native Select and Menu examples with
+long selections, disabled items, keyboard, Touch and both Web installs.
 
 ## Fields and themes
 
