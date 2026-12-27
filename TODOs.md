@@ -246,6 +246,10 @@ before optimizing. Keep the current automatic setup path supported.
     Directory snapshots matched after success and failure, including absent
     lockfiles. A Login copy reported seven controls and one block. Workspace
     tests, generated smoke, npm run verify and scoped CSS passed.
+  - DONE PR #41 follow-up (`f6e542e6`). A cache containing only workspace
+    dependencies reproduced the offline failure with yanked serde 1.0.229.
+    All 13 setup tests passed in that cache after seeding the fixture from
+    Cargo.lock. Workspace tests, generated smoke and `npm run verify` passed.
 - DONE M231.5 Measure a compact class merge representation
   - Compare one candidate with the generated table in both modes. Preserve
     the full RFC 0076 override contract.
