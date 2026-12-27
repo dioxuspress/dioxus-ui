@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M238–M239).
-- Next: M239.2, preview the draft in a bottom or side panel.
+- Active plan: 3 of 3 tasks complete (M238–M239).
+- Next: No active tasks remain in M238–M239. See the
+  [M240 localization review](docs/roadmap.md#next-candidate-for-m240).
 - Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
@@ -52,9 +53,18 @@ from `91c4dceb` and the [completion criteria](#completion-criteria).
     in both modes after retrying a missing local dxui binary. Workspace,
     Clippy, generated copies, parity, registry, `npm run verify`, scoped CSS,
     hydration and all 59 CSP cases passed. No device runs.
-- TODO M239.2 Try the same draft in a Drawer or Sheet on the theme page.
+- DONE M239.2 Try the same draft in a Drawer or Sheet on the theme page.
   - Include the popup selector and motion export. Verify the optimized
     bilingual site, clipboard, keyboard, accessibility and narrow screens.
+  - DONE (`fcf2c164`). The initial check found no motion switch. The
+    final Pages artifact passed `npm run verify:site-pages` and
+    `npm run verify:site -- --artifact "$SITE_DIR" --webkit-search`.
+    All 117 routes, 182 examples, 468 narrow layouts and six pages
+    across 33 presets passed. The two new Web consumers, the four
+    clipboard comparisons and WebKit touch simulation passed. See
+    [measurements](docs/rfcs/0094-overlay-appearance-and-motion.md#theme-preview).
+    Workspace tests (685), Clippy, `npm run verify` and CSS checks passed.
+    The dx 0.7.12 message with Dioxus 0.7.10 remains nonfatal.
 
 ## Previous plan
 
