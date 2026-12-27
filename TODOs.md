@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M240).
-- Next: M240.2, AlertDialog outcomes and typed confirmation.
+- Active plan: 2 of 3 tasks complete (M240).
+- Next: M240.3, Drawer and Sheet previews and optimized Pages checks.
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
@@ -42,9 +42,14 @@ from `5b9dd26c` and the [completion criteria](#completion-criteria).
     `--clipboard` for the three demos and DataTable users, then with
     `--run dialog_form dialog_share` for four fresh Web apps. Site
     tests, host and WASM Clippy, docs, catalog and CSS passed.
-- TODO M240.2 Localize both AlertDialog demos and their outcomes.
+- DONE M240.2 Localize both AlertDialog demos and their outcomes.
   - Verify cancellation, validation, confirmation, focus return and
     language changes with a partially entered identifier.
+  - DONE (`c1a2254b`). The baseline exposed no localized status. The
+    new browser check passed with both decisions, wrong and trimmed
+    identifiers, Escape, explicit cancellation and focus restoration.
+    Both open alerts passed axe at 320 px. Site tests, host and WASM
+    Clippy and both modes of `npm run verify:example-installs` passed.
 - TODO M240.3 Localize the two Drawer and two Sheet demos.
   - Check actions, accessible names, sides, filtering and narrow layouts.
     Run the nine isolated demos and the optimized Pages suite.
