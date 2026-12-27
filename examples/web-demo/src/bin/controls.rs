@@ -5,7 +5,7 @@ use dioxus_shadcn::{
   CalendarSelect, CalendarWeekday, Carousel, CarouselIndicator, ColorPicker, ColorPickerSize,
   ColorSwatchOption, DensityProvider, Join, JoinOrientation, NavigationOrientation, NumberInput,
   NumberInputSize, RadioGroup, RadioGroupItem, TextRotate, Toggle, ToggleGroup, ToggleGroupItem,
-  ToggleVariant, UiDensity, calendar_move_date,
+  ToggleVariant, Toolbar, ToolbarButton, ToolbarToggle, UiDensity, calendar_move_date,
 };
 
 fn main() {
@@ -143,6 +143,11 @@ fn TouchFields() -> Element {
             ToggleGroupItem { value: "sub", "x" }
             ToggleGroupItem { value: "sup", class: "min-w-16", "y" }
           }
+        }
+        Toolbar { "aria-label": "Tools",
+          ToolbarButton { "Fit" }
+          ToolbarToggle { "G" }
+          ToolbarButton { class: "min-w-16", "Wide" }
         }
         Carousel { count: 3, class: "flex", "aria-label": "Steps",
           for index in 0..3 {

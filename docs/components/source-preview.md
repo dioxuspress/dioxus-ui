@@ -113,7 +113,7 @@ Source preview routes: 102
 | [Toast](toast.md) | /components/toast/source | crates/dioxus-shadcn-cli/templates/toast.rs | src/components/ui/toast.rs | rust | 415 | 13187 |
 | [Toggle](toggle.md) | /components/toggle/source | crates/dioxus-shadcn-cli/templates/toggle.rs | src/components/ui/toggle.rs | rust | 101 | 3251 |
 | [Toggle Group](toggle-group.md) | /components/toggle-group/source | crates/dioxus-shadcn-cli/templates/toggle_group.rs | src/components/ui/toggle_group.rs | rust | 153 | 5702 |
-| [Toolbar](toolbar.md) | /components/toolbar/source | crates/dioxus-shadcn-cli/templates/toolbar.rs | src/components/ui/toolbar.rs | rust | 236 | 8441 |
+| [Toolbar](toolbar.md) | /components/toolbar/source | crates/dioxus-shadcn-cli/templates/toolbar.rs | src/components/ui/toolbar.rs | rust | 241 | 8643 |
 | [Tooltip](tooltip.md) | /components/tooltip/source | crates/dioxus-shadcn-cli/templates/tooltip.rs | src/components/ui/tooltip.rs | rust | 132 | 4003 |
 | [Tree](tree.md) | /components/tree/source | crates/dioxus-shadcn-cli/templates/tree.rs | src/components/ui/tree.rs | rust | 337 | 13159 |
 | [Typography](typography.md) | /components/typography/source | crates/dioxus-shadcn-cli/templates/typography.rs | src/components/ui/typography.rs | rust | 110 | 3877 |

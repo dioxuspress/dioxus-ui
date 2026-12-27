@@ -141,8 +141,9 @@ both horizontal text directions.
 Touch checks sample the center, four edge midpoints and four corners of a
 44 px target inset by 1 px, then tap each point for both ColorPicker sizes,
 all three NumberInput sizes, enabled radios on both axes, short Toggle
-and Toggle Group labels and adjacent Carousel indicators. The toggles
-cover both variants and a width override. Returning to Comfortable
+and Toggle Group labels, Toolbar actions and toggles, and adjacent
+Carousel indicators. Toggle covers both variants. Toggle Group and
+Toolbar include a width override. Returning to Comfortable
 restores their original size and removes the extra hit area.
 The last and first dots must select their own
 slides. Disabled radios still have to own their nine points and arrows

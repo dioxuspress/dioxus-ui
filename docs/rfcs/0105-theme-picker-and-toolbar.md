@@ -49,3 +49,27 @@ hit points, contrast, preset coverage and compressed size. Exercise
 both clipboard recipes with `npm run verify:example-installs -- --run
 theme_controller_picker toolbar_workbench` and repeat with `--copy`
 under strict CSP, including a separate published 0.11.0 check.
+
+## Standalone picker
+
+Running the old crate entry under strict CSP left `#main` empty.
+The browser logged a panic looking for `Signal<Theme>`. The standalone
+entry now uses the local signal. An app providing the signal must also
+mount its own controller, as the site shell does. The header can select
+a preset outside the three options without selecting a wrong button.
+The site checks cover a stored choice and an active button pressed
+twice. Chrome 159 and WebKit 26.5 also followed a simulated OS change
+and wrapped a 64-character stored preset at 320 px with 200% text.
+
+## Toolbar hit area
+
+`npm run verify:controls` found one missed point each on Fit and G at
+44 by 44 px. The 64 px action passed. For a separate size comparison,
+use the SSR setup in `scripts/scoped-css-verify.mjs` with only `toolbar`
+enabled and no default features. Render the two short controls in a
+Touch toolbar and compare `ef748e25` with the fix. Chrome and WebKit
+both missed the point 21 px below and to the right of center. Both
+delivered all nine taps to each fixed control. The extra area uses
+the existing Touch classes. `dxui init --crate --scoped` produced
+byte-identical CSS at 20,861 bytes, or 4,244 bytes after minification
+and gzip level 9. The broad scan measured 16,387 bytes compressed.
