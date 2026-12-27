@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M241).
-- Next: M241.1, bilingual DataTable interactions.
+- Active plan: 1 of 3 tasks complete (M241).
+- Next: M241.2, bilingual tables and member actions.
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
@@ -33,9 +33,14 @@
 Follow [RFC 0096](docs/rfcs/0096-bilingual-data-examples.md)
 from `cdd24587` and the [completion criteria](#completion-criteria).
 
-- TODO M241.1 Localize DataTable controls and feedback.
+- DONE M241.1 Localize DataTable controls and feedback.
   - Check selection, filtering, sort order, hidden columns and page
     state across languages. Test both customized Web installs.
+  - DONE (`9536eb07`). The old page failed to expose a Chinese
+    filter. The new keyboard test and 320 px release column checks
+    passed, as did both modes of `npm run verify:example-installs`
+    with `--run --customize data_table_users`, host and WASM Clippy,
+    site tests, generated CSS, catalog and docs.
 - TODO M241.2 Localize the three Table demos and member actions.
   - Check values, accessible names, motion and horizontal scrolling
     in both languages at 320 px.
