@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M247).
-- Next: M247.2
+- Active plan: 2 of 3 tasks complete (M247).
+- Next: M247.3
 - Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
@@ -45,8 +45,12 @@ and the [completion criteria](#completion-criteria).
     Both installs passed verify:controls under strict CSP. Chromium Tab
     and WebKit Option+Tab followed native button order. Workspace tests,
     Clippy, parity, fixture smoke, class merge and npm run verify passed.
-- TODO M247.2 Make both Join demos bilingual and interactive.
+- DONE M247.2 Make both Join demos bilingual and interactive.
   - Test search, pagination, live filtering, recovery and Touch layout.
+  - DONE (`546491e1`). Chromium and WebKit passed search, empty results,
+    focus, language changes and 48 zoom and density checks. All four
+    verify:example-installs apps passed. The site passed 144 theme
+    layouts, 18 contrast and accessibility checks and both Clippy runs.
 - TODO M247.3 Connect the bilingual Button Group commands to the preview.
   - Check history boundaries, branching, clearing, language and installation.
 
