@@ -93,14 +93,24 @@ separate. The alignment preview supports undo and redo. Join keeps
 adjacent targets separate, and both components place the outside
 corners correctly in right-to-left layouts.
 
-### Next candidate for M248
+## Bilingual Button
 
-On the Chinese Button page in Touch, activate Add item and Save changes,
-then switch languages. The count and loading state survive but the labels
-and status stay in English. In Chrome and WebKit, Download produced no
-download or feedback. Review the three Button examples. Exercise the
-actions with local data and check accessible names and reduced motion
-without adding dependencies to the Button feature.
+[M248](rfcs/0103-bilingual-button.md) shows the Rust variant and size
+after each press. The three plus buttons share a count. In the icon
+example, add tasks or start a new project. Download exports the current
+draft, including unsaved changes. Save changes keeps a snapshot in
+the preview until the example unmounts. Switching languages during a
+save preserves the project and task count.
+
+### Next candidate for M249
+
+At 320 px in Touch, the Toggle Group formatting row takes 268 px in a
+262 px preview in Chrome and WebKit. At 150% root font size it takes
+389 px in 234 px. The single selection row also overflows at that size.
+On Toggle the visible Small and Medium labels have the accessible names
+“Compact preview” and “Standard preview”. Review both pages in EN and
+ZH. Test wrapping, keyboard navigation, clearing the last selection
+and preserving the active formats when the language changes.
 
 ## Fields and themes
 

@@ -17,7 +17,7 @@ pub const BLOCK_COMPONENTS: &[(&str, &[&str])] = &[
 macro_rules! copy_setup {
   (button_variants) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonVariant};", script: false } };
   (button_sizes) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};", script: false } };
-  (button_icons) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};", script: false } };
+  (button_icons) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonSize, ButtonVariant, button_class};\nuse crate::components::ui::density::use_density;", script: false } };
   (button_group_basic) => { CopySetup { imports: "use crate::components::ui::button_group::{ButtonGroup, ButtonGroupItem, ButtonGroupOrientation};", script: false } };
   (command_palette) => { CopySetup { imports: "use crate::components::ui::command::{Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandLabel, CommandList, CommandShortcut, command_matches};", script: true } };
   (command_dialog) => { CopySetup { imports: "use crate::components::ui::button::{ButtonSize, ButtonVariant, button_class};\nuse crate::components::ui::command::{Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandLabel, CommandList, CommandSeparator, CommandShortcut, CommandStatus, command_matches};\nuse crate::components::ui::dialog::{Dialog, DialogContent, DialogDescription, DialogOverlay, DialogTitle, DialogTrigger};\nuse crate::components::ui::kbd::{Kbd, KbdSize};\nuse crate::components::ui::density::use_density;", script: true } };

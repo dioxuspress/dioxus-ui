@@ -773,6 +773,15 @@ the alignment, undo and redo history and starting a new branch. Run
 `npm run verify:example-installs -- --run join_items join_vertical button_group_basic`
 and repeat with `--copy` for the three standalone Touch examples.
 
+On Button the navigation check activates all eight variants, compares
+the Rust size and icon count across language changes and checks the
+icon layout at 150% and 200% root font size with extra letter spacing
+at 200%. It reads the downloaded file and changes language during a
+save with reduced motion enabled.
+Run `npm run verify:example-installs -- --run button_variants button_sizes button_icons`
+and repeat with `--copy` to exercise the Chinese Touch entries and
+their manifests under strict CSP.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium

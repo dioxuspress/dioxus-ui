@@ -113,7 +113,7 @@ macro_rules! examples {
 examples! {
   button_variants => ButtonVariantsDemo(zh), "button", "Variants";
   button_sizes => ButtonSizesDemo(zh), "button", "Sizes and states";
-  button_icons => ButtonIconsDemo, "button", "Icons, loading, and full width";
+  button_icons => ButtonIconsDemo(zh), "button", "Icons, loading, and full width", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
   button_group_basic => ButtonGroupBasicDemo(zh), "button-group", "Orientation";
   command_palette => CommandPaletteDemo, "command", "Command palette";
   command_dialog => CommandDialogDemo, "command", "Dialog command palette", ["button", "dialog", "kbd"];

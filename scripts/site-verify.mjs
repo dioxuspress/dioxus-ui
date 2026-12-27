@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import assert from "node:assert/strict";
@@ -1689,6 +1689,58 @@ async function checkButtonLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkButtonProject(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const article = await visit(page, "/components/button?lang=en");
+  const card = article.locator('[data-example-module="button_icons"]');
+  const view = card.locator("[data-site-example-preview]");
+  const button = (name) => view.getByRole("button", { name, exact: true });
+  const status = view.getByRole("status");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  for (const size of ["150%", "200%", ""]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+    // Exercise wider glyphs even when the platform font is narrow.
+    const overflow = await view.evaluate((node, size) => {
+      node.style.letterSpacing = size === "200%" ? "0.08em" : "";
+      return [node, ...node.querySelectorAll("button, a")]
+        .filter((el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1)
+        .map((el) => [el.textContent, el.scrollWidth, el.clientWidth, el.scrollHeight, el.clientHeight]);
+    }, size);
+    assert.deepEqual(overflow, [], `Button actions at ${size || "default size"}`);
+  }
+  await card.locator("[data-site-density-controls] button").last().click();
+  await button("Add task").press("Enter");
+  await expect(status).toContainText("1 task");
+  await button("New project").click();
+  await expect(status).toContainText("0 tasks");
+  await button("Add task").click();
+  await button("Add task").press("Space");
+  const download = view.getByRole("link", { name: "Download" });
+  const [file] = await Promise.all([page.waitForEvent("download"), download.press("Enter")]);
+  assert.equal(file.suggestedFilename(), "project-2.txt");
+  assert.equal(readFileSync(await file.path(), "utf8"), "Project 2\n2 tasks\n");
+  await button("Save changes").click();
+  const busy = view.locator('button[aria-busy="true"]');
+  await expect(busy).toBeDisabled();
+  await expect(busy.locator("span")).toHaveCSS("animation-name", "none");
+  await expect(button("Add task")).toBeDisabled();
+  await expect(button("New project")).toBeDisabled();
+  await toggle.click();
+  await expect(busy).toHaveAccessibleName("保存中…");
+  await expect(status).toContainText("已在预览中保存");
+  await expect(status).toContainText("项目 2");
+  await expect(status).toContainText("2 个任务");
+  await expect(busy).toHaveCount(0);
+  await button("添加任务").click();
+  await expect(status).toContainText("未保存");
+  await expect(button("保存更改")).toBeEnabled();
+  await toggle.click();
+  await expect(status).toContainText("3 tasks");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize(viewport);
+}
+
 async function checkButtonGroupLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/button-group?lang=en");
@@ -2366,6 +2418,7 @@ async function run() {
       await checkCarouselLanguage(navigation);
       await checkJoinLanguage(navigation);
       await checkButtonLanguage(navigation);
+      await checkButtonProject(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);

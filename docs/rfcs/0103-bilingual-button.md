@@ -47,3 +47,40 @@ At `f22cac61` the first two demos fit at 320, 375 and 640 px with
 At 320 px and 200%, the unchanged icon grid takes 237 px in a 206 px
 preview. At 150%, the full-width label overflows its height. Include
 both conditions in the icon layout check.
+
+## Results
+
+The first pass still let the Download link grow to 212.6 px after
+client navigation at 200% root font size. With `0.08em` letter spacing
+on the preview, a fresh page reproduced the overflow at 222 px.
+The two icon actions now have a maximum width of 100% and use a
+smaller gap. The regression checks the container and each control.
+All nine tested font settings fit within 206 px in Chromium.
+
+Chrome and WebKit each passed 216 layout checks across the three
+examples, three widths, three densities, four font sizes and both
+languages. Each engine also passed 162 simulated taps on the three
+plus buttons. The busy indicator stops spinning for reduced motion or
+`data-dxui-motion="off"`. A second save after another edit worked
+in both engines. Navigating to Badge during a save and returning
+started an empty draft. The next project saved without errors.
+File content follows the current language.
+
+The optimized site passed 216 Touch layouts across 36 theme options
+and both languages, plus 24 light and dark contrast and accessibility
+checks in initial, selected, saved and new project states. The
+[roadmap survey](../roadmap.md#bilingual-overlay-examples) went from
+101 to 98 previews with unchanged Latin control text. Only the three
+Button previews left the list. Sample data and identifiers still count.
+
+Both [installation checks](../quality-gates.md) passed for all three
+examples. The [published version check](0095-bilingual-overlay-examples.md#published-version-check)
+also ran six Web apps under strict CSP with 0.11.0. The crate manifests
+enable only `button`. Only the icon example declares `gloo-timers`
+for WASM. Neither the component nor the CLI template changed.
+Physical devices and native WebViews were not tested.
+
+At gzip level 9, the optimized WASM, JS and CSS total went from
+1,553,763 to 1,561,452 bytes (+7,689 bytes, 0.49%). The difference
+is in WASM. The site CSS stayed at 39,977 bytes and the scoped Button
+stylesheet stayed at 4,969 bytes.

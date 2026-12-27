@@ -266,6 +266,15 @@ async function runApp(cwd, module, features, recipe) {
       await expect(add).toHaveCSS("height", "48px");
       await add.click();
       await expect(page.getByRole("status")).toContainText("已添加 1 项");
+    } else if (module === "button_icons") {
+      await page.getByRole("button", { name: "添加任务" }).click();
+      const link = page.getByRole("link", { name: "下载" });
+      await expect(link).toHaveCSS("min-height", "48px");
+      const [file] = await Promise.all([page.waitForEvent("download"), link.click()]);
+      assert.equal(readFileSync(await file.path(), "utf8"), "项目 1\n1 个任务\n");
+      await page.getByRole("button", { name: "保存更改" }).click();
+      await expect(page.getByRole("button", { name: "保存中…" })).toBeDisabled();
+      await expect(page.getByRole("status")).toContainText("已在预览中保存");
     } else if (module === "button_group_basic") {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });
