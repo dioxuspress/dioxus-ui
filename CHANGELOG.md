@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Calendar days and weekday headings stay inside their columns. Touch
+  keeps days 44 px tall and narrows them when seven 44 px columns cannot
+  fit. Calendar selects also use the Touch minimum. Update `calendar.rs`
+  in existing copies and rebuild Tailwind.
 - Carousel indicators reserve their 44 px targets under Touch. Check
   narrow rows for wrapping and remove redundant spacing. Region and
   slide role descriptions now accept translated overrides in SSR.

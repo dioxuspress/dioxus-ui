@@ -3,7 +3,7 @@
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
 pub use super::calendar_grid::{
@@ -24,7 +24,7 @@ pub enum CalendarNavDirection {
 }
 
 const CALENDAR_BASE_CLASS: &str =
-  "w-fit rounded-md border border-border bg-background p-3 text-foreground";
+  "w-fit max-w-full rounded-md border border-border bg-background p-3 text-foreground";
 const CALENDAR_HEADER_BASE_CLASS: &str = "mb-3 flex items-center justify-between gap-2";
 const CALENDAR_CAPTION_BASE_CLASS: &str = "text-sm font-medium";
 const CALENDAR_NAV_BASE_CLASS: &str = "flex items-center gap-1";
@@ -32,10 +32,10 @@ const CALENDAR_NAV_BUTTON_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center j
 const CALENDAR_GRID_BASE_CLASS: &str = "grid gap-1";
 const CALENDAR_HEAD_BASE_CLASS: &str = "grid grid-cols-7 gap-1";
 const CALENDAR_HEAD_CELL_BASE_CLASS: &str =
-  "flex h-8 w-8 items-center justify-center text-xs font-medium text-muted-foreground";
+  "flex h-8 w-8 max-w-full justify-self-center items-center justify-center text-xs font-medium text-muted-foreground";
 const CALENDAR_BODY_BASE_CLASS: &str = "grid gap-1";
 const CALENDAR_ROW_BASE_CLASS: &str = "grid grid-cols-7 gap-1";
-const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 max-w-full justify-self-center items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_DAY_SELECTED_CLASS: &str =
   "bg-primary text-primary-foreground hover:bg-primary/90";
 const CALENDAR_DAY_TODAY_CLASS: &str = "border border-input";
@@ -316,7 +316,16 @@ pub fn CalendarDay(
   #[props(default)] class: String,
   children: Element,
 ) -> Element {
-  let class = calendar_day_class(selected, today, outside_month, disabled, range_state, &with_density(density_control_class(use_density()), &class));
+  // A fixed minimum width lets one day cover the next in a narrow grid.
+  let size = if use_density() == UiDensity::Touch { "w-11 min-h-11" } else { "" };
+  let class = calendar_day_class(
+    selected,
+    today,
+    outside_month,
+    disabled,
+    range_state,
+    &with_density(size, &class),
+  );
   let keyboard_managed = on_key_move.is_some();
   let mut mounted = use_signal(|| None::<Rc<MountedData>>);
 
@@ -395,7 +404,7 @@ pub fn CalendarSelect(
   #[props(extends = GlobalAttributes, extends = select)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let class = calendar_select_class(&class);
+  let class = calendar_select_class(&with_density(density_control_class(use_density()), &class));
 
   rsx! {
     select {

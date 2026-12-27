@@ -1,9 +1,10 @@
 //! Interactive cases for scripts/controls-verify.mjs, also built from CLI copies.
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Carousel, CarouselIndicator, ColorPicker, ColorPickerSize, ColorSwatchOption, DensityProvider,
-  NavigationOrientation, NumberInput, NumberInputSize, RadioGroup, RadioGroupItem, TextRotate,
-  UiDensity,
+  Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow,
+  CalendarSelect, Carousel, CarouselIndicator, ColorPicker, ColorPickerSize, ColorSwatchOption,
+  DensityProvider, NavigationOrientation, NumberInput, NumberInputSize, RadioGroup, RadioGroupItem,
+  TextRotate, UiDensity,
 };
 
 fn main() {
@@ -53,6 +54,7 @@ fn App() -> Element {
 fn TouchFields() -> Element {
   let mut quantity = use_signal(|| 0.0);
   let mut touch = use_signal(|| false);
+  let mut selected = use_signal(|| 1);
   rsx! {
     button { id: "touch", onclick: move |_| touch.toggle(), "Touch density" }
     div { id: "targets", class: "grid gap-2 p-4",
@@ -71,6 +73,26 @@ fn TouchFields() -> Element {
             size,
             value: quantity(),
             on_value_change: move |next| quantity.set(next),
+          }
+        }
+        Calendar {
+          CalendarSelect { "aria-label": "Year", option { "2026" } }
+          CalendarGrid { "aria-label": "November",
+            CalendarHead {
+              for day in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
+                CalendarHeadCell { key: "{day}", "{day}" }
+              }
+            }
+            CalendarRow {
+              for day in 1..=7 {
+                CalendarDay {
+                  key: "{day}", date: CalendarDate::unchecked(2026, 11, day),
+                  selected: selected() == day,
+                  on_select: move |date: CalendarDate| selected.set(date.day),
+                  "{day}"
+                }
+              }
+            }
           }
         }
         Carousel { count: 3, class: "flex", "aria-label": "Steps",

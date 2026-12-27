@@ -124,6 +124,14 @@ rsx! {
 
 ## Accessibility Notes
 
+In the development version, Touch days are 44 px high at the default
+root size. The bordered calendar needs 358 px for seven 44 px days,
+six gaps and padding. In less room each day narrows to its column.
+This keeps neighboring dates separate and weekday headings centered.
+On 0.11.0, pass `w-11 min-w-0 max-w-full justify-self-center` to
+`CalendarDay` in Touch and `max-w-full justify-self-center` to
+`CalendarHeadCell`. Rebuild Tailwind after updating a copied calendar.
+
 Calendar exposes grid, row, columnheader, and gridcell roles. Selection and
 disabled state render `aria-selected` and `aria-disabled`; today, outside-month,
 and range state render only `data-today`, `data-outside-month`, and

@@ -12,7 +12,7 @@ import { buildDocsCatalog, sourceCopies } from "./docs-catalog-builder.mjs";
 function copyFixture(root) {
   const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
   dxui("init");
-  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group", "carousel");
+  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group", "carousel", "calendar");
   // Use the same self-contained HTML. The dx fallback imports Google Fonts.
   copyFileSync("examples/web-demo/index.html", join(root, "index.html"));
   writeFileSync(join(root, "Cargo.toml"), `[package]
@@ -32,6 +32,7 @@ wasm-bindgen = "0.2"
     /use dioxus_shadcn::\{[^}]+\};/,
     `mod components;
 use components::ui::{
+  calendar::{Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow, CalendarSelect},
   carousel::{Carousel, CarouselIndicator},
   color_picker::{ColorPicker, ColorPickerSize, ColorSwatchOption}, density::DensityProvider,
   number_input::{NumberInput, NumberInputSize}, radio_group::{NavigationOrientation, RadioGroup, RadioGroupItem},
@@ -226,8 +227,12 @@ async function checkColor(page) {
 async function checkTouch(page) {
   await page.setViewportSize({ width: 390, height: 844 });
   const fields = page.locator("#targets");
-  const controls = fields.locator("input, button:enabled");
+  const controls = fields.locator("input, button:enabled:not([role=gridcell])");
   await expect(controls).toHaveCount(22);
+  const grid = fields.getByRole("grid");
+  const days = grid.getByRole("gridcell");
+  await expect(days).toHaveCount(7);
+  await expect(days.first()).toHaveCSS("width", "32px");
   const heights = () => fields.locator("input[type=text]").evaluateAll(
     (inputs) => inputs.map((el) => el.parentElement.getBoundingClientRect().height),
   );
@@ -235,6 +240,26 @@ async function checkTouch(page) {
   await page.locator("#touch").click();
   await expect(fields.locator("button").first()).toHaveCSS("min-height", /4[48]px/);
   await tapTargets(page, fields, controls);
+  // Probe edge midpoints inside the rounded corners in both layouts.
+  for (const width of ["390px", "294px"]) {
+    await fields.evaluate((el, width) => { el.style.width = width; }, width);
+    await grid.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const headers = grid.getByRole("columnheader");
+    for (const [index, day] of (await days.all()).entries()) {
+      const box = await day.boundingBox();
+      const heading = await headers.nth(index).boundingBox();
+      expect(box.height).toBe(44);
+      expect(Math.floor(box.width)).toBe(width === "390px" ? 44 : 30);
+      for (const x of [Math.ceil(box.x + 1), Math.floor(box.x + box.width - 1)]) {
+        await page.touchscreen.tap(x, box.y + box.height / 2);
+        await expect(day).toHaveAttribute("aria-selected", "true");
+      }
+      expect(Math.abs(heading.x + heading.width / 2 - box.x - box.width / 2)).toBeLessThan(1);
+    }
+    expect(await grid.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await fields.evaluate((el) => el.style.removeProperty("width"));
+  await expect(fields.getByRole("combobox")).toHaveCSS("height", "44px");
   const dots = fields.getByRole("region", { name: "Steps" }).getByRole("button");
   await expect(dots.last()).toHaveAttribute("aria-current", "true");
   await dots.first().tap();

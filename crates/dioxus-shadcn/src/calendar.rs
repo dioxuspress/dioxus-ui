@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 pub use dioxus_shadcn_primitives::{
   CalendarDate, CalendarDateTime, CalendarDay as CalendarPrimitiveDay, CalendarKeyMove,
   CalendarMonth, CalendarMonthGrid, CalendarRangeState, CalendarTime, CalendarWeekday,
@@ -15,18 +15,17 @@ pub use dioxus_shadcn_primitives::{
 };
 
 const CALENDAR_BASE_CLASS: &str =
-  "w-fit rounded-md border border-border bg-background p-3 text-foreground";
+  "w-fit max-w-full rounded-md border border-border bg-background p-3 text-foreground";
 const CALENDAR_HEADER_BASE_CLASS: &str = "mb-3 flex items-center justify-between gap-2";
 const CALENDAR_CAPTION_BASE_CLASS: &str = "text-sm font-medium";
 const CALENDAR_NAV_BASE_CLASS: &str = "flex items-center gap-1";
 const CALENDAR_NAV_BUTTON_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_GRID_BASE_CLASS: &str = "grid gap-1";
 const CALENDAR_HEAD_BASE_CLASS: &str = "grid grid-cols-7 gap-1";
-const CALENDAR_HEAD_CELL_BASE_CLASS: &str =
-  "flex h-8 w-8 items-center justify-center text-xs font-medium text-muted-foreground";
+const CALENDAR_HEAD_CELL_BASE_CLASS: &str = "flex h-8 w-8 max-w-full justify-self-center items-center justify-center text-xs font-medium text-muted-foreground";
 const CALENDAR_BODY_BASE_CLASS: &str = "grid gap-1";
 const CALENDAR_ROW_BASE_CLASS: &str = "grid grid-cols-7 gap-1";
-const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 max-w-full justify-self-center items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_DAY_SELECTED_CLASS: &str = "bg-primary text-primary-foreground hover:bg-primary/90";
 const CALENDAR_DAY_TODAY_CLASS: &str = "border border-input";
 const CALENDAR_DAY_OUTSIDE_CLASS: &str = "text-muted-foreground";
@@ -334,13 +333,15 @@ pub fn CalendarDay(
   #[props(default)] class: String,
   children: Element,
 ) -> Element {
+  // A fixed minimum width lets one day cover the next in a narrow grid.
+  let size = if use_density() == UiDensity::Touch { "w-11 min-h-11" } else { "" };
   let class = calendar_day_class(
     selected,
     today,
     outside_month,
     disabled,
     range_state,
-    &with_density(density_control_class(use_density()), &class),
+    &with_density(size, &class),
   );
   let keyboard_managed = on_key_move.is_some();
   let mut mounted = use_signal(|| None::<Rc<MountedData>>);
@@ -420,7 +421,7 @@ pub fn CalendarSelect(
   #[props(extends = GlobalAttributes, extends = select)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let class = calendar_select_class(&class);
+  let class = calendar_select_class(&with_density(density_control_class(use_density()), &class));
 
   rsx! {
     select {
@@ -638,6 +639,27 @@ pub fn CalendarWheel(
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn calendar_touch_sizes_respect_grid_columns_and_caller_overrides() {
+    let mut dom = VirtualDom::new(|| {
+      rsx! {
+        crate::DensityProvider { density: crate::UiDensity::Touch,
+          CalendarDay { date: CalendarDate::unchecked(2026, 10, 13), "13" }
+          CalendarDay { date: CalendarDate::unchecked(2026, 10, 14), class: "w-9 max-w-9 min-h-9", "14" }
+        }
+      }
+    });
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    let days: Vec<_> = html.split("class=\"").skip(1).filter_map(|s| s.split('"').next()).collect();
+    assert_eq!(days.len(), 2);
+    for class in ["w-11", "max-w-full", "min-h-11"] {
+      assert!(days[0].split_whitespace().any(|c| c == class), "{html}");
+      assert!(!days[1].split_whitespace().any(|c| c == class), "{html}");
+    }
+    assert!(!html.contains("min-w-11"), "{html}");
+  }
 
   #[test]
   fn calendar_day_class_reflects_states() {

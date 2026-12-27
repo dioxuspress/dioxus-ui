@@ -1064,6 +1064,9 @@
   .max-w-6xl {
     max-width: var(--container-6xl);
   }
+  .max-w-9 {
+    max-width: calc(var(--spacing) * 9);
+  }
   .max-w-32 {
     max-width: calc(var(--spacing) * 32);
   }
@@ -1548,6 +1551,9 @@
   }
   .self-stretch {
     align-self: stretch;
+  }
+  .justify-self-center {
+    justify-self: center;
   }
   .justify-self-end {
     justify-self: flex-end;
