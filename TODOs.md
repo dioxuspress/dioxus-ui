@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M237).
-- Next: M237.2, preview themes on an editable project form.
+- Active plan: 2 of 4 tasks complete (M237).
+- Next: M237.2a, preserve multiline height in Touch.
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
@@ -39,9 +39,16 @@ from `5150886b` and the [completion criteria](#completion-criteria).
     method and now passes. Template parity caught a missing brace pair in
     the copy. Parity, registry, generated fixtures, workspace tests, Clippy,
     `npm run verify` and `npm run verify:visual` passed after the fixes.
-- TODO M237.2 Preview all presets on a local editable form in the theme guide.
+- DONE M237.2 Preview all presets on a local editable form in the theme guide.
   - Keep the site theme and draft intact. Verify density, corners, finish,
     reset, keyboard and responsive layout in English and Chinese.
+  - DONE (`349a0b24`). M236 failed the new preview check.
+    `npm run verify:site -- --navigation` passed 33 palette comparisons,
+    the palette jump, draft retention, EN/ZH controls and 468 narrow routes.
+    Clippy, CSS and docs passed. WebKit touch at 320/375/768/1366 px
+    revealed a multiline sizing issue and a platform corner difference.
+- TODO M237.2a Preserve multiline height in Touch and explain native corners.
+  - Check Sm, Md, Lg, user overrides and both engines before export.
 - TODO M237.3 Export the selected theme and verify adoption.
   - Check clipboard text and compile a consumer using the copied settings.
     Verify the optimized Pages artifact and record the results.

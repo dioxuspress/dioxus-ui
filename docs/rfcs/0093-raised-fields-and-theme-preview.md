@@ -91,3 +91,22 @@ The field-only build also surfaced an unused `Layer::is_top` method.
 Only modal components consult it. Conditional compilation now matches
 those four callers. Check the non-modal case with
 `cargo clippy -p dioxus-shadcn --no-default-features --features input,textarea,native-select,select,combobox -- -D warnings`.
+
+## Review of the theme preview
+
+In the M236 Chinese guide at 1366 px wide, the swatches started at
+y = 1276. M237.2 puts an editable form above the token reference.
+Selecting a palette name returns keyboard focus to the preset menu.
+Only the preview sets the palette, finish and overrides. The draft lives
+in the form until navigation. Local WebKit touch checks at 320, 375,
+768 and 1366 px exposed two details to address before exporting.
+
+- The small Textarea measured 64 px at Comfortable but 46 px at Touch.
+  The shared 44 px minimum replaces the larger size minimum during class
+  merging. Keep its width floor and let all three multiline sizes keep
+  their own minimum at every density. Explicit app classes still win.
+- WebKit computed a 5 px radius on the native select despite a 14 px
+  setting. Disabling native appearance restored the radius but removed
+  the picker indicator. Keep platform rendering and disclose the limit.
+  Revisit when a native select with `appearance: auto` passes the same
+  14 px computed-radius probe as the neighboring Input on WebKit.
