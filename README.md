@@ -500,6 +500,7 @@ only.
 - [RFC 0090: Motion and Component Lifecycle](docs/rfcs/0090-motion-and-lifecycle.md)
 - [RFC 0091: Find, Try and Install on the Component Site](docs/rfcs/0091-component-site.md)
 - [RFC 0092: A Visual Catalog for Dioxus Components](docs/rfcs/0092-site-showcase.md)
+- [RFC 0093: Raised Fields and a Local Theme Preview](docs/rfcs/0093-raised-fields-and-theme-preview.md)
 
 ## Verification Shortcuts
 

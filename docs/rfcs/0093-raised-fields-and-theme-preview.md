@@ -1,0 +1,72 @@
+# RFC 0093: Raised Fields and a Local Theme Preview
+
+- Status: Planned for the development branch
+- Created: 2026-12-27
+- Baseline: `5150886b`, Dioxus 0.7.10 and published CLI 0.11.0
+- Work: [M237](../../TODOs.md#m237-raised-fields-and-theme-preview)
+
+## What breaks today
+
+On the [raised surface](0089-control-behavior-and-visual-design.md), a
+Compact Input uses a 32 px height and 10 px corners. The same row still
+gives NativeSelect, SelectTrigger and ComboboxTrigger `h-10 rounded-md`.
+Textarea still uses the old border and focus colors. A form should not
+need a second set of utilities just to line up these controls.
+
+The theme guide lists all 33 palettes. Trying one from the header changes
+and persists the entire docs site. A developer comparing presets needs a
+way to keep the surrounding page stable, try real controls and take the
+same settings into a project.
+
+## Component contract
+
+Extend the existing opt-in tokens in the four styled modules and their
+source copies. Preserve invalid colors, transparent variants, user classes,
+native selection, listbox behavior and older stylesheets. Reduce color
+transitions with system or scoped motion preferences. Use existing height
+and inset variables for medium single-line fields, including ComboboxInput.
+Leave list items and multiline editing space independent. Keep Touch
+floors, explicit sizes, feature boundaries and the cost of a Button-only
+scan under test. No new props, JavaScript, dependencies or palette data.
+
+## Try a theme in place
+
+```text
+Theming
+Preset       Density       Corners       Finish       Reset
+[Swatches and name      Editable project form & primary action]
+Use in a project
+Tokens and palette reference
+```
+
+Use the guide's sans typography, left alignment and monospace for code.
+Start with Nord, using its paper, ink, primary and muted tokens on the
+example. Keep the surrounding guide's palette. A swatch alone cannot
+demonstrate control height, focus or typed content. Show one live project
+form in a contrasting preview area. Stack at narrow widths. Keep all 33
+names and commands discoverable below it.
+
+Select only from the generated preset list. Scope palette, density,
+finish and corner changes to the form. Keep the same form mounted during
+adjustments and reset appearance without discarding edits. Keep the
+preview local to this route. Use the existing bilingual copy controls.
+Separate the preset command from the Rust wrapper. State which options
+need the matching development components and stylesheet. Use the same
+values to render and export. Do not interpolate user text into code.
+
+## Acceptance
+
+1. Measure broad, scoped and legacy CSS against real SSR markup with
+   `npm run verify:scoped-css`. Confirm the old controls fail raised
+   dimensions while Input passes. Check disabled, focus, invalid, app
+   overrides, motion preferences, RTL and narrow layouts as applicable.
+2. In `npm run verify:site -- --navigation` check all 33 previews against
+   the palette reference and verify draft, reset, local scope, keyboard
+   and compact, comfortable and touch layout in English and Chinese.
+3. Verify both clipboard payloads, including a non-default configuration.
+   Run the copied command and compile the wrapper against actual components.
+   Verify the optimized Pages build under strict CSP, narrow layouts,
+   contrast and accessibility checks. Record local results and limitations.
+
+Keep motion components on the separate [RFC 0090](0090-motion-and-lifecycle.md)
+track. The form requires no new animation lifecycle or runtime.

@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M236).
-- Next: No active tasks remain in M236.
+- Active plan: 0 of 3 tasks complete (M237).
+- Next: M237.1, align fields in raised forms.
+- Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
@@ -23,6 +24,23 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M237 Raised fields and theme preview
+
+Follow [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+from `5150886b` and the [completion criteria](#completion-criteria).
+
+- TODO M237.1 Align Textarea, NativeSelect, Select and Combobox with Input.
+  - Verify scoped, broad and older CSS, overrides, motion, density,
+    generated copies and the cost of a single Button.
+- TODO M237.2 Preview all presets on a local editable form in the theme guide.
+  - Keep the site theme and draft intact. Verify density, corners, finish,
+    reset, keyboard and responsive layout in English and Chinese.
+- TODO M237.3 Export the selected theme and verify adoption.
+  - Check clipboard text and compile a consumer using the copied settings.
+    Verify the optimized Pages artifact and record the results.
+
+## Previous plan
 
 ### M236 Site showcase
 
