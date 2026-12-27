@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M236).
-- Next: M236.3, simplify examples and verify the site.
+- Active plan: 3 of 3 tasks complete (M236).
+- Next: No active tasks remain in M236.
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
@@ -45,9 +45,23 @@ Use the [completion criteria](#completion-criteria) for each task.
     route parity, the overlays filter, grid and list switching and opening
     Dialog with keyboard and touch in EN/ZH. Reviewed the drawing set,
     desktop and narrow dark views. Site CSS and Clippy passed.
-- TODO M236.3 Simplify the component page and verify the complete journey.
+- DONE M236.3 Simplify the component page and verify the complete journey.
   - Share one install mode per page, keep density local and reduce nested
     frames. Check clipboard recipes, desktop and phone views, site and Pages.
+  - DONE (`b13ddd04`). The original Dialog had three install groups.
+    The first revision failed at 320 × 568 and the static home title
+    retained a 272 px sidebar offset. Both regression tests now pass.
+    The optimized local Pages build passed `npm run verify:site-pages`
+    and `npm run verify:site -- --artifact "$SITE_DIR" --webkit-search`
+    across 117 routes, 182 examples and 33 presets on six pages.
+    `npm run verify:example-installs -- --run dialog_form data_table_users`
+    and the same check with `--copy` passed in four fresh apps. Workspace
+    tests, registry, parity, generated fixtures, Clippy and `npm run verify`
+    passed. See [asset sizes](docs/rfcs/0092-site-showcase.md#local-results).
+    Extra checks passed in WebKit with touch and Chromium with a mouse
+    at narrow widths. The suite's Chromium touch checks passed, but a
+    separate Chromium 149 launch crashed on tap, also on a plain HTML
+    button. These browser checks do not cover physical devices.
 
 ## M228 through M235
 
