@@ -162,8 +162,8 @@ examples! {
   dialog_form => DialogFormDemo(zh), "dialog", "Form in a dialog", ["button", "input", "label"];
   dialog_scrollable => DialogScrollableDemo(zh), "dialog", "Scrollable terms", ["button"];
   dialog_share => DialogShareDemo(zh), "dialog", "Share link with copy", ["badge", "button", "input", "label"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
-  drawer_basic => DrawerBasicDemo, "drawer", "Bottom drawer", ["button"];
-  drawer_actions => DrawerActionsDemo, "drawer", "Action sheet", ["button"];
+  drawer_basic => DrawerBasicDemo(zh), "drawer", "Bottom drawer", ["button"];
+  drawer_actions => DrawerActionsDemo(zh), "drawer", "Action sheet", ["button"];
   dropdown_actions => DropdownActionsDemo, "dropdown", "Actions menu", ["button"];
   dropdown_options => DropdownOptionsDemo, "dropdown", "View options", ["button"];
   hover_card_profile => HoverCardProfileDemo, "hover-card", "Profile card";
@@ -171,8 +171,8 @@ examples! {
   menubar_submenu => MenubarSubmenuDemo, "menubar", "Submenus and radio choices";
   popover_basic => PopoverBasicDemo, "popover", "Form in a popover", ["button", "input", "label"];
   popover_filter => PopoverFilterDemo, "popover", "Filter panel", ["badge", "button", "checkbox", "label"];
-  sheet_side => SheetSideDemo, "sheet", "Sides", ["button"];
-  sheet_filter => SheetFilterDemo, "sheet", "Filter drawer", ["badge", "button", "input", "label", "switch"];
+  sheet_side => SheetSideDemo(zh), "sheet", "Sides", ["button"];
+  sheet_filter => SheetFilterDemo(zh), "sheet", "Filter drawer", ["badge", "button", "input", "label", "switch"];
   tooltip_basic => TooltipBasicDemo, "tooltip", "Tooltip";
   tooltip_sides => TooltipSidesDemo, "tooltip", "Four sides", ["button"];
   tooltip_shortcut => TooltipShortcutDemo, "tooltip", "With keyboard shortcut", ["button", "kbd"];

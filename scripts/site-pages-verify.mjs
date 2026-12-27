@@ -107,7 +107,8 @@ async function mounted(browser, url) {
   await page.locator('aside a[href$="/components/dialog"]').click();
   await check("Dialog 对话框");
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-  await page.locator('[data-example-module="dialog_form"]').getByRole("button", { name: "Rename project" }).click();
+  await page.locator('[data-example-module="dialog_form"]').getByRole("button", { name: "重命名项目" }).click();
+  await expect(page.getByRole("dialog", { name: "重命名项目" })).toBeVisible();
   await expect(page.locator("#dialog-form-name")).toBeFocused();
   assert.deepEqual(await csp.violations(), []);
   assert.deepEqual(errors, []);

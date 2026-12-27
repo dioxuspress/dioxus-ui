@@ -828,6 +828,73 @@ async function checkThemePreview(page) {
   console.log("Local theme preview passed for all presets, EN/ZH forms and keyboard controls");
 }
 
+async function checkPanelLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const preview = (module) => page.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  const button = (root, name) => root.getByRole("button", { name, exact: true });
+  await visit(page, "/components/drawer?lang=zh");
+  const basic = preview("drawer_basic");
+  const open = button(basic, "设置每日目标");
+  const goal = basic.getByRole("dialog", { name: "运动目标" });
+  for (const exit of ["取消", "Escape", "提交"]) {
+    await open.press("Enter");
+    await expect(button(goal, "减少目标")).toBeFocused();
+    await expect(goal.getByText("350")).toBeVisible();
+    await button(goal, "增加目标").press("Enter");
+    await expect(goal.getByText("360")).toBeVisible();
+    if (exit === "Escape") await page.keyboard.press(exit);
+    else await button(goal, exit).press("Enter");
+    await expect(open).toBeFocused();
+    await expect(basic.getByRole("status")).toHaveText(exit === "提交" ? "每日目标：360" : "每日目标：350");
+  }
+  const actions = preview("drawer_actions");
+  await button(actions, "打开操作列表").press("Enter");
+  const list = actions.getByRole("dialog", { name: "项目操作" });
+  await expect(list.getByRole("button", { name: /复制分享链接/ })).toBeFocused();
+  await list.getByRole("button", { name: /导出 CSV 报表/ }).press("Enter");
+  await expect(actions.getByRole("status")).toHaveText("上次操作：导出 CSV 报表");
+  await toggle.click();
+  await expect(actions.getByRole("status")).toHaveText("Last action: Export CSV report");
+  await expect(basic.getByRole("status")).toHaveText("Daily goal: 360");
+  await button(basic, "Set daily goal").press("Enter");
+  await expect(button(basic, "Decrease")).toBeFocused();
+  await button(basic, "Decrease").press("Enter");
+  await expect(basic.getByRole("dialog").getByText("350")).toBeVisible();
+  await button(basic, "Cancel").press("Enter");
+
+  await visit(page, "/components/sheet?lang=zh");
+  const sides = preview("sheet_side");
+  const panel = sides.getByRole("dialog", { name: "面板位置" });
+  for (const [label, edge] of [["左侧", "Left"], ["右侧", "Right"], ["顶部", "Top"], ["底部", "Bottom"]]) {
+    await button(sides, label).press("Enter");
+    await expect(button(panel, "完成")).toBeFocused();
+    await expect(panel).toHaveAttribute("data-side", edge.toLowerCase());
+    await expect(panel.locator("code")).toHaveText("SheetSide::" + edge);
+    await expect(button(panel, "关闭")).toBeInViewport({ ratio: 1 });
+    await button(panel, "完成").press("Enter");
+    await expect(button(sides, label)).toBeFocused();
+  }
+  const filters = preview("sheet_filter");
+  const filter = filters.getByRole("dialog", { name: "筛选商品" });
+  await filters.getByRole("button", { name: /筛选.*1/ }).press("Enter");
+  await expect(filter.getByLabel("关键词")).toBeFocused();
+  await filter.getByLabel("关键词").fill("白鹭 A-42");
+  await filter.getByRole("switch", { name: "仅看特价" }).press("Space");
+  await button(filter, "应用筛选").press("Enter");
+  await expect(filters.getByRole("status")).toHaveText("已启用 3 项筛选");
+  await toggle.click();
+  await expect(filters.getByRole("status")).toHaveText("3 active filters");
+  await filters.getByRole("button", { name: /Filters.*3/ }).press("Enter");
+  await expect(filters.getByLabel("Keyword")).toHaveValue("白鹭 A-42");
+  await expect(filters.getByRole("switch", { name: "On sale" })).toBeChecked();
+  await button(filters, "Reset").press("Enter");
+  await button(filters, "Close").press("Enter");
+  await expect(filters.getByRole("status")).toHaveText("0 active filters");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize(viewport);
+}
+
 async function checkAlertLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/alert-dialog?lang=zh");
@@ -855,6 +922,7 @@ async function checkAlertLanguage(page) {
   const submit = panel.getByRole("button", { name: "确认转移" });
   await open.press("Enter");
   await expect(panel).toHaveAccessibleName("确认转移工作区");
+  await expect(slug).toBeFocused();
   await expect(panel).toHaveAccessibleDescription(/acme-prod/);
   await expect(submit).toBeDisabled();
   await slug.fill("acme-pro");
@@ -946,7 +1014,7 @@ async function checkExampleLayout(page) {
     const trigger = sides.getByRole("button", { name: side, exact: true });
     await trigger.press("Enter");
     await expect(panel).toHaveAttribute("data-side", side.toLowerCase());
-    await expect(sides.getByRole("button", { name: "Save changes" })).toBeFocused();
+    await expect(sides.getByRole("button", { name: "Done" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
     await expect(panel).toHaveAttribute("data-state", "closed");
@@ -1139,6 +1207,7 @@ async function run() {
       await checkThemePreview(navigation);
       await checkDialogLanguage(navigation);
       await checkAlertLanguage(navigation);
+      await checkPanelLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

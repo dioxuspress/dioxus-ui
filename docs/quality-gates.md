@@ -759,6 +759,20 @@ an initial `#api` fragment and 200% CSS zoom at 640 px. The two
 `verify:example-installs -- --run` modes now select Touch for `dialog_form`
 and require the standalone trigger to respect the selected minimum height.
 
+The navigation check exercises all nine Dialog, AlertDialog, Drawer and
+Sheet demos. At 320 px it checks labels, focus, draft retention, action
+results, typed confirmation, goal cancellation and filter counts across
+language changes. Reproduce the two isolated installation checks with
+
+```bash
+demos=(
+  dialog_form dialog_scrollable dialog_share alert_dialog_confirm alert_dialog_input
+  drawer_basic drawer_actions sheet_side sheet_filter
+)
+npm run verify:example-installs -- --clipboard "${demos[@]}"
+npm run verify:example-installs -- --copy --clipboard "${demos[@]}"
+```
+
 Run `npm run verify:site-pages -- "$SITE_DIR"` on the actual Pages
 directory after `npm run site:pages -- "$SITE_DIR"`. Use the output path
 reported by `dx build --release --package dioxus-ui-site --platform web`.

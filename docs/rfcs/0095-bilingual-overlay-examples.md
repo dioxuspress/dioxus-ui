@@ -1,6 +1,6 @@
 # RFC 0095: Bilingual Overlay Examples
 
-- Status: Accepted for M240
+- Status: Implemented on the development branch in M240
 - Baseline: `5b9dd26c` on the 0.11 development branch, Dioxus 0.7.10
 - Work: [M240](../../TODOs.md#m240-bilingual-overlay-examples)
 
@@ -66,3 +66,53 @@ and verifies translated fallback instructions when writes are denied.
 With English defaults and explicit Chinese props the same source builds
 in both modes. DataTable users serves as an unchanged example in the
 clipboard comparison.
+
+## Drawer and Sheet review
+
+At `cbbeec75` the goal drawer changes the stored number even on Cancel.
+Keep a draft and save only on Submit. Reopen at the last saved value
+after Cancel or Escape. The action list should explain that it records
+the choice and translate that choice after a language switch. The Sheet
+edge demo offers to save an empty profile. Show the actual `SheetSide`
+value, describe its dimensions and let Done close the panel. Keep the
+same controls, feature lists, focus return and exit direction.
+
+## Measurements
+
+In the original Drawer, increasing 350 to 360, cancelling and reopening
+showed 360. Both Cancel and Escape now reopen at 350, while Submit
+retains 360. A first automated run sometimes moved to the increase
+button before the opening focus change. The check now verifies the
+initial keyboard target before each action. Five consecutive Chromium
+runs passed. Check the transition and immediate dismissal separately
+with `npm run verify:motion`.
+
+In the optimized local Pages build, nine fewer previews had identical
+[visible controls](../roadmap.md#bilingual-overlay-examples) in English
+and Chinese. The title count stayed at 182. All nine open panels passed
+axe and text contrast checks with light and dark themes in Chromium at
+375 px in Chinese and 1366 px in English. In Playwright WebKit, touch interaction
+on the Dialog form and share link passed in both languages at 320, 375,
+768 and 1366 px. The nine panels fit at 320, 375 and 1366 px. These
+were browser simulations on macOS. Physical devices remain untested.
+
+The HTML references 1,431,193 bytes of WASM, 23,460 of JavaScript and
+39,549 of CSS at gzip level 9. The total increased by 15,629 bytes
+from [M239](0094-overlay-appearance-and-motion.md#theme-preview) to
+1,494,202 bytes. This measures the documentation site only. The
+component crates, templates and example feature lists did not change.
+
+### Published version check
+
+The local install suite uses the development branch. For a separate
+compatibility check, take each Chinese recipe from the built Pages
+directory and keep the displayed `0.11` requirement. Create a clean
+Web project for each mode, use the CLI built from the `v0.11.0` tag
+for setup, compile the generated Tailwind input and run
+`cargo check --offline --target wasm32-unknown-unknown --features web`.
+All 18 projects passed. The nine crate projects resolved the published
+`dioxus-shadcn 0.11.0`. The nine copied projects had no dependency on
+`dioxus-shadcn`. We also ran the two 0.11.0 daily goal apps in Chromium
+at 320 px under strict CSP. Cancel, Escape, Submit and focus return passed
+in both. The separate runtime checks for the form and share demos used
+four apps built from the development branch.

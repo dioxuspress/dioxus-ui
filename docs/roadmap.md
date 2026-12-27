@@ -7,14 +7,12 @@ raised treatment to anchored popups and modal panels. The theme guide
 lets readers compare the same draft in a Drawer or Sheet with motion
 enabled or disabled.
 
-### Next candidate for M240
+## Bilingual overlay examples
 
-Start the example localization review with the nine Dialog, AlertDialog,
-Drawer and Sheet examples. On the local M239 Pages build the titles
-changed language, but controls such as “Delete project” and “Set daily
-goal” stayed in English. Start with triggers, labels and validation
-messages. Keep edited values through a language change and check that
-the displayed code works independently in both installation modes.
+[M240](rfcs/0095-bilingual-overlay-examples.md) covers the nine Dialog,
+AlertDialog, Drawer and Sheet examples. Readers can switch languages
+without losing the project name or filters. Both installation modes
+include a Web entry that follows the chosen language.
 
 For the baseline, visit all component pages in English, switch to Chinese
 and compare the mounted examples by `data-example-module`. All 182 titles
@@ -22,6 +20,26 @@ changed. In 143 previews at least one visible control, link, label,
 placeholder or accessible label kept the same string containing three
 consecutive Latin letters. This count includes identifiers and sample
 data. Review the actual strings before treating them as translation gaps.
+The M240 build brought that count down to 134. The nine changed previews
+match the nine targeted modules. Opening panels and exercising their
+controls is a separate part of the [navigation check](quality-gates.md#ci-plan).
+
+### Next candidate for M241
+
+Review the two DataTable, three Table and three Empty examples together.
+Try filtering by name, sorting, selecting a row and switching languages
+before clearing the query. Preserve user data and sort order. Compare
+light and dark themes, horizontal scrolling at 320 px and the visibility
+of selection, loading and empty feedback.
+
+The [selected count](../crates/dioxus-shadcn/src/data_table.rs) currently
+formats English inside the component. Test whether a local label can
+preserve its standard styling with 0.11.0 before proposing an API change.
+The [empty search](../site/src/examples/empty_search.rs) also promises
+100 components after clearing filters. The live catalog has 102. Prefer
+copy that stays true when more components are added. Check both installed
+apps through `npm run verify:example-installs -- --run data_table_users`
+and again with `--copy`.
 
 ## Fields and themes
 
