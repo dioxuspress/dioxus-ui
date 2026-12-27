@@ -557,6 +557,9 @@
   .mb-4 {
     margin-bottom: calc(var(--spacing) * 4);
   }
+  .mb-5 {
+    margin-bottom: calc(var(--spacing) * 5);
+  }
   .mb-10 {
     margin-bottom: calc(var(--spacing) * 10);
   }
@@ -1009,6 +1012,9 @@
   }
   .w-96 {
     width: calc(var(--spacing) * 96);
+  }
+  .w-\[90\%\] {
+    width: 90%;
   }
   .w-\[calc\(100\%-2rem\)\] {
     width: calc(100% - 2rem);
@@ -2143,11 +2149,23 @@
     --tw-gradient-to: transparent;
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
+  .fill-chart-2 {
+    fill: var(--chart-2);
+  }
+  .fill-chart-3 {
+    fill: var(--chart-3);
+  }
   .fill-current {
     fill: currentcolor;
   }
+  .fill-foreground {
+    fill: var(--foreground);
+  }
   .fill-none {
     fill: none;
+  }
+  .fill-primary {
+    fill: var(--primary);
   }
   .stroke-background {
     stroke: var(--background);
@@ -4085,6 +4103,9 @@
     .sm\:justify-end {
       justify-content: flex-end;
     }
+    .sm\:gap-2 {
+      gap: calc(var(--spacing) * 2);
+    }
     .sm\:gap-3 {
       gap: calc(var(--spacing) * 3);
     }
@@ -4113,6 +4134,9 @@
     }
     .sm\:px-2 {
       padding-inline: calc(var(--spacing) * 2);
+    }
+    .sm\:px-3 {
+      padding-inline: calc(var(--spacing) * 3);
     }
     .sm\:px-4 {
       padding-inline: calc(var(--spacing) * 4);
@@ -4149,10 +4173,6 @@
     .sm\:text-lg {
       font-size: var(--text-lg);
       line-height: var(--tw-leading, var(--text-lg--line-height));
-    }
-    .sm\:text-sm {
-      font-size: var(--text-sm);
-      line-height: var(--tw-leading, var(--text-sm--line-height));
     }
   }
   @media (width >= 48rem) {

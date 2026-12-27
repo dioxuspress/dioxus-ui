@@ -4,8 +4,24 @@
 
 [M238 and M239](rfcs/0094-overlay-appearance-and-motion.md) extend the
 raised treatment to anchored popups and modal panels. The theme guide
-will let readers compare the same draft in a Drawer or Sheet with motion
+lets readers compare the same draft in a Drawer or Sheet with motion
 enabled or disabled.
+
+### Next candidate for M240
+
+Start the example localization review with the nine Dialog, AlertDialog,
+Drawer and Sheet examples. On the local M239 Pages build the titles
+changed language, but controls such as “Delete project” and “Set daily
+goal” stayed in English. Start with triggers, labels and validation
+messages. Keep edited values through a language change and check that
+the displayed code works independently in both installation modes.
+
+For the baseline, visit all component pages in English, switch to Chinese
+and compare the mounted examples by `data-example-module`. All 182 titles
+changed. In 143 previews at least one visible control, link, label,
+placeholder or accessible label kept the same string containing three
+consecutive Latin letters. This count includes identifiers and sample
+data. Review the actual strings before treating them as translation gaps.
 
 ## Fields and themes
 

@@ -1,6 +1,6 @@
 # RFC 0094: Overlay Appearance and Motion
 
-- Status: Planned for M238 and M239
+- Status: Implemented on the development branch in M238 and M239
 - Baseline: `91c4dceb` on the 0.11 development branch, Dioxus 0.7.10
 - Work: [M238](../../TODOs.md#m238-overlay-appearance) and [M239](../../TODOs.md#m239-overlay-motion-and-preview)
 
@@ -100,3 +100,37 @@ the animation there would add modal CSS to those projects. The existing
 focus script and the component registry remain unchanged.
 After M239.1 the scoped twelve-panel fixture measured 7,109 gzip bytes
 (+165). The Button and field scans stayed at 4,969 and 5,367 respectively.
+
+### Theme preview
+
+The panel selector and draft stay inside the local preset. The menu
+uses radio items. Arrow keys change focus and Enter selects the edge.
+The form remains mounted while editing or previewing. The dialog takes
+its name from the project title. The edit button takes focus and stays
+available while long descriptions scroll inside the panel. Reset restores
+the bottom edge and the system motion preference. The Rust clipboard
+includes only the appearance settings, including `data-dxui-motion="off"`
+when requested. For 0.11.0 turn off both raised and reduced motion options.
+
+At 320 px the English action row initially wrapped. Narrower button insets
+fit both controls on one line at default density. The site gate checks
+both languages, a blank name, an unbroken 320-character name and 100
+lines of notes. A separate Chromium run opened the menu in all 33 presets
+at 375 px and alternated the two panels. Contrast and axe checks passed
+with each menu and panel open. Playwright WebKit touch at 320, 375, 768
+and 1366 px retained the draft, panel choice and local motion preference
+after switching languages. This is simulated touch coverage.
+
+Two new Web consumers used the exported Acid theme with Compact density,
+14 px control corners, raised surfaces and local motion off. One used
+`dxui init --crate --scoped` and the other used `dxui init --copy`.
+Both rendered the three fields from [M237](0093-raised-fields-and-theme-preview.md#export-and-adoption)
+and added Dropdown, Drawer and Sheet under strict CSP. Keyboard activation
+and focus return passed. The menu measured 14 px, the Drawer top corners
+28 px and Sheet zero. Both modal panels reported no transition. The
+optimized site's clipboard matched those two builds and the two earlier
+0.11.0 builds with the optional controls off.
+
+The optimized site transfers 1,415,566 bytes of WASM, 23,458 of JS
+and 39,549 of CSS at gzip level 9. The total of 1,478,573 bytes is
+3,740 bytes (0.25%) above M237.

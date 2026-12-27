@@ -372,9 +372,10 @@ format!("bg-{}-500", color)
 ## Component Site
 
 On the development site, open **Theming** to compare the 33 presets
-on one editable form. Choose corners, density and finish, then copy the
-theme command and Rust component for your installation mode. Turn off
-**Raised** for 0.11.0. [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+on one editable form. Try the draft in a bottom Drawer or a side Sheet.
+Choose corners, density, finish and motion, then copy the theme command and
+Rust component for your installation mode. Turn off **Raised** and
+**Reduce motion** for 0.11.0. [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)
 describes the component versions and browser checks.
 
 `site/` is a Dioxus Web app that browses the catalog in the manner of the

@@ -18,21 +18,27 @@ link to the working example. When adding a component, add its diagram in
 
 On **Theming**, edit the project name, visibility and description, then
 compare presets, density, corners and the raised finish. Choose a name in
-the swatch catalog to return to the form with that palette. **Preview project**
-shows the draft. **Edit project** returns to the fields. **Reset appearance**
-restores Nord, default density, automatic corners and the raised finish
+the swatch catalog to return to the form with that palette. Choose **Drawer**
+or **Sheet** from the menu beside **Preview project** to open the draft at
+the bottom or on the right. **Edit project** and Escape both return to the
+form. **Reduce motion** turns off transitions inside the preview. A system
+preference for less motion also applies when this switch is off.
+**Reset appearance** restores Nord, default density, automatic corners,
+the raised finish, the bottom panel and system motion preferences
 without clearing your text. The example keeps its state only while the
 page is mounted. The header controls the site's saved preference separately.
 
 Under **Use in your project**, choose **Crate** or **Source copy**.
-For 0.11.0, switch off **Raised**. Start in an initialized app. For
+For 0.11.0, switch off **Raised** and **Reduce motion**. The Rust wrapper
+exports the appearance settings. Panel choice and drafts stay local.
+Start in an initialized app. For
 source copies the example expects the standard `components::ui` layout
 and a component with density support such as Input. Run the copied
 `dxui theme add` command. Save the Rust sample to `src/theme.rs`,
 declare `mod theme;` at the crate root and rebuild Tailwind. For example,
 wrap a section of the app in `rsx! { theme::ProjectTheme { Settings {} } }`.
-Only appearance settings are exported. See
-[RFC 0093](rfcs/0093-raised-fields-and-theme-preview.md).
+See [RFC 0093](rfcs/0093-raised-fields-and-theme-preview.md) and
+[RFC 0094](rfcs/0094-overlay-appearance-and-motion.md).
 
 Press Ctrl+K or Cmd+K to find components, blocks or examples in either
 language. The first live example opens above the installation reference.
