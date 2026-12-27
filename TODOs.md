@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M247).
-- Next: M247.3
+- Active plan: 3 of 4 tasks complete (M247).
+- Next: M247.4
 - Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
@@ -51,8 +51,13 @@ and the [completion criteria](#completion-criteria).
     focus, language changes and 48 zoom and density checks. All four
     verify:example-installs apps passed. The site passed 144 theme
     layouts, 18 contrast and accessibility checks and both Clippy runs.
-- TODO M247.3 Connect the bilingual Button Group commands to the preview.
+- DONE M247.3 Connect the bilingual Button Group commands to the preview.
   - Check history boundaries, branching, clearing, language and installation.
+  - DONE (`b77f83d5`). The old Right and Undo sequence left Right selected.
+    Both engines passed both languages, branching and selection checks.
+    Both verify:example-installs apps passed under strict CSP.
+- TODO M247.4 Keep attached Button Group outer edges in both text directions.
+  - Verify both installs and preserve vertical and detached layouts.
 
 ### M246 Bilingual Calendar
 

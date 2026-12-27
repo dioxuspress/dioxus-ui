@@ -42,3 +42,16 @@ focus and actual edge presses. Exercise EN and ZH at 320 px in Chromium
 and WebKit. Run `verify:example-installs --run` in both modes and build
 the recipes against published 0.11.0. Check optimized size, themes,
 contrast, clipping and state after switching languages. No release.
+
+## Attached Button Group in right-to-left layouts
+
+At `b77f83d5`, set `dir="rtl"` on the horizontal group at 320 px.
+Chrome and WebKit place the first button on the right. Its outer right
+radius is 0 px and its inner left radius is 6 px. The last button has
+no left border. In left-to-right layout the outer corners are 6 px
+and both outside edges are 1 px.
+
+For M247.4, use logical start and end on attached horizontal groups as
+on Join. Check the rendered borders and radii in both directions. Keep
+vertical and detached classes unchanged. Existing 0.11.0 applications
+need the newer styles for right-to-left groups.
