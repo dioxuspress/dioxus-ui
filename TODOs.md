@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M236).
-- Next: M236.2, add the visual directory.
+- Active plan: 2 of 3 tasks complete (M236).
+- Next: M236.3, simplify examples and verify the site.
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
@@ -37,9 +37,14 @@ Use the [completion criteria](#completion-criteria) for each task.
     touch, draft retention across presets and 468 narrow route checks.
     Reviewed 320, 768 and 1366 px screenshots and fixed swatch wrapping.
     Site CSS, formatting and Clippy passed.
-- TODO M236.2 Add a visual directory and compact list for every component.
+- DONE M236.2 Add a visual directory and compact list for every component.
   - Verify each catalog route, category filtering, layout switching, names
     and keyboard navigation in English and Chinese.
+  - DONE (`c2c03c76`). The original text directory failed the new gallery check.
+    `npm run verify:site -- --navigation` passed all 102 distinct diagrams,
+    route parity, the overlays filter, grid and list switching and opening
+    Dialog with keyboard and touch in EN/ZH. Reviewed the drawing set,
+    desktop and narrow dark views. Site CSS and Clippy passed.
 - TODO M236.3 Simplify the component page and verify the complete journey.
   - Share one install mode per page, keep density local and reduce nested
     frames. Check clipboard recipes, desktop and phone views, site and Pages.
