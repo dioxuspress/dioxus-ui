@@ -175,8 +175,9 @@ div { "data-dxui-surface": "raised",
 }
 ```
 
-Button、Badge、Card、Input、Switch 和 Dialog 会一起切换，移除属性即可恢复原样。
-在该作用域内，`UiDensity::Compact` 将中号按钮、图标按钮和输入框的高度调整为 32 像素，
+Button、Badge、Card、Input、Switch、Dialog、Textarea、NativeSelect、Select 和 Combobox
+共用这套外观，移除属性即可恢复原样。在该作用域内，`UiDensity::Compact`
+将中号按钮、图标按钮、单行输入框和选择触发器的高度调整为 32 像素，
 Touch 按钮的宽高至少为 48 像素。
 旧样式表会保留原有外观，`dxui init` 会保留已编辑的令牌。已有项目可从[当前样式表](examples/web-demo/assets/preview.css)
 复制 `Optional raised surfaces` 区块到 Tailwind 输入文件，同步使用到的组件副本后重新编译 CSS。

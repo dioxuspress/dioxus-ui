@@ -38,8 +38,8 @@ pub enum TextareaVariant {
   Soft,
 }
 
-const TEXTAREA_BASE_CLASS: &str = "flex min-h-24 w-full rounded-md border bg-background px-3 py-2 text-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const TEXTAREA_CORE_CLASS: &str = "flex w-full rounded-md border transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const TEXTAREA_BASE_CLASS: &str = "flex min-h-24 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const TEXTAREA_CORE_CLASS: &str = "flex w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const fn textarea_surface_class(variant: TextareaVariant, invalid: bool) -> &'static str {
   if invalid {
@@ -54,12 +54,14 @@ const fn textarea_surface_class(variant: TextareaVariant, invalid: bool) -> &'st
     }
   } else {
     match variant {
-      TextareaVariant::Default => "bg-background border-input focus-visible:ring-ring",
+      TextareaVariant::Default => {
+        "bg-background border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+      }
       TextareaVariant::Ghost => {
-        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-input focus-visible:ring-ring"
+        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
       }
       TextareaVariant::Soft => {
-        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-input focus-visible:ring-ring"
+        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
       }
     }
   }
@@ -71,7 +73,7 @@ pub fn textarea_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
   };
 
   merge_classes(classes([Some(TEXTAREA_BASE_CLASS), Some(invalid_class)]), class)

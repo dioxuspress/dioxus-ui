@@ -29,6 +29,11 @@ rsx! {
 
 选项变更时会携带所选选项的 `value` 调用 `on_value_change`。请将对应选项标记为 `selected` 以保持下拉框处于受控状态。其他属性（例如 `id`、`name`、`required` 与 `aria-describedby`）会透传至底层 `select` 元素。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。
+在 `UiDensity::Compact` 下，中号 NativeSelect 和 Input 均高 32 像素。选项菜单仍由系统绘制。
+
 ## 无障碍说明
 
 `NativeSelect` 完整保留了浏览器与操作系统的原生键盘、焦点及表单提交行为。建议尽可能为其配对可见的 `Label`，使用 `invalid` 渲染 `aria-invalid`，并在选项不可用时在下拉框或单个选项上设置 `disabled`。

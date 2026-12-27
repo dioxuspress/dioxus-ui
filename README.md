@@ -239,10 +239,12 @@ div { "data-dxui-surface": "raised",
 }
 ```
 
-Button, Badge, Card, Input, Switch and Dialog opt in together. Remove the
+Button, Badge, Card, Input, Switch, Dialog, Textarea, NativeSelect, Select
+and Combobox share this scope. Remove the
 attribute to restore the original finish. Existing stylesheets keep their
 defaults. In the raised scope, `UiDensity::Compact` uses 32 px for medium
-buttons, icon buttons and inputs. Touch buttons are at least 48 px square.
+buttons, icon buttons and single-line fields, including selection triggers.
+Touch buttons are at least 48 px square.
 To try the new look, copy the `Optional raised surfaces` block
 from [the current input](examples/web-demo/assets/preview.css) into your
 Tailwind input, refresh any copied components and rebuild CSS. `dxui init`

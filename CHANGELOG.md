@@ -21,11 +21,17 @@ for commit messages.
   with `data-dxui-surface="raised"` and the current stylesheet. Existing
   projects can copy the optional block from the Web preview input and
   rebuild Tailwind. Exact class strings change, including in class helpers.
-- Raised Compact now uses 32 px for medium Button, Icon and Input.
+- Textarea, NativeSelect, Select and Combobox fields share the raised
+  control radius and focus treatment. Their field color transitions
+  respect reduced motion and `data-dxui-motion="off"`.
+- Raised Compact now uses 32 px for medium Button, Icon, Input,
+  NativeSelect, SelectTrigger, ComboboxTrigger and ComboboxInput.
   Raised Touch gives buttons a 48 px minimum width for rounded targets.
 
 ### Fixed
 
+- Builds with Select or Combobox and no modal components no longer
+  compile an unused modal Escape check.
 - Input, Checkbox and DataTableRow skip color transitions under reduced
   motion or `data-dxui-motion="off"`. Rebuild Tailwind after updating the
   crate or merging these three templates into a source copy.

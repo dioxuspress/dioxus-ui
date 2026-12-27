@@ -70,3 +70,24 @@ values to render and export. Do not interpolate user text into code.
 
 Keep motion components on the separate [RFC 0090](0090-motion-and-lifecycle.md)
 track. The form requires no new animation lifecycle or runtime.
+
+## Field results
+
+On a 320 px RTL page, the SSR check measured Input, NativeSelect,
+SelectTrigger, ComboboxTrigger and ComboboxInput at 32, 40, 40, 40 and
+40 px in raised Compact before M237.1. All five now measure 32 px.
+Comfortable and Touch stay at 40 and 44 px. The Compact Textarea keeps
+96 px. The disabled select with app overrides keeps a square corner,
+48 px height and no vertical padding. The keyboard test compares the
+focus rings, including the distinct invalid color. An older stylesheet
+without the optional block produces the original dimensions.
+
+`npm run verify:scoped-css` measured 5,327 gzip bytes for the field
+fixture and 16,202 for the broad scan. The scoped Button fixture stayed
+at 4,969 bytes before and after. Keep the field utilities in selected
+modules because every scoped project scans `density.rs`.
+
+The field-only build also surfaced an unused `Layer::is_top` method.
+Only modal components consult it. Conditional compilation now matches
+those four callers. Check the non-modal case with
+`cargo clippy -p dioxus-shadcn --no-default-features --features input,textarea,native-select,select,combobox -- -D warnings`.

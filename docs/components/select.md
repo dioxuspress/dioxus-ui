@@ -118,6 +118,13 @@ Desktop renderer by `npm run verify:desktop-interactions`, and the iOS
 Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 `npm run verify:android-interactions`.
 
+## Raised fields
+
+With the development components and stylesheet, put
+`data-dxui-surface="raised"` on a wrapper.
+SelectTrigger matches Input at 32 px under `UiDensity::Compact`.
+The list items keep their own spacing.
+
 ## Accessibility Notes
 
 The trigger uses select-only combobox semantics with `aria-haspopup="listbox"`

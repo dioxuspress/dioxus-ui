@@ -62,6 +62,13 @@ A change calls `on_value_change` with the chosen option's `value`. Mark that
 option `selected` to keep the select controlled. Other attributes, such as
 `id`, `name`, `required`, and `aria-describedby`, are passed to the select.
 
+## Raised fields
+
+With the development components and stylesheet, put
+`data-dxui-surface="raised"` on a wrapper.
+A medium NativeSelect matches Input at 32 px under `UiDensity::Compact`.
+The native option picker still belongs to the platform.
+
 ## Accessibility Notes
 
 Native Select keeps browser/platform keyboard, focus, and form behavior. Pair it

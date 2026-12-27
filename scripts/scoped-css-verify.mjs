@@ -43,6 +43,70 @@ async function styles(css, html) {
 }
 
 const button = 'DensityProvider { density: UiDensity::Touch, Button { loading: true, class: "bg-red-500 px-[23px]", "Saving" } }';
+const fields = `for density in [UiDensity::Compact, UiDensity::Comfortable, UiDensity::Touch] {
+  DensityProvider { density,
+    section {
+      Input {}
+      NativeSelect { NativeSelectOption { value: "en", "English" } }
+      Select { SelectTrigger { "Channel" } }
+      Combobox { ComboboxTrigger { "Owner" } }
+      Combobox { ComboboxInput { placeholder: "Filter" } }
+      Textarea {}
+      Textarea { invalid: true }
+      NativeSelect { disabled: true, class: "rounded-none py-0 h-12",
+        NativeSelectOption { value: "none", "Disabled" }
+      }
+    }
+  }
+}`;
+
+async function checkFields(css, html) {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  try {
+    await page.setContent(`<!doctype html><style>${css}</style><main dir="rtl">${html}</main>`);
+    const main = page.locator("main");
+    const rows = main.locator("section");
+    const sizes = () => rows.evaluateAll((nodes) => nodes.map((row) =>
+      Array.from(row.querySelectorAll("input, select, button"), (field) => field.offsetHeight)));
+    // Five single-line fields followed by an explicit h-12 override.
+    const row = (height) => [...Array(5).fill(height), 48];
+    assert.deepEqual(await sizes(), [row(40), row(40), row(44)]);
+    await main.evaluate((node) => {
+      node.dataset.dxuiMotion = "off";
+      node.dataset.dxuiSurface = "raised";
+    });
+    assert.deepEqual(await sizes(), [row(32), row(40), row(44)]);
+    const compact = rows.first();
+    const summary = await compact.locator("input, select, button, textarea").evaluateAll((nodes) =>
+      nodes.map((field) => {
+        const style = getComputedStyle(field);
+        return [style.borderRadius, style.borderColor, style.transitionProperty];
+      }));
+    assert.deepEqual(summary.map(([radius]) => radius), [...Array(7).fill("10px"), "0px"]);
+    // ComboboxInput (4) is borderless. The invalid Textarea (6) has its own edge.
+    for (const index of [1, 2, 3, 5]) assert.deepEqual(summary[index], summary[0]);
+    assert.notEqual(summary[6][1], summary[0][1]);
+    assert.equal(summary[0][2], "none");
+    assert.equal(await compact.locator("textarea").first().evaluate((node) => node.offsetHeight), 96);
+    assert.equal(await compact.locator("select:disabled").evaluate((node) => getComputedStyle(node).paddingTop), "0px");
+    assert.equal(await main.evaluate((node) => node.scrollWidth), 320);
+    const rings = [];
+    for (let i = 0; i < 7; i++) {
+      await page.keyboard.press("Tab");
+      rings.push(await page.evaluate(() => getComputedStyle(document.activeElement).boxShadow));
+    }
+    assert.notEqual(rings[0], "none");
+    for (const index of [1, 2, 3, 4, 5]) assert.equal(rings[index], rings[0]);
+    assert.ok(rings[6].includes(summary[6][1]));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await main.evaluate((node) => node.removeAttribute("data-dxui-motion"));
+    assert.ok(await compact.locator("select, button, textarea").evaluateAll((nodes) =>
+      nodes.every((node) => getComputedStyle(node).transitionProperty === "none")));
+  } finally {
+    await page.close();
+  }
+}
+
 const interactive = `Dialog { default_open: true, DialogOverlay {} DialogContent { DialogTitle { "Edit" } } }
   DensityProvider { density: UiDensity::Touch,
     Swap { active: true, effect: SwapEffect::Rotate, on: rsx! { "On" }, off: rsx! { "Off" } }
@@ -104,6 +168,8 @@ fn main() {
     assert.equal(selected[1].borderRadius, "10px");
     assert.equal(actual[0].borderRadius, "6px");
     assert.ok(broad.includes("var(--shadow-lg)") && !scoped.includes("var(--shadow-lg)"));
+  } else if (name === "fields") {
+    await checkFields(scoped, html);
   } else if (mixed) {
     assert.ok(html.includes("Sign in"));
     assert.ok(actual.some((style) => style.display === "grid"));
@@ -136,6 +202,7 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
   await compare("interactive", ["dialog", "swap", "date-picker"], interactive);
   await compare("mixed", ["button"], button + " LoginBlock {}");
   // A path upgrade must replace old paths, even with an existing copy.

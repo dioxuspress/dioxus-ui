@@ -121,6 +121,14 @@ the list open, and sets `aria-multiselectable="true"` on `ComboboxList`, as
 with Select; the app decides whether to clear the query. Selected options
 show a check mark (see [RFC 0062](../rfcs/0062-multi-select.md)).
 
+## Raised fields
+
+With the development components and stylesheet, put
+`data-dxui-surface="raised"` on a wrapper.
+ComboboxTrigger and ComboboxInput match Input at 32 px under
+`UiDensity::Compact`. The search input stays borderless by default.
+Omit explicit rounding classes to inherit the local radius.
+
 ## Accessibility Notes
 
 Trigger and input use combobox semantics, list uses listbox semantics, and items

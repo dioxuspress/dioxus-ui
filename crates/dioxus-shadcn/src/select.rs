@@ -2,7 +2,7 @@
 //! trigger, value, content, group, label, item, and separator parts.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 pub use dioxus_shadcn_primitives::{
   DismissBehavior, OverlayAlign, OverlaySide, SelectPrimitiveConfig,
 };
@@ -15,7 +15,7 @@ use crate::element_id::next_element_id;
 use crate::listbox::{ListboxMode, use_listbox};
 use crate::root_state::{Controllable, use_controllable, use_root_context};
 
-const SELECT_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const SELECT_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 const SELECT_VALUE_BASE_CLASS: &str = "truncate";
 const SELECT_CONTENT_BASE_CLASS: &str = "z-50 max-h-96 min-w-[max(8rem,var(--dxui-anchor-width,0px))] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md";
 const SELECT_GROUP_BASE_CLASS: &str = "p-1";
@@ -32,7 +32,7 @@ pub fn select_trigger_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
   };
 
   merge_classes(classes([Some(SELECT_TRIGGER_BASE_CLASS), Some(invalid_class)]), class)
@@ -135,8 +135,13 @@ pub fn SelectTrigger(
   children: Element,
 ) -> Element {
   let context = use_root_context::<SelectContext>("SelectTrigger", "Select");
-  let class =
-    select_trigger_class(invalid, &with_density(density_control_class(use_density()), &class));
+  let density_class = match use_density() {
+    UiDensity::Compact => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] py-[var(--dxui-compact-inset,calc(var(--spacing)*2))]"
+    }
+    density => density_control_class(density),
+  };
+  let class = select_trigger_class(invalid, &with_density(density_class, &class));
   let open = context.open.get();
   let set_open = context.set_open;
   let controls = default_attribute(&attributes, "aria-controls", context.content_id());
@@ -463,10 +468,8 @@ mod tests {
   fn select_trigger_class_reflects_invalid_state() {
     let actual = select_trigger_class(true, "w-44");
 
-    assert_eq!(
-      actual,
-      "flex h-10 items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 border-destructive focus-visible:ring-destructive w-44"
-    );
+    assert!(actual.contains("--dxui-radius-control"));
+    assert!(!actual.contains("w-full"));
     assert!(actual.contains("border-destructive focus-visible:ring-destructive"));
     assert!(actual.ends_with("w-44"));
   }

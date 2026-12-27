@@ -42,6 +42,13 @@ rsx! {
 text, and the app passes it back as `value`. Other attributes, such as
 `id`, `name`, `rows`, and `aria-describedby`, are passed to the textarea.
 
+## Raised fields
+
+With the development components and stylesheet, put
+`data-dxui-surface="raised"` on a wrapper.
+Textarea uses the same corner radius, border and focus colors as Input.
+Compact keeps the multiline height. Invalid fields retain destructive colors.
+
 ## Accessibility Notes
 
 Pair textareas with `Label` and set `invalid` when the field is invalid; it
