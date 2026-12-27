@@ -762,12 +762,21 @@ and require the standalone trigger to respect the selected minimum height.
 The navigation check exercises all nine Dialog, AlertDialog, Drawer and
 Sheet demos. At 320 px it checks labels, focus, draft retention, action
 results, typed confirmation, goal cancellation and filter counts across
-language changes. Reproduce the two isolated installation checks with
+language changes.
+
+On DataTable it checks sort, selection, a filter with no results, page
+boundaries, hidden columns and view changes. The Table check verifies
+localized captions, distinct member buttons and access to the last
+column. It checks the release, invoice and member tables at 320 px
+before any manual scroll. The Empty check exercises all three actions
+and verifies focus after each reset. To check the isolated installs, run
 
 ```bash
 demos=(
   dialog_form dialog_scrollable dialog_share alert_dialog_confirm alert_dialog_input
   drawer_basic drawer_actions sheet_side sheet_filter
+  data_table_users data_table_states table_invoices table_striped table_status
+  empty_projects empty_search empty_permission
 )
 npm run verify:example-installs -- --clipboard "${demos[@]}"
 npm run verify:example-installs -- --copy --clipboard "${demos[@]}"

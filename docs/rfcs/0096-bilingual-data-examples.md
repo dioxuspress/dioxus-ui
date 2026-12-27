@@ -81,3 +81,30 @@ value without moving the document horizontally.
 Each table has a caption and each Inspect button names its member.
 Selecting Grace and switching languages preserves the selection.
 The status fade still stops when reduced motion takes effect.
+
+## Empty actions and additional findings
+
+The Create project button on M240 never updates the project list.
+Create a local sample, clear or restore filters and request or cancel
+access in place. Reuse the same button to keep focus after activation.
+Always render a status for assistive technology. Avoid a fixed catalog
+count and remove the duplicate Browse all action.
+
+On the first optimized M241 build all three new interaction checks
+passed in WebKit. Two further failures need fixes before acceptance.
+
+1. At 320 px in Chinese and 375 px in English, axe reports
+   `scrollable-region-focusable` for the regional metrics. The original
+   test reached the last cell by assigning `scrollLeft`. Give this demo
+   a named, focusable scroll region and test a real arrow key. Keep
+   the scroll area local to this example. A mandatory Tab stop on
+   every non-scrolling table would burden unrelated consumers.
+2. Rapidly reopening and closing Dialog sometimes left the focus on
+   the body. Scheduling the close in the frame before initial focus
+   reproduced it in five of five trials. The shared modal script exits
+   before restoring the opener if the panel was hidden during that
+   frame. Apply the same focus restoration rule to this branch and
+   the usual close path, including the guard for deliberate focus
+   moves outside. Check a normal close, a same-frame close and an
+   outside focus target. Keep the crate and generated script identical
+   and preserve the existing Escape and scroll lock behavior.

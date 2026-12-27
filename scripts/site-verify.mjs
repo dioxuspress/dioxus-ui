@@ -936,6 +936,45 @@ async function checkTableLanguage(page) {
   await expect(members.getByRole("cell", { name: "Compiler Lead", exact: true })).toBeVisible();
 }
 
+async function checkEmptyLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/empty?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  const projects = preview("empty_projects");
+  const search = preview("empty_search");
+  const permission = preview("empty_permission");
+  const button = (view, name) => view.getByRole("button", { name, exact: true });
+  await button(projects, "Create project").press("Enter");
+  await expect(projects.getByRole("status")).toContainText("Atlas");
+  await button(search, "Clear filters").press("Enter");
+  await expect(search.getByRole("status")).toHaveText("You can browse all components again.");
+  await expect(search.getByText("Tag: forms")).toHaveCount(0);
+  await button(permission, "Request access").press("Enter");
+  await expect(button(permission, "Cancel request")).toBeFocused();
+  await toggle.click();
+  await expect(projects.getByRole("status")).toContainText("已创建示例项目 Atlas");
+  await expect(search.getByRole("status")).toHaveText("可以重新浏览全部组件了。");
+  await expect(permission.getByRole("status")).toContainText("已申请访问权限");
+  for (const [view, reset, action] of [
+    [projects, "重置示例", "创建项目"],
+    [search, "恢复示例查询", "清除筛选"],
+    [permission, "取消申请", "申请访问"],
+  ]) {
+    await button(view, reset).press("Enter");
+    await expect(button(view, action)).toBeFocused();
+    assert.ok(await view.evaluate((node) => node.scrollWidth <= node.clientWidth));
+  }
+  await expect(search.getByText("标签：表单")).toBeVisible();
+  await expect(search.getByText("状态：测试版")).toBeVisible();
+  await expect(search.getByRole("status")).toContainText("date-range-v3");
+  await toggle.click();
+  await expect(projects.getByText("No projects yet")).toBeVisible();
+  await expect(search.getByText("No matching components")).toBeVisible();
+  await expect(button(permission, "Request access")).toBeEnabled();
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1318,6 +1357,7 @@ async function run() {
       await checkPanelLanguage(navigation);
       await checkDataTableLanguage(navigation);
       await checkTableLanguage(navigation);
+      await checkEmptyLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

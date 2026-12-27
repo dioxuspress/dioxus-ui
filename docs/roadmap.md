@@ -24,22 +24,30 @@ The M240 build brought that count down to 134. The nine changed previews
 match the nine targeted modules. Opening panels and exercising their
 controls is a separate part of the [navigation check](quality-gates.md#ci-plan).
 
-### Next candidate for M241
+## Bilingual data examples
 
-Review the two DataTable, three Table and three Empty examples together.
-Try filtering by name, sorting, selecting a row and switching languages
-before clearing the query. Preserve user data and sort order. Compare
-light and dark themes, horizontal scrolling at 320 px and the visibility
-of selection, loading and empty feedback.
+[M241](rfcs/0096-bilingual-data-examples.md) covers the two DataTable,
+three Table and three Empty demos. Switch languages after filtering,
+selecting, hiding columns or changing pages. The previews keep those
+choices. The invoice total and member actions fit at 320 px. The
+regional metrics table scrolls independently. All three Empty actions
+are local and reversible.
 
-The [selected count](../crates/dioxus-shadcn/src/data_table.rs) currently
-formats English inside the component. Test whether a local label can
-preserve its standard styling with 0.11.0 before proposing an API change.
-The [empty search](../site/src/examples/empty_search.rs) also promises
-100 components after clearing filters. The live catalog has 102. Prefer
-copy that stays true when more components are added. Check both installed
-apps through `npm run verify:example-installs -- --run data_table_users`
-and again with `--copy`.
+### Next candidate for M242
+
+Review the two Textarea, three Input and three Tabs demos. In the M240
+build, submit `abcd` and then `测试字符` on the Chinese Textarea page.
+The first fails the 12-character minimum and the second succeeds.
+The feedback example checks UTF-8 bytes while the adjacent counter
+uses `chars().count()`. Keep validation and submission consistent for
+trimmed ASCII, Chinese and mixed input. Preserve the existing fade and
+check language changes with a partially entered draft.
+
+Review the email hint against the browser's validation state and
+check the password toggle, keyboard focus and tab selection across
+languages. The underlined Tabs example describes 100 components and
+calls v0.7.0 the latest release. Use stable sample data and avoid
+implying that a sample project reports the current catalog.
 
 ## Fields and themes
 

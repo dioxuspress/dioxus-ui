@@ -38,3 +38,6 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["empty
 - Use clear text in `EmptyTitle` and `EmptyDescription` so the empty reason is
   available without relying on icons.
 - Actions remain regular app-owned controls.
+- For a reversible action, keep the button mounted and change its label.
+  Use a persistent `role="status"` inside `EmptyDescription` to announce
+  the result. The examples change local state only.

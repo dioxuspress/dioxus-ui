@@ -86,6 +86,9 @@ on its component. The preview receives the site language. Web entries use
 `DialogFormDemo {}` in English and `DialogFormDemo { zh: true }` in Chinese.
 Store user data and selection state independently of labels so switching
 language preserves edits. See [RFC 0095](rfcs/0095-bilingual-overlay-examples.md).
+For sortable tables, key rows by ID and translate the status derived
+from those IDs. The [data demos](rfcs/0096-bilingual-data-examples.md)
+also show how to keep actions reachable on narrow screens.
 
 The first feature is always the page component. The bare component keeps
 its own dependency graph. In the live example, expand **Dependencies**

@@ -1,11 +1,11 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Badge, BadgeSize, BadgeStyle, BadgeVariant, Button, ButtonSize, ButtonVariant, Empty,
-  EmptyActions, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle,
+  Badge, BadgeSize, BadgeStyle, BadgeVariant, Button, ButtonSize, Empty, EmptyActions,
+  EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle,
 };
 
 #[component]
-pub fn EmptySearchDemo() -> Element {
+pub fn EmptySearchDemo(#[props(default)] zh: bool) -> Element {
   let mut cleared = use_signal(|| false);
 
   rsx! {
@@ -24,33 +24,43 @@ pub fn EmptySearchDemo() -> Element {
           }
         }
         EmptyTitle {
-          if cleared() { "Filters cleared" } else { "No matching components" }
+          if cleared() {
+            if zh { "已清除筛选" } else { "Filters cleared" }
+          } else if zh { "没有匹配的组件" } else { "No matching components" }
         }
         EmptyDescription {
-          if cleared() {
-            "All 100 components are ready to browse again."
-          } else {
-            "Nothing matched \"date-range-v3\" with the active tag filters."
+          span { role: "status",
+            if cleared() {
+              if zh { "可以重新浏览全部组件了。" } else { "You can browse all components again." }
+            } else if zh {
+              "当前筛选条件下找不到"
+              span { class: "whitespace-nowrap", "“date-range-v3”。" }
+            } else {
+              "No results for "
+              span { class: "whitespace-nowrap", "“date-range-v3”" }
+              " with these filters."
+            }
           }
         }
       }
       if !cleared() {
         EmptyContent { class: "flex flex-wrap items-center justify-center gap-2",
-          Badge { variant: BadgeVariant::Secondary, style: BadgeStyle::Soft, size: BadgeSize::Sm, "Tag: forms" }
-          Badge { variant: BadgeVariant::Secondary, style: BadgeStyle::Soft, size: BadgeSize::Sm, "Status: beta" }
+          Badge { variant: BadgeVariant::Secondary, style: BadgeStyle::Soft, size: BadgeSize::Sm,
+            if zh { "标签：表单" } else { "Tag: forms" }
+          }
+          Badge { variant: BadgeVariant::Secondary, style: BadgeStyle::Soft, size: BadgeSize::Sm,
+            if zh { "状态：测试版" } else { "Status: beta" }
+          }
         }
       }
       EmptyActions {
         Button {
+          r#type: "button",
           size: ButtonSize::Sm,
           onclick: move |_| cleared.toggle(),
-          if cleared() { "Restore sample query" } else { "Clear filters" }
-        }
-        Button {
-          variant: ButtonVariant::Outline,
-          size: ButtonSize::Sm,
-          onclick: move |_| cleared.set(true),
-          "Browse all"
+          if cleared() {
+            if zh { "恢复示例查询" } else { "Restore sample query" }
+          } else if zh { "清除筛选" } else { "Clear filters" }
         }
       }
     }

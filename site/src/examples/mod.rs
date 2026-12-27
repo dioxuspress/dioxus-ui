@@ -247,9 +247,9 @@ examples! {
   chart_bar => ChartBarDemo, "chart", "Bar chart with tooltip", ["button"];
   data_table_users => DataTableUsersDemo(zh), "data-table", "Filter, sort, and select", ["checkbox", "input"];
   data_table_states => DataTableStatesDemo(zh), "data-table", "Pagination and states", ["button"];
-  empty_projects => EmptyProjectsDemo, "empty", "No projects", ["button"];
-  empty_search => EmptySearchDemo, "empty", "No search results", ["badge", "button"];
-  empty_permission => EmptyPermissionDemo, "empty", "Access restricted", ["button"];
+  empty_projects => EmptyProjectsDemo(zh), "empty", "No projects", ["button"];
+  empty_search => EmptySearchDemo(zh), "empty", "No search results", ["badge", "button"];
+  empty_permission => EmptyPermissionDemo(zh), "empty", "Access restricted", ["button"];
   progress_upload => ProgressUploadDemo, "progress", "Upload", ["button", "label"];
   progress_tones => ProgressTonesDemo, "progress", "Semantic tones and sizes";
   progress_steps => ProgressStepsDemo, "progress", "Multi-metric storage quota", ["badge"];
