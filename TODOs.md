@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 5 tasks complete (M246).
-- Next: M246.2, localize both Calendar examples.
+- Active plan: 3 of 6 tasks complete (M246).
+- Next: M246.2a, preserve wheel changes on drag release.
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
@@ -49,8 +49,13 @@ and the [completion criteria](#completion-criteria).
   - DONE (`b6734f24`). Repeated Home no longer transfers focus to a day after a
     select or wheel change. Both controls builds passed under strict CSP.
     Chromium and WebKit passed cross-grid, month and arrow checks.
-- TODO M246.2 Localize both Calendar examples and keep one grid Tab stop.
+- DONE M246.2 Localize both Calendar examples and keep one grid Tab stop.
   - Check pointer selection, month boundaries, dropdowns and wheels.
+  - DONE (`71ebce58`). Both engines passed the Calendar language and
+    keyboard checks including February 29. All 12 active light and dark
+    checks, host and WASM Clippy, site tests and generated copies passed.
+- TODO M246.2a Keep the wheel selection when a drag ends.
+  - Verify the release, a new click and keyboard changes independently.
 - TODO M246.3 Localize both Date Picker examples and repair focus.
   - Test the open grids, typed input, dismissal and reopening.
 - TODO M246.4 Localize both Date Time Picker examples and verify time edits.

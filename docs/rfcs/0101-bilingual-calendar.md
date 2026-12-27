@@ -71,3 +71,18 @@ the key even when no date changes. Check the no-op case within a grid
 and between grids. Also check moves that reuse a button and moves that
 mount a new month. Dismissed, unmounted grids must leave no pending
 request in another picker.
+
+
+## Wheel release can undo a drag
+
+In the second Calendar example, use Home on the month wheel. Drag
+the middle of January upward by 53 px. In Chromium and WebKit the
+month changes to March, then returns to January on release. A click
+on the option under the original press follows the drag. A 30 px
+mouse wheel event on its own advances one month and keeps that value.
+
+M246.2a prevents the click after a drag from choosing a second value.
+Keep ordinary clicks and key presses working. End tracking when the
+pointer exits or cancels, and leave horizontal pans and pinch zoom
+available while handling vertical swipes. The column is also used
+for times. Check both the selected option and its consumer.
