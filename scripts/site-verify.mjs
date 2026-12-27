@@ -647,6 +647,17 @@ async function checkSearch(browser) {
   await query.press("Enter");
   await expect(page.locator('[data-component="dialog"]')).toBeVisible();
   await expect(page.locator('[data-example-mode="source"]').first()).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => document.body.style.zoom = "200%");
+  for (const width of [640, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.locator("aside[data-site-catalog]")).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open the component menu" })).toBeInViewport({ ratio: 1 });
+    await expect(trigger).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("#site-theme")).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("[data-site-lang-toggle]")).toBeInViewport({ ratio: 1 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  await page.evaluate(() => document.body.style.removeProperty("zoom"));
   await page.setViewportSize({ width: 320, height: 640 });
   await page.locator("[data-site-lang-toggle]").tap();
   await expect(trigger).toBeInViewport({ ratio: 1 });

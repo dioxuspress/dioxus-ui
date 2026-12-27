@@ -172,6 +172,7 @@ fn Shell() -> Element {
   rsx! {
     ThemeController { theme: theme(), on_theme_change: move |stored| theme.set(stored) }
     div {
+      // Site queries use em so WebKit measures the zoomed container font.
       class: "@container/site min-h-screen bg-background text-foreground",
       "data-site-root": "",
       "data-site-lang": current_lang.code(),
@@ -187,9 +188,9 @@ fn Shell() -> Element {
         if zh { "跳到正文" } else { "Skip to content" }
       }
       header { class: "sticky top-0 z-40 border-b border-border bg-background",
-        div { class: "mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-3 @[40rem]/site:gap-3 @[40rem]/site:px-4",
+        div { class: "mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-3 @[40em]/site:gap-3 @[40em]/site:px-4",
           Button {
-            class: "size-9 shrink-0 px-0 @[48rem]/site:hidden",
+            class: "size-9 shrink-0 px-0 @[48em]/site:hidden",
             variant: ButtonVariant::Ghost,
             size: ButtonSize::Sm,
             "aria-label": if zh { "打开组件导航菜单" } else { "Open the component menu" },
@@ -205,7 +206,7 @@ fn Shell() -> Element {
             }
           }
           a {
-            class: "hidden h-8 shrink-0 items-center gap-1 border-e border-border pe-3 text-xs font-medium text-muted-foreground hover:text-foreground @[40rem]/site:inline-flex",
+            class: "hidden h-8 shrink-0 items-center gap-1 border-e border-border pe-3 text-xs font-medium text-muted-foreground hover:text-foreground @[40em]/site:inline-flex",
             href: current_lang.main_site_href(),
             "aria-label": if zh { "返回 DioxusPress 主站" } else { "Back to DioxusPress" },
             title: if zh { "返回 DioxusPress 主站" } else { "Back to DioxusPress main site" },
@@ -223,20 +224,20 @@ fn Shell() -> Element {
                 d: "M10 19l-7-7m0 0l7-7m-7 7h18",
               }
             }
-            span { class: "hidden @[64rem]/site:inline", "DioxusPress" }
+            span { class: "hidden @[64em]/site:inline", "DioxusPress" }
           }
           Link {
-            class: "inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight @[40rem]/site:me-3 @[40rem]/site:text-base",
+            class: "inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight @[40em]/site:me-3 @[40em]/site:text-base",
             to: Route::Home {},
-            svg { class: "hidden size-6 @[40rem]/site:block", view_box: "0 0 32 32", "aria-hidden": "true",
+            svg { class: "hidden size-6 @[40em]/site:block", view_box: "0 0 32 32", "aria-hidden": "true",
               path { fill: "var(--site-fold)", d: "M1 20 16 27 31 20V25L16 32 1 25Z" }
               path { fill: "var(--site-sky)", d: "M1 12 16 19 31 12V17L16 24 1 17Z" }
               path { fill: "var(--site-ink)", d: "M1 9 16 1 31 9 16 16Z" }
             }
-            span { class: "@max-[380px]/site:sr-only", "dioxus-shadcn" }
-            span { class: "@[380px]/site:hidden", "aria-hidden": "true", "dx/ui" }
+            span { class: "@max-[23.75em]/site:sr-only", "dioxus-shadcn" }
+            span { class: "@[23.75em]/site:hidden", "aria-hidden": "true", "dx/ui" }
           }
-          nav { class: "hidden items-center gap-4 text-sm text-muted-foreground @[48rem]/site:flex",
+          nav { class: "hidden items-center gap-4 text-sm text-muted-foreground @[48em]/site:flex",
             Link {
               class: "hover:text-foreground",
               to: Route::GettingStarted {},
@@ -262,10 +263,10 @@ fn Shell() -> Element {
               if zh { "主题" } else { "Theming" }
             }
           }
-          div { class: "ml-auto flex items-center gap-1.5 @[40rem]/site:gap-2",
+          div { class: "ml-auto flex items-center gap-1.5 @[40em]/site:gap-2",
             search::Search {}
             label {
-              class: "hidden items-center gap-1.5 text-xs font-medium text-muted-foreground @[64rem]/site:inline-flex",
+              class: "hidden items-center gap-1.5 text-xs font-medium text-muted-foreground @[64em]/site:inline-flex",
               r#for: "site-theme",
               svg {
                 class: "h-3.5 w-3.5 shrink-0",
@@ -284,7 +285,7 @@ fn Shell() -> Element {
             }
             NativeSelect {
               id: "site-theme",
-              class: "h-8 w-24 @[40rem]/site:w-36",
+              class: "h-8 w-24 @[40em]/site:w-36",
               "aria-label": if zh { "主题" } else { "Theme" },
               on_value_change: move |value: String| theme.set(Theme::parse(&value)),
               NativeSelectGroup { label: if zh { "默认模式" } else { "Default" },
@@ -331,7 +332,7 @@ fn Shell() -> Element {
               "{current_lang.toggle_button_text()}"
             }
             a {
-              class: "hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground @[40rem]/site:inline-flex",
+              class: "hidden h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground @[40em]/site:inline-flex",
               href: "https://github.com/dioxuspress/dioxus-ui",
               "aria-label": if zh { "GitHub 源码仓库" } else { "GitHub repository" },
               title: if zh { "GitHub 源码仓库" } else { "GitHub repository" },
@@ -352,7 +353,7 @@ fn Shell() -> Element {
       }
       div { class: "mx-auto flex max-w-6xl gap-8 px-4",
         if !matches!(route, Route::Home {}) {
-          aside { class: "sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto py-6 @[48rem]/site:block",
+          aside { class: "sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto py-6 @[48em]/site:block",
             "data-site-catalog": "",
             SiteNav {}
           }
@@ -409,7 +410,7 @@ fn SiteNav() -> Element {
           href: lang.main_site_href(),
           if zh { "← 返回 DioxusPress 主站" } else { "← DioxusPress Home" }
         }
-        a { class: "{link} @[40rem]/site:hidden", href: "https://github.com/dioxuspress/dioxus-ui",
+        a { class: "{link} @[40em]/site:hidden", href: "https://github.com/dioxuspress/dioxus-ui",
           if zh { "GitHub 源码仓库" } else { "GitHub repository" }
         }
       }

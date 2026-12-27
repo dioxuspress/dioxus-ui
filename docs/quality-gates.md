@@ -765,7 +765,9 @@ returns to Compact. For standalone Touch installs, run
 and repeat with `--copy`.
 
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
-WebKit. The default Chromium run covers Ctrl/Cmd+K, arrow keys, Escape
+WebKit. Both browsers check the menu, search, theme and language
+controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
+run covers Ctrl/Cmd+K, arrow keys, Escape
 and focus return, editing, synthetic IME keys, a touch selection of a
 Chinese block and a component slug. It verifies that theme, language and
 install mode survive these transitions.

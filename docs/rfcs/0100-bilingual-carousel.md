@@ -111,3 +111,22 @@ name still occurs at 380 px. Keep the menu and sidebar on the same
 breakpoint and include the search shortcut. Test the search, theme
 and language buttons at 640 and 1024 px under zoom in both engines.
 Leave the library and the example toolbar unchanged.
+
+The new `verify:site -- --navigation --webkit-search` check failed on
+the M245.2 artifact in WebKit with only 29.7% of the theme selector in
+view. With the updated CSS, both engines kept all four controls visible.
+Across both languages the header fit at 320, 379, 380, 640, 768 and
+1024 px at normal size, and at 640, 768, 1024, 1280, 1536 and 2048 px
+at 200% CSS zoom. The full brand name still appears at 380 px and
+desktop navigation at 768 px with a 16 px default font.
+
+At 640 and 1024 px under zoom, switching to Chinese, selecting dark
+mode, opening and closing the catalog, and searching for `轮播` passed
+in both browsers. Escape returned focus to the keyboard trigger. On
+pointer activation WebKit left focus on the body before the dialog
+opened and restored it there on close. This test uses CSS zoom on a
+desktop browser and does not cover pinch zoom.
+
+The final M245 entry measures 1,533,350 bytes at gzip level 9,
+4,025 bytes above M244. WASM is 1,470,080 bytes, CSS 39,740
+and JavaScript 23,530.
