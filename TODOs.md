@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 4 of 6 tasks complete (M246).
-- Next: M246.3, localize both Date Picker examples.
+- Active plan: 5 of 6 tasks complete (M246).
+- Next: M246.4, verify the bilingual date and time pickers.
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
@@ -60,8 +60,12 @@ and the [completion criteria](#completion-criteria).
     Chromium and WebKit now keep March. A new click selects April.
     Chrome touch simulation also passed with zero page movement.
     Template parity, Clippy and Tailwind checks passed.
-- TODO M246.3 Localize both Date Picker examples and repair focus.
+- DONE M246.3 Localize both Date Picker examples and repair focus.
   - Test the open grids, typed input, dismissal and reopening.
+  - DONE (`4a13327e`). The empty trigger now shows its prompt. Both browsers
+    passed edge selection, typed leap dates, Escape and reopening.
+    The 12 open-panel accessibility and contrast checks passed, as
+    did WASM Clippy and site metadata verification.
 - TODO M246.4 Localize both Date Time Picker examples and verify time edits.
   - Test all six recipes, narrow layouts and the optimized site.
 
