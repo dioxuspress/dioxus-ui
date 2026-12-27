@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M249).
+- Active plan: 0 of 3 tasks complete (M249).
 - Next: M249.1
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
@@ -45,6 +45,8 @@ and the [completion criteria](#completion-criteria).
   - Verify formatting, disabled state, selected sizes and both Web installs.
 - TODO M249.2 Wrap the bilingual Toggle Group examples and show selections.
   - Verify focus, clearing, language changes, narrow layouts and both installs.
+- TODO M249.3 Keep short Toggle and Toggle Group Touch targets clickable.
+  - Check rounded corners in both installs and restore Comfortable sizing.
 
 ### M248 Bilingual Button
 

@@ -40,3 +40,19 @@ preserves both empty and changed states. Check wrapping at 150% and
 contrast and compressed size. Run each copied Web entry under strict
 CSP with only its own Cargo feature and with CLI sources. Check local
 and published 0.11.0 installs.
+
+## Short labels
+
+The new Chinese Small label exposes a second problem. A 44 by 44 px
+Touch toggle has a 6 px corner radius in the default theme. At offsets
+of 21 px from its center three of the nine `hitGrid` probes miss it.
+Replacing the label with B in either a toggle or a group item gives
+the same result in Chrome and WebKit. A minimum width of 48 px passed
+in this theme. A centered 44 px pseudo-element also passed at the
+original width.
+
+Give the sizes demo enough width under Touch on 0.11.0. Then check
+both components with short labels in `npm run verify:controls`. Use
+the existing Touch hit area for both to preserve layout. Test the
+default and outline variants and switch back to Comfortable. Keep
+caller overrides, the public class helpers and other densities intact.
