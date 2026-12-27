@@ -1344,7 +1344,7 @@ async function checkTouchTargets(article, count, selector = ":is(input[type=chec
   const controls = article.locator("[data-site-example-preview]").locator(selector);
   await expect(controls).toHaveCount(count);
   for (const control of await controls.all()) {
-    const label = await control.getAttribute("id") || await control.getAttribute("aria-label");
+    const label = await control.getAttribute("id") || await control.getAttribute("aria-label") || await control.innerText();
     const fits = await control.evaluate((node) => {
       const box = node.getBoundingClientRect();
       const preview = node.closest("[data-site-example-preview]").getBoundingClientRect();
@@ -1738,6 +1738,43 @@ async function checkButtonProject(page) {
   await toggle.click();
   await expect(status).toContainText("3 tasks");
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize(viewport);
+}
+
+async function checkToggleLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/toggle?lang=en");
+  const preview = (name) => article.locator(`[data-example-module="toggle_${name}"] [data-site-example-preview]`);
+  const basic = preview("basic");
+  const sizes = preview("sizes");
+  const status = sizes.getByRole("status");
+  const language = page.locator("[data-site-lang-toggle]");
+  const button = (name) => sizes.getByRole("button", { name, exact: true });
+  await checkTouchTargets(article, 5, "button:enabled");
+  for (const name of ["Small", "Medium", "Large"]) {
+    await expect(sizes.getByText(name, { exact: true })).toHaveAccessibleName(name);
+  }
+  await basic.getByRole("button", { name: "Bold" }).press("Enter");
+  const sample = basic.getByText("Field notes");
+  await expect(sample).toHaveCSS("font-weight", "700");
+  await expect(sample).toHaveCSS("font-style", "italic");
+  await button("Medium").press("Space");
+  await button("Small").click();
+  await expect(status).toHaveText("Selected Medium, Large");
+  await language.click();
+  await checkTouchTargets(article, 5, "button:enabled");
+  await expect(basic.getByRole("button", { name: "下划线" })).toBeDisabled();
+  await expect(basic.getByRole("button", { name: "加粗" })).toHaveAttribute("aria-pressed", "true");
+  await basic.getByRole("button", { name: "斜体" }).click();
+  await expect(basic.getByText("随手笔记")).toHaveCSS("font-style", "normal");
+  await expect(status).toHaveText("已选择中号、大号");
+  await expect(button("小号")).toHaveAttribute("aria-pressed", "false");
+  await button("大号").press("Enter");
+  await button("中号").click();
+  await expect(status).toHaveText("未选择尺寸");
+  await language.click();
+  await expect(status).toHaveText("No sizes selected");
+  await expect(sample).toHaveCSS("font-style", "normal");
   await page.setViewportSize(viewport);
 }
 
@@ -2419,6 +2456,7 @@ async function run() {
       await checkJoinLanguage(navigation);
       await checkButtonLanguage(navigation);
       await checkButtonProject(navigation);
+      await checkToggleLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);

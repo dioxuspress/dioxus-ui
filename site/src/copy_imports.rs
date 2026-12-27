@@ -27,7 +27,7 @@ macro_rules! copy_setup {
   (mockup_window) => { CopySetup { imports: "use crate::components::ui::badge::{Badge, BadgeStyle, BadgeVariant};\nuse crate::components::ui::mockup::MockupWindow;", script: false } };
   (theme_controller_picker) => { CopySetup { imports: "use crate::components::ui::theme_controller::Theme;\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};", script: true } };
   (toggle_basic) => { CopySetup { imports: "use crate::components::ui::toggle::{Toggle, ToggleVariant};", script: false } };
-  (toggle_sizes) => { CopySetup { imports: "use crate::components::ui::toggle::{Toggle, ToggleSize, ToggleVariant};", script: false } };
+  (toggle_sizes) => { CopySetup { imports: "use crate::components::ui::toggle::{Toggle, ToggleSize, ToggleVariant};\nuse crate::components::ui::utils::UiDensity;\nuse crate::components::ui::density::use_density;", script: false } };
   (toggle_group_single) => { CopySetup { imports: "use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};", script: true } };
   (toggle_group_formatting) => { CopySetup { imports: "use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem, ToggleGroupType};", script: true } };
   (calendar_month) => { CopySetup { imports: "use crate::components::ui::calendar::{Calendar, CalendarBody, CalendarCaption, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarHeader, CalendarMonth, CalendarNav, CalendarRow, CalendarWeekday, calendar_month_grid, calendar_move_date};\nuse crate::components::ui::utils::UiDensity;\nuse crate::components::ui::density::use_density;", script: false } };

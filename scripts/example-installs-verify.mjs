@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || ["button", "carousel", "calendar", "date-picker", "join", "button-group", "date-time-picker"].includes(slug);
+          const touch = module === "dialog_form" || ["button", "toggle", "carousel", "calendar", "date-picker", "join", "button-group", "date-time-picker"].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
@@ -275,6 +275,17 @@ async function runApp(cwd, module, features, recipe) {
       await page.getByRole("button", { name: "保存更改" }).click();
       await expect(page.getByRole("button", { name: "保存中…" })).toBeDisabled();
       await expect(page.getByRole("status")).toContainText("已在预览中保存");
+    } else if (module === "toggle_basic") {
+      const bold = page.getByRole("button", { name: "加粗" });
+      await expect(bold).toHaveCSS("min-height", "44px");
+      await bold.press("Enter");
+      await expect(page.getByText("随手笔记")).toHaveCSS("font-weight", "700");
+      await expect(page.getByRole("button", { name: "下划线" })).toBeDisabled();
+    } else if (module === "toggle_sizes") {
+      const small = page.getByRole("button", { name: "小号" });
+      await expect(small).toHaveCSS("min-height", "44px");
+      await small.click();
+      await expect(page.getByRole("status")).toHaveText("已选择大号");
     } else if (module === "button_group_basic") {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });

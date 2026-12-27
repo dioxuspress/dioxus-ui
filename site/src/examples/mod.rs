@@ -122,8 +122,8 @@ examples! {
   mockup_frames => MockupFramesDemo, "mockup", "Browser, code, and phone";
   mockup_window => MockupWindowDemo, "mockup", "Desktop window frame", ["badge"];
   theme_controller_picker => ThemeControllerPickerDemo, "theme-controller", "System, light, and dark", ["toggle-group"];
-  toggle_basic => ToggleBasicDemo, "toggle", "Variants";
-  toggle_sizes => ToggleSizesDemo, "toggle", "Sizes and toolbar states";
+  toggle_basic => ToggleBasicDemo(zh), "toggle", "Variants";
+  toggle_sizes => ToggleSizesDemo(zh), "toggle", "Sizes and toolbar states";
   toggle_group_single => ToggleGroupSingleDemo, "toggle-group", "Single selection";
   toggle_group_formatting => ToggleGroupFormattingDemo, "toggle-group", "Multiple formatting";
   calendar_month => CalendarMonthDemo(zh), "calendar", "Month";

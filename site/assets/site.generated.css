@@ -1127,6 +1127,9 @@
   .min-w-11 {
     min-width: calc(var(--spacing) * 11);
   }
+  .min-w-14 {
+    min-width: calc(var(--spacing) * 14);
+  }
   .min-w-20 {
     min-width: calc(var(--spacing) * 20);
   }

@@ -782,6 +782,11 @@ Run `npm run verify:example-installs -- --run button_variants button_sizes butto
 and repeat with `--copy` to exercise the Chinese Touch entries and
 their manifests under strict CSP.
 
+On Toggle, compare visible and accessible names, activate Bold and
+Italic independently and clear all three sizes across language changes.
+Run `npm run verify:example-installs -- --run toggle_basic toggle_sizes`
+and repeat with `--copy` to check the Touch recipes.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
