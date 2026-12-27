@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M249).
-- Next: M249.1
+- Active plan: 1 of 3 tasks complete (M249).
+- Next: M249.2
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
 - Previous plan: 6 of 6 tasks complete (M246).
@@ -41,8 +41,13 @@
 Follow [RFC 0104](docs/rfcs/0104-bilingual-toggle.md) from `7e75128a`
 and the [completion criteria](#completion-criteria).
 
-- TODO M249.1 Match Toggle names to labels and preview independent states.
+- DONE M249.1 Match Toggle names to labels and preview independent states.
   - Verify formatting, disabled state, selected sizes and both Web installs.
+  - DONE (`b6192818`). Small failed the accessible name test and its
+    translated label exposed a corner miss. The site checks now pass
+    in Chromium and WebKit. Both engines passed 144 layouts and 270
+    simulated taps each. All four verify:example-installs apps passed,
+    along with both Clippy targets, site tests and npm run verify:docs.
 - TODO M249.2 Wrap the bilingual Toggle Group examples and show selections.
   - Verify focus, clearing, language changes, narrow layouts and both installs.
 - TODO M249.3 Keep short Toggle and Toggle Group Touch targets clickable.
