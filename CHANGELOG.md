@@ -24,6 +24,9 @@ for commit messages.
 - Textarea, NativeSelect, Select and Combobox fields share the raised
   control radius and focus treatment. Their field color transitions
   respect reduced motion and `data-dxui-motion="off"`.
+- The same raised scope styles Dropdown, ContextMenu, Menubar, Select,
+  Combobox, DatePicker, DateTimePicker, HoverCard, Popover, AlertDialog,
+  Drawer and Sheet panels. Class helpers return new utility strings.
 - Raised Compact now uses 32 px for medium Button, Icon, Input,
   NativeSelect, SelectTrigger, ComboboxTrigger and ComboboxInput.
   Raised Touch gives buttons a 48 px minimum width for rounded targets.

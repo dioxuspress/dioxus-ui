@@ -129,6 +129,8 @@ ComboboxTrigger and ComboboxInput match Input at 32 px under
 `UiDensity::Compact`. The search input stays borderless by default.
 Omit explicit rounding classes to inherit the local radius.
 
+`ComboboxContent` uses the control radius and a deeper shadow.
+
 ## Accessibility Notes
 
 Trigger and input use combobox semantics, list uses listbox semantics, and items

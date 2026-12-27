@@ -30,6 +30,26 @@ must not pull in other panels. Test rendered SSR under scoped, broad and
 pre-raised CSS in `npm run verify:scoped-css`. Compare default, raised,
 custom corners and explicit Tailwind overrides. Remeasure Button alone.
 
+### Measurements
+
+The 12-panel SSR fixture includes a second Popover with explicit flat
+styles. Before the change all rounded panels kept 6 px with the raised
+scope. The seven compact ones now measure 10 px, the two padded cards
+and AlertDialog measure 20 px, and Drawer has 20 px top corners. Setting
+the two variables to 14 and 28 px also passes. Sheet stays square. The
+flat Popover keeps its transparent border, square corners and no shadow.
+Removing the raised block restored the default appearance in every case.
+
+| Fixture | Scoped CSS, gzip bytes | Broad CSS, gzip bytes |
+| --- | ---: | ---: |
+| Button alone | 4969 | 16236 |
+| Five form controls | 5367 | 16213 |
+| Twelve panel features | 6944 | 16213 |
+
+These figures precede the M239 lifecycle changes. The field fixture
+grew by 40 bytes because Select and Combobox include their own panels.
+The Button-only scan stayed at the [M237 result](0093-raised-fields-and-theme-preview.md#field-results).
+
 ## M239
 
 1. Extend the [Dialog lifecycle](0090-motion-and-lifecycle.md) to the

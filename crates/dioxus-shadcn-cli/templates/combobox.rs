@@ -13,7 +13,7 @@ use dioxus::prelude::*;
 
 const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,transparent)] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
-const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 max-h-96 min-w-[max(8rem,var(--dxui-anchor-width,0px))] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md";
+const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 max-h-96 min-w-[max(8rem,var(--dxui-anchor-width,0px))] overflow-hidden rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const COMBOBOX_LIST_BASE_CLASS: &str = "max-h-80 overflow-y-auto overflow-x-hidden";
 const COMBOBOX_EMPTY_BASE_CLASS: &str = "py-6 text-center text-sm text-muted-foreground";
 const COMBOBOX_STATUS_BASE_CLASS: &str = "sr-only";

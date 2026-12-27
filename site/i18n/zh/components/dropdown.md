@@ -85,6 +85,11 @@ rsx! {
 
 Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试，Desktop 渲染器由 `npm run verify:desktop-interactions` 覆盖，iOS 模拟器由 `npm run verify:mobile-interactions` 覆盖，Android 模拟器由 `npm run verify:android-interactions` 覆盖。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`DropdownContent` 使用控件圆角。
+
 ## 无障碍说明
 
 内容容器采用 `menu` 语义，菜单项采用 `menuitem`、`menuitemcheckbox` 或 `menuitemradio` 语义并附带 `aria-checked`，使选中状态既能视觉呈现又能被辅助技术播报。子菜单触发项使用 `aria-haspopup="menu"`、`aria-expanded` 与 `aria-controls`，且每个子菜单位于 `group` 中并从其触发项继承无障碍名称。菜单在各项之间直接移动 DOM 焦点，屏幕阅读器会在焦点落到某一项时立即播报。破坏性操作项应提供明确说明动作的文本，切勿仅靠颜色区分。禁用项在 `data-disabled` 之外同时设置 `aria-disabled`（参见 [RFC 0055](../../../../docs/rfcs/0055-open-state-accessibility-audit.md)）。

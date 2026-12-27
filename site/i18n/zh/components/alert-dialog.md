@@ -50,6 +50,11 @@ rsx! {
 
 请将取消按钮渲染在破坏性操作按钮之前，使其默认获得初始焦点。目前仅 Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`AlertDialogContent` 与 Dialog 使用相同的圆角和立体阴影。
+
 ## 无障碍说明
 
 内容容器使用 `role="alertdialog"` 与 `aria-modal="true"`。使用方应用应为破坏性操作提供清晰明确的标签，并确保用户在确认执行破坏性操作前能够方便地访问取消按钮。

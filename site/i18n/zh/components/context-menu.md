@@ -67,6 +67,11 @@ rsx! {
 - 选中子菜单内的任意项会关闭所有层级的菜单。高亮外层菜单的其他项或关闭外层菜单时，子菜单也会随之关闭。
 - 子菜单在触发项的行内末尾弹出，空间不足时自动翻转。当指针斜向划过同级兄弟菜单项时会立即关闭子菜单（未设置指针宽限过渡区）。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`ContextMenuContent` 使用控件圆角。
+
 ## 无障碍说明
 
 内容容器使用 `role="menu"`。菜单项分别使用 `menuitem`、`menuitemcheckbox` 或 `menuitemradio` 角色，且菜单会在各项之间直接移动 DOM 焦点。子菜单触发项使用 `aria-haspopup="menu"`、`aria-expanded` 与 `aria-controls`，且每个子菜单位于 `group` 中并从其触发项继承无障碍名称。

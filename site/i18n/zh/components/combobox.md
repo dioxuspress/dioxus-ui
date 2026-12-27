@@ -85,6 +85,8 @@ rsx! {
 使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。
 在 `UiDensity::Compact` 下，ComboboxTrigger 和 ComboboxInput 均高 32 像素。搜索框默认无边框，省略圆角工具类即可继承局部圆角。
 
+`ComboboxContent` 使用控件圆角并加深阴影。
+
 ## 无障碍说明
 
 触发器与输入框采用 `combobox` 语义，列表采用 `listbox` 语义，选项采用 `option` 语义。输入框保持焦点，并通过 `aria-activedescendant` 引用当前高亮项。`ComboboxStatus` 负责播报应用传入的文本；具体文案与播报时机由应用控制（参见 [RFC 0027](../../../../docs/rfcs/0027-combobox-and-command-result-announcements.md)）。异步加载状态由使用方应用自行管理。

@@ -99,7 +99,7 @@ impl SheetSize {
 }
 
 const SHEET_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-50 bg-black/50";
-const SHEET_CONTENT_BASE_CLASS: &str = "fixed z-50 gap-4 border-border bg-background p-6 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const SHEET_CONTENT_BASE_CLASS: &str = "fixed z-50 gap-4 border-[color:var(--dxui-edge,var(--border))] bg-background p-6 shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const SHEET_HEADER_BASE_CLASS: &str = "flex flex-col gap-2 text-left";
 const SHEET_FOOTER_BASE_CLASS: &str = "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end";
 const SHEET_TITLE_BASE_CLASS: &str = "text-lg font-semibold leading-none text-foreground";

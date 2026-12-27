@@ -112,7 +112,7 @@ const MENUBAR_BASE_CLASS: &str =
   "flex h-10 items-center gap-1 rounded-md border border-border bg-background p-1";
 const MENUBAR_MENU_BASE_CLASS: &str = "relative";
 const MENUBAR_TRIGGER_BASE_CLASS: &str = "inline-flex h-8 items-center justify-center rounded-sm px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent focus:bg-accent focus:outline-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
-const MENUBAR_CONTENT_BASE_CLASS: &str = "z-50 min-w-32 max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md";
+const MENUBAR_CONTENT_BASE_CLASS: &str = "z-50 min-w-32 max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const MENUBAR_LABEL_BASE_CLASS: &str = "px-2 py-1.5 text-xs font-medium text-muted-foreground";
 const MENUBAR_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
 const MENUBAR_ITEM_INSET_CLASS: &str = "pl-8";

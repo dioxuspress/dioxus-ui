@@ -9,7 +9,7 @@ use super::utils::{classes, merge_classes};
 use super::safe_url::safe_href;
 use dioxus::prelude::*;
 
-const HOVER_CARD_CONTENT_BASE_CLASS: &str = "z-50 w-80 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const HOVER_CARD_CONTENT_BASE_CLASS: &str = "z-50 w-80 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const HOVER_CARD_HEADER_BASE_CLASS: &str = "grid gap-1";
 const HOVER_CARD_TITLE_BASE_CLASS: &str = "font-medium leading-none text-foreground";
 const HOVER_CARD_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";

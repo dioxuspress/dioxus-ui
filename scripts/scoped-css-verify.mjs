@@ -33,7 +33,7 @@ async function styles(css, html) {
     return await page.locator("body *").evaluateAll((nodes) => nodes.map((node) => {
       const style = getComputedStyle(node);
       return Object.fromEntries(["display", "position", "width", "height", "minHeight", "padding",
-        "color", "backgroundColor", "borderRadius", "boxShadow", "transform", "rotate",
+        "color", "backgroundColor", "borderColor", "borderRadius", "boxShadow", "transform", "rotate",
         "opacity", "perspective", "fontSize", "animationName", "gap", "gridTemplateColumns"]
         .map((name) => [name, style[name]]));
     }));
@@ -108,6 +108,47 @@ async function checkFields(css, html) {
   }
 }
 
+const panels = `Dropdown { default_open: true, DropdownContent { class: "panel", "File" } }
+  ContextMenu { default_open: true, ContextMenuContent { class: "panel", "Share" } }
+  Menubar { default_value: "edit", MenubarMenu { value: "edit", MenubarContent { class: "panel", "Copy" } } }
+  Select { default_open: true, SelectContent { class: "panel", "Size" } }
+  Combobox { default_open: true, ComboboxContent { class: "panel", "Owner" } }
+  DatePicker { default_open: true, DatePickerContent { class: "panel", "Date" } }
+  DateTimePicker { default_open: true, DateTimePickerContent { class: "panel", "Time" } }
+  HoverCard { default_open: true, HoverCardContent { class: "panel", "Profile" } }
+  Popover { default_open: true, PopoverContent { class: "panel", "Settings" } }
+  AlertDialog { default_open: true, AlertDialogContent { class: "panel", "Delete" } }
+  Drawer { default_open: true, DrawerContent { class: "panel", "Goal" } }
+  Sheet { default_open: true, SheetContent { class: "panel", "Filter" } }
+  Popover { default_open: true, PopoverContent { class: "panel rounded-none shadow-none border-transparent", "Flat" } }`;
+
+async function checkPanels(css, html) {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<!doctype html><style>${css}</style><main>${html}</main>`);
+    const main = page.locator("main");
+    const read = () => main.locator(".panel").evaluateAll((nodes) => nodes.map((node) => {
+      const s = getComputedStyle(node);
+      return [s.borderRadius, s.borderColor, s.boxShadow];
+    }));
+    const plain = await read();
+    const radii = (small, large) => [...Array(7).fill(small), large, large, large, large + " " + large + " 0px 0px", "0px", "0px"];
+    assert.deepEqual(plain.map(([radius]) => radius), radii("6px", "6px"));
+    await main.evaluate((node) => node.dataset.dxuiSurface = "raised");
+    const raised = await read();
+    assert.deepEqual(raised.map(([radius]) => radius), radii("10px", "20px"));
+    for (const [i, [, edge, shadow]] of raised.slice(0, -1).entries()) {
+      assert.notEqual(edge, plain[i][1]);
+      assert.notEqual(shadow, plain[i][2]);
+    }
+    assert.deepEqual(raised.at(-1), plain.at(-1));
+    await main.evaluate((node) => node.style.cssText = "--dxui-radius-control:14px;--dxui-radius-surface:28px");
+    assert.deepEqual((await read()).map(([radius]) => radius), radii("14px", "28px"));
+  } finally {
+    await page.close();
+  }
+}
+
 const interactive = `Dialog { default_open: true, DialogOverlay {} DialogContent { DialogTitle { "Edit" } } }
   DensityProvider { density: UiDensity::Touch,
     Swap { active: true, effect: SwapEffect::Rotate, on: rsx! { "On" }, off: rsx! { "Off" } }
@@ -171,6 +212,8 @@ fn main() {
     assert.ok(broad.includes("var(--shadow-lg)") && !scoped.includes("var(--shadow-lg)"));
   } else if (name === "fields") {
     await checkFields(scoped, html);
+  } else if (name === "panels") {
+    await checkPanels(scoped, html);
   } else if (mixed) {
     assert.ok(html.includes("Sign in"));
     assert.ok(actual.some((style) => style.display === "grid"));
@@ -204,6 +247,8 @@ try {
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
   await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
+  await compare("panels", ["dropdown", "context-menu", "menubar", "select", "combobox", "date-picker",
+    "date-time-picker", "hover-card", "popover", "alert-dialog", "drawer", "sheet"], panels);
   await compare("interactive", ["dialog", "swap", "date-picker"], interactive);
   await compare("mixed", ["button"], button + " LoginBlock {}");
   // A path upgrade must replace old paths, even with an existing copy.

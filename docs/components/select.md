@@ -125,6 +125,8 @@ With the development components and stylesheet, put
 SelectTrigger matches Input at 32 px under `UiDensity::Compact`.
 The list items keep their own spacing.
 
+`SelectContent` uses the control radius and a deeper shadow.
+
 ## Accessibility Notes
 
 The trigger uses select-only combobox semantics with `aria-haspopup="listbox"`

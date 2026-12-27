@@ -33,6 +33,11 @@
 
 `Sheet` 与 `Dialog` 共享同一套焦点作用域逻辑；浏览器冒烟测试已通过 `Dialog` 与 `AlertDialog` 覆盖该机制。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`SheetContent` 保留直角，与屏幕边缘贴合。
+
 ## 无障碍说明
 
 内容容器使用 `role="dialog"` 与 `aria-modal="true"`，并暴露 `data-side` 和 `data-state` 样式钩子。Portal 挂载与过渡动画编排仍由应用自行管理。

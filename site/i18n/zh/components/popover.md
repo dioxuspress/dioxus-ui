@@ -34,6 +34,11 @@ rsx! {
 
 Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试，Desktop 渲染器由 `npm run verify:desktop-interactions` 覆盖，iOS 模拟器由 `npm run verify:mobile-interactions` 覆盖，Android 模拟器由 `npm run verify:android-interactions` 覆盖。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`PopoverContent` 与 Dialog 使用相同的圆角和立体阴影。
+
 ## 无障碍说明
 
 请将弹出框用于补充性的可交互内容。请合理配置关闭行为，确保键盘与指针用户都能以符合预期的方式关闭浮层。

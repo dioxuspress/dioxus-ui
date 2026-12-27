@@ -13,7 +13,7 @@ use crate::dialog_labels::{DialogLabelPart, use_dialog_label_part, use_dialog_la
 use crate::overlay_root::{OverlayRoot, overlay_trigger, use_overlay_root};
 use crate::root_state::use_root_context;
 
-const POPOVER_CONTENT_BASE_CLASS: &str = "z-50 w-72 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const POPOVER_CONTENT_BASE_CLASS: &str = "z-50 w-72 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const POPOVER_HEADER_BASE_CLASS: &str = "grid gap-1";
 const POPOVER_TITLE_BASE_CLASS: &str = "font-medium leading-none text-foreground";
 const POPOVER_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
@@ -210,7 +210,7 @@ mod tests {
 
     assert_eq!(
       actual,
-      "z-50 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-80"
+      "z-50 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] w-80"
     );
     assert!(actual.ends_with("w-80"));
   }

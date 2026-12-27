@@ -28,6 +28,11 @@
 
 每个滚轮列（`CalendarWheelColumn`）均支持鼠标滚轮滚动、触摸/指针滑动、点击选项以及 `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` / `Home` / `End` 键盘步进。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`DateTimePickerContent` 使用控件圆角。
+
 ## 无障碍说明
 
 `DateTimePickerTrigger` 暴露 `aria-expanded` 与 `aria-haspopup="dialog"` 属性。`DateTimePickerContent` 渲染 `role="dialog"`，通过 `aria-labelledby` 关联触发器，并在打开时捕获 `Tab` 焦点循环。每个滚轮列均暴露 `role="listbox"` 与 `aria-label`，内部选项暴露 `role="option"` 与 `aria-selected`。

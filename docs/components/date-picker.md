@@ -115,6 +115,12 @@ does not parse with `aria-invalid` without clearing it, and on blur rewrites
 a valid date with `format_date`. The placeholder defaults to the order's
 pattern (see [RFC 0064](../rfcs/0064-typed-date-input.md)).
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`DatePickerContent` uses the control radius.
+
 ## Accessibility Notes
 
 The trigger uses button semantics with `aria-haspopup="dialog"` and

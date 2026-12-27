@@ -240,8 +240,9 @@ div { "data-dxui-surface": "raised",
 ```
 
 Button, Badge, Card, Input, Switch, Dialog, Textarea, NativeSelect, Select
-and Combobox share this scope. Remove the
-attribute to restore the original finish. Existing stylesheets keep their
+and Combobox share this scope. It also styles [popup and modal panels](docs/rfcs/0094-overlay-appearance-and-motion.md#m238),
+including menus, pickers, Drawer and Sheet. Remove the attribute to
+restore the original finish. Existing stylesheets keep their
 defaults. In the raised scope, `UiDensity::Compact` uses 32 px for medium
 buttons, icon buttons and single-line fields, including selection triggers.
 Touch buttons are at least 48 px square.

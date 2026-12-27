@@ -59,6 +59,12 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
 Drawer shares the Dialog focus scope; the browser smoke covers it through Dialog
 and Alert Dialog.
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`DrawerContent` rounds only the upper corners.
+
 ## Accessibility Notes
 
 Content uses `role="dialog"` and `aria-modal="true"`. Portal mounting,

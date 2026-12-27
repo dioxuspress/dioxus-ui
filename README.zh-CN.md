@@ -176,7 +176,8 @@ div { "data-dxui-surface": "raised",
 ```
 
 Button、Badge、Card、Input、Switch、Dialog、Textarea、NativeSelect、Select 和 Combobox
-共用这套外观，移除属性即可恢复原样。在该作用域内，`UiDensity::Compact`
+共用这套外观。菜单、日期选择面板、Drawer 和 Sheet 等[浮层](docs/rfcs/0094-overlay-appearance-and-motion.md#m238)
+也会跟随变化。移除属性即可恢复原样。在该作用域内，`UiDensity::Compact`
 将中号按钮、图标按钮、单行输入框和选择触发器的高度调整为 32 像素，
 Touch 按钮的宽高至少为 48 像素。
 旧样式表会保留原有外观，`dxui init` 会保留已编辑的令牌。已有项目可从[当前样式表](examples/web-demo/assets/preview.css)

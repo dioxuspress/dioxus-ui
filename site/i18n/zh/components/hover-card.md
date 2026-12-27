@@ -40,6 +40,11 @@ rsx! {
 
 Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`HoverCardContent` 与 Dialog 使用相同的圆角和立体阴影。
+
 ## 无障碍说明
 
 悬浮卡片是为有视觉的指针和键盘用户提供的补充预览；与 Radix Hover Card 一致，触发器不会建立指向卡片的 ARIA 关联，且内容容器不渲染特定角色（参见 [RFC 0055](../../../../docs/rfcs/0055-open-state-accessibility-audit.md)）。移动端交互不应依赖悬停行为；关键操作请改用点击展开，或优先选用 `Popover` / `Sheet`。相邻卡片间的免延迟切换、触控打开以及非链接类型的触发器均未实现（参见 [RFC 0023](../../../../docs/rfcs/0023-hover-card-hover-and-focus-opening.md)）。

@@ -82,6 +82,12 @@ rsx! {
 Render the cancel action before the destructive action so it receives initial
 focus. Only the Web renderer is covered by `npm run verify:runtime-interactions`.
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`AlertDialogContent` uses the same corners and depth as Dialog.
+
 ## Accessibility Notes
 
 Content uses `role="alertdialog"` and `aria-modal="true"`. Destructive actions

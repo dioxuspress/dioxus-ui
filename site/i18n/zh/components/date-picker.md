@@ -61,6 +61,11 @@ DatePickerInput {
 
 `parse_date(text, order)` 会解析由 `-`、`/`、`.` 或空格分隔的三组数字：若第一组数字为四位数，则无论 `order` 如何均按 ISO 年-月-日格式解析；否则由 `DateOrder`（`YearMonthDay`、`MonthDayYear` 或 `DayMonthYear`）决定字段顺序。年份必须为四位数，且不存在的日期（如 2 月 30 日）会被拒绝。输入框在用户输入过程中保留原始文本，一旦文本成功解析为合法日期则携带该日期调用 `on_value_change`（清空文本时传入 `None`），对无法解析的文本标记 `aria-invalid` 但不清空输入内容，并在失焦（blur）时通过 `format_date` 将有效日期格式化重写。占位符默认采用对应 `order` 的格式模式（参见 [RFC 0064](../../../../docs/rfcs/0064-typed-date-input.md)）。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`DatePickerContent` 使用控件圆角。
+
 ## 无障碍说明
 
 触发器使用带有 `aria-haspopup="dialog"` 以及展开/校验失败状态的按钮语义。浮层内容使用对话框（dialog）语义，支持焦点进入、内部 `Tab` 焦点锁定与焦点归还，并通过 `aria-labelledby` 继承触发器的名称（参见 [RFC 0055](../../../../docs/rfcs/0055-open-state-accessibility-audit.md)）。文本日期解析逻辑仍由应用按需管理。

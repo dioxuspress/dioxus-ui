@@ -126,6 +126,12 @@ rsx! {
   room. Moving the pointer diagonally across sibling items closes it; there
   is no pointer grace area.
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`ContextMenuContent` uses the control radius.
+
 ## Accessibility Notes
 
 Content uses `role="menu"`. Items use `menuitem`, `menuitemcheckbox`, or

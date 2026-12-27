@@ -70,6 +70,12 @@ Desktop renderer by `npm run verify:desktop-interactions`, and the iOS
 Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 `npm run verify:android-interactions`.
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`PopoverContent` uses the same corners and depth as Dialog.
+
 ## Accessibility Notes
 
 Use popovers for supplemental interactive content. Configure dismissal behavior

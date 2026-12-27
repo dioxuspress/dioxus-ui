@@ -71,6 +71,12 @@ open; `on_open_change` hears every change in both modes.
 
 The Web renderer is covered by `npm run verify:runtime-interactions`.
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`HoverCardContent` uses the same corners and depth as Dialog.
+
 ## Accessibility Notes
 
 The card is a preview for sighted pointer and keyboard users; the trigger has

@@ -70,6 +70,12 @@ Each wheel column (`CalendarWheelColumn`) responds to mouse wheel scrolling,
 pointer swipe, option click, and `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown`
 / `Home` / `End` keys.
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`DateTimePickerContent` uses the control radius.
+
 ## Accessibility Notes
 
 `DateTimePickerTrigger` carries `aria-expanded` and `aria-haspopup="dialog"`.

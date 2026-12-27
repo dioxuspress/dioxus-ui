@@ -83,6 +83,8 @@ Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试，Desktop �
 使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。
 在 `UiDensity::Compact` 下，SelectTrigger 和 Input 均高 32 像素。列表项保留原有间距。
 
+`SelectContent` 使用控件圆角并加深阴影。
+
 ## 无障碍说明
 
 触发器采用仅选择模式的组合框（select-only combobox）语义，带有 `aria-haspopup="listbox"` 与 `aria-activedescendant`；弹出内容采用 `listbox` 与 `option` 语义。使用方应用应为触发器提供可见或编程式的无障碍标签。
