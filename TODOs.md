@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M240).
-- Next: M240.1, Dialog previews and standalone installs.
+- Active plan: 1 of 3 tasks complete (M240).
+- Next: M240.2, AlertDialog outcomes and typed confirmation.
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
@@ -32,9 +32,16 @@
 Follow [RFC 0095](docs/rfcs/0095-bilingual-overlay-examples.md)
 from `5b9dd26c` and the [completion criteria](#completion-criteria).
 
-- TODO M240.1 Localize the three Dialog demos and their Web entries.
+- DONE M240.1 Localize the three Dialog demos and their Web entries.
   - Verify retained draft and density, copy feedback, close buttons,
     isolated installs and the pasted application in both modes.
+  - DONE (`0b5c3160`). The M239 artifact lacked a Chinese rename trigger.
+    Touch first wrapped the Copy label over two lines. The new Dialog
+    and layout checks, strict CSP and WebKit touch simulation passed.
+    Both modes of `npm run verify:example-installs` passed with
+    `--clipboard` for the three demos and DataTable users, then with
+    `--run dialog_form dialog_share` for four fresh Web apps. Site
+    tests, host and WASM Clippy, docs, catalog and CSS passed.
 - TODO M240.2 Localize both AlertDialog demos and their outcomes.
   - Verify cancellation, validation, confirmation, focus return and
     language changes with a partially entered identifier.
