@@ -44,3 +44,20 @@ command_palette command_dialog` and repeat with `--copy`. Compare with
 the published 0.11.0 installs. Run the optimized site checks with
 `--webkit-search`. Keep the public API unchanged. Revisit input
 customization if the labelled inputs fail the navigation checks.
+
+## Input results
+
+Replacing programmatic focus with a click made `npm run verify:csp`
+fail with an inactive input. The new navigation check also failed at
+76 px instead of zero. After the change both browsers started at zero
+in both languages, accepted `bill` after a click and placed the caret
+at zero after clicking the start of `billing`. Double-clicking selected
+the word, typing replaced it and pressing an option kept input focus.
+
+An intermediate check with a 100 px list at 200% CSS zoom showed
+only 12.5% of the second option after ArrowDown. Layout scroll offsets
+and viewport coordinates use different units under zoom. The script
+now converts the delta and rounds outwards so WebKit also reveals the
+last fractional pixel. `verify:site -- --navigation --webkit-search`
+checks ArrowDown, End and Home, unchanged page position and the longer
+site search list.

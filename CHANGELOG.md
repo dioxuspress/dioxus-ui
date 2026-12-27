@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Command accepts clicks and taps in its input and scrolls highlighted
+  items inside the result list. Refresh `listbox.rs` in source copies.
+
 - Dialog, Alert Dialog, Drawer and Sheet keep focus on a control
   reached during the opening frame. Refresh `modal_focus.rs` in copies.
 

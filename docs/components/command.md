@@ -75,6 +75,9 @@ rsx! {
   `id` without one. Focus stays in the input. Disabled items are skipped and
   cannot be chosen.
 - Moving the pointer over an option highlights it.
+- Click or tap the input to focus it and place the caret. The highlight
+  scrolls within the list, including on initial render. When using a
+  0.11.0 source copy, refresh `listbox.rs` to pick up both fixes.
 - When nothing matches, render `CommandEmpty`; the input then has no
   `aria-activedescendant` and Enter does nothing.
 - `command_matches(label, query)` is true when the trimmed query is empty or
@@ -109,5 +112,8 @@ The Web renderer is covered by `npm run verify:runtime-interactions`.
 
 Input uses combobox semantics, list uses listbox semantics, and items use option
 semantics. `CommandStatus` announces the text the app gives it (see
-[RFC 0027](../rfcs/0027-combobox-and-command-result-announcements.md)). Fuzzy ranking, looping, and Ctrl key bindings are not
-implemented (see [RFC 0024](../rfcs/0024-command-keyboard-and-filtering.md)).
+[RFC 0027](../rfcs/0027-combobox-and-command-result-announcements.md)).
+Wrap `CommandInput` in a `label` to name it. `CommandShortcut` displays
+a hint. The app must register the binding and handle any conflicts
+with browser shortcuts. For custom ranking use `command_fuzzy_score`
+before rendering the options.

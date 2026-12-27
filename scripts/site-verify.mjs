@@ -604,7 +604,31 @@ async function checkHome(browser) {
 async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
+  await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
+  const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');
+  const input = inline.getByRole("combobox");
+  await expect(input).toHaveAttribute("aria-activedescendant", /calendar/);
+  assert.equal(await page.evaluate(() => scrollY), 0, "An inline Command must not scroll the page on mount");
+  await input.tap();
+  await expect(input).toBeFocused();
+  await page.setViewportSize(viewport);
+  const list = inline.getByRole("listbox");
+  await list.evaluate((el) => {
+    el.style.maxHeight = "100px";
+    el.style.zoom = "200%";
+    el.scrollIntoView({ block: "center" });
+  });
+  const offset = await page.evaluate(() => scrollY);
+  for (const key of ["ArrowDown", "End", "Home"]) {
+    await page.keyboard.press(key);
+    await expect(list.locator("[data-highlighted]")).toBeInViewport({ ratio: 1 });
+    assert.equal(await page.evaluate(() => scrollY), offset);
+  }
+  await list.evaluate((el) => {
+    el.style.removeProperty("zoom");
+    el.style.removeProperty("max-height");
+  });
   const demo = page.locator('[data-example-module="command_dialog"]');
   await demo.getByRole("button", { name: /Open command palette/ }).click();
   const field = demo.getByRole("combobox");
@@ -641,6 +665,11 @@ async function checkSearch(browser) {
   await start.press("Meta+k");
   await expect(query).toBeFocused();
   await expect(query).toHaveValue("");
+  const results = search.getByRole("option");
+  await query.press("End");
+  await expect(results.last()).toBeInViewport({ ratio: 1 });
+  await query.press("Home");
+  await expect(results.first()).toBeInViewport({ ratio: 1 });
   await query.fill("dialog");
   await expect(query).toHaveAttribute("aria-activedescendant", "search-component-dialog");
   await query.press("ArrowDown");

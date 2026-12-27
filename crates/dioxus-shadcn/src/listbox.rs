@@ -26,9 +26,7 @@ export async function run(dioxus) {
   const jumps = mode !== "combobox";
   // Space and typeahead are for modes where no input takes the typing.
   const searchesByKey = mode === "select" || isMenu;
-  // Command goes back to the first option when the query changes.
-  const resetsOnInput = mode === "command";
-  const alwaysOpen = mode === "command";
+  const isCommand = mode === "command";
   const itemSelector = isMenu
     ? '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
     : '[role="option"]';
@@ -54,22 +52,25 @@ export async function run(dioxus) {
     highlighted = option;
     if (option) {
       option.dataset.highlighted = "";
-      if (isMenu) {
-        // The menu may still be in normal flow before placement makes it fixed;
-        // scrolling the page then would move it away from its anchor point.
-        option.focus({ preventScroll: true });
-        // Reveal a keyboard target inside a tall menu without scrolling
-        // the page or a parent menu before this level has been placed.
-        if (listbox.scrollHeight > listbox.clientHeight) {
-          const top = listbox.getBoundingClientRect().top + listbox.clientTop;
+      // A menu can still be in normal flow before placement. An inline
+      // Command can mount below the fold. Reveal only within their lists.
+      if (isMenu) option.focus({ preventScroll: true });
+      if (isMenu || isCommand) {
+        const panel = isMenu ? listbox : option.closest('[role="listbox"]');
+        if (panel && panel.scrollHeight > panel.clientHeight) {
+          // Rects include CSS zoom. scrollTop uses unscaled layout pixels.
+          const rect = panel.getBoundingClientRect();
+          const scale = rect.height / panel.offsetHeight || 1;
+          const top = rect.top + panel.clientTop * scale;
+          const bottom = top + panel.clientHeight * scale;
           const item = option.getBoundingClientRect();
-          if (item.top < top) listbox.scrollTop += item.top - top;
-          else if (item.bottom > top + listbox.clientHeight) listbox.scrollTop += item.bottom - top - listbox.clientHeight;
+          if (item.top < top) panel.scrollTop -= Math.ceil((top - item.top) / scale);
+          else if (item.bottom > bottom) panel.scrollTop += Math.ceil((item.bottom - bottom) / scale);
         }
       } else {
         option.scrollIntoView({ block: "nearest" });
-        if (anchor) anchor.setAttribute("aria-activedescendant", option.id);
       }
+      if (!isMenu && anchor) anchor.setAttribute("aria-activedescendant", option.id);
     } else if (anchor && !isMenu) {
       anchor.removeAttribute("aria-activedescendant");
     }
@@ -197,7 +198,10 @@ export async function run(dioxus) {
   // Keep focus where the keys are read (the anchor, or the highlighted menu
   // item) when the pointer presses inside.
   // Preventing pointerdown also suppresses the tap-generated click in WebKit.
-  const onMouseDown = (event) => event.preventDefault();
+  const onMouseDown = (event) => {
+    // Command contains its own input. Keep native focus and text selection.
+    if (!isCommand || event.target !== anchor) event.preventDefault();
+  };
   const onClick = (event) => {
     const option = itemFrom(event.target);
     if (!opensSubmenu(option)) choose(option);
@@ -218,7 +222,7 @@ export async function run(dioxus) {
   // open, so a hidden ancestor (a closed Dialog, Popover, or tab) only pauses
   // it: it keeps no highlight while hidden and starts over when shown.
   const hidden = () => listbox.closest("[hidden]") !== null;
-  const closed = () => !listbox.isConnected || (!alwaysOpen && hidden());
+  const closed = () => !listbox.isConnected || (!isCommand && hidden());
   let wasHidden = false;
   const observer = new MutationObserver(() => {
     if (closed()) return finish();
@@ -234,7 +238,7 @@ export async function run(dioxus) {
       highlight(initial());
     } else if (highlighted && !options().includes(highlighted)) {
       highlight(initial());
-    } else if (alwaysOpen && !highlighted) {
+    } else if (isCommand && !highlighted) {
       // Results can arrive after the change that took the reset, as from a
       // debounced server search; Command highlights them when they do.
       const first = initial();
@@ -252,7 +256,7 @@ export async function run(dioxus) {
   wasHidden = hidden();
   if (!pointerOpened && !wasHidden) highlight(initial());
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "data-disabled", "aria-disabled"] });
-  if (resetsOnInput && anchor) anchor.addEventListener("input", onInput);
+  if (isCommand && anchor) anchor.addEventListener("input", onInput);
   listbox.addEventListener("pointermove", onPointerMove);
   listbox.addEventListener("mousedown", onMouseDown);
   listbox.addEventListener("click", onClick);
@@ -260,7 +264,7 @@ export async function run(dioxus) {
   await ended;
   observer.disconnect();
   if (keySource) keySource.removeEventListener("keydown", onKeyDown);
-  if (resetsOnInput && anchor) anchor.removeEventListener("input", onInput);
+  if (isCommand && anchor) anchor.removeEventListener("input", onInput);
   listbox.removeEventListener("pointermove", onPointerMove);
   listbox.removeEventListener("mousedown", onMouseDown);
   listbox.removeEventListener("click", onClick);

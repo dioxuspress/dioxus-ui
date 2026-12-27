@@ -455,7 +455,15 @@ async function runBrowserAssertions() {
     });
     // The first option starts highlighted.
     await expectCommandHighlight("Calendar");
-    await commandInput.focus();
+    await commandInput.click();
+    await expect(commandInput).toBeFocused();
+    await page.keyboard.type("billing");
+    await expectCommandHighlight("Billing");
+    await commandInput.click({ position: { x: 6, y: 12 } });
+    await page.keyboard.press("Delete");
+    await expect(commandInput).toHaveValue("illing");
+    await commandInput.fill("");
+    await expectCommandHighlight("Calendar");
     // Arrows skip the disabled item and stop at the ends.
     await page.keyboard.press("ArrowDown");
     await expectCommandHighlight("Search Emoji");
