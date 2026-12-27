@@ -94,3 +94,20 @@ and `9a4b809c` raised the gzip size from 3,825 to 3,839 bytes.
 Button-only scoped CSS remains 4,969 bytes. The optimized M245.2
 site entry grew by 4,176 bytes to 1,533,501 at gzip level 9, including
 the code examples. Those examples ship only with the site.
+
+## Follow-up for the site header
+
+At 640 px with 200% CSS zoom on `body`, WebKit 26.5 renders a
+988 px English page and a 995 px Chinese page. The language button
+is off screen. The same failure on the M244 Dialog page and removing
+just the header in the browser isolate it from Carousel.
+
+In a standalone 640 px container with a 16 px font and the same
+zoom, WebKit matches `40rem` and `640px` but not `40em`. Chromium
+matches none of the three. Replacing the site's named container
+thresholds with `em` in the served CSS restored the compact header
+in both browsers. At normal size the switch from `dx/ui` to the full
+name still occurs at 380 px. Keep the menu and sidebar on the same
+breakpoint and include the search shortcut. Test the search, theme
+and language buttons at 640 and 1024 px under zoom in both engines.
+Leave the library and the example toolbar unchanged.

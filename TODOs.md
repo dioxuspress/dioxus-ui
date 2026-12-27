@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M245).
-- Next: M245.2, localize the two Carousel examples and check narrow screens.
+- Active plan: 2 of 3 tasks complete (M245).
+- Next: M245.3, fit the site header under CSS zoom in WebKit.
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
@@ -45,8 +45,16 @@ and the [completion criteria](#completion-criteria).
     each dot. Carousel SSR tests cover explicit margins and duplicate
     role descriptions. Workspace tests, Clippy, registry, template parity,
     generated fixtures, npm run verify and scoped CSS checks passed.
-- TODO M245.2 Localize both Carousel examples and fit narrow previews.
+- DONE M245.2 Localize both Carousel examples and fit narrow previews.
   - Verify keyboard and touch navigation, looping, state and both recipes.
+  - DONE (`076f6f08`). The first indicator lost six points in both
+    demos. Fixed gaps also overflowed the vertical preview by 11 px
+    under zoom. Chromium and WebKit passed the verify:site carousel
+    cases. Chrome and WebKit passed 372 simulated taps. Both modes
+    of verify:example-installs --run and four 0.11.0 Web apps passed.
+    Host and WASM Clippy, site tests and npm run verify passed.
+- TODO M245.3 Keep site navigation reachable in zoomed WebKit pages.
+  - Test the header controls and menu at 200% CSS zoom in both engines.
 
 ### M244 Bilingual choices
 
