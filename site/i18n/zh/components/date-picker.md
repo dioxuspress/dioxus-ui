@@ -48,6 +48,10 @@ Web 渲染器的交互行为已由 `npm run verify:runtime-interactions` 覆盖�
 
 ### 手动输入日期
 
+两个示例都会在打开时定位到已选日期或初始日期。切换月份只会移动焦点，按 Escape 保留原有选择。`DatePickerValue` 显示子节点，空值时需同时传入 `placeholder` 属性和对应的提示文字。选中日期后只传格式化后的日期文字。
+
+输入示例在两种语言下都采用月/日/年顺序。输入 `02/29/2028` 后打开日历，切换页面语言也会保留该日期。
+
 `DatePickerInput` 是用于手动输入日期的文本框，通过 `value: Option<CalendarDate>` 受控管理。可将其与日历共享同一个值，并在旁边放置一个带有 `aria-label` 的图标按钮作为触发器：
 
 ```rust

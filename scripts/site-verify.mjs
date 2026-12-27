@@ -1691,6 +1691,65 @@ async function checkCalendarLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkDatePickerLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/date-picker?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const input = previews.getByRole("textbox");
+  const basic = previews.first().locator("[aria-haspopup=dialog]");
+  const trigger = previews.last().locator("[aria-haspopup=dialog]");
+  for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
+    await button.click();
+  }
+  await expect(basic).toHaveText("Pick a date");
+  await expect(input).toHaveAccessibleName("Start date");
+  await input.fill("02/29/2028");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(input).toHaveAccessibleName("开始日期");
+  await expect(input).toHaveValue("02/29/2028");
+  await expect(trigger).toHaveAccessibleName("打开日历");
+  await expect(basic).toHaveText("选择日期");
+  for (const opener of [basic, trigger]) {
+    const typed = opener === trigger;
+    const selected = typed ? "2028-02-29" : "2026-10-15";
+    const target = typed ? "2028-03-29" : "2026-11-15";
+    const dialog = article.getByRole("dialog");
+    const stop = dialog.locator('[role=gridcell][tabindex="0"]');
+    await opener.press("Enter");
+    await expect(stop).toBeFocused();
+    await expect(stop).toHaveAttribute("data-date", selected);
+    await dialog.getByRole("button", { name: "下个月" }).press("Enter");
+    await expect(stop).toHaveAttribute("data-date", target);
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+    if (typed) await expect(input).toHaveValue("02/29/2028");
+    else await expect(basic).toHaveText("选择日期");
+    await opener.press("Enter");
+    await expect(stop).toBeFocused();
+    await expect(stop).toHaveAttribute("data-date", selected);
+    await stop.press("PageDown");
+    await expect(dialog.locator(`[data-date="${target}"]`)).toBeFocused();
+    const box = await stop.boundingBox();
+    assert.equal(box.height, 44);
+    await page.mouse.click(Math.floor(box.x + box.width - 1), box.y + 22);
+    await expect(dialog).toBeHidden();
+    if (typed) await expect(input).toHaveValue("03/29/2028");
+    else await expect(basic).toHaveText(target);
+    await opener.press("Enter");
+    await expect(stop).toBeFocused();
+    await expect(stop).toHaveAttribute("aria-selected", "true");
+    await expect(stop).toHaveAttribute("data-date", target);
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+  }
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(basic).toHaveText("2026-11-15");
+  await expect(input).toHaveValue("03/29/2028");
+  await input.fill("02/29/2027");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -2089,6 +2148,7 @@ async function run() {
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
       await checkCalendarLanguage(navigation);
+      await checkDatePickerLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

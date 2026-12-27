@@ -130,8 +130,8 @@ examples! {
   calendar_wheel => CalendarWheelDemo(zh), "calendar", "Year/Month dropdown & wheel";
   checkbox_basic => CheckboxBasicDemo(zh), "checkbox", "States", ["label"];
   checkbox_cards => CheckboxCardsDemo(zh), "checkbox", "Selectable cards", ["badge", "label"];
-  date_picker_basic => DatePickerBasicDemo, "date-picker", "Date picker", ["label"];
-  date_picker_input => DatePickerInputDemo, "date-picker", "Typed date", ["label"];
+  date_picker_basic => DatePickerBasicDemo(zh), "date-picker", "Date picker", ["label"];
+  date_picker_input => DatePickerInputDemo(zh), "date-picker", "Typed date", ["label"];
   date_time_picker_calendar => DateTimePickerCalendarDemo, "date-time-picker", "Calendar & time picker", ["button", "label"];
   date_time_picker_wheel => DateTimePickerWheelDemo, "date-time-picker", "Full wheel & time input", ["label"];
   field_basic => FieldBasicDemo(zh), "field", "Description and error", ["input"];

@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || ["carousel", "calendar"].includes(slug);
+          const touch = module === "dialog_form" || ["carousel", "calendar", "date-picker"].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
@@ -253,6 +253,22 @@ async function runApp(cwd, module, features, recipe) {
         await page.getByRole("listbox", { name: "月" }).press("ArrowDown");
         await expect(page.getByRole("status")).toContainText("2026-12-01");
       }
+    } else if (module === "date_picker_basic" || module === "date_picker_input") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const trigger = page.locator("[aria-haspopup=dialog]");
+      const typed = module === "date_picker_input";
+      if (typed) await page.getByLabel("开始日期").fill("02/29/2028");
+      else await expect(trigger).toHaveText("选择日期");
+      await trigger.press("Enter");
+      const stop = page.locator('[role=gridcell][tabindex="0"]');
+      await expect(stop).toBeFocused();
+      await expect(stop).toHaveAttribute("data-date", typed ? "2028-02-29" : "2026-10-15");
+      await page.getByRole("button", { name: "下个月" }).click();
+      await expect(stop).toHaveAttribute("data-date", typed ? "2028-03-29" : "2026-11-15");
+      await stop.press("Enter");
+      await expect(page.getByRole("dialog")).toBeHidden();
+      if (typed) await expect(page.getByLabel("开始日期")).toHaveValue("03/29/2028");
+      else await expect(trigger).toHaveText("2026-11-15");
     } else if (module === "carousel_basic" || module === "carousel_vertical") {
       await page.setViewportSize({ width: 320, height: 568 });
       const dots = page.locator("button[aria-current]");
