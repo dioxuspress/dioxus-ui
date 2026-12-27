@@ -33,6 +33,7 @@ rsx! {
 
 使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。
 在 `UiDensity::Compact` 下，中号 NativeSelect 和 Input 均高 32 像素。选项菜单仍由系统绘制。
+WebKit 也可能沿用系统圆角。如需精确控制触发器的圆角，请使用 Select。
 
 ## 无障碍说明
 

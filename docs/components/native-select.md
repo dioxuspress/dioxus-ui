@@ -67,7 +67,8 @@ option `selected` to keep the select controlled. Other attributes, such as
 With the development components and stylesheet, put
 `data-dxui-surface="raised"` on a wrapper.
 A medium NativeSelect matches Input at 32 px under `UiDensity::Compact`.
-The native option picker still belongs to the platform.
+The native option picker still belongs to the platform. WebKit may also
+draw its own corners. Use Select for full control of the trigger shape.
 
 ## Accessibility Notes
 

@@ -110,3 +110,10 @@ in the form until navigation. Local WebKit touch checks at 320, 375,
   the picker indicator. Keep platform rendering and disclose the limit.
   Revisit when a native select with `appearance: auto` passes the same
   14 px computed-radius probe as the neighboring Input on WebKit.
+
+After the height fix Chromium and WebKit both computed 64, 96 and
+128 px across all three densities and both finishes. An explicit
+`min-h-11` measured 44 px. The live WebKit preview stayed at 64 px
+when switching to Touch. The scoped field fixture still costs 5,327
+gzip bytes. Using extra utilities only in the Rust test had increased
+that figure by 13 bytes because Tailwind scans the test module too.

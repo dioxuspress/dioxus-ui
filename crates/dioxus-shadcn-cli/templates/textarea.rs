@@ -1,6 +1,6 @@
 //! Textarea: a styled multi-line text field.
-use super::density::{density_control_class, use_density, with_density};
-use super::utils::{classes, merge_classes};
+use super::density::{use_density, with_density};
+use super::utils::{UiDensity, classes, merge_classes};
 use dioxus::prelude::*;
 
 /// Minimum height and text scale of a [`Textarea`].
@@ -122,7 +122,9 @@ pub fn Textarea(
   #[props(extends = GlobalAttributes, extends = textarea)] attributes: Vec<Attribute>,
 ) -> Element {
   let mut composing = use_signal(|| false);
-  let merged_user = with_density(density_control_class(use_density()), &class);
+  // All sizes already exceed the Touch floor. A second min-height would replace theirs.
+  let merged_user =
+    if use_density() == UiDensity::Touch { with_density("min-w-11", &class) } else { class };
   let class = if size == TextareaSize::Md && variant == TextareaVariant::Default {
     textarea_class(invalid, &merged_user)
   } else {

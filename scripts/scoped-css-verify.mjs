@@ -87,7 +87,8 @@ async function checkFields(css, html) {
     for (const index of [1, 2, 3, 5]) assert.deepEqual(summary[index], summary[0]);
     assert.notEqual(summary[6][1], summary[0][1]);
     assert.equal(summary[0][2], "none");
-    assert.equal(await compact.locator("textarea").first().evaluate((node) => node.offsetHeight), 96);
+    assert.deepEqual(await rows.evaluateAll((nodes) =>
+      nodes.map((row) => row.querySelector("textarea").offsetHeight)), [96, 96, 96]);
     assert.equal(await compact.locator("select:disabled").evaluate((node) => getComputedStyle(node).paddingTop), "0px");
     assert.equal(await main.evaluate((node) => node.scrollWidth), 320);
     const rings = [];

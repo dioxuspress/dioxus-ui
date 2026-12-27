@@ -704,6 +704,7 @@ async function checkThemePreview(page) {
       await density.selectOption(value);
       await expect(name).toHaveCSS("height", height);
       await expect(preview.locator("select")).toHaveCSS("height", height);
+      await expect(preview.locator("textarea")).toHaveCSS("min-height", "64px");
     }
     const round = article.getByRole("button", { name: "14 px", exact: true });
     await round.press("Enter");

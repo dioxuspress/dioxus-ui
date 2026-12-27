@@ -108,6 +108,10 @@ pub(super) fn ThemePreview(zh: bool, mut preset: Signal<&'static str>) -> Elemen
           DensityProvider { density: density(), ProjectForm { zh } }
         }
       }
+      p { class: "mt-3 text-sm text-muted-foreground",
+        if zh { "部分浏览器会为原生选择框保留系统圆角。" }
+        else { "Some browsers keep their own corners on native selects." }
+      }
     }
   }
 }

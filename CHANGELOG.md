@@ -30,6 +30,8 @@ for commit messages.
 
 ### Fixed
 
+- Touch respects Textarea's 64, 96 and 128 px minimum heights in all
+  themes. Override with a `min-h-*` class to request a shorter field.
 - Builds with Select or Combobox and no modal components no longer
   compile an unused modal Escape check.
 - Input, Checkbox and DataTableRow skip color transitions under reduced

@@ -47,7 +47,9 @@ text, and the app passes it back as `value`. Other attributes, such as
 With the development components and stylesheet, put
 `data-dxui-surface="raised"` on a wrapper.
 Textarea uses the same corner radius, border and focus colors as Input.
-Compact keeps the multiline height. Invalid fields retain destructive colors.
+Invalid fields retain destructive colors. Across all finishes and densities,
+Sm, Md and Lg keep their 64, 96 and 128 px minimum heights. Touch previously
+replaced these with 44 px. Use `class: "min-h-11"` to request that minimum.
 
 ## Accessibility Notes
 

@@ -1,8 +1,8 @@
 //! Textarea: a styled multi-line text field.
 
-use crate::density::{density_control_class, use_density, with_density};
+use crate::density::{use_density, with_density};
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 
 /// Minimum height and text scale of a [`Textarea`].
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -123,7 +123,9 @@ pub fn Textarea(
   #[props(extends = GlobalAttributes, extends = textarea)] attributes: Vec<Attribute>,
 ) -> Element {
   let mut composing = use_signal(|| false);
-  let merged_user = with_density(density_control_class(use_density()), &class);
+  // All sizes already exceed the Touch floor. A second min-height would replace theirs.
+  let merged_user =
+    if use_density() == UiDensity::Touch { with_density("min-w-11", &class) } else { class };
   let class = if size == TextareaSize::Md && variant == TextareaVariant::Default {
     textarea_class(invalid, &merged_user)
   } else {
@@ -183,6 +185,29 @@ pub fn Textarea(
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn touch_preserves_multiline_sizes_and_user_overrides() {
+    use crate::DensityProvider;
+
+    fn app() -> Element {
+      rsx! {
+        DensityProvider { density: UiDensity::Touch,
+          Textarea { size: TextareaSize::Sm }
+          Textarea {}
+          Textarea { size: TextareaSize::Lg }
+          Textarea { class: "min-h-11" }
+        }
+      }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    assert_eq!(html.matches("min-w-11").count(), 4, "{html}");
+    for class in ["min-h-16", "min-h-24", "min-h-32", "min-h-11"] {
+      assert_eq!(html.matches(class).count(), 1, "{html}");
+    }
+  }
 
   #[test]
   fn textarea_class_adds_invalid_state() {
