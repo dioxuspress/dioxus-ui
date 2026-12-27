@@ -93,7 +93,10 @@ export async function run(dioxus) {
   }
   if (locksScroll) lockScroll();
   scope.addEventListener("keydown", onKeyDown);
-  (scope.querySelector("[data-dxui-autofocus]") ?? focusables()[0] ?? scope).focus();
+  // A user may have reached a control during the opening frame.
+  if (!scope.contains(document.activeElement)) {
+    (scope.querySelector("[data-dxui-autofocus]") ?? focusables()[0] ?? scope).focus();
+  }
   await new Promise((resolve) => {
     const observer = new MutationObserver(() => {
       if (!scope.isConnected || scope.hidden) {

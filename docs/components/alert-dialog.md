@@ -70,7 +70,8 @@ rsx! {
 - The overlay never dismisses an alert dialog.
 - `AlertDialogCancel` and `AlertDialogAction` run their `onclick` and then
   close it.
-- Opening focuses the element marked `data-dxui-autofocus`, such as a
+- If focus has already moved inside during opening, keep it there.
+  Otherwise focus the element marked `data-dxui-autofocus`, such as a
   keyboard-managed Calendar day, otherwise the first focusable element, or the
   content itself.
 - Tab and Shift+Tab wrap inside the content while it is open, skipping

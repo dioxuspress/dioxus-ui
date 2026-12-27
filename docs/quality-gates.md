@@ -824,6 +824,10 @@ the matching entry point and follows the reference links. It also checks
 an initial `#api` fragment and 200% CSS zoom at 640 px. The two
 `verify:example-installs -- --run` modes now select Touch for `dialog_form`
 and require the standalone trigger to respect the selected minimum height.
+Focus Save during the opening frame and press Enter after initial focus
+settles. Check that Save keeps focus until activation and focus returns
+to the trigger. The site exercises the same timing on Cancel in the
+Alert Dialog transfer form.
 
 The navigation check exercises all nine Dialog, AlertDialog, Drawer and
 Sheet demos. At 320 px it checks labels, focus, draft retention, action

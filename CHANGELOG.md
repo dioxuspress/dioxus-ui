@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Dialog, Alert Dialog, Drawer and Sheet keep focus on a control
+  reached during the opening frame. Refresh `modal_focus.rs` in copies.
+
 - Short Toolbar actions and toggles keep all four corners of the
   44 px Touch target. Check custom positioning and `::after` styles.
   Refresh `toolbar.rs` in source copies and rebuild Tailwind.

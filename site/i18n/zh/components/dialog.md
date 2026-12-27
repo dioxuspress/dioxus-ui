@@ -58,7 +58,7 @@ rsx! {
 - 当启用了 `dismiss.escape_key` 时，在内容区域按下 `Escape` 会关闭对话框。
 - 当启用了 `dismiss.outside_pointer` 时，点击遮罩层（overlay）会关闭对话框。默认值 `DismissBehavior::dialog_default()` 将该项保持关闭。
 - `DialogClose` 始终会关闭对话框。
-- 打开时会优先聚焦标记了 `data-dxui-autofocus` 的元素（例如由键盘管理的 `Calendar` 日期格），否则聚焦第一个可聚焦元素，若均不存在则聚焦内容容器本身。
+- 打开期间若焦点已移入面板，会保留当前位置。否则优先聚焦标记了 `data-dxui-autofocus` 的元素（例如由键盘管理的 `Calendar` 日期格），否则聚焦第一个可聚焦元素，若均不存在则聚焦内容容器本身。
 - 打开期间，`Tab` 与 `Shift+Tab` 会在内容区域内部循环移动焦点，并跳过 `tabindex="-1"` 的元素。
 - 关闭对话框或将内容从组件树中移除时，焦点会恢复到打开前聚焦的元素，除非焦点已经主动移到了内容区域之外的其他控件。
 

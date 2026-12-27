@@ -9,6 +9,7 @@ import {
   accessibilityViolations,
   checkButtonGroupEdges,
   checkEarlyDialogClose,
+  focusEarlyDialogAction,
   hitGrid,
   launchBrowser,
   lowContrastText,
@@ -2328,9 +2329,10 @@ async function checkAlertLanguage(page) {
   await slug.press("Escape");
   await expect(open).toBeFocused();
   await toggle.click();
-  await transfer.getByRole("button", { name: "Transfer workspace" }).press("Enter");
+  await focusEarlyDialogAction(transfer.getByRole("button", { name: "Transfer workspace" }));
   await expect(panel.getByLabel("Workspace slug")).toHaveValue("acme-pro");
-  await panel.getByRole("button", { name: "Cancel" }).press("Enter");
+  await expect(panel.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(transfer.getByRole("status")).toHaveText("Status: transfer cancelled");
   await toggle.click();
   await expect(transfer.getByRole("status")).toHaveText("状态：已取消转移");

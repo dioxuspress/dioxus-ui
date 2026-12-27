@@ -10,6 +10,23 @@ import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import { chromium, expect } from "@playwright/test";
 
+// Both forms put an input before the action. Move to the action before
+// the modal's deferred autofocus runs, then let the keyboard activate it.
+export async function focusEarlyDialogAction(trigger) {
+  await trigger.evaluate(async (opener) => {
+    opener.focus();
+    opener.click();
+    await new Promise(requestAnimationFrame);
+    const panel = document.getElementById(opener.getAttribute("aria-controls"));
+    if (!panel || panel.hidden || document.activeElement !== opener) throw new Error("Missed the opening frame");
+    const action = panel.querySelector("button");
+    action.focus();
+    if (document.activeElement !== action) throw new Error("Could not focus the action");
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+}
+
 // Queue dismissal before the modal's first focus frame, without racing
 // separate browser commands. The rename form has a Save button inside.
 export async function checkEarlyDialogClose(trigger, outside) {

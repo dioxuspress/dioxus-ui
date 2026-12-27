@@ -116,3 +116,19 @@ Keep the lock, Tab trap and restoration paths intact. Use the same
 early focus test for the site and both standalone installs. Check
 activation with the keyboard without refocusing the button. Repeat
 the full site suite with the normal focus assertions intact.
+
+## Verification
+
+The new assertion failed on the previous build with Cancel inactive.
+On the fixed build, all five opening-frame probes per engine kept
+focus on the button. Chromium passed the updated transfer scenario
+ten times and the original `checkAlertLanguage` from `ed87c0f1`
+another twenty times. Source copies need the new `modal_focus.rs`.
+The change is shared by Dialog, Alert Dialog, Sheet and Drawer.
+
+The final optimized site's referenced assets measured 1,574,197
+bytes at gzip level 9, up 7,660 bytes (0.49%) over `ef748e25`.
+The total includes 1,510,602 bytes of WASM, 40,061 of CSS and
+23,534 of JavaScript. These measurements include the bilingual
+reference text. They do not measure the cost of an individual
+component. Physical devices and native WebViews were not tested.
