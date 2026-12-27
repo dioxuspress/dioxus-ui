@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M240).
-- Next: M240.3, Drawer and Sheet previews and optimized Pages checks.
+- Active plan: 3 of 3 tasks complete (M240).
+- Next: No active tasks remain in M240. See the
+  [M241 data display review](docs/roadmap.md#next-candidate-for-m241).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
@@ -50,9 +51,20 @@ from `5b9dd26c` and the [completion criteria](#completion-criteria).
     identifiers, Escape, explicit cancellation and focus restoration.
     Both open alerts passed axe at 320 px. Site tests, host and WASM
     Clippy and both modes of `npm run verify:example-installs` passed.
-- TODO M240.3 Localize the two Drawer and two Sheet demos.
+- DONE M240.3 Localize the two Drawer and two Sheet demos.
   - Check actions, accessible names, sides, filtering and narrow layouts.
     Run the nine isolated demos and the optimized Pages suite.
+  - DONE (`2a0cbefe`). Cancel first reopened at 360 instead of 350.
+    The focus and state checks now pass, including the two 0.11.0
+    Drawer apps. The nine demos passed both clipboard install modes
+    and [18 published version builds](docs/rfcs/0095-bilingual-overlay-examples.md#published-version-check).
+    `npm run verify:site-pages` first expected English on a Chinese
+    route. The corrected check and `npm run verify:site` on the same
+    optimized artifact passed 117 routes, 182 examples, 468 narrow
+    layouts and 33 presets on six pages. All 685 workspace tests,
+    Clippy, template parity, registry, generated fixtures,
+    `npm run verify` and `npm run verify:motion` passed. WebKit and
+    Chromium ran on macOS. No physical device checks.
 
 ## Previous plan
 
