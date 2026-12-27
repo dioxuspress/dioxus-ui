@@ -828,6 +828,67 @@ async function checkThemePreview(page) {
   console.log("Local theme preview passed for all presets, EN/ZH forms and keyboard controls");
 }
 
+async function checkDataTableLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/data-table?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const users = article.locator('[data-example-module="data_table_users"] [data-site-example-preview]');
+  const rows = users.locator("tbody tr");
+  const sort = users.getByRole("button", { name: "Age" });
+  await sort.press("Enter");
+  await expect(rows.first()).toContainText("Grace Hopper");
+  await users.getByLabel("Filter names").fill("aDa");
+  await expect(rows).toHaveCount(1);
+  await users.getByRole("checkbox", { name: "Select Ada Lovelace" }).press("Space");
+  await expect(rows.first()).toHaveAttribute("data-selected", "true");
+  await toggle.click();
+  const query = users.getByLabel("按姓名筛选");
+  await expect(query).toHaveValue("aDa");
+  await expect(users.getByRole("checkbox", { name: "选择 Ada Lovelace" })).toBeChecked();
+  await expect(users.getByRole("columnheader", { name: "年龄" })).toHaveAttribute("aria-sort", "descending");
+  await expect(users.getByRole("status")).toHaveText("已选 1 行，共 4 行");
+  await query.fill("无人匹配");
+  await expect(users.getByRole("status")).toContainText("没有匹配的用户");
+  await toggle.click();
+  await expect(users.getByRole("status")).toContainText("No matching users");
+  await users.getByLabel("Filter names").clear();
+  await expect(rows).toHaveCount(4);
+  await expect(rows.first()).toContainText("Grace Hopper");
+  await expect(rows.last()).toHaveAttribute("data-selected", "true");
+  await expect(users.getByRole("status")).toHaveText("1 of 4 rows selected");
+
+  const states = article.locator('[data-example-module="data_table_states"] [data-site-example-preview]');
+  const button = (name) => states.getByRole("button", { name, exact: true });
+  const releaseWidth = () => states.getByRole("table").evaluate(({ parentElement: box }) =>
+    box.scrollWidth - box.clientWidth);
+  assert.equal(await releaseWidth(), 0, "all release columns fit at 320px");
+  await expect(button("Previous")).toBeDisabled();
+  await button("Next").press("Enter");
+  await button("Hide date").press("Enter");
+  await button("Loading").press("Enter");
+  await toggle.click();
+  await expect(states.getByRole("status")).toHaveText("正在加载发布文件…");
+  await expect(button("下一页")).toHaveCount(0);
+  await button("空状态").press("Enter");
+  await expect(states.getByRole("status")).toHaveText("暂无发布记录");
+  await button("数据").press("Enter");
+  await expect(button("数据")).toHaveAttribute("aria-pressed", "true");
+  await expect(states.getByRole("status")).toHaveText("第 2 页，共 3 页");
+  await expect(states.locator("tbody tr").first()).toContainText("v0.6.7");
+  await expect(states.getByRole("columnheader")).toHaveText(["版本", "状态", "大小"]);
+  await button("显示日期").press("Enter");
+  assert.equal(await releaseWidth(), 0, "all Chinese release columns fit at 320px");
+  await button("隐藏大小").press("Enter");
+  await button("下一页").press("Enter");
+  await expect(button("下一页")).toBeDisabled();
+  await expect(states.locator("tbody tr")).toHaveCount(1);
+  await toggle.click();
+  await expect(states.getByRole("columnheader")).toHaveText(["Version", "Status", "Published"]);
+  await expect(states.getByRole("status")).toHaveText("Page 3 of 3");
+  await expect(states.getByRole("cell", { name: "2026-10-14" })).toBeVisible();
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1208,6 +1269,7 @@ async function run() {
       await checkDialogLanguage(navigation);
       await checkAlertLanguage(navigation);
       await checkPanelLanguage(navigation);
+      await checkDataTableLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

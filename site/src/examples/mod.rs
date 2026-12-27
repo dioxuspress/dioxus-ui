@@ -245,8 +245,8 @@ examples! {
   chart_revenue => ChartRevenueDemo, "chart", "Area and line";
   chart_traffic => ChartTrafficDemo, "chart", "Donut";
   chart_bar => ChartBarDemo, "chart", "Bar chart with tooltip", ["button"];
-  data_table_users => DataTableUsersDemo, "data-table", "Filter, sort, and select", ["checkbox", "input"];
-  data_table_states => DataTableStatesDemo, "data-table", "Pagination and states", ["button"];
+  data_table_users => DataTableUsersDemo(zh), "data-table", "Filter, sort, and select", ["checkbox", "input"];
+  data_table_states => DataTableStatesDemo(zh), "data-table", "Pagination and states", ["button"];
   empty_projects => EmptyProjectsDemo, "empty", "No projects", ["button"];
   empty_search => EmptySearchDemo, "empty", "No search results", ["badge", "button"];
   empty_permission => EmptyPermissionDemo, "empty", "Access restricted", ["button"];

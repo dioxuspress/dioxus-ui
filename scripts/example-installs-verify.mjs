@@ -250,15 +250,19 @@ async function runApp(cwd, module, features, recipe) {
       await expect(rows).toHaveCount(4);
       await expect(rows.first()).toContainText("Ada Lovelace");
       if (customize) await checkCustomization(page, module);
-      await page.getByRole("button", { name: "Age" }).click();
+      await page.getByRole("button", { name: "年龄" }).click();
       await expect(rows.first()).toContainText("Grace Hopper");
-      await page.getByLabel("Filter names").fill("ada");
+      await page.getByLabel("按姓名筛选").fill("ada");
       await expect(rows).toHaveCount(1);
-      const checkbox = page.getByRole("checkbox", { name: "Select Ada Lovelace" });
+      const checkbox = page.getByRole("checkbox", { name: "选择 Ada Lovelace" });
       await expect(checkbox).toHaveCSS("appearance", "none");
       await checkbox.click();
       await expect(rows.first()).toHaveAttribute("data-selected", "true");
-      await expect(page.getByText("1 of 4 row(s) selected")).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText("已选 1 行，共 4 行");
+      await page.getByLabel("按姓名筛选").fill("张");
+      await expect(page.getByRole("status")).toContainText("没有匹配的用户");
+      await page.getByLabel("按姓名筛选").clear();
+      await expect(rows.last()).toHaveAttribute("data-selected", "true");
     } else {
       await expect(page.locator("#main > *").first()).toBeVisible();
     }

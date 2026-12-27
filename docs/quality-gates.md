@@ -193,7 +193,7 @@ example, append its module name after `--clipboard`.
 The two languages must have identical manifests, features and source.
 For demos marked `(zh)` only the Chinese Web entry adds `zh: true`.
 Both calls compile in isolation. The Web check runs the last recipe
-copied, so it exercises the Chinese controls in the Dialog demos.
+copied, so it exercises the Chinese controls in Dialog and DataTable.
 
 Use `npm run verify:example-installs -- --copy` for the source path.
 It builds the local CLI and runs `dxui init` and `dxui add` in a separate

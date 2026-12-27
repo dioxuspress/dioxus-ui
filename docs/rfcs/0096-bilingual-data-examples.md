@@ -50,3 +50,18 @@ dependency and keep these demos self-contained. No external writes.
    changes and reset each flow. Verify all eight isolated examples in
    both modes, the optimized Pages build under strict CSP, light and
    dark themes, and the workspace gates. Record cost and platform limits.
+
+## DataTable measurements
+
+The original English interaction passed through sort, filter and selection
+but the Chinese filter lookup failed. With a local paragraph the text
+remains 14 px with a 20 px line height and weight 400 in Chromium at
+320 px. Both the light and dark computed colors match the original
+helper. The selection count includes rows hidden by the current filter.
+Changing the view to Loading or Empty hides page and column controls
+until the reader returns to Data.
+
+Keeping dates on one line initially hid 94 px of the English release
+table at 320 px. Shorter headings and 4 px horizontal padding below
+the small breakpoint fit all four columns into 260 px in both languages
+on macOS. The scroll container remains available for wider content.

@@ -4453,6 +4453,11 @@
       opacity: 0%;
     }
   }
+  @media (width < 40rem) {
+    .max-sm\:\[\&_\:is\(th\,td\)\]\:px-1 :is(th, td) {
+      padding-inline: var(--spacing);
+    }
+  }
   .\[\&_\:not\(pre\)\>code\]\:rounded :not(pre) > code {
     border-radius: 0.25rem;
   }
