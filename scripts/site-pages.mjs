@@ -19,7 +19,7 @@ function pages() {
   const list = [
     ["", "dioxus-shadcn", "Accessible Rust components for Dioxus 0.7 and Tailwind CSS v4. Copy the source or enable individual Cargo features.", "components/dialog"],
     ["docs/getting-started", "Installation", "Install the CLI and set up Tailwind for copied source or a crate dependency.", "components/button"],
-    ["docs/theming", "Theming", "Customize semantic colors, dark mode and theme presets.", "components/theme-controller"],
+    ["docs/theming", "Theming", "Try 33 theme presets on an editable form. Customize density, corners and raised controls.", "components/theme-controller"],
     ["blocks", "Blocks", "Build screens with reusable Dioxus components and their dependencies.", "blocks/settings"],
     ["404.html", "Page not found", "This page does not exist. Browse the component catalog or check the address.", ""],
   ];

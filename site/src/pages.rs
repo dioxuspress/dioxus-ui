@@ -11,6 +11,8 @@ use crate::examples::EXAMPLES;
 use crate::highlight::highlight_html;
 use crate::i18n::{self, SiteLang, use_site_lang};
 
+mod theme_preview;
+
 const H1: &str = "text-3xl font-bold tracking-normal";
 const H2: &str = "mt-10 border-b border-border pb-2 text-xl font-semibold";
 const LEAD: &str = "mt-2 text-lg text-muted-foreground";
@@ -447,17 +449,19 @@ pub fn GettingStarted() -> Element {
 #[component]
 pub fn Theming() -> Element {
   let zh = use_site_lang()() == SiteLang::Zh;
+  let mut preset = use_signal(|| "nord");
 
   rsx! {
     article { "data-site-page": "theming",
       h1 { class: H1, if zh { "主题定制" } else { "Theming" } }
       p { class: LEAD,
         if zh {
-          "所有组件均通过 shadcn/ui 语义化颜色令牌着色，重定义令牌即可一键统一切换全站视觉风格。"
+          "在同一张表单上试用 33 套主题。调整只影响预览，切换主题会保留填写的内容。"
         } else {
-          "Components color through the shadcn/ui semantic tokens, so redefining a token restyles every component."
+          "Try 33 presets on one form. Your edits stay in place and the rest of the site keeps its theme."
         }
       }
+      theme_preview::ThemePreview { zh, preset }
       h2 { class: H2, if zh { "语义化颜色令牌" } else { "Tokens" } }
       if zh {
         p { class: P,
@@ -544,7 +548,19 @@ pub fn Theming() -> Element {
             "data-theme": theme.name,
             class: "rounded-lg border border-border bg-background p-4 text-foreground",
             div { class: "flex items-baseline justify-between gap-2",
-              h3 { class: "font-semibold", "{theme.title}" }
+              h3 {
+                button {
+                  class: "min-h-9 font-semibold underline decoration-current/40 underline-offset-4 hover:decoration-current",
+                  r#type: "button",
+                  "aria-label": if zh { "预览 {theme.title}" } else { "Preview {theme.title}" },
+                  onclick: move |_| {
+                    preset.set(theme.name);
+                    #[cfg(target_arch = "wasm32")]
+                    crate::focus_section("preview-preset");
+                  },
+                  "{theme.title}"
+                }
+              }
               span { class: "text-xs text-muted-foreground",
                 if theme.dark {
                   if zh { "深色" } else { "dark" }

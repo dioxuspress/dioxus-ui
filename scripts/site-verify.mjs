@@ -659,6 +659,79 @@ async function checkSearch(browser) {
   console.log("Keyboard, IME and touch search passed with retained theme, language and install mode");
 }
 
+async function checkThemePreview(page) {
+  for (const zh of [false, true]) {
+    await page.setViewportSize(zh ? { width: 320, height: 740 } : viewport);
+    const article = await visit(page, "/docs/theming?lang=" + (zh ? "zh" : "en"));
+    const menu = article.getByLabel(zh ? "预设主题" : "Preset", { exact: true });
+    const preview = article.locator("[data-site-theme-preview]");
+    const name = preview.getByLabel(zh ? "项目名称" : "Project name");
+    const density = article.getByLabel(zh ? "密度" : "Density", { exact: true });
+    const raised = article.getByRole("switch", { name: zh ? "立体外观" : "Raised" });
+    const header = page.locator("#site-theme");
+    await expect(menu).toBeInViewport();
+    assert.deepEqual(await menu.locator("option").evaluateAll((nodes) => nodes.map((n) => n.value).sort()), presets);
+    await expect(menu).toHaveValue("nord");
+    await expect(name).toBeInViewport();
+    await header.selectOption("dark");
+    await name.fill("白鹭 / Egret");
+    await preview.locator("textarea").fill("Notes");
+    await preview.locator("select").selectOption("public");
+    const palette = (target) => target.evaluate((node) => {
+      const css = getComputedStyle(node);
+      return [css.backgroundColor, css.color, css.getPropertyValue("--primary"), css.colorScheme];
+    });
+    for (const preset of zh ? ["dracula"] : presets) {
+      await menu.selectOption(preset);
+      await expect(preview).toHaveAttribute("data-theme", preset);
+      const reference = article.locator(`[data-site-presets] [data-theme="${preset}"]`);
+      assert.deepEqual(await palette(preview), await palette(reference), preset);
+      if (artifact && !navigationOnly && !pr && !zh) {
+        await settle(page);
+        assert.deepEqual(await page.evaluate(lowContrastText), [], preset);
+        assert.deepEqual(await accessibilityViolations(page), [], preset);
+      }
+      await expect(header).toHaveValue("dark");
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    }
+    await article.getByRole("button", { name: zh ? "预览 Acid" : "Preview Acid" }).press("Enter");
+    await expect(menu).toBeFocused();
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    await expect(menu).toHaveValue("acid");
+    await expect(header).toHaveValue("dark");
+    await expect(raised).toBeChecked();
+    for (const [value, height] of [["touch", "44px"], ["comfortable", "40px"], ["compact", "32px"]]) {
+      await density.selectOption(value);
+      await expect(name).toHaveCSS("height", height);
+      await expect(preview.locator("select")).toHaveCSS("height", height);
+    }
+    const round = article.getByRole("button", { name: "14 px", exact: true });
+    await round.press("Enter");
+    await expect(name).toHaveCSS("border-radius", "14px");
+    await raised.press("Space");
+    await expect(name).toHaveCSS("height", "40px");
+    await expect(name).toHaveCSS("border-radius", "14px");
+    await expect(preview.locator("textarea")).toHaveValue("Notes");
+    await expect(preview.locator("select")).toHaveValue("public");
+    await article.getByRole("button", { name: zh ? "重置外观" : "Reset appearance" }).press("Enter");
+    await expect(raised).toBeChecked();
+    await expect(menu).toHaveValue("nord");
+    await expect(density).toHaveValue("comfortable");
+    await expect(name).toHaveCSS("border-radius", "10px");
+    await expect(name).toHaveValue("白鹭 / Egret");
+    await preview.getByRole("button", { name: zh ? "预览项目" : "Preview project" }).press("Enter");
+    await expect(preview).toContainText("白鹭 / Egret");
+    await expect(preview).toContainText("Notes");
+    await preview.getByRole("button", { name: zh ? "编辑项目" : "Edit project" }).press("Enter");
+    await expect(name).toHaveValue("白鹭 / Egret");
+    await expect(preview.locator("select")).toHaveValue("public");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await header.selectOption("system");
+  }
+  await page.setViewportSize(viewport);
+  console.log("Local theme preview passed for all presets, EN/ZH forms and keyboard controls");
+}
+
 async function checkExampleLayout(page) {
   const article = await visit(page, "/components/dialog?lang=en");
   await expect(article.getByRole("group", { name: "Example installation" })).toHaveCount(1);
@@ -843,6 +916,7 @@ async function run() {
       await checkHome(browser);
       const navigation = await context.newPage();
       const navErrors = await watchSite(navigation);
+      await checkThemePreview(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

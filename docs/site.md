@@ -16,6 +16,15 @@ link to the working example. When adding a component, add its diagram in
 [gallery.rs](../site/src/gallery.rs) and check both layouts with
 `npm run verify:site -- --navigation`. See [RFC 0092](rfcs/0092-site-showcase.md).
 
+On **Theming**, edit the project name, visibility and description, then
+compare presets, density, corners and the raised finish. Choose a name in
+the swatch catalog to return to the form with that palette. **Preview project**
+shows the draft. **Edit project** returns to the fields. **Reset appearance**
+restores Nord, default density, automatic corners and the raised finish
+without clearing your text. The example keeps its state only while the
+page is mounted. The header controls the site's saved preference separately.
+See [RFC 0093](rfcs/0093-raised-fields-and-theme-preview.md).
+
 Press Ctrl+K or Cmd+K to find components, blocks or examples in either
 language. The first live example opens above the installation reference.
 Choose **Crate** or **Source copy** once at the top. This choice follows
