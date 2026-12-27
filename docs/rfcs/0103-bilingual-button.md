@@ -41,3 +41,9 @@ Check the optimized site, theme layouts, contrast and gzip size. Run
 the clipboard recipes as individual Web apps under strict CSP using
 the crate and CLI copies. Repeat against published 0.11.0. Keep the
 Button feature and generated template independent of the examples.
+
+At `f22cac61` the first two demos fit at 320, 375 and 640 px with
+100%, 125%, 150% and 200% root font sizes in all three densities.
+At 320 px and 200%, the unchanged icon grid takes 237 px in a 206 px
+preview. At 150%, the full-width label overflows its height. Include
+both conditions in the icon layout check.

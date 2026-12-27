@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M248).
-- Next: M248.1
+- Active plan: 1 of 2 tasks complete (M248).
+- Next: M248.2
 - Previous plan: 4 of 4 tasks complete (M247).
 - Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
@@ -40,8 +40,13 @@
 Follow [RFC 0103](docs/rfcs/0103-bilingual-button.md) from `511c51fe`
 and the [completion criteria](#completion-criteria).
 
-- TODO M248.1 Show the active variant and size in both languages.
+- DONE M248.1 Show the active variant and size in both languages.
   - Check enum values, accessible names, icon counts and disabled state.
+  - DONE (`f22cac61`). The Secondary status was absent on the baseline.
+    Chromium and WebKit passed the navigation case, including one item
+    and three items. The four verify:example-installs apps passed under
+    strict CSP. Chrome and WebKit each passed 162 simulated icon taps.
+    Both Clippy targets, site tests and npm run verify:docs passed.
 - TODO M248.2 Connect the icon actions to a local project.
   - Verify download contents, finite loading, reduced motion and both installs.
 
