@@ -137,8 +137,10 @@ clear policies, preset clicks, native input and change events, and commit
 counts across Enter and blur.
 Touch checks sample the center, four edge midpoints and four corners of a
 44 px target inset by 1 px, then tap each point for both ColorPicker sizes,
-all three NumberInput sizes and enabled radios on both axes. Disabled
-radios still have to own their nine points and arrows must skip them.
+all three NumberInput sizes, enabled radios on both axes and adjacent
+Carousel indicators. The last and first dots must select their own
+slides. Disabled radios still have to own their nine points and arrows
+must skip them.
 Chromium intercepts the native color click
 before it opens an OS dialog.
 

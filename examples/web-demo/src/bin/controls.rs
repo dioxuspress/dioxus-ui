@@ -1,8 +1,9 @@
 //! Interactive cases for scripts/controls-verify.mjs, also built from CLI copies.
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  ColorPicker, ColorPickerSize, ColorSwatchOption, DensityProvider, NavigationOrientation,
-  NumberInput, NumberInputSize, RadioGroup, RadioGroupItem, TextRotate, UiDensity,
+  Carousel, CarouselIndicator, ColorPicker, ColorPickerSize, ColorSwatchOption, DensityProvider,
+  NavigationOrientation, NumberInput, NumberInputSize, RadioGroup, RadioGroupItem, TextRotate,
+  UiDensity,
 };
 
 fn main() {
@@ -70,6 +71,11 @@ fn TouchFields() -> Element {
             size,
             value: quantity(),
             on_value_change: move |next| quantity.set(next),
+          }
+        }
+        Carousel { count: 3, class: "flex", "aria-label": "Steps",
+          for index in 0..3 {
+            CarouselIndicator { key: "{index}", index, "aria-label": "Step {index + 1}" }
           }
         }
         div { class: "grid gap-8 py-4",

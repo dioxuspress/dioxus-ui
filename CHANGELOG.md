@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Carousel indicators reserve their 44 px targets under Touch. Check
+  narrow rows for wrapping and remove redundant spacing. Region and
+  slide role descriptions now accept translated overrides in SSR.
+  Update `carousel.rs` in existing copies and rebuild Tailwind.
 - Touch adds a 28 px default gap between RadioGroup items in either
   direction. Explicit gaps still win. Checkout reserves space for the
   shipping choices so pressing Standard cannot select Express below it.

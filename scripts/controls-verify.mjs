@@ -12,7 +12,7 @@ import { buildDocsCatalog, sourceCopies } from "./docs-catalog-builder.mjs";
 function copyFixture(root) {
   const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
   dxui("init");
-  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group");
+  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group", "carousel");
   // Use the same self-contained HTML. The dx fallback imports Google Fonts.
   copyFileSync("examples/web-demo/index.html", join(root, "index.html"));
   writeFileSync(join(root, "Cargo.toml"), `[package]
@@ -32,6 +32,7 @@ wasm-bindgen = "0.2"
     /use dioxus_shadcn::\{[^}]+\};/,
     `mod components;
 use components::ui::{
+  carousel::{Carousel, CarouselIndicator},
   color_picker::{ColorPicker, ColorPickerSize, ColorSwatchOption}, density::DensityProvider,
   number_input::{NumberInput, NumberInputSize}, radio_group::{NavigationOrientation, RadioGroup, RadioGroupItem},
   text_rotate::TextRotate, utils::UiDensity,
@@ -226,7 +227,7 @@ async function checkTouch(page) {
   await page.setViewportSize({ width: 390, height: 844 });
   const fields = page.locator("#targets");
   const controls = fields.locator("input, button:enabled");
-  await expect(controls).toHaveCount(19);
+  await expect(controls).toHaveCount(22);
   const heights = () => fields.locator("input[type=text]").evaluateAll(
     (inputs) => inputs.map((el) => el.parentElement.getBoundingClientRect().height),
   );
@@ -234,6 +235,11 @@ async function checkTouch(page) {
   await page.locator("#touch").click();
   await expect(fields.locator("button").first()).toHaveCSS("min-height", /4[48]px/);
   await tapTargets(page, fields, controls);
+  const dots = fields.getByRole("region", { name: "Steps" }).getByRole("button");
+  await expect(dots.last()).toHaveAttribute("aria-current", "true");
+  await dots.first().tap();
+  await expect(dots.first()).toHaveAttribute("aria-current", "true");
+  await expect(dots.first()).toHaveCSS("width", "8px");
   for (const group of await fields.getByRole("radiogroup").all()) {
     const disabled = group.getByRole("radio", { name: "Disabled" });
     await expect(disabled).toBeDisabled();
@@ -244,6 +250,7 @@ async function checkTouch(page) {
   }
   await page.locator("#touch").click();
   await expect(fields.getByRole("radiogroup").first()).toHaveCSS("gap", "8px");
+  await expect(dots.first()).toHaveCSS("margin", "0px");
   await expect.poll(heights).toEqual([32, 40, 28, 32, 40]);
 }
 

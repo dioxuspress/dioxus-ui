@@ -81,7 +81,16 @@ rsx! {
 
 ## Accessibility Notes
 
+In the development version, Touch reserves 18 px on every side of
+each 8 px indicator. Adjacent centers stay at least 44 px apart in
+a flex row or column. Explicit margin classes still win. On 0.11.0,
+pass `class: "m-4.5 shrink-0"` to each indicator under Touch. Four
+indicators and two buttons need 264 px before gaps. Put the indicators
+on their own line when space is tight.
+
 The root uses region semantics with `aria-roledescription="carousel"`. Items
 use slide group semantics. Previous and next controls are native buttons with
 disabled state. Apps should name the region and each slide, such as "2 of 5", through
-`aria-label`, and name each indicator.
+`aria-label`, and name each indicator. Pass localized `aria-roledescription`
+values on `Carousel` and `CarouselItem`. The development version also
+replaces the default descriptions in server-rendered HTML.
