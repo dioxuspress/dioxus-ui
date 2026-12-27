@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M242).
-- Next: No active tasks remain in M242. See the
-  [M243 field review](docs/roadmap.md#next-candidate-for-m243).
+- Active plan: 0 of 3 tasks complete (M243).
+- Next: M243.1, correct the username boundary and localize Field and Label.
+- Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
@@ -29,6 +29,21 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M243 Bilingual fields
+
+Follow [RFC 0098](docs/rfcs/0098-bilingual-fields.md) from `b45c9739`
+and the [completion criteria](#completion-criteria).
+
+- TODO M243.1 Correct the username boundary and localize Field and Label.
+  - Check whitespace, raw drafts, label activation, errors and switch state.
+- TODO M243.2 Synchronize Validator hints with native validity in both languages.
+  - Check valid, invalid and neutral states, descriptions and both Web installs.
+- TODO M243.3 Localize InputGroup and InputOtp and keep their controls reachable.
+  - Check Clear, handle edits, OTP focus, filtering, progress and Touch layout.
+    Verify the five examples, published installs, workspace and optimized site.
+
+## Previous plan
 
 ### M242 Bilingual forms and tabs
 
@@ -63,8 +78,6 @@ from `08c69f32` and the [completion criteria](#completion-criteria).
     covered 576 layouts and 36 axe and contrast cases after interaction.
     [Results and limits](docs/rfcs/0097-bilingual-forms-and-tabs.md#tabs-and-narrow-layouts)
     include the site size change and the lack of physical device tests.
-
-## Previous plan
 
 ### M241 Bilingual data examples
 
