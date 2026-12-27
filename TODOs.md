@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M238–M239).
-- Next: No active tasks remain in M238–M239. See the
-  [M240 localization review](docs/roadmap.md#next-candidate-for-m240).
+- Active plan: 0 of 3 tasks complete (M240).
+- Next: M240.1, Dialog previews and standalone installs.
+- Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
@@ -26,6 +26,23 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M240 Bilingual overlay examples
+
+Follow [RFC 0095](docs/rfcs/0095-bilingual-overlay-examples.md)
+from `5b9dd26c` and the [completion criteria](#completion-criteria).
+
+- TODO M240.1 Localize the three Dialog demos and their Web entries.
+  - Verify retained draft and density, copy feedback, close buttons,
+    isolated installs and the pasted application in both modes.
+- TODO M240.2 Localize both AlertDialog demos and their outcomes.
+  - Verify cancellation, validation, confirmation, focus return and
+    language changes with a partially entered identifier.
+- TODO M240.3 Localize the two Drawer and two Sheet demos.
+  - Check actions, accessible names, sides, filtering and narrow layouts.
+    Run the nine isolated demos and the optimized Pages suite.
+
+## Previous plan
 
 ### M238 Overlay appearance
 
@@ -65,8 +82,6 @@ from `91c4dceb` and the [completion criteria](#completion-criteria).
     [measurements](docs/rfcs/0094-overlay-appearance-and-motion.md#theme-preview).
     Workspace tests (685), Clippy, `npm run verify` and CSS checks passed.
     The dx 0.7.12 message with Dioxus 0.7.10 remains nonfatal.
-
-## Previous plan
 
 ### M237 Raised fields and theme preview
 
