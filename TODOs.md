@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 5 tasks complete (M241).
-- Next: M241.3b, early modal dismissal and final acceptance.
+- Active plan: 5 of 5 tasks complete (M241).
+- Next: No active tasks remain in M241. See the
+  [M242 form and tab review](docs/roadmap.md#next-candidate-for-m242).
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
@@ -49,14 +50,17 @@ from `cdd24587` and the [completion criteria](#completion-criteria).
     The revised `verify:site` keyboard and width cases passed in
     Chromium and WebKit at 320 px. The Chromium fade check, site
     tests, Clippy, CSS, catalog and Tailwind checks passed.
-- TODO M241.3 Make the three Empty demos bilingual and reversible.
+- DONE M241.3 Make the three Empty demos bilingual and reversible.
   - Check local outcomes and keyboard controls. Verify all eight
     examples in both install modes and the optimized Pages build.
-  - Implemented (`f88b8008`). The old Create action had no result.
+  - DONE (`f88b8008`). The old Create action had no result.
     All eight isolated clipboard checks in both modes, 16 published
     Web builds, both published DataTable apps, the workspace and the
-    static Pages checks passed. Final acceptance depends on the
+    static Pages checks passed. M241.3a and M241.3b resolved the
     [two browser findings](docs/rfcs/0096-bilingual-data-examples.md#empty-actions-and-additional-findings).
+    The final site passed 576 narrow preview checks and 30 contrast
+    and axe checks after interaction. Both published metrics apps
+    passed Tab focus and last-column visibility. No physical devices.
 - DONE M241.3a Make the regional metrics keyboard scrollable.
   - Test real horizontal keyboard scrolling at 320 px and audit axe
     in both themes. Keep the example compatible with 0.11.0.
@@ -64,9 +68,17 @@ from `cdd24587` and the [completion criteria](#completion-criteria).
     Chromium and WebKit now reach the last column using arrow keys.
     Both clipboard modes, CSS, Tailwind, catalog and the two-theme
     axe and contrast checks at 320, 375 and 1366 px passed.
-- TODO M241.3b Restore modal focus on close before initial focus.
+- DONE M241.3b Restore modal focus on close before initial focus.
   - Cover both dismissal paths, outside focus and scroll locks in the
     crate and copied code. Repeat the optimized Pages and workspace checks.
+  - DONE (`a4385b97`). The opening-frame close lost focus five times
+    in five trials. Both modes of `npm run verify:example-installs`
+    with `--run dialog_form` passed. All 685 workspace tests, Clippy,
+    registry, template parity, generated fixtures, `npm run verify`,
+    `verify:motion` and all 59 `verify:csp` fixtures passed. The
+    optimized `verify:site-pages` and `verify:site` runs covered 117
+    routes, a 404, 182 examples, 468 narrow route visits and all 33
+    presets on six pages. Chromium and WebKit passed early dismissal.
 
 ## Previous plan
 
