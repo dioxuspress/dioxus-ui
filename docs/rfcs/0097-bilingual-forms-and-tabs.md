@@ -52,3 +52,18 @@ needed for these examples if both installation checks pass.
    Run both installation modes for the eight examples, check published
    Web recipes, run workspace and optimized Pages checks under strict CSP,
    and record the measured cost and test limits.
+
+## Textarea results
+
+Four Chinese characters now fail the minimum. The form keeps the raw
+draft on failure and displays the trimmed text on success. A second
+empty submission removes the old receipt. Editing either of the two
+auxiliary textareas used to lose the draft when its placeholder changed.
+Both now bind the draft and the language switch test verifies the values.
+
+The 320 px check exercises the 11/12 and 140/141 boundaries, all three
+Chinese presets, a long unbroken receipt and the English reset. Chromium
+passed the supplementary character `𠮷` and the existing fade and motion
+opt-out checks. On this Mac, Chromium 149 headless also crashed on a
+plain HTML textarea containing U+1F600. WebKit passed the same boundary
+and interaction tests using that emoji.

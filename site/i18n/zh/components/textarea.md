@@ -23,6 +23,10 @@ rsx! {
 
 `Textarea` 是受控组件。每次触发 `input` 事件时，都会以最新文本调用 `on_value_change`，由应用将其回传给 `value`。其他属性（如 `id`、`name`、`rows` 和 `aria-describedby`）会透传至底层 `textarea` 元素。
 
+计数器和反馈表单都用 `chars().count()` 计数。每个 Unicode 标量值计为一个字符，
+组合附加符号也会单独计数。反馈表单去掉首尾空白后检查是否达到 12 个字符。
+提交结果只在本地显示，不会发送到服务器。
+
 ## 立体外观
 
 使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。

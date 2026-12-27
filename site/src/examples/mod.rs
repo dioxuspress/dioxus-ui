@@ -151,8 +151,8 @@ examples! {
   slider_range => SliderRangeDemo, "slider", "Price range", ["label"];
   switch_basic => SwitchBasicDemo, "switch", "States", ["label"];
   switch_settings => SwitchSettingsDemo, "switch", "Notification settings", ["badge", "label"];
-  textarea_basic => TextareaBasicDemo, "textarea", "Character count", ["label"];
-  textarea_form => TextareaFormDemo, "textarea", "Feedback form with validation", ["button", "label"];
+  textarea_basic => TextareaBasicDemo(zh), "textarea", "Character count", ["label"];
+  textarea_form => TextareaFormDemo(zh), "textarea", "Feedback form with validation", ["button", "label"];
   alert_dialog_confirm => AlertDialogConfirmDemo(zh), "alert-dialog", "Confirm deletion", ["button"];
   alert_dialog_input => AlertDialogInputDemo(zh), "alert-dialog", "Typed confirmation", ["button", "input", "label"];
   combobox_search => ComboboxSearchDemo, "combobox", "Search", ["label"];

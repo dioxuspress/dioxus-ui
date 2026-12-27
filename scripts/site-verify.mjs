@@ -985,6 +985,65 @@ async function checkEmptyLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkTextareaLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/textarea?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const form = article.locator('[data-example-module="textarea_form"] [data-site-example-preview]');
+  const note = form.getByRole("textbox");
+  const submit = form.getByRole("button", { name: "Submit feedback" });
+  const receipt = form.getByRole("status");
+  for (const draft of ["abcd", "测试字符", "   ", "abcdefghijk", "汉".repeat(11), "  文𠮷123456789  "]) {
+    await note.fill(draft);
+    await submit.press("Enter");
+    await expect(note).toHaveAttribute("aria-invalid", "true");
+    await expect(note).toHaveValue(draft);
+    await expect(receipt).toHaveCount(0);
+  }
+  const message = article.getByLabel("Message", { exact: true });
+  await article.getByLabel("Soft compact note").fill("draft");
+  await article.getByLabel("Ghost large editor").fill("笔记");
+  await message.fill("𠮷".repeat(140));
+  await expect(message).toHaveAttribute("aria-invalid", "false");
+  await message.fill("𠮷".repeat(140) + "文");
+  await expect(message).toHaveAttribute("aria-invalid", "true");
+  await toggle.click();
+  await expect(article.getByLabel("留言", { exact: true })).toHaveAccessibleDescription("141 / 140");
+  await expect(article.getByLabel("简短备注")).toHaveValue("draft");
+  await expect(article.getByLabel("编辑区")).toHaveValue("笔记");
+  await expect(note).toHaveAccessibleName("版本反馈");
+  await expect(note).toHaveValue("  文𠮷123456789  ");
+  await expect(note).toHaveAccessibleDescription(/至少输入 12 个字符/);
+  const send = form.getByRole("button", { name: "提交反馈" });
+  for (const text of ["abcdefghijkl", "汉".repeat(12), "文𠮷1234567890", "x".repeat(100)]) {
+    await note.fill("  " + text + "\n");
+    await expect(note).toHaveAttribute("aria-invalid", "false");
+    await send.press("Enter");
+    await expect(send).toBeFocused();
+    await expect(note).toHaveValue("");
+    await expect(receipt).toHaveText("已提交：“" + text + "”");
+    assert.ok(await form.evaluate((node) => node.scrollWidth <= node.clientWidth));
+  }
+  await send.press("Enter");
+  await expect(receipt).toHaveCount(0);
+  let draft;
+  for (const index of [1, 2, 3]) {
+    await form.getByRole("button", { name: "示例 " + index }).press("Enter");
+    await expect(note).toHaveValue(/\p{Script=Han}/u);
+    draft = await note.inputValue();
+    await send.press("Enter");
+    await expect(receipt).toContainText(draft);
+  }
+  await toggle.click();
+  await expect(receipt).toHaveText('Sent: "' + draft + '"');
+  await form.getByRole("button", { name: "Preset 1" }).press("Enter");
+  await expect(receipt).toHaveCount(0);
+  await form.getByRole("button", { name: "Clear" }).press("Enter");
+  await expect(note).toHaveValue("");
+  await expect(note).toHaveAttribute("aria-invalid", "false");
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1371,6 +1430,7 @@ async function run() {
       await checkDataTableLanguage(navigation);
       await checkTableLanguage(navigation);
       await checkEmptyLanguage(navigation);
+      await checkTextareaLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
