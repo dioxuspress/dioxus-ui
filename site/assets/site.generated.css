@@ -935,6 +935,9 @@
   .w-2\.5 {
     width: calc(var(--spacing) * 2.5);
   }
+  .w-2\/3 {
+    width: calc(2 / 3 * 100%);
+  }
   .w-3 {
     width: calc(var(--spacing) * 3);
   }
@@ -946,6 +949,9 @@
   }
   .w-4 {
     width: calc(var(--spacing) * 4);
+  }
+  .w-4\/5 {
+    width: calc(4 / 5 * 100%);
   }
   .w-5 {
     width: calc(var(--spacing) * 5);
@@ -1168,6 +1174,9 @@
   }
   .basis-36 {
     flex-basis: calc(var(--spacing) * 36);
+  }
+  .basis-52 {
+    flex-basis: calc(var(--spacing) * 52);
   }
   .basis-56 {
     flex-basis: calc(var(--spacing) * 56);
@@ -2013,6 +2022,12 @@
   .bg-muted-foreground {
     background-color: var(--muted-foreground);
   }
+  .bg-muted-foreground\/30 {
+    background-color: var(--muted-foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+    }
+  }
   .bg-muted-foreground\/40 {
     background-color: var(--muted-foreground);
     @supports (color: color-mix(in lab, red, red)) {
@@ -2521,6 +2536,10 @@
   }
   .text-\[clamp\(2\.25rem\,9vw\,3\.75rem\)\] {
     font-size: clamp(2.25rem, 9vw, 3.75rem);
+  }
+  .leading-3 {
+    --tw-leading: calc(var(--spacing) * 3);
+    line-height: calc(var(--spacing) * 3);
   }
   .leading-5 {
     --tw-leading: calc(var(--spacing) * 5);

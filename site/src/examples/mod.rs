@@ -114,7 +114,7 @@ examples! {
   button_variants => ButtonVariantsDemo, "button", "Variants";
   button_sizes => ButtonSizesDemo, "button", "Sizes and states";
   button_icons => ButtonIconsDemo, "button", "Icons, loading, and full width";
-  button_group_basic => ButtonGroupBasicDemo, "button-group", "Orientation";
+  button_group_basic => ButtonGroupBasicDemo(zh), "button-group", "Orientation";
   command_palette => CommandPaletteDemo, "command", "Command palette";
   command_dialog => CommandDialogDemo, "command", "Dialog command palette", ["button", "dialog", "kbd"];
   kbd_shortcuts => KbdShortcutsDemo, "kbd", "Shortcuts";

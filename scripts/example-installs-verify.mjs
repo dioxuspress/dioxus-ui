@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || ["carousel", "calendar", "date-picker", "join", "date-time-picker"].includes(slug);
+          const touch = module === "dialog_form" || ["carousel", "calendar", "date-picker", "join", "button-group", "date-time-picker"].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
@@ -256,6 +256,14 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("listitem")).toHaveText(["Dialog"]);
       await page.getByRole("button", { name: "清空" }).click();
       await expect(page.getByLabel("筛选组件")).toBeFocused();
+    } else if (module === "button_group_basic") {
+      const center = page.getByRole("button", { name: "居中" });
+      await expect(center).toHaveCSS("min-height", "44px");
+      await center.click();
+      await page.getByRole("button", { name: "撤销" }).click();
+      await expect(page.getByRole("status")).toHaveCSS("text-align", "left");
+      await page.getByRole("button", { name: "重做" }).click();
+      await expect(center).toHaveAttribute("aria-pressed", "true");
     } else if (module === "calendar_month" || module === "calendar_wheel") {
       await page.setViewportSize({ width: 320, height: 640 });
       const grid = page.getByRole("grid");

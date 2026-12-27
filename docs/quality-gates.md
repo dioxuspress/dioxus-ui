@@ -767,6 +767,12 @@ returns to Compact. For standalone Touch installs, run
 `npm run verify:example-installs -- --run carousel_basic carousel_vertical`
 and repeat with `--copy`.
 
+On Join, check search and pagination across a language change, clearing
+the live filter and pressing near a page boundary. On Button Group check
+the alignment, undo and redo history and starting a new branch. Run
+`npm run verify:example-installs -- --run join_items join_vertical button_group_basic`
+and repeat with `--copy` for the three standalone Touch examples.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium

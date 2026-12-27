@@ -31,3 +31,8 @@ roving-focus semantics. `ButtonGroupItem` takes `onclick`, and other button
 attributes, such as `aria-pressed` and `aria-label`, pass through. The group
 reports its orientation as `data-orientation` only, since `role="group"` does
 not support `aria-orientation`.
+
+In the live example, choose Center and Right, then Undo. Redo restores
+Right. Choosing Left instead starts a new history branch. Clear history
+keeps the current alignment. The example owns these commands, so a
+standalone button group needs no history dependency.

@@ -1651,6 +1651,45 @@ async function checkJoinLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkButtonGroupLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/button-group?lang=en");
+  await article.locator("[data-site-density-controls] button").last().click();
+  const view = article.locator("[data-site-example-preview]");
+  const button = (name) => view.getByRole("button", { name, exact: true });
+  const pressed = view.getByRole("button", { pressed: true });
+  const sample = view.getByRole("status");
+  await button("Right").click();
+  await button("Undo").click();
+  await expect(pressed).toHaveText("Left");
+  await expect(button("Undo")).toBeDisabled();
+  await button("Redo").press("Enter");
+  await button("Right").press("Space");
+  await button("Center").click();
+  await button("Undo").click();
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(view.getByRole("group", { name: "文本对齐" })).toBeVisible();
+  await expect(view.getByRole("group", { name: "操作历史" })).toBeVisible();
+  await expect(pressed).toHaveText("右对齐");
+  await expect(sample).toHaveCSS("text-align", "right");
+  await button("重做").click();
+  await expect(sample).toHaveCSS("text-align", "center");
+  await button("撤销").click();
+  await button("撤销").click();
+  await expect(pressed).toHaveText("左对齐");
+  await expect(button("撤销")).toBeDisabled();
+  await button("居中").click();
+  await expect(button("重做")).toBeDisabled();
+  await button("右对齐").click();
+  await button("撤销").click();
+  await button("清空历史").click();
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(pressed).toHaveText("Center");
+  await expect(sample).toHaveCSS("text-align", "center");
+  for (const name of ["Undo", "Redo", "Clear history"]) await expect(button(name)).toBeDisabled();
+  await page.setViewportSize(viewport);
+}
+
 async function checkCalendarLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/calendar?lang=en");
@@ -2287,6 +2326,7 @@ async function run() {
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
       await checkJoinLanguage(navigation);
+      await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);
       await checkDateTimeLanguage(navigation);
