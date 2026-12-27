@@ -513,6 +513,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0093: Raised Fields and a Local Theme Preview](docs/rfcs/0093-raised-fields-and-theme-preview.md)
 - [RFC 0094: Overlay Appearance and Motion](docs/rfcs/0094-overlay-appearance-and-motion.md)
 - [RFC 0095: Bilingual Overlay Examples](docs/rfcs/0095-bilingual-overlay-examples.md)
+- [RFC 0096: Bilingual Data Examples](docs/rfcs/0096-bilingual-data-examples.md)
 
 ## Verification Shortcuts
 

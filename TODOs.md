@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M240).
-- Next: No active tasks remain in M240. See the
-  [M241 data display review](docs/roadmap.md#next-candidate-for-m241).
+- Active plan: 0 of 3 tasks complete (M241).
+- Next: M241.1, bilingual DataTable interactions.
+- Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
@@ -27,6 +27,23 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M241 Bilingual data examples
+
+Follow [RFC 0096](docs/rfcs/0096-bilingual-data-examples.md)
+from `cdd24587` and the [completion criteria](#completion-criteria).
+
+- TODO M241.1 Localize DataTable controls and feedback.
+  - Check selection, filtering, sort order, hidden columns and page
+    state across languages. Test both customized Web installs.
+- TODO M241.2 Localize the three Table demos and member actions.
+  - Check values, accessible names, motion and horizontal scrolling
+    in both languages at 320 px.
+- TODO M241.3 Make the three Empty demos bilingual and reversible.
+  - Check local outcomes and keyboard controls. Verify all eight
+    examples in both install modes and the optimized Pages build.
+
+## Previous plan
 
 ### M240 Bilingual overlay examples
 
@@ -65,8 +82,6 @@ from `5b9dd26c` and the [completion criteria](#completion-criteria).
     Clippy, template parity, registry, generated fixtures,
     `npm run verify` and `npm run verify:motion` passed. WebKit and
     Chromium ran on macOS. No physical device checks.
-
-## Previous plan
 
 ### M238 Overlay appearance
 

@@ -134,6 +134,7 @@ Read in this order:
 127. [RFC 0093: Raised Fields and a Local Theme Preview](rfcs/0093-raised-fields-and-theme-preview.md)
 128. [RFC 0094: Overlay Appearance and Motion](rfcs/0094-overlay-appearance-and-motion.md)
 129. [RFC 0095: Bilingual Overlay Examples](rfcs/0095-bilingual-overlay-examples.md)
+130. [RFC 0096: Bilingual Data Examples](rfcs/0096-bilingual-data-examples.md)
 127. [TODO Plan](../TODOs.md)
 
 ## Project Principles

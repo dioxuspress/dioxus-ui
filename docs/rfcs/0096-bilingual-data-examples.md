@@ -1,0 +1,52 @@
+# RFC 0096: Bilingual Data Examples
+
+- Baseline: `cdd24587`, Dioxus 0.7.10, published consumers on 0.11.0
+- Work: [M241](../../TODOs.md#m241-bilingual-data-examples)
+
+## Findings
+
+On the M240 Pages build at 320 × 568, the eight DataTable, Table and
+Empty previews keep English controls or headings in Chinese. Selecting
+Ada, filtering and switching languages preserves her selection but
+shows “1 of 4 row(s) selected” in both languages. A miss leaves a blank
+table body. Loading and empty results still offer pagination. The
+release and member tables have 342 and 546 pixels of content inside
+260 pixels of available width. The page itself fits.
+
+Create project has no handler. Both search actions set the same flag
+and the result promises 100 components. The catalog already has 102.
+
+## Design for this version
+
+Use [RFC 0095](0095-bilingual-overlay-examples.md) and one source per
+example. The language selects labels. Keep row IDs, versions, names,
+dates, money and measurements stable. Preserve the exact query and
+store selection by ID. Show the sort direction and count across all
+rows even if the selection is filtered out. Give a failed search a
+visible message. Preserve page and hidden columns through a change of
+language or display mode. Only show pagination for actual data.
+
+The published `DataTableSelectedCount` owns its English sentence.
+Try a local status paragraph with the same two typography classes.
+Compare the computed styles and run both 0.11.0 installation modes.
+Revisit the library surface if the example requires new dependencies
+or fails either `npm run verify:example-installs -- --run data_table_users`
+or its `--copy` counterpart due to the label. Keep the CLI templates
+and existing public APIs unchanged if the paragraph works.
+
+Keep table scrolling local. Check the last cells and actions at 320 px.
+Give each member action a distinct name and retain the existing motion
+check. Show reversible local actions in Empty, avoid a live catalog
+dependency and keep these demos self-contained. No external writes.
+
+## Acceptance
+
+1. Exercise the two DataTable demos in both languages. Sort, select,
+   filter to zero and recover. Change pages, hide columns and visit
+   the loading and empty views. Check both customized installation modes.
+2. Check the three Table demos in both languages. Preserve identifiers,
+   numeric values, status and motion. Reach the final column at 320 px.
+3. Exercise all three Empty demos with the keyboard across language
+   changes and reset each flow. Verify all eight isolated examples in
+   both modes, the optimized Pages build under strict CSP, light and
+   dark themes, and the workspace gates. Record cost and platform limits.
