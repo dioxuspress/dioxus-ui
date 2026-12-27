@@ -176,7 +176,6 @@ fn CodeBlock(
 pub fn Home() -> Element {
   let lang = use_site_lang()();
   let zh = lang == SiteLang::Zh;
-  let count: usize = CATEGORIES.iter().map(|category| category.components.len()).sum();
 
   rsx! {
     article { "data-site-page": "home",
@@ -243,29 +242,7 @@ pub fn Home() -> Element {
           }
         }
       }
-      h2 { class: "{H2} scroll-mt-16", id: "catalog", tabindex: "-1",
-        if zh { "{count} 个组件" } else { "{count} components" }
-      }
-      div { class: "mt-6 grid gap-4 sm:grid-cols-2",
-        for category in CATEGORIES {
-          section {
-            key: "{category.id}",
-            class: "rounded-md border border-border bg-card p-4 text-card-foreground",
-            h3 { class: "font-semibold", "{i18n::category_label(lang, category.id, category.label)}" }
-            ul { class: "mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm",
-              for component in category.components {
-                li { key: "{component.slug}",
-                  Link {
-                    class: "text-muted-foreground hover:text-foreground hover:underline",
-                    to: Route::ComponentPage { slug: component.slug.to_string() },
-                    "{i18n::component_title(lang, component.slug, component.title)}"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
+      crate::gallery::Gallery {}
     }
   }
 }

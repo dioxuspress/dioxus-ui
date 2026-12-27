@@ -479,6 +479,42 @@ async function checkEvalRefused(browser) {
   }
 }
 
+async function checkGallery(page, zh, activate) {
+  const { catalog } = buildDocsCatalog();
+  const gallery = page.locator("[data-site-gallery]");
+  const links = gallery.getByRole("link");
+  const filter = gallery.getByRole("combobox", { name: zh ? "组件分类" : "Component category" });
+  const checkRoutes = async (items) => {
+    await expect(links).toHaveCount(items.length);
+    assert.deepEqual(await links.evaluateAll((nodes) => nodes.map((a) => a.pathname).sort()),
+      items.map(({ slug }) => "/components/" + slug).sort());
+  };
+  await checkRoutes(catalog);
+  const drawings = await links.locator('svg[aria-hidden="true"]').evaluateAll((nodes) => nodes.map((svg) => {
+    const { x, y, width, height } = svg.getBBox();
+    const box = svg.viewBox.baseVal;
+    return width > 0 && height > 0 && x >= 0 && y >= 0 && x + width <= box.width && y + height <= box.height
+      ? svg.innerHTML : null;
+  }));
+  assert.ok(!drawings.includes(null), "blank or clipped thumbnail");
+  assert.equal(new Set(drawings).size, catalog.length, "one distinct diagram per component");
+  await expect(links.locator("button, input, a, [tabindex]")).toHaveCount(0);
+  await filter.selectOption("overlays");
+  const overlays = catalog.filter((item) => item.category === "overlays");
+  await checkRoutes(overlays);
+  const list = gallery.getByRole("button", { name: zh ? "列表视图" : "List view" });
+  await activate(list);
+  await expect(list).toHaveAttribute("aria-pressed", "true");
+  await checkRoutes(overlays);
+  await expect(links.locator("svg")).toHaveCount(0);
+  await filter.selectOption("all");
+  await checkRoutes(catalog);
+  await activate(gallery.getByRole("button", { name: zh ? "网格视图" : "Grid view" }));
+  await expect(links.locator("svg")).toHaveCount(catalog.length);
+  await activate(gallery.getByRole("link", { name: zh ? "Dialog 对话框" : "Dialog", exact: true }));
+  await expect(page.locator('[data-component="dialog"]')).toBeVisible();
+}
+
 async function checkHome(browser) {
   for (const touch of [false, true]) {
     const page = await browser.newPage({ hasTouch: touch, viewport: touch ? { width: 320, height: 740 } : viewport });
@@ -541,6 +577,7 @@ async function checkHome(browser) {
       await activate(home.getByRole("link", { name: zh ? "浏览组件" : "Browse components" }));
       await expect(home.locator("#catalog")).toBeFocused();
       await expect(home.locator("#catalog")).toBeInViewport({ ratio: 1 });
+      await checkGallery(page, zh, activate);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
     }
     assert.deepEqual(errors, []);
