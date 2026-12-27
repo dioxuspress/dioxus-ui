@@ -253,9 +253,9 @@ examples! {
   progress_upload => ProgressUploadDemo, "progress", "Upload", ["button", "label"];
   progress_tones => ProgressTonesDemo, "progress", "Semantic tones and sizes";
   progress_steps => ProgressStepsDemo, "progress", "Multi-metric storage quota", ["badge"];
-  table_invoices => TableInvoicesDemo, "table", "Invoices";
-  table_striped => TableStripedDemo, "table", "Striped and compact";
-  table_status => TableStatusDemo, "table", "Users with avatars and actions", ["avatar", "badge", "button"];
+  table_invoices => TableInvoicesDemo(zh), "table", "Invoices";
+  table_striped => TableStripedDemo(zh), "table", "Striped and compact";
+  table_status => TableStatusDemo(zh), "table", "Users with avatars and actions", ["avatar", "badge", "button"];
   typography_article => TypographyArticleDemo, "typography", "Article";
   alert_variants => AlertVariantsDemo, "alert", "Variants";
   alert_status => AlertStatusDemo, "alert", "Status";

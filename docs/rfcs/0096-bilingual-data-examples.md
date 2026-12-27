@@ -65,3 +65,19 @@ Keeping dates on one line initially hid 94 px of the English release
 table at 320 px. Shorter headings and 4 px horizontal padding below
 the small breakpoint fit all four columns into 260 px in both languages
 on macOS. The scroll container remains available for wider content.
+
+## Table layout
+
+The first translated invoice table passed the page width check but
+hid 11 px on the right at 320 px, including part of the last digit.
+Let payment methods wrap and reduce cell padding. On the member table
+keep the role under the name on small screens and in its own column
+from the small breakpoint. At 320 px the amount and action columns
+fit in both languages in Chromium and WebKit. The metrics table keeps
+its region IDs and units on one line. Its English content measures
+350 px in a 260 px scroll area. The browser check reaches the last
+value without moving the document horizontally.
+
+Each table has a caption and each Inspect button names its member.
+Selecting Grace and switching languages preserves the selection.
+The status fade still stops when reduced motion takes effect.

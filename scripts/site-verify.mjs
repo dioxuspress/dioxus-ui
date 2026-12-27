@@ -889,6 +889,53 @@ async function checkDataTableLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkTableLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/table?lang=zh");
+  const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  const invoices = preview("table_invoices");
+  const metrics = preview("table_striped");
+  const members = preview("table_status");
+  await expect(invoices.getByRole("table")).toHaveAccessibleName("最近的发票");
+  await expect(metrics.getByRole("table")).toHaveAccessibleName("区域性能指标");
+  await expect(members.getByRole("table")).toHaveAccessibleName("团队成员");
+  await expect(members.locator("tbody td:first-child")).toHaveText([
+    /AL\s*Ada Lovelace/, /GH\s*Grace Hopper/, /MH\s*Margaret Hamilton/,
+  ]);
+  await expect(invoices.locator("tbody tr").first().locator("td")).toHaveText(["INV001", "已付款", "信用卡", "$250.00"]);
+  await expect(metrics.getByRole("columnheader")).toHaveText(["区域", "可用率", "P95 延迟", "吞吐量"]);
+  await expect(members.locator("tbody tr").nth(1)).toContainText("审核中");
+  await expect(members.getByText("编译器负责人", { exact: true }).filter({ visible: true })).toHaveCount(1);
+  const inspect = members.getByRole("button", { name: "查看 Grace Hopper" });
+  await inspect.press("Enter");
+  await expect(inspect).toBeFocused();
+  await expect(members.getByRole("status")).toHaveText("已选成员：Grace Hopper");
+
+  for (const lang of ["zh", "en"]) {
+    if (lang === "en") await page.locator("[data-site-lang-toggle]").click();
+    for (const [root, value] of [[invoices, "$750.00"], [metrics, "198 req/s"], [members, lang === "zh" ? "查看" : "Inspect"]]) {
+      const table = root.getByRole("table");
+      if (root !== metrics) {
+        const overflow = await table.evaluate(({ parentElement: box }) => box.scrollWidth - box.clientWidth);
+        assert.equal(overflow, 0, lang + " amounts and member actions fit without scrolling");
+      }
+      const last = table.locator("td").last();
+      await expect(last).toHaveText(value);
+      await expect(table.locator("..")).toHaveCSS("overflow-x", "auto");
+      await table.evaluate(({ parentElement: box }) => box.scrollLeft = box.scrollWidth);
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport({ ratio: 0.99 });
+      assert.ok(await root.evaluate((node) => node.scrollWidth <= node.clientWidth));
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+  await expect(members.getByRole("status")).toHaveText("Selected member: Grace Hopper");
+  await members.getByRole("button", { name: "Inspect Margaret Hamilton" }).press("Enter");
+  await expect(members.getByRole("status")).toHaveText("Selected member: Margaret Hamilton");
+  await page.setViewportSize(viewport);
+  await expect(members.getByRole("cell", { name: "Compiler Lead", exact: true })).toBeVisible();
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1270,6 +1317,7 @@ async function run() {
       await checkAlertLanguage(navigation);
       await checkPanelLanguage(navigation);
       await checkDataTableLanguage(navigation);
+      await checkTableLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
