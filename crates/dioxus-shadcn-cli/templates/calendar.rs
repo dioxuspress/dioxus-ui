@@ -45,7 +45,7 @@ const CALENDAR_SELECT_BASE_CLASS: &str = "h-8 rounded-md border border-input bg-
 const CALENDAR_WHEEL_BASE_CLASS: &str =
   "inline-flex items-center gap-1 rounded-md border border-border bg-background p-2 text-foreground";
 const CALENDAR_WHEEL_COLUMN_BASE_CLASS: &str =
-  "relative h-48 w-16 overflow-hidden rounded-md select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "relative h-48 w-16 overflow-hidden rounded-md touch-pan-x touch-pinch-zoom select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const CALENDAR_WHEEL_ITEM_HEIGHT_PX: isize = 32;
 const CALENDAR_WHEEL_CENTER_OFFSET_PX: isize = 80;
 
@@ -458,6 +458,7 @@ pub fn CalendarWheelColumn(
   let class = calendar_wheel_column_class(&class);
   let mut wheel_acc = use_signal(|| 0.0_f64);
   let mut drag_start_y = use_signal(|| None::<f64>);
+  let mut dragged = use_signal(|| false);
 
   let emit_step = move |delta: isize| {
     if len == 0 {
@@ -491,6 +492,7 @@ pub fn CalendarWheelColumn(
         }
       },
       onpointerdown: move |event| {
+        dragged.set(false);
         drag_start_y.set(Some(event.client_coordinates().y));
       },
       onpointermove: move |event| {
@@ -499,13 +501,15 @@ pub fn CalendarWheelColumn(
           let diff = start_y - current_y;
           if diff.abs() >= 24.0 {
             let steps = (diff / 24.0).trunc() as isize;
-            drag_start_y.set(Some(current_y));
+            dragged.set(true);
+            drag_start_y.set(Some(start_y - steps as f64 * 24.0));
             emit_step(steps);
           }
         }
       },
       onpointerup: move |_| drag_start_y.set(None),
       onpointercancel: move |_| drag_start_y.set(None),
+      onpointerleave: move |_| drag_start_y.set(None),
       onkeydown: move |event| {
         let delta = match event.key() {
           Key::ArrowUp => Some(-1),
@@ -546,6 +550,11 @@ pub fn CalendarWheelColumn(
                 "data-selected": is_selected.to_string(),
                 class: item_class,
                 onclick: move |_| {
+                  // A click on the original option can follow a completed drag.
+                  if dragged() {
+                    dragged.set(false);
+                    return;
+                  }
                   if let Some(handler) = on_select {
                     handler.call(idx);
                   }

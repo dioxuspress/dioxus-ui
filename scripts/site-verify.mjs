@@ -1611,6 +1611,34 @@ async function checkCalendarLanguage(page) {
   await expect(monthWheel).toBeFocused();
   await monthWheel.press("ArrowUp");
   await expect(day(wheel, "2026-10-15")).toHaveAttribute("aria-selected", "true");
+  // A click on the original option can follow a drag. Release must
+  // preserve the value reached by the gesture.
+  await monthWheel.press("Home");
+  await monthWheel.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const currentMonth = monthWheel.locator('[aria-selected="true"]');
+  await expect(currentMonth).toHaveText("01");
+  await expect(currentMonth).toBeInViewport();
+  const column = await monthWheel.boundingBox();
+  const x = column.x + column.width / 2;
+  const y = column.y + column.height / 2;
+  const centered = () => expect.poll(async () => currentMonth.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const list = el.closest('[role=listbox]').getBoundingClientRect();
+    return Math.abs(box.top + box.height / 2 - list.top - list.height / 2) < 1;
+  })).toBe(true);
+  await centered();
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 53);
+  await expect(currentMonth).toHaveText("03");
+  await centered();
+  await page.mouse.up();
+  await expect(currentMonth).toHaveText("03");
+  await monthWheel.getByRole("option", { name: "04" }).click();
+  await expect(currentMonth).toHaveText("04");
+  await monthWheel.press("PageDown");
+  await monthWheel.press("ArrowDown");
+  await expect(currentMonth).toHaveText("10");
   for (const root of [month, wheel]) {
     const thirteenth = day(root, "2026-10-13");
     const box = await thirteenth.evaluate((el) => {

@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Date and time wheels keep the value reached by a drag on release.
+  Vertical swipes over a wheel move its selection. Update `calendar.rs`
+  in existing copies and rebuild Tailwind.
 - Calendar keyboard focus stays in the active grid. A repeated Home
   or End no longer steals focus on a later dropdown or wheel change.
   Update `calendar.rs` to pick up this fix in source copies.

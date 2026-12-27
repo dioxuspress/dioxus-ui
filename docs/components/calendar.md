@@ -75,6 +75,10 @@ Primitive helpers:
 
 ## Keyboard Behavior
 
+The development version of `CalendarWheelColumn` uses vertical swipes
+for selection. Start a page scroll outside the wheel. Dragging two
+steps and releasing keeps both steps. A new tap still picks an option.
+
 The visible month, focused date, and selected date stay controlled by the app.
 Pass `on_key_move` to every day to make the grid keyboard-managed:
 
