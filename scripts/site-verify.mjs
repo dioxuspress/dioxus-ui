@@ -1044,6 +1044,55 @@ async function checkTextareaLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkInputLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/input?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const work = article.locator("#input-validation-email");
+  const check = async (valid, hint) => {
+    assert.equal(await work.evaluate((el) => el.validity.valid), valid, await work.inputValue());
+    await expect(work).toHaveAttribute("aria-invalid", String(!valid));
+    await expect(work).toHaveAccessibleDescription(hint);
+  };
+  for (const address of ["@a.b", "a@b.c@d", "ada@dioxuspress", "a@b..c", "a@-b.dev", "a b@x.dev"]) {
+    await work.fill(address);
+    await check(false, /ada@dioxuspress.dev/);
+  }
+  await work.fill("ada+demo@docs.example.org");
+  await check(true, /valid format/i);
+  const search = article.locator("#input-icons-search");
+  const key = article.locator("#input-icons-secret");
+  await article.getByLabel("Document title", { exact: false }).fill("Design 笔记");
+  await search.fill("菜单");
+  await key.fill("sample-key");
+  await expect(key).toHaveAttribute("type", "password");
+  const reveal = article.getByRole("button", { name: "Show API key" });
+  await reveal.press("Enter");
+  await expect(key).toHaveAttribute("type", "text");
+  await toggle.click();
+  await expect(article.getByLabel("文档标题")).toHaveValue("Design 笔记");
+  await expect(article.getByLabel("已禁用")).toBeDisabled();
+  await expect(search).toHaveAccessibleName("快速搜索");
+  await expect(search).toHaveValue("菜单");
+  await expect(key).toHaveValue("sample-key");
+  await expect(key).toHaveAttribute("type", "text");
+  await article.getByRole("button", { name: "隐藏 API 密钥" }).press("Space");
+  await expect(article.getByRole("button", { name: "显示 API 密钥" })).toBeFocused();
+  await expect(key).toHaveAttribute("type", "password");
+  await expect(work).toHaveAccessibleName("工作邮箱");
+  await expect(work).toHaveValue("ada+demo@docs.example.org");
+  await check(true, /格式正确/);
+  await work.clear();
+  await check(true, /选填/);
+  await work.fill("ada@dioxuspress");
+  await check(false, /完整域名/);
+  await toggle.click();
+  await expect(work).toHaveValue("ada@dioxuspress");
+  await check(false, /full domain/);
+  await expect(key).toHaveValue("sample-key");
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1431,6 +1480,7 @@ async function run() {
       await checkTableLanguage(navigation);
       await checkEmptyLanguage(navigation);
       await checkTextareaLanguage(navigation);
+      await checkInputLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
