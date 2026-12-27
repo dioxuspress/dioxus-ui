@@ -2,9 +2,9 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow,
-  CalendarSelect, Carousel, CarouselIndicator, ColorPicker, ColorPickerSize, ColorSwatchOption,
-  DensityProvider, NavigationOrientation, NumberInput, NumberInputSize, RadioGroup, RadioGroupItem,
-  TextRotate, UiDensity,
+  CalendarSelect, CalendarWeekday, Carousel, CarouselIndicator, ColorPicker, ColorPickerSize,
+  ColorSwatchOption, DensityProvider, NavigationOrientation, NumberInput, NumberInputSize,
+  RadioGroup, RadioGroupItem, TextRotate, UiDensity, calendar_move_date,
 };
 
 fn main() {
@@ -76,7 +76,17 @@ fn TouchFields() -> Element {
           }
         }
         Calendar {
-          CalendarSelect { "aria-label": "Year", option { "2026" } }
+          CalendarSelect {
+            "aria-label": "Day", value: selected().to_string(),
+            onchange: move |event: FormEvent| {
+              if let Ok(day) = event.value().parse() {
+                selected.set(day);
+              }
+            },
+            for day in 1..=7 {
+              option { key: "{day}", value: "{day}", "{day}" }
+            }
+          }
           CalendarGrid { "aria-label": "November",
             CalendarHead {
               for day in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
@@ -88,6 +98,14 @@ fn TouchFields() -> Element {
                 CalendarDay {
                   key: "{day}", date: CalendarDate::unchecked(2026, 11, day),
                   selected: selected() == day,
+                  focused: selected() == day,
+                  on_key_move: move |key| {
+                    let date = CalendarDate::unchecked(2026, 11, day);
+                    let next = calendar_move_date(date, key, CalendarWeekday::Sunday);
+                    if next.month == 11 && next.day <= 7 {
+                      selected.set(next.day);
+                    }
+                  },
                   on_select: move |date: CalendarDate| selected.set(date.day),
                   "{day}"
                 }

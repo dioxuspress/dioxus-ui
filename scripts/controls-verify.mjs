@@ -32,7 +32,7 @@ wasm-bindgen = "0.2"
     /use dioxus_shadcn::\{[^}]+\};/,
     `mod components;
 use components::ui::{
-  calendar::{Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow, CalendarSelect},
+  calendar::{Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow, CalendarSelect, CalendarWeekday, calendar_move_date},
   carousel::{Carousel, CarouselIndicator},
   color_picker::{ColorPicker, ColorPickerSize, ColorSwatchOption}, density::DensityProvider,
   number_input::{NumberInput, NumberInputSize}, radio_group::{NavigationOrientation, RadioGroup, RadioGroupItem},
@@ -259,7 +259,17 @@ async function checkTouch(page) {
     expect(await grid.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   }
   await fields.evaluate((el) => el.style.removeProperty("width"));
-  await expect(fields.getByRole("combobox")).toHaveCSS("height", "44px");
+  const select = fields.getByRole("combobox");
+  await expect(select).toHaveCSS("height", "44px");
+  await days.last().press("Home");
+  await expect(days.first()).toBeFocused();
+  await days.first().press("Home");
+  await select.focus();
+  await select.selectOption("3");
+  await expect(days.nth(2)).toHaveAttribute("tabindex", "0");
+  await expect(select).toBeFocused();
+  await days.nth(2).press("ArrowLeft");
+  await expect(days.nth(1)).toBeFocused();
   const dots = fields.getByRole("region", { name: "Steps" }).getByRole("button");
   await expect(dots.last()).toHaveAttribute("aria-current", "true");
   await dots.first().tap();

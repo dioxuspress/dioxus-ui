@@ -68,6 +68,7 @@ rsx! {
 - `ArrowLeft` 和 `ArrowRight` 按天移动，`ArrowUp` 和 `ArrowDown` 按周移动，`Page Up` 和 `Page Down` 按月移动（配合 `Shift` 按年移动），`Home` 和 `End` 跳转到当周的起始日和结束日。`calendar_key_move` 公开了这一按键映射逻辑。
 - 按下导航键后，新变为 `focused` 的日期单元格会自动获取 DOM 焦点——无论 Dioxus 是复用了原有元素还是挂载了新元素（按日期设置 `key`）。在没有按键操作的情况下由应用代码直接修改 `focused` 不会移动 DOM 焦点，从而确保日历在渲染时绝不会抢占焦点。
 - 点击、`Enter` 和 `Space` 会携带当天日期调用 `on_select`。
+- 开发版的每个 `CalendarGrid` 各自处理键盘请求。在周首或周末重复按 `Home` 或 `End`，随后操作下拉框或滚轮时，焦点会保留在该控件上。脱离网格使用的日期按钮在同一应用内共享焦点请求。
 - `CalendarNavButton` 接收 `onclick` 以处理月份切换导航。
 - 源码拷贝（source-copy）模板包含 `CalendarKeyMove` 与 `calendar_key_move`，但不内置日期运算逻辑；自行构建网格的应用可使用自身的日期库应用移动偏移。
 - 移动到禁用日期上会导致目标变为无法接收焦点的禁用按钮；若有需要，请在应用逻辑中跳过禁用日期。

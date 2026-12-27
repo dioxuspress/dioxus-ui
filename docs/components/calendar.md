@@ -115,6 +115,9 @@ rsx! {
   Changing `focused` from app code without a key press does not move focus,
   so a calendar never steals focus on render.
 - Click, Enter, and Space call `on_select` with the day's date.
+- In the development version each `CalendarGrid` handles its own key
+  requests. Repeating Home or End leaves no pending move for a later
+  dropdown or wheel change. Standalone days share one fallback per app.
 - `CalendarNavButton` accepts `onclick` for month navigation.
 - Source-copy templates include `CalendarKeyMove` and `calendar_key_move` but
   not date arithmetic; apps that build the grid themselves apply the move with

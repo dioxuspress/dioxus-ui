@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Calendar keyboard focus stays in the active grid. A repeated Home
+  or End no longer steals focus on a later dropdown or wheel change.
+  Update `calendar.rs` to pick up this fix in source copies.
 - Calendar days and weekday headings stay inside their columns. Touch
   keeps days 44 px tall and narrows them when seven 44 px columns cannot
   fit. Calendar selects also use the Touch minimum. Update `calendar.rs`

@@ -1,7 +1,7 @@
 //! Calendar: styled parts for a month grid of dates, with month navigation and single
 //! or range selection that the app controls.
 use std::rc::Rc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use dioxus::core::provide_root_context;
 
 use super::utils::{UiDensity, classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
@@ -110,7 +110,8 @@ fn calendar_day_class(
 
 // Set when a day handles a navigation key, and taken by the day that becomes
 // focused next, whether Dioxus reuses its element or mounts a new one.
-static CALENDAR_FOCUS_PENDING: AtomicBool = AtomicBool::new(false);
+#[derive(Clone, Copy)]
+struct CalendarFocusPending(Signal<bool>);
 
 /// Maps a key on a focused day to a calendar move: arrows move by a day or a
 /// week, Page Up and Page Down by a month (a year with Shift), and Home and End
@@ -234,6 +235,7 @@ pub fn CalendarGrid(
   #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
+  use_context_provider(|| CalendarFocusPending(Signal::new(false)));
   let class = calendar_grid_class(&class);
 
   rsx! {
@@ -327,6 +329,12 @@ pub fn CalendarDay(
     &with_density(size, &class),
   );
   let keyboard_managed = on_key_move.is_some();
+  // Standalone days without CalendarGrid share a fallback in this app.
+  let CalendarFocusPending(mut pending) = use_hook(|| {
+    try_consume_context().unwrap_or_else(|| {
+      provide_root_context(CalendarFocusPending(Signal::new_in_scope(false, ScopeId::ROOT)))
+    })
+  });
   let mut mounted = use_signal(|| None::<Rc<MountedData>>);
 
   // Runs on mount (after `onmounted`) and whenever this element shows another
@@ -334,9 +342,12 @@ pub fn CalendarDay(
   // that mount when the month changes. Only a pending key move moves focus,
   // so rendering or app-driven changes to `focused` never steal it.
   use_effect(use_reactive((&focused, &date), move |(focused, _)| {
-    if !focused || !CALENDAR_FOCUS_PENDING.swap(false, Ordering::Relaxed) {
+    // Reading the request here also consumes Home on Sunday, when
+    // the focused date itself does not change.
+    if !focused || !pending() {
       return;
     }
+    pending.set(false);
     if let Some(element) = mounted.peek().clone() {
       spawn(async move {
         // A focus error means the day is hidden or gone; nothing to focus.
@@ -358,7 +369,7 @@ pub fn CalendarDay(
         let key_move = calendar_key_move(&event.key(), event.modifiers().shift());
         if let (Some(handler), Some(key_move)) = (on_key_move, key_move) {
           event.prevent_default();
-          CALENDAR_FOCUS_PENDING.store(true, Ordering::Relaxed);
+          pending.set(true);
           handler.call(key_move);
         }
       },
