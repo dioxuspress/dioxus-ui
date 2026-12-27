@@ -140,6 +140,7 @@ Read in this order:
 133. [RFC 0099: Bilingual Choices](rfcs/0099-bilingual-choices.md)
 134. [RFC 0100: Bilingual Carousel](rfcs/0100-bilingual-carousel.md)
 135. [RFC 0101: Bilingual Calendar](rfcs/0101-bilingual-calendar.md)
+136. [RFC 0102: Joined Controls](rfcs/0102-joined-controls.md)
 127. [TODO Plan](../TODOs.md)
 
 ## Project Principles

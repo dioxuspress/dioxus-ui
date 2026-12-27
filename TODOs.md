@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 6 of 6 tasks complete (M246).
-- Next: No active tasks remain in M246. See the
-  [M247 Join candidate](docs/roadmap.md#next-candidate-for-m247).
+- Active plan: 0 of 3 tasks complete (M247).
+- Next: M247.1
+- Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
@@ -33,6 +33,18 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M247 Joined controls
+
+Follow [RFC 0102](docs/rfcs/0102-joined-controls.md) from `9f32dc10`
+and the [completion criteria](#completion-criteria).
+
+- TODO M247.1 Verify and separate adjacent Join targets.
+  - Test horizontal and vertical activation, focus and single borders in both installs.
+- TODO M247.2 Make both Join demos bilingual and interactive.
+  - Test search, pagination, live filtering, recovery and Touch layout.
+- TODO M247.3 Connect the bilingual Button Group commands to the preview.
+  - Check history boundaries, branching, clearing, language and installation.
 
 ### M246 Bilingual Calendar
 
