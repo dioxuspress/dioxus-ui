@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M241).
-- Next: M241.2, bilingual tables and member actions.
+- Active plan: 2 of 3 tasks complete (M241).
+- Next: M241.3, reversible Empty actions and final checks.
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
@@ -41,9 +41,14 @@ from `cdd24587` and the [completion criteria](#completion-criteria).
     passed, as did both modes of `npm run verify:example-installs`
     with `--run --customize data_table_users`, host and WASM Clippy,
     site tests, generated CSS, catalog and docs.
-- TODO M241.2 Localize the three Table demos and member actions.
+- DONE M241.2 Localize the three Table demos and member actions.
   - Check values, accessible names, motion and horizontal scrolling
     in both languages at 320 px.
+  - DONE (`f4b15b08`). The old invoice caption was English in
+    Chinese. An initial translation still hid 11 px of the amounts.
+    The revised `verify:site` keyboard and width cases passed in
+    Chromium and WebKit at 320 px. The Chromium fade check, site
+    tests, Clippy, CSS, catalog and Tailwind checks passed.
 - TODO M241.3 Make the three Empty demos bilingual and reversible.
   - Check local outcomes and keyboard controls. Verify all eight
     examples in both install modes and the optimized Pages build.
