@@ -12,7 +12,7 @@ import { buildDocsCatalog, sourceCopies } from "./docs-catalog-builder.mjs";
 function copyFixture(root) {
   const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
   dxui("init");
-  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group", "carousel", "calendar");
+  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group", "carousel", "calendar", "join");
   // Use the same self-contained HTML. The dx fallback imports Google Fonts.
   copyFileSync("examples/web-demo/index.html", join(root, "index.html"));
   writeFileSync(join(root, "Cargo.toml"), `[package]
@@ -35,6 +35,7 @@ use components::ui::{
   calendar::{Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow, CalendarSelect, CalendarWeekday, calendar_move_date},
   carousel::{Carousel, CarouselIndicator},
   color_picker::{ColorPicker, ColorPickerSize, ColorSwatchOption}, density::DensityProvider,
+  join::{Join, JoinOrientation},
   number_input::{NumberInput, NumberInputSize}, radio_group::{NavigationOrientation, RadioGroup, RadioGroupItem},
   text_rotate::TextRotate, utils::UiDensity,
 };`,
@@ -224,6 +225,32 @@ async function checkColor(page) {
   await expect(commits).toHaveText("6 #ABCDEF,#00FFAA,,#CD12EF,#FF0000,#FAB456");
 }
 
+async function checkJoin(page) {
+  const root = page.locator("#joined");
+  await root.scrollIntoViewIfNeeded();
+  for (const [orientation, dir, edge, dx, dy] of [
+    ["horizontal", "ltr", "left", 21, 0],
+    ["vertical", "ltr", "top", 0, 21],
+    ["horizontal", "rtl", "right", -21, 0],
+  ]) {
+    const group = root.locator(`[data-orientation="${orientation}"]`);
+    await group.evaluate((node, dir) => { node.dir = dir; }, dir);
+    const buttons = group.getByRole("button");
+    const first = buttons.first();
+    const second = buttons.last();
+    await second.tap();
+    await expect(second).toHaveAttribute("aria-pressed", "true");
+    const { x, y } = await first.boundingBox();
+    await page.touchscreen.tap(x + 22 + dx, y + 22 + dy);
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await expect(second).toHaveCSS(`border-${edge}-width`, "0px");
+    await expect(first).toHaveCSS(`border-${edge}-width`, "1px");
+    await first.press("Tab");
+    await expect(second).toBeFocused();
+    await expect(second).toHaveCSS("z-index", "10");
+  }
+}
+
 async function checkTouch(page) {
   await page.setViewportSize({ width: 390, height: 844 });
   const fields = page.locator("#targets");
@@ -340,6 +367,7 @@ async function verify(browser, config) {
     await page.addInitScript(trackRotation);
     await page.goto(server.url);
     await page.addStyleTag({ content: await compilePreviewCss() });
+    await checkJoin(page);
     await checkTouch(page);
     await checkColor(page);
     await checkRotation(page);

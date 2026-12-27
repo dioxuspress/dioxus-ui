@@ -3,8 +3,8 @@ use dioxus::prelude::*;
 use dioxus_shadcn::{
   Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow,
   CalendarSelect, CalendarWeekday, Carousel, CarouselIndicator, ColorPicker, ColorPickerSize,
-  ColorSwatchOption, DensityProvider, NavigationOrientation, NumberInput, NumberInputSize,
-  RadioGroup, RadioGroupItem, TextRotate, UiDensity, calendar_move_date,
+  ColorSwatchOption, DensityProvider, Join, JoinOrientation, NavigationOrientation, NumberInput,
+  NumberInputSize, RadioGroup, RadioGroupItem, TextRotate, UiDensity, calendar_move_date,
 };
 
 fn main() {
@@ -47,6 +47,28 @@ fn App() -> Element {
     }
     ColorEditor {}
     TouchFields {}
+    JoinedTargets {}
+  }
+}
+
+#[component]
+fn JoinedTargets() -> Element {
+  let mut selected = use_signal(|| 0);
+  rsx! {
+    div { id: "joined", class: "flex items-start gap-4 p-4",
+      for orientation in [JoinOrientation::Horizontal, JoinOrientation::Vertical] {
+        Join { key: "{orientation:?}", orientation,
+          for page in [1, 2] {
+            button {
+              key: "{page}", class: "size-11 rounded-md border",
+              "aria-pressed": (selected() == page).to_string(),
+              onclick: move |_| selected.set(page),
+              "{page}"
+            }
+          }
+        }
+      }
+    }
   }
 }
 

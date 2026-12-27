@@ -135,6 +135,9 @@ changes, hover, simulated visibility changes and motion preferences.
 ColorPicker checks controlled typing, paste, resets, invalid drafts, both
 clear policies, preset clicks, native input and change events, and commit
 counts across Enter and blur.
+Join checks the selected button after a press 1 px inside a shared edge,
+the single border and the Tab focus order. It covers vertical groups and
+both horizontal text directions.
 Touch checks sample the center, four edge midpoints and four corners of a
 44 px target inset by 1 px, then tap each point for both ColorPicker sizes,
 all three NumberInput sizes, enabled radios on both axes and adjacent

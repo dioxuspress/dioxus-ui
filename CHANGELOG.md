@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Join keeps adjacent targets separate. Horizontal corners follow text
+  direction. Allow up to one more pixel per seam. The class helper
+  strings changed. Update `join.rs` in copies and rebuild Tailwind.
 - DateTimeWheel wraps between date and time. Its columns now sit in
   two groups, so check selectors for direct children when updating.
 - Date Picker and Date Time Picker panels scroll inside the viewport

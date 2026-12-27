@@ -1502,6 +1502,10 @@
   .rounded-xs {
     border-radius: var(--radius-xs);
   }
+  .rounded-s-none {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
   .rounded-t-\[var\(--dxui-radius-surface\,calc\(var\(--radius\)_-_2px\)\)\] {
     border-top-left-radius: var(--dxui-radius-surface,calc(var(--radius) - 2px));
     border-top-right-radius: var(--dxui-radius-surface,calc(var(--radius) - 2px));
@@ -1509,10 +1513,6 @@
   .rounded-t-none {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
-  }
-  .rounded-l-none {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
   }
   .rounded-b-xl {
     border-bottom-right-radius: calc(var(--radius) + 4px);
@@ -3941,23 +3941,25 @@
   .\[\&\>\*\]\:focus-visible\:z-10 > *:focus-visible {
     z-index: 10;
   }
-  .\[\&\>\*\:not\(\:first-child\)\]\:-mt-px > :not(:first-child) {
-    margin-top: -1px;
-  }
-  .\[\&\>\*\:not\(\:first-child\)\]\:-ml-px > :not(:first-child) {
-    margin-left: -1px;
+  .\[\&\>\*\:not\(\:first-child\)\]\:rounded-s-none > :not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
   .\[\&\>\*\:not\(\:first-child\)\]\:rounded-t-none > :not(:first-child) {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
-  .\[\&\>\*\:not\(\:first-child\)\]\:rounded-l-none > :not(:first-child) {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+  .\[\&\>\*\:not\(\:first-child\)\]\:border-s-0 > :not(:first-child) {
+    border-inline-start-style: var(--tw-border-style);
+    border-inline-start-width: 0px;
   }
-  .\[\&\>\*\:not\(\:last-child\)\]\:rounded-r-none > :not(:last-child) {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
+  .\[\&\>\*\:not\(\:first-child\)\]\:border-t-0 > :not(:first-child) {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 0px;
+  }
+  .\[\&\>\*\:not\(\:last-child\)\]\:rounded-e-none > :not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
   .\[\&\>\*\:not\(\:last-child\)\]\:rounded-b-none > :not(:last-child) {
     border-bottom-right-radius: 0;

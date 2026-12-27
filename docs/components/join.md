@@ -32,4 +32,13 @@ rsx! {
 
 ## Accessibility Notes
 
-`Join` is a pure layout container that elevates focused child controls (`focus-visible:z-10`) so keyboard focus rings remain visible across shared borders.
+`Join` handles layout. Give a related set of buttons a named `role="group"`
+and label each field. Tab follows DOM order. The focused child sits above
+its neighbors so its focus ring stays visible.
+
+The development version keeps the inner border on the preceding item.
+Horizontal joins follow the text direction. Vertical joins remove the top
+border from each following item. Allow up to one extra pixel per seam
+when updating from 0.11.0. For existing source copies, update `join.rs`
+and rebuild Tailwind. Use `class: "min-w-0 h-auto"` on a joined Input to
+let it shrink and stretch to the height of a Touch button.
