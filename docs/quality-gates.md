@@ -136,8 +136,10 @@ ColorPicker checks controlled typing, paste, resets, invalid drafts, both
 clear policies, preset clicks, native input and change events, and commit
 counts across Enter and blur.
 Touch checks sample the center, four edge midpoints and four corners of a
-44 px target inset by 1 px, then tap each point for both ColorPicker sizes
-and all three NumberInput sizes. Chromium intercepts the native color click
+44 px target inset by 1 px, then tap each point for both ColorPicker sizes,
+all three NumberInput sizes and enabled radios on both axes. Disabled
+radios still have to own their nine points and arrows must skip them.
+Chromium intercepts the native color click
 before it opens an OS dialog.
 
 Run `node scripts/controls-verify.mjs --audit-site` for a JSON report of

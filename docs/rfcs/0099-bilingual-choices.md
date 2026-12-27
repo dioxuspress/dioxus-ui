@@ -47,3 +47,18 @@ checks on the optimized Pages artifact and test isolated copied examples
 and crate installs under strict CSP. Record bundle cost and tested
 platforms. Revisit the shared hit area only if the checks still fail on
 properly spaced controls. No new public props or dependencies are needed.
+
+## Checkout reproduction and result
+
+Create a fresh Dioxus Web app, run `dxui init --copy` and `dxui add checkout`
+and wrap `CheckoutBlock` in `DensityProvider` with `UiDensity::Touch`.
+Compile the generated Tailwind input. At 390 px in Chromium, the lower
+three points on Standard hit Express. A click at the bottom midpoint
+changed the demo total from $84 to $96. The block sets its own `gap-3`
+so the library default alone cannot fix it.
+
+Applying `density_control_class(use_density())` to the shipping rows
+keeps that gap. In a second fresh installation under strict CSP, all
+nine points on Standard hit Standard at 320, 390 and 1280 px. Clicking
+the lower midpoint kept the total at $84 and ArrowDown selected Express
+at $96. Existing source copies need to adopt this change separately.

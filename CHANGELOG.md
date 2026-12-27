@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Touch adds a 28 px default gap between RadioGroup items in either
+  direction. Explicit gaps still win. Checkout reserves space for the
+  shipping choices so pressing Standard cannot select Express below it.
+  Review `radio_group.rs` and `blocks/checkout.rs` in existing copies
+  and rebuild Tailwind.
 - Modal panels return focus to the opener even when a button closes
   the panel before its first focus frame. Explicit focus moves outside
   the panel are preserved. Update `modal_focus.rs` in existing copies.

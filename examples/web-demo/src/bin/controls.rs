@@ -1,8 +1,8 @@
 //! Interactive cases for scripts/controls-verify.mjs, also built from CLI copies.
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  ColorPicker, ColorPickerSize, ColorSwatchOption, DensityProvider, NumberInput, NumberInputSize,
-  TextRotate, UiDensity,
+  ColorPicker, ColorPickerSize, ColorSwatchOption, DensityProvider, NavigationOrientation,
+  NumberInput, NumberInputSize, RadioGroup, RadioGroupItem, TextRotate, UiDensity,
 };
 
 fn main() {
@@ -70,6 +70,15 @@ fn TouchFields() -> Element {
             size,
             value: quantity(),
             on_value_change: move |next| quantity.set(next),
+          }
+        }
+        div { class: "grid gap-8 py-4",
+          for orientation in [NavigationOrientation::Vertical, NavigationOrientation::Horizontal] {
+            RadioGroup { key: "{orientation:?}", orientation, "aria-label": "{orientation:?}",
+              RadioGroupItem { value: "first", "aria-label": "First" }
+              RadioGroupItem { value: "middle", "aria-label": "Disabled", disabled: true }
+              RadioGroupItem { value: "last", "aria-label": "Last" }
+            }
           }
         }
       }
