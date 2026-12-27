@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M250).
-- Next: M250.3
+- Active plan: 3 of 4 tasks complete (M250).
+- Next: M250.4
 - Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
@@ -56,8 +56,15 @@ Follow [RFC 0105](docs/rfcs/0105-theme-picker-and-toolbar.md) from
     byte-identical. Clippy, 691 workspace tests, registry, template
     parity, fixture smoke, npm run verify, 59 CSP fixtures, motion,
     hydration and scoped CSS checks passed. See RFC 0105.
-- TODO M250.3 Connect the bilingual Toolbar to a canvas and history.
+- DONE M250.3 Connect the bilingual Toolbar to a canvas and history.
   - Check editing, focus, undo, branching, narrow layouts and both installs.
+  - DONE (`ed87c0f1`). Both engines passed the focused navigation,
+    layout, keyboard and Touch checks. Both local installs and both
+    0.11.0 installs passed under strict CSP. Clippy, site tests and
+    npm run verify passed. Two full site runs exposed an existing
+    Alert Dialog focus failure, tracked in M250.4.
+- TODO M250.4 Preserve focus already inside an opening modal.
+  - Check first-frame activation, default focus, restoration and both installs.
 
 ### M249 Bilingual Toggle
 

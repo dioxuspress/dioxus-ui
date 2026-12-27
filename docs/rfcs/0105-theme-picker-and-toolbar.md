@@ -91,3 +91,28 @@ sizes through 200%. Each engine delivered 432 simulated taps. The
 and contrast checks included light, dark and Nord. The English
 control survey fell from 94 to 92 matches, with only the picker
 and toolbar leaving the list. The survey includes sample data.
+
+The two local clipboard recipes and the same recipes installed using
+the published 0.11.0 crate or CLI passed under strict CSP. All eight
+Web apps used only the documented dependencies. The extra Touch hit
+area in the library is still unreleased.
+
+## Modal focus follow-up
+
+Two full runs stopped in the existing workspace transfer dialog. In
+one run the opener never regained focus. In the other, pressing Enter
+on Cancel left the status unchanged. The latter also occurred once in
+ten isolated runs. The transfer input normally receives initial focus.
+In a separate test, focus Cancel one frame after clicking the trigger
+and inspect focus two frames later. Cancel lost focus to the input
+five times out of five on both `ef748e25` and `ed87c0f1` in each of
+Chrome and WebKit. This timing also explains why pressing a button
+before initial focus settles can send Enter to a different control.
+
+Keep an existing focus inside the panel when the deferred focus
+callback runs. When focus is outside, retain the existing preference
+for a marked element, the first focusable child or the panel itself.
+Keep the lock, Tab trap and restoration paths intact. Use the same
+early focus test for the site and both standalone installs. Check
+activation with the keyboard without refocusing the button. Repeat
+the full site suite with the normal focus assertions intact.
