@@ -179,7 +179,7 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkEarlyDialogClose, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -227,6 +227,7 @@ async function runApp(cwd, module, features, recipe) {
     } else if (module === "dialog_form") {
       const trigger = page.getByRole("button", { name: "重命名项目" });
       await expect(trigger).toHaveCSS("min-height", "48px");
+      await checkEarlyDialogClose(trigger);
       await trigger.click();
       const dialog = page.getByRole("dialog", { name: "重命名项目" });
       await expect(dialog).toHaveCSS("position", "fixed");

@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Modal panels return focus to the opener even when a button closes
+  the panel before its first focus frame. Explicit focus moves outside
+  the panel are preserved. Update `modal_focus.rs` in existing copies.
 - Drawer, Sheet and AlertDialog ignore Escape during IME composition
   and the same motion preferences as Dialog. Panels and backdrops can
   fade on close while focus and scrolling are released immediately.

@@ -10,6 +10,26 @@ import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import { chromium, expect } from "@playwright/test";
 
+// Queue dismissal before the modal's first focus frame, without racing
+// separate browser commands. The rename form has a Save button inside.
+export async function checkEarlyDialogClose(trigger, outside) {
+  await trigger.evaluate(async (opener, target) => {
+    opener.focus();
+    opener.click();
+    await new Promise(requestAnimationFrame);
+    const panel = document.getElementById(opener.getAttribute("aria-controls"));
+    if (!panel || panel.hidden || document.activeElement !== opener) throw new Error("Missed the opening frame");
+    const save = panel.querySelector("button");
+    save.focus();
+    save.click();
+    target?.focus();
+    await new Promise(requestAnimationFrame);
+  }, outside ? await outside.elementHandle() : null);
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(outside ?? trigger).toBeFocused();
+  expect(await trigger.evaluate(() => document.documentElement.dataset.dxuiScrollLocks)).toBeUndefined();
+}
+
 // Check the area a user can actually reach, including rounded or clipped edges.
 export function hitGrid(control) {
   control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });

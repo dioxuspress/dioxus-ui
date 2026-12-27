@@ -762,7 +762,10 @@ and require the standalone trigger to respect the selected minimum height.
 The navigation check exercises all nine Dialog, AlertDialog, Drawer and
 Sheet demos. At 320 px it checks labels, focus, draft retention, action
 results, typed confirmation, goal cancellation and filter counts across
-language changes.
+language changes. The rename form also closes before the first focus
+frame. Verify that focus returns to the opener unless it was explicitly
+moved outside the panel. Both standalone installation modes repeat the
+early close and check that no scroll lock remains.
 
 On DataTable it checks sort, selection, a filter with no results, page
 boundaries, hidden columns and view changes. The Table check verifies

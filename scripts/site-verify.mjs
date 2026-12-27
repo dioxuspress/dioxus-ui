@@ -7,6 +7,7 @@ import { expect, webkit } from "@playwright/test";
 import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
+  checkEarlyDialogClose,
   launchBrowser,
   lowContrastText,
   serveDioxusWebWithStrictCsp,
@@ -1109,6 +1110,8 @@ async function checkDialogLanguage(page) {
   const article = await visit(page, "/components/dialog?lang=zh");
   const form = article.locator('[data-example-module="dialog_form"]');
   const trigger = form.getByRole("button", { name: "重命名项目" });
+  await checkEarlyDialogClose(trigger);
+  await checkEarlyDialogClose(trigger, page.locator("[data-site-lang-toggle]"));
   await trigger.press("Enter");
   const panel = form.getByRole("dialog", { name: "重命名项目" });
   const field = panel.getByLabel("项目名称");
@@ -1118,6 +1121,7 @@ async function checkDialogLanguage(page) {
   await expect(trigger).toBeFocused();
   await expect(form.getByText("项目：白鹭 Egret")).toBeVisible();
   await trigger.press("Enter");
+  await expect(field).toBeFocused();
   await expect(field).toHaveValue("白鹭 Egret");
   await panel.getByRole("button", { name: "关闭" }).press("Enter");
   await expect(trigger).toBeFocused();
