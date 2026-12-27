@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, DensityProvider, Tabs, TabsContent,
-  TabsList, TabsTrigger, UiDensity,
+  TabsList, TabsTrigger, Theme, UiDensity,
 };
 
 use crate::Route;
@@ -180,56 +180,67 @@ pub fn Home() -> Element {
 
   rsx! {
     article { "data-site-page": "home",
-      div { class: "grid items-center gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8",
-        div {
-          p { class: "mb-3 font-mono text-xs font-medium text-muted-foreground", "Dioxus 0.7  /  Tailwind CSS v4" }
-          h1 { class: "text-4xl font-semibold tracking-tight xl:text-5xl", "dioxus-shadcn" }
-          p { class: "mt-4 max-w-lg text-base leading-relaxed text-muted-foreground",
+      div { class: "grid items-center gap-6 pb-4 min-[56rem]:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:py-4",
+        div { class: "mx-auto w-full max-w-xl",
+          h1 { class: "text-[clamp(2.25rem,9vw,3.75rem)] leading-[1.08] font-bold tracking-[-0.03em] min-[56rem]:text-[clamp(3rem,5.3vw,3.75rem)]", "dioxus-shadcn" }
+          p { class: "mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg",
             if zh {
-              "按需启用组件，或把源码拷进项目。试着更改邮件通知，看看开关、状态标签和对话框如何配合。"
+              "为 Dioxus 0.7 打造的 Rust 组件库。按需引入组件或拷贝源码，用 Tailwind CSS v4 定制样式。"
             } else {
-              "Enable individual components or copy their Rust source. Try changing an email alert to see a switch, badge and dialog work together."
+              "Rust components for Dioxus 0.7. Enable just the Cargo features you need, or copy the source and style it with Tailwind CSS v4."
             }
           }
-          div { class: "mt-6 flex flex-wrap gap-2",
+          div { class: "mt-6 flex flex-wrap gap-2 sm:gap-3",
             Link {
-              class: "inline-flex min-h-11 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90",
+              class: "inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:underline sm:px-5",
               to: Route::GettingStarted {},
               if zh { "快速开始" } else { "Get started" }
             }
             a {
-              class: "inline-flex min-h-11 items-center rounded-md border border-input px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground",
+              class: "inline-flex min-h-11 items-center gap-2 rounded-lg border border-input px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground sm:px-5",
               href: "#catalog",
               onclick: move |event| {
                 event.prevent_default();
                 #[cfg(target_arch = "wasm32")]
-                crate::focus_section("catalog");
+                crate::jump_to("catalog");
               },
+              svg { class: "hidden size-4 sm:block", view_box: "0 0 16 16", fill: "currentColor", "aria-hidden": "true",
+                path { d: "M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" }
+              }
               if zh { "浏览组件" } else { "Browse components" }
             }
           }
         }
-        section { "data-dxui-surface": "raised",
+        section { class: "mx-auto w-full max-w-xl", "data-dxui-surface": "raised",
           h2 { class: "sr-only", if zh { "交互示例" } else { "Live example" } }
-          crate::settings::NotificationSettings { zh }
+          div { class: "site-sample relative px-2 py-6 sm:px-[11%] sm:py-10",
+            div { class: "absolute inset-0", "aria-hidden": "true" }
+            div { class: "relative", crate::settings::NotificationSettings { zh } }
+          }
+          ThemeShortcuts {}
         }
       }
-      details { class: "mt-5 rounded-lg border border-border", "data-example-cargo": "",
-        summary { class: "cursor-pointer px-4 py-3 text-sm font-medium hover:underline",
-          if zh { "查看通知设置的源码和安装步骤" } else { "View source and install this example" }
+      div { class: "flex flex-wrap items-center justify-between gap-2 border-y border-border py-3",
+        details { class: "min-w-0 open:w-full", "data-example-cargo": "",
+          summary { class: "flex min-h-10 w-fit cursor-pointer list-none items-center gap-2 text-sm font-medium hover:underline",
+            svg { class: "size-5 shrink-0", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.8", "aria-hidden": "true",
+              path { d: "m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" }
+            }
+            if zh { "查看通知设置的源码和安装步骤" } else { "View source and install this example" }
+          }
+          SettingsSetup {}
         }
-        SettingsSetup {}
-      }
-      nav { class: "mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm",
-        "aria-label": if zh { "常见任务" } else { "Common tasks" },
-        for (label, route) in [
-          (if zh { "构建表单" } else { "Build a form" }, Route::ComponentPage { slug: "field".into() }),
-          (if zh { "打开对话框" } else { "Open a dialog" }, Route::ComponentPage { slug: "dialog".into() }),
-          (if zh { "展示数据" } else { "Display data" }, Route::ComponentPage { slug: "data-table".into() }),
-          (if zh { "完整设置页" } else { "Settings block" }, Route::BlockPage { slug: "settings".into() }),
-          (if zh { "全部区块" } else { "All blocks" }, Route::Blocks {}),
-        ] {
-          Link { class: "inline-flex min-h-9 items-center font-medium underline underline-offset-4", to: route, "{label}" }
+        nav { class: "flex flex-wrap items-center gap-x-5 text-sm",
+          "aria-label": if zh { "常见任务" } else { "Common tasks" },
+          for (label, route) in [
+            (if zh { "构建表单" } else { "Build a form" }, Route::ComponentPage { slug: "field".into() }),
+            (if zh { "打开对话框" } else { "Open a dialog" }, Route::ComponentPage { slug: "dialog".into() }),
+            (if zh { "展示数据" } else { "Display data" }, Route::ComponentPage { slug: "data-table".into() }),
+            (if zh { "完整设置页" } else { "Settings block" }, Route::BlockPage { slug: "settings".into() }),
+            (if zh { "全部区块" } else { "All blocks" }, Route::Blocks {}),
+          ] {
+            Link { class: "inline-flex min-h-9 items-center font-medium text-muted-foreground hover:text-foreground hover:underline", to: route, "{label}" }
+          }
         }
       }
       h2 { class: "{H2} scroll-mt-16", id: "catalog", tabindex: "-1",
@@ -252,6 +263,33 @@ pub fn Home() -> Element {
                 }
               }
             }
+          }
+        }
+      }
+    }
+  }
+}
+
+#[component]
+fn ThemeShortcuts() -> Element {
+  let zh = use_site_lang()() == SiteLang::Zh;
+  let mut theme = use_context::<Signal<Theme>>();
+  let label = if zh { "切换主题" } else { "Try a theme" };
+  rsx! {
+    div { class: "mt-2 flex flex-wrap items-center justify-center gap-x-1 sm:gap-x-2", role: "group", "aria-label": label,
+      span { class: "text-sm text-muted-foreground", "{label}" }
+      for preset in crate::themes::THEMES.iter().filter(|p| matches!(p.name, "dracula" | "emerald" | "nord" | "sunset" | "valentine")) {
+        button {
+          key: "{preset.name}",
+          class: "grid size-9 place-items-center rounded-full hover:bg-muted focus-visible:outline-2 aria-pressed:ring-2 aria-pressed:ring-foreground",
+          r#type: "button",
+          title: preset.title,
+          "aria-label": preset.title,
+          "aria-pressed": if theme().as_str() == preset.name { "true" } else { "false" },
+          onclick: move |_| theme.set(Theme::parse(preset.name)),
+          span {
+            class: "size-6 rounded-full border border-foreground/20 bg-[linear-gradient(135deg,var(--primary)_50%,var(--background)_50%)]",
+            "data-theme": preset.name,
           }
         }
       }

@@ -157,10 +157,10 @@ fn Shell() -> Element {
   let mut menu_open = use_signal(|| false);
   let current_lang = lang();
   let zh = current_lang == SiteLang::Zh;
+  let route = use_route::<Route>();
 
   #[cfg(target_arch = "wasm32")]
   {
-    let route = use_route::<Route>();
     let open = menu_open();
     use_effect(use_reactive((&route, &current_lang), |_| sync_page()));
     use_effect(use_reactive((&route,), |_| restore_section()));
@@ -204,7 +204,7 @@ fn Shell() -> Element {
             }
           }
           a {
-            class: "hidden h-7 shrink-0 items-center gap-1 rounded-md border border-border bg-muted px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground @[40rem]/site:inline-flex",
+            class: "hidden h-8 shrink-0 items-center gap-1 border-e border-border pe-3 text-xs font-medium text-muted-foreground hover:text-foreground @[40rem]/site:inline-flex",
             href: current_lang.main_site_href(),
             "aria-label": if zh { "返回 DioxusPress 主站" } else { "Back to DioxusPress" },
             title: if zh { "返回 DioxusPress 主站" } else { "Back to DioxusPress main site" },
@@ -225,8 +225,13 @@ fn Shell() -> Element {
             span { class: "hidden @[64rem]/site:inline", "DioxusPress" }
           }
           Link {
-            class: "whitespace-nowrap text-sm font-semibold tracking-tight @[40rem]/site:text-base",
+            class: "inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight @[40rem]/site:me-3 @[40rem]/site:text-base",
             to: Route::Home {},
+            svg { class: "hidden size-6 @[40rem]/site:block", view_box: "0 0 32 32", "aria-hidden": "true",
+              path { fill: "var(--site-fold)", d: "M1 20 16 27 31 20V25L16 32 1 25Z" }
+              path { fill: "var(--site-sky)", d: "M1 12 16 19 31 12V17L16 24 1 17Z" }
+              path { fill: "var(--site-ink)", d: "M1 9 16 1 31 9 16 16Z" }
+            }
             span { class: "@max-[380px]/site:sr-only", "dioxus-shadcn" }
             span { class: "@[380px]/site:hidden", "aria-hidden": "true", "dx/ui" }
           }
@@ -345,9 +350,11 @@ fn Shell() -> Element {
         }
       }
       div { class: "mx-auto flex max-w-6xl gap-8 px-4",
-        aside { class: "sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto py-6 @[48rem]/site:block",
-          "data-site-catalog": "",
-          SiteNav {}
+        if !matches!(route, Route::Home {}) {
+          aside { class: "sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto py-6 @[48rem]/site:block",
+            "data-site-catalog": "",
+            SiteNav {}
+          }
         }
         main { id: "site-main", tabindex: "-1", class: "min-w-0 flex-1 scroll-mt-14 py-8", Outlet::<Route> {} }
       }

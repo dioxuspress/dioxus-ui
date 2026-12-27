@@ -486,11 +486,21 @@ async function checkHome(browser) {
     const activate = (item) => touch ? item.tap() : item.press("Enter");
     for (const zh of [false, true]) {
       const home = await visit(page, zh ? "/?lang=zh" : "/?lang=en");
+      await expect(page.locator("aside[data-site-catalog]")).toHaveCount(0);
       const toggle = home.getByRole("switch", { name: zh ? "每周摘要" : "Weekly digest" });
       const save = home.getByRole("button", { name: zh ? "保存" : "Save", exact: true });
       const dialog = home.getByRole("dialog");
       await expect(toggle).toBeInViewport();
       await activate(toggle);
+      await expect(toggle).toBeChecked();
+      const dracula = home.getByRole("button", { name: "Dracula", exact: true });
+      await activate(dracula);
+      await expect(page.locator("#site-theme")).toHaveValue("dracula");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dracula");
+      await expect(dracula).toHaveAttribute("aria-pressed", "true");
+      await expect(toggle).toBeChecked();
+      await page.locator("#site-theme").selectOption("system");
+      await expect(dracula).toHaveAttribute("aria-pressed", "false");
       await expect(toggle).toBeChecked();
       await activate(save);
       await expect(dialog).toContainText(zh ? "每周摘要开启" : "Weekly digestOn");
@@ -724,9 +734,9 @@ async function checkNavigation(page) {
       // The sheet and its focus behavior are exercised separately above.
       const failures = await page.evaluate(async (routes) => {
         const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-        const links = [...document.querySelectorAll("aside a, header a")];
         const failures = [];
         for (const { path, page, slug, block } of routes) {
+          const links = [...document.querySelectorAll("aside a, header a")];
           const link = links.find((a) => a.origin === location.origin && a.pathname === path);
           if (!link) throw new Error("Missing catalog link " + path);
           link.click();
@@ -1126,6 +1136,8 @@ async function run() {
       await expect(zhPage.locator("html")).toHaveAttribute("lang", "zh-CN");
       await expect(zhPage.getByRole("link", { name: "快速开始", exact: true })).toBeVisible();
       await expect(zhPage.getByRole("heading", { name: "102 个组件", exact: true })).toBeVisible();
+      await zhPage.getByRole("link", { name: "快速开始", exact: true }).click();
+      await expect(zhPage.locator('[data-site-page="getting-started"]')).toBeVisible();
       const zhSidebar = zhPage.getByRole("navigation", { name: "站点导航" });
       await expect(zhSidebar.getByRole("link", { name: "Dashboard 数据看板", exact: true })).toBeVisible();
       await expect(zhSidebar.getByRole("link", { name: "Button 按钮", exact: true })).toBeVisible();

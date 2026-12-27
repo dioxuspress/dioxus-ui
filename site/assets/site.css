@@ -8,6 +8,50 @@
 @source "../../examples/web-demo/src/bin/visual/settings.rs";
 @source "../../scripts/site-pages.mjs";
 
+/* The brand mark, live example and catalog share one set of inks. */
+[data-site-root] {
+  --site-ink: #2659e8;
+  --site-sky: #67c4ff;
+  --site-fold: #6b49dd;
+}
+.dark [data-site-root] {
+  --site-ink: #779aff;
+}
+[data-theme] [data-site-root] {
+  --site-ink: var(--primary);
+  --site-sky: var(--chart-2);
+  --site-fold: var(--chart-1);
+}
+
+.site-sample {
+  background: radial-gradient(circle, color-mix(in srgb, var(--foreground) 16%, transparent) 1px, transparent 1.1px) center / 14px 14px;
+}
+/* Keep transforms on the decorative sheets. The actual Dialog needs
+   the viewport as its fixed positioning context. */
+.site-sample > [aria-hidden]::before,
+.site-sample > [aria-hidden]::after {
+  content: "";
+  position: absolute;
+  inset: 9% 10%;
+  border-radius: 1.5rem;
+  background: var(--site-fold);
+  transform: rotate(-8deg);
+}
+.site-sample > [aria-hidden]::after {
+  background: linear-gradient(125deg, var(--site-ink) 35%, var(--site-sky));
+  transform: rotate(6deg);
+}
+@media (width < 40rem) {
+  .site-sample > [aria-hidden]::before,
+  .site-sample > [aria-hidden]::after {
+    inset: 5% 4%;
+    transform: rotate(-3deg);
+  }
+  .site-sample > [aria-hidden]::after {
+    transform: rotate(3deg);
+  }
+}
+
 /* Chromium can leave transition.finished pending inside a closed details
    element when switching themes twice. Keep feedback on visible buttons. */
 [data-example-cargo]:not([open]) [data-site-copy] {
