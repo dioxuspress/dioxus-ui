@@ -1093,6 +1093,66 @@ async function checkInputLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkTabsLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/tabs?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  const account = preview("tabs_account");
+  const vertical = preview("tabs_vertical");
+  const repo = preview("tabs_underline");
+  const tab = (view, name) => view.getByRole("tab", { name, exact: true });
+  const oneRow = async () => {
+    for (const list of await article.locator('[data-site-example-preview] [aria-orientation="horizontal"]').all()) {
+      const rows = await list.getByRole("tab").evaluateAll((nodes) => nodes.map((node) => node.offsetTop));
+      assert.equal(new Set(rows).size, 1, await list.getAttribute("aria-label"));
+    }
+  };
+  await oneRow();
+  await account.getByLabel("Name").fill("Ada 张");
+  await tab(account, "Account").press("ArrowRight");
+  const password = tab(account, "Password");
+  await expect(password).toBeFocused();
+  const panelId = await password.getAttribute("aria-controls");
+  await password.press("Tab");
+  await expect(account.getByRole("tabpanel")).toBeFocused();
+  await account.getByLabel("New password").fill("sample-pass");
+  await tab(vertical, "General").press("ArrowDown");
+  await expect(tab(vertical, "Security")).toBeFocused();
+  await tab(repo, "Overview").press("End");
+  await expect(tab(repo, "Releases")).toBeFocused();
+  await expect(repo.getByRole("tabpanel", { name: "Releases" })).toContainText("Atlas");
+  await tab(repo, "Preview").press("ArrowRight");
+  await expect(repo.locator("code")).toHaveText('Badge { "Beta" }');
+  await toggle.click();
+  await expect(account.getByRole("tablist", { name: "设置", exact: true })).toBeVisible();
+  await expect(tab(account, "账单")).toBeDisabled();
+  await expect(tab(account, "密码")).toHaveAttribute("aria-controls", panelId);
+  await expect(account.getByRole("tabpanel")).toHaveAttribute("id", panelId);
+  await expect(account.getByLabel("新密码")).toHaveValue("sample-pass");
+  await tab(account, "密码").press("ArrowRight");
+  await expect(tab(account, "账户")).toBeFocused();
+  await expect(account.getByLabel("姓名")).toHaveValue("Ada 张");
+  await expect(tab(vertical, "安全")).toHaveAttribute("aria-selected", "true");
+  await tab(vertical, "安全").press("ArrowDown");
+  await expect(tab(vertical, "API 令牌")).toBeFocused();
+  await expect(vertical.getByRole("tabpanel")).toContainText("自动部署");
+  await expect(repo.getByRole("tabpanel", { name: "版本" })).toContainText("Atlas");
+  await expect(repo.locator("code")).toHaveText('Badge { "测试版" }');
+  await tab(repo, "预览").press("Enter");
+  await expect(repo.getByText("测试版", { exact: true })).toBeVisible();
+  await tab(repo, "概览").press("ArrowRight");
+  await expect(repo.getByRole("tabpanel", { name: /问题/ })).toContainText("3 个");
+  await oneRow();
+  await toggle.click();
+  await expect(repo.getByRole("tabpanel", { name: /Issues/ })).toContainText("3 open");
+  await expect(repo.getByText("Beta", { exact: true })).toBeVisible();
+  for (const view of [account, vertical, repo]) {
+    assert.ok(await view.evaluate((node) => node.scrollWidth <= node.clientWidth));
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1481,6 +1541,7 @@ async function run() {
       await checkEmptyLanguage(navigation);
       await checkTextareaLanguage(navigation);
       await checkInputLanguage(navigation);
+      await checkTabsLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

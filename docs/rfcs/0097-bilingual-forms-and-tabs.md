@@ -32,11 +32,11 @@ In 0.7.10 the public `FormData::valid()` tests only whether the value
 is nonempty. It bypasses the Web renderer's validation method. The
 existing Web tree includes `web-sys` and `wasm-bindgen`. Declare them
 directly for this WASM example and limit the extra binding to this
-recipe. Keep the hint neutral without a Web event. Leave an empty optional
-field neutral. A format check cannot establish mailbox ownership.
-Revisit event forwarding only if either published Web install fails
+recipe. Keep the hint neutral when the optional field is empty or the
+renderer cannot provide browser validity. A format check cannot establish
+mailbox ownership. Revisit event forwarding if
 `npm run verify:example-installs -- --run input_validation` or the same
-command with `--copy` due to missing events.
+command with `--copy` fails due to missing events.
 
 Keep tab values independent of translated labels. Use a fictional project
 with consistent issues and release notes. Show the actual example markup
@@ -84,3 +84,45 @@ document title and work address.
 The site already built `web-sys` 0.3.106 and `wasm-bindgen` 0.2.129.
 The only lockfile change adds the site's direct edge to `web-sys`.
 The Input feature and the other seven examples keep their dependencies.
+
+## Tabs and narrow layouts
+
+The old repository list occupied two rows in English at 320 px. The new
+list keeps the issue count, moves the release information to its panel
+and reduces the gap on small screens. The keyboard test exercises all four
+lists. Changing the site language preserves the active tabs, panel ID
+and both account drafts. The bordered tabs show a real badge alongside
+its matching RSX. Shortening the Atlas description also eliminates a
+two-character last line in Chinese at this width.
+
+In the optimized build at 320 px, all eight examples fit with Touch
+density in both languages across 36 header theme options. All three
+horizontal lists stayed on one row in those 576 preview checks.
+Chromium passed 36 axe and text contrast checks after interaction
+across light and dark themes at 320, 375 and 1366 px. WebKit passed
+the three bilingual interaction checks. These are macOS browser
+results. Physical phones and native WebViews were not tested.
+
+## Site cost and installation
+
+The [catalog comparison](../roadmap.md#bilingual-overlay-examples)
+went from 128 to 121 previews with matching Latin strings. All eight
+changed their visible text. The Input states example retains `you@example.com`
+and `dioxus-press` as sample identifiers in both languages.
+
+The optimized entry references 1,449,707 bytes of WASM, 23,530 bytes
+of JavaScript and 39,648 bytes of CSS at gzip level 9. The total of
+1,512,885 bytes is 10,845 bytes above M241 for the whole site. The
+library, CLI templates and component feature graph are unchanged.
+
+Both modes of `npm run verify:example-installs -- --clipboard` checked
+all eight examples in isolation in English and Chinese. The two live
+email installs also passed `--run input_validation` under strict CSP.
+Following the [published version check](0095-bilingual-overlay-examples.md#published-version-check),
+all 16 Web projects compiled with the 0.11.0 crate or generated source.
+The published email and feedback apps passed input validation at 320 px
+under strict CSP in both modes. All six published Tabs apps passed
+keyboard checks at the same width, including the independent badge
+preview, the vertical list and the disabled account item. In the other
+six apps we checked the title draft, reveal button, disabled fields
+and 140/141 counter boundary. All 16 apps ran under strict CSP.

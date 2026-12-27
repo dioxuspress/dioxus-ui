@@ -185,9 +185,9 @@ examples! {
   sidebar_collapsible => SidebarCollapsibleDemo, "sidebar", "Collapsible";
   sidebar_right_rail => SidebarRightRailDemo, "sidebar", "Right sidebar with rail";
   code_tabs_compare => CodeTabsCompareDemo, "code-tabs", "Three-way syntax comparison";
-  tabs_account => TabsAccountDemo, "tabs", "Account settings", ["input", "label"];
-  tabs_vertical => TabsVerticalDemo, "tabs", "Vertical sidebar tabs";
-  tabs_underline => TabsUnderlineDemo, "tabs", "Underline and badges", ["badge"];
+  tabs_account => TabsAccountDemo(zh), "tabs", "Account settings", ["input", "label"];
+  tabs_vertical => TabsVerticalDemo(zh), "tabs", "Vertical sidebar tabs";
+  tabs_underline => TabsUnderlineDemo(zh), "tabs", "Underline and badges", ["badge"];
   tree_files => TreeFilesDemo, "tree", "Project files";
   accordion_faq => AccordionFaqDemo, "accordion", "FAQ";
   accordion_multiple => AccordionMultipleDemo, "accordion", "Multiple open items", ["button"];

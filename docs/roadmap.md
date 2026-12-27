@@ -33,21 +33,31 @@ choices. The invoice total and member actions fit at 320 px. The
 regional metrics table scrolls independently. All three Empty actions
 are local and reversible.
 
-### Next candidate for M242
+## Bilingual forms and tabs
 
-Review the two Textarea, three Input and three Tabs demos. In the M240
-build, submit `abcd` and then `测试字符` on the Chinese Textarea page.
-The first fails the 12-character minimum and the second succeeds.
-The feedback example checks UTF-8 bytes while the adjacent counter
-uses `chars().count()`. Keep validation and submission consistent for
-trimmed ASCII, Chinese and mixed input. Preserve the existing fade and
-check language changes with a partially entered draft.
+[M242](rfcs/0097-bilingual-forms-and-tabs.md) covers two Textarea,
+three Input and three Tabs demos. The feedback form counts Unicode
+scalar values after trimming. The Web email example follows browser
+validity and requires a dotted domain. Try changing languages after
+entering text, revealing the sample key or switching a tab. The example
+repository now describes Atlas and shows the badge and its source.
 
-Review the email hint against the browser's validation state and
-check the password toggle, keyboard focus and tab selection across
-languages. The underlined Tabs example describes 100 components and
-calls v0.7.0 the latest release. Use stable sample data and avoid
-implying that a sample project reports the current catalog.
+### Next candidate for M243
+
+Review Field, Label, Validator, InputGroup and InputOtp together. The
+following checks reproduced on the M241 Chromium artifact at 320 px.
+
+- In Validator, the invalid example has a red hint and an input with
+  `aria-invalid="false"` and no description. Replace the address with
+  `ada@example.org`. The error remains. Link the hint to the control
+  and decide whether each state is editable or a read-only sample.
+- In Field, three spaces clear the minimum username error. Check
+  trimmed values as well as the existing three-character boundary.
+- In InputGroup, press Enter on Clear. The button disables itself and
+  focus moves to the body. Keep a keyboard user in the search flow.
+
+Check label activation and partial one-time codes across language changes.
+Preserve the standalone installs and test both keyboard and touch layouts.
 
 ## Fields and themes
 
