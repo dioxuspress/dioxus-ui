@@ -138,6 +138,7 @@ Read in this order:
 131. [RFC 0097: Bilingual Forms and Tabs](rfcs/0097-bilingual-forms-and-tabs.md)
 132. [RFC 0098: Bilingual Fields](rfcs/0098-bilingual-fields.md)
 133. [RFC 0099: Bilingual Choices](rfcs/0099-bilingual-choices.md)
+134. [RFC 0100: Bilingual Carousel](rfcs/0100-bilingual-carousel.md)
 127. [TODO Plan](../TODOs.md)
 
 ## Project Principles

@@ -517,6 +517,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0097: Bilingual Forms and Tabs](docs/rfcs/0097-bilingual-forms-and-tabs.md)
 - [RFC 0098: Bilingual Fields](docs/rfcs/0098-bilingual-fields.md)
 - [RFC 0099: Bilingual Choices](docs/rfcs/0099-bilingual-choices.md)
+- [RFC 0100: Bilingual Carousel](docs/rfcs/0100-bilingual-carousel.md)
 
 ## Verification Shortcuts
 

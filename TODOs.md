@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 4 of 4 tasks complete (M244).
-- Next: No active tasks remain in M244. See the
-  [M245 Carousel candidate](docs/roadmap.md#next-candidate-for-m245).
+- Active plan: 0 of 2 tasks complete (M245).
+- Next: M245.1, separate Carousel indicator targets in Touch.
+- Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
@@ -31,6 +31,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M245 Bilingual Carousel
+
+Follow [RFC 0100](docs/rfcs/0100-bilingual-carousel.md) from `a87296da`
+and the [completion criteria](#completion-criteria).
+
+- TODO M245.1 Separate Carousel indicator targets in both installs.
+  - Test adjacent controls, density overrides and localized SSR roles.
+- TODO M245.2 Localize both Carousel examples and fit narrow previews.
+  - Verify keyboard and touch navigation, looping, state and both recipes.
 
 ### M244 Bilingual choices
 
