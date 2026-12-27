@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M249).
-- Next: No active tasks remain in M249. See the
-  [M250 candidate](docs/roadmap.md#next-candidate-for-m250).
+- Active plan: 0 of 3 tasks complete (M250).
+- Next: M250.1
+- Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
 - Previous plan: 6 of 6 tasks complete (M246).
@@ -36,6 +36,18 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M250 Theme picker and toolbar
+
+Follow [RFC 0105](docs/rfcs/0105-theme-picker-and-toolbar.md) from
+`ef748e25` and the [completion criteria](#completion-criteria).
+
+- TODO M250.1 Make the bilingual theme picker work outside the site.
+  - Check the header, persistence, wrapping, keyboard and both Web installs.
+- TODO M250.2 Keep short Toolbar actions and toggles clickable in Touch.
+  - Verify all nine points in both installs and return to Comfortable.
+- TODO M250.3 Connect the bilingual Toolbar to a canvas and history.
+  - Check editing, focus, undo, branching, narrow layouts and both installs.
 
 ### M249 Bilingual Toggle
 

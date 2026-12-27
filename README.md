@@ -522,6 +522,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0102: Joined Controls](docs/rfcs/0102-joined-controls.md)
 - [RFC 0103: Bilingual Button Examples](docs/rfcs/0103-bilingual-button.md)
 - [RFC 0104: Bilingual Toggle Examples](docs/rfcs/0104-bilingual-toggle.md)
+- [RFC 0105: Theme picker and canvas toolbar](docs/rfcs/0105-theme-picker-and-toolbar.md)
 
 ## Verification Shortcuts
 

@@ -143,7 +143,8 @@ Read in this order:
 136. [RFC 0102: Joined Controls](rfcs/0102-joined-controls.md)
 137. [RFC 0103: Bilingual Button Examples](rfcs/0103-bilingual-button.md)
 138. [RFC 0104: Bilingual Toggle Examples](rfcs/0104-bilingual-toggle.md)
-139. [TODO Plan](../TODOs.md)
+139. [RFC 0105: Theme picker and canvas toolbar](rfcs/0105-theme-picker-and-toolbar.md)
+140. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
