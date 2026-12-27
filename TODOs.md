@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M245).
-- Next: M245.1, separate Carousel indicator targets in Touch.
+- Active plan: 1 of 2 tasks complete (M245).
+- Next: M245.2, localize the two Carousel examples and check narrow screens.
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
@@ -37,8 +37,14 @@
 Follow [RFC 0100](docs/rfcs/0100-bilingual-carousel.md) from `a87296da`
 and the [completion criteria](#completion-criteria).
 
-- TODO M245.1 Separate Carousel indicator targets in both installs.
+- DONE M245.1 Separate Carousel indicator targets in both installs.
   - Test adjacent controls, density overrides and localized SSR roles.
+  - DONE (`9a4b809c`). The first dot missed all nine points in the
+    zero-gap fixture and reached into the NumberInput above it. Both
+    strict CSP verify:controls builds pass after reserving 18 px around
+    each dot. Carousel SSR tests cover explicit margins and duplicate
+    role descriptions. Workspace tests, Clippy, registry, template parity,
+    generated fixtures, npm run verify and scoped CSS checks passed.
 - TODO M245.2 Localize both Carousel examples and fit narrow previews.
   - Verify keyboard and touch navigation, looping, state and both recipes.
 
