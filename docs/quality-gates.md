@@ -796,6 +796,12 @@ with multiple styles and again with no selection.
 Run `npm run verify:example-installs -- --run toggle_group_single toggle_group_formatting`
 and repeat with `--copy` to check the Touch entries and keyboard actions.
 
+On Theme Controller, choose a preset in the header, move focus in the
+picker and apply a scheme. Switch languages and reload the page. Check
+that only one controller is mounted and that System remains selectable.
+Run `npm run verify:example-installs -- --run theme_controller_picker`
+and repeat with `--copy` to test storage without the site's context.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium

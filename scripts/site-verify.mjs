@@ -1844,6 +1844,42 @@ async function checkToggleGroupLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkThemePicker(page) {
+  const article = await visit(page, "/components/theme-controller?lang=en");
+  const view = article.locator("[data-site-example-preview]");
+  const status = view.getByRole("status");
+  const header = page.locator("#site-theme");
+  await expect(page.locator("[data-dxui-theme-controller]")).toHaveCount(1);
+  await header.selectOption("nord");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await checkTouchTargets(article, 3, "button");
+  for (const size of ["150%", "200%", ""]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+    assert.ok(await view.evaluate((el) => el.scrollWidth <= el.clientWidth), `Theme picker at ${size}`);
+    await expect(view.locator("button[tabindex='0']")).toHaveCount(1);
+  }
+  await expect(status).toHaveText("Current theme is nord");
+  await expect(view.locator("[aria-pressed=true]")).toHaveCount(0);
+  await view.getByRole("button", { name: "System" }).press("End");
+  await expect(view.getByRole("button", { name: "Dark" })).toBeFocused();
+  await expect(header).toHaveValue("nord");
+  await page.keyboard.press("Enter");
+  await expect(header).toHaveValue("dark");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(view.getByRole("group")).toHaveAccessibleName("主题");
+  await checkTouchTargets(article, 3, "button");
+  await view.getByRole("button", { name: "深色" }).press("Space");
+  await expect(status).toHaveText("当前主题为深色");
+  await page.reload();
+  await expect(view.getByRole("button", { name: "深色" })).toHaveAttribute("aria-pressed", "true");
+  await view.getByRole("button", { name: "浅色" }).click();
+  await expect(header).toHaveValue("light");
+  await view.getByRole("button", { name: "跟随系统" }).click();
+  await expect(header).toHaveValue("system");
+  await expect(status).toHaveText("当前主题为跟随系统");
+  await page.setViewportSize(viewport);
+}
+
 async function checkButtonGroupLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/button-group?lang=en");
@@ -2524,6 +2560,7 @@ async function run() {
       await checkButtonProject(navigation);
       await checkToggleLanguage(navigation);
       await checkToggleGroupLanguage(navigation);
+      await checkThemePicker(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);

@@ -75,7 +75,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = module === "dialog_form" || [
             "button", "button-group", "calendar", "carousel", "date-picker",
-            "date-time-picker", "join", "toggle", "toggle-group",
+            "date-time-picker", "join", "toggle", "toggle-group", "theme-controller",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -303,6 +303,19 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toContainText(single ? "右对齐" : "加粗、斜体、代码");
       await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
       assert.ok(await group.evaluate((el) => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth));
+    } else if (module === "theme_controller_picker") {
+      await expect(page.locator("[data-dxui-theme-controller]")).toHaveCount(1);
+      const dark = page.getByRole("button", { name: "深色" });
+      await expect(dark).toHaveCSS("min-height", "44px");
+      await dark.press("Enter");
+      await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      await expect.poll(() => page.evaluate(() => localStorage.getItem("dxui-theme"))).toBe("dark");
+      await page.reload();
+      await expect(dark).toHaveAttribute("aria-pressed", "true");
+      await dark.press("Space");
+      await expect(page.getByRole("status")).toHaveText("当前主题为深色");
+      await page.getByRole("button", { name: "浅色" }).click();
+      await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
     } else if (module === "button_group_basic") {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });

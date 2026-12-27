@@ -121,7 +121,7 @@ examples! {
   menu_docs => MenuDocsDemo, "menu", "Docs navigation";
   mockup_frames => MockupFramesDemo, "mockup", "Browser, code, and phone";
   mockup_window => MockupWindowDemo, "mockup", "Desktop window frame", ["badge"];
-  theme_controller_picker => ThemeControllerPickerDemo, "theme-controller", "System, light, and dark", ["toggle-group"];
+  theme_controller_picker => ThemeControllerPickerDemo(zh), "theme-controller", "System, light, and dark", ["toggle-group"];
   toggle_basic => ToggleBasicDemo(zh), "toggle", "Variants";
   toggle_sizes => ToggleSizesDemo(zh), "toggle", "Sizes and toolbar states";
   toggle_group_single => ToggleGroupSingleDemo(zh), "toggle-group", "Single selection";

@@ -23,6 +23,12 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["theme
 - `theme_init_script`
 - `THEME_STORAGE_KEY`
 
+The picker below also needs `toggle-group`. Add it to the Cargo
+features or run `dxui add theme-controller toggle-group`. Use one
+controller per document. The live example shares the site's
+`Signal<Theme>` and mounts its own controller when copied into an
+app without that context.
+
 ```rust
 let mut theme = use_signal(|| Theme::System);
 
@@ -32,6 +38,7 @@ rsx! {
     on_theme_change: move |stored| theme.set(stored),
   }
   ToggleGroup {
+    class: "max-w-full flex-wrap",
     "aria-label": "Theme",
     value: theme().as_str().to_string(),
     // Pressing the current theme again asks to clear it; a theme stays set.

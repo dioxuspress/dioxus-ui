@@ -25,7 +25,7 @@ macro_rules! copy_setup {
   (menu_docs) => { CopySetup { imports: "use crate::components::ui::menu::{Menu, MenuGroup, MenuItem, MenuTitle};", script: false } };
   (mockup_frames) => { CopySetup { imports: "use crate::components::ui::mockup::{MockupBrowser, MockupCode, MockupCodeLine, MockupPhone};", script: false } };
   (mockup_window) => { CopySetup { imports: "use crate::components::ui::badge::{Badge, BadgeStyle, BadgeVariant};\nuse crate::components::ui::mockup::MockupWindow;", script: false } };
-  (theme_controller_picker) => { CopySetup { imports: "use crate::components::ui::theme_controller::Theme;\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};", script: true } };
+  (theme_controller_picker) => { CopySetup { imports: "use crate::components::ui::theme_controller::{Theme, ThemeController};\nuse crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};", script: true } };
   (toggle_basic) => { CopySetup { imports: "use crate::components::ui::toggle::{Toggle, ToggleVariant};", script: false } };
   (toggle_sizes) => { CopySetup { imports: "use crate::components::ui::toggle::{Toggle, ToggleSize, ToggleVariant};\nuse crate::components::ui::utils::UiDensity;\nuse crate::components::ui::density::use_density;", script: false } };
   (toggle_group_single) => { CopySetup { imports: "use crate::components::ui::toggle_group::{ToggleGroup, ToggleGroupItem};", script: true } };

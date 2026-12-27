@@ -1,31 +1,40 @@
 use dioxus::prelude::*;
-use dioxus_shadcn::{Theme, ToggleGroup, ToggleGroupItem};
+use dioxus_shadcn::{Theme, ThemeController, ToggleGroup, ToggleGroupItem};
 
-/// The site's root renders `ThemeController { theme: theme(), on_theme_change }`
-/// and shares the theme signal through context; this picker sets it, so the
-/// whole site follows, and the choice is remembered on the next visit.
 #[component]
-pub fn ThemeControllerPickerDemo() -> Element {
-  let mut theme = use_context::<Signal<Theme>>();
+pub fn ThemeControllerPickerDemo(#[props(default)] zh: bool) -> Element {
+  // The site provides a signal and controller. A standalone app needs its own.
+  let shared = try_use_context::<Signal<Theme>>();
+  let local = use_signal(|| Theme::System);
+  let mut theme = shared.unwrap_or(local);
+  let options = [
+    ("system", if zh { "跟随系统" } else { "System" }),
+    ("light", if zh { "浅色" } else { "Light" }),
+    ("dark", if zh { "深色" } else { "Dark" }),
+  ];
+  let current = theme();
+  let name = current.as_str();
+  let label = options.iter().find(|(value, _)| *value == name).map_or(name, |(_, label)| label);
 
   rsx! {
+    if shared.is_none() {
+      ThemeController { theme: current.clone(), on_theme_change: move |stored| theme.set(stored) }
+    }
     ToggleGroup {
-      "aria-label": "Theme",
-      value: theme().as_str().to_string(),
-      // Pressing the current theme again asks to clear it; a theme stays set.
+      class: "max-w-full flex-wrap",
+      "aria-label": if zh { "主题" } else { "Theme" },
+      value: name.to_string(),
       on_value_change: move |value: String| {
         if !value.is_empty() {
           theme.set(Theme::parse(&value));
         }
       },
-      for (option, label) in [(Theme::System, "System"), (Theme::Light, "Light"), (Theme::Dark, "Dark")] {
-        ToggleGroupItem {
-          key: "{label}",
-          value: option.as_str().to_string(),
-          "{label}"
-        }
+      for (value, text) in options {
+        ToggleGroupItem { key: "{value}", value, "{text}" }
       }
     }
-    p { class: "mt-3 text-sm text-muted-foreground", "Theme: {theme().as_str()}" }
+    p { role: "status", class: "mt-3 text-sm wrap-anywhere text-muted-foreground",
+      if zh { "当前主题为{label}" } else { "Current theme is {label}" }
+    }
   }
 }
