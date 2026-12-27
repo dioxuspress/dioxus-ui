@@ -45,3 +45,64 @@ and check the published Web recipes under strict CSP. Revisit the
 component boundary if the published API cannot pass the same focus,
 validation or hit area checks. Run the workspace gates and optimized
 Pages checks and report the cost and the platforms tested.
+
+## Results
+
+The username error now persists for ASCII spaces, a padded two-letter
+name and two Han characters with full-width padding. A three-character
+name clears the error without trimming the edit. The labels focus the
+text field and activate the switch in either language.
+
+The email example now sets the control's `aria-invalid` and the state of
+both validator parts together. In Chromium and WebKit, correcting the
+address removes the alert and clearing the input gives a neutral hint.
+`ada@local` passes the browser's email rule here. The separate Input
+example still requires a dotted domain. The 0.11.0 Validator wrapper
+does not expose an `oninput` handler, so the demo reads the bubbling
+event on the surrounding grid. Only the email example on this page
+needs the Web bindings.
+
+The Clear action returns focus to the search input on keyboard and
+pointer activation. A reader can keep typing immediately. The handle
+example removes its error and description together. Both languages
+preserve website, amount and handle edits.
+
+At 320 px the code group now fits in 262 px across all three densities.
+Both groups and their slots can shrink. The Touch input is still 44 px
+tall. The WebKit flex layout measured the last edge at 291.015625 px
+and the input edge at 291 px. The test compares rounded edges and
+clicks two pixels inside the last slot. Both that click and label
+activation focus the input. The test preserves a leading zero while
+changing languages, filters non-digits, caps the code at six digits
+and verifies Backspace and the accessible description.
+
+A separate WebKit touch simulation tapped the last slot, switched
+languages with four digits entered and tapped the label. It also
+cleared the group search and typed a replacement without another tap.
+In Chromium, pasting `0A3-87654` from the clipboard produced `038765`.
+
+## Coverage and cost
+
+All four interaction checks passed in Chromium and WebKit on macOS.
+The optimized site passed 360 Touch layout checks at 320 px across
+five examples, two languages and 36 theme options. Chromium passed
+54 axe and text contrast checks after interaction at 320, 375 and
+1366 px in light and dark mode. Physical devices, platform SMS autofill
+and native WebViews were not tested.
+
+In the [catalog comparison](../roadmap.md#bilingual-overlay-examples),
+the matching Latin string count fell from 121 to 119. All five previews
+changed their text. Three retain `you@example.com`, `example.com` or
+`Ada Lovelace` as sample data.
+
+The optimized site entry totals 1,521,982 bytes at gzip level 9.
+WASM accounts for 1,458,803 bytes, JavaScript 23,533 and CSS 39,646.
+The 9,097 byte increase over M242 is specific to the documentation site.
+Library code, component features and CLI templates are unchanged.
+
+Both modes of `npm run verify:example-installs -- --clipboard` verified
+all five examples in isolation, including English and Chinese entries.
+Both `--run validator_states` checks passed. Following the
+[published version check](0095-bilingual-overlay-examples.md#published-version-check),
+all ten projects compiled for Web and passed interaction checks at
+320 px under strict CSP with the published 0.11.0 crate or source copy.

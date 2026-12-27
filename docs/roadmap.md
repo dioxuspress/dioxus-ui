@@ -42,22 +42,30 @@ validity and requires a dotted domain. Try changing languages after
 entering text, revealing the sample key or switching a tab. The example
 repository now describes Atlas and shows the badge and its source.
 
-### Next candidate for M243
+## Bilingual fields
 
-Review Field, Label, Validator, InputGroup and InputOtp together. The
-following checks reproduced on the M241 Chromium artifact at 320 px.
+[M243](rfcs/0098-bilingual-fields.md) covers Field, Label, Validator,
+InputGroup and InputOtp. Switch languages while editing a username,
+an email address or a partial code. Correct the invalid email to see
+the hint change, or clear the component search and immediately type
+another query. The six code slots share the width of one native input.
 
-- In Validator, the invalid example has a red hint and an input with
-  `aria-invalid="false"` and no description. Replace the address with
-  `ada@example.org`. The error remains. Link the hint to the control
-  and decide whether each state is editable or a read-only sample.
-- In Field, three spaces clear the minimum username error. Check
-  trimmed values as well as the existing three-character boundary.
-- In InputGroup, press Enter on Clear. The button disables itself and
-  focus moves to the body. Keep a keyboard user in the search flow.
+### Next candidate for M244
 
-Check label activation and partial one-time codes across language changes.
-Preserve the standalone installs and test both keyboard and touch layouts.
+Review the two Checkbox, three RadioGroup and two Switch examples
+together. In M242 and M243 at 320 px in Chromium with Touch density, the
+44 px targets on adjacent rows overlap. The Email and Push checkbox
+centers are 28 px apart. The same spacing occurs between Free and Pro.
+The first two switch centers are 34 px apart.
+
+Use `document.elementFromPoint` at the horizontal center of each control,
+20 px below its vertical center. On these rows it hits Push, Pro and
+Wi-Fi respectively. Clicking at those coordinates in M243 toggled
+Push and Wi-Fi and left Pro selected. Check both edges, wrapped rows and disabled
+neighbors. The larger card layouts already hit the intended controls.
+Preserve stable keys and IDs when translating labels, keep the mixed
+checkbox state and test radio keyboard navigation after switching
+languages.
 
 ## Fields and themes
 

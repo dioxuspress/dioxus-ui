@@ -1238,6 +1238,92 @@ async function checkValidatorLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkInputGroupLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/input-group?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const search = preview.getByLabel("Search components");
+  const clear = preview.getByRole("button");
+  // WebKit on macOS skips buttons unless Option is held.
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  await search.press(macWebKit ? "Alt+Tab" : "Tab");
+  await expect(clear).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(clear).toBeDisabled();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await page.keyboard.type("dialog");
+  await expect(clear).toBeEnabled();
+  await preview.getByLabel("Website").fill("docs.example.org");
+  await preview.getByLabel("Amount").fill("150");
+  await expect(preview.getByLabel("Handle")).toHaveAccessibleDescription(/reserved/);
+  await toggle.click();
+  await expect(preview.getByLabel("网站")).toHaveValue("docs.example.org");
+  await expect(preview.getByLabel("金额")).toHaveValue("150");
+  await expect(preview.getByLabel("搜索组件")).toHaveValue("dialog");
+  await expect(clear).toHaveAccessibleName("清空");
+  await clear.click();
+  await expect(preview.getByLabel("搜索组件")).toBeFocused();
+  const handle = preview.getByLabel("用户名");
+  await expect(handle).toHaveAccessibleDescription(/保留/);
+  await handle.fill("atlas");
+  await expect(handle).toHaveAttribute("aria-invalid", "false");
+  await expect(handle).not.toHaveAttribute("aria-describedby");
+  await toggle.click();
+  await expect(preview.getByLabel("Handle")).toHaveValue("atlas");
+  await preview.getByLabel("Handle").fill(" Taken ");
+  await expect(preview.getByLabel("Handle")).toHaveAttribute("aria-invalid", "true");
+  await expect(preview.getByLabel("Handle")).toHaveAccessibleDescription(/reserved/);
+  await page.setViewportSize(viewport);
+}
+
+async function checkOtpLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/input-otp?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const code = preview.getByRole("textbox");
+  await article.locator("[data-site-density-controls] button").last().click();
+  await expect(code).toHaveAttribute("autocomplete", "one-time-code");
+  await expect(code).toHaveAttribute("inputmode", "numeric");
+  await expect.poll(() => preview.evaluate((el) => {
+    const input = el.querySelector("input").getBoundingClientRect();
+    const slots = [...el.querySelectorAll("[data-index]")];
+    return el.scrollWidth <= el.clientWidth && input.height >= 44 && slots.length === 6 &&
+      slots.every((slot) => {
+        const box = slot.getBoundingClientRect();
+        // Flex widths can differ by a fraction of a pixel in WebKit.
+        return box.width > 0 && Math.round(box.left) >= Math.round(input.left) &&
+          Math.round(box.right) <= Math.round(input.right);
+      });
+  }), { message: "All six slots must fit inside the Touch input" }).toBe(true);
+  const last = preview.locator('[data-index="5"]');
+  await last.scrollIntoViewIfNeeded();
+  const box = await last.boundingBox();
+  await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
+  await expect(code).toBeFocused();
+  await code.blur();
+  await preview.getByText("Verification code").click();
+  await expect(code).toBeFocused();
+  await code.fill("01-x3");
+  await expect(code).toHaveValue("013");
+  await expect(code).toHaveAccessibleDescription("Entered 3 of 6 digits.");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(code).toHaveAccessibleName("验证码");
+  await expect(code).toHaveValue("013");
+  await expect(code).toHaveAccessibleDescription("已输入 3 位，共 6 位。");
+  await preview.getByText("验证码").click();
+  await expect(code).toBeFocused();
+  await code.fill("012-34567");
+  await expect(code).toHaveValue("012345");
+  await expect(preview.locator("[data-index]")).toHaveText(["0", "1", "2", "3", "4", "5"]);
+  await code.press("End");
+  await code.press("Backspace");
+  await expect(code).toHaveValue("01234");
+  await expect(code).toHaveAccessibleDescription("已输入 5 位，共 6 位。");
+  await page.setViewportSize(viewport);
+}
+
 async function checkPanelLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -1629,6 +1715,8 @@ async function run() {
       await checkTabsLanguage(navigation);
       await checkFieldLanguage(navigation);
       await checkValidatorLanguage(navigation);
+      await checkInputGroupLanguage(navigation);
+      await checkOtpLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

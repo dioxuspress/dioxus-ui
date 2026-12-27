@@ -138,8 +138,8 @@ examples! {
   input_states => InputStatesDemo(zh), "input", "States", ["label"];
   input_icons => InputIconsDemo(zh), "input", "Leading icon and password toggle", ["button", "label"];
   input_validation => InputValidationDemo(zh), "input", "Live email validation", ["label"], web = ["wasm-bindgen = \"0.2\"", "web-sys = { version = \"0.3\", features = [\"Event\", \"HtmlInputElement\", \"ValidityState\"] }"];
-  input_group_addons => InputGroupAddonsDemo, "input-group", "Addons";
-  input_otp_basic => InputOtpBasicDemo, "input-otp", "Six digits", ["label"];
+  input_group_addons => InputGroupAddonsDemo(zh), "input-group", "Addons";
+  input_otp_basic => InputOtpBasicDemo(zh), "input-otp", "Six digits", ["label"];
   label_basic => LabelBasicDemo(zh), "label", "Labels", ["input", "switch"];
   native_select_basic => NativeSelectBasicDemo, "native-select", "Groups", ["label"];
   radio_group_basic => RadioGroupBasicDemo, "radio-group", "Plan picker", ["label"];
