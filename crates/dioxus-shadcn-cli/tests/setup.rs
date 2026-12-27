@@ -319,17 +319,20 @@ fn doctor_checks_copy_script_dependencies_and_does_not_create_a_lock() {
   cli(&root, &["add", "dialog"], true);
   assert!(!root.join("Cargo.lock").exists());
   assert!(doctor(&root, false).contains("Cargo.lock"));
-  let lock = || {
+  // A fresh resolve can reject the only cached version if it was yanked.
+  let workspace_lock = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.lock");
+  fs::copy(workspace_lock, root.join("Cargo.lock")).unwrap();
+  let refresh_lock = || {
     assert!(
       Command::new("cargo")
-        .args(["generate-lockfile", "--offline"])
+        .args(["fetch", "--offline"])
         .current_dir(&root)
         .status()
         .unwrap()
         .success()
     );
   };
-  lock();
+  refresh_lock();
   let report = doctor(&root, false);
   for word in ["mode: copy", "serde", "serde_json", "wasm-bindgen", "Cargo.toml"] {
     assert!(report.contains(word), "{word}: {report}");
@@ -339,7 +342,7 @@ fn doctor_checks_copy_script_dependencies_and_does_not_create_a_lock() {
     "app",
     "dioxus = '0.7'\nserde = '1'\n[target.'cfg(target_arch = \"wasm32\")'.dependencies]\nserde_json = '1'\nwasm-bindgen = '0.2'",
   );
-  lock();
+  refresh_lock();
   assert!(doctor(&root, true).contains("dialog"));
   let manifest = root.join("Cargo.toml");
   let healthy = fs::read_to_string(&manifest).unwrap();

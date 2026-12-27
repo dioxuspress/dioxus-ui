@@ -18,6 +18,7 @@ These commands should stay fast enough for regular development.
 Run after changes to CLI, registry, templates, or component dependencies:
 
 ```bash
+cargo test -p dioxus-shadcn-cli --test setup
 cargo test -p dioxus-shadcn-cli --test registry
 cargo test -p dioxus-shadcn-cli --test template_parity
 scripts/generated-fixture-smoke.sh
@@ -25,6 +26,9 @@ scripts/generated-fixture-smoke.sh
 
 This verifies:
 
+- `dxui doctor` leaves the app unchanged, including when it lacks a lockfile.
+  After that check, the copy fixture seeds its lockfile from the workspace
+  and updates it offline so CI only needs the locked dependencies.
 - every template item matches its crate module, or the primitive, core, or
   shared helper it inlines, apart from the crate-only items the test lists
   (see RFC 0066). A failure shows both copies at the first difference.
