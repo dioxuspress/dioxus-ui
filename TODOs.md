@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M238–M239).
-- Next: M238.1, align popup and modal panels with raised controls.
+- Active plan: 1 of 3 tasks complete (M238–M239).
+- Next: M239.1, apply Dialog motion and dismissal to the other modals.
 - Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
@@ -31,9 +31,14 @@
 Follow [RFC 0094](docs/rfcs/0094-overlay-appearance-and-motion.md)
 from `91c4dceb` and the [completion criteria](#completion-criteria).
 
-- TODO M238.1 Align nine anchored panels and three modals with raised controls.
+- DONE M238.1 Align nine anchored panels and three modals with raised controls.
   - Compare the original, scoped and legacy styles. Check overrides, template
     parity, per-feature cost and real interaction.
+  - DONE (`3a1d5524`). The new SSR test first measured 6 px under the
+    raised scope. All twelve panels passed `npm run verify:scoped-css`,
+    including custom corners and a flat override. Button stayed at 4,969
+    gzip bytes. Workspace tests, Clippy, parity, registry, generated
+    fixtures, `npm run verify`, `verify:visual` and 59 CSP cases passed.
 
 ### M239 Overlay motion and preview
 
