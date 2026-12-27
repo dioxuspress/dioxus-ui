@@ -10,11 +10,17 @@ const METRICS: [(&str, &str, &str, &str); 4] = [
 
 #[component]
 pub fn TableStripedDemo(#[props(default)] zh: bool) -> Element {
+  let title = if zh { "区域性能指标" } else { "Regional performance" };
+
   rsx! {
-    div { class: "w-full min-w-0 overflow-hidden rounded-md border border-border",
+    div {
+      class: "grid w-full min-w-0 grid-cols-[minmax(max-content,1fr)] overflow-x-auto rounded-md border border-border focus-visible:ring-2 focus-visible:ring-ring",
+      role: "region",
+      "aria-label": title,
+      tabindex: "0",
       Table { striped: true, compact: true, sticky_header: true,
         class: "whitespace-nowrap max-sm:[&_:is(th,td)]:px-2",
-        TableCaption { class: "sr-only", if zh { "区域性能指标" } else { "Regional performance" } }
+        TableCaption { class: "sr-only", "{title}" }
         TableHeader { class: "bg-muted/50",
           TableRow {
             TableHead { if zh { "区域" } else { "Region" } }

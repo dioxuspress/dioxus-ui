@@ -915,15 +915,24 @@ async function checkTableLanguage(page) {
     if (lang === "en") await page.locator("[data-site-lang-toggle]").click();
     for (const [root, value] of [[invoices, "$750.00"], [metrics, "198 req/s"], [members, lang === "zh" ? "查看" : "Inspect"]]) {
       const table = root.getByRole("table");
-      if (root !== metrics) {
+      if (root === metrics) {
+        const region = root.getByRole("region", { name: lang === "zh" ? "区域性能指标" : "Regional performance" });
+        await expect(region).toHaveAttribute("tabindex", "0");
+        await region.scrollIntoViewIfNeeded();
+        await region.focus();
+        await expect(region).toBeFocused();
+        // WebKit coalesces key presses within a single animation frame.
+        for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft", { delay: 100 });
+        await expect.poll(() => region.evaluate((box) => box.scrollLeft)).toBe(0);
+        for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight", { delay: 100 });
+        await expect.poll(() => region.evaluate((box) => box.scrollLeft)).toBeGreaterThan(0);
+      } else {
         const overflow = await table.evaluate(({ parentElement: box }) => box.scrollWidth - box.clientWidth);
         assert.equal(overflow, 0, lang + " amounts and member actions fit without scrolling");
       }
       const last = table.locator("td").last();
       await expect(last).toHaveText(value);
-      await expect(table.locator("..")).toHaveCSS("overflow-x", "auto");
-      await table.evaluate(({ parentElement: box }) => box.scrollLeft = box.scrollWidth);
-      await last.scrollIntoViewIfNeeded();
+      if (root !== metrics) await last.scrollIntoViewIfNeeded();
       await expect(last).toBeInViewport({ ratio: 0.99 });
       assert.ok(await root.evaluate((node) => node.scrollWidth <= node.clientWidth));
     }

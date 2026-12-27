@@ -108,3 +108,9 @@ passed in WebKit. Two further failures need fixes before acceptance.
    moves outside. Check a normal close, a same-frame close and an
    outside focus target. Keep the crate and generated script identical
    and preserve the existing Escape and scroll lock behavior.
+
+The metrics demo now gives its outer region the table's accessible
+name. A grid track keeps the inner table at its intrinsic width so
+the focused element owns the scroll. Real left and right arrow keys
+reached the last value in Chromium and WebKit at 320 px. The axe
+finding cleared at both affected widths.
