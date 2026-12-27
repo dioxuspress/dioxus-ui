@@ -110,14 +110,22 @@ several formats active or clear them all. Try moving across wrapped
 rows with the arrow keys. The library keeps short Touch labels
 clickable at the rounded corners.
 
-### Next candidate for M250
+## Theme picker and toolbar
 
-At 320 px in Touch, the Theme Controller picker needs 282 px in a
-234 px preview at 150% root font size. At 200% the Toolbar example
-needs 236 px in 206 px. With Grid enabled, press Undo immediately.
-The status changes to Undo and Grid stays enabled. Check the picker
-in a standalone project as well as the site. Review the Toolbar
-actions, history, keyboard focus and both languages.
+[M250](rfcs/0105-theme-picker-and-toolbar.md) lets the copied theme
+picker run on its own. On the site it shares the header's controller.
+Try changing the grid, snapping the image and fitting the canvas in
+the Toolbar example. Switch languages, undo a change and create a
+different one to clear Redo.
+
+### Next candidate for M251
+
+On `/components/command?lang=zh`, open the dialog and choose
+“Copy dxui add command”. The status changes to `copy-cli` while
+the clipboard keeps its old contents. Both Command examples still
+show English controls. Review the displayed key bindings, filter
+and activation behavior, focus return, clipboard access and the
+standalone installs. Keep the site search shortcut working.
 
 ## Fields and themes
 

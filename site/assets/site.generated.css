@@ -1148,6 +1148,9 @@
   .min-w-\[max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\] {
     min-width: max(8rem, var(--dxui-anchor-width,0px));
   }
+  .min-w-\[max\(48px\,2\.75rem\)\] {
+    min-width: max(48px, 2.75rem);
+  }
   .min-w-\[var\(--dxui-touch-width\,calc\(var\(--spacing\)\*11\)\)\] {
     min-width: var(--dxui-touch-width,calc(var(--spacing) * 11));
   }
@@ -2220,6 +2223,9 @@
     --tw-gradient-to: transparent;
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
   }
+  .fill-background {
+    fill: var(--background);
+  }
   .fill-chart-2 {
     fill: var(--chart-2);
   }
@@ -2237,6 +2243,9 @@
   }
   .fill-primary {
     fill: var(--primary);
+  }
+  .fill-primary-foreground {
+    fill: var(--primary-foreground);
   }
   .stroke-background {
     stroke: var(--background);
@@ -3836,11 +3845,23 @@
   .has-\[input\:disabled\]\:opacity-50:has(:is(input:disabled)) {
     opacity: 50%;
   }
+  .aria-disabled\:cursor-not-allowed[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  .aria-disabled\:opacity-50[aria-disabled="true"] {
+    opacity: 50%;
+  }
   .aria-pressed\:bg-background[aria-pressed="true"] {
     background-color: var(--background);
   }
+  .aria-pressed\:bg-primary[aria-pressed="true"] {
+    background-color: var(--primary);
+  }
   .aria-pressed\:text-foreground[aria-pressed="true"] {
     color: var(--foreground);
+  }
+  .aria-pressed\:text-primary-foreground[aria-pressed="true"] {
+    color: var(--primary-foreground);
   }
   .aria-pressed\:shadow-sm[aria-pressed="true"] {
     --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
@@ -4402,6 +4423,11 @@
       clip-path: inset(50%);
       white-space: nowrap;
       border-width: 0;
+    }
+  }
+  @container (width >= 20em) {
+    .\@\[20em\]\:block {
+      display: block;
     }
   }
   @container site (width >= 23.75em) {

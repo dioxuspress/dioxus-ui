@@ -75,7 +75,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = module === "dialog_form" || [
             "button", "button-group", "calendar", "carousel", "date-picker",
-            "date-time-picker", "join", "toggle", "toggle-group", "theme-controller",
+            "date-time-picker", "join", "toggle", "toggle-group", "theme-controller", "toolbar",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -316,6 +316,20 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toHaveText("当前主题为深色");
       await page.getByRole("button", { name: "浅色" }).click();
       await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+    } else if (module === "toolbar_workbench") {
+      const bar = page.getByRole("toolbar", { name: "画布工具" });
+      const undo = bar.getByRole("button", { name: "撤销" });
+      await expect(undo).toBeDisabled();
+      await expect(undo).toHaveCSS("min-height", "44px");
+      await bar.getByRole("button", { name: "吸附" }).press("End");
+      await expect(bar.getByRole("button", { name: "适配" })).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("status")).toContainText("100%");
+      await undo.press("Enter");
+      await expect(undo).toBeFocused();
+      await expect(page.getByRole("status")).toContainText("150%");
+      await bar.getByRole("button", { name: "重做" }).press("Space");
+      await expect(page.getByRole("status")).toContainText("100%");
     } else if (module === "button_group_basic") {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });

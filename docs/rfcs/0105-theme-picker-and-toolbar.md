@@ -73,3 +73,21 @@ delivered all nine taps to each fixed control. The extra area uses
 the existing Touch classes. `dxui init --crate --scoped` produced
 byte-identical CSS at 20,861 bytes, or 4,244 bytes after minification
 and gzip level 9. The broad scan measured 16,387 bytes compressed.
+
+## Canvas behavior
+
+Chrome and WebKit both moved focus to the page body when a focused
+Undo button became disabled. `aria-disabled` keeps the action in the
+toolbar's arrow navigation. Popping an empty history has no effect.
+Both engines kept focus through 14 changes and 14 undos and mirrored
+the horizontal arrows in RTL. The first version reserved a fixed
+48 px for short labels. At 150% text, the 66 px Touch area extended
+past the button. The minimum now grows with the root font.
+
+The two optimized previews passed 144 layouts per engine across
+320, 375 and 640 px, two languages, three densities and four text
+sizes through 200%. Each engine delivered 432 simulated taps. The
+36 theme options passed 144 Touch layouts. The 27 accessibility
+and contrast checks included light, dark and Nord. The English
+control survey fell from 94 to 92 matches, with only the picker
+and toolbar leaving the list. The survey includes sample data.

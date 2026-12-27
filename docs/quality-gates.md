@@ -803,6 +803,13 @@ that only one controller is mounted and that System remains selectable.
 Run `npm run verify:example-installs -- --run theme_controller_picker`
 and repeat with `--copy` to test storage without the site's context.
 
+On Toolbar, undo a grid change and redo it using only the keyboard.
+Change the snap position and scale, switch languages and undo twice.
+Check the drawing, focus at both ends of the history, and that a new
+change clears Redo. Check that larger text keeps the Touch area inside
+each button. Run `npm run verify:example-installs -- --run toolbar_workbench`
+and repeat with `--copy` for the two standalone entries.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium

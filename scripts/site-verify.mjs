@@ -1880,6 +1880,74 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkToolbarLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/toolbar?lang=en");
+  const view = article.locator("[data-site-example-preview]");
+  const bar = view.getByRole("toolbar");
+  const button = (name) => bar.getByRole("button", { name, exact: true });
+  const status = view.getByRole("status");
+  const canvas = view.locator("svg");
+  const language = page.locator("[data-site-lang-toggle]");
+  await expect(button("Undo")).toBeDisabled();
+  await expect(button("Redo")).toBeDisabled();
+  await checkTouchTargets(article, 5, "button");
+  await expect(bar).toHaveAccessibleName("Canvas controls");
+  await expect(bar.locator("[aria-pressed]")).toHaveCount(2);
+  await button("Grid").press("Space");
+  await expect(canvas.locator("line")).toHaveCount(0);
+  await button("Undo").press("Enter");
+  await expect(button("Grid")).toHaveAttribute("aria-pressed", "true");
+  await expect(canvas.locator("g:has(line)")).toBeVisible();
+  await expect(button("Undo")).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(status).toHaveText("Grid on Snap off 150%");
+  await page.keyboard.press("ArrowRight");
+  await expect(button("Redo")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button("Grid")).toHaveAttribute("aria-pressed", "false");
+  await expect(button("Redo")).toBeFocused();
+  const shape = canvas.locator("g[transform]");
+  const free = await shape.getAttribute("transform");
+  await button("Snap").press("Space");
+  await expect(shape).not.toHaveAttribute("transform", free);
+  const zoom = await canvas.getAttribute("viewBox");
+  await button("Fit").press("Enter");
+  await expect(canvas).not.toHaveAttribute("viewBox", zoom);
+  await expect(button("Zoom")).toBeFocused();
+  await language.click();
+  await expect(bar).toHaveAccessibleName("画布工具");
+  await expect(bar.getByRole("group", { name: "操作历史" })).toBeVisible();
+  await expect(status).toHaveText("网格关闭 吸附开启 100%");
+  await checkTouchTargets(article, 5, "button");
+  await button("撤销").press("Space");
+  await expect(canvas).toHaveAttribute("viewBox", zoom);
+  await button("撤销").press("Space");
+  await expect(shape).toHaveAttribute("transform", free);
+  await button("网格").press("Enter");
+  await expect(button("重做")).toBeDisabled();
+  await button("重做").press("Enter");
+  await expect(status).toHaveText("网格开启 吸附关闭 150%");
+  for (const lang of ["zh", "en"]) {
+    for (const size of ["150%", "200%", ""]) {
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      assert.ok(await view.evaluate((el) => el.scrollWidth <= el.clientWidth), `Toolbar ${lang} at ${size}`);
+      assert.ok(await bar.locator("button").evaluateAll((items) =>
+        items.every((item) => item.scrollWidth <= item.clientWidth + 1)), "Keep hit areas within their own buttons");
+      await expect(bar.locator("button[tabindex='0']")).toHaveCount(1);
+      await button(lang === "zh" ? "重做" : "Redo").press("ArrowRight");
+      await expect(button(lang === "zh" ? "网格" : "Grid")).toBeFocused();
+    }
+    if (lang === "zh") await language.click();
+  }
+  await page.keyboard.press("End");
+  await expect(button("Fit")).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(button("Undo")).toBeFocused();
+  await expect(status).toHaveText("Grid on Snap off 150%");
+  await page.setViewportSize(viewport);
+}
+
 async function checkButtonGroupLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/button-group?lang=en");
@@ -2561,6 +2629,7 @@ async function run() {
       await checkToggleLanguage(navigation);
       await checkToggleGroupLanguage(navigation);
       await checkThemePicker(navigation);
+      await checkToolbarLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);
