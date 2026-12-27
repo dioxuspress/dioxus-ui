@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 4 of 4 tasks complete (M250).
-- Next: No active tasks remain in M250. See the
-  [M251 candidate](docs/roadmap.md#next-candidate-for-m251).
+- Active plan: 0 of 2 tasks complete (M251).
+- Next: M251.1
+- Previous plan: 4 of 4 tasks complete (M250).
 - Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
@@ -37,6 +37,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M251 Command input and examples
+
+Follow [RFC 0106](docs/rfcs/0106-command-input-and-install-palette.md)
+from `ebe19b02` and the [completion criteria](#completion-criteria).
+
+- TODO M251.1 Restore native Command editing and contain list scrolling.
+  - Check focus, caret placement, page position, keyboard and source parity.
+- TODO M251.2 Make both Command examples bilingual and copy real commands.
+  - Check search, key hints, clipboard failure, recovery and both Web installs.
 
 ### M250 Theme picker and toolbar
 

@@ -144,7 +144,8 @@ Read in this order:
 137. [RFC 0103: Bilingual Button Examples](rfcs/0103-bilingual-button.md)
 138. [RFC 0104: Bilingual Toggle Examples](rfcs/0104-bilingual-toggle.md)
 139. [RFC 0105: Theme picker and canvas toolbar](rfcs/0105-theme-picker-and-toolbar.md)
-140. [TODO Plan](../TODOs.md)
+140. [RFC 0106: Command input and install palette](rfcs/0106-command-input-and-install-palette.md)
+141. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
