@@ -130,7 +130,8 @@ Read in this order:
 123. [RFC 0089: Control Behavior, Density and Visual Design](rfcs/0089-control-behavior-and-visual-design.md)
 124. [RFC 0090: Motion and Component Lifecycle](rfcs/0090-motion-and-lifecycle.md)
 125. [RFC 0091: Find, Try and Install on the Component Site](rfcs/0091-component-site.md)
-126. [TODO Plan](../TODOs.md)
+126. [RFC 0092: A Visual Catalog for Dioxus Components](rfcs/0092-site-showcase.md)
+127. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

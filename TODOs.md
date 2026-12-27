@@ -2,7 +2,9 @@
 
 ## Progress
 
-- Active plan: 30 of 30 tasks complete (M228–M235).
+- Active plan: 0 of 3 tasks complete (M236).
+- Next: M236.1
+- Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,12 +18,28 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: No active tasks remain in M228–M235.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M236 Site showcase
+
+Follow [RFC 0092](docs/rfcs/0092-site-showcase.md) in order from `c2cc77b6`.
+Use the [completion criteria](#completion-criteria) for each task.
+
+- TODO M236.1 Give the home example the full page and add theme shortcuts.
+  - Keep navigation and source access. Verify a draft survives theme changes,
+    keyboard and touch input, narrow screens and the desktop rail on guides.
+- TODO M236.2 Add a visual directory and compact list for every component.
+  - Verify each catalog route, category filtering, layout switching, names
+    and keyboard navigation in English and Chinese.
+- TODO M236.3 Simplify the component page and verify the complete journey.
+  - Share one install mode per page, keep density local and reduce nested
+    frames. Check clipboard recipes, desktop and phone views, site and Pages.
+
+## M228 through M235
 
 Follow the [roadmap](docs/roadmap.md#component-experience-after-0101) and
 the [status rules](#status-rules). Work in the order below, one tested commit

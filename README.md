@@ -499,6 +499,7 @@ only.
 - [RFC 0089: Control Behavior, Density and Visual Design](docs/rfcs/0089-control-behavior-and-visual-design.md)
 - [RFC 0090: Motion and Component Lifecycle](docs/rfcs/0090-motion-and-lifecycle.md)
 - [RFC 0091: Find, Try and Install on the Component Site](docs/rfcs/0091-component-site.md)
+- [RFC 0092: A Visual Catalog for Dioxus Components](docs/rfcs/0092-site-showcase.md)
 
 ## Verification Shortcuts
 

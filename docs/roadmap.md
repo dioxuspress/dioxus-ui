@@ -1,9 +1,16 @@
 # Roadmap
 
+## Visual catalog after PR 41
+
+[M236](../TODOs.md#m236-site-showcase) gives the live settings preview
+the full home page, adds visual browsing for all 102 components and
+shares one install choice across examples. [RFC 0092](rfcs/0092-site-showcase.md)
+keeps the redesign inside the site and preserves per-example installation.
+
 ## Component experience after 0.10.1
 
 The planning baseline is `v0.10.1` on Dioxus 0.7. The development branch
-includes `v0.11.0` and the [M228–M235 changes](../TODOs.md#active-plan).
+includes `v0.11.0` and the [M228–M235 changes](../TODOs.md#m228-through-m235).
 Release numbers, a Dioxus upgrade and the 1.0 candidate schedule remain
 separate decisions.
 
@@ -98,8 +105,10 @@ at nine tap points each in both writing directions.
   before changing defaults. Partial utility overlaps and unclassified
   values still have [override limits](rfcs/0076-user-class-overrides.md).
 - The pinned `dx` 0.7.12 CLI reports a patch mismatch with Dioxus 0.7.10.
-  The tested builds exited successfully. The checks ran locally. Hosted
-  runner behavior and deployment to the live domain remain unverified.
+  The tested builds exited successfully. [Main CI](https://github.com/dioxuspress/dioxus-ui/actions/runs/52031510121)
+  and [Pages](https://github.com/dioxuspress/dioxus-ui/actions/runs/52031510124)
+  passed for `c2cc77b6`. The deployed site served Home and Dialog, returned
+  404 for a missing page and passed the Dialog and Chinese search smoke test.
 
 ### Migration and rollback
 
