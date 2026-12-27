@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || ["carousel", "calendar", "date-picker", "join", "button-group", "date-time-picker"].includes(slug);
+          const touch = module === "dialog_form" || ["button", "carousel", "calendar", "date-picker", "join", "button-group", "date-time-picker"].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
@@ -256,6 +256,16 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("listitem")).toHaveText(["Dialog"]);
       await page.getByRole("button", { name: "清空" }).click();
       await expect(page.getByLabel("筛选组件")).toBeFocused();
+    } else if (module === "button_variants") {
+      const dash = page.getByRole("button", { name: "虚线" });
+      await expect(dash).toHaveCSS("min-height", "48px");
+      await dash.press("Enter");
+      await expect(page.getByRole("status")).toContainText("ButtonVariant::Dash");
+    } else if (module === "button_sizes") {
+      const add = page.getByRole("button", { name: "添加项目（小号）" });
+      await expect(add).toHaveCSS("height", "48px");
+      await add.click();
+      await expect(page.getByRole("status")).toContainText("已添加 1 项");
     } else if (module === "button_group_basic") {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });

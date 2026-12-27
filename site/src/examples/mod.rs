@@ -111,8 +111,8 @@ macro_rules! examples {
 }
 
 examples! {
-  button_variants => ButtonVariantsDemo, "button", "Variants";
-  button_sizes => ButtonSizesDemo, "button", "Sizes and states";
+  button_variants => ButtonVariantsDemo(zh), "button", "Variants";
+  button_sizes => ButtonSizesDemo(zh), "button", "Sizes and states";
   button_icons => ButtonIconsDemo, "button", "Icons, loading, and full width";
   button_group_basic => ButtonGroupBasicDemo(zh), "button-group", "Orientation";
   command_palette => CommandPaletteDemo, "command", "Command palette";

@@ -1652,6 +1652,43 @@ async function checkJoinLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkButtonLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/button?lang=en");
+  const preview = (name) => article.locator(`[data-example-module="button_${name}"] [data-site-example-preview]`);
+  const variants = preview("variants");
+  const sizes = preview("sizes");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const button = (view, name) => view.getByRole("button", { name, exact: true });
+  await checkTouchTargets(article, 19, "button:enabled, a[download]");
+  for (const name of ["Secondary", "Ghost", "Link", "Primary", "Soft", "Outline", "Destructive", "Dash"]) {
+    await button(variants, name).press("Enter");
+    await expect(variants.getByRole("status")).toContainText(`ButtonVariant::${name}`);
+  }
+  await button(sizes, "Extra small").click();
+  const status = sizes.getByRole("status");
+  await expect(status).toContainText("ButtonSize::Xs");
+  await button(sizes, "Compact add").press("Space");
+  await expect(status).toContainText("1 item added");
+  await expect(status).toContainText("ButtonSize::IconSm");
+  await button(sizes, "Add item").click();
+  await toggle.click();
+  await expect(variants.getByRole("status")).toContainText("ButtonVariant::Dash");
+  await button(variants, "描边").click();
+  await expect(status).toContainText("已添加 2 项");
+  await expect(status.locator("code")).toHaveText("ButtonSize::Icon");
+  await expect(button(sizes, "已禁用")).toBeDisabled();
+  await button(sizes, "添加项目（大号）").press("Enter");
+  await expect(status).toContainText("已添加 3 项");
+  await expect(status).toContainText("ButtonSize::IconLg");
+  await button(sizes, "中号").click();
+  await toggle.click();
+  await expect(status).toContainText("ButtonSize::Md");
+  await expect(status).toContainText("3 items added");
+  await expect(variants.getByRole("status")).toContainText("ButtonVariant::Outline");
+  await page.setViewportSize(viewport);
+}
+
 async function checkButtonGroupLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/button-group?lang=en");
@@ -2328,6 +2365,7 @@ async function run() {
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
       await checkJoinLanguage(navigation);
+      await checkButtonLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);
