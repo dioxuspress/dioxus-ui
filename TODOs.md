@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 4 tasks complete (M244).
-- Next: M244.4, space switch rows and verify the complete set.
+- Active plan: 4 of 4 tasks complete (M244).
+- Next: No active tasks remain in M244. See the
+  [M245 Carousel candidate](docs/roadmap.md#next-candidate-for-m245).
 - Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
@@ -61,9 +62,19 @@ and the [completion criteria](#completion-criteria).
     cases in Chromium and WebKit. Enabled and disabled targets, stable
     selection, localized summaries and arrow focus survived both language
     changes. Site tests, host and WASM Clippy, CSS and docs passed.
-- TODO M244.4 Correct Switch touch rows and localize both examples.
+- DONE M244.4 Correct Switch touch rows and localize both examples.
   - Check counts and required settings. Verify all seven examples,
     published consumers, workspace gates and the optimized site.
+  - DONE (`103ce2dc`). Small switch presses used to toggle Wi-Fi.
+    Switches now align under Touch and announce the required setting.
+    Chrome also redirected two diagonal taps between Select all and
+    Email. A 16 px gap fixed both. Chrome and WebKit passed 828 taps.
+    Both clipboard modes, all 14 published 0.11.0 Web projects,
+    686 workspace tests, host and WASM Clippy, generated fixtures,
+    registry, parity, npm run verify, scoped CSS, motion, strict CSP
+    and hydration passed. Optimized verify:site-pages and verify:site
+    covered 117 routes, a 404, 182 examples and 33 presets on six
+    pages. See [results and browser limits](docs/rfcs/0099-bilingual-choices.md#browser-results).
 
 ## Previous plan
 
