@@ -1778,6 +1778,72 @@ async function checkToggleLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkToggleGroupLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/toggle-group?lang=en");
+  const preview = (name) => article.locator(`[data-example-module="toggle_group_${name}"] [data-site-example-preview]`);
+  const single = preview("single");
+  const multi = preview("formatting");
+  const language = page.locator("[data-site-lang-toggle]");
+  await checkTouchTargets(article, 7, "button:enabled");
+  for (const size of ["150%", "200%", ""]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+    for (const view of [single, multi]) {
+      const [used, available] = await view.evaluate((el) => [el.scrollWidth, el.clientWidth]);
+      assert.equal(used, available, `Toggle Group width at ${size || "default"}`);
+      await expect(view.locator("button[tabindex='0']")).toHaveCount(1);
+    }
+    if (size === "150%") {
+      await multi.getByRole("button", { name: "Italic" }).press("ArrowRight");
+      const underline = multi.getByRole("button", { name: "Underline" });
+      await expect(underline).toBeFocused();
+      await expect(underline).toHaveAttribute("aria-pressed", "false");
+    }
+  }
+  await expect(single.getByRole("group")).toHaveAccessibleName("Text alignment");
+  await expect(multi.getByRole("group")).toHaveAccessibleName("Text formatting");
+  const align = single.getByRole("status");
+  const styles = multi.getByRole("status");
+  const left = single.getByText("Left", { exact: true });
+  await left.press("End");
+  await expect(single.getByRole("button", { name: "Right" })).toBeFocused();
+  await expect(left).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(left).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await expect(align).toHaveCSS("text-align", "center");
+  const code = multi.getByRole("button", { name: "Code" });
+  await multi.getByRole("button", { name: "Underline" }).press("ArrowRight");
+  await expect(code).toBeFocused();
+  await expect(code).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Enter");
+  await expect(styles).toHaveText("Bold, Italic, Code");
+  await expect(styles).toHaveCSS("font-family", /mono/i);
+  await language.click();
+  await checkTouchTargets(article, 7, "button:enabled");
+  await expect(single.getByRole("group")).toHaveAccessibleName("文本对齐");
+  await expect(multi.getByRole("group")).toHaveAccessibleName("文本格式");
+  await expect(single.getByRole("button", { name: "两端对齐" })).toBeDisabled();
+  await expect(align).toHaveText("居中对齐");
+  await single.getByRole("button", { name: "居中" }).click();
+  await expect(align).toHaveText("未设置对齐方式");
+  await expect(styles).toHaveText("加粗、斜体、代码");
+  await multi.getByRole("button", { name: "代码" }).press("Home");
+  await expect(multi.getByRole("button", { name: "加粗" })).toBeFocused();
+  for (const name of ["加粗", "斜体", "代码"]) {
+    await multi.getByRole("button", { name }).press("Space");
+  }
+  await expect(styles).toHaveText("无格式");
+  await language.click();
+  await expect(align).toHaveText("No alignment");
+  await expect(styles).toHaveText("Plain text");
+  await expect(article.locator("[data-site-example-preview] [aria-pressed=true]")).toHaveCount(0);
+  await multi.getByRole("button", { name: "Underline" }).click();
+  await expect(styles).toHaveCSS("text-decoration-line", "underline");
+  await page.setViewportSize(viewport);
+}
+
 async function checkButtonGroupLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/button-group?lang=en");
@@ -2457,6 +2523,7 @@ async function run() {
       await checkButtonLanguage(navigation);
       await checkButtonProject(navigation);
       await checkToggleLanguage(navigation);
+      await checkToggleGroupLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);

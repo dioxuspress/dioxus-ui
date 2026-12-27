@@ -73,7 +73,10 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || ["button", "toggle", "carousel", "calendar", "date-picker", "join", "button-group", "date-time-picker"].includes(slug);
+          const touch = module === "dialog_form" || [
+            "button", "button-group", "calendar", "carousel", "date-picker",
+            "date-time-picker", "join", "toggle", "toggle-group",
+          ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
@@ -286,6 +289,20 @@ async function runApp(cwd, module, features, recipe) {
       await expect(small).toHaveCSS("min-height", "44px");
       await small.click();
       await expect(page.getByRole("status")).toHaveText("已选择大号");
+    } else if (module === "toggle_group_single" || module === "toggle_group_formatting") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const single = module === "toggle_group_single";
+      const group = page.getByRole("group", { name: single ? "文本对齐" : "文本格式" });
+      const first = group.getByRole("button").first();
+      await expect(first).toHaveCSS("min-height", "44px");
+      await first.press("End");
+      const last = group.getByRole("button", { name: single ? "右对齐" : "代码" });
+      await expect(last).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(last).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByRole("status")).toContainText(single ? "右对齐" : "加粗、斜体、代码");
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await group.evaluate((el) => el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth));
     } else if (module === "button_group_basic") {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });

@@ -56,3 +56,11 @@ both components with short labels in `npm run verify:controls`. Use
 the existing Touch hit area for both to preserve layout. Test the
 default and outline variants and switch back to Comfortable. Keep
 caller overrides, the public class helpers and other densities intact.
+
+## Wrapping
+
+The first pass left Code alone on the second line at 320 px. At
+10 px horizontal padding per side all four formatting buttons fit
+at normal text size. At 150% the row wraps after Italic. At 9 px
+padding Chinese labels lost corner hits in 0.11.0. Keep `px-2.5`
+on this example and test ArrowRight from Italic at 150%.

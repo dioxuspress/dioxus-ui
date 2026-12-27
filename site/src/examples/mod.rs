@@ -124,8 +124,8 @@ examples! {
   theme_controller_picker => ThemeControllerPickerDemo, "theme-controller", "System, light, and dark", ["toggle-group"];
   toggle_basic => ToggleBasicDemo(zh), "toggle", "Variants";
   toggle_sizes => ToggleSizesDemo(zh), "toggle", "Sizes and toolbar states";
-  toggle_group_single => ToggleGroupSingleDemo, "toggle-group", "Single selection";
-  toggle_group_formatting => ToggleGroupFormattingDemo, "toggle-group", "Multiple formatting";
+  toggle_group_single => ToggleGroupSingleDemo(zh), "toggle-group", "Single selection";
+  toggle_group_formatting => ToggleGroupFormattingDemo(zh), "toggle-group", "Multiple formatting";
   calendar_month => CalendarMonthDemo(zh), "calendar", "Month";
   calendar_wheel => CalendarWheelDemo(zh), "calendar", "Year/Month dropdown & wheel";
   checkbox_basic => CheckboxBasicDemo(zh), "checkbox", "States", ["label"];

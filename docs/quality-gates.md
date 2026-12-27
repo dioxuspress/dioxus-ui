@@ -787,6 +787,12 @@ Italic independently and clear all three sizes across language changes.
 Run `npm run verify:example-installs -- --run toggle_basic toggle_sizes`
 and repeat with `--copy` to check the Touch recipes.
 
+On Toggle Group, check wrapping with larger fonts, focus without
+selection, disabled items and clearing both groups. Switch languages
+with multiple styles and again with no selection.
+Run `npm run verify:example-installs -- --run toggle_group_single toggle_group_formatting`
+and repeat with `--copy` to check the Touch entries and keyboard actions.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
