@@ -1709,6 +1709,17 @@ async function checkDatePickerLanguage(page) {
   await expect(input).toHaveValue("02/29/2028");
   await expect(trigger).toHaveAccessibleName("打开日历");
   await expect(basic).toHaveText("选择日期");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await trigger.press("Enter");
+  const typedPanel = previews.last().getByRole("dialog");
+  await expect(typedPanel.locator('[tabindex="0"][role=gridcell]')).toBeFocused();
+  // A shrink-to-fit fixed panel can change width when placed. If
+  // focus then scrolls it, the last day can move during a tap.
+  const bounds = await typedPanel.boundingBox();
+  assert.ok(bounds.x >= 8 && bounds.x + bounds.width <= 312, JSON.stringify(bounds));
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 320 });
   for (const opener of [basic, trigger]) {
     const typed = opener === trigger;
     const selected = typed ? "2028-02-29" : "2026-10-15";
@@ -1718,6 +1729,8 @@ async function checkDatePickerLanguage(page) {
     await opener.press("Enter");
     await expect(stop).toBeFocused();
     await expect(stop).toHaveAttribute("data-date", selected);
+    await expect(dialog).toBeInViewport({ ratio: 0.99 });
+    await expect(stop).toBeInViewport();
     await dialog.getByRole("button", { name: "下个月" }).press("Enter");
     await expect(stop).toHaveAttribute("data-date", target);
     await page.keyboard.press("Escape");
@@ -1747,6 +1760,69 @@ async function checkDatePickerLanguage(page) {
   await expect(input).toHaveValue("03/29/2028");
   await input.fill("02/29/2027");
   await expect(input).toHaveAttribute("aria-invalid", "true");
+  await page.setViewportSize(viewport);
+}
+
+async function checkDateTimeLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/date-time-picker?lang=en");
+  const panels = article.locator("[data-site-example-preview]");
+  const meeting = panels.first();
+  const wheels = panels.last();
+  const trigger = meeting.locator("[aria-haspopup=dialog]");
+  const dialog = meeting.getByRole("dialog");
+  const stop = dialog.locator('[role=gridcell][tabindex="0"]');
+  const input = wheels.getByRole("textbox");
+  const status = wheels.getByRole("status");
+  for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
+    await button.click();
+  }
+  const groups = await wheels.locator("[data-date-time-wheel] [role=listbox]").evaluateAll(
+    (columns) => columns.map((el) => Math.round(el.getBoundingClientRect().top)),
+  );
+  assert.equal(groups.length, 5);
+  assert.equal(new Set(groups.slice(0, 3)).size, 1, "Keep year, month and day together");
+  assert.equal(groups[3], groups[4], "Keep hours and minutes together");
+  await trigger.press("Enter");
+  await expect(stop).toBeFocused();
+  await expect(dialog).toBeInViewport({ ratio: 0.99 });
+  await dialog.getByRole("combobox", { name: "Month" }).selectOption("11");
+  await expect(stop).toHaveAttribute("data-date", "2026-11-15");
+  await stop.press("Enter");
+  await dialog.getByRole("listbox", { name: "Minute" }).press("ArrowDown");
+  await dialog.getByRole("button", { name: "Done" }).press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toHaveText("2026-11-15 14:35");
+  await input.fill("2028-02-29 18:07");
+  await input.blur();
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(trigger).toHaveAccessibleName("会议时间");
+  await expect(trigger).toHaveText("2026-11-15 14:35");
+  await trigger.press("Enter");
+  await expect(stop).toBeFocused();
+  await expect(stop).toHaveAttribute("data-date", "2026-11-15");
+  await expect(dialog.getByRole("listbox", { name: "分钟" }).locator('[aria-selected=true]')).toHaveText("35");
+  await dialog.getByRole("button", { name: "重置" }).click();
+  await expect(stop).toHaveAttribute("data-date", "2026-10-15");
+  await dialog.getByRole("button", { name: "完成" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toHaveText("2026-10-15 14:30");
+  await expect(input).toHaveValue("2028-02-29 18:07");
+  await wheels.getByRole("listbox", { name: "年", exact: true }).press("ArrowDown");
+  await expect(input).toHaveValue("2029-02-28 18:07");
+  await wheels.getByRole("listbox", { name: "秒", exact: true }).press("ArrowDown");
+  await expect(status.last()).toHaveText("时间：09:15:01");
+  await expect(status.first()).toHaveText("已选时间：2029-02-28 18:07");
+  await input.fill("2040-10-15 18:07");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(status.first()).toContainText("2020");
+  await input.clear();
+  await expect(status.first()).toHaveText("未选择日期和时间");
+  await wheels.getByRole("listbox", { name: "日", exact: true }).press("ArrowDown");
+  await expect(input).toHaveValue("2026-10-16 14:30");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(status.last()).toHaveText("Time: 09:15:01");
+  await expect(input).toHaveValue("2026-10-16 14:30");
   await page.setViewportSize(viewport);
 }
 
@@ -2149,6 +2225,7 @@ async function run() {
       await checkCarouselLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);
+      await checkDateTimeLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

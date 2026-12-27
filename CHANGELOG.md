@@ -33,6 +33,12 @@ for commit messages.
 
 ### Fixed
 
+- DateTimeWheel wraps between date and time. Its columns now sit in
+  two groups, so check selectors for direct children when updating.
+- Date Picker and Date Time Picker panels scroll inside the viewport
+  on short screens. Their class helpers now include maximum dimensions
+  and overflow utilities. Update `date_picker.rs` and `date_time_picker.rs`
+  as applicable in existing copies and rebuild Tailwind.
 - Date and time wheels keep the value reached by a drag on release.
   Vertical swipes over a wheel move its selection. Update `calendar.rs`
   in existing copies and rebuild Tailwind.

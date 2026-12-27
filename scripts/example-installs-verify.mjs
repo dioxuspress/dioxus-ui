@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || ["carousel", "calendar", "date-picker"].includes(slug);
+          const touch = module === "dialog_form" || ["carousel", "calendar", "date-picker", "date-time-picker"].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
@@ -269,6 +269,23 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("dialog")).toBeHidden();
       if (typed) await expect(page.getByLabel("开始日期")).toHaveValue("03/29/2028");
       else await expect(trigger).toHaveText("2026-11-15");
+    } else if (module === "date_time_picker_calendar") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const trigger = page.getByRole("button", { name: "会议时间" });
+      await trigger.press("Enter");
+      await page.getByRole("combobox", { name: "月", exact: true }).selectOption("11");
+      await page.locator('[role=gridcell][tabindex="0"]').press("Enter");
+      await page.getByRole("listbox", { name: "分钟" }).press("ArrowDown");
+      await page.getByRole("button", { name: "完成" }).press("Enter");
+      await expect(trigger).toHaveText("2026-11-15 14:35");
+    } else if (module === "date_time_picker_wheel") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const input = page.getByRole("textbox");
+      await input.fill("2028-02-29 18:07");
+      await page.getByRole("listbox", { name: "年", exact: true }).press("ArrowDown");
+      await expect(input).toHaveValue("2029-02-28 18:07");
+      await page.getByRole("listbox", { name: "秒", exact: true }).press("ArrowDown");
+      await expect(page.getByRole("status").last()).toHaveText("时间：09:15:01");
     } else if (module === "carousel_basic" || module === "carousel_vertical") {
       await page.setViewportSize({ width: 320, height: 568 });
       const dots = page.locator("button[aria-current]");

@@ -20,6 +20,10 @@
 
 ## 行为与交互
 
+会议示例选中日期或调整时间后立即更新，点击“完成”关闭面板。“重置”会恢复到 2026 年 10 月 15 日 14:30。切换年份和月份只移动焦点，选中某一天才改变日期。两种语言下分钟步长均为 5 分钟。
+
+输入示例允许 2020 至 2035 年。年份超出范围时会显示错误并隐藏滚轮，避免输入框和滚轮显示不同年份。清空输入会取消选择，滚轮回到初始日期等待下一次操作。旁边的时间控件可以选择秒，数值独立保存。
+
 `DateTimePicker` 负责管理浮层开关状态并关联触发器与内容区，实际的 `CalendarDateTime`（或 `CalendarTime`）值由应用受控管理。开发者可根据业务场景选用三种形态：
 
 1. **桌面日历 + 时间滚轮组合版**：在 `DateTimePickerContent` 中将 `Calendar`（可搭配 `CalendarSelect` 年/月下拉快选）与 `TimePicker` 并排组合。
@@ -34,5 +38,7 @@
 `DateTimePickerContent` 使用控件圆角。
 
 ## 无障碍说明
+
+开发版在较矮的屏幕上允许在面板内滚动。使用 0.11.0 时，可给 `DateTimePickerContent` 传入 `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`，以便滚动到“重置”和“完成”按钮。
 
 `DateTimePickerTrigger` 暴露 `aria-expanded` 与 `aria-haspopup="dialog"` 属性。`DateTimePickerContent` 渲染 `role="dialog"`，通过 `aria-labelledby` 关联触发器，并在打开时捕获 `Tab` 焦点循环。每个滚轮列均暴露 `role="listbox"` 与 `aria-label`，内部选项暴露 `role="option"` 与 `aria-selected`。

@@ -55,7 +55,6 @@ language change. Repeat in WebKit. Exercise both installation modes with
 `verify:example-installs --run` and published Web consumers. Check
 contrast, strict CSP and optimized site size. No release is part of M246.
 
-
 ## A pending key move can reach another grid
 
 On the M245 site press Home from October 15 in the first Calendar.
@@ -72,7 +71,6 @@ and between grids. Also check moves that reuse a button and moves that
 mount a new month. Dismissed, unmounted grids must leave no pending
 request in another picker.
 
-
 ## Wheel release can undo a drag
 
 In the second Calendar example, use Home on the month wheel. Drag
@@ -86,3 +84,81 @@ Keep ordinary clicks and key presses working. End tracking when the
 pointer exits or cancels, and leave horizontal pans and pinch zoom
 available while handling vertical swipes. The column is also used
 for times. Check both the selected option and its consumer.
+
+## Short date dialogs
+
+In the M246.4 meeting example at 320 × 568, the open Touch panel ends
+at 705 px in Chromium and 693 px in WebKit. Clicking Reset times out.
+At 320 px height the plain date panel also ends outside the viewport
+at 412 px. Use the same 8 px clearance as the placement code on each
+edge. Give both content components a maximum height and internal
+scrolling, with explicit class overrides. Bound the width by the same
+inset. Include those classes in the recipes for published 0.11.0.
+Check the short layout and a real pointer click after scrolling.
+
+At 320 × 740 the input trigger initially places its dialog at x=21
+with a width of 299 px. When the page scrolls during a WebKit edge
+tap it moves to x=8 with a width of 304 px. Both pointer events hit
+October 17, yet no click follows. Setting the width to max-content
+with the same viewport limit gave x=8 and 304 px from the first frame.
+Test the 8 px inset on both sides of the positioned dialog.
+
+## Date and time belong on separate rows when space is short
+
+At 320 px the full wheel puts the minute column 196 px below the hour
+and leaves a colon at the end of the first row. Keep year, month and
+day together, and group hours, minutes and optional seconds. Let the
+two groups wrap at their natural widths. In the 0.11.0 recipe give
+the old separator a full row to break between the groups. Verify the
+actual column positions as well as overall page width.
+
+## Checking a missing helper
+
+The scoped CSS negative test removed the density source and expected
+Swap to lose its 44 px minimum height. Calendar also supplies
+`min-h-11` now, so the test failed even with a correct scoped scan.
+Keep the real Swap size check. In the temporary vendor copy, add a
+unique height utility only to the density helper and measure it in a
+probe before and after excluding that source. A broad scan or a
+missing source must fail one side of the test.
+
+## Results
+
+Chrome and WebKit passed 1,260 simulated taps on the optimized site.
+For each language and width (320, 375 and 640 px), tap the left edge,
+center and right edge of October 11 through 17 in all five Touch grids.
+Check both the hit target and the selected date. Reopen the two date
+dialogs after each choice and check focus. The date dialogs also fit at
+320 × 320. Reset and Done were reachable at 320 × 568. The meeting
+example restored 14:30 after a change to 14:35 and a language switch.
+
+The six examples passed 432 layout checks across both languages and
+36 theme choices. The three pages passed 30 accessibility and contrast
+checks in light and dark modes, including open panels and keyboard
+navigation across months. The year range check rejected 2040 and
+allowed a new choice after clearing the input. The controls builds,
+59 strict CSP fixtures, motion checks and fullstack hydration passed.
+Physical devices and native WebViews remain untested.
+
+Run the following command again with `--copy` before `--run` to test
+the second install mode.
+
+```sh
+npm run verify:example-installs -- --run calendar_month calendar_wheel date_picker_basic date_picker_input date_time_picker_calendar date_time_picker_wheel
+```
+
+All twelve local apps passed. Following the
+[published version check](0095-bilingual-overlay-examples.md#published-version-check),
+we also built and ran the six Chinese recipes in both modes with 0.11.0
+under strict CSP. The recipes include the sizing changes. The focus
+and drag fixes require the updated Calendar implementation. Existing
+copies need the affected source files and a Tailwind rebuild. Review
+direct child selectors on `DateTimeWheel` because the columns now sit
+in two groups.
+
+At gzip level 9 the site assets grew from 1,533,350 to 1,545,249 bytes
+(+11,899 bytes, 0.78%). The final total includes 1,481,856 bytes of
+WASM, 39,864 of CSS and 23,529 of JavaScript. In a fresh project created
+with `dxui init --copy` and `dxui add calendar`, minified CSS grew from
+4,338 to 4,443 bytes (+105). The scoped Button check stayed at 4,969
+bytes.

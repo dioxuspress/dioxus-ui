@@ -49,7 +49,7 @@ pub fn DatePickerBasicDemo(#[props(default)] zh: bool) -> Element {
           }
         }
       }
-      DatePickerContent {
+      DatePickerContent { class: "w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto",
         Calendar {
           CalendarHeader {
             CalendarCaption { id: "date-picker-basic-caption", "aria-live": "polite",

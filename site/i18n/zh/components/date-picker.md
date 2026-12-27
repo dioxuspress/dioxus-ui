@@ -72,6 +72,8 @@ DatePickerInput {
 
 ## 无障碍说明
 
+开发版的面板与视口边缘预留 8px 间距，内容过高时可以在面板内滚动。使用 0.11.0 时，可给 `DatePickerContent` 传入 `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`。
+
 触发器使用带有 `aria-haspopup="dialog"` 以及展开/校验失败状态的按钮语义。浮层内容使用对话框（dialog）语义，支持焦点进入、内部 `Tab` 焦点锁定与焦点归还，并通过 `aria-labelledby` 继承触发器的名称（参见 [RFC 0055](../../../../docs/rfcs/0055-open-state-accessibility-audit.md)）。文本日期解析逻辑仍由应用按需管理。
 
 当平台原生移动端体验是首要诉求时，请优先使用原生日期输入框；当需要常驻展示的日期网格时，请直接使用 `Calendar`；当需要从紧凑表单控件弹出可视化日历面板时，请使用 `DatePicker`。

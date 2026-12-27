@@ -230,22 +230,29 @@ fn main() {
     assert.ok(actual.some((style) => style.position === "fixed"));
     const swap = actual.findIndex((style) => style.perspective === "600px");
     assert.equal(actual[swap].minHeight, "44px");
-    const valid = readFileSync(input, "utf8");
-    writeFileSync(input, valid.replace(/^@source .*\/density\.rs";\n/m, ""));
-    const broken = await styles(await compilePreviewCss(input, root), html);
-    assert.notEqual(broken[swap].minHeight, "44px", "automatic scan masked a missing helper");
-    writeFileSync(input, valid);
+    // Calendar also supplies min-h-11. Give this temporary helper a
+    // unique utility so another selected component cannot mask its loss.
+    const helper = join(vendor, "crates/dioxus-shadcn/src/density.rs");
+    const source = readFileSync(helper, "utf8");
+    const probe = async () => (await styles(await compilePreviewCss(input, root),
+      '<button class="min-h-[47px]"></button>'))[0].minHeight;
+    writeFileSync(helper, source + "\n// min-h-[47px]\n");
+    assert.equal(await probe(), "47px", "scoped scan missed the density helper");
+    writeFileSync(input, current.replace(/^@source .*\/density\.rs";\n/m, ""));
+    assert.notEqual(await probe(), "47px", "automatic scan masked a missing helper");
+    writeFileSync(input, current);
+    writeFileSync(helper, source);
     assert.ok(scoped.includes(".rotate-90 {"));
   }
   console.log(name, actual.length, "elements, CSS gzip", size(broad), "broad,", size(scoped), "scoped");
 }
 
+const vendor = join(root, "vendor");
 try {
   mkdirSync(join(root, "src"));
   copyFileSync("Cargo.lock", join(root, "Cargo.lock"));
   symlinkSync(resolve("node_modules"), join(root, "node_modules"), "junction");
   // Exercise auto-discovery of an actual in-tree path dependency.
-  const vendor = join(root, "vendor");
   for (const name of ["dioxus-shadcn", "dioxus-shadcn-core", "dioxus-shadcn-primitives"]) {
     cpSync(join("crates", name), join(vendor, "crates", name), { recursive: true });
   }

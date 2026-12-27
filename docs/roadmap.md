@@ -70,18 +70,23 @@ tips. Both preserve the slide when switching languages or density.
 See the [Carousel guide](components/carousel.md#accessibility-notes) for
 spacing in published 0.11.0 projects.
 
-### Next candidate for M246
+## Bilingual Calendar and pickers
 
-Start with the Calendar grid. In Chromium and WebKit at 320 px, select
-Touch in the month example. Click the center of October 13, 2026, then
-21 px to the right of that center. The 44 px button still covers that
-point, but October 14 receives the click and the selected date changes.
-Seven 44 px columns need 308 px before padding and gaps. Inspect the
-date pickers with their popovers open. Test day selection and arrow-key
-focus across month changes before picking a narrow layout. Measure
-wheel scrolling separately from grid selection.
+[M246](rfcs/0101-bilingual-calendar.md) covers both Calendar grids, both
+Date Pickers and both Date Time Pickers. Select Touch at 320 px. The
+days narrow to fit seven columns. Try the edges of a day, move across
+a month with the keyboard and switch languages. The selection survives
+browsing. The wheel keeps the last drag step after release. Short
+dialogs scroll internally so Reset and Done stay reachable.
 
-Join has a smaller boundary issue. In the same browsers and viewport,
+The recipes include the sizing for 0.11.0. The fixes for stale keyboard
+requests and drag release require the development calendar or an updated
+source copy. Review [the calendar guide](components/calendar.md#accessibility-notes)
+before updating a copy.
+
+### Next candidate for M247
+
+Start with Join. In Chromium and WebKit at 320 px in Touch,
 clicking 21 px to the right of the center of page 1 delivers a click to
 page 2. The buttons share a 1 px border and the example has no page
 handlers. Verify the effect with an interactive example before changing
