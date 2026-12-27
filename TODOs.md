@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M243).
-- Next: No active tasks remain in M243. See the
-  [M244 touch target review](docs/roadmap.md#next-candidate-for-m244).
+- Active plan: 0 of 4 tasks complete (M244).
+- Next: M244.1, correct Checkbox touch targets and localize the examples.
+- Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
@@ -30,6 +30,23 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M244 Bilingual choices
+
+Follow [RFC 0099](docs/rfcs/0099-bilingual-choices.md) from `611092e7`
+and the [completion criteria](#completion-criteria).
+
+- TODO M244.1 Correct Checkbox target overlap and localize both examples.
+  - Check Touch hits, wrapping, mixed state, labels and card counts.
+- TODO M244.2 Separate default RadioGroup Touch targets in both installs.
+  - Verify direct items, overrides, disabled neighbors and checkout shipping.
+- TODO M244.3 Localize all three RadioGroup examples and space custom rows.
+  - Check focus, selection, wrap, summary and group names across languages.
+- TODO M244.4 Correct Switch touch rows and localize both examples.
+  - Check counts and required settings. Verify all seven examples,
+    published consumers, workspace gates and the optimized site.
+
+## Previous plan
 
 ### M243 Bilingual fields
 
