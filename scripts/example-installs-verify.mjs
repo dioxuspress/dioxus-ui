@@ -180,7 +180,7 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkEarlyDialogClose, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -257,6 +257,7 @@ async function runApp(cwd, module, features, recipe) {
       await page.getByRole("button", { name: "清空" }).click();
       await expect(page.getByLabel("筛选组件")).toBeFocused();
     } else if (module === "button_group_basic") {
+      await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });
       await expect(center).toHaveCSS("min-height", "44px");
       await center.click();

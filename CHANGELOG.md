@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Horizontal attached Button Group keeps its outside borders and corners
+  in right-to-left layouts. Update `button_group.rs` in source copies
+  and rebuild Tailwind. Its horizontal class helper strings changed.
 - Join keeps adjacent targets separate. Horizontal corners follow text
   direction. Allow up to one more pixel per seam. The class helper
   strings changed. Update `join.rs` in copies and rebuild Tailwind.

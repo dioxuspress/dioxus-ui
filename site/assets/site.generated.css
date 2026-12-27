@@ -1650,6 +1650,10 @@
     border-start-start-radius: 0;
     border-end-start-radius: 0;
   }
+  .rounded-e-none {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
   .rounded-t-\[var\(--dxui-radius-surface\,calc\(var\(--radius\)_-_2px\)\)\] {
     border-top-left-radius: var(--dxui-radius-surface,calc(var(--radius) - 2px));
     border-top-right-radius: var(--dxui-radius-surface,calc(var(--radius) - 2px));
@@ -1694,6 +1698,10 @@
     border-inline-start-style: var(--tw-border-style);
     border-inline-start-width: 1px;
   }
+  .border-s-0 {
+    border-inline-start-style: var(--tw-border-style);
+    border-inline-start-width: 0px;
+  }
   .border-e {
     border-inline-end-style: var(--tw-border-style);
     border-inline-end-width: 1px;
@@ -1701,6 +1709,10 @@
   .border-t {
     border-top-style: var(--tw-border-style);
     border-top-width: 1px;
+  }
+  .border-t-0 {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 0px;
   }
   .border-r {
     border-right-style: var(--tw-border-style);
@@ -4852,25 +4864,25 @@
   .\[\&\>button\]\:justify-self-center > button {
     justify-self: center;
   }
+  .\[\&\>button\:not\(\:first-child\)\]\:rounded-s-none > button:not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
   .\[\&\>button\:not\(\:first-child\)\]\:rounded-t-none > button:not(:first-child) {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
-  .\[\&\>button\:not\(\:first-child\)\]\:rounded-l-none > button:not(:first-child) {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+  .\[\&\>button\:not\(\:first-child\)\]\:border-s-0 > button:not(:first-child) {
+    border-inline-start-style: var(--tw-border-style);
+    border-inline-start-width: 0px;
   }
   .\[\&\>button\:not\(\:first-child\)\]\:border-t-0 > button:not(:first-child) {
     border-top-style: var(--tw-border-style);
     border-top-width: 0px;
   }
-  .\[\&\>button\:not\(\:first-child\)\]\:border-l-0 > button:not(:first-child) {
-    border-left-style: var(--tw-border-style);
-    border-left-width: 0px;
-  }
-  .\[\&\>button\:not\(\:last-child\)\]\:rounded-r-none > button:not(:last-child) {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
+  .\[\&\>button\:not\(\:last-child\)\]\:rounded-e-none > button:not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
   .\[\&\>button\:not\(\:last-child\)\]\:rounded-b-none > button:not(:last-child) {
     border-bottom-right-radius: 0;

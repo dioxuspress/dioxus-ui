@@ -30,6 +30,30 @@ export async function checkEarlyDialogClose(trigger, outside) {
   expect(await trigger.evaluate(() => document.documentElement.dataset.dxuiScrollLocks)).toBeUndefined();
 }
 
+// The first and last buttons own the outside corners in either direction.
+export async function checkButtonGroupEdges(group) {
+  await expect(group).toHaveCSS("gap", "0px");
+  for (const dir of ["ltr", "rtl"]) {
+    const edges = await group.evaluate((node, dir) => {
+      const original = node.dir;
+      node.dir = dir;
+      const result = [...node.children].map((button) => {
+        const style = getComputedStyle(button);
+        return [style.borderInlineStartWidth, style.borderInlineEndWidth,
+          style.borderStartStartRadius !== "0px", style.borderStartEndRadius !== "0px"];
+      });
+      if (original) node.dir = original;
+      else node.removeAttribute("dir");
+      return result;
+    }, dir);
+    expect(edges, dir).toEqual([
+      ["1px", "1px", true, false],
+      ["0px", "1px", false, false],
+      ["0px", "1px", false, true],
+    ]);
+  }
+}
+
 // Check the area a user can actually reach, including rounded or clipped edges.
 export function hitGrid(control) {
   control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });

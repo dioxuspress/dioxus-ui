@@ -7,6 +7,7 @@ import { expect, webkit } from "@playwright/test";
 import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
+  checkButtonGroupEdges,
   checkEarlyDialogClose,
   hitGrid,
   launchBrowser,
@@ -1659,6 +1660,7 @@ async function checkButtonGroupLanguage(page) {
   const button = (name) => view.getByRole("button", { name, exact: true });
   const pressed = view.getByRole("button", { pressed: true });
   const sample = view.getByRole("status");
+  await checkButtonGroupEdges(view.getByRole("group", { name: "Text alignment" }));
   await button("Right").click();
   await button("Undo").click();
   await expect(pressed).toHaveText("Left");
