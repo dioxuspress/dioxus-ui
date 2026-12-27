@@ -54,3 +54,20 @@ month boundary, selection at the edges of a day and state after a
 language change. Repeat in WebKit. Exercise both installation modes with
 `verify:example-installs --run` and published Web consumers. Check
 contrast, strict CSP and optimized site size. No release is part of M246.
+
+
+## A pending key move can reach another grid
+
+On the M245 site press Home from October 15 in the first Calendar.
+Focus moves to Sunday, October 11. Move to the second example's month
+wheel and press Down. The wheel keeps focus. Repeat with an extra Home
+while already on Sunday. In Chrome and WebKit, Down now moves DOM focus
+to the 15th of the new month in the second grid. The process-wide
+pending flag survived a key that left the date unchanged.
+
+M246.1a scopes the request to the grid. CalendarDay outside CalendarGrid
+still needs a shared fallback in its own app. Consume a request after
+the key even when no date changes. Check the no-op case within a grid
+and between grids. Also check moves that reuse a button and moves that
+mount a new month. Dismissed, unmounted grids must leave no pending
+request in another picker.

@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 4 tasks complete (M246).
-- Next: M246.1, fit Calendar days to their columns.
+- Active plan: 1 of 5 tasks complete (M246).
+- Next: M246.1a, keep pending keyboard moves inside one grid.
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
@@ -38,8 +38,14 @@
 Follow [RFC 0101](docs/rfcs/0101-bilingual-calendar.md) from `2f8e68b8`
 and the [completion criteria](#completion-criteria).
 
-- TODO M246.1 Fit Calendar days and weekday headings to their columns.
+- DONE M246.1 Fit Calendar days and weekday headings to their columns.
   - Check Touch, ordinary widths and caller overrides in both installs.
+  - DONE (`1ed71822`). All seven days have separate left and right
+    targets at 262 and 358 px. Crate and copy passed verify:controls
+    under strict CSP. SSR overrides, parity, Clippy, workspace tests,
+    generated fixtures and npm run verify passed.
+- TODO M246.1a Consume no-op keyboard requests in the originating grid.
+  - Test Home on Sunday followed by another control changing the date.
 - TODO M246.2 Localize both Calendar examples and keep one grid Tab stop.
   - Check pointer selection, month boundaries, dropdowns and wheels.
 - TODO M246.3 Localize both Date Picker examples and repair focus.
