@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M241).
-- Next: M241.3, reversible Empty actions and final checks.
+- Active plan: 2 of 5 tasks complete (M241).
+- Next: M241.3a, keyboard access to the metrics table.
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
@@ -52,6 +52,17 @@ from `cdd24587` and the [completion criteria](#completion-criteria).
 - TODO M241.3 Make the three Empty demos bilingual and reversible.
   - Check local outcomes and keyboard controls. Verify all eight
     examples in both install modes and the optimized Pages build.
+  - Implemented (`f88b8008`). The old Create action had no result.
+    All eight isolated clipboard checks in both modes, 16 published
+    Web builds, both published DataTable apps, the workspace and the
+    static Pages checks passed. Final acceptance depends on the
+    [two browser findings](docs/rfcs/0096-bilingual-data-examples.md#empty-actions-and-additional-findings).
+- TODO M241.3a Make the regional metrics keyboard scrollable.
+  - Test real horizontal keyboard scrolling at 320 px and audit axe
+    in both themes. Keep the example compatible with 0.11.0.
+- TODO M241.3b Restore modal focus on close before initial focus.
+  - Cover both dismissal paths, outside focus and scroll locks in the
+    crate and copied code. Repeat the optimized Pages and workspace checks.
 
 ## Previous plan
 
