@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M245).
-- Next: M245.3, fit the site header under CSS zoom in WebKit.
+- Active plan: 3 of 3 tasks complete (M245).
+- Next: No active tasks remain in M245. See the
+  [M246 Calendar candidate](docs/roadmap.md#next-candidate-for-m246).
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
@@ -53,8 +54,14 @@ and the [completion criteria](#completion-criteria).
     cases. Chrome and WebKit passed 372 simulated taps. Both modes
     of verify:example-installs --run and four 0.11.0 Web apps passed.
     Host and WASM Clippy, site tests and npm run verify passed.
-- TODO M245.3 Keep site navigation reachable in zoomed WebKit pages.
+- DONE M245.3 Keep site navigation reachable in zoomed WebKit pages.
   - Test the header controls and menu at 200% CSS zoom in both engines.
+  - DONE (`47dcb90a`). Before the fix WebKit showed 29.7% of the
+    theme selector and hid the language button at 640 px. Both
+    verify:site search runs passed after the container unit change.
+    All 48 language, width, zoom and browser combinations fit.
+    Workspace tests, Clippy, generated fixtures, npm run verify and
+    both narrow route sweeps passed. Physical devices remain untested.
 
 ### M244 Bilingual choices
 
