@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 4 tasks complete (M244).
-- Next: M244.1, correct Checkbox touch targets and localize the examples.
+- Active plan: 1 of 4 tasks complete (M244).
+- Next: M244.2, space the default radio group and verify shipping.
 - Previous plan: 3 of 3 tasks complete (M243).
 - Previous plan: 3 of 3 tasks complete (M242).
 - Previous plan: 5 of 5 tasks complete (M241).
@@ -36,8 +36,15 @@
 Follow [RFC 0099](docs/rfcs/0099-bilingual-choices.md) from `611092e7`
 and the [completion criteria](#completion-criteria).
 
-- TODO M244.1 Correct Checkbox target overlap and localize both examples.
+- DONE M244.1 Correct Checkbox target overlap and localize both examples.
   - Check Touch hits, wrapping, mixed state, labels and card counts.
+  - DONE (`4f99a415`). The small and Email checkboxes lost their lower edge
+    to the following row. After the spacing fix the first box still
+    extended past a standalone page. Touch padding and row heights now
+    pass nine points per control and the standalone bounds in Chromium
+    and WebKit. The same verify:site cases cover mixed and disabled
+    states, both languages and counts. Copy installs, site tests, Clippy
+    for host and WASM, CSS and docs passed.
 - TODO M244.2 Separate default RadioGroup Touch targets in both installs.
   - Verify direct items, overrides, disabled neighbors and checkout shipping.
 - TODO M244.3 Localize all three RadioGroup examples and space custom rows.
