@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M249).
-- Next: M249.2
+- Active plan: 2 of 3 tasks complete (M249).
+- Next: M249.3
 - Previous plan: 2 of 2 tasks complete (M248).
 - Previous plan: 4 of 4 tasks complete (M247).
 - Previous plan: 6 of 6 tasks complete (M246).
@@ -48,8 +48,13 @@ and the [completion criteria](#completion-criteria).
     in Chromium and WebKit. Both engines passed 144 layouts and 270
     simulated taps each. All four verify:example-installs apps passed,
     along with both Clippy targets, site tests and npm run verify:docs.
-- TODO M249.2 Wrap the bilingual Toggle Group examples and show selections.
+- DONE M249.2 Wrap the bilingual Toggle Group examples and show selections.
   - Verify focus, clearing, language changes, narrow layouts and both installs.
+  - DONE (`cda1c9fd`). The 150% case failed at 375 px in 234 px.
+    Chromium and WebKit passed wrapped focus, language and clearing.
+    Chrome and WebKit each passed 144 layouts and 378 simulated taps.
+    Both Clippy targets, site tests, npm run verify:docs and the four
+    verify:example-installs apps passed under strict CSP.
 - TODO M249.3 Keep short Toggle and Toggle Group Touch targets clickable.
   - Check rounded corners in both installs and restore Comfortable sizing.
 
