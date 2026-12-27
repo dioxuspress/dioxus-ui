@@ -149,8 +149,8 @@ examples! {
   select_multiple => SelectMultipleDemo, "select", "Multiple";
   slider_basic => SliderBasicDemo, "slider", "Orientation and states", ["label"];
   slider_range => SliderRangeDemo, "slider", "Price range", ["label"];
-  switch_basic => SwitchBasicDemo, "switch", "States", ["label"];
-  switch_settings => SwitchSettingsDemo, "switch", "Notification settings", ["badge", "label"];
+  switch_basic => SwitchBasicDemo(zh), "switch", "States", ["label"];
+  switch_settings => SwitchSettingsDemo(zh), "switch", "Notification settings", ["badge", "label"];
   textarea_basic => TextareaBasicDemo(zh), "textarea", "Character count", ["label"];
   textarea_form => TextareaFormDemo(zh), "textarea", "Feedback form with validation", ["button", "label"];
   alert_dialog_confirm => AlertDialogConfirmDemo(zh), "alert-dialog", "Confirm deletion", ["button"];

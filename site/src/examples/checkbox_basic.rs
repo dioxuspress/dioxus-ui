@@ -11,7 +11,7 @@ pub fn CheckboxBasicDemo(#[props(default)] zh: bool) -> Element {
   let some = items().iter().any(|item| *item);
 
   let (group, row) = if use_density() == UiDensity::Touch {
-    ("grid gap-3 py-1.5 ps-4", "flex min-h-8 items-center gap-2")
+    ("grid gap-4 py-1.5 ps-4", "flex min-h-8 items-center gap-2")
   } else {
     ("grid gap-3", "flex items-center gap-2")
   };

@@ -1362,6 +1362,11 @@ async function checkCheckboxLanguage(page) {
   const cards = article.locator('[data-example-module="checkbox_cards"]');
   const count = cards.getByRole("status");
   await checkChoiceTargets(article, 10);
+  // Chrome retargeted diagonal taps between these offset rows up to 46 px apart.
+  const parentBox = await all.boundingBox();
+  const childBox = await email.boundingBox();
+  const distance = childBox.y + childBox.height / 2 - (parentBox.y + parentBox.height / 2);
+  assert.ok(distance >= 47, "Leave room between Select all and its indented items");
   await expect(all).toHaveJSProperty("indeterminate", true);
   await clickLowerEdge(page, email);
   await expect(email).not.toBeChecked();
@@ -1441,6 +1446,48 @@ async function checkRadioLanguage(page) {
   await expect(tier.getByRole("status")).toHaveText("Selected tier: Scale");
   await expect(billing.getByRole("status")).toHaveText("Billing cycle: Quarterly");
   await expect(quarterly).toHaveAttribute("tabindex", "0");
+  await page.setViewportSize(viewport);
+}
+
+async function checkSwitchLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/switch?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const compact = article.locator("#switch-basic-compact");
+  const wifi = article.locator("#switch-basic-wifi");
+  const focus = article.locator("#switch-basic-focus");
+  const settings = article.locator('[data-example-module="switch_settings"]');
+  const security = settings.locator("#switch-settings-security");
+  const count = settings.getByRole("status");
+  await checkChoiceTargets(article, 8);
+  await clickLowerEdge(page, compact);
+  await expect(compact).not.toBeChecked();
+  await expect(wifi).toBeChecked();
+  await clickLowerEdge(page, focus);
+  await expect(focus).toBeChecked();
+  await expect(article.locator("#switch-basic-airplane")).toBeDisabled();
+  await expect(count).toHaveText("2 optional channels active");
+  await settings.getByText("Release notes", { exact: true }).click();
+  await expect(count).toHaveText("1 optional channel active");
+  await toggle.click();
+  await expect(focus).toHaveAccessibleName("专注模式（大号）");
+  await checkChoiceTargets(article, 8);
+  await expect(focus).toBeChecked();
+  await expect(compact).not.toBeChecked();
+  await expect(settings.getByLabel("版本更新")).not.toBeChecked();
+  await expect(count).toHaveText("已开启 1 项可选通知");
+  await settings.getByLabel("提及和回复").press("Space");
+  await expect(count).toHaveText("已开启 0 项可选通知");
+  await expect(security).toHaveAccessibleName("安全提醒");
+  await expect(security).toHaveAccessibleDescription(/必选.*登录异常/);
+  await expect(security).toBeDisabled();
+  await clickLowerEdge(page, security);
+  await expect(security).toBeChecked();
+  await settings.getByLabel("每周摘要").press("Enter");
+  await toggle.click();
+  await expect(count).toHaveText("1 optional channel active");
+  await expect(security).toHaveAccessibleDescription(/Required.*sign-in/);
+  await expect(settings.getByLabel("Weekly digest")).toBeChecked();
   await page.setViewportSize(viewport);
 }
 
@@ -1839,6 +1886,7 @@ async function run() {
       await checkOtpLanguage(navigation);
       await checkCheckboxLanguage(navigation);
       await checkRadioLanguage(navigation);
+      await checkSwitchLanguage(navigation);
       await checkExampleLayout(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);

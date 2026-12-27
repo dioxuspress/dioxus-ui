@@ -748,6 +748,13 @@ It visits all 117 routes through client navigation at
 320 and 375 px in both languages and checks for page overflow and Copy
 buttons overlapping code. The code itself can scroll horizontally.
 
+On Checkbox, RadioGroup and Switch pages the navigation check selects
+Touch at 320 px. It probes nine points on every target in both languages,
+including disabled controls, and checks that each target fits inside
+the example without relying on the site's padding. It clicks the lower
+edge of adjacent rows and verifies mixed state, selection, keyboard
+focus and settings counts across language changes.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. The default Chromium run covers Ctrl/Cmd+K, arrow keys, Escape
 and focus return, editing, synthetic IME keys, a touch selection of a

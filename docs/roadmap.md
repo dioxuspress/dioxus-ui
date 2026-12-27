@@ -50,22 +50,31 @@ an email address or a partial code. Correct the invalid email to see
 the hint change, or clear the component search and immediately type
 another query. The six code slots share the width of one native input.
 
-### Next candidate for M244
+## Bilingual choices
 
-Review the two Checkbox, three RadioGroup and two Switch examples
-together. In M242 and M243 at 320 px in Chromium with Touch density, the
-44 px targets on adjacent rows overlap. The Email and Push checkbox
-centers are 28 px apart. The same spacing occurs between Free and Pro.
-The first two switch centers are 34 px apart.
+[M244](rfcs/0099-bilingual-choices.md) covers both Checkbox demos, all
+three RadioGroup demos and both Switch demos. Change the language while
+the checkbox is mixed, a plan is selected or optional channels are off.
+The examples keep their state. In Touch, the default radio grid leaves
+a 28 px gap between 16 px items. Checkout also reserves room around
+Standard and Express. See the [reproduction](rfcs/0099-bilingual-choices.md#checkout-reproduction-and-result)
+for existing source copies.
 
-Use `document.elementFromPoint` at the horizontal center of each control,
-20 px below its vertical center. On these rows it hits Push, Pro and
-Wi-Fi respectively. Clicking at those coordinates in M243 toggled
-Push and Wi-Fi and left Pro selected. Check both edges, wrapped rows and disabled
-neighbors. The larger card layouts already hit the intended controls.
-Preserve stable keys and IDs when translating labels, keep the mixed
-checkbox state and test radio keyboard navigation after switching
-languages.
+### Next candidate for M245
+
+Prioritize both Carousel demos. At 320 px in M244 Chromium and WebKit, the
+indicator centers are only 16 px apart. With Touch enabled, clicking
+the exact center of the first dot selects slide 2. Clicking the second
+selects slide 3. Both horizontal and vertical demos reproduce this.
+The same clicks under Comfortable select slides 1 and 2.
+
+Check `document.elementFromPoint` and `aria-current` after a coordinate
+click. Include previous and next buttons, keyboard navigation, wrapping
+and the looping counter. Six 44 px targets need 264 px and a 320 px
+preview has 262 px available, so check the standalone recipe as well as
+the preview. Review the vertical example's release copy and localize
+the accessible labels. Audit the calendar grids and Join separately.
+Their edge misses need an activation test to confirm which value changes.
 
 ## Fields and themes
 
