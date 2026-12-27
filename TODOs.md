@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M236).
-- Next: M236.1
+- Active plan: 1 of 3 tasks complete (M236).
+- Next: M236.2, add the visual directory.
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
@@ -29,9 +29,14 @@
 Follow [RFC 0092](docs/rfcs/0092-site-showcase.md) in order from `c2cc77b6`.
 Use the [completion criteria](#completion-criteria) for each task.
 
-- TODO M236.1 Give the home example the full page and add theme shortcuts.
+- DONE M236.1 Give the home example the full page and add theme shortcuts.
   - Keep navigation and source access. Verify a draft survives theme changes,
     keyboard and touch input, narrow screens and the desktop rail on guides.
+  - DONE (`09767537`). The previous Pages build still mounted a home rail.
+    The new `npm run verify:site -- --navigation` passed EN/ZH keyboard,
+    touch, draft retention across presets and 468 narrow route checks.
+    Reviewed 320, 768 and 1366 px screenshots and fixed swatch wrapping.
+    Site CSS, formatting and Clippy passed.
 - TODO M236.2 Add a visual directory and compact list for every component.
   - Verify each catalog route, category filtering, layout switching, names
     and keyboard navigation in English and Chinese.
