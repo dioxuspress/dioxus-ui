@@ -141,7 +141,8 @@ Read in this order:
 134. [RFC 0100: Bilingual Carousel](rfcs/0100-bilingual-carousel.md)
 135. [RFC 0101: Bilingual Calendar](rfcs/0101-bilingual-calendar.md)
 136. [RFC 0102: Joined Controls](rfcs/0102-joined-controls.md)
-127. [TODO Plan](../TODOs.md)
+137. [RFC 0103: Bilingual Button Examples](rfcs/0103-bilingual-button.md)
+138. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 4 of 4 tasks complete (M247).
-- Next: No active tasks remain in M247. See the
-  [M248 candidate](docs/roadmap.md#next-candidate-for-m248).
+- Active plan: 0 of 2 tasks complete (M248).
+- Next: M248.1
+- Previous plan: 4 of 4 tasks complete (M247).
 - Previous plan: 6 of 6 tasks complete (M246).
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
@@ -34,6 +34,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M248 Bilingual Button
+
+Follow [RFC 0103](docs/rfcs/0103-bilingual-button.md) from `511c51fe`
+and the [completion criteria](#completion-criteria).
+
+- TODO M248.1 Show the active variant and size in both languages.
+  - Check enum values, accessible names, icon counts and disabled state.
+- TODO M248.2 Connect the icon actions to a local project.
+  - Verify download contents, finite loading, reduced motion and both installs.
 
 ### M247 Joined controls
 
