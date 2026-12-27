@@ -4,7 +4,8 @@ use dioxus_shadcn::{
   Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow,
   CalendarSelect, CalendarWeekday, Carousel, CarouselIndicator, ColorPicker, ColorPickerSize,
   ColorSwatchOption, DensityProvider, Join, JoinOrientation, NavigationOrientation, NumberInput,
-  NumberInputSize, RadioGroup, RadioGroupItem, TextRotate, UiDensity, calendar_move_date,
+  NumberInputSize, RadioGroup, RadioGroupItem, TextRotate, Toggle, ToggleGroup, ToggleGroupItem,
+  ToggleVariant, UiDensity, calendar_move_date,
 };
 
 fn main() {
@@ -133,6 +134,14 @@ fn TouchFields() -> Element {
                 }
               }
             }
+          }
+        }
+        div { id: "short-toggles", class: "flex gap-2",
+          Toggle { "B" }
+          Toggle { variant: ToggleVariant::Outline, "I" }
+          ToggleGroup { "aria-label": "Script",
+            ToggleGroupItem { value: "sub", "x" }
+            ToggleGroupItem { value: "sup", class: "min-w-16", "y" }
           }
         }
         Carousel { count: 3, class: "flex", "aria-label": "Steps",

@@ -32,8 +32,12 @@ rsx! {
 
 Web 渲染器的交互行为已由 `npm run verify:runtime-interactions` 覆盖验证。
 
+容器较窄时，给横向按钮组设置 `class: "max-w-full flex-wrap"`。换行后，方向键仍按可用子项的排列顺序移动焦点。切换语言时只改标签，保持各项的 `value` 不变。
+
 ## 无障碍说明
 
 `ToggleGroup` 渲染 `role="group"`，子项渲染带有 `aria-pressed` 的按钮。当同一时刻只能激活一项时使用单选模式，当每一项都可独立开关时使用多选模式。方向键会自动遵循文本书写方向（参见 [RFC 0025](../../../../docs/rfcs/0025-right-to-left-arrow-mirroring.md)）。
 
 `ToggleGroup` 支持属性透传，请使用 `aria-label` 或 `aria-labelledby` 为分组命名（参见 [RFC 0040](../../../../docs/rfcs/0040-composite-widget-names.md)）。由于 `role="group"` 不支持 `aria-orientation`，分组仅通过 `data-orientation` 暴露其排列方向。
+
+在开发版的触控模式下，每个按钮用 `::after` 保留居中的 44×44px 点击区域。自定义装饰请放在子元素上。使用 0.11.0 时，可以给短标签按钮多留一些宽度，避免圆角缩小点击区域。

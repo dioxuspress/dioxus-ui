@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Short Toggle and Toggle Group buttons keep the corners of their
+  44 px Touch targets. Touch now uses relative positioning and a
+  centered `::after` hit area. Check custom positioning and pseudo-elements.
+  Refresh `toggle.rs` and `toggle_group.rs` in copies and rebuild Tailwind.
 - Horizontal attached Button Group keeps its outside borders and corners
   in right-to-left layouts. Update `button_group.rs` in source copies
   and rebuild Tailwind. Its horizontal class helper strings changed.

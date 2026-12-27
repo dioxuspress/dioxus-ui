@@ -12,7 +12,8 @@ import { buildDocsCatalog, sourceCopies } from "./docs-catalog-builder.mjs";
 function copyFixture(root) {
   const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
   dxui("init");
-  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group", "carousel", "calendar", "join");
+  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group", "carousel", "calendar", "join",
+    "toggle", "toggle-group");
   // Use the same self-contained HTML. The dx fallback imports Google Fonts.
   copyFileSync("examples/web-demo/index.html", join(root, "index.html"));
   writeFileSync(join(root, "Cargo.toml"), `[package]
@@ -37,7 +38,8 @@ use components::ui::{
   color_picker::{ColorPicker, ColorPickerSize, ColorSwatchOption}, density::DensityProvider,
   join::{Join, JoinOrientation},
   number_input::{NumberInput, NumberInputSize}, radio_group::{NavigationOrientation, RadioGroup, RadioGroupItem},
-  text_rotate::TextRotate, utils::UiDensity,
+  text_rotate::TextRotate, toggle::{Toggle, ToggleVariant}, toggle_group::{ToggleGroup, ToggleGroupItem},
+  utils::UiDensity,
 };`,
   ));
 }
@@ -255,7 +257,10 @@ async function checkTouch(page) {
   await page.setViewportSize({ width: 390, height: 844 });
   const fields = page.locator("#targets");
   const controls = fields.locator("input, button:enabled:not([role=gridcell])");
-  await expect(controls).toHaveCount(22);
+  await expect(controls).toHaveCount(26);
+  const toggles = fields.locator("#short-toggles button");
+  const sizes = () => toggles.evaluateAll((items) => items.map((el) => [el.offsetWidth, el.offsetHeight]));
+  const comfortable = await sizes();
   const grid = fields.getByRole("grid");
   const days = grid.getByRole("gridcell");
   await expect(days).toHaveCount(7);
@@ -266,7 +271,9 @@ async function checkTouch(page) {
   expect(await heights()).toEqual([32, 40, 28, 32, 40]);
   await page.locator("#touch").click();
   await expect(fields.locator("button").first()).toHaveCSS("min-height", /4[48]px/);
+  expect(await sizes()).toEqual([[44, 44], [44, 44], [44, 44], [64, 44]]);
   await tapTargets(page, fields, controls);
+  await expect(toggles.last()).toHaveAttribute("aria-pressed", "true");
   // Probe edge midpoints inside the rounded corners in both layouts.
   for (const width of ["390px", "294px"]) {
     await fields.evaluate((el, width) => { el.style.width = width; }, width);
@@ -313,6 +320,9 @@ async function checkTouch(page) {
   await page.locator("#touch").click();
   await expect(fields.getByRole("radiogroup").first()).toHaveCSS("gap", "8px");
   await expect(dots.first()).toHaveCSS("margin", "0px");
+  expect(await sizes()).toEqual(comfortable);
+  expect(await toggles.evaluateAll((items) => items.map((el) => getComputedStyle(el, "::after").content)))
+    .toEqual(["none", "none", "none", "none"]);
   await expect.poll(heights).toEqual([32, 40, 28, 32, 40]);
 }
 

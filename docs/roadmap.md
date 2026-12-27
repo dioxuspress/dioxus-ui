@@ -102,15 +102,22 @@ draft, including unsaved changes. Save changes keeps a snapshot in
 the preview until the example unmounts. Switching languages during a
 save preserves the project and task count.
 
-### Next candidate for M249
+## Bilingual Toggle
 
-At 320 px in Touch, the Toggle Group formatting row takes 268 px in a
-262 px preview in Chrome and WebKit. At 150% root font size it takes
-389 px in 234 px. The single selection row also overflows at that size.
-On Toggle the visible Small and Medium labels have the accessible names
-“Compact preview” and “Standard preview”. Review both pages in EN and
-ZH. Test wrapping, keyboard navigation, clearing the last selection
-and preserving the active formats when the language changes.
+[M249](rfcs/0104-bilingual-toggle.md) applies formatting and alignment
+to preview text and reports selected sizes. Switch languages with
+several formats active or clear them all. Try moving across wrapped
+rows with the arrow keys. The library keeps short Touch labels
+clickable at the rounded corners.
+
+### Next candidate for M250
+
+At 320 px in Touch, the Theme Controller picker needs 282 px in a
+234 px preview at 150% root font size. At 200% the Toolbar example
+needs 236 px in 206 px. With Grid enabled, press Undo immediately.
+The status changes to Undo and Grid stays enabled. Check the picker
+in a standalone project as well as the site. Review the Toolbar
+actions, history, keyboard focus and both languages.
 
 ## Fields and themes
 
