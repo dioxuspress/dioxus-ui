@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 5 of 5 tasks complete (M241).
-- Next: No active tasks remain in M241. See the
-  [M242 form and tab review](docs/roadmap.md#next-candidate-for-m242).
+- Active plan: 0 of 3 tasks complete (M242).
+- Next: M242.1, correct feedback length checks and localize both Textarea examples.
+- Previous plan: 5 of 5 tasks complete (M241).
 - Previous plan: 3 of 3 tasks complete (M240).
 - Previous plan: 3 of 3 tasks complete (M238–M239).
 - Previous plan: 4 of 4 tasks complete (M237).
@@ -28,6 +28,21 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M242 Bilingual forms and tabs
+
+Follow [RFC 0097](docs/rfcs/0097-bilingual-forms-and-tabs.md)
+from `08c69f32` and the [completion criteria](#completion-criteria).
+
+- TODO M242.1 Correct feedback length checks and localize both Textarea examples.
+  - Cover Unicode boundaries, retained drafts, presets, receipts and motion.
+- TODO M242.2 Align live email hints with native validity and localize Input.
+  - Check all three examples, the reveal button, retained edits and both Web installs.
+- TODO M242.3 Localize all three Tabs examples and replace stale repository claims.
+  - Exercise keyboard navigation, focus, stable IDs and drafts. Check the eight
+    example installs, narrow layouts, workspace and optimized Pages build.
+
+## Previous plan
 
 ### M241 Bilingual data examples
 

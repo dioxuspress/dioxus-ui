@@ -135,6 +135,7 @@ Read in this order:
 128. [RFC 0094: Overlay Appearance and Motion](rfcs/0094-overlay-appearance-and-motion.md)
 129. [RFC 0095: Bilingual Overlay Examples](rfcs/0095-bilingual-overlay-examples.md)
 130. [RFC 0096: Bilingual Data Examples](rfcs/0096-bilingual-data-examples.md)
+131. [RFC 0097: Bilingual Forms and Tabs](rfcs/0097-bilingual-forms-and-tabs.md)
 127. [TODO Plan](../TODOs.md)
 
 ## Project Principles

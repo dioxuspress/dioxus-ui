@@ -514,6 +514,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0094: Overlay Appearance and Motion](docs/rfcs/0094-overlay-appearance-and-motion.md)
 - [RFC 0095: Bilingual Overlay Examples](docs/rfcs/0095-bilingual-overlay-examples.md)
 - [RFC 0096: Bilingual Data Examples](docs/rfcs/0096-bilingual-data-examples.md)
+- [RFC 0097: Bilingual Forms and Tabs](docs/rfcs/0097-bilingual-forms-and-tabs.md)
 
 ## Verification Shortcuts
 
