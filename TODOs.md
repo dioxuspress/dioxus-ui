@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 5 of 6 tasks complete (M246).
-- Next: M246.4, verify the bilingual date and time pickers.
+- Active plan: 6 of 6 tasks complete (M246).
+- Next: No active tasks remain in M246. See the
+  [M247 Join candidate](docs/roadmap.md#next-candidate-for-m247).
 - Previous plan: 3 of 3 tasks complete (M245).
 - Previous plan: 4 of 4 tasks complete (M244).
 - Previous plan: 3 of 3 tasks complete (M243).
@@ -66,8 +67,13 @@ and the [completion criteria](#completion-criteria).
     passed edge selection, typed leap dates, Escape and reopening.
     The 12 open-panel accessibility and contrast checks passed, as
     did WASM Clippy and site metadata verification.
-- TODO M246.4 Localize both Date Time Picker examples and verify time edits.
+- DONE M246.4 Localize both Date Time Picker examples and verify time edits.
   - Test all six recipes, narrow layouts and the optimized site.
+  - DONE (`d624d9fa`). Both install modes passed for all six examples
+    locally and with 0.11.0. Chrome and WebKit passed 1,260 simulated
+    taps. The optimized site passed 117 routes, 182 examples and 33
+    presets on six pages. Short dialogs scroll and time columns stay
+    together. See [the results](docs/rfcs/0101-bilingual-calendar.md#results).
 
 ### M245 Bilingual Carousel
 
