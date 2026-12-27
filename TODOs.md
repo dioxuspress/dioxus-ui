@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 4 of 4 tasks complete (M237).
-- Next: No active tasks remain in M237.
+- Active plan: 0 of 3 tasks complete (M238–M239).
+- Next: M238.1, align popup and modal panels with raised controls.
+- Previous plan: 4 of 4 tasks complete (M237).
 - Previous plan: 3 of 3 tasks complete (M236).
 - Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
@@ -24,6 +25,26 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M238 Overlay appearance
+
+Follow [RFC 0094](docs/rfcs/0094-overlay-appearance-and-motion.md)
+from `91c4dceb` and the [completion criteria](#completion-criteria).
+
+- TODO M238.1 Align nine anchored panels and three modals with raised controls.
+  - Compare the original, scoped and legacy styles. Check overrides, template
+    parity, per-feature cost and real interaction.
+
+### M239 Overlay motion and preview
+
+- TODO M239.1 Apply the Dialog lifecycle to Drawer, Sheet and AlertDialog.
+  - Verify cancellation, reduced motion, focus, scroll and positioning in
+    both engines. Keep the three new exits safe during rapid reopening.
+- TODO M239.2 Try the same draft in a Drawer or Sheet on the theme page.
+  - Include the popup selector and motion export. Verify the optimized
+    bilingual site, clipboard, keyboard, accessibility and narrow screens.
+
+## Previous plan
 
 ### M237 Raised fields and theme preview
 

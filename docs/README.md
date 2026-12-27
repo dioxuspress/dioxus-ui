@@ -132,6 +132,7 @@ Read in this order:
 125. [RFC 0091: Find, Try and Install on the Component Site](rfcs/0091-component-site.md)
 126. [RFC 0092: A Visual Catalog for Dioxus Components](rfcs/0092-site-showcase.md)
 127. [RFC 0093: Raised Fields and a Local Theme Preview](rfcs/0093-raised-fields-and-theme-preview.md)
+128. [RFC 0094: Overlay Appearance and Motion](rfcs/0094-overlay-appearance-and-motion.md)
 127. [TODO Plan](../TODOs.md)
 
 ## Project Principles

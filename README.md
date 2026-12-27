@@ -507,6 +507,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0091: Find, Try and Install on the Component Site](docs/rfcs/0091-component-site.md)
 - [RFC 0092: A Visual Catalog for Dioxus Components](docs/rfcs/0092-site-showcase.md)
 - [RFC 0093: Raised Fields and a Local Theme Preview](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+- [RFC 0094: Overlay Appearance and Motion](docs/rfcs/0094-overlay-appearance-and-motion.md)
 
 ## Verification Shortcuts
 

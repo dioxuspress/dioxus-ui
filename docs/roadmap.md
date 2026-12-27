@@ -1,5 +1,12 @@
 # Roadmap
 
+## Overlays and motion
+
+[M238 and M239](rfcs/0094-overlay-appearance-and-motion.md) extend the
+raised treatment to anchored popups and modal panels. The theme guide
+will let readers compare the same draft in a Drawer or Sheet with motion
+enabled or disabled.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
