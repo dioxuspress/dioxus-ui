@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M276).
-- Next: M276.2
+- Active plan: 2 of 2 tasks complete (M276).
+- Next: No active tasks remain in M276. See the
+  [M277 candidate](docs/roadmap.md#next-candidate-for-m277).
 - Previous plan: 2 of 2 tasks complete (M275).
 - Previous plan: 3 of 3 tasks complete (M274).
 - Previous plan: 2 of 2 tasks complete (M273).
@@ -75,8 +76,15 @@ Follow [RFC 0131](docs/rfcs/0131-buttons.md) from
     721 tests, registry, template parity, generated fixtures, npm run verify,
     hydration, 59 CSP fixtures, visual and scoped CSS checks and
     [verify:delivery](docs/rfcs/0131-buttons.md#button-delivery) passed.
-- TODO M276.2 Fit the alignment group in narrow columns at double text size.
+- DONE M276.2 Fit the alignment group in narrow columns at double text size.
   - Check labels, focus, RTL, Touch, history, both install modes, 0.11.0 and Pages.
+  - DONE (`628d0b71`). Both engines passed 828 [layouts and 264 taps](docs/rfcs/0131-buttons.md#group-results)
+    each. Workspace check, Clippy, 722 tests, registry, template parity,
+    generated fixtures, npm run verify, hydration, motion and 59 CSP
+    fixtures passed. Both [install paths](docs/rfcs/0131-buttons.md#group-delivery)
+    passed locally and with 0.11.0. The published horizontal group
+    retains physical edges. Optimized Pages passed all 117 routes,
+    182 examples and 33 presets on six pages.
 
 ### M275 Card reflow and contrast
 
