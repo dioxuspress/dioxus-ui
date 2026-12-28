@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M260).
-- Next: M260.2
+- Active plan: 2 of 3 tasks complete (M260).
+- Next: M260.3
 - Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
@@ -59,8 +59,15 @@ Follow [RFC 0115](docs/rfcs/0115-breadcrumb.md) from
     Five Breadcrumb tests, 700 workspace tests, Clippy, the isolated
     feature, registry, template parity, generated fixture smoke,
     `npm run verify`, strict CSP and hydration passed.
-- TODO M260.2 Give both bilingual Breadcrumb examples working links.
+- DONE M260.2 Give both bilingual Breadcrumb examples working links.
   - Verify destinations, semantics, wrapping, touch, Web installs and Pages.
+  - DONE (`130f345f`). Both browsers passed 32 layouts, 1,728 hit
+    points and 48 activations each. Both `verify:example-installs`
+    modes and the four published 0.11.0 Web recipes passed strict
+    CSP. The Pages route and navigation checks passed. The previews
+    fit at double text size. The page title still overflows.
+- TODO M260.3 Keep component names readable at double text size.
+  - Check all 102 titles and the Breadcrumb document at 320 px in EN/ZH.
 
 ### M259 Tooltip
 
