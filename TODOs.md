@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M263).
-- Next: M263.2
+- Active plan: 2 of 3 tasks complete (M263).
+- Next: M263.3
 - Previous plan: 2 of 2 tasks complete (M262).
 - Previous plan: 3 of 3 tasks complete (M261).
 - Previous plan: 3 of 3 tasks complete (M260).
@@ -61,8 +61,16 @@ Follow [RFC 0118](docs/rfcs/0118-skeleton.md) from
     the fix. Chromium and WebKit passed the layout and motion case
     from `npm run verify:site -- --webkit-search` for all 35 shapes.
     Host and Web Clippy, site tests, CSS, catalog and docs passed.
-- TODO M263.2 Localize loading feedback and switch the profile to real content.
+- DONE M263.2 Localize loading feedback and switch the profile to real content.
   - Test state, keyboard focus, both Web install modes and optimized Pages.
+  - DONE (`d54ecb96`). Chrome and WebKit each passed 96 layouts and
+    64 simulated taps. Crate and source installs passed locally and
+    on 0.11.0 under strict CSP, including both motion preferences.
+    The scoped scan kept Button out of the list and table. Optimized
+    Pages, workspace tests, Clippy, `npm run verify`, motion, CSP and
+    hydration passed. Both browsers reproduced the muted surface issue.
+- TODO M263.3 Keep the default Skeleton visible on muted surfaces.
+  - Test the pulse, class overrides, source parity and all 33 presets.
 
 ### M262 Tree
 
