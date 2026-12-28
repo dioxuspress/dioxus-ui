@@ -165,7 +165,8 @@ Read in this order:
 158. [RFC 0124: Stat layout and actions](rfcs/0124-stat.md)
 159. [RFC 0125: Tabs reflow](rfcs/0125-tabs.md)
 160. [RFC 0126: Hover 3D reflow and motion](rfcs/0126-hover-3d.md)
-160. [TODO Plan](../TODOs.md)
+161. [RFC 0127: Scroll Area reflow and keyboard focus](rfcs/0127-scroll-area.md)
+162. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

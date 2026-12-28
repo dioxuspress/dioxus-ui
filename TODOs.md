@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M271).
-- Next: No active tasks remain in M271. See the
-  [M272 candidate](docs/roadmap.md#next-candidate-for-m272).
+- Active plan: 0 of 2 tasks complete (M272).
+- Next: M272.1
+- Previous plan: 2 of 2 tasks complete (M271).
 - Previous plan: 2 of 2 tasks complete (M270).
 - Previous plan: 2 of 2 tasks complete (M269).
 - Previous plan: 2 of 2 tasks complete (M268).
@@ -58,6 +58,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M272 Scroll Area reflow and keyboard focus
+
+Follow [RFC 0127](docs/rfcs/0127-scroll-area.md) from
+`9234c3cf` and the [completion criteria](#completion-criteria).
+
+- TODO M272.1 Bound Scroll Area and keep keyboard focus visible.
+  - Check overrides, horizontal content, forced colors and the CLI copy.
+- TODO M272.2 Localize the version list and limit installation to Scroll Area.
+  - Check names, reflow, native scrolling, language changes and both install modes.
 
 ### M271 Hover 3D reflow and motion
 
