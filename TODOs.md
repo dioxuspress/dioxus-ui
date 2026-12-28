@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M259).
-- Next: M259.3
+- Active plan: 3 of 3 tasks complete (M259).
+- Next: No active tasks remain in M259. See the
+  [M260 candidate](docs/roadmap.md#next-candidate-for-m260).
 - Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
@@ -64,8 +65,16 @@ Follow [RFC 0114](docs/rfcs/0114-tooltip.md) from
     162 placements each. Both `verify:example-installs -- --run`
     modes and the published 0.11.0 recipes passed strict CSP.
     Full navigation exposed a separate early press issue below.
-- TODO M259.3 Handle early menu dismissal and focus inside a scrolling tooltip.
+- DONE M259.3 Handle early menu dismissal and focus inside a scrolling tooltip.
   - Verify the first frame, Escape, focus return, hydration and optimized Pages.
+  - DONE (`ba65ccfca3557ef80d89f106258932064602b8fb`). Both browsers
+    accepted a first-frame press and 64 fresh taps each. Escape
+    kept the correct button focused.
+    Clippy, 699 workspace tests, template parity, registry, fixture
+    smoke, `npm run verify`, strict CSP, hydration and both Web
+    installs passed. Optimized Pages passed `verify:site` with
+    `--webkit-search`, 117 routes, 182 examples and 33 presets on
+    six pages. No device, native WebView, screen reader or Firefox run.
 
 ### M258 Hover Card
 
