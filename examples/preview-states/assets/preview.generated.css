@@ -791,6 +791,9 @@
   .h-screen {
     height: 100vh;
   }
+  .max-h-40 {
+    max-height: calc(var(--spacing) * 40);
+  }
   .max-h-80 {
     max-height: calc(var(--spacing) * 80);
   }
@@ -808,6 +811,9 @@
   }
   .max-h-\[calc\(100dvh-16px\)\] {
     max-height: calc(100dvh - 16px);
+  }
+  .max-h-\[min\(24rem\,calc\(100dvh-16px\)\)\] {
+    max-height: min(24rem, calc(100dvh - 16px));
   }
   .max-h-full {
     max-height: 100%;
@@ -1090,6 +1096,9 @@
   }
   .min-w-\[max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\] {
     min-width: max(8rem, var(--dxui-anchor-width,0px));
+  }
+  .min-w-\[min\(calc\(100vw-16px\)\,max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\)\] {
+    min-width: min(calc(100vw - 16px), max(8rem, var(--dxui-anchor-width,0px)));
   }
   .min-w-\[var\(--dxui-touch-width\,calc\(var\(--spacing\)\*11\)\)\] {
     min-width: var(--dxui-touch-width,calc(var(--spacing) * 11));
@@ -1462,6 +1471,9 @@
   }
   .overflow-y-auto {
     overflow-y: auto;
+  }
+  .overflow-y-hidden {
+    overflow-y: hidden;
   }
   .overscroll-contain {
     overscroll-behavior: contain;

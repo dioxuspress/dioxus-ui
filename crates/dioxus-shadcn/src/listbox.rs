@@ -52,11 +52,11 @@ export async function run(dioxus) {
     highlighted = option;
     if (option) {
       option.dataset.highlighted = "";
-      // A menu can still be in normal flow before placement. An inline
+      // A popup can still be in normal flow before placement. An inline
       // Command can mount below the fold. Reveal only within their lists.
       if (isMenu) option.focus({ preventScroll: true });
-      if (isMenu || isCommand) {
-        const panel = isMenu ? listbox : option.closest('[role="listbox"]');
+      if (mode !== "combobox") {
+        const panel = isCommand ? option.closest('[role="listbox"]') : listbox;
         if (panel && panel.scrollHeight > panel.clientHeight) {
           // Rects include CSS zoom. scrollTop uses unscaled layout pixels.
           const rect = panel.getBoundingClientRect();
@@ -254,6 +254,11 @@ export async function run(dioxus) {
   const pointerOpened = isSubmenu && anchor !== null && "dxuiPointerOpen" in anchor.dataset;
   if (anchor) delete anchor.dataset.dxuiPointerOpen;
   wasHidden = hidden();
+  // WebKit may focus the trigger's container on click. Leave focus
+  // alone if the user has already moved to another control.
+  if (mode === "select" && anchor && previous === document.activeElement && previous?.contains(anchor)) {
+    anchor.focus({ preventScroll: true });
+  }
   if (!pointerOpened && !wasHidden) highlight(initial());
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "data-disabled", "aria-disabled"] });
   if (isCommand && anchor) anchor.addEventListener("input", onInput);

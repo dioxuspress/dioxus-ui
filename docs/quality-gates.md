@@ -822,7 +822,10 @@ and repeat with `--copy`. Both check the selected Touch recipe, real
 input focus and the full example's `dxui add` command under strict CSP.
 
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
-WebKit. Both browsers check the menu, search, theme and language
+WebKit. Both browsers open Select by click at 320 × 380 with 200% text
+and Touch. Check trigger focus, axe, disabled item skipping, Home,
+End, selection and reopening without moving the page.
+Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape
 and focus return, editing, synthetic IME keys, a touch selection of a

@@ -46,3 +46,20 @@ options, keyboard navigation and a collapsed group. Check the copied
 Web entry in crate and source mode with `verify:example-installs --run`.
 Compare both with 0.11.0 and record differences. Check generated CSS,
 parity, hydration and the optimized site with `--webkit-search`.
+
+## Component results
+
+The new browser check measured 68% of the original panel in view.
+The Rust bounds and override test failed on the original classes.
+After the change, Chrome 159 and WebKit 26.5 both kept the 320 × 380
+page still. With 200% text the panel measured 256 × 364. End moved
+its scroll offset from zero to 175 px, with the last 88 px option
+fully visible. Returning to the first option, skipping Cherry, selecting
+Grape and reopening on Grape worked. The open panel passed axe.
+
+Tapping the trigger, pressing End, Home and End and tapping the last
+option worked at five viewport and text size combinations per engine,
+including 280 × 260 at 200%. Focusing another input immediately after
+opening left that input focused. Existing source copies need both
+`listbox.rs` and `select.rs` plus a Tailwind rebuild. The separator
+is now decorative. Check any selectors that relied on its former role.

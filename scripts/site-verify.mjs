@@ -601,9 +601,46 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkSelectPanel(page) {
+  await page.setViewportSize({ width: 320, height: 380 });
+  const article = await visit(page, "/components/select?lang=en");
+  const card = article.locator('[data-example-module="select_basic"]');
+  await card.locator("[data-site-density-controls] button").last().click();
+  const trigger = card.getByRole("combobox");
+  const list = card.getByRole("listbox");
+  await trigger.evaluate((el) => {
+    document.documentElement.style.fontSize = "200%";
+    el.scrollIntoView({ block: "center" });
+  });
+  const offset = await page.evaluate(() => scrollY);
+  await trigger.click();
+  await expect(list).toHaveAttribute("data-side", /.+/);
+  await expect(trigger).toBeFocused();
+  await expect(list).toBeInViewport({ ratio: 1 });
+  await expect(list).toHaveCSS("overflow-y", "auto");
+  assert.deepEqual(await accessibilityViolations(page), []);
+  for (const [key, value] of [["End", "none"], ["Home", "apple"], ["ArrowDown", "banana"], ["ArrowDown", "grape"]]) {
+    await page.keyboard.press(key);
+    const active = list.locator("[data-highlighted]");
+    await expect(active).toHaveAttribute("data-value", value);
+    await expect(active).toBeInViewport({ ratio: 1 });
+    assert.equal(await page.evaluate(() => scrollY), offset, key);
+  }
+  await page.keyboard.press("Enter");
+  await expect(list).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(list.locator("[data-highlighted]")).toHaveAttribute("data-value", "grape");
+  await expect(list.locator("[data-highlighted]")).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(trigger).not.toHaveAttribute("aria-activedescendant", /./);
+}
+
 async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
+  await checkSelectPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

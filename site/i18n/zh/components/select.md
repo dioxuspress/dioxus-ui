@@ -50,7 +50,8 @@ rsx! {
 - 列表的展开状态同样支持通过 `open`、`default_open` 与 `on_open_change` 进行非受控或受控管理。
 - `id` 用于为触发器指定标识以便配合 `Label` 使用；未指定时会自动生成 ID。
 - 点击触发器会切换列表展开状态。在收起的触发器上按下 `ArrowDown` 或 `ArrowUp` 会展开列表。
-- 列表默认放置在 `side`（默认 `Bottom`）方向，采用 `align`（默认 `Start`）对齐与 `side_offset`（默认 `4`）偏移，并像 `Popover` 一样自动翻转与偏移以留在视口内。列表宽度至少与触发器等宽，且不小于 `8rem`（参见 [RFC 0046](../../../../docs/rfcs/0046-listbox-width-follows-trigger.md)）。
+- 列表默认放置在 `side`（默认 `Bottom`）方向，采用 `align`（默认 `Start`）对齐与 `side_offset`（默认 `4`）偏移，并像 `Popover` 一样自动翻转与偏移。通常列表宽度至少与触发器等宽，且不小于 `8rem`（参见 [RFC 0046](../../../../docs/rfcs/0046-listbox-width-follows-trigger.md)）。
+- 开发版优先适配视口，四周预留 8 像素。长选项可以换行，列表高度上限为 24rem，超出后可纵向滚动。按 Home 和 End 时只滚动列表。使用源码复制时请更新 `select.rs` 与 `listbox.rs` 并重新构建 Tailwind。
 - 焦点始终保留在触发器上。当前选中项（或第一个可用选项）会添加 `data-highlighted` 高亮属性，并由触发器的 `aria-activedescendant` 引用。`ArrowDown` 与 `ArrowUp` 在可用选项间移动且不循环，`Home` 与 `End` 跳转到首尾选项，输入字符前缀会高亮下一个匹配项。
 - 按下 `Enter`、`Space` 或点击选项会选中该项并关闭列表。禁用选项会被跳过且无法选中。
 - `Escape` 与外部交互会根据 `dismiss`（默认 `DismissBehavior::popover_default()`）关闭列表。
@@ -86,6 +87,8 @@ Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试，Desktop �
 `SelectContent` 使用控件圆角并加深阴影。
 
 ## 无障碍说明
+
+`SelectSeparator` 绘制装饰分隔线。开发版对辅助技术隐藏该分隔线，列表中只保留选项和分组。
 
 触发器采用仅选择模式的组合框（select-only combobox）语义，带有 `aria-haspopup="listbox"` 与 `aria-activedescendant`；弹出内容采用 `listbox` 与 `option` 语义。使用方应用应为触发器提供可见或编程式的无障碍标签。
 

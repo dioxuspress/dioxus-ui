@@ -33,6 +33,12 @@ for commit messages.
 
 ### Fixed
 
+- Select keeps the trigger focused after a click in WebKit. The panel
+  scrolls within the viewport and wraps long labels. The decorative
+  separator no longer exposes a separator role in the listbox. Review
+  role selectors, refresh `select.rs` and `listbox.rs` in source copies
+  and rebuild Tailwind.
+
 - Command accepts clicks and taps in its input and scrolls highlighted
   items inside the result list. Refresh `listbox.rs` in source copies.
 
