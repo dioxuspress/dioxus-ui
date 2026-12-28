@@ -74,7 +74,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = module === "dialog_form" || [
-            "button", "button-group", "calendar", "carousel", "combobox", "command", "date-picker",
+            "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar",
           ].includes(slug);
@@ -342,6 +342,29 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "context_menu_basic") {
+      const file = page.getByRole("button", { name: "文件操作" });
+      await file.press("Shift+F10");
+      const copy = page.getByRole("menuitem", { name: "创建副本" });
+      await expect(copy).toBeFocused();
+      await expect(copy).toHaveCSS("min-height", "44px");
+      await page.keyboard.press("Enter");
+      await expect(file).toBeFocused();
+      await expect(page.getByRole("status")).toContainText("副本");
+      await file.click();
+      await page.getByRole("menuitemcheckbox").click();
+      await expect(page.getByRole("status")).toContainText("已加星");
+    } else if (module === "context_menu_submenu") {
+      const canvas = page.getByRole("button", { name: "画布操作" });
+      await canvas.click();
+      await expect(page.getByRole("menuitem", { name: "光线" })).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await page.getByRole("menuitem", { name: "暮色" }).click();
+      await expect(canvas).toBeFocused();
+      await canvas.press("Space");
+      await page.getByRole("menuitemradio", { name: "150%" }).click();
+      await expect(page.getByRole("status")).toContainText("暮色");
+      await expect(page.getByRole("status")).toContainText("150%");
     } else if (module === "menubar_editor") {
       await page.setViewportSize({ width: 320, height: 380 });
       const file = page.getByRole("menuitem", { name: "文件" });

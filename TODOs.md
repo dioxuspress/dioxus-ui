@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M256).
+- Active plan: 1 of 3 tasks complete (M256).
 - Next: M256.2
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
@@ -56,6 +56,8 @@ Follow [RFC 0111](docs/rfcs/0111-context-menu.md) from
     and fullstack hydration passed. Native WebViews remain untested.
 - TODO M256.2 Give both examples bilingual keyboard and touch controls.
   - Exercise local actions, language changes and both Web installs.
+- TODO M256.3 Keep an open menu in place during repeated context clicks.
+  - Check focusable ancestors, live point offsets and outside dismissal.
 
 ### M255 Menubar
 

@@ -157,8 +157,8 @@ examples! {
   alert_dialog_input => AlertDialogInputDemo(zh), "alert-dialog", "Typed confirmation", ["button", "input", "label"];
   combobox_search => ComboboxSearchDemo(zh), "combobox", "Search", ["label"];
   combobox_groups => ComboboxGroupsDemo(zh), "combobox", "Grouped options and status", ["label"];
-  context_menu_basic => ContextMenuBasicDemo, "context-menu", "Right-click menu";
-  context_menu_submenu => ContextMenuSubmenuDemo, "context-menu", "Submenu and radio";
+  context_menu_basic => ContextMenuBasicDemo(zh), "context-menu", "Right-click menu";
+  context_menu_submenu => ContextMenuSubmenuDemo(zh), "context-menu", "Submenu and radio";
   dialog_form => DialogFormDemo(zh), "dialog", "Form in a dialog", ["button", "input", "label"];
   dialog_scrollable => DialogScrollableDemo(zh), "dialog", "Scrollable terms", ["button"];
   dialog_share => DialogShareDemo(zh), "dialog", "Share link with copy", ["badge", "button", "input", "label"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];

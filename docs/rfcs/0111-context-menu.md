@@ -64,3 +64,56 @@ and 200% text. The original canvas menu ends at x = 312.3 in the
 ending at 48 px. Home and End still use the panel scroll area.
 Refresh `context_menu.rs` and rebuild Tailwind for source copies.
 Review physical padding and margin overrides for marks and hints.
+
+## Two working examples
+
+The file preview now has one keyboard stop. Press S on the file
+button to star the original. Duplicate and Delete copy are mutually
+exclusive. Changing the light updates five fills in the landscape
+and zoom changes the scale of the scene inside the same view box.
+The file and landscape both keep their state when changing languages.
+
+The first 320 px layout gave the file name one letter per line at
+200% text. Fix the size of the icon button at 48 px, hide the
+decorative file icon when the row is narrower than 13 em and let
+the label take the remaining space. Chrome and WebKit each kept
+words intact in 96 measurements across four widths, two directions,
+three font sizes and two languages. Both passed 144 panel checks.
+
+Opening at the bottom of the button worked near the top of the
+screen. At 320 × 640 the menu flipped up and covered the same
+button. Use its center plus a side offset of half the measured
+height. While open, let a second press reach the outside of the
+panel so its click does not reopen the menu. On touch, both engines
+sent a synthetic click to the button after the menu closed. Cancel
+the default touch end only on the surrounding span. Keep a 12 px
+gap from the menu to avoid hitting its first item when tapping
+near the button edge.
+
+Chrome 159 and WebKit 26.5 each passed 216 simulated taps at nine
+points per button in both languages, in light, dark and Nord. The
+standalone Chromium 149 headless shell crashed with SIGBUS during
+touch injection on macOS. The site regression checks the second
+press by mouse in Chromium and by touch in WebKit.
+
+## Follow-up on repeated right-clicks
+
+Place a context trigger inside a focusable ancestor such as the
+site's preview tab panel. Watch the menu's `hidden` attribute.
+Right-click twice at different positions in the trigger. In both
+Chrome 159 and WebKit 26.5 the second mouse press focuses the tab
+panel before `contextmenu`. The menu closes and opens again. This
+also reproduces on the M255 site in Chromium 149. The existing Web
+fixture, which has no such ancestor, passes.
+
+Canceling the default action of the second right mouse press in a
+browser experiment prevents the focus transfer and both mutations.
+Now open from the button first, then right-click the file. The
+pointer is at y = 385 but the menu starts at 409 in both engines.
+The point updates while the 24 px button offset remains.
+
+In M256.3 preserve focus only on repeated context clicks inside the
+open trigger. Send the current offset with a live point update.
+Check both entry paths without closing between them, including
+focus, actual coordinates, the absence of hidden transitions and
+ordinary dismissal. Keep the existing rectangle and element paths.

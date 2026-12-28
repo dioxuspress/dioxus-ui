@@ -849,6 +849,15 @@ Reset the workspace. Run
 `npm run verify:example-installs -- --run menubar_editor menubar_submenu`
 and repeat with `--copy`.
 
+In Context Menu, duplicate and star the file, change the light
+and zoom the landscape. Switch languages and delete the copy.
+Check keyboard and button activation, a second press, the right
+mouse button, nested focus and text wrapping at 200%. Repeat the
+press near the bottom edge by mouse in Chromium and touch in WebKit.
+Verify the menu stays closed and the file has no copy. Run
+`npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
+and repeat with `--copy`.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers open Select by click at 320 × 380 with 200% text
 and Touch. Check trigger focus, axe, disabled item skipping, Home,

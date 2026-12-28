@@ -719,6 +719,10 @@
     width: calc(var(--spacing) * 28);
     height: calc(var(--spacing) * 28);
   }
+  .size-\[40px\] {
+    width: 40px;
+    height: 40px;
+  }
   .size-full {
     width: 100%;
     height: 100%;
@@ -1535,6 +1539,9 @@
   }
   .gap-10 {
     gap: calc(var(--spacing) * 10);
+  }
+  .gap-\[8px\] {
+    gap: 8px;
   }
   .gap-px {
     gap: 1px;
@@ -2386,6 +2393,12 @@
   .p-10 {
     padding: calc(var(--spacing) * 10);
   }
+  .p-\[4px\] {
+    padding: 4px;
+  }
+  .p-\[8px\] {
+    padding: 8px;
+  }
   .p-px {
     padding: 1px;
   }
@@ -2542,6 +2555,9 @@
   .pt-10 {
     padding-top: calc(var(--spacing) * 10);
   }
+  .pt-\[8px\] {
+    padding-top: 8px;
+  }
   .pr-10 {
     padding-right: calc(var(--spacing) * 10);
   }
@@ -2639,6 +2655,9 @@
   }
   .text-\[11px\] {
     font-size: 11px;
+  }
+  .text-\[22px\] {
+    font-size: 22px;
   }
   .text-\[clamp\(2\.25rem\,9vw\,3\.75rem\)\] {
     font-size: clamp(2.25rem, 9vw, 3.75rem);
@@ -3152,6 +3171,12 @@
     rotate: 90deg;
   }
   @media (hover: hover) {
+    .group-hover\:bg-accent:is(:where(.group):hover *) {
+      background-color: var(--accent);
+    }
+    .group-hover\:text-accent-foreground:is(:where(.group):hover *) {
+      color: var(--accent-foreground);
+    }
     .group-hover\:ring-2:is(:where(.group):hover *) {
       --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
       box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -3949,6 +3974,9 @@
   .aria-disabled\:opacity-50[aria-disabled="true"] {
     opacity: 50%;
   }
+  .aria-expanded\:pointer-events-none[aria-expanded="true"] {
+    pointer-events: none;
+  }
   .aria-pressed\:bg-background[aria-pressed="true"] {
     background-color: var(--background);
   }
@@ -4564,6 +4592,11 @@
     }
     .\@\[12em\]\:pe-3 {
       padding-inline-end: calc(var(--spacing) * 3);
+    }
+  }
+  @container (width >= 13em) {
+    .\@\[13em\]\:block {
+      display: block;
     }
   }
   @container (width >= 15em) {

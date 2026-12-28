@@ -159,21 +159,26 @@ page fits at 320 px. Try adding a line, hiding line numbers with
 Ctrl+/ and switching languages. Open Orbit in the workspace and
 change Layout to Grid. Reset returns to Atlas in List view.
 
-### Next candidate for M256
+## Context Menu
 
-On the M255 site, both Context Menu examples render a div with
-`tabIndex = -1` and no focusable child. In Chrome 159 and WebKit
-26.5, set `tabIndex = 0` on each preview trigger and press Shift+F10.
-The menu opens. A synthetic Shift+F10 with `isComposing` also opens
-it. At 320 × 380 in Touch with RTL and 200% text, the checkbox
-mark ends at 48 px with just 16 px of padding. The canvas panel
-ends near x = 319. Setting its width to max-content with the same
-viewport bound as Dropdown brings that edge to about 312 px.
+[M256](rfcs/0111-context-menu.md) gives both previews a visible
+menu button. Right-click the file, create a copy and star the
+original. Open the landscape with Shift+F10, change its light and
+zoom in. Switch languages to check the file and landscape together.
+Both examples use only the `context-menu` feature.
 
-Check keyboard entry, focus return and a visible touch alternative
-in both languages. Keep arbitrary trigger content possible. Verify
-both panel levels and the published and local Web recipes before
-deciding which changes belong in the component.
+### Next candidate for M257
+
+On the M256 site, visit Popover at 320 × 380, select Touch and
+increase text size to 200%. In Chrome 159 and WebKit 26.5,
+Dimensions reaches x = 584 and Filter status reaches x = 520
+and y = 467. In both browsers, applying viewport bounds and
+internal scrolling brings the right edges to x = 312 and the
+filter bottom to y = 372. At normal text size focus Width, press
+Escape and check the active element. Both browsers report the body.
+Check focus return, outside interaction and virtual anchors.
+Review both examples in English and Chinese, including whether
+changes to dimensions and filters have a visible effect.
 
 ## Fields and themes
 

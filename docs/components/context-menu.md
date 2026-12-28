@@ -42,6 +42,20 @@ The module also re-exports `DropdownPrimitiveConfig` for users importing from
 
 ## Behavior
 
+Right-click the file or landscape, or use its menu button with a
+tap, Enter or Space. With focus on the file button, press S to
+toggle its star. Duplicate creates a single local copy. Delete copy
+leaves the original intact. On the canvas, open Light and choose
+Dusk, then select a zoom level. Switching languages keeps the changes.
+Neither preview accesses your files.
+
+The examples use `open` and `anchor_point` to place the menu next
+to the button. Set `side_offset` to half the button height plus
+a 12 px gap. Clear the explicit point in `on_open_change` so the next
+right-click or Shift+F10 uses its own coordinates. While expanded,
+the button passes pointer presses through to the trigger area so
+a second press dismisses the menu.
+
 In the development version, menus and submenus reserve 8 px on each
 side of the viewport. Long labels wrap and taller lists scroll to
 reveal the focused item, including after Home or End. Custom size or

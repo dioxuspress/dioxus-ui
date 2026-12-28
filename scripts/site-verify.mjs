@@ -602,11 +602,27 @@ async function checkHome(browser) {
 }
 
 async function checkContextMenuPanel(page) {
-  await page.setViewportSize({ width: 320, height: 380 });
+  await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/context-menu?lang=en");
-  for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
-    await button.click();
+  await checkTouchTargets(article, 2, "button[aria-haspopup=menu]");
+  const previews = article.locator("[data-site-example-preview]");
+  await expect(previews).toHaveCount(2);
+  for (const preview of await previews.all()) {
+    const button = preview.getByRole("button");
+    const { points } = await button.evaluate(hitGrid);
+    const menu = preview.locator('[role="menu"]').first();
+    // Exercise touch dismissal in WebKit and mouse dismissal in Chromium.
+    const [x, y] = points[5];
+    const press = page.context().browser().browserType() === webkit
+      ? () => page.touchscreen.tap(x, y) : () => page.mouse.click(x, y);
+    await press();
+    await expect(menu).toHaveCSS("position", "fixed");
+    await press();
+    await expect(menu).toBeHidden();
+    await expect(button).toBeFocused();
   }
+  await expect(previews.first().getByRole("status")).not.toContainText("copy");
+  await page.setViewportSize({ width: 320, height: 380 });
   const bounded = async (panel) => {
     await expect(panel).toHaveCSS("position", "fixed");
     await expect.poll(() => panel.evaluate((el) => {
@@ -616,15 +632,33 @@ async function checkContextMenuPanel(page) {
     })).toBe(true);
   };
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-  const previews = article.locator("[data-site-example-preview]");
-  await expect(previews).toHaveCount(2);
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
   for (const preview of await previews.all()) {
     await preview.evaluate((el) => { el.dir = "rtl"; });
-    const trigger = preview.locator("[data-dxui-context-trigger]");
+    const trigger = preview.getByRole("button");
     const menu = preview.locator('[role="menu"]').first();
-    // Apps can give the area itself a Tab stop.
-    await trigger.evaluate((el) => { el.tabIndex = 0; el.scrollIntoView({ block: "center" }); });
-    await trigger.focus();
+    await preview.evaluate((el) => el.closest('[role="tabpanel"]').focus());
+    await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+    await expect(trigger).toBeFocused();
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await trigger.click();
+    await bounded(menu);
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    const intact = await preview.evaluate((el) => {
+      const range = document.createRange();
+      for (const label of el.querySelectorAll("p")) {
+        const text = label.firstChild;
+        if (!text || text.nodeType !== Node.TEXT_NODE) continue;
+        for (const match of text.data.matchAll(/[a-zA-Z]+|\d+%/g)) {
+          range.setStart(text, match.index);
+          range.setEnd(text, match.index + match[0].length);
+          if (range.getClientRects().length > 1) return false;
+        }
+      }
+      return true;
+    });
+    assert.ok(intact, "Keep words and zoom percentages intact at 200%");
     for (const guard of [{ isComposing: true }, { keyCode: 229 }, { ctrlKey: true }]) {
       const untouched = await trigger.evaluate((el, guard) => el.dispatchEvent(
         new KeyboardEvent("keydown", { key: "F10", shiftKey: true, bubbles: true, cancelable: true, ...guard }),
@@ -2339,6 +2373,64 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkContextMenuLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/context-menu?lang=en");
+  const language = page.locator("[data-site-lang-toggle]");
+  const previews = article.locator("[data-site-example-preview]");
+  const file = previews.first();
+  const canvas = previews.last();
+  const actions = file.getByRole("button");
+  const tools = canvas.getByRole("button");
+  await expect(actions).toHaveAccessibleName("File actions");
+  await expect(tools).toHaveAccessibleName("Canvas actions");
+  await actions.click();
+  await expect(actions).toHaveAttribute("aria-expanded", "true");
+  const box = await actions.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(actions).toHaveAttribute("aria-expanded", "false");
+  await actions.press("Shift+F10");
+  await expect(file.getByRole("menuitem", { name: "Duplicate" })).toBeFocused();
+  await expect(file.getByRole("menuitem", { name: "Delete copy" })).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await expect(actions).toBeFocused();
+  await expect(file.getByRole("status")).toContainText("Field notes copy");
+  await actions.press("s");
+  await actions.press("Space");
+  await expect(file.getByRole("menuitemcheckbox")).toBeChecked();
+  await expect(file.getByRole("menuitem", { name: "Duplicate" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  const print = canvas.getByRole("img");
+  const sky = print.locator("rect").first();
+  const dawn = await sky.getAttribute("fill");
+  await print.click({ button: "right" });
+  await expect(canvas.getByRole("menuitem", { name: "Light" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(canvas.getByRole("menuitem", { name: "Dawn" })).toBeFocused();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(canvas.getByRole("menu")).toHaveCount(0);
+  assert.notEqual(await sky.getAttribute("fill"), dawn);
+  await tools.click();
+  await canvas.getByRole("menuitemradio", { name: "150%" }).click();
+  await expect(tools).toBeFocused();
+  await expect(print.locator("g").first()).toHaveAttribute("transform", /scale\(1\.5\)/);
+  await language.click();
+  await expect(actions).toHaveAccessibleName("文件操作");
+  await expect(file.getByRole("status")).toContainText("已加星");
+  await actions.click();
+  await file.getByRole("menuitem", { name: "删除副本" }).click();
+  await expect(file.getByRole("status")).not.toContainText("副本");
+  await expect(tools).toHaveAccessibleName("画布操作");
+  await expect(canvas.getByRole("status")).toContainText("暮色");
+  await tools.press("Enter");
+  await expect(canvas.getByRole("menuitemradio", { name: "150%" })).toBeChecked();
+  await canvas.getByRole("menuitemradio", { name: "75%" }).click();
+  await language.click();
+  await expect(canvas.getByRole("status")).toContainText("Dusk");
+  await expect(canvas.getByRole("status")).toContainText("75%");
+}
+
 async function checkMenubarLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/menubar?lang=en");
@@ -3482,6 +3574,7 @@ async function run() {
       await checkComboboxLanguage(navigation);
       await checkDropdownLanguage(navigation);
       await checkMenubarLanguage(navigation);
+      await checkContextMenuLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
