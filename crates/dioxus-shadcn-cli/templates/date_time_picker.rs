@@ -18,12 +18,12 @@ use dioxus::prelude::*;
 const DATE_TIME_PICKER_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 const DATE_TIME_PICKER_VALUE_BASE_CLASS: &str =
   "truncate text-left data-[placeholder=true]:text-muted-foreground";
-const DATE_TIME_PICKER_CONTENT_BASE_CLASS: &str = "z-50 w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-0 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
+const DATE_TIME_PICKER_CONTENT_BASE_CLASS: &str = "fixed top-[8px] left-[8px] z-50 w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-0 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const DATE_TIME_PICKER_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 const TIME_PICKER_BASE_CLASS: &str =
-  "inline-flex items-center gap-1 rounded-md border border-border bg-background p-2 text-foreground";
+  "inline-flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)] rounded-md border border-border bg-background p-[min(0.5rem,8px)] text-foreground";
 const DATE_TIME_WHEEL_BASE_CLASS: &str =
-  "inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-md border border-border bg-background p-2 text-foreground";
+  "inline-flex min-w-0 max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-md border border-border bg-background p-[min(0.5rem,8px)] text-foreground";
 
 /// Classes for the date-time trigger button.
 pub fn date_time_picker_trigger_class(invalid: bool, class: &str) -> String {
@@ -401,12 +401,12 @@ pub fn DateTimeWheel(
     div {
       class,
       "data-date-time-wheel": "",
-      div { class: "flex items-center gap-1",
+      div { class: "flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)]",
         CalendarWheelColumn {
           label: year_label,
           items: years,
           selected_index: year_index,
-          class: "w-16".to_string(),
+          class: "w-16 min-w-[2.5rem]".to_string(),
           on_select: move |idx| {
             emit_dt(
               min_year + idx as i32,
@@ -451,7 +451,7 @@ pub fn DateTimeWheel(
           },
         }
       }
-      div { class: "flex items-center gap-1",
+      div { class: "flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)]",
         CalendarWheelColumn {
           label: hour_label,
           items: hours,

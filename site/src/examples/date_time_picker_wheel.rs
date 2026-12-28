@@ -12,8 +12,8 @@ pub fn DateTimePickerWheelDemo(#[props(default)] zh: bool) -> Element {
   let mut standalone_time = use_signal(|| CalendarTime::unchecked(9, 15, 0));
 
   rsx! {
-    div { class: "grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_auto]",
-      div { class: "grid min-w-0 gap-3",
+    div { class: "grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_auto]",
+      div { class: "grid grid-cols-1 gap-3",
         div { class: "grid max-w-xs gap-2",
           Label { r#for: "dt-wheel-input", if zh { "输入或滚动选择日期和时间" } else { "Type or scroll to select a date and time" } }
           DateTimePickerInput {
@@ -44,11 +44,11 @@ pub fn DateTimePickerWheelDemo(#[props(default)] zh: bool) -> Element {
             if zh { "请输入 2020 至 2035 年之间的日期" } else { "Choose a year from 2020 to 2035" }
           } else if let Some(dt) = date_time() {
             if zh { "已选时间：" } else { "Selected: " }
-            "{format_date_time(dt, false)}"
+            span { class: "inline-block", "{format_date_time(dt, false)}" }
           } else if zh { "未选择日期和时间" } else { "No date and time selected" }
         }
       }
-      div { class: "grid content-start gap-3",
+      div { class: "grid grid-cols-1 content-start gap-3",
         p { class: "text-sm font-medium", if zh { "单独选择时间" } else { "Time only" } }
         TimePicker {
           value: standalone_time(),

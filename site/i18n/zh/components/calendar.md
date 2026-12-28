@@ -36,7 +36,9 @@
 
 开发版的 `CalendarWheelColumn` 允许竖向滑动选择日期。拖动两格后松手会保留结果，下一次轻触仍可直接选中一项。需要滚动页面时，请从滚轮外侧起滑。
 
-仓库版调整字号、Tailwind 间距或列高后，选中项仍然居中。请保持同一列中所有选项等高。系统开启减少动态效果或祖先元素设置 `data-dxui-motion="off"` 时，选中项直接切换。此行为适用于 `CalendarWheel`、`TimePicker` 和 `DateTimeWheel`。已发布的 0.11.0 按 32 px 行高和 192 px 列高计算位置。源码安装需同步 `calendar.rs` 并重新构建 Tailwind。
+仓库版调整字号、Tailwind 间距或列高后，选中项仍然居中。请保持同一列中所有选项等高。系统开启减少动态效果或祖先元素设置 `data-dxui-motion="off"` 时，选中项直接切换。此行为适用于 `CalendarWheel`、`TimePicker` 和 `DateTimeWheel`。已发布的 0.11.0 按 32 px 行高和 192 px 列高计算位置。
+
+开发版的 `CalendarWheel` 可以随容器变窄，年份列至少保留 2.5rem。放入单列网格时，使用 `grid-cols-1` 让网格列也能收窄。源码安装需同步 `calendar.rs` 并重新构建 Tailwind。
 
 当前可见月份、聚焦日期和选中日期均由应用受控管理。为每个日期单元格传入 `on_key_move` 即可启用网格的键盘导航管理：
 
@@ -76,6 +78,8 @@ rsx! {
 ## 无障碍说明
 
 开发版在默认根字号下，触控模式的日期按钮高 44px。含边框、内边距和六个间隔的日历需要 358px 才能放下七个 44px 宽的按钮。空间不足时，按钮随列宽收窄。当网格放不下七个 1.125rem 宽的日期和六个 4px 间隔时，星期标题和日期一起横向滚动。日期获得焦点时，网格会滚动到能看全按钮的位置。自定义类名时请保留网格滚动。年月下拉框可用 `flex flex-wrap` 包裹，分别加上 `flex-auto`，空间不足时就能分行显示。
+
+换月时，开发版的 `CalendarRow` 会保留日期按钮的默认高度，让下方的滚轮留在原位。若自定义了日期按钮的高度，请同时调整行的最小高度。
 
 使用 0.11.0 时，可在触控模式下给 `CalendarDay` 传入 `w-11 min-w-0 max-w-full justify-self-center`，给 `CalendarHeadCell` 传入 `max-w-full justify-self-center`。更新源码副本后请重新构建 Tailwind。
 

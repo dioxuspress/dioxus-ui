@@ -780,10 +780,16 @@ async function runApp(cwd, module, features, recipe) {
       await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
       const columns = page.getByRole("listbox");
       await expect(columns).toHaveCount(module === "calendar_wheel" ? 3 : 8);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await expect.poll(() => columns.evaluateAll((nodes) => nodes.every((node) => {
-        const selected = node.querySelector('[aria-selected=true]').getBoundingClientRect();
+        const option = node.querySelector('[aria-selected=true]');
+        const selected = option.getBoundingClientRect();
+        const range = new Range();
+        range.selectNodeContents(option);
+        const text = range.getBoundingClientRect();
         const column = node.getBoundingClientRect();
-        return Math.abs(selected.top + selected.bottom - column.top - column.bottom) < 1;
+        return text.width > 0 && text.left >= column.left && text.right <= column.right &&
+          Math.abs(selected.top + selected.bottom - column.top - column.bottom) < 1;
       }))).toBe(true);
     }
     assert.deepEqual(await csp.violations(), []);

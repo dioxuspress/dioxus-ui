@@ -868,17 +868,25 @@ each dialog, let the meeting time wrap on its trigger and
 check text ranges for collisions, align weekdays with dates and
 keep the entire focused button visible on entry, End, three Left
 presses and Home. Close each popup with Escape and verify focus
-returns to its opener.
+returns to its opener. Sample the document width on animation
+frames from opening until focus enters the dialog, including
+the frame before the anchor coordinates arrive.
 
 For CalendarWheel, DateTimeWheel and TimePicker, run
 `npm run verify:site -- --navigation --webkit-search`. Measure the
 selected row against its highlight in all eleven columns at normal
 and double text size, then with custom spacing and column height.
 Repeat with Home, End and ArrowDown and check both motion opt-outs.
+At 320 px measure the selected digits inside each column at 100%,
+150% and 200% in both languages. Confirm each date stays on one
+line, each time stays on one line and the page fits. Center the
+year wheel at double text and press ArrowDown in Default and Touch.
+Check that replacing the month keeps the wheel under the pointer.
 Test release after dragging, the last day in a month and leap day
 changes. Run
-`npm run verify:example-installs -- --run calendar_wheel date_time_picker_wheel`
-and repeat with `--copy`. Both apps check selection at double size.
+`npm run verify:example-installs -- --run calendar_month calendar_wheel date_picker_basic date_picker_input date_time_picker_calendar date_time_picker_wheel`
+and repeat with `--copy`. The wheel examples check width, selected
+text and vertical alignment at double size.
 
 On Steps, run `npm run verify:site -- --webkit-search`. Check all
 three previews at 320 px with normal and double text, English and

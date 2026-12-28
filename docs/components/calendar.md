@@ -85,7 +85,10 @@ in a column the same height. Reduced motion or an ancestor with
 `data-dxui-motion="off"` makes a change immediate. This applies to
 `CalendarWheel`, `TimePicker` and `DateTimeWheel`. The published
 0.11.0 implementation assumes 32 px rows in a 192 px column.
-Refresh `calendar.rs` and rebuild Tailwind in source copies.
+The development `CalendarWheel` shrinks with its parent and keeps
+at least 2.5rem for the year. Use `grid-cols-1` when placing it in
+a single-column grid so the track can shrink too. Refresh `calendar.rs`
+and rebuild Tailwind in source copies.
 
 The visible month, focused date, and selected date stay controlled by the app.
 Pass `on_key_move` to every day to make the grid keyboard-managed:
@@ -144,7 +147,9 @@ together. A focused date scrolls just far enough to show the
 whole button. Leave the grid
 scrollable when overriding its classes. Let year and month selects
 wrap with `flex flex-wrap` on their parent and `flex-auto` on each
-select.
+select. `CalendarRow` reserves the usual day height while a month
+changes, so a wheel below the grid stays in place. If you change
+day height, set the same minimum height on the row.
 
 On 0.11.0, pass `w-11 min-w-0 max-w-full justify-self-center` to
 `CalendarDay` in Touch and `max-w-full justify-self-center` to

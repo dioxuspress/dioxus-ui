@@ -44,7 +44,7 @@ const CALENDAR_DAY_OUTSIDE_CLASS: &str = "text-muted-foreground";
 const CALENDAR_DAY_RANGE_CLASS: &str = "bg-accent text-accent-foreground";
 const CALENDAR_SELECT_BASE_CLASS: &str = "h-8 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_WHEEL_BASE_CLASS: &str =
-  "inline-flex items-center gap-1 rounded-md border border-border bg-background p-2 text-foreground";
+  "inline-flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)] rounded-md border border-border bg-background p-[min(0.5rem,8px)] text-foreground";
 const CALENDAR_WHEEL_COLUMN_BASE_CLASS: &str =
   "relative h-48 w-16 overflow-hidden rounded-md touch-pan-x touch-pinch-zoom select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -288,7 +288,10 @@ pub fn CalendarBody(#[props(default)] class: String, children: Element) -> Eleme
 
 #[component]
 pub fn CalendarRow(#[props(default)] class: String, children: Element) -> Element {
-  let class = calendar_row_class(&class);
+  // A keyed month change can briefly empty each row. Preserve its height
+  // so scroll anchoring keeps controls below the grid under the pointer.
+  let height = if use_density() == UiDensity::Touch { "min-h-11" } else { "min-h-8" };
+  let class = calendar_row_class(&with_density(height, &class));
 
   rsx! {
     div {
@@ -636,7 +639,7 @@ pub fn CalendarWheel(
         label: year_label,
         items: years,
         selected_index: year_index,
-        class: "w-20".to_string(),
+        class: "w-20 min-w-[2.5rem]".to_string(),
         on_select: move |idx| emit_date(min_year + idx as i32, clamped_month, clamped_day),
       }
       CalendarWheelColumn {

@@ -99,7 +99,7 @@ pub fn CalendarWheelDemo(#[props(default)] zh: bool) -> Element {
           }
         }
       }
-      div { class: "grid max-w-full gap-2",
+      div { class: "grid max-w-full grid-cols-1 gap-2",
         p { class: "text-xs font-medium text-muted-foreground", if zh { "滚动选择日期" } else { "Select with wheels" } }
         CalendarWheel {
           value: selected(),

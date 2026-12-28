@@ -301,7 +301,7 @@ rendered stack. Changing the font or spacing keeps the active row
 on the selection line. System reduced motion and local motion off
 both skip the transition.
 
-### Next candidate for M266
+### M266 baseline
 
 Fit the month grid and wheel groups on narrow screens with enlarged
 text. In a 320 px viewport at double text size, the calendar day
@@ -313,18 +313,43 @@ examples and the picker popups. Count collisions between numbers
 and verify keyboard focus stays visible as well as measuring document
 width. Keep the date and time groups legible and selectable.
 
+## Calendar reflow
+
+[M266](rfcs/0121-calendar-reflow.md) keeps weekday headings and dates
+aligned as the grid scrolls. All three dialogs show a full week at
+320 px with double text. The wheel groups keep the year, month and
+day on one line, with time on a separate line when needed. At double
+text the Calendar page width fell from 523 to 320 px and Date Time
+Picker from 473 to 320 px.
+
+### Next candidate for M267
+
+Check the three Chart examples at 320 px. At normal size each fits
+in 262 px. At double text, the donut is 384 px wide in 206 px and
+the grouped bar chart needs 443 px. In both languages and engines,
+bounding the donut and its companion grid alone still leaves a
+500 px document. The two data tables need 218 and 443 px. Temporarily
+hiding them after constraining the diagrams brings the page back to
+320 px. Keep the data available while fixing the layout.
+
+Compare the table values with the tooltips. The grouped bars use
+offset coordinates to position each series. Readers should see
+month names and units in both languages. Check both keyboard and
+touch, changing languages after choosing a month, the labels on
+the SVGs and readability of the total inside the donut.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 24 component pages
+after each group. At 320 px and 200% root text, 22 component pages
 still exceed the viewport in both languages. Five more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | ≥500 px | Calendar, Chart |
-| Both | 400–499 px | Color Picker, Stat, Date Time Picker, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
+| Both | ≥500 px | Chart |
+| Both | 400–499 px | Color Picker, Stat, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–484 px | Number Input, Button Group, Switch, Data Table, Checkbox |
 

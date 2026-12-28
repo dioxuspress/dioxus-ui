@@ -81,6 +81,12 @@ Each wheel column (`CalendarWheelColumn`) responds to mouse wheel scrolling,
 pointer swipe, option click, and `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown`
 / `Home` / `End` keys.
 
+In the development version, `DateTimeWheel` keeps the date together
+and moves the time to a second row when needed. `TimePicker` keeps
+the hours, minutes and optional seconds on one row. In a narrow
+grid, use `grid-cols-1` to let the track shrink. For copied source,
+refresh `calendar.rs` and `date_time_picker.rs` and rebuild Tailwind.
+
 ## Raised panels
 
 With the development components and stylesheet, set

@@ -32,6 +32,8 @@
 
 每个滚轮列（`CalendarWheelColumn`）均支持鼠标滚轮滚动、触摸/指针滑动、点击选项以及 `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` / `Home` / `End` 键盘步进。
 
+开发版的 `DateTimeWheel` 将年月日放在同一行，宽度不足时把时间移到下一行。`TimePicker` 会将时、分和可选的秒放在同一行。在窄栏网格中可以使用 `grid-cols-1` 让列宽随容器收窄。源码安装时请更新 `calendar.rs` 和 `date_time_picker.rs`，再重新构建 Tailwind。
+
 ## 立体外观
 
 使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。

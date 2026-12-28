@@ -73,8 +73,8 @@ after changing minutes in both languages and at both text sizes.
 The optimized site CSS, JS and WASM together grew by 571 bytes
 at gzip level 9, including the calendar reference update.
 This fix requires the updated component or source copy. The
-published 0.11.0 still uses pixel offsets. The [next layout
-check](../roadmap.md#next-candidate-for-m266) tracks the narrow grid.
+published 0.11.0 still uses pixel offsets. [RFC 0121](0121-calendar-reflow.md)
+covers the narrow grid.
 
 The local crate and copied source apps passed the double text
 checks under strict CSP. Optimized Pages passed the navigation

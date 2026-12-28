@@ -68,3 +68,66 @@ the meeting time to wrap. Keeping the density minimum restored
 with normal and enlarged text, including movement to both edges
 and Escape in each dialog. The control fixtures passed in both
 installation modes under strict CSP.
+
+## Wheels and scroll position
+
+The narrow check first failed at 150%. At 200% capping the gaps
+and padding left 80 px for the four-digit year and 50 px for each
+of the two-digit columns. The meeting example keeps the hours and
+minutes together, and the standalone time keeps both colons and
+the seconds. The width survey of all 102 pages in English and
+Chinese found changes only on Calendar and Date Time Picker in
+both engines. See the [remaining pages](../roadmap.md#recheck-at-double-text-size).
+
+An additional WebKit 26.5 test revealed a jump. At 320 × 720 with
+200% text, center the year wheel below the second grid. Drag up
+53 px, release and tap the row below the new year. The document
+moved 384 px during the drag. The next tap hit installation text.
+Pressing ArrowDown on the year reproduced the jump ten times in
+ten trials, even without a pointer. Disabling scroll anchoring on
+the grid still produced six jumps.
+
+Replacing keyed dates briefly empties six rows of 64 px each.
+Giving the rows their usual minimum height prevented all ten
+jumps in a trial. Use `min-h-8` in Compact and Default, and
+`min-h-11` in Touch. A caller changing the day height can set
+the row minimum too. Keep scroll anchoring enabled.
+
+## Initial dialog position
+
+At 320 px with double text, watch `documentElement.scrollWidth`
+on each animation frame while opening the typed date dialog.
+Chrome and WebKit each recorded one 361 px frame on every one
+of eight opens. The panel was still in normal flow before the
+placement script ran. At 100% the document stayed at 320 px.
+Starting both picker panels at the 8 px viewport inset kept every
+frame at 320 px in the trial. The placement script then sets the
+final coordinates relative to the trigger.
+
+## Verification
+
+At 320 px, use both languages and three densities. Change the root
+size from 16 through 32 px in 4 px increments. Check the two inline
+calendars and three dialogs after placement. In each browser that
+covers 150 grids, 6,300 days, 5,400 adjacent pairs and 390 wheel
+column measurements. Chrome 159 and WebKit 26.5 found no collisions
+or clipped numbers. In the optimized build, WebKit reported zero
+vertical movement on all ten year changes. Dragging and tapping
+after February 29, 2028 reached February 28, 2032 in both engines
+at normal and double size.
+
+Both local installation modes passed the six standalone Web
+examples. The same examples also ran with the published crate and
+CLI 0.11.0 under strict CSP at normal size. The published packages
+still use the earlier layouts and wheel offsets. Refresh the
+affected source files and rebuild Tailwind for these changes.
+
+With the initial inset in place, repeat eight opens of each of the
+three dialogs at 100% and 200% in each engine. All frames sampled
+during those 96 opens stayed at 320 px. The three pages passed
+twelve axe and contrast checks across both languages and themes.
+The optimized site CSS, JS and WASM together grew by 1,904 bytes
+at gzip level 9, including the example and reference updates.
+This measures the documentation site. There are no new dependencies
+or feature requirements. Physical devices, native WebViews, Firefox
+and screen readers remain untested.

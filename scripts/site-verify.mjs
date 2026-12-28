@@ -697,6 +697,8 @@ async function checkMonthReflow(page) {
             }
           }
           if (slug !== "calendar") {
+            assert.ok(await example.getByRole("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth),
+              "Keep the picker inside its dialog");
             await page.keyboard.press("Escape");
             await expect(trigger).toBeFocused();
             const value = trigger.locator("[data-placeholder]");
@@ -752,6 +754,51 @@ async function checkWheelPositions(page) {
     await expect(year.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
     assert.deepEqual(await offsets(), centered);
     await page.emulateMedia({ reducedMotion: null });
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const lang of ["en", "zh"]) {
+    for (const [slug, groups] of [["calendar", [3]], ["date-time-picker", [3, 2, 3]]]) {
+      const article = await visit(page, `/components/${slug}?lang=${lang}`);
+      const preview = article.locator("[data-site-example-preview]").last();
+      const columns = preview.getByRole("listbox");
+      await expect(columns).toHaveCount(groups.reduce((sum, n) => sum + n, 0));
+      for (const size of [100, 150, 200]) {
+        await page.evaluate((size) => { document.documentElement.style.fontSize = size + "%"; }, size);
+        assert.ok(await preview.evaluate((el) =>
+          el.scrollWidth <= el.clientWidth && document.documentElement.scrollWidth <= innerWidth
+        ), `${slug} ${lang} overflows at ${size}%`);
+        const measurements = await columns.evaluateAll((nodes) => nodes.map((node) => {
+          const column = node.getBoundingClientRect();
+          const range = new Range();
+          range.selectNodeContents(node.querySelector('[aria-selected=true]'));
+          const text = range.getBoundingClientRect();
+          return {
+            top: Math.round(column.top),
+            fits: text.width > 0 && text.left >= column.left && text.right <= column.right,
+          };
+        }));
+        for (const count of groups) {
+          const group = measurements.splice(0, count);
+          assert.ok(group.every((c) => c.fits && c.top === group[0].top), JSON.stringify(group));
+        }
+      }
+      if (slug === "calendar") {
+        // Replacing keyed dates above a wheel must not move it under the pointer.
+        const year = columns.first();
+        for (const [density, expected] of [[1, "2027"], [2, "2028"]]) {
+          await article.locator("[data-site-density-controls]").last().locator("button").nth(density).click();
+          await year.focus();
+          const top = await year.evaluate((el) => {
+            el.scrollIntoView({ block: "center", behavior: "instant" });
+            return el.getBoundingClientRect().top;
+          });
+          await page.keyboard.press("ArrowDown");
+          await expect(year.locator("[aria-selected=true]")).toHaveText(expected);
+          assert.ok(Math.abs((await year.boundingBox()).y - top) < 1, "Changing years moved the wheel");
+        }
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    }
   }
 }
 
