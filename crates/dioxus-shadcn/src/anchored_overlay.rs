@@ -46,6 +46,7 @@ export async function run(dioxus) {
               height: 0,
             }
           : null;
+  const combobox = content.hasAttribute("data-dxui-combobox");
   const padding = 8;
   const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" };
   // A submenu (RFC 0067) asks for the right side, meaning its trigger's inline
@@ -68,8 +69,6 @@ export async function run(dioxus) {
     // The anchor width (a minimum width for lists) can change the content's
     // size, so apply it before measuring the content.
     content.style.setProperty("--dxui-anchor-width", `${rect.width}px`);
-    const width = content.offsetWidth;
-    const height = content.offsetHeight;
     const viewportWidth = document.documentElement.clientWidth;
     const viewportHeight = document.documentElement.clientHeight;
     const space = {
@@ -78,6 +77,14 @@ export async function run(dioxus) {
       left: rect.left - padding,
       right: viewportWidth - padding - rect.right,
     };
+    // Keep the field visible while editing, even when neither side can
+    // accommodate every result. The list itself scrolls.
+    if (combobox && vertical(preferred)) {
+      const available = Math.max(space.top, space.bottom) - Math.max(offset, 0);
+      content.style.setProperty("--dxui-available-height", `${Math.max(0, Math.floor(available))}px`);
+    }
+    const width = content.offsetWidth;
+    const height = content.offsetHeight;
     const required = (vertical(preferred) ? height : width) + Math.max(offset, 0);
     let side = preferred;
     if (space[side] < required && space[opposite[side]] >= space[side]) side = opposite[side];
@@ -112,21 +119,32 @@ export async function run(dioxus) {
     if (!inside(event.target)) dioxus.send("focus-outside");
   };
   const onKeyDown = (event) => {
-    if (event.key === "Escape") dioxus.send("escape");
+    if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) dioxus.send("escape");
   };
+  // A list can already accept keys before its first placement.
+  document.addEventListener("keydown", onKeyDown);
   await new Promise((resolve) => requestAnimationFrame(resolve));
-  if (!content.isConnected || content.hidden) return;
+  if (!content.isConnected || content.hidden) {
+    document.removeEventListener("keydown", onKeyDown);
+    return;
+  }
   place();
   if (currentPoint !== null) {
     document.dispatchEvent(new CustomEvent("dxui:point-overlay-open", { detail: scopeId }));
   }
+  // Filtering can change the panel height without a viewport event.
+  // Placement can itself resize the panel, so write on the next frame.
+  let frame;
+  const resize = combobox ? new ResizeObserver(() => {
+    frame = requestAnimationFrame(place);
+  }) : null;
+  resize?.observe(content);
   window.addEventListener("resize", place);
   window.addEventListener("scroll", place, true);
   document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("contextmenu", onContextMenu);
   document.addEventListener("dxui:point-overlay-open", onPointOverlayOpen);
   document.addEventListener("focusin", onFocusIn);
-  document.addEventListener("keydown", onKeyDown);
   let running = true;
   (async () => {
     while (running) {
@@ -155,6 +173,8 @@ export async function run(dioxus) {
     observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
   });
   running = false;
+  resize?.disconnect();
+  if (frame !== undefined) cancelAnimationFrame(frame);
   window.removeEventListener("resize", place);
   window.removeEventListener("scroll", place, true);
   document.removeEventListener("pointerdown", onPointerDown, true);
@@ -164,6 +184,7 @@ export async function run(dioxus) {
   document.removeEventListener("keydown", onKeyDown);
   Object.assign(content.style, { position: "", margin: "", left: "", top: "" });
   content.style.removeProperty("--dxui-anchor-width");
+  content.style.removeProperty("--dxui-available-height");
 }
 "#
 );

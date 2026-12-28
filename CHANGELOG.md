@@ -33,6 +33,13 @@ for commit messages.
 
 ### Fixed
 
+- Combobox keeps the field visible while filtering on short screens.
+  The button keeps focus on click and gains arrow opening, Home, End,
+  Space and prefix search. Filtered lists retain unique option IDs and
+  Escape during composition leaves anchored panels open. Refresh
+  `combobox.rs`, `anchored_overlay.rs` and `listbox.rs` in source copies
+  and rebuild Tailwind.
+
 - Select keeps the trigger focused after a click in WebKit. The panel
   scrolls within the viewport and wraps long labels. The decorative
   separator no longer exposes a separator role in the listbox. Review

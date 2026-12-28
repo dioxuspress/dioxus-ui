@@ -601,6 +601,87 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkComboboxPanel(page) {
+  await page.setViewportSize({ width: 320, height: 380 });
+  const article = await visit(page, "/components/combobox?lang=en");
+  await checkTouchTargets(article, 2, "[role=combobox]");
+  const trigger = article.locator("#combobox-groups-trigger");
+  const panel = article.locator('[data-example-module="combobox_groups"] [data-dxui-anchored]');
+  await trigger.evaluate((el) => {
+    document.documentElement.style.fontSize = "200%";
+    el.scrollIntoView({ block: "center" });
+  });
+  const offset = await page.evaluate(() => scrollY);
+  await trigger.click();
+  await expect(panel).toHaveAttribute("data-side", /.+/);
+  await expect(trigger).toBeFocused();
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  const active = panel.locator("[data-highlighted]");
+  await expect(active).toHaveCount(0);
+  for (const [key, id] of [["ArrowUp", "gemma"], ["Home", "r1"], ["End", "gemma"]]) {
+    await page.keyboard.press(key);
+    await expect(active).toHaveAttribute("data-value", id);
+    await expect(active).toBeInViewport({ ratio: 1 });
+    assert.equal(await page.evaluate(() => scrollY), offset, key);
+  }
+  await page.keyboard.press("Space");
+  await expect(panel).toBeHidden();
+  await expect(trigger).toContainText("Gemma");
+  await trigger.press("ArrowDown");
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("q");
+  await expect(active).toHaveAttribute("data-value", "qwen");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  const input = article.locator("#combobox-search-input");
+  const results = article.locator('[data-example-module="combobox_search"] [data-dxui-anchored]');
+  await input.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await input.fill("y");
+  await expect(results).toHaveAttribute("data-side", /.+/);
+  await page.keyboard.press("ArrowDown");
+  await expect(results.locator("[data-highlighted]")).toHaveText("Yew");
+  await input.fill("");
+  await expect(results.getByRole("option")).toHaveCount(5);
+  await expect(results.locator("[data-highlighted]")).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("ArrowDown");
+  await expect(results.locator("[data-highlighted]")).toHaveText("Sycamore");
+  const target = await input.getAttribute("aria-activedescendant");
+  await expect(page.locator(`[id="${target}"]`)).toHaveText("Sycamore");
+  for (const key of ["ArrowDown", "Enter", "Escape"]) {
+    await input.dispatchEvent("keydown", { key, isComposing: true });
+  }
+  await expect(results.locator("[data-highlighted]")).toHaveText("Sycamore");
+  await expect(results).toBeVisible();
+  await input.fill("dio");
+  await expect(results.getByRole("option")).toHaveCount(1);
+  await expect(input).not.toHaveAttribute("aria-activedescendant", /./);
+  await expect.poll(() => results.evaluate((el) => {
+    const field = document.querySelector("#combobox-search-input").getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    return Math.min(Math.abs(field.top - box.bottom), Math.abs(box.top - field.bottom));
+  })).toBeCloseTo(4, 0);
+  // Native Home and End can scroll the document on macOS.
+  for (const key of ["Home", "End"]) {
+    assert.ok(await input.evaluate((el, key) =>
+      el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })), key));
+  }
+  await input.press("ArrowLeft");
+  await input.press("Space");
+  await input.press("ArrowRight");
+  await input.press("x");
+  await expect(input).toHaveValue("di ox");
+  await input.press("Escape");
+  await expect(results).toBeHidden();
+  await expect(input).toBeFocused();
+  await input.fill("");
+  await expect(results).toHaveCSS("position", "fixed");
+  await page.keyboard.press("Tab");
+  await expect(results).toBeHidden();
+  await expect(input).not.toBeFocused();
+}
+
 async function checkSelectPanel(page) {
   await page.setViewportSize({ width: 320, height: 380 });
   const article = await visit(page, "/components/select?lang=en");
@@ -641,6 +722,7 @@ async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
   await checkSelectPanel(page);
+  await checkComboboxPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

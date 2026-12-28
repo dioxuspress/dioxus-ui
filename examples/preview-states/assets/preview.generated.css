@@ -794,11 +794,11 @@
   .max-h-40 {
     max-height: calc(var(--spacing) * 40);
   }
+  .max-h-64 {
+    max-height: calc(var(--spacing) * 64);
+  }
   .max-h-80 {
     max-height: calc(var(--spacing) * 80);
-  }
-  .max-h-96 {
-    max-height: calc(var(--spacing) * 96);
   }
   .max-h-\[70vh\] {
     max-height: 70vh;
@@ -814,6 +814,9 @@
   }
   .max-h-\[min\(24rem\,calc\(100dvh-16px\)\)\] {
     max-height: min(24rem, calc(100dvh - 16px));
+  }
+  .max-h-\[min\(24rem\,calc\(100dvh-16px\)\,var\(--dxui-available-height\,100dvh\)\)\] {
+    max-height: min(24rem, calc(100dvh - 16px), var(--dxui-available-height,100dvh));
   }
   .max-h-full {
     max-height: 100%;
@@ -1093,9 +1096,6 @@
   }
   .min-w-48 {
     min-width: calc(var(--spacing) * 48);
-  }
-  .min-w-\[max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\] {
-    min-width: max(8rem, var(--dxui-anchor-width,0px));
   }
   .min-w-\[min\(calc\(100vw-16px\)\,max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\)\] {
     min-width: min(calc(100vw - 16px), max(8rem, var(--dxui-anchor-width,0px)));
@@ -1474,6 +1474,9 @@
   }
   .overflow-y-hidden {
     overflow-y: hidden;
+  }
+  .overflow-y-scroll {
+    overflow-y: scroll;
   }
   .overscroll-contain {
     overscroll-behavior: contain;

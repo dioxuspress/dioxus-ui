@@ -23,10 +23,11 @@ export async function run(dioxus) {
   const anchor = anchorId ? document.getElementById(anchorId) : null;
   const previous = document.activeElement;
   const isMenu = mode === "menu";
-  const jumps = mode !== "combobox";
+  const button = mode === "select" || (mode === "combobox" && anchor instanceof HTMLButtonElement);
   // Space and typeahead are for modes where no input takes the typing.
-  const searchesByKey = mode === "select" || isMenu;
+  const searchesByKey = button || isMenu;
   const isCommand = mode === "command";
+  const jumps = searchesByKey || isCommand;
   const itemSelector = isMenu
     ? '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
     : '[role="option"]';
@@ -38,12 +39,19 @@ export async function run(dioxus) {
   const opensSubmenu = (option) => isMenu && option?.getAttribute("aria-haspopup") === "menu";
   const enabled = (option) =>
     option.dataset.disabled !== "true" && option.getAttribute("aria-disabled") !== "true";
+  let nextId = 0;
   const options = () => {
     const all = Array.from(listbox.querySelectorAll(itemSelector)).filter(owns);
-    all.forEach((option, index) => {
-      if (!option.id) option.id = `${scopeId}-option-${index}`;
+    for (const option of all) {
+      // Keyed rows retain IDs across filtering and reopening. Their new
+      // position can be the old position of another row.
+      if (!option.id) {
+        let id;
+        do id = `${scopeId}-option-${nextId++}`; while (document.getElementById(id));
+        option.id = id;
+      }
       if (isMenu && !option.hasAttribute("tabindex")) option.tabIndex = -1;
-    });
+    }
     return all.filter(enabled);
   };
   let highlighted = null;
@@ -55,20 +63,16 @@ export async function run(dioxus) {
       // A popup can still be in normal flow before placement. An inline
       // Command can mount below the fold. Reveal only within their lists.
       if (isMenu) option.focus({ preventScroll: true });
-      if (mode !== "combobox") {
-        const panel = isCommand ? option.closest('[role="listbox"]') : listbox;
-        if (panel && panel.scrollHeight > panel.clientHeight) {
-          // Rects include CSS zoom. scrollTop uses unscaled layout pixels.
-          const rect = panel.getBoundingClientRect();
-          const scale = rect.height / panel.offsetHeight || 1;
-          const top = rect.top + panel.clientTop * scale;
-          const bottom = top + panel.clientHeight * scale;
-          const item = option.getBoundingClientRect();
-          if (item.top < top) panel.scrollTop -= Math.ceil((top - item.top) / scale);
-          else if (item.bottom > bottom) panel.scrollTop += Math.ceil((item.bottom - bottom) / scale);
-        }
-      } else {
-        option.scrollIntoView({ block: "nearest" });
+      const panel = isMenu ? listbox : option.closest('[role="listbox"]');
+      if (panel && panel.scrollHeight > panel.clientHeight) {
+        // Rects include CSS zoom. scrollTop uses unscaled layout pixels.
+        const rect = panel.getBoundingClientRect();
+        const scale = rect.height / panel.offsetHeight || 1;
+        const top = rect.top + panel.clientTop * scale;
+        const bottom = top + panel.clientHeight * scale;
+        const item = option.getBoundingClientRect();
+        if (item.top < top) panel.scrollTop -= Math.ceil((top - item.top) / scale);
+        else if (item.bottom > bottom) panel.scrollTop += Math.ceil((item.bottom - bottom) / scale);
       }
       if (!isMenu && anchor) anchor.setAttribute("aria-activedescendant", option.id);
     } else if (anchor && !isMenu) {
@@ -224,7 +228,7 @@ export async function run(dioxus) {
   const hidden = () => listbox.closest("[hidden]") !== null;
   const closed = () => !listbox.isConnected || (!isCommand && hidden());
   let wasHidden = false;
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver((records) => {
     if (closed()) return finish();
     const isHidden = hidden();
     const shown = wasHidden && !isHidden;
@@ -238,6 +242,9 @@ export async function run(dioxus) {
       highlight(initial());
     } else if (highlighted && !options().includes(highlighted)) {
       highlight(initial());
+    } else if (mode === "combobox" && highlighted && records.some(({ target }) => listbox.contains(target))) {
+      // Filtering can move a surviving row beyond the visible part of the list.
+      highlight(highlighted);
     } else if (isCommand && !highlighted) {
       // Results can arrive after the change that took the reset, as from a
       // debounced server search; Command highlights them when they do.
@@ -256,10 +263,11 @@ export async function run(dioxus) {
   wasHidden = hidden();
   // WebKit may focus the trigger's container on click. Leave focus
   // alone if the user has already moved to another control.
-  if (mode === "select" && anchor && previous === document.activeElement && previous?.contains(anchor)) {
+  if (button && anchor && previous === document.activeElement && previous?.contains(anchor)) {
     anchor.focus({ preventScroll: true });
   }
-  if (!pointerOpened && !wasHidden) highlight(initial());
+  // Keep any choice reached by a key before the first animation frame.
+  if (!pointerOpened && !wasHidden) highlight(highlighted || initial());
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "data-disabled", "aria-disabled"] });
   if (isCommand && anchor) anchor.addEventListener("input", onInput);
   listbox.addEventListener("pointermove", onPointerMove);
@@ -298,7 +306,7 @@ pub(crate) enum ListboxMode {
   /// typeahead.
   #[cfg(feature = "select")]
   Select,
-  /// Combobox: starts without a highlight and leaves typing to the input.
+  /// Combobox: starts without a highlight. Only the button uses typeahead.
   #[cfg(feature = "combobox")]
   Combobox,
   /// Command: like Select for Home and End, but leaves typing to the input

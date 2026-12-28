@@ -41,3 +41,26 @@ hydration and template checks, and both `verify:example-installs --run`
 modes. Check enlarged text, Touch and the active optimized assets.
 Revisit a separate placement implementation only if the anchored
 tests still fail with the measured space and result resize handling.
+
+## Component checks
+
+In Chrome 159 and WebKit 26.5 at 320 × 380 and 200% text, the centered
+field spans y = 146 to 234. The new panel spans 238 to 372. The last
+model fits at 275 to 363. Both engines passed a tap, ArrowUp, Home,
+End and a tap to choose at five sizes. A focus move to the search
+field during opening stayed there.
+
+Filtering to `y` and clearing the query initially left Yew highlighted
+but outside the scroll area, starting at y = 423. Refreshing the
+highlight after changes within the list fixed that case. New rows
+receive unused IDs and existing rows keep theirs. After ArrowDown the
+only target of the active ID is Sycamore. The input keeps Space,
+Home and End. On macOS the latter two can scroll the document.
+
+Reopening with ArrowDown, pressing `q` then Escape before placement
+left the panel open in five of ten trials. Listening for Escape before
+the first frame and preserving early highlights cleared all ten.
+The resize callback schedules placement on the next frame to avoid
+resize loop errors in WebKit. On Chrome, Tab could land inside a
+scrollable list without a keyboard handler. Keep the list and empty
+message out of the tab order so focus can leave the field.

@@ -833,6 +833,11 @@ Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers open Select by click at 320 × 380 with 200% text
 and Touch. Check trigger focus, axe, disabled item skipping, Home,
 End, selection and reopening without moving the page.
+At the same size, open the grouped Combobox by click and by keyboard.
+Check focus, the last choice, prefix search and Space. Filter the
+frameworks to `y`, clear the text and verify that the highlighted
+option is the only element with its ID. Check composition keys,
+native text editing and alignment after filtering.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

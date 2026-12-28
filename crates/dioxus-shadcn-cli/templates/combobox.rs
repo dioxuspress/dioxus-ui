@@ -13,9 +13,9 @@ use dioxus::prelude::*;
 
 const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,transparent)] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
-const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 max-h-96 min-w-[max(8rem,var(--dxui-anchor-width,0px))] overflow-hidden rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
-const COMBOBOX_LIST_BASE_CLASS: &str = "max-h-80 overflow-y-auto overflow-x-hidden";
-const COMBOBOX_EMPTY_BASE_CLASS: &str = "py-6 text-center text-sm text-muted-foreground";
+const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 flex max-h-[min(24rem,calc(100dvh-16px),var(--dxui-available-height,100dvh))] min-w-[min(calc(100vw-16px),max(8rem,var(--dxui-anchor-width,0px)))] max-w-[calc(100vw-16px)] flex-col overflow-hidden wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
+const COMBOBOX_LIST_BASE_CLASS: &str = "max-h-80 overflow-y-auto overflow-x-hidden overscroll-contain";
+const COMBOBOX_EMPTY_BASE_CLASS: &str = "overflow-y-auto py-6 text-center text-sm text-muted-foreground";
 const COMBOBOX_STATUS_BASE_CLASS: &str = "sr-only";
 const COMBOBOX_GROUP_BASE_CLASS: &str = "overflow-hidden p-1 text-foreground";
 const COMBOBOX_VALUE_BASE_CLASS: &str = "truncate";
@@ -156,7 +156,7 @@ pub fn Combobox(
   rsx! { {children} }
 }
 
-/// A button that toggles the list. Without a `ComboboxInput` it is the
+/// A button that toggles the list. Up and Down open it. Without a `ComboboxInput` it is the
 /// combobox element and takes the root's `id`.
 #[component]
 pub fn ComboboxTrigger(
@@ -188,6 +188,12 @@ pub fn ComboboxTrigger(
       "aria-expanded": open.to_string(),
       "aria-invalid": invalid.to_string(),
       "data-state": if open { "open" } else { "closed" },
+      onkeydown: move |event| {
+        if !open && !event.is_composing() && matches!(event.key(), Key::ArrowDown | Key::ArrowUp) {
+          event.prevent_default();
+          set_open.call(true);
+        }
+      },
       onclick: move |event| {
         set_open.call(!open);
         if let Some(handler) = onclick {
@@ -252,10 +258,10 @@ pub fn ComboboxInput(
         }
       },
       onkeydown: move |event: KeyboardEvent| {
-        if !open && event.key() == Key::ArrowDown {
+        if !open && !event.is_composing() && event.key() == Key::ArrowDown {
           event.prevent_default();
           set_open.call(true);
-        } else if !open && allow_custom && event.key() == Key::Enter {
+        } else if !open && !event.is_composing() && allow_custom && event.key() == Key::Enter {
           let trimmed = current_value.trim();
           if !trimmed.is_empty() {
             event.prevent_default();
@@ -320,6 +326,7 @@ pub fn ComboboxContent(
       class,
       hidden: !open,
       "data-state": if open { "open" } else { "closed" },
+      "data-dxui-combobox": "",
       "data-dxui-anchored": anchored,
       "data-dxui-listbox": listbox,
       {children}
@@ -336,6 +343,8 @@ pub fn ComboboxList(#[props(default)] class: String, children: Element) -> Eleme
   rsx! {
     div {
       role: "listbox",
+      // A scrollable list can otherwise become a second Tab stop.
+      tabindex: "-1",
       id: context.list_id(),
       class,
       "aria-labelledby": context.input_id,
@@ -345,12 +354,15 @@ pub fn ComboboxList(#[props(default)] class: String, children: Element) -> Eleme
   }
 }
 
+/// Render next to `ComboboxList` inside `ComboboxContent` so only options and
+/// groups appear in the listbox.
 #[component]
 pub fn ComboboxEmpty(#[props(default)] class: String, children: Element) -> Element {
   let class = combobox_empty_class(&class);
 
   rsx! {
     div {
+      tabindex: "-1",
       class,
       {children}
     }
