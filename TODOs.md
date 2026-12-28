@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M263).
-- Next: M263.1
+- Active plan: 1 of 2 tasks complete (M263).
+- Next: M263.2
 - Previous plan: 2 of 2 tasks complete (M262).
 - Previous plan: 3 of 3 tasks complete (M261).
 - Previous plan: 3 of 3 tasks complete (M260).
@@ -55,8 +55,12 @@
 Follow [RFC 0118](docs/rfcs/0118-skeleton.md) from
 `119aaaf7` and the [completion criteria](#completion-criteria).
 
-- TODO M263.1 Fit profile, feed and table placeholders to the preview.
+- DONE M263.1 Fit profile, feed and table placeholders to the preview.
   - Test size, separation, RTL and both motion preferences in two browsers.
+  - DONE (`c4080804`). The table failed at normal size before
+    the fix. Chromium and WebKit passed the layout and motion case
+    from `npm run verify:site -- --webkit-search` for all 35 shapes.
+    Host and Web Clippy, site tests, CSS, catalog and docs passed.
 - TODO M263.2 Localize loading feedback and switch the profile to real content.
   - Test state, keyboard focus, both Web install modes and optimized Pages.
 
