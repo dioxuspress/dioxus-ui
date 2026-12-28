@@ -527,6 +527,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0107: Select and Menu](docs/rfcs/0107-select-and-menu.md)
 - [RFC 0108: Combobox](docs/rfcs/0108-combobox.md)
 - [RFC 0109: Dropdown](docs/rfcs/0109-dropdown.md)
+- [RFC 0110: Menubar](docs/rfcs/0110-menubar.md)
 
 ## Verification Shortcuts
 

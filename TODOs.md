@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M254).
-- Next: No active tasks remain in M254. See the
-  [M255 candidate](docs/roadmap.md#next-candidate-for-m255).
+- Active plan: 0 of 2 tasks complete (M255).
+- Next: M255.1
+- Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
 - Previous plan: 2 of 2 tasks complete (M251).
@@ -41,6 +41,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M255 Menubar
+
+Follow [RFC 0110](docs/rfcs/0110-menubar.md) from
+`5c08c2b` and the [completion criteria](#completion-criteria).
+
+- TODO M255.1 Fit Menubar triggers and panels and preserve keyboard access.
+  - Check Touch corners, RTL, dynamic triggers, composition and source parity.
+- TODO M255.2 Localize the editor and workspace with reversible actions.
+  - Check both languages, nested menus and both Web installs.
 
 ### M254 Dropdown
 

@@ -148,7 +148,8 @@ Read in this order:
 141. [RFC 0107: Select and Menu](rfcs/0107-select-and-menu.md)
 142. [RFC 0108: Combobox](rfcs/0108-combobox.md)
 143. [RFC 0109: Dropdown](rfcs/0109-dropdown.md)
-144. [TODO Plan](../TODOs.md)
+144. [RFC 0110: Menubar](rfcs/0110-menubar.md)
+145. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
