@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M252).
-- Next: M252.1
+- Active plan: 1 of 2 tasks complete (M252).
+- Next: M252.2
 - Previous plan: 2 of 2 tasks complete (M251).
 - Previous plan: 4 of 4 tasks complete (M250).
 - Previous plan: 3 of 3 tasks complete (M249).
@@ -44,8 +44,13 @@
 Follow [RFC 0107](docs/rfcs/0107-select-and-menu.md) from
 `a9a1b9ea` and the [completion criteria](#completion-criteria).
 
-- TODO M252.1 Keep Select options reachable and keyboard focus on the trigger.
+- DONE M252.1 Keep Select options reachable and keyboard focus on the trigger.
   - Check constrained panels, scrolling, accessibility and source parity.
+  - DONE (`a7242387`). At 200% text, 68% of the original panel
+    was visible. The new 364 px list fits. Chrome and WebKit passed
+    click, tap, disabled choices, long labels, Tab and focus checks.
+    Both Clippy targets, 692 workspace tests, template parity, registry,
+    fixture smoke, npm run verify, 59 CSP fixtures and hydration passed.
 - TODO M252.2 Make the Select, Native Select and Menu demos bilingual.
   - Check language changes, long choices, disabled items, Touch and both Web installs.
 
