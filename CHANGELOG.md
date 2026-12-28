@@ -33,6 +33,12 @@ for commit messages.
 
 ### Fixed
 
+- Menubar wraps triggers and long menu labels, keeps Touch targets
+  inside the bar and aligns marks in RTL. Dynamic triggers retain one
+  Tab stop and composition keys leave the menu alone. Review fixed
+  heights and physical insets, refresh `menubar.rs` in source copies
+  and rebuild Tailwind.
+
 - Menus accept the forward arrow after hovering a submenu trigger.
   Tabbing back to the menu button respects the focus dismissal setting.
   Refresh `listbox.rs` and `anchored_overlay.rs` in source copies.

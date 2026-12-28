@@ -44,6 +44,16 @@ The module also re-exports `DropdownPrimitiveConfig`, `DismissBehavior`,
 
 ## Behavior
 
+The development version wraps the bar when its triggers need another
+row. Left and Right still follow the menu order. The bar grows with
+Touch targets and long labels. Changing the enabled triggers leaves
+one Tab stop whenever a trigger is available. Menu navigation ignores
+arrow keys during IME composition.
+
+Both levels wrap long items and leave 8 px at each side by default.
+Use logical spacing such as `ps-8` for custom insets in RTL. Refresh
+`menubar.rs` and rebuild Tailwind after updating a source copy.
+
 By default each menu and submenu reserves 8 px above and below in the
 viewport. A taller list scrolls internally to reveal the focused item,
 including after Home or End. Custom height or overflow classes can change

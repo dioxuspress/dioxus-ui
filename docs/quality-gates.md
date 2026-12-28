@@ -861,6 +861,10 @@ Hover Share before pressing ArrowRight and ArrowDown. Escape must
 return to Share. A second click on Actions closes the root menu.
 Check that Shift+Tab from the first item closes the menu on return
 to its trigger.
+On Menubar, check Touch targets at 320 × 380, text up to 200%,
+RTL check marks and a long submenu option. Disable the Tab stop,
+remove its replacement and restore both triggers. Verify a single
+enabled Tab stop and unchanged focus after composition keys.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

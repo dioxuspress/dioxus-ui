@@ -12,7 +12,7 @@ use super::menu_sub::{use_menu_sub, use_menu_sub_content, use_menu_sub_part};
 pub use super::overlay::{DismissBehavior, DropdownPrimitiveConfig, OverlayAlign, OverlaySide};
 use super::root_state::{Controllable, use_controllable, use_root_context};
 use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, use_density, with_density};
+use super::density::{density_control_class, density_hit_area_class, use_density, with_density};
 use super::script::{Script, component_script};
 use dioxus::prelude::*;
 
@@ -60,11 +60,17 @@ export async function run(dioxus) {
     return key;
   };
   const onKeyDown = (event) => {
-    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+    if (!(event.target instanceof Element)) return;
     const menu = menuOf(event.target);
     const trigger = menu && root.contains(menu) ? menu.querySelector(triggerSelector) : null;
-    if (!trigger) return;
+    if (!trigger || trigger.disabled) return;
     const onTrigger = event.target === trigger;
+    if (onTrigger && event.key === "ArrowDown" && trigger.ariaExpanded === "false") {
+      event.preventDefault();
+      open(trigger);
+      return;
+    }
     // Inside an open menu only Left and Right leave it; the menu itself
     // handles the other keys.
     if (!onTrigger && event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -95,24 +101,27 @@ export async function run(dioxus) {
       if (records.some((record) => record.removedNodes.length > 0) && !root.isConnected) {
         observer.disconnect();
         resolve();
+      } else if (records.some((record) => root.contains(record.target))) {
+        // Keep a single entry point when a trigger is added, removed or disabled.
+        setTabStop(root.querySelector(triggerSelector + '[tabindex="0"]'));
       }
     });
+    observer.observe(root, { subtree: true, attributeFilter: ["disabled"] });
     observer.observe(document.documentElement, { subtree: true, childList: true });
   });
 }
 "#);
 
 const MENUBAR_BASE_CLASS: &str =
-  "flex h-10 items-center gap-1 rounded-md border border-border bg-background p-1";
-const MENUBAR_MENU_BASE_CLASS: &str = "relative";
-const MENUBAR_TRIGGER_BASE_CLASS: &str = "inline-flex h-8 items-center justify-center rounded-sm px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent focus:bg-accent focus:outline-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
-const MENUBAR_CONTENT_BASE_CLASS: &str = "z-50 min-w-32 max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
+  "flex min-h-10 flex-wrap items-center gap-1 rounded-md border border-border bg-background px-1 py-0.5";
+const MENUBAR_MENU_BASE_CLASS: &str = "relative max-w-full";
+const MENUBAR_TRIGGER_BASE_CLASS: &str = "flex min-h-8 max-w-full items-center justify-center rounded-sm px-2 text-sm wrap-anywhere font-medium text-foreground transition-colors hover:bg-accent focus:bg-accent focus:outline-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
+const MENUBAR_CONTENT_BASE_CLASS: &str = "z-50 w-max min-w-[min(calc(var(--spacing)*32),calc(100vw-16px))] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const MENUBAR_LABEL_BASE_CLASS: &str = "px-2 py-1.5 text-xs font-medium text-muted-foreground";
 const MENUBAR_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
-const MENUBAR_ITEM_INSET_CLASS: &str = "pl-8";
+const MENUBAR_ITEM_INSET_CLASS: &str = "ps-8";
 const MENUBAR_SEPARATOR_BASE_CLASS: &str = "-mx-1 my-1 h-px bg-border";
-const MENUBAR_SHORTCUT_BASE_CLASS: &str =
-  "ml-auto text-xs tracking-normal text-muted-foreground";
+const MENUBAR_SHORTCUT_BASE_CLASS: &str = "ms-auto max-w-1/2 shrink-0 ps-2 text-xs tracking-normal text-muted-foreground [unicode-bidi:plaintext]";
 
 /// Classes for the bar that holds the menus, with `class` merged over them.
 pub fn menubar_class(class: &str) -> String {
@@ -305,7 +314,10 @@ pub fn MenubarTrigger(
   let menu = use_menubar_menu("MenubarTrigger");
   let open = menu.is_open();
   let set_open = menu.set_open;
-  let class = menubar_trigger_class(open, &with_density(density_control_class(use_density()), &class));
+  let density = use_density();
+  let target =
+    classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = menubar_trigger_class(open, &merge_classes(target, &class));
 
   rsx! {
     button {
@@ -323,12 +335,6 @@ pub fn MenubarTrigger(
       "data-state": if open { "open" } else { "closed" },
       "data-dxui-menubar-trigger": "",
       onclick: move |_| set_open.call(!open),
-      onkeydown: move |event| {
-        if !open && event.key() == Key::ArrowDown {
-          event.prevent_default();
-          set_open.call(true);
-        }
-      },
       {children}
     }
   }

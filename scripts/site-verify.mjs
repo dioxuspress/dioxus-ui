@@ -601,6 +601,103 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkMenubarKeys(page) {
+  const article = await visit(page, "/components/menubar?lang=en");
+  const editor = article.getByRole("menubar").first();
+  const buttons = editor.locator("[data-dxui-menubar-trigger]");
+  const file = buttons.first();
+  const stop = editor.locator('button:enabled[tabindex="0"]');
+  await file.focus();
+  for (const guard of [{ isComposing: true }, { keyCode: 229 }]) {
+    for (const key of ["ArrowRight", "End", "ArrowDown"]) {
+      await file.dispatchEvent("keydown", { key, ...guard });
+      await expect(file).toBeFocused();
+      await expect(file).toHaveAttribute("aria-expanded", "false");
+    }
+  }
+  await file.press("ArrowDown");
+  const first = editor.getByRole("menu").getByRole("menuitem").first();
+  await expect(first).toBeFocused();
+  await first.dispatchEvent("keydown", { key: "ArrowRight", isComposing: true });
+  await page.keyboard.press("Escape");
+  await expect(file).toBeFocused();
+
+  // Remove and restore a trigger while the widget stays mounted.
+  await file.evaluate((el) => { el.disabled = true; });
+  await expect(stop).toHaveCount(1);
+  await expect(buttons.nth(1)).toHaveAttribute("tabindex", "0");
+  await file.evaluate((el) => { el.disabled = false; });
+  await expect(stop).toHaveCount(1);
+  await buttons.nth(1).evaluate((el) => {
+    const parent = el.parentNode;
+    el.remove();
+    requestAnimationFrame(() => parent.prepend(el));
+  });
+  await expect(file).toHaveAttribute("tabindex", "0");
+  await expect(buttons).toHaveCount(3);
+  await expect(stop).toHaveCount(1);
+}
+
+async function checkMenubarPanel(page) {
+  await page.setViewportSize({ width: 320, height: 380 });
+  const article = await visit(page, "/components/menubar?lang=en");
+  const bars = article.getByRole("menubar");
+  const editor = bars.first();
+  const buttons = editor.locator("[data-dxui-menubar-trigger]");
+  await checkTouchTargets(article, 5, "[data-dxui-menubar-trigger]");
+  for (const size of [100, 150, 200]) {
+    await page.evaluate((pc) => { document.documentElement.style.fontSize = pc + "%"; }, size);
+    for (const bar of await bars.all()) {
+      const fits = await bar.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        return document.documentElement.scrollWidth <= innerWidth &&
+          [...node.querySelectorAll("button")].every((el) => {
+            const b = el.getBoundingClientRect();
+            return b.left >= rect.left && b.right <= rect.right && b.top >= rect.top && b.bottom <= rect.bottom;
+          });
+      });
+      assert.ok(fits, `Menubar must contain each Touch target at ${size}%`);
+    }
+    const rows = await buttons.evaluateAll((nodes) => new Set(nodes.map((el) => el.getBoundingClientRect().top)).size);
+    assert.ok(rows <= (size === 200 ? 2 : 1), `Editor took ${rows} rows at ${size}%`);
+  }
+
+  await editor.evaluate((el) => { el.dir = "rtl"; el.scrollIntoView({ block: "center" }); });
+  await buttons.first().press("ArrowRight");
+  await expect(buttons.last()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  const check = editor.getByRole("menuitemcheckbox");
+  await expect(check).toBeFocused();
+  await expect(editor.getByRole("menu")).toBeInViewport({ ratio: 1 });
+  assert.ok(await check.evaluate((el) => {
+    const mark = getComputedStyle(el, "::before");
+    return parseFloat(getComputedStyle(el).paddingInlineStart) >=
+      parseFloat(mark.insetInlineStart) + parseFloat(mark.width);
+  }), "RTL check clears its label");
+  await page.keyboard.press("Escape");
+  await expect(buttons.last()).toBeFocused();
+
+  const workspace = bars.last();
+  const project = workspace.locator("[data-dxui-menubar-trigger]").first();
+  const sub = workspace.locator("[data-dxui-submenu]");
+  await sub.locator("[role=menuitem]").first().evaluate((el) => { el.textContent = "longprojectname1234567890"; });
+  await project.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await project.press("ArrowDown");
+  const open = workspace.locator('[role=menu] [aria-haspopup="menu"]');
+  await expect(open).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(sub.getByRole("menuitem").first()).toBeFocused();
+  await expect(sub).toHaveCSS("position", "fixed");
+  await expect.poll(() => sub.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return rect.left >= 7 && rect.right <= innerWidth - 7 && el.scrollWidth <= el.clientWidth;
+  })).toBe(true);
+  await page.keyboard.press("ArrowLeft");
+  await expect(open).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(project).toBeFocused();
+}
+
 async function checkDropdownHandoff(page) {
   await page.setViewportSize({ width: 390, height: 700 });
   const article = await visit(page, "/components/dropdown?lang=en");
@@ -835,6 +932,8 @@ async function checkSearch(browser) {
   await checkComboboxPanel(page);
   await checkDropdownPanel(page);
   await checkDropdownHandoff(page);
+  await checkMenubarKeys(page);
+  await checkMenubarPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

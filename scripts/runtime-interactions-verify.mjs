@@ -884,6 +884,15 @@ async function runBrowserAssertions() {
 
     const menubar = page.locator('[data-interaction-target="menubar"]');
     await expect(menubar.getByRole("menubar", { name: "Editor", exact: true })).toHaveCount(1);
+    // Check the default bar without any example-specific sizing.
+    expect(await menubar.getByRole("menubar").evaluate((bar) => {
+      const fits = () => bar.scrollWidth <= bar.clientWidth && bar.scrollHeight <= bar.clientHeight;
+      const normal = bar.offsetHeight;
+      bar.style.width = "120px";
+      const wraps = fits() && bar.offsetHeight > normal;
+      bar.style.removeProperty("width");
+      return wraps;
+    })).toBe(true);
     const menubarTrigger = (value) => menubar.locator(`[data-value="${value}"] [data-dxui-menubar-trigger]`);
     const menubarMenu = (value) =>
       menubar.locator(`[data-value="${value}"] [role="menu"]:not([data-dxui-submenu])`);

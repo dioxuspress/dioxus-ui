@@ -47,3 +47,23 @@ with `isComposing`. Both navigate. Disable the only trigger with
 Run the site navigation checks with `--webkit-search`, the runtime
 and template suites, strict CSP and the generated fixture. Check the
 optimized site and compare the clipboard installs against 0.11.0.
+
+## Component results
+
+The editor stays on one row through 150% and uses two at 200%.
+The default bar is still 40 px tall. Touch uses the existing
+centered hit area so short labels keep their corners without
+widening every button. A single unbroken trigger at 200% wrapped
+within 188 px. Both levels use the width bounds from Dropdown.
+
+ArrowDown now runs alongside horizontal navigation in the Menubar
+script, so they share the same composition and key code 229 guards.
+The existing observer also watches disabled attributes on this bar.
+When the current Tab stop disappears, the first enabled trigger takes
+its place. The controlled preview checks the default layout at 120 px.
+
+Before changing either example, Chrome 159 and WebKit 26.5 each
+passed 240 trigger measurements, 720 hit probes and 24 panel checks
+across both directions. Refresh `menubar.rs` and regenerate Tailwind
+in source copies. Review fixed heights and use logical insets for
+custom marks and hints.
