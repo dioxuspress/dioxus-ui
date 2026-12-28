@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M253).
-- Next: M253.2
+- Active plan: 2 of 2 tasks complete (M253).
+- Next: No active tasks remain in M253. See the
+  [M254 candidate](docs/roadmap.md#next-candidate-for-m254).
 - Previous plan: 2 of 2 tasks complete (M252).
 - Previous plan: 2 of 2 tasks complete (M251).
 - Previous plan: 4 of 4 tasks complete (M250).
@@ -52,8 +53,14 @@ Follow [RFC 0108](docs/rfcs/0108-combobox.md) from
     Escape, composition, filtering and active IDs passed. Clippy,
     693 workspace tests, registry, template parity, generated fixture
     smoke, npm run verify, 59 CSP fixtures and hydration passed.
-- TODO M253.2 Localize the framework search and grouped model examples.
+- DONE M253.2 Localize the framework search and grouped model examples.
   - Check result announcements, empty recovery, Touch and both Web installs.
+  - DONE (`ca4746d7`). Chrome and WebKit each passed 112 page
+    width checks and 84 example layouts. Both Web install modes,
+    the four published 0.11.0 entries, site tests, Clippy and npm run
+    verify passed. Optimized Pages passed 117 routes, 182 examples
+    and 33 presets on six pages with WebKit search. RFC 0108 records
+    the 0.11.0 viewport limits, input checks and scoped CSS sizes.
 
 ### M252 Select and Menu
 
