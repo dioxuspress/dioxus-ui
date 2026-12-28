@@ -2658,38 +2658,64 @@ async function checkTimelineLayout(page) {
   const article = await visit(page, "/components/timeline?lang=en");
   const lists = article.locator("[data-site-example-preview] ol");
   await expect(lists).toHaveCount(4);
-  for (const [width, size] of [[320, "100%"], [320, "200%"], [viewport.width, "100%"]]) {
-    await page.setViewportSize({ width, height: 720 });
-    for (const dir of ["ltr", "rtl"]) {
-      const failures = await lists.evaluateAll((nodes, { size, dir, narrow }) => {
-        document.documentElement.style.fontSize = size;
-        const issues = [];
-        for (const list of nodes) {
-          list.dir = dir;
-          const row = !narrow && list.dataset.orientation === "horizontal";
-          const preview = list.closest("[data-site-example-preview]");
-          if (preview.scrollWidth > preview.clientWidth + 1) issues.push("preview overflow");
-          let axis;
-          for (const item of list.children) {
-            const time = item.querySelector("time").getBoundingClientRect();
-            const marker = item.querySelector('[aria-hidden="true"]');
-            const dot = marker.firstElementChild.getBoundingClientRect();
-            const center = row ? dot.top + dot.height / 2 : dot.left + dot.width / 2;
-            axis ??= center;
-            const content = item.lastElementChild;
-            const text = content.getBoundingClientRect();
-            if (Math.abs(center - axis) > 1) issues.push("marker drift");
-            if (text.width < 64 || content.scrollWidth > text.width + 1 ||
-                (narrow && (time.bottom > text.top + 1 || Math.abs(time.left - text.left) > 1)) ||
-                (row && (time.bottom > dot.top || text.top < dot.bottom)) ||
-                (!narrow && !row && (dir === "ltr" ? time.right > dot.left : time.left < dot.right))) {
-              issues.push(item.textContent);
-            }
-          }
+  const dates = lists.locator("time");
+  const measure = (nodes, { size, dir, narrow }) => {
+    document.documentElement.style.fontSize = size;
+    const issues = [];
+    if (document.documentElement.scrollWidth > innerWidth) issues.push("page overflow");
+    for (const list of nodes) {
+      list.dir = dir;
+      const row = !narrow && list.dataset.orientation === "horizontal";
+      const preview = list.closest("[data-site-example-preview]");
+      if (preview.scrollWidth > preview.clientWidth + 1) issues.push("preview overflow");
+      let axis;
+      for (const item of list.children) {
+        const time = item.querySelector("time").getBoundingClientRect();
+        const marker = item.querySelector('[aria-hidden="true"]');
+        const dot = marker.firstElementChild.getBoundingClientRect();
+        if ((getComputedStyle(marker, "::before").visibility === "hidden") !== !item.previousElementSibling ||
+            (getComputedStyle(marker, "::after").visibility === "hidden") !== !item.nextElementSibling) {
+          issues.push("unexpected connector end");
         }
-        return issues;
-      }, { size, dir, narrow: width === 320 });
-      assert.deepEqual(failures, [], `Timeline at ${width}px, ${size}, ${dir}`);
+        const center = row ? dot.top + dot.height / 2 : dot.left + dot.width / 2;
+        axis ??= center;
+        const content = item.lastElementChild;
+        const text = content.getBoundingClientRect();
+        if (Math.abs(center - axis) > 1) issues.push("marker drift");
+        if (text.width < 64 || content.scrollWidth > text.width + 1 ||
+            (narrow && (time.bottom > text.top + 1 || Math.abs(time.left - text.left) > 1)) ||
+            (row && (time.bottom > dot.top || text.top < dot.bottom)) ||
+            (!narrow && !row && (dir === "ltr" ? time.right > dot.left : time.left < dot.right))) {
+          issues.push(item.textContent);
+        }
+      }
+    }
+    return issues;
+  };
+  await expect(dates).toHaveCount(13);
+  const expected = [
+    "2026-09-12", "2026-09-28", "2026-10-05", "2026-07", "2026-08", "2026-09", "2026-10",
+    "2026-11-10", "2026-11-18", "2026-11-24", "09:14", "09:18", "09:25",
+  ];
+  for (const zh of [true, false]) {
+    await page.locator("[data-site-lang-toggle]").tap();
+    const names = zh ? ["手册发布记录", "项目里程碑", "地图更新", "部署日志"] :
+      ["Guide releases", "Project milestones", "Map updates", "Deployment log"];
+    for (const [index, name] of names.entries()) {
+      await expect(lists.nth(index)).toHaveAccessibleName(name);
+    }
+    await expect(lists).toContainText(zh ? ["初稿", "发布", "等高线", "测试通过"] :
+      ["First draft", "Ship", "Contours", "Tests passed"]);
+    await expect(lists.nth(1).locator("time")).toHaveText(zh ? ["7月", "8月", "9月", "10月"] :
+      ["Jul", "Aug", "Sep", "Oct"]);
+    assert.deepEqual(await dates.evaluateAll((nodes) => nodes.map((el) => el.dateTime)), expected);
+
+    for (const [width, size] of [[320, "100%"], [320, "200%"], [viewport.width, "100%"]]) {
+      await page.setViewportSize({ width, height: 720 });
+      for (const dir of ["ltr", "rtl"]) {
+        const failures = await lists.evaluateAll(measure, { size, dir, narrow: width === 320 });
+        assert.deepEqual(failures, [], `Timeline ${zh ? "zh" : "en"} at ${width}px, ${size}, ${dir}`);
+      }
     }
   }
   // A wrapped date should not push only its own marker down.

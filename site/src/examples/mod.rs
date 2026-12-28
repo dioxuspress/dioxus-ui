@@ -213,9 +213,9 @@ examples! {
   stat_revenue => StatRevenueDemo(zh), "stat", "Revenue";
   stat_vertical => StatVerticalDemo(zh), "stat", "Vertical KPI stack";
   stat_actions => StatActionsDemo(zh), "stat", "Stats with figures and actions", ["badge", "button"];
-  timeline_release => TimelineReleaseDemo, "timeline", "Release history";
-  timeline_cards => TimelineCardsDemo, "timeline", "Card entries", ["badge"];
-  timeline_compact => TimelineCompactDemo, "timeline", "Activity feed";
+  timeline_release => TimelineReleaseDemo(zh), "timeline", "Release history";
+  timeline_cards => TimelineCardsDemo(zh), "timeline", "Card entries", ["badge"];
+  timeline_compact => TimelineCompactDemo(zh), "timeline", "Activity feed";
   steps_checkout => StepsCheckoutDemo(zh), "steps", "Checkout", ["button"];
   steps_descriptions => StepsDescriptionsDemo(zh), "steps", "Detailed milestones", ["badge"];
   steps_clickable => StepsClickableDemo(zh), "steps", "Clickable onboarding", ["button"];

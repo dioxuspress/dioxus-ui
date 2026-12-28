@@ -477,7 +477,9 @@ Both installation modes now need only `scroll-area`. The
 [horizontal example](components/scroll-area.md#api-surface)
 shows how to scroll wide content with the arrow keys.
 
-### Next candidate for M273
+### M273 baseline
+
+The [Timeline plan](rfcs/0128-timeline.md) used these measurements.
 
 Open Timeline at 320 px in Chrome 159 and WebKit 26.5. The three
 examples fit at normal size but remain in English on the Chinese
@@ -494,17 +496,42 @@ Keep dates readable and connectors aligned. Check keyboard and
 touch navigation, both writing directions, translated examples
 and both installation paths.
 
+## Timeline reflow
+
+[M273](rfcs/0128-timeline.md) aligns dates, dots and icons in
+both writing directions. In a list narrower than 24 em, dates
+move above the descriptions and horizontal milestones stack.
+Switch languages to read the guide releases, map updates and
+deployment log. Only the status cards add a Badge.
+
+### Next candidate for M274
+
+Open Join at 320 px with the default density and double the root
+font size. The English page needs 437 px in both Chrome 159 and
+WebKit 26.5. The Chinese page needs 380 and 379 px respectively.
+The first example's English pagination uses 372 px in a 206 px
+preview. In the second example the English filter input reports a
+`clientWidth` of just 10 px in Chrome and 58 px in WebKit.
+
+Try four 44 px pagination buttons, short arrows with full accessible
+names, wrapping package names and stacking each search field over
+its action. A CSS trial brought both pages back to 320 px and the
+filter to 140 px in Chrome and 188 px in WebKit. Check the shared
+edges, focus, target sizes and RTL arrow direction. Preserve the
+search, clear action and pagination on language and density changes.
+Verify both installation modes with 0.11.0.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 16 component pages
+after each group. At 320 px and 200% root text, 15 component pages
 still exceed the viewport in both languages. Four more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 400–499 px | Timeline, Join, Card |
+| Both | 400–499 px | Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
 

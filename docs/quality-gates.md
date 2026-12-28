@@ -898,6 +898,17 @@ changes. Run
 and repeat with `--copy`. The wheel examples check width, selected
 text and vertical alignment at double size.
 
+On Timeline, run `npm run verify:site -- --navigation --webkit-search`.
+Check the four list names and the 13 machine-readable dates and
+times across a language change. At 320 px with normal and double
+text, verify dates above descriptions, the marker axis and the ends
+of each line in both directions. At desktop width check both layouts.
+Make a date wrap in one horizontal item and compare marker heights.
+Run
+`npm run verify:example-installs -- --run timeline_release timeline_cards timeline_compact`
+and repeat with `--copy`. Check the event counts, months, widths
+and the extra `badge` feature only for the cards.
+
 On Scroll Area, run `npm run verify:site -- --navigation --webkit-search`.
 At 320 px, Tab into the version list with normal and double text.
 Check the focus indicator, then press Page Down and End. The last

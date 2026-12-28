@@ -345,6 +345,22 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (["timeline_release", "timeline_cards", "timeline_compact"].includes(module)) {
+      assert.deepEqual(features, module === "timeline_cards" ? ["timeline", "badge"] : ["timeline"]);
+      const name = {
+        timeline_release: "手册发布记录",
+        timeline_cards: "地图更新",
+        timeline_compact: "部署日志",
+      }[module];
+      await page.setViewportSize({ width: 320, height: 640 });
+      const events = page.getByRole("list", { name });
+      await expect(events.getByRole("listitem")).toHaveCount(3);
+      if (module === "timeline_release") {
+        await expect(page.getByRole("list", { name: "项目里程碑" }).locator("time")).toHaveText(["7月", "8月", "9月", "10月"]);
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await page.locator("ol li").evaluateAll((items) => document.documentElement.scrollWidth <= innerWidth &&
+        items.every((item) => item.scrollWidth <= item.clientWidth + 1 && item.lastElementChild.clientWidth >= 64)));
     } else if (module === "scroll_area_tags") {
       assert.deepEqual(features, ["scroll-area"]);
       await page.setViewportSize({ width: 320, height: 640 });

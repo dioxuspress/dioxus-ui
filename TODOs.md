@@ -92,7 +92,7 @@ Follow [RFC 0127](docs/rfcs/0127-scroll-area.md) from
     passed locally and with the four published 0.11.0 app variants.
     Optimized Pages passed `npm run verify:site` with `--webkit-search`,
     117 routes, 182 examples and 33 presets on six pages. See the
-    [Timeline candidate](docs/roadmap.md#next-candidate-for-m273).
+    [Timeline baseline](docs/roadmap.md#m273-baseline).
 
 ### M271 Hover 3D reflow and motion
 
