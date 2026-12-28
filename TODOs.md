@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M265).
-- Next: No active tasks remain in M265. See the
-  [M266 candidate](docs/roadmap.md#next-candidate-for-m266).
+- Active plan: 0 of 2 tasks complete (M266).
+- Next: M266.1
+- Previous plan: 1 of 1 task complete (M265).
 - Previous plan: 2 of 2 tasks complete (M264).
 - Previous plan: 3 of 3 tasks complete (M263).
 - Previous plan: 2 of 2 tasks complete (M262).
@@ -52,6 +52,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M266 Calendar reflow
+
+Follow [RFC 0121](docs/rfcs/0121-calendar-reflow.md) from
+`24012dbd` and the [completion criteria](#completion-criteria).
+
+- TODO M266.1 Keep month numbers separate and reveal focused days.
+  - Check both inline grids and three picker dialogs with enlarged text.
+- TODO M266.2 Fit the date and time wheels on narrow screens.
+  - Check every column, both installs, optimized Pages and the width survey.
 
 ### M265 Wheel selection
 
