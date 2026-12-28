@@ -13,6 +13,12 @@ cargo test --workspace --all-features
 
 These commands should stay fast enough for regular development.
 
+When worktrees share a Cargo target directory, check the site in the
+second tree with `cargo check -p dioxus-ui-site -vv`. The cached build
+script must read the active tree's registry and translations. Keep its
+watched paths relative to the package directory. A path captured when
+compiling the script can point at a worktree that has since been removed.
+
 ## Source-Copy Gate
 
 Run after changes to CLI, registry, templates, or component dependencies:
