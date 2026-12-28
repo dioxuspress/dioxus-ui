@@ -860,6 +860,13 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+In Tree, expand all, select tree.rs with Space and switch languages.
+Check the selected file path and both bulk actions. Keep the file
+name together when it fits on the next line. Collapse all, reopen
+and check the selected Tab stop. Repeat the layout check at double
+text size. Run `npm run verify:example-installs -- --run tree_files`
+and repeat with `--copy`.
+
 In Rating, change both scores, switch density and language, then
 change just the service score. Verify translated radio names,
 the two rows of five at 320 px in Touch and the static average.

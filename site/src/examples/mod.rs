@@ -188,7 +188,7 @@ examples! {
   tabs_account => TabsAccountDemo(zh), "tabs", "Account settings", ["input", "label"];
   tabs_vertical => TabsVerticalDemo(zh), "tabs", "Vertical sidebar tabs";
   tabs_underline => TabsUnderlineDemo(zh), "tabs", "Underline and badges", ["badge"];
-  tree_files => TreeFilesDemo, "tree", "Project files";
+  tree_files => TreeFilesDemo(zh), "tree", "Project files", ["button"];
   accordion_faq => AccordionFaqDemo, "accordion", "FAQ";
   accordion_multiple => AccordionMultipleDemo, "accordion", "Multiple open items", ["button"];
   accordion_bordered => AccordionBorderedDemo, "accordion", "Bordered cards", ["badge"];

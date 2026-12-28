@@ -214,7 +214,7 @@ five- and ten-point ratings independent. Try pressing the bottom
 corner of star five, moving to six with ArrowDown and switching
 languages. The Web example needs only the `rating` feature.
 
-### Next candidate for M262
+### M262 baseline
 
 Start with Tree. In Chrome 159 and WebKit 26.5 at 320 px the
 32 px main.rs row hits src and components at 21 px above and
@@ -225,16 +225,35 @@ leaves the grid that wide. A composing ArrowDown moves focus to
 components and cancels the event. Check expansion, selection,
 typeahead, long paths and translated names in both Web installs.
 
+## Tree
+
+[M262](rfcs/0117-tree.md) gives Touch rows and arrows separate
+targets. Try opening a folder with its arrow, selecting a file with
+Space and closing all folders. The path stays visible. Expand all
+and press Tab to return to the selected file. The example uses
+`tree` and `button`. Installing Tree alone still takes just `tree`.
+
+### Next candidate for M263
+
+Start with Skeleton. At 320 px and 200% root text, both browsers
+report a 562 px document. The profile placeholder needs 416 px in
+a 206 px column and the avatar shrinks to zero. The list needs
+505 px. The table has its own scroller but eight placeholders
+overlap adjacent columns even at normal text size. Check all three
+layouts, the English loading names currently shown in Chinese,
+reduced motion and motion off, and both standalone installs.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 27 component pages
+after each group. At 320 px and 200% root text, 26 component pages
 still exceed the viewport in both languages. Five more do so in
-English. Group the affected pages by English document width.
+English. The groups use English document width in Chrome 159.
+WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | ≥500 px | Tree, Skeleton, Steps, Calendar, Chart |
+| Both | ≥500 px | Skeleton, Steps, Calendar, Chart |
 | Both | 400–499 px | Color Picker, Stat, Date Time Picker, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–484 px | Number Input, Button Group, Switch, Data Table, Checkbox |

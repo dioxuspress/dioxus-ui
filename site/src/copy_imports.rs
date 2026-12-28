@@ -92,7 +92,7 @@ macro_rules! copy_setup {
   (tabs_account) => { CopySetup { imports: "use crate::components::ui::input::Input;\nuse crate::components::ui::label::Label;\nuse crate::components::ui::tabs::{Tabs, TabsContent, TabsList, TabsTrigger};", script: true } };
   (tabs_vertical) => { CopySetup { imports: "use crate::components::ui::tabs::{Tabs, TabsContent, TabsList, TabsOrientation, TabsTrigger};", script: true } };
   (tabs_underline) => { CopySetup { imports: "use crate::components::ui::badge::{Badge, BadgeSize, BadgeVariant};\nuse crate::components::ui::tabs::{Tabs, TabsContent, TabsList, TabsTrigger, TabsVariant};", script: true } };
-  (tree_files) => { CopySetup { imports: "use crate::components::ui::tree::{Tree, TreeItem};", script: true } };
+  (tree_files) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::tree::{Tree, TreeItem};\nuse crate::components::ui::utils::UiDensity;\nuse crate::components::ui::density::use_density;", script: true } };
   (accordion_faq) => { CopySetup { imports: "use crate::components::ui::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};", script: true } };
   (accordion_multiple) => { CopySetup { imports: "use crate::components::ui::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};\nuse crate::components::ui::button::{Button, ButtonSize, ButtonVariant};", script: true } };
   (accordion_bordered) => { CopySetup { imports: "use crate::components::ui::accordion::{Accordion, AccordionContent, AccordionItem, AccordionTrigger};\nuse crate::components::ui::badge::{Badge, BadgeSize, BadgeStyle, BadgeVariant};", script: true } };

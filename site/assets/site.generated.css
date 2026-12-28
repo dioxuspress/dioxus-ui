@@ -1258,6 +1258,9 @@
   .basis-1\/2 {
     flex-basis: calc(1 / 2 * 100%);
   }
+  .basis-28 {
+    flex-basis: calc(var(--spacing) * 28);
+  }
   .basis-36 {
     flex-basis: calc(var(--spacing) * 36);
   }
@@ -2672,6 +2675,9 @@
   }
   .align-middle {
     vertical-align: middle;
+  }
+  .align-top {
+    vertical-align: top;
   }
   .font-mono {
     font-family: var(--font-mono);
@@ -4901,6 +4907,16 @@
   }
   .\[\&_\:not\(pre\)\>code\]\:\[overflow-wrap\:anywhere\] :not(pre) > code {
     overflow-wrap: anywhere;
+  }
+  .\[\&_\[data-dxui-tree-chevron\]\]\:rounded-none [data-dxui-tree-chevron] {
+    border-radius: 0;
+  }
+  .\[\&_\[data-dxui-tree-row\]\>span\:first-child\]\:size-\[max\(44px\,1\.25rem\)\] [data-dxui-tree-row] > span:first-child {
+    width: max(44px, 1.25rem);
+    height: max(44px, 1.25rem);
+  }
+  .\[\&_\[role\=group\]\]\:mt-2 [role=group] {
+    margin-top: calc(var(--spacing) * 2);
   }
   .\[\&_a\]\:font-medium a {
     --tw-font-weight: var(--font-weight-medium);

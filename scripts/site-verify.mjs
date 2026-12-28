@@ -2779,6 +2779,47 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkTreeLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/tree?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const tree = preview.getByRole("tree");
+  const status = preview.getByRole("status");
+  const path = status.locator("code");
+  const toggle = preview.getByRole("button");
+  const file = tree.getByRole("treeitem", { name: "tree.rs", exact: true });
+  await expect(path).toHaveText("src/main.rs");
+  await expect(toggle).toHaveText("Expand all");
+  await toggle.click();
+  await file.press("Space");
+  for (const zh of [false, true]) {
+    if (zh) await page.locator("[data-site-lang-toggle]").click();
+    await expect(tree).toHaveAccessibleName(zh ? "项目文件" : "Project files");
+    await expect(status).toContainText(zh ? "已选路径" : "Selected path");
+    await expect(toggle).toHaveText(zh ? "全部收起" : "Collapse all");
+    await expect(file).toHaveAttribute("aria-selected", "true");
+    await checkTouchTargets(article, 8, "[data-dxui-tree-row]");
+    await expect(path).toHaveText("src/components/tree.rs");
+    const lines = await path.evaluate((code) => {
+      const range = document.createRange();
+      range.selectNodeContents(code.lastElementChild ?? code);
+      return range.getClientRects().length;
+    });
+    assert.equal(lines, 1, "Wrap the path before splitting the file name");
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    assert.ok(await preview.evaluate((node) => node.scrollWidth <= node.clientWidth &&
+      document.documentElement.scrollWidth <= innerWidth), "Tree must fit at double text size");
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await toggle.click();
+    await expect(tree.getByRole("treeitem")).toHaveCount(3);
+    await expect(toggle).toHaveText(zh ? "全部展开" : "Expand all");
+    await expect(path).toHaveText("src/components/tree.rs");
+    await toggle.click();
+    await expect(file).toHaveAttribute("tabindex", "0");
+    await article.locator("[data-site-density-controls] button").first().click();
+  }
+}
+
 async function checkRatingLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/rating?lang=en");
@@ -4260,6 +4301,7 @@ async function run() {
       await checkHoverCardLanguage(navigation);
       await checkBreadcrumbLanguage(navigation);
       await checkRatingLanguage(navigation);
+      await checkTreeLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

@@ -76,7 +76,7 @@ async function copiedExamples() {
           const touch = ["dialog_form", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "rating", "select", "toggle", "toggle-group",
-            "theme-controller", "toolbar",
+            "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -342,6 +342,25 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "tree_files") {
+      await page.setViewportSize({ width: 320, height: 568 });
+      const tree = page.getByRole("tree", { name: "项目文件" });
+      const path = page.getByRole("status").locator("code");
+      await expect(path).toHaveText("src/main.rs");
+      const arrow = tree.locator("[data-dxui-tree-chevron]").nth(1);
+      await expect(arrow).toHaveCSS("width", "44px");
+      await arrow.click({ position: { x: 43, y: 43 } });
+      await expect(path).toHaveText("src/main.rs");
+      const file = tree.getByRole("treeitem", { name: "tree.rs", exact: true });
+      await file.press("Enter");
+      await expect(path).toHaveText("src/components/tree.rs");
+      await page.getByRole("button", { name: "全部展开" }).click();
+      await expect(tree.getByRole("treeitem")).toHaveCount(8);
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.getByRole("button", { name: "全部收起" }).click();
+      await expect(file).toBeHidden();
+      await expect(path).toHaveText("src/components/tree.rs");
     } else if (module === "rating_review") {
       await page.setViewportSize({ width: 320, height: 568 });
       const quality = page.getByRole("radiogroup", { name: "商品质量" });
