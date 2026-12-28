@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M257).
-- Next: M257.1
+- Active plan: 1 of 2 tasks complete (M257).
+- Next: M257.2
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
@@ -49,8 +49,12 @@
 Follow [RFC 0112](docs/rfcs/0112-popover.md) from
 `b9fa32cd` and the [completion criteria](#completion-criteria).
 
-- TODO M257.1 Fit Popover panels and restore focus on internal close.
+- DONE M257.1 Fit Popover panels and restore focus on internal close.
   - Verify outside dismissal, virtual anchors, overrides and source parity.
+  - DONE (`3a1e585a`). Both engines passed Tab, Escape, controlled
+    dismissal, custom IDs, live rectangle placement and 200% text.
+    Clippy, 696 workspace tests, registry, parity, generated copies,
+    `npm run verify`, 59 strict CSP fixtures and hydration passed.
 - TODO M257.2 Show live width and applied filters in both languages.
   - Check Touch, input boundaries, cancellation and both Web installs.
 
