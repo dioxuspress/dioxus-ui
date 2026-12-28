@@ -7,8 +7,16 @@
 - `DensityProvider`, `use_density`, `UiDensity`
 
 `ButtonVariant::Link` 使用前景色渲染文本并在悬停时显示主色下划线。`ButtonVariant::Soft` 与 `ButtonVariant::Dash` 以 `text-foreground` 搭配浅底或虚线边框（参见 [RFC 0057](../../../../docs/rfcs/0057-theme-presets.md)）。
-在 Valentine 主题中，默认外观的 Soft 悬停文字对比度实测为 4.21∶1。开发版的立体外观将悬停底色的主色占比降至 12%，以提高对比度。
 设置 `loading: true` 会自动禁用按钮、添加 `aria-busy="true"` 并在内容前渲染旋转指示器。
+
+开发版的 Primary、Secondary 和 Destructive 悬停时保持不透明。默认外观显示内描边，
+立体外观加深阴影。Soft 悬停时主色占比从 10% 增至 12%。自定义 `--dxui-fill`、
+`--dxui-tint` 或 `hover:bg-*` 后，请复查文字对比度。已复制源码的项目请更新
+`button.rs` 并重新构建 Tailwind。
+
+在 0.11.0 中可以给 Primary 传入 `class: "hover:bg-primary hover:underline"`。
+Secondary 和 Destructive 保留下划线，将背景类分别换成 `hover:bg-secondary` 和
+`hover:bg-destructive`。Soft 使用 `class: "hover:bg-primary/12"`。
 
 ## 事件处理
 

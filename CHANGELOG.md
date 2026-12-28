@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Button retains opaque fills and limits the Soft hover tint to 12%.
+  Flat buttons use an inset edge for feedback. Review custom hover
+  colors, update `button.rs` in source copies and rebuild Tailwind.
 - Card wraps footer actions and stacks side media below 24 rem of
   card width. Primary and ImageFull keep descriptions opaque and the
   image scrim uses 85% coverage. Review custom widths and contrast,

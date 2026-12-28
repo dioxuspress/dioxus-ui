@@ -3561,6 +3561,29 @@ async function checkJoinLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkButtonHover(page) {
+  const article = await visit(page, "/components/button?lang=en");
+  const view = article.locator('[data-example-module="button_variants"] [data-site-example-preview]');
+  const primary = view.getByRole("button", { name: "Primary" });
+  for (const [theme, names] of [["abyss", ["Primary", "Secondary", "Destructive"]], ["valentine", ["Soft"]]]) {
+    await page.evaluate((name) => document.documentElement.dataset.theme = name, theme);
+    for (const name of names) {
+      const button = view.getByRole("button", { name, exact: true });
+      await button.hover();
+      await settle(page);
+      assert.deepEqual(await page.evaluate(lowContrastText), [], `${theme} hover on ${name}`);
+      if (name !== "Soft") await expect(button).toHaveCSS("box-shadow", /inset/);
+    }
+  }
+  if (page.context().browser().browserType().name() === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    await primary.hover();
+    await expect(primary).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+  await page.mouse.move(0, 0);
+}
+
 async function checkButtonLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/button?lang=en");
@@ -5377,6 +5400,7 @@ async function run() {
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
       await checkButtonLanguage(navigation);
+      await checkButtonHover(navigation);
       await checkButtonProject(navigation);
       await checkCardHover(navigation);
       await checkToggleLanguage(navigation);

@@ -716,10 +716,10 @@ at nine tap points each in both writing directions.
   macOS. The iOS 27 simulator stopped in UIKit before the app mounted,
   and the test machine had no Android emulator. Neither platform has a
   passing interaction result for the new screens.
-- The default Soft hover on Valentine measured 4.21:1 in the
-  [visual review](rfcs/0089-control-behavior-and-visual-design.md).
-  The raised pilot uses a lighter tint. Keep this state under review
-  before changing defaults. Partial utility overlaps and unclassified
+- In 0.11.0 Soft hover measured 4.21:1 on Valentine. Use the
+  [published workaround](components/button.md#api-surface) or
+  the [development defaults](rfcs/0131-buttons.md#button-results).
+  Partial utility overlaps and unclassified
   values still have [override limits](rfcs/0076-user-class-overrides.md).
 - The pinned `dx` 0.7.12 CLI reports a patch mismatch with Dioxus 0.7.10.
   The tested builds exited successfully. [Main CI](https://github.com/dioxuspress/dioxus-ui/actions/runs/52031510121)

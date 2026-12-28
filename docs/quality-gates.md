@@ -806,6 +806,10 @@ the Rust size and icon count across language changes and checks the
 icon layout at 150% and 200% root font size with extra letter spacing
 at 200%. It reads the downloaded file and changes language during a
 save with reduced motion enabled.
+Hover Primary, Secondary and Destructive in Abyss and Soft in Valentine.
+Wait for color transitions to settle before checking the text. Check
+the inner edge and the outline in Chromium forced colors. See
+[RFC 0131](rfcs/0131-buttons.md) for the complete theme sweep.
 Run `npm run verify:example-installs -- --run button_variants button_sizes button_icons`
 and repeat with `--copy` to exercise the Chinese Touch entries and
 their manifests under strict CSP.

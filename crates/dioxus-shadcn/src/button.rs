@@ -30,13 +30,13 @@ impl ButtonVariant {
   pub const fn class(self) -> &'static str {
     match self {
       Self::Primary => {
-        "bg-primary text-primary-foreground hover:bg-[color:color-mix(in_oklab,var(--primary)_var(--dxui-fill,90%),transparent)]"
+        "bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary)_var(--dxui-fill,100%),transparent)]"
       }
       Self::Secondary => {
-        "bg-secondary text-secondary-foreground hover:bg-[color:color-mix(in_oklab,var(--secondary)_var(--dxui-fill,80%),transparent)]"
+        "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklab,var(--secondary)_var(--dxui-fill,100%),transparent)]"
       }
       Self::Destructive => {
-        "bg-destructive text-destructive-foreground hover:bg-[color:color-mix(in_oklab,var(--destructive)_var(--dxui-fill,90%),transparent)]"
+        "bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklab,var(--destructive)_var(--dxui-fill,100%),transparent)]"
       }
       Self::Outline => {
         "border border-[color:var(--dxui-edge,var(--input))] bg-background hover:bg-accent"
@@ -46,7 +46,7 @@ impl ButtonVariant {
         "bg-transparent text-foreground decoration-primary underline-offset-4 hover:underline"
       }
       Self::Soft => {
-        "bg-primary/10 text-foreground hover:bg-[color:color-mix(in_oklab,var(--primary)_var(--dxui-tint,20%),transparent)]"
+        "bg-primary/10 text-foreground hover:bg-[color-mix(in_oklab,var(--primary)_var(--dxui-tint,12%),transparent)]"
       }
       Self::Dash => {
         "border border-dashed border-[color:var(--dxui-edge,var(--input))] bg-background text-foreground hover:bg-accent"
@@ -91,7 +91,7 @@ impl ButtonSize {
 }
 
 const BUTTON_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] font-medium transition-[background-color,color,border-color,box-shadow] duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none disabled:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] focus-visible:ring-offset-[length:var(--dxui-offset,2px)] focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
-const BUTTON_DEPTH_CLASS: &str = "shadow-[shadow:var(--dxui-depth-action,0_0_transparent)] enabled:hover:[--dxui-depth-action:var(--dxui-depth-hover)] enabled:active:[--dxui-depth-action:var(--dxui-depth-pressed)]";
+const BUTTON_DEPTH_CLASS: &str = "shadow-[shadow:var(--dxui-depth-action,0_0_transparent)] not-disabled:hover:[--dxui-depth-action:var(--dxui-depth-hover,inset_0_0_0_1px_color-mix(in_oklab,currentColor_35%,transparent))] not-disabled:active:[--dxui-depth-action:var(--dxui-depth-pressed)] forced-colors:not-disabled:not-focus-visible:hover:outline-1";
 const BUTTON_SPINNER_CLASS: &str = "me-2 inline-block size-4 shrink-0 animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-2 border-current border-t-transparent";
 const BUTTON_COMPACT_SPINNER_CLASS: &str = "me-1.5 inline-block size-3 shrink-0 animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-2 border-current border-t-transparent";
 
@@ -214,10 +214,28 @@ mod tests {
       button_class(ButtonVariant::Destructive, ButtonSize::Lg, UiDensity::Touch, "w-full");
 
     assert!(actual.contains(BUTTON_BASE_CLASS));
-    assert!(actual.contains("bg-destructive text-destructive-foreground hover:bg-[color:color-mix(in_oklab,var(--destructive)_var(--dxui-fill,90%),transparent)]"));
+    assert!(actual.contains("bg-destructive text-destructive-foreground hover:bg-[color-mix(in_oklab,var(--destructive)_var(--dxui-fill,100%),transparent)]"));
     assert!(actual.contains("h-12 px-6 text-base"));
     assert!(actual.contains("min-h-12"));
     assert!(actual.ends_with("w-full"));
+  }
+
+  #[test]
+  fn hover_keeps_theme_contrast_and_accepts_custom_colors() {
+    for variant in [ButtonVariant::Primary, ButtonVariant::Secondary, ButtonVariant::Destructive] {
+      assert!(variant.class().contains("var(--dxui-fill,100%)"));
+      let custom = button_class(
+        variant,
+        ButtonSize::Md,
+        UiDensity::Comfortable,
+        "hover:bg-accent shadow-none",
+      );
+      assert!(custom.contains("hover:bg-accent"));
+      assert!(!custom.contains("--dxui-fill"));
+      assert!(!custom.contains("shadow-[shadow:"));
+    }
+
+    assert!(ButtonVariant::Soft.class().contains("var(--dxui-tint,12%)"));
   }
 
   #[test]
@@ -250,9 +268,11 @@ mod tests {
     let actual = button_class(ButtonVariant::Primary, ButtonSize::Md, UiDensity::Comfortable, "");
 
     assert!(actual.contains("bg-primary"));
-    assert!(actual.contains(
-      "hover:bg-[color:color-mix(in_oklab,var(--primary)_var(--dxui-fill,90%),transparent)]"
-    ));
+    assert!(
+      actual.contains(
+        "hover:bg-[color-mix(in_oklab,var(--primary)_var(--dxui-fill,100%),transparent)]"
+      )
+    );
     assert!(!actual.contains("{}"));
   }
 
