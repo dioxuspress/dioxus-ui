@@ -1149,6 +1149,9 @@
   .max-w-80 {
     max-width: calc(var(--spacing) * 80);
   }
+  .max-w-\[29\.75rem\] {
+    max-width: 29.75rem;
+  }
   .max-w-\[85vw\] {
     max-width: 85vw;
   }
@@ -4669,6 +4672,16 @@
       line-height: var(--tw-leading, var(--text-2xl--line-height));
     }
   }
+  @container (width < 29.75rem) {
+    .\@max-\[29\.75rem\]\:max-w-\[14\.75rem\] {
+      max-width: 14.75rem;
+    }
+  }
+  @container (width < 17.25rem) {
+    .\@max-\[17\.25rem\]\:max-w-\[8\.5rem\] {
+      max-width: 8.5rem;
+    }
+  }
   @container (width >= 12em) {
     .\@\[12em\]\:gap-3 {
       gap: calc(var(--spacing) * 3);
@@ -4943,6 +4956,22 @@
   .\[\&_h3\]\:font-semibold h3 {
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
+  }
+  .\[\&_input\]\:min-h-11 input {
+    min-height: calc(var(--spacing) * 11);
+  }
+  .\[\&_input\]\:min-w-11 input {
+    min-width: calc(var(--spacing) * 11);
+  }
+  .\[\&_input\]\:\[mask-size\:1\.5rem\] input {
+    mask-size: 1.5rem;
+  }
+  .\[\&_input\]\:\[mask-size\:2rem\] input {
+    mask-size: 2rem;
+  }
+  .\[\&_label\]\:after\:hidden label::after {
+    content: var(--tw-content);
+    display: none;
   }
   .\[\&_li\]\:mt-1\.5 li {
     margin-top: calc(var(--spacing) * 1.5);

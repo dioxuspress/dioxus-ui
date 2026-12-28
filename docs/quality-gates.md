@@ -860,6 +860,12 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+In Rating, change both scores, switch density and language, then
+change just the service score. Verify translated radio names,
+the two rows of five at 320 px in Touch and the static average.
+Run `npm run verify:example-installs -- --run rating_review` and
+repeat with `--copy`.
+
 In Breadcrumb, check the six absolute destinations and three
 navigation names. Switch languages and check for a single current
 page per trail. Test the nine points of each 44 px hit area and

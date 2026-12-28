@@ -75,7 +75,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = ["dialog_form", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "rating", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar",
           ].includes(slug);
           if (touch) {
@@ -342,6 +342,23 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "rating_review") {
+      await page.setViewportSize({ width: 320, height: 568 });
+      const quality = page.getByRole("radiogroup", { name: "商品质量" });
+      const service = page.getByRole("radiogroup", { name: "客户服务" });
+      const five = service.getByRole("radio").nth(4);
+      await expect(five).toHaveCSS("width", "44px");
+      await expect(five).toHaveCSS("mask-size", /^24px(?: auto)?$/);
+      await five.click({ position: { x: 43, y: 43 } });
+      await expect(five).toBeChecked();
+      await five.press("ArrowDown");
+      await expect(page.getByText("6 / 10", { exact: true })).toBeVisible();
+      await quality.getByRole("radio").first().click();
+      await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
+      await expect(service.getByRole("radio").nth(5)).toBeChecked();
+      await expect(page.getByRole("img", { name: "已购用户均分，5 星中 4 星" })).toBeVisible();
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (module === "breadcrumb_basic" || module === "breadcrumb_custom") {
       await page.setViewportSize({ width: 320, height: 568 });
       const basic = module === "breadcrumb_basic";

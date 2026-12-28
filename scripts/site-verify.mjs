@@ -2686,6 +2686,38 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkRatingLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/rating?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const scores = preview.getByRole("radiogroup");
+  const average = preview.getByRole("img");
+  const service = scores.last();
+  for (const zh of [false, true]) {
+    if (zh) await page.locator("[data-site-lang-toggle]").click();
+    await expect(scores.first()).toHaveAccessibleName(zh ? "商品质量" : "Product quality");
+    await expect(service).toHaveAccessibleName(zh ? "客户服务" : "Customer service");
+    await expect(average).toHaveAccessibleName(zh ? "已购用户均分，5 星中 4 星" : "Verified average, 4 of 5 stars");
+    for (const [group, max, score] of [[scores.first(), 5, zh ? 2 : 4], [service, 10, zh ? 8 : 7]]) {
+      const star = group.getByRole("radio", { name: zh ? `${score} 分，共 ${max} 分` : `${score} of ${max}`, exact: true });
+      await expect(star).toBeChecked();
+      await expect(group.locator('[data-filled="true"]')).toHaveCount(score);
+      await expect(preview.getByText(`${score} / ${max}`, { exact: true })).toBeVisible();
+    }
+    await checkTouchTargets(article, 15, "input[type=radio]");
+    const lines = await service.locator("input").evaluateAll((stars) =>
+      Object.values(Object.groupBy(stars, (star) => star.offsetTop)).map((line) => line.length));
+    assert.deepEqual(lines, [5, 5]);
+    if (!zh) await scores.first().getByRole("radio").nth(1).click();
+    await service.locator("input:checked").press(zh ? "ArrowLeft" : "ArrowRight");
+    await expect(preview.getByText(zh ? "7 / 10" : "8 / 10", { exact: true })).toBeVisible();
+    await expect(preview.getByText("2 / 5", { exact: true })).toBeVisible();
+    await expect(average.locator('[data-filled="true"]')).toHaveCount(4);
+    await expect(average.locator("input")).toHaveCount(0);
+    await article.locator("[data-site-density-controls] button").first().click();
+  }
+}
+
 async function checkBreadcrumbLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/breadcrumb?lang=en");
@@ -4134,6 +4166,7 @@ async function run() {
       await checkTooltipLanguage(navigation);
       await checkHoverCardLanguage(navigation);
       await checkBreadcrumbLanguage(navigation);
+      await checkRatingLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

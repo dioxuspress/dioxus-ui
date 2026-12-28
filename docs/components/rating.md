@@ -60,5 +60,5 @@ for each star. To keep a single row, use `class: "flex-nowrap"`
 where the full row fits. Refresh `rating.rs` in source copies and
 rebuild Tailwind. Published 0.11.0 uses English star names. For
 that version, apply `flex-wrap` and add
-`[&_input]:min-h-11 [&_input]:min-w-11 [&_input]:[mask-size:1.5rem]`
+`[&_label]:after:hidden [&_input]:min-h-11 [&_input]:min-w-11 [&_input]:[mask-size:1.5rem]`
 in Touch for medium stars. Use `1rem` for small stars and `2rem` for large ones.

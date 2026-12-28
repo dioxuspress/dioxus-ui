@@ -142,7 +142,7 @@ the size, switch to Chinese and repeat. Chrome and WebKit agreed.
 | Document wider than the viewport | 38 | 33 | 33 | 28 |
 
 The remaining pages need separate review of examples and reference
-content. [The roadmap](../roadmap.md#next-candidate-for-m261)
+content. [The roadmap](../roadmap.md#m261-baseline)
 starts with the widest example. The optimized site's CSS, JavaScript
 and WebAssembly total 1,628,801 bytes at gzip level nine, up from
 1,626,140 before M260. These checks exclude physical devices,

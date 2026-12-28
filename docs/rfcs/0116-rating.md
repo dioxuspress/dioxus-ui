@@ -85,3 +85,47 @@ two new cases before the fix. All five now pass. Coverage includes
 the disabled and static variants, explicit language tags, image
 name overrides, native grouping and a `flex-nowrap` override.
 Registry and template parity checks passed.
+
+## Review example
+
+`checkRatingLanguage` originally found “Quality (interactive Lg)”
+instead of the product caption. Switch to Chinese after changing
+quality to 2 and service to 8. Both selected stars, the fills and
+the visible scores must agree. The average remains a static image
+at four stars. There are no fixed IDs or Label imports. Both installs
+now request only `rating`.
+
+The original 0.11.0 label still overlays the expanded radio and
+intercepts a click on its corner. The demo hides that pseudo-element
+in Touch. The [guide](../components/rating.md#accessibility-notes)
+includes the classes for existing installs. An explicit `lang` is
+forwarded in 0.11.0, but only the development component translates
+individual star names.
+
+For the keyboard comparison, place ten ordinary, same-name radio
+inputs beside the service group. Press all four arrows from 1, 5,
+6 and 10 in each direction. Both groups behaved identically within
+each browser. Chrome wraps from 10 to 1 on ArrowDown and reverses
+horizontal movement in RTL. WebKit stops at 10 and keeps horizontal
+movement in DOM order. Keep native keyboard handling.
+
+The optimized Rating page fits at 320, 375, 768 and 1366 px in both
+languages, directions, normal and double text and all three densities.
+Each browser passed 96 layouts and 4,320 Touch hit points. At 320 px
+the Chinese Touch preview now uses 262 px at normal size and 206 px
+at double size. The page width stays at 320 px. Repeating the
+[M260 survey](0115-breadcrumb.md#heading-results) across 102 components
+reduced document overflow from 33 to 32 in English and from 28 to 27
+in Chinese. No headings overflow. Of 182 previews, 73 retain a Latin
+control string and 94 have unchanged Latin body text. Both counts
+include sample data.
+
+## Focus follow-up
+
+In WebKit 26.5, press Space on five, then ArrowDown. Six has focus
+and is checked. Its label matches `:focus-within`, but the radio
+loses `:focus-visible` and the label has no ring. The mask hides
+the input outline. Use the existing field pattern `focus-within`
+on the label, accepting a ring on pointer focus too. Check the
+rendered shadow after a keyboard move and its removal on blur.
+Keep the labels outside the mask and leave the native keys alone.

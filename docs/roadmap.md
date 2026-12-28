@@ -196,7 +196,7 @@ the Files link. The paths work in a standalone app. Try a long
 file name and increase the text size at 320 px. Check the component
 heading as well as the previews.
 
-### Next candidate for M261
+### M261 baseline
 
 Start with Rating. At 320 px, switch to Chinese and select Touch.
 In Chrome 159 and WebKit 26.5 the ten-star row uses 286 px of a
@@ -207,16 +207,34 @@ in Touch. Check native keyboard selection, translated score names,
 read-only averages and the two independently controlled scores.
 Repeat with both installation methods.
 
+## Rating
+
+[M261](rfcs/0116-rating.md) separates Touch targets and keeps the
+five- and ten-point ratings independent. Try pressing the bottom
+corner of star five, moving to six with ArrowDown and switching
+languages. The Web example needs only the `rating` feature.
+
+### Next candidate for M262
+
+Start with Tree. In Chrome 159 and WebKit 26.5 at 320 px the
+32 px main.rs row hits src and components at 21 px above and
+below its center. The demo has no density selector. At 200% text
+the preview needs 512 px in a 206 px column and the document
+reaches 569 px. Setting only `max-width: 100%` on the tree still
+leaves the grid that wide. A composing ArrowDown moves focus to
+components and cancels the event. Check expansion, selection,
+typeahead, long paths and translated names in both Web installs.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 28 component pages
+after each group. At 320 px and 200% root text, 27 component pages
 still exceed the viewport in both languages. Five more do so in
 English. Group the affected pages by English document width.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | ≥500 px | Rating, Tree, Skeleton, Steps, Calendar, Chart |
+| Both | ≥500 px | Tree, Skeleton, Steps, Calendar, Chart |
 | Both | 400–499 px | Color Picker, Stat, Date Time Picker, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–484 px | Number Input, Button Group, Switch, Data Table, Checkbox |

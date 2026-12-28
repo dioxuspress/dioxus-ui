@@ -138,7 +138,7 @@ macro_rules! copy_setup {
   (radial_progress_usage) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::radial_progress::{RadialProgress, RadialProgressSize, RadialProgressVariant};", script: false } };
   (countdown_sale) => { CopySetup { imports: "use crate::components::ui::countdown::{Countdown, countdown_parts};", script: false } };
   (diff_compare) => { CopySetup { imports: "use crate::components::ui::diff::{Diff, DiffAfter, DiffBefore};", script: false } };
-  (rating_review) => { CopySetup { imports: "use crate::components::ui::label::Label;\nuse crate::components::ui::rating::{Rating, RatingSize};", script: false } };
+  (rating_review) => { CopySetup { imports: "use crate::components::ui::rating::{Rating, RatingSize};\nuse crate::components::ui::utils::UiDensity;\nuse crate::components::ui::density::use_density;", script: false } };
   (number_input_cart) => { CopySetup { imports: "use crate::components::ui::label::Label;\nuse crate::components::ui::number_input::NumberInput;", script: false } };
   (tags_input_topics) => { CopySetup { imports: "use crate::components::ui::label::Label;\nuse crate::components::ui::tags_input::TagsInput;", script: false } };
   (file_input_upload) => { CopySetup { imports: "use crate::components::ui::file_input::FileInput;\nuse crate::components::ui::label::Label;", script: false } };

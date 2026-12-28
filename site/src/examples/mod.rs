@@ -234,7 +234,7 @@ examples! {
   radial_progress_usage => RadialProgressUsageDemo, "radial-progress", "Sizes and labels", ["button"];
   countdown_sale => CountdownSaleDemo, "countdown", "Sale timer", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
   diff_compare => DiffCompareDemo, "diff", "Design comparison";
-  rating_review => RatingReviewDemo, "rating", "Review", ["label"];
+  rating_review => RatingReviewDemo(zh), "rating", "Review";
   number_input_cart => NumberInputCartDemo, "number-input", "Quantity and weight", ["label"];
   tags_input_topics => TagsInputTopicsDemo, "tags-input", "Topics", ["label"];
   file_input_upload => FileInputUploadDemo, "file-input", "Documents", ["label"];
