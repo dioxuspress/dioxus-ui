@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M264).
-- Next: M264.1
+- Active plan: 1 of 2 tasks complete (M264).
+- Next: M264.2
 - Previous plan: 3 of 3 tasks complete (M263).
 - Previous plan: 2 of 2 tasks complete (M262).
 - Previous plan: 3 of 3 tasks complete (M261).
@@ -56,8 +56,13 @@
 Follow [RFC 0119](docs/rfcs/0119-steps.md) from
 `6f7cf914` and the [completion criteria](#completion-criteria).
 
-- TODO M264.1 Fit step labels and tracks and localize completion text.
+- DONE M264.1 Fit step labels and tracks and localize completion text.
   - Check SSR, RTL, both orientations, template parity and generated CSS.
+  - DONE (`7ff52fd5`). SSR failed first for completion text and RTL.
+    Chrome and WebKit passed the isolated layout checks at three
+    widths. Scoped CSS matched all 36 elements. Workspace tests,
+    Clippy, registry, parity, generated fixtures, class merging and
+    `npm run verify` passed.
 - TODO M264.2 Localize the three Steps examples and fix stage hit areas.
   - Verify state, keyboard, reflow, both Web installs and optimized Pages.
 
