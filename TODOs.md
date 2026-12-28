@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M252).
-- Next: M252.2
+- Active plan: 2 of 2 tasks complete (M252).
+- Next: No active tasks remain in M252. See the
+  [M253 candidate](docs/roadmap.md#next-candidate-for-m253).
 - Previous plan: 2 of 2 tasks complete (M251).
 - Previous plan: 4 of 4 tasks complete (M250).
 - Previous plan: 3 of 3 tasks complete (M249).
@@ -51,8 +52,14 @@ Follow [RFC 0107](docs/rfcs/0107-select-and-menu.md) from
     click, tap, disabled choices, long labels, Tab and focus checks.
     Both Clippy targets, 692 workspace tests, template parity, registry,
     fixture smoke, npm run verify, 59 CSP fixtures and hydration passed.
-- TODO M252.2 Make the Select, Native Select and Menu demos bilingual.
+- DONE M252.2 Make the Select, Native Select and Menu demos bilingual.
   - Check language changes, long choices, disabled items, Touch and both Web installs.
+  - DONE (`ff23fb81`). Both verify:example-installs modes passed.
+    All eight published 0.11.0 entries ran, with the old panel issue
+    confirmed in both modes. Chrome and WebKit passed 168 layouts
+    each. Clippy, site tests and npm run verify passed. The optimized
+    site passed 117 routes, 182 examples and 33 presets on six pages
+    with WebKit search. See RFC 0107 for scoped CSS and input checks.
 
 ### M251 Command input and examples
 
