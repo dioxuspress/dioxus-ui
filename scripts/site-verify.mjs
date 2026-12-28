@@ -804,17 +804,22 @@ async function checkWheelPositions(page) {
 
 async function checkStatLayout(page) {
   await page.setViewportSize({ width: 320, height: 680 });
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
   for (const lang of ["en", "zh"]) {
     const article = await visit(page, "/components/stat?lang=" + lang);
     const lists = article.locator("[data-site-example-preview] dl");
     await expect(lists).toHaveCount(3);
+    await article.locator("[data-site-density-controls] button:last-child").click();
     for (const size of ["100%", "200%"]) {
       await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
       const [revenue, vertical, actions] = await lists.all();
       const fits = await vertical.evaluate((list) => document.documentElement.scrollWidth <= innerWidth &&
-        list.scrollWidth === list.clientWidth && [...list.querySelectorAll("dt + dd")].every((value) =>
-          value.clientHeight <= parseFloat(getComputedStyle(value).lineHeight) + 1));
+        list.scrollWidth === list.clientWidth);
       assert.ok(fits, `Vertical stats at ${size} in ${lang}`);
+      const values = await lists.locator("dt + dd").evaluateAll((nodes) => nodes.filter((el) =>
+        el.clientHeight > parseFloat(getComputedStyle(el).lineHeight) + 1 || el.scrollWidth > el.clientWidth
+      ).map((el) => el.innerText));
+      assert.deepEqual(values, [], "Keep each reading on one line");
       for (const list of [revenue, actions]) {
         const bounded = await list.evaluate((el) => el.scrollWidth > el.clientWidth &&
           [...el.children].every((stat) => stat.offsetWidth <= el.clientWidth + 1));
@@ -835,9 +840,57 @@ async function checkStatLayout(page) {
           })).toBeLessThan(1);
         }
       }
+      // Tab can leave a partially visible button clipped. Check before
+      // hitGrid scrolls it into view for the touch test.
+      const buttons = await actions.getByRole("button").all();
+      await actions.evaluate((el) => { el.scrollLeft = 0; });
+      for (const button of buttons) {
+        await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+        await expect(button).toBeFocused();
+        await expect.poll(() => button.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const list = el.closest("dl").getBoundingClientRect();
+          return box.left >= list.left + 2 && box.right <= list.right - 2;
+        })).toBe(true);
+      }
+      await page.keyboard.press(macWebKit ? "Shift+Alt+Tab" : "Shift+Tab");
+      await expect(buttons[1]).toBeFocused();
+      await expect.poll(() => actions.evaluate((el) => el.scrollLeft)).toBe(0);
+      for (const button of buttons) {
+        assert.deepEqual((await button.evaluate(hitGrid)).misses, []);
+      }
+      await actions.getByRole("button").last().tap();
+      await expect(actions.locator("dt + dd").last()).toHaveText(size === "100%" ? "$0" : "$860");
     }
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   }
+}
+
+async function checkStatActions(page) {
+  await page.setViewportSize(viewport);
+  const article = await visit(page, "/components/stat?lang=en");
+  const lists = article.locator("[data-site-example-preview] dl");
+  const demo = lists.last();
+  const values = demo.locator("dt + dd");
+  const usage = demo.getByRole("button").nth(1);
+  await demo.getByRole("button", { name: "Add $100" }).press("Enter");
+  await expect(values).toHaveText(["$1340", "$860"]);
+  await usage.press("Space");
+  await expect(usage).toHaveAttribute("aria-expanded", "true");
+  await expect(demo).toContainText("$60 used this month");
+  await demo.getByRole("button", { name: "Withdraw" }).press("Enter");
+  await expect(values).toHaveText(["$1340", "$0"]);
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(lists.locator("dt")).toHaveText([
+    "营收", "订阅数", "流失率", "活跃节点", "构建耗时", "剩余错误预算", "算力余额", "模拟提现",
+  ]);
+  await expect(values).toHaveText(["$1340", "$0"]);
+  await expect(demo).toContainText("本月已用 $60");
+  await demo.getByRole("button", { name: "撤销" }).press("Space");
+  await expect(values).toHaveText(["$1340", "$860"]);
+  await usage.press("Enter");
+  await expect(usage).toHaveAttribute("aria-expanded", "false");
+  await expect(demo).not.toContainText("本月已用");
 }
 
 async function checkFieldLayout(page) {
@@ -2000,6 +2053,7 @@ async function checkSearch(browser) {
   await checkChartLayout(page);
   await checkChartLanguage(page);
   await checkStatLayout(page);
+  await checkStatActions(page);
   await checkFieldLayout(page);
   await checkColorEdits(page);
   await checkCartEdits(page);

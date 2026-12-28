@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = ["chart_bar", "dialog_form", "skeleton_card", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
+          const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "popover", "rating", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar", "tree",
@@ -345,6 +345,27 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (["stat_revenue", "stat_vertical", "stat_actions"].includes(module)) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const list = page.locator("dl");
+      const values = list.locator("dt + dd");
+      if (module === "stat_actions") {
+        await page.getByRole("button", { name: "增加 $100" }).press("Enter");
+        await page.getByRole("button", { name: "用量" }).press("Space");
+        await expect(list).toContainText("本月已用 $60");
+        await page.getByRole("button", { name: "提现" }).press("Enter");
+        await expect(values).toHaveText(["$1340", "$0"]);
+        await page.getByRole("button", { name: "撤销" }).press("Enter");
+        await expect(values).toHaveText(["$1340", "$860"]);
+      } else if (module === "stat_revenue") {
+        await expect(list.locator("dt")).toHaveText(["营收", "订阅数", "流失率"]);
+        await expect(values).toHaveText(["$45,231", "2,350", "1.2%"]);
+      } else {
+        await expect(list.locator("dt")).toHaveText(["活跃节点", "构建耗时", "剩余错误预算"]);
+        await expect(values).toHaveText(["48", "14.2s", "99.4%"]);
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (["color_picker_swatches", "number_input_cart"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 640 });
       const status = page.getByRole("status");

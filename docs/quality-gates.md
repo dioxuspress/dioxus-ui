@@ -891,6 +891,18 @@ changes. Run
 and repeat with `--copy`. The wheel examples check width, selected
 text and vertical alignment at double size.
 
+On Stat, run `npm run verify:site -- --navigation --webkit-search`.
+At 320 px check both languages and text sizes. Arrow through both
+horizontal groups, wait for each item to snap into view and check
+that the vertical group fits. Each value should stay on one line.
+Tab through the actions and back before using the pointer. Verify
+the focus ring fits inside the list. Check the three Touch targets
+and tap to simulate and undo a payout.
+Add credits, open Usage, simulate a payout and switch to Chinese
+before undoing it. Run
+`npm run verify:example-installs -- --run stat_revenue stat_vertical stat_actions`
+and repeat with `--copy`, adding `dashboard` to the copy run.
+
 On Color Picker and Number Input, run
 `npm run verify:site -- --navigation --webkit-search`. At 320 px,
 check row bounds and the full input value at normal and double

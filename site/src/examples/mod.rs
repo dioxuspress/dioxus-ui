@@ -210,9 +210,9 @@ examples! {
   badge_variants => BadgeVariantsDemo, "badge", "Variants";
   badge_status => BadgeStatusDemo, "badge", "Status";
   badge_composition => BadgeCompositionDemo, "badge", "Dots, counts, and removable", ["button"];
-  stat_revenue => StatRevenueDemo, "stat", "Revenue";
-  stat_vertical => StatVerticalDemo, "stat", "Vertical KPI stack";
-  stat_actions => StatActionsDemo, "stat", "Stats with figures and actions", ["badge", "button"];
+  stat_revenue => StatRevenueDemo(zh), "stat", "Revenue";
+  stat_vertical => StatVerticalDemo(zh), "stat", "Vertical KPI stack";
+  stat_actions => StatActionsDemo(zh), "stat", "Stats with figures and actions", ["badge", "button"];
   timeline_release => TimelineReleaseDemo, "timeline", "Release history";
   timeline_cards => TimelineCardsDemo, "timeline", "Card entries", ["badge"];
   timeline_compact => TimelineCompactDemo, "timeline", "Activity feed";

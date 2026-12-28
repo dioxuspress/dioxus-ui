@@ -373,7 +373,7 @@ the applied color, or change quantity and weight to see the total.
 The step buttons name their field and the reference lists each key
 separately.
 
-### Next candidate for M269
+### M269 baseline
 
 Open Stat at 320 px in English and Chinese. In Chrome 159 and
 WebKit 26.5 the page fits at normal size and grows to 481 px at
@@ -391,17 +391,42 @@ example, Enter changes the balance on Add $100. Usage and Withdraw
 have no handler. Give those controls local demo behavior and
 verify the three examples in both languages and install modes.
 
+## Stat layout and actions
+
+[M269](rfcs/0124-stat.md) bounds each stat to the list width.
+Use Tab and the arrow keys to read a horizontal list. A figure
+moves under the description when space is tight. The three
+examples now support English and Chinese. Open the usage details,
+add credits or simulate and undo a payout. The account exists
+only in the example.
+
+### Next candidate for M270
+
+Open Tabs in Touch at 320 px in Chrome 159 and WebKit 26.5. Both
+languages fit at normal text size. With double text, the English
+page needs 469 px and the Chinese page needs 337 px. The account
+strip needs 412 and 280 px in a 206 px preview. The English
+bordered strip needs 290 px. The vertical example fits.
+
+Limit lists to the available width, let their height follow
+the triggers, and allow the triggers and their text to wrap.
+That brought both pages to 320 px in a CSS trial. Check the
+selected indicator, long words, disabled Billing tab and keyboard
+order with wrapped rows. Preserve the account draft, password
+field and language switch. Check the three examples in both
+install modes.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 20 component pages
+after each group. At 320 px and 200% root text, 19 component pages
 still exceed the viewport in both languages. Four more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 400–499 px | Stat, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
+| Both | 400–499 px | Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
 
