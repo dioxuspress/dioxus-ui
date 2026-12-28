@@ -2494,6 +2494,9 @@
   .text-ellipsis {
     text-overflow: ellipsis;
   }
+  .whitespace-normal {
+    white-space: normal;
+  }
   .whitespace-nowrap {
     white-space: nowrap;
   }
@@ -3662,9 +3665,6 @@
   .data-\[orientation\=vertical\]\:flex[data-orientation="vertical"] {
     display: flex;
   }
-  .data-\[orientation\=vertical\]\:h-auto[data-orientation="vertical"] {
-    height: auto;
-  }
   .data-\[orientation\=vertical\]\:h-full[data-orientation="vertical"] {
     height: 100%;
   }
@@ -3685,6 +3685,9 @@
   }
   .data-\[orientation\=vertical\]\:flex-col[data-orientation="vertical"] {
     flex-direction: column;
+  }
+  .data-\[orientation\=vertical\]\:flex-nowrap[data-orientation="vertical"] {
+    flex-wrap: nowrap;
   }
   .data-\[orientation\=vertical\]\:items-start[data-orientation="vertical"] {
     align-items: flex-start;

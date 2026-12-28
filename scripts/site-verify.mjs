@@ -2054,6 +2054,7 @@ async function checkSearch(browser) {
   await checkChartLanguage(page);
   await checkStatLayout(page);
   await checkStatActions(page);
+  await checkTabsLanguage(page);
   await checkFieldLayout(page);
   await checkColorEdits(page);
   await checkCartEdits(page);
@@ -2608,6 +2609,17 @@ async function checkTabsLanguage(page) {
   const vertical = preview("tabs_vertical");
   const repo = preview("tabs_underline");
   const tab = (view, name) => view.getByRole("tab", { name, exact: true });
+  const checkBounds = async () => {
+    const overflow = await article.evaluate((root) => {
+      const nodes = [document.documentElement, ...root.querySelectorAll(
+        '[data-site-example-preview], [role="tablist"], [role="tab"]'
+      )];
+      return nodes.filter((el) => el.scrollWidth > el.clientWidth + 1 ||
+        (el.matches('[role="tablist"], [role="tab"]') && el.scrollHeight > el.clientHeight + 1)
+      ).map((el) => [el.ariaLabel || el.tagName, el.scrollWidth, el.clientWidth]);
+    });
+    assert.deepEqual(overflow, [], "Keep each tab inside its list and preview");
+  };
   const oneRow = async () => {
     for (const list of await article.locator('[data-site-example-preview] [aria-orientation="horizontal"]').all()) {
       const rows = await list.getByRole("tab").evaluateAll((nodes) => nodes.map((node) => node.offsetTop));
@@ -2615,6 +2627,15 @@ async function checkTabsLanguage(page) {
     }
   };
   await oneRow();
+  await checkTouchTargets(article, 10, '[role="tab"]:enabled');
+  await oneRow();
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await checkBounds();
+  await checkTouchTargets(article, 10, '[role="tab"]:enabled');
+  await expect(account.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
+  await expect(tab(account, "Billing")).toBeDisabled();
+  const rows = await account.getByRole("tab").evaluateAll((tabs) => tabs.map((el) => el.offsetTop));
+  assert.ok(rows[1] > rows[0], "Move to Password on the next row");
   await account.getByLabel("Name").fill("Ada 张");
   await tab(account, "Account").press("ArrowRight");
   const password = tab(account, "Password");
@@ -2627,6 +2648,8 @@ async function checkTabsLanguage(page) {
   await expect(tab(vertical, "Security")).toBeFocused();
   await tab(repo, "Overview").press("End");
   await expect(tab(repo, "Releases")).toBeFocused();
+  await expect(tab(repo, "Releases")).toHaveCSS("border-bottom-width", "2px");
+  await expect(tab(repo, "Releases")).not.toHaveCSS("border-bottom-color", "rgba(0, 0, 0, 0)");
   await expect(repo.getByRole("tabpanel", { name: "Releases" })).toContainText("Atlas");
   await tab(repo, "Preview").press("ArrowRight");
   await expect(repo.locator("code")).toHaveText('Badge { "Beta" }');
@@ -2634,6 +2657,8 @@ async function checkTabsLanguage(page) {
   await expect(account.getByRole("tablist", { name: "设置", exact: true })).toBeVisible();
   await expect(tab(account, "账单")).toBeDisabled();
   await expect(tab(account, "密码")).toHaveAttribute("aria-controls", panelId);
+  await checkBounds();
+  await checkTouchTargets(article, 10, '[role="tab"]:enabled');
   await expect(account.getByRole("tabpanel")).toHaveAttribute("id", panelId);
   await expect(account.getByLabel("新密码")).toHaveValue("sample-pass");
   await tab(account, "密码").press("ArrowRight");
@@ -2649,13 +2674,17 @@ async function checkTabsLanguage(page) {
   await expect(repo.getByText("测试版", { exact: true })).toBeVisible();
   await tab(repo, "概览").press("ArrowRight");
   await expect(repo.getByRole("tabpanel", { name: /问题/ })).toContainText("3 个");
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   await oneRow();
+  await checkTouchTargets(article, 10, '[role="tab"]:enabled');
   await toggle.click();
   await expect(repo.getByRole("tabpanel", { name: /Issues/ })).toContainText("3 open");
   await expect(repo.getByText("Beta", { exact: true })).toBeVisible();
-  for (const view of [account, vertical, repo]) {
-    assert.ok(await view.evaluate((node) => node.scrollWidth <= node.clientWidth));
-  }
+  const first = account.getByRole("tab").first();
+  await first.evaluate((el) => { el.textContent = "A"; });
+  assert.deepEqual((await first.evaluate(hitGrid)).misses, []);
+  await first.evaluate((el) => { el.textContent = "WorkspaceNotificationPreferences"; });
+  await checkBounds();
   await page.setViewportSize(viewport);
 }
 
@@ -4951,7 +4980,6 @@ async function run() {
       await checkEmptyLanguage(navigation);
       await checkTextareaLanguage(navigation);
       await checkInputLanguage(navigation);
-      await checkTabsLanguage(navigation);
       await checkFieldLanguage(navigation);
       await checkValidatorLanguage(navigation);
       await checkInputGroupLanguage(navigation);

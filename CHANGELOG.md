@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Tabs wrap across rows and allow breaks in long labels. The list
+  grows with the buttons. Short Touch labels keep a square hit area.
+  Review fixed heights, single-row overrides and custom `after:`
+  styles. Refresh `tabs.rs` in source copies and rebuild Tailwind.
 - Stat groups wrap text, stack figures in narrow tracks and support
   keyboard scrolling in horizontal lists. Review custom track sizes
   and tab order. Source copies need the updated `stat.rs` and
