@@ -33,7 +33,8 @@ for commit messages.
 
 ### Fixed
 
-- Rating wraps long rows and reserves separate Touch targets. Use
+- Rating wraps long rows and reserves separate Touch targets. Its ring
+  follows focus after arrow keys in WebKit and on pointer focus. Use
   `flex-nowrap` to opt out of wrapping. Set `lang: "zh"` on Rating
   for Chinese star names. Refresh `rating.rs` in source copies and
   rebuild Tailwind.

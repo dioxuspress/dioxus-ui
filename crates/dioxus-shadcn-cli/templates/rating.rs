@@ -30,8 +30,9 @@ impl RatingSize {
 
 const RATING_BASE_CLASS: &str = "inline-flex flex-wrap items-center gap-1";
 // The mask that draws the star would clip a focus outline, so the wrapper
-// shows the ring for the focused radio.
-const RATING_STAR_WRAPPER_CLASS: &str = "inline-flex rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background";
+// shows it. After arrow navigation WebKit can focus a radio without matching
+// :focus-visible, so track focus within the label.
+const RATING_STAR_WRAPPER_CLASS: &str = "inline-flex rounded-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background";
 const RATING_STAR_CORE_CLASS: &str = "appearance-none bg-muted-foreground/40 [mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E)_center/contain_no-repeat] focus-visible:outline-none data-[filled=true]:bg-warning";
 const RATING_STAR_INTERACTIVE_CLASS: &str =
   "cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";

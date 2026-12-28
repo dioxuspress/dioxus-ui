@@ -943,7 +943,9 @@ and the heading of each component in English and Chinese.
 On Rating, check nine points on each Touch star at 320 px with normal
 and double text sizes. Tap the bottom end of the fifth service star
 and press ArrowDown. The sixth star must be checked and focused,
-with six stars filled and the quality score unchanged.
+with six stars filled and the quality score unchanged. Check the
+ring on six, move it to five with ArrowUp and blur the input.
+Neither label should still have a ring.
 On Tooltip, tap an unfocused border button. Its first tap must
 toggle the border and leave the tooltip closed. Then focus all
 four sides at 320 × 380 and 200% text.

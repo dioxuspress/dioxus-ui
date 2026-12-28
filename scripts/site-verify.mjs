@@ -619,6 +619,14 @@ async function checkRatingTargets(page) {
   await expect(six).toBeFocused();
   await expect(six).toBeChecked();
   await expect(service.locator('[data-filled="true"]')).toHaveCount(6);
+  const target = service.locator("label").nth(5);
+  await expect(target).not.toHaveCSS("box-shadow", "none");
+  await six.press("ArrowUp");
+  await expect(five).toBeFocused();
+  await expect(target).toHaveCSS("box-shadow", "none");
+  await expect(service.locator("label").nth(4)).not.toHaveCSS("box-shadow", "none");
+  await five.blur();
+  await expect(service.locator("label").nth(4)).toHaveCSS("box-shadow", "none");
   await expect(preview.getByRole("radio", { name: "4 of 5" })).toBeChecked();
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
   await checkTouchTargets(article, 15, "input[type=radio]");

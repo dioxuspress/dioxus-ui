@@ -120,6 +120,33 @@ in Chinese. No headings overflow. Of 182 previews, 73 retain a Latin
 control string and 94 have unchanged Latin body text. Both counts
 include sample data.
 
+Run `npm run verify:example-installs -- --run rating_review` and
+repeat with `--copy`. Both modes passed the English and Chinese
+clipboard checks and ran the Chinese Web app under strict CSP.
+With the published 0.11.0 crate and CLI, each mode passed a
+corner click, ArrowDown, independent score updates and 135
+simulated Chrome taps. Existing 0.11.0 installs need a component
+update for the WebKit focus change below.
+
+## Installation cost
+
+In a standalone SSR app with only the `rating` feature, render
+English at default density and Chinese under Touch. Compare
+`dxui init --crate` with `dxui init --crate --scoped`. The latter
+scans `rating.rs`, `density.rs` and `element_id.rs`. After
+minification and gzip level nine, the two stylesheets measure
+16,707 and 4,713 bytes respectively. Computed styles match on all
+96 elements for both the default and raised surfaces.
+
+The smaller stylesheet does not measure Rust build cost.
+`cargo tree -p dioxus-shadcn --no-default-features --features rating --depth 1 -e normal`
+includes `dioxus-shadcn-primitives` on the host and on
+`--target wasm32-unknown-unknown`. Isolated Clippy warns that
+Rating does not use this direct dependency. Before changing the
+feature graph, check each standalone feature and compare clean
+builds and optimized Web output. Other features such as Calendar
+import the primitives directly.
+
 ## Focus follow-up
 
 In WebKit 26.5, press Space on five, then ArrowDown. Six has focus
@@ -129,3 +156,25 @@ the input outline. Use the existing field pattern `focus-within`
 on the label, accepting a ring on pointer focus too. Check the
 rendered shadow after a keyboard move and its removal on blur.
 Keep the labels outside the mask and leave the native keys alone.
+
+### Results
+
+The new shadow assertion failed in WebKit on the checked sixth
+radio before the change. On the final build it passes on six,
+moves back to five on ArrowUp and disappears on blur. Both
+engines passed 12 combinations of language, direction and density
+for the cross-row focus check, then 270 simulated taps each.
+
+Associate the live inputs with a form and inspect `FormData`.
+The two generated names stay distinct across language and density
+changes and submit just the two current scores. Compare Tab on
+Rating with two plain radio groups. In the test environment Chrome
+enters the second group with Tab. WebKit skips radios in both
+examples with Tab and enters both with Option+Tab.
+
+In Chromium, both languages passed all 36 theme settings at
+320 px in Touch. The 18 axe checks cover light, dark and Nord
+before focus and with each group focused. The optimized site's
+CSS, JavaScript and WebAssembly total 1,630,902 bytes at gzip
+level nine, up 2,101 bytes from M260. These checks exclude
+physical devices, native WebViews, Firefox and screen readers.
