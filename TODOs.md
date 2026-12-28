@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M255).
-- Next: No active tasks remain in M255. See the
-  [M256 candidate](docs/roadmap.md#next-candidate-for-m256).
+- Active plan: 0 of 2 tasks complete (M256).
+- Next: M256.1
+- Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
@@ -42,6 +42,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M256 Context Menu
+
+Follow [RFC 0111](docs/rfcs/0111-context-menu.md) from
+`cc00da35` and the [completion criteria](#completion-criteria).
+
+- TODO M256.1 Fit both menu levels and ignore Shift+F10 during composition.
+  - Verify RTL, focus return, pointer coordinates, overrides and source parity.
+- TODO M256.2 Give both examples bilingual keyboard and touch controls.
+  - Exercise local actions, language changes and both Web installs.
 
 ### M255 Menubar
 
