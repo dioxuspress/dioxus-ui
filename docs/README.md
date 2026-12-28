@@ -164,6 +164,7 @@ Read in this order:
 157. [RFC 0123: Color and number fields](rfcs/0123-picker-fields.md)
 158. [RFC 0124: Stat layout and actions](rfcs/0124-stat.md)
 159. [RFC 0125: Tabs reflow](rfcs/0125-tabs.md)
+160. [RFC 0126: Hover 3D reflow and motion](rfcs/0126-hover-3d.md)
 160. [TODO Plan](../TODOs.md)
 
 ## Project Principles

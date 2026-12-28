@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M270).
-- Next: No active tasks remain in M270. See the
-  [M271 candidate](docs/roadmap.md#next-candidate-for-m271).
+- Active plan: 0 of 2 tasks complete (M271).
+- Next: M271.1
+- Previous plan: 2 of 2 tasks complete (M270).
 - Previous plan: 2 of 2 tasks complete (M269).
 - Previous plan: 2 of 2 tasks complete (M268).
 - Previous plan: 2 of 2 tasks complete (M267).
@@ -57,6 +57,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M271 Hover 3D reflow and motion
+
+Follow [RFC 0126](docs/rfcs/0126-hover-3d.md) from
+`d58630b0` and the [completion criteria](#completion-criteria).
+
+- TODO M271.1 Fit Hover 3D to its container and verify the tilt.
+  - Check long words, overrides, all nine zones, exit, touch and motion settings.
+- TODO M271.2 Localize the two Hover 3D examples and compare the angles.
+  - Check narrow layouts, motion, language changes and both install modes.
 
 ### M270 Tabs reflow
 
