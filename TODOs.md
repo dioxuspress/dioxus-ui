@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M274).
-- Next: M274.1
+- Active plan: 1 of 2 tasks complete (M274).
+- Next: M274.2
 - Previous plan: 2 of 2 tasks complete (M273).
 - Previous plan: 2 of 2 tasks complete (M272).
 - Previous plan: 2 of 2 tasks complete (M271).
@@ -66,8 +66,11 @@
 Follow [RFC 0129](docs/rfcs/0129-join.md) from
 `e80024f0` and the [completion criteria](#completion-criteria).
 
-- TODO M274.1 Keep the Pro link on one line in the responsive header.
+- DONE M274.1 Keep the Pro link on one line in the responsive header.
   - Check both header breakpoints, language controls and the narrow menu.
+  - DONE (`17544768`). Both browsers passed the [header checks](docs/rfcs/0129-join.md#header-results)
+    after the 768 px failure. Workspace check, 718 tests, native and
+    Web Clippy, site CSS, catalog and `npm run verify:docs` passed.
 - TODO M274.2 Fit the Join examples at double text size.
   - Check shared edges, RTL, focus, Touch, state, both install modes and Pages.
 
