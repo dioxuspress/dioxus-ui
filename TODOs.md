@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M263).
-- Next: M263.3
+- Active plan: 3 of 3 tasks complete (M263).
+- Next: No active tasks remain in M263. See the
+  [M264 candidate](docs/roadmap.md#next-candidate-for-m264).
 - Previous plan: 2 of 2 tasks complete (M262).
 - Previous plan: 3 of 3 tasks complete (M261).
 - Previous plan: 3 of 3 tasks complete (M260).
@@ -69,8 +70,16 @@ Follow [RFC 0118](docs/rfcs/0118-skeleton.md) from
     The scoped scan kept Button out of the list and table. Optimized
     Pages, workspace tests, Clippy, `npm run verify`, motion, CSP and
     hydration passed. Both browsers reproduced the muted surface issue.
-- TODO M263.3 Keep the default Skeleton visible on muted surfaces.
+- DONE M263.3 Keep the default Skeleton visible on muted surfaces.
   - Test the pulse, class overrides, source parity and all 33 presets.
+  - DONE (`5517e628`). The previous fill disappeared on
+    muted surfaces in every preset. Chrome and WebKit each passed
+    216 color samples. The 0.11.0 class override worked in both
+    install modes. Clippy, 704 workspace tests, parity, registry,
+    generated fixtures, `npm run verify`, motion, strict CSP,
+    hydration and optimized Pages passed. Coverage includes 117
+    routes, 182 examples and 33 presets on six pages. No physical
+    devices, native WebViews, Firefox or screen readers were tested.
 
 ### M262 Tree
 
