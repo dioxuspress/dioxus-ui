@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Hover3D limits its wrapper to the available width and wraps long
+  words. Use `max-w-none wrap-normal` to restore the previous behavior.
+  Refresh `hover_3d.rs` in source copies and rebuild Tailwind.
 - Tabs wrap across rows and allow breaks in long labels. The list
   grows with the buttons. Short Touch labels keep a square hit area.
   Review fixed heights, single-row overrides and custom `after:`

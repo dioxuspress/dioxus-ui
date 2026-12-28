@@ -276,12 +276,30 @@ async function effects(page) {
   const step = (index) => main.getByRole("button", { name: "Step " + index });
   await expect(busy.getByRole("status", { name: "Saving" })).toHaveCount(7);
   await expect.poll(async () => (await busy.evaluate(running)).length).toBe(13);
-  await page.mouse.move(box.x + 15, box.y + 15);
-  await expect(tilt).toHaveAttribute("data-hover-3d-active", "true");
+  const shine = surface.locator(':scope > [aria-hidden="true"]');
+  const bounds = await tilt.boundingBox();
+  const move = (x, y) => page.mouse.move(
+    bounds.x + bounds.width * (x + 1.5) / 3,
+    bounds.y + bounds.height * (y + 1.5) / 3,
+  );
+  for (const y of [-1, 0, 1]) {
+    for (const x of [-1, 0, 1]) {
+      await move(x, y);
+      const active = x !== 0 || y !== 0;
+      await expect(tilt).toHaveAttribute("data-hover-3d-active", String(active));
+      await expect(surface).toHaveCSS("--dxui-tilt",
+        `perspective(900px) rotateX(${-10 * y}deg) rotateY(${10 * x}deg) scale3d(${active ? "1.02, 1.02, 1.02" : "1, 1, 1"})`);
+    }
+  }
   await expect(surface).not.toHaveCSS("transform", "none");
-  await expect(surface).toHaveCSS("--dxui-tilt", /rotateX\(10deg\) rotateY\(-10deg\)/);
-  await page.mouse.move(box.x + box.width - 15, box.y + box.height - 15);
-  await expect(surface).toHaveCSS("--dxui-tilt", /rotateX\(-10deg\) rotateY\(10deg\)/);
+  await expect(shine).toHaveCSS("opacity", "1");
+  await page.mouse.move(0, 0);
+  await expect(tilt).toHaveAttribute("data-hover-3d-active", "false");
+  await expect(shine).toHaveCSS("opacity", "0");
+  await move(-1, -1);
+  await expect(tilt).toHaveAttribute("data-hover-3d-active", "true");
+  await tilt.dispatchEvent("pointercancel", { pointerType: "pen" });
+  await expect(tilt).toHaveAttribute("data-hover-3d-active", "false");
   await swap.press("Space");
   await expect(swap).toHaveAttribute("aria-pressed", "true");
   expect(await swap.evaluate(running)).toContain("rotate");
@@ -290,7 +308,10 @@ async function effects(page) {
   for (const mode of ["local", "system"]) {
     if (mode === "local") await main.evaluate((node) => node.dataset.dxuiMotion = "off");
     else await page.emulateMedia({ reducedMotion: "reduce" });
+    await move(1, mode === "local" ? 1 : -1);
+    await expect(tilt).toHaveAttribute("data-hover-3d-active", "true");
     await expect(surface).toHaveCSS("transform", "none");
+    await expect(shine).toHaveCSS("display", "none");
     expect(await main.evaluate(running)).toEqual([]);
     await expect(busy.getByText("Saving changes")).toBeVisible();
     await expect(busy.getByRole("status", { name: "Saving" })).toHaveCount(7);

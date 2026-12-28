@@ -44,3 +44,27 @@ In both browsers check normal and double text, long words, tilted
 bounds, language changes, keyboard access and contrast. Exercise
 both installation paths, check optimized Pages and repeat the
 component width survey.
+
+## Component results
+
+`cargo test -p dioxus-shadcn --no-default-features --features hover-3d --lib hover_3d::tests`
+failed on the missing width limit with the other three tests green.
+All four pass with `max-w-full wrap-anywhere` on the wrapper. Consumers
+can still choose `max-w-none wrap-normal`. The reference example
+now runs with just `hover-3d` enabled.
+
+`npm run verify:motion` passed in Chromium 149 and WebKit 26.5.
+The existing handler selected the expected angles and scale in
+all nine zones. Leaving the wrapper or cancelling the pointer
+reset the tilt. Both motion preferences hid the shine and removed
+the transform even over an active corner. The button inside still
+worked with the keyboard, mouse and a simulated tap.
+
+As a control, clone the rendered wrapper in `/effects` into a
+206 px block. Give the wrapper a 576 px width. Replace the surface
+content with “Perspective” repeated five times in 32 px text.
+In Chrome 159 and WebKit 26.5 both wrapper and text occupied
+206 px. Removing `wrap-anywhere` increased the text width to
+804 px. Removing `max-w-full` as well increased the wrapper to
+576 px. On the mounted original, 50 synthetic pointer moves
+followed immediately by exits left the card level.

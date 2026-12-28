@@ -117,8 +117,9 @@ duration, missing discrete transitions and route disposal. Use
 `npm run verify:fullstack-hydration` to check the same closed state on
 the server and after hydration. The native preview exercises focus return,
 scroll release, reopening and the local motion preference.
-The `/effects` route checks pointer, keyboard and touch activation under
-Hover3D, a controlled timer, Swap, Carousel, Aura, 13 running animations
+The `/effects` route checks all nine Hover3D zones, exit, cancellation,
+motion preferences, shine and pointer, keyboard and touch activation of
+the child. It also checks a controlled timer, Swap, Carousel, Aura, 13 running animations
 and cancellation on navigation. Pair it with `npm run verify:controls` for
 the TextRotate interval and listener checks in both delivery modes.
 Run `npm run verify:site -- --csp` for the [Fade recipe](rfcs/0090-motion-and-lifecycle.md#fade-decision).

@@ -1,6 +1,7 @@
 # Hover 3d
 
-Hover 3D wraps card or showcase content in a 3D perspective container that tilts smoothly toward whichever of the 9 pointer zones is hovered.
+Hover 3D tilts a surface as the pointer moves across a three-by-three
+grid. Move back to the center or leave the card to level it.
 
 ## Source Copy
 
@@ -24,20 +25,24 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["hover
 
 ```rust
 rsx! {
-  Hover3D { intensity: Hover3dIntensity::Default, class: "w-72",
-    Card {
-      CardBody {
-        CardTitle { "3D Tilt Card" }
-        p { "Move your pointer across the surface." }
-      }
+  div { class: "p-4",
+    Hover3D { class: "w-72 max-w-full wrap-anywhere",
+      p { class: "bg-card p-4 text-card-foreground", "Move from the center to a corner." }
     }
   }
 }
 ```
 
+The maximum angle on each axis is 5° for `Subtle`, 10° for `Default`
+and 15° for `Strong`. Set `shine: false` to hide the highlight.
+Leave space around the wrapper for the tilted corners. Keep
+`max-w-full wrap-anywhere` on 0.11.0. The development version
+includes both classes by default.
+
 ## Accessibility Notes
 
-In the development version pointer movement over the wrapper selects one of
-nine zones. Links and buttons inside the card receive pointer and keyboard
-input directly. Touch skips tilt. System reduced motion or an ancestor with
-`data-dxui-motion="off"` suppresses both tilt and shine.
+On 0.11.0 a mouse grid covers the child. Use static content and
+keep controls outside the wrapper. The development version lets
+links and buttons receive pointer and keyboard input directly.
+Touch skips tilt. System reduced motion or an ancestor with
+`data-dxui-motion="off"` suppresses both tilt and shine in that version.

@@ -27,7 +27,8 @@ impl Hover3dIntensity {
   }
 }
 
-const HOVER_3D_BASE_CLASS: &str = "group relative inline-block select-none";
+const HOVER_3D_BASE_CLASS: &str =
+  "group relative inline-block max-w-full select-none wrap-anywhere";
 const HOVER_3D_SURFACE_BASE_CLASS: &str = "relative overflow-hidden rounded-xl transform-[var(--dxui-tilt)] transition-transform duration-200 ease-out motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none motion-reduce:transform-none in-[[data-dxui-motion=off]]:transform-none";
 
 /// Classes for the outer `Hover3D` wrapper.
