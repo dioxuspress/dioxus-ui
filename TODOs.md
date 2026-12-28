@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M271).
-- Next: M271.1
+- Active plan: 1 of 2 tasks complete (M271).
+- Next: M271.2
 - Previous plan: 2 of 2 tasks complete (M270).
 - Previous plan: 2 of 2 tasks complete (M269).
 - Previous plan: 2 of 2 tasks complete (M268).
@@ -63,8 +63,12 @@
 Follow [RFC 0126](docs/rfcs/0126-hover-3d.md) from
 `d58630b0` and the [completion criteria](#completion-criteria).
 
-- TODO M271.1 Fit Hover 3D to its container and verify the tilt.
+- DONE M271.1 Fit Hover 3D to its container and verify the tilt.
   - Check long words, overrides, all nine zones, exit, touch and motion settings.
+  - DONE (`e452cf1d`). All four isolated tests and the [motion
+    checks](docs/rfcs/0126-hover-3d.md#component-results) passed.
+    Workspace tests, Clippy, template parity, generated fixtures,
+    `npm run verify`, hydration and 59 strict CSP fixtures passed.
 - TODO M271.2 Localize the two Hover 3D examples and compare the angles.
   - Check narrow layouts, motion, language changes and both install modes.
 
