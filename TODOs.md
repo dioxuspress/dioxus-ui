@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M261).
-- Next: M261.3
+- Active plan: 3 of 3 tasks complete (M261).
+- Next: No active tasks remain in M261. See the
+  [M262 candidate](docs/roadmap.md#next-candidate-for-m262).
 - Previous plan: 3 of 3 tasks complete (M260).
 - Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
@@ -66,8 +67,16 @@ Follow [RFC 0116](docs/rfcs/0116-rating.md) from
     points. The narrow Pages checks and both local install modes passed.
     Each published 0.11.0 install passed 135 simulated taps under strict
     CSP. WebKit still drops the ring after arrow keys move focus.
-- TODO M261.3 Keep the focus ring on the active star in WebKit.
+- DONE M261.3 Keep the focus ring on the active star in WebKit.
   - Follow [the focus check](docs/rfcs/0116-rating.md#focus-follow-up) across rows and on blur.
+  - DONE (`9d80d4a6`). The shadow check failed on six in WebKit before
+    the fix. Both browsers now show the ring after ArrowDown and
+    ArrowUp and remove it on blur. Clippy, 702 workspace tests,
+    generated fixture smoke, `npm run verify`, 59 strict CSP fixtures
+    and hydration passed. The M261.2 Pages run covered 117 routes,
+    182 examples and 33 presets on six pages. The final focus build
+    passed optimized navigation, both Web installs, 18 axe scans
+    and 540 simulated taps. Physical devices remain untested.
 
 ### M260 Breadcrumb
 
