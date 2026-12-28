@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M261).
-- Next: M261.2
+- Active plan: 2 of 3 tasks complete (M261).
+- Next: M261.3
 - Previous plan: 3 of 3 tasks complete (M260).
 - Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
@@ -60,8 +60,14 @@ Follow [RFC 0116](docs/rfcs/0116-rating.md) from
     target passed 540 simulated taps across both engines and directions.
     Five isolated tests, Clippy, template parity, registry, all 59
     runtime interaction fixtures and the site checks passed.
-- TODO M261.2 Translate the review and show each score beside its caption.
+- DONE M261.2 Translate the review and show each score beside its caption.
   - Verify independent values, reflow, both Web installs and Pages.
+  - DONE (`bd2344cb`). Each browser passed 96 layouts and 4,320 hit
+    points. The narrow Pages checks and both local install modes passed.
+    Each published 0.11.0 install passed 135 simulated taps under strict
+    CSP. WebKit still drops the ring after arrow keys move focus.
+- TODO M261.3 Keep the focus ring on the active star in WebKit.
+  - Follow [the focus check](docs/rfcs/0116-rating.md#focus-follow-up) across rows and on blur.
 
 ### M260 Breadcrumb
 
