@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M273).
-- Next: M273.1
+- Active plan: 1 of 2 tasks complete (M273).
+- Next: M273.2
 - Previous plan: 2 of 2 tasks complete (M272).
 - Previous plan: 2 of 2 tasks complete (M271).
 - Previous plan: 2 of 2 tasks complete (M270).
@@ -65,8 +65,13 @@
 Follow [RFC 0128](docs/rfcs/0128-timeline.md) from
 `e8223997` and the [completion criteria](#completion-criteria).
 
-- TODO M273.1 Keep Timeline dates, descriptions and markers aligned.
+- DONE M273.1 Keep Timeline dates, descriptions and markers aligned.
   - Check narrow and wide lists, long text, RTL, class overrides and the CLI copy.
+  - DONE (`68461693`). All four isolated tests and the [layout checks](docs/rfcs/0128-timeline.md#component-results)
+    passed, including 672 cases per browser. Workspace tests, Clippy,
+    template parity, generated fixtures, `npm run verify`, hydration
+    and 59 strict CSP fixtures passed. `e03dd808` fixed the cached
+    reference build in a second worktree.
 - TODO M273.2 Localize the three Timeline examples and verify both install modes.
   - Check date semantics, names, connectors, reflow, page navigation and Pages.
 
