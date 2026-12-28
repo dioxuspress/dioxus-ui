@@ -138,7 +138,14 @@ rsx! {
 In the development version, Touch days are 44 px high at the default
 root size. The bordered calendar needs 358 px for seven 44 px days,
 six gaps and padding. In less room each day narrows to its column.
-This keeps neighboring dates separate and weekday headings centered.
+The development grid reserves 1.125rem per date plus six 4 px
+gaps. Below that width, weekdays and dates scroll horizontally
+together. A focused date scrolls just far enough to show the
+whole button. Leave the grid
+scrollable when overriding its classes. Let year and month selects
+wrap with `flex flex-wrap` on their parent and `flex-auto` on each
+select.
+
 On 0.11.0, pass `w-11 min-w-0 max-w-full justify-self-center` to
 `CalendarDay` in Touch and `max-w-full justify-self-center` to
 `CalendarHeadCell`. Rebuild Tailwind after updating a copied calendar.

@@ -45,17 +45,17 @@ pub fn DateTimePickerCalendarDemo(#[props(default)] zh: bool) -> Element {
       },
       div { class: "grid max-w-xs gap-2",
         Label { r#for: "dt-calendar-trigger", if zh { "会议时间" } else { "Meeting time" } }
-        DateTimePickerTrigger {
-          DateTimePickerValue { "{formatted}" }
+        DateTimePickerTrigger { class: if touch { "h-auto px-2" } else { "h-auto min-h-10 px-2" },
+          DateTimePickerValue { class: "whitespace-normal", "{formatted}" }
         }
       }
       DateTimePickerContent { class: "w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto",
-        div { class: "flex flex-col gap-3 p-3 sm:flex-row sm:items-start",
+        div { class: "flex flex-col gap-3 p-[min(0.75rem,12px)] sm:flex-row sm:items-start",
           Calendar { class: "border-0 p-0".to_string(),
             CalendarHeader {
-              div { class: "flex w-full items-center gap-2",
+              div { class: "flex w-full flex-wrap items-center gap-2",
                 CalendarSelect {
-                  class: "flex-1 {select_size}",
+                  class: "flex-auto {select_size}",
                   "aria-label": if zh { "年" } else { "Year" },
                   value: month.year.to_string(),
                   onchange: move |event: FormEvent| {
@@ -68,7 +68,7 @@ pub fn DateTimePickerCalendarDemo(#[props(default)] zh: bool) -> Element {
                   }
                 }
                 CalendarSelect {
-                  class: "flex-1 {select_size}",
+                  class: "flex-auto {select_size}",
                   "aria-label": if zh { "月" } else { "Month" },
                   value: month.month.to_string(),
                   onchange: move |event: FormEvent| {

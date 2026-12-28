@@ -30,13 +30,13 @@ pub fn CalendarWheelDemo(#[props(default)] zh: bool) -> Element {
 
   rsx! {
     div { class: "flex max-w-full flex-wrap items-start justify-center gap-6",
-      div { class: "grid max-w-full gap-2",
+      div { class: "grid max-w-full grid-cols-1 gap-2",
         p { class: "text-xs font-medium text-muted-foreground", if zh { "按年月浏览" } else { "Browse by year and month" } }
         Calendar {
           CalendarHeader {
-            div { class: "flex w-full items-center gap-2",
+            div { class: "flex w-full flex-wrap items-center gap-2",
               CalendarSelect {
-                class: "flex-1 {select_size}",
+                class: "flex-auto {select_size}",
                 "aria-label": if zh { "年" } else { "Year" },
                 value: month.year.to_string(),
                 onchange: move |event: FormEvent| {
@@ -49,7 +49,7 @@ pub fn CalendarWheelDemo(#[props(default)] zh: bool) -> Element {
                 }
               }
               CalendarSelect {
-                class: "flex-1 {select_size}",
+                class: "flex-auto {select_size}",
                 "aria-label": if zh { "月" } else { "Month" },
                 value: month.month.to_string(),
                 onchange: move |event: FormEvent| {
@@ -117,7 +117,7 @@ pub fn CalendarWheelDemo(#[props(default)] zh: bool) -> Element {
     }
     p { role: "status", class: "mt-3 text-sm text-muted-foreground tabular-nums",
       if zh { "已选日期：" } else { "Selected: " }
-      "{selected().year}-{selected().month:02}-{selected().day:02}"
+      span { class: "inline-block", "{selected().year}-{selected().month:02}-{selected().day:02}" }
     }
   }
 }

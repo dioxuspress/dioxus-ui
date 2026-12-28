@@ -484,6 +484,9 @@
       max-width: 96rem;
     }
   }
+  .-m-\[2px\] {
+    margin: calc(2px * -1);
+  }
   .m-0 {
     margin: 0px;
   }
@@ -1267,6 +1270,9 @@
   .scroll-mb-8 {
     scroll-margin-bottom: calc(var(--spacing) * 8);
   }
+  .scroll-p-\[2px\] {
+    scroll-padding: 2px;
+  }
   .list-none {
     list-style-type: none;
   }
@@ -1299,6 +1305,9 @@
   }
   .grid-cols-\[minmax\(0\,8rem\)_auto_minmax\(0\,1fr\)\] {
     grid-template-columns: minmax(0,8rem) auto minmax(0,1fr);
+  }
+  .grid-cols-\[minmax\(calc\(7\*1\.125rem_\+_24px\)\,auto\)\] {
+    grid-template-columns: minmax(calc(7 * 1.125rem + 24px),auto);
   }
   .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,7\.5rem\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr));
@@ -1404,6 +1413,9 @@
   }
   .gap-10 {
     gap: calc(var(--spacing) * 10);
+  }
+  .gap-\[4px\] {
+    gap: 4px;
   }
   .gap-px {
     gap: 1px;
@@ -2128,6 +2140,12 @@
   }
   .p-10 {
     padding: calc(var(--spacing) * 10);
+  }
+  .p-\[2px\] {
+    padding: 2px;
+  }
+  .p-\[min\(0\.75rem\,12px\)\] {
+    padding: min(0.75rem, 12px);
   }
   .p-px {
     padding: 1px;

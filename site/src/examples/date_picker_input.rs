@@ -40,9 +40,10 @@ pub fn DatePickerInputDemo(#[props(default)] zh: bool) -> Element {
       },
       div { class: "grid max-w-xs gap-2",
         Label { r#for: "date-picker-input-field", if zh { "开始日期" } else { "Start date" } }
-        div { class: "flex gap-2",
+        div { class: "flex flex-wrap gap-2",
           // Typing a date and picking one share the selection.
           DatePickerInput {
+            class: "min-w-0 flex-[1_1_9rem] px-1.5",
             id: "date-picker-input-field",
             order: DateOrder::MonthDayYear,
             placeholder: if zh { "月/日/年" } else { "MM/DD/YYYY" },
@@ -54,7 +55,7 @@ pub fn DatePickerInputDemo(#[props(default)] zh: bool) -> Element {
               }
             },
           }
-          div { class: "w-11 shrink-0",
+          div { class: "ms-auto w-11 shrink-0",
             DatePickerTrigger {
               "aria-label": if zh { "打开日历" } else { "Open the calendar" },
               svg {

@@ -473,6 +473,9 @@
       max-width: 96rem;
     }
   }
+  .-m-\[2px\] {
+    margin: calc(2px * -1);
+  }
   .m-0 {
     margin: 0px;
   }
@@ -1268,8 +1271,14 @@
   .flex-1 {
     flex: 1;
   }
+  .flex-\[1_1_9rem\] {
+    flex: 1 1 9rem;
+  }
   .flex-\[1_1_19rem\] {
     flex: 1 1 19rem;
+  }
+  .flex-auto {
+    flex: auto;
   }
   .shrink-0 {
     flex-shrink: 0;
@@ -1445,6 +1454,9 @@
   .scroll-mb-8 {
     scroll-margin-bottom: calc(var(--spacing) * 8);
   }
+  .scroll-p-\[2px\] {
+    scroll-padding: 2px;
+  }
   .list-disc {
     list-style-type: disc;
   }
@@ -1492,6 +1504,9 @@
   }
   .grid-cols-\[minmax\(0\,8rem\)_auto_minmax\(0\,1fr\)\] {
     grid-template-columns: minmax(0,8rem) auto minmax(0,1fr);
+  }
+  .grid-cols-\[minmax\(calc\(7\*1\.125rem_\+_24px\)\,auto\)\] {
+    grid-template-columns: minmax(calc(7 * 1.125rem + 24px),auto);
   }
   .grid-cols-\[minmax\(max-content\,1fr\)\] {
     grid-template-columns: minmax(max-content,1fr);
@@ -2488,6 +2503,9 @@
   .p-10 {
     padding: calc(var(--spacing) * 10);
   }
+  .p-\[2px\] {
+    padding: 2px;
+  }
   .p-\[4\%\] {
     padding: 4%;
   }
@@ -2499,6 +2517,9 @@
   }
   .p-\[12px\] {
     padding: 12px;
+  }
+  .p-\[min\(0\.75rem\,12px\)\] {
+    padding: min(0.75rem, 12px);
   }
   .p-\[min\(4cqi\,1rem\)\] {
     padding: min(4cqi, 1rem);
@@ -2865,6 +2886,9 @@
   }
   .wrap-normal {
     overflow-wrap: normal;
+  }
+  .whitespace-normal {
+    white-space: normal;
   }
   .whitespace-nowrap {
     white-space: nowrap;

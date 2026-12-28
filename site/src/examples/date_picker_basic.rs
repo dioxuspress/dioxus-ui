@@ -41,7 +41,7 @@ pub fn DatePickerBasicDemo(#[props(default)] zh: bool) -> Element {
       },
       div { class: "grid max-w-xs gap-2",
         Label { r#for: "date-picker-basic-trigger", if zh { "截止日期" } else { "Due date" } }
-        DatePickerTrigger {
+        DatePickerTrigger { class: "px-2",
           if let Some(date) = selected() {
             DatePickerValue { "{date.year}-{date.month:02}-{date.day:02}" }
           } else {

@@ -79,7 +79,7 @@ pub fn CalendarMonthDemo(#[props(default)] zh: bool) -> Element {
     }
     p { role: "status", class: "mt-3 text-sm text-muted-foreground tabular-nums",
       if zh { "已选日期：" } else { "Selected: " }
-      "{selected().year}-{selected().month:02}-{selected().day:02}"
+      span { class: "inline-block", "{selected().year}-{selected().month:02}-{selected().day:02}" }
     }
   }
 }

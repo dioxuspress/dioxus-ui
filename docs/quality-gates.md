@@ -860,6 +860,16 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+For month grids, run `npm run verify:site -- --webkit-search`.
+At 320 px, check both Calendar examples and open all three date
+dialogs in both languages. At 100% show the entire week and keep
+Touch triggers at least 44 px tall. At 200% fit seven days inside
+each dialog, let the meeting time wrap on its trigger and
+check text ranges for collisions, align weekdays with dates and
+keep the entire focused button visible on entry, End, three Left
+presses and Home. Close each popup with Escape and verify focus
+returns to its opener.
+
 For CalendarWheel, DateTimeWheel and TimePicker, run
 `npm run verify:site -- --navigation --webkit-search`. Measure the
 selected row against its highlight in all eleven columns at normal

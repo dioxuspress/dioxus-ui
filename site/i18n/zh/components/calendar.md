@@ -75,7 +75,9 @@ rsx! {
 
 ## 无障碍说明
 
-开发版在默认根字号下，触控模式的日期按钮高 44px。含边框、内边距和六个间隔的日历需要 358px 才能放下七个 44px 宽的按钮。空间不足时，按钮随列宽收窄，避免相邻日期重叠，星期标题也会居中对齐。使用 0.11.0 时，可在触控模式下给 `CalendarDay` 传入 `w-11 min-w-0 max-w-full justify-self-center`，给 `CalendarHeadCell` 传入 `max-w-full justify-self-center`。更新源码副本后请重新构建 Tailwind。
+开发版在默认根字号下，触控模式的日期按钮高 44px。含边框、内边距和六个间隔的日历需要 358px 才能放下七个 44px 宽的按钮。空间不足时，按钮随列宽收窄。当网格放不下七个 1.125rem 宽的日期和六个 4px 间隔时，星期标题和日期一起横向滚动。日期获得焦点时，网格会滚动到能看全按钮的位置。自定义类名时请保留网格滚动。年月下拉框可用 `flex flex-wrap` 包裹，分别加上 `flex-auto`，空间不足时就能分行显示。
+
+使用 0.11.0 时，可在触控模式下给 `CalendarDay` 传入 `w-11 min-w-0 max-w-full justify-self-center`，给 `CalendarHeadCell` 传入 `max-w-full justify-self-center`。更新源码副本后请重新构建 Tailwind。
 
 `Calendar` 暴露了 `grid`、`row`、`columnheader` 和 `gridcell` 角色。选中与禁用状态分别渲染 `aria-selected` 和 `aria-disabled`；今日、非当月日期以及区间状态仅渲染 `data-today`、`data-outside-month` 和 `data-range`。启用键盘管理的日期单元格采用漫游 `tabindex`（roving tabindex），并使 DOM 焦点跟随聚焦日期同步移动。左右方向键遵循视觉上的左右方向，暂未实现从右到左（RTL）镜像翻转。
 

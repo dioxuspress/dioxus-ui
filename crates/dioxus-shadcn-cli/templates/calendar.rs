@@ -24,17 +24,18 @@ pub enum CalendarNavDirection {
 }
 
 const CALENDAR_BASE_CLASS: &str =
-  "w-fit max-w-full rounded-md border border-border bg-background p-3 text-foreground";
-const CALENDAR_HEADER_BASE_CLASS: &str = "mb-3 flex items-center justify-between gap-2";
+  "w-fit min-w-0 max-w-full rounded-md border border-border bg-background p-[min(0.75rem,12px)] text-foreground";
+const CALENDAR_HEADER_BASE_CLASS: &str = "mb-3 flex flex-wrap items-center justify-between gap-2";
 const CALENDAR_CAPTION_BASE_CLASS: &str = "text-sm font-medium";
-const CALENDAR_NAV_BASE_CLASS: &str = "flex items-center gap-1";
+const CALENDAR_NAV_BASE_CLASS: &str = "flex max-w-full items-center gap-1";
 const CALENDAR_NAV_BUTTON_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const CALENDAR_GRID_BASE_CLASS: &str = "grid gap-1";
-const CALENDAR_HEAD_BASE_CLASS: &str = "grid grid-cols-7 gap-1";
+// Reserve 1.125rem per date and six 4px gaps. Scroll headings and weeks together.
+const CALENDAR_GRID_BASE_CLASS: &str = "relative -m-[2px] grid grid-cols-[minmax(calc(7*1.125rem_+_24px),auto)] gap-1 overflow-x-auto scroll-p-[2px] p-[2px]";
+const CALENDAR_HEAD_BASE_CLASS: &str = "grid grid-cols-7 gap-[4px]";
 const CALENDAR_HEAD_CELL_BASE_CLASS: &str =
   "flex h-8 w-8 max-w-full justify-self-center items-center justify-center text-xs font-medium text-muted-foreground";
 const CALENDAR_BODY_BASE_CLASS: &str = "grid gap-1";
-const CALENDAR_ROW_BASE_CLASS: &str = "grid grid-cols-7 gap-1";
+const CALENDAR_ROW_BASE_CLASS: &str = "grid grid-cols-7 gap-[4px]";
 const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 max-w-full justify-self-center items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_DAY_SELECTED_CLASS: &str =
   "bg-primary text-primary-foreground hover:bg-primary/90";
@@ -363,6 +364,19 @@ pub fn CalendarDay(
       tabindex: keyboard_managed.then_some(if focused { "0" } else { "-1" }),
       "data-dxui-autofocus": (keyboard_managed && focused).then_some("true"),
       onmounted: move |event| mounted.set(Some(event.data())),
+      onfocus: move |_| {
+        // Native focus can leave a partially visible day clipped at the edge.
+        if let Some(element) = mounted.peek().clone() {
+          spawn(async move {
+            use dioxus::html::{ScrollBehavior, ScrollLogicalPosition, ScrollToOptions};
+            let _ = element.scroll_to_with_options(ScrollToOptions {
+              behavior: ScrollBehavior::Instant,
+              horizontal: ScrollLogicalPosition::Nearest,
+              vertical: ScrollLogicalPosition::Nearest,
+            }).await;
+          });
+        }
+      },
       onkeydown: move |event| {
         let key_move = calendar_key_move(&event.key(), event.modifiers().shift());
         if let (Some(handler), Some(key_move)) = (on_key_move, key_move) {

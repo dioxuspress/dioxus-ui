@@ -642,6 +642,76 @@ async function checkTreeNavigation(page) {
   await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
 }
 
+async function checkMonthReflow(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const lang of ["en", "zh"]) {
+    for (const slug of ["calendar", "date-picker", "date-time-picker"]) {
+      const article = await visit(page, "/components/" + slug + "?lang=" + lang);
+      const examples = article.locator("[data-site-example-preview]").filter({ has: page.locator("[data-date]") });
+      await expect(examples).toHaveCount(slug === "date-time-picker" ? 1 : 2);
+      for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
+        await button.click();
+      }
+      for (const size of [100, 200]) {
+        await page.evaluate((size) => { document.documentElement.style.fontSize = size + "%"; }, size);
+        for (const example of await examples.all()) {
+          const trigger = example.locator("[aria-haspopup=dialog]");
+          if (slug !== "calendar") {
+            if (size === 100) assert.ok((await trigger.boundingBox()).height >= 44);
+            await trigger.press("Enter");
+          }
+          const grid = example.getByRole("grid");
+          await expect(grid).toBeVisible();
+          const issues = await grid.evaluate((node, size) => {
+            const headers = [...node.querySelectorAll("[role=columnheader]")];
+            const days = [...node.querySelectorAll("[data-date]")];
+            const failures = [];
+            if (days.length !== 42 || headers.length !== 7) failures.push("incomplete month");
+            const dialog = node.closest('[role=dialog]');
+            if ((size === 100 || dialog) && node.scrollWidth > node.clientWidth) failures.push("week clipped");
+            let previous;
+            for (const [i, day] of days.entries()) {
+              const rect = day.getBoundingClientRect();
+              const head = headers[i % 7].getBoundingClientRect();
+              if (Math.abs(head.x + head.width / 2 - rect.x - rect.width / 2) > 1) failures.push("misaligned");
+              // The sr-only prefix is a separate node. Measure just the visible number.
+              const range = new Range();
+              range.selectNodeContents([...day.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()));
+              const text = range.getBoundingClientRect();
+              if (i % 7 && text.left < previous.right) failures.push(day.dataset.date + " overlaps");
+              previous = text;
+            }
+            return failures;
+          }, size);
+          assert.deepEqual(issues, [], `${slug} ${lang} at ${size}%`);
+          if (size === 200) {
+            const stop = grid.locator('[tabindex="0"]');
+            if (slug === "calendar") await stop.focus();
+            await expect(stop).toBeFocused();
+            await expect(stop).toBeInViewport({ ratio: 0.99 });
+            for (const [key, date] of [["End", 17], ["ArrowLeft", 16], ["ArrowLeft", 15], ["ArrowLeft", 14], ["Home", 11]]) {
+              await page.keyboard.press(key);
+              await expect(stop).toHaveAttribute("data-date", "2026-10-" + date);
+              await expect(stop).toBeFocused();
+              await expect(stop).toBeInViewport({ ratio: 0.99 });
+            }
+          }
+          if (slug !== "calendar") {
+            await page.keyboard.press("Escape");
+            await expect(trigger).toBeFocused();
+            const value = trigger.locator("[data-placeholder]");
+            if (await value.count()) {
+              assert.ok(await value.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight),
+                "Keep the picker value readable");
+            }
+          }
+        }
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    }
+  }
+}
+
 async function checkWheelPositions(page) {
   await page.setViewportSize({ width: 1024, height: 768 });
   for (const [slug, count] of [["calendar", 3], ["date-time-picker", 8]]) {
@@ -1602,6 +1672,7 @@ async function checkSearch(browser) {
   await checkTreeTargets(page);
   await checkSkeletonLayout(page);
   await checkStepsLayout(page);
+  await checkMonthReflow(page);
   await checkWheelPositions(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command?lang=en");

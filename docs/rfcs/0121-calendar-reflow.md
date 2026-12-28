@@ -49,3 +49,22 @@ their columns, group boundaries, dialog and document width. Keep
 the [wheel alignment tests](0120-wheel-selection.md). Check the
 crate and CLI copy, standalone examples, CSP and optimized Pages.
 Separate findings for published 0.11.0 from this local change.
+
+## Month results
+
+The 10rem trial fit only six days inside the date dialogs. The
+widest two-digit number at 200% is 34.33 px and the widest heading
+is 34.41 px. Seven 1.125rem tracks with six 4 px gaps need 276 px.
+Capping padding at 12 px leaves exactly that much room in the
+bordered date calendars and 278 px in the meeting calendar.
+All three show seven days at 320 px, even with double text. In
+the narrower inline previews the scroll area follows the focused
+day. The page and caption stay in place horizontally.
+
+The first acceptance run failed on all 23 overlapping pairs.
+A separate check caught a 40 px Touch trigger after allowing
+the meeting time to wrap. Keeping the density minimum restored
+44 px. Both browsers now pass all five grids in both languages
+with normal and enlarged text, including movement to both edges
+and Escape in each dialog. The control fixtures passed in both
+installation modes under strict CSP.
