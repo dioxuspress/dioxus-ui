@@ -545,6 +545,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0125: Tabs reflow](docs/rfcs/0125-tabs.md)
 - [RFC 0126: Hover 3D reflow and motion](docs/rfcs/0126-hover-3d.md)
 - [RFC 0127: Scroll Area reflow and keyboard focus](docs/rfcs/0127-scroll-area.md)
+- [RFC 0128: Timeline reflow](docs/rfcs/0128-timeline.md)
 
 ## Verification Shortcuts
 

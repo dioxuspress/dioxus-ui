@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M272).
-- Next: No active tasks remain in M272. See the
-  [M273 candidate](docs/roadmap.md#next-candidate-for-m273).
+- Active plan: 0 of 2 tasks complete (M273).
+- Next: M273.1
+- Previous plan: 2 of 2 tasks complete (M272).
 - Previous plan: 2 of 2 tasks complete (M271).
 - Previous plan: 2 of 2 tasks complete (M270).
 - Previous plan: 2 of 2 tasks complete (M269).
@@ -59,6 +59,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M273 Timeline reflow
+
+Follow [RFC 0128](docs/rfcs/0128-timeline.md) from
+`e8223997` and the [completion criteria](#completion-criteria).
+
+- TODO M273.1 Keep Timeline dates, descriptions and markers aligned.
+  - Check narrow and wide lists, long text, RTL, class overrides and the CLI copy.
+- TODO M273.2 Localize the three Timeline examples and verify both install modes.
+  - Check date semantics, names, connectors, reflow, page navigation and Pages.
 
 ### M272 Scroll Area reflow and keyboard focus
 
