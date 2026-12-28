@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M269).
-- Next: M269.2
+- Active plan: 2 of 2 tasks complete (M269).
+- Next: No active tasks remain in M269. See the
+  [M270 candidate](docs/roadmap.md#next-candidate-for-m270).
 - Previous plan: 2 of 2 tasks complete (M268).
 - Previous plan: 2 of 2 tasks complete (M267).
 - Previous plan: 2 of 2 tasks complete (M266).
@@ -67,8 +68,12 @@ Follow [RFC 0124](docs/rfcs/0124-stat.md) from
     passed the [RFC checks](docs/rfcs/0124-stat.md#component-results).
     Workspace tests, Clippy, generated fixtures, class merging,
     `npm run verify`, hydration and 59 strict CSP fixtures passed.
-- TODO M269.2 Localize the three Stat examples and wire up every action.
+- DONE M269.2 Localize the three Stat examples and wire up every action.
   - Check complete values, language changes, Touch and both install modes.
+  - DONE (`57f3fe30`). All three examples passed local and published
+    installs in both modes. The [browser checks](docs/rfcs/0124-stat.md#measurements)
+    covered 120 layouts and 120 taps. Both languages now fit
+    at 320 px with double text. See the [Tabs baseline](docs/roadmap.md#next-candidate-for-m270).
 
 ### M268 Color and number fields
 
