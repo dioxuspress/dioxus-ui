@@ -2,7 +2,7 @@
 //! and arrow-key focus that moves the selection.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 use dioxus_shadcn_primitives::{
   FocusMove, NavigationOrientation, RovingFocusItem, RovingFocusState,
 };
@@ -100,6 +100,8 @@ pub fn RadioGroup(
   #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
+  // Direct 16 px items need 28 px between them for centered 44 px targets.
+  let class = if use_density() == UiDensity::Touch { with_density("gap-7", &class) } else { class };
   let class = radio_group_class(orientation, &class);
   let change = use_callback(move |next: Option<String>| {
     if let (Some(handler), Some(next)) = (on_value_change, next) {
@@ -180,6 +182,27 @@ mod tests {
       RadioGroupItem { value: "sm", "aria-label": "Small" }
       RadioGroupItem { value: "lg", "aria-label": "Large" }
     }
+  }
+
+  #[test]
+  fn touch_spaces_direct_items_unless_the_app_sets_the_gap() {
+    use crate::{DensityProvider, UiDensity};
+
+    fn app() -> Element {
+      rsx! {
+        RadioGroup { {sizes()} }
+        DensityProvider { density: UiDensity::Compact, RadioGroup { {sizes()} } }
+        DensityProvider { density: UiDensity::Touch,
+          RadioGroup { {sizes()} }
+          RadioGroup { orientation: NavigationOrientation::Horizontal, {sizes()} }
+          RadioGroup { class: "gap-3", {sizes()} }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("gap-7").count(), 2, "{html}");
+    assert_eq!(html.matches("gap-2").count(), 2, "{html}");
+    assert_eq!(html.matches("gap-3").count(), 1, "{html}");
   }
 
   #[test]

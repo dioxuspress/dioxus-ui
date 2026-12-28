@@ -74,8 +74,12 @@ rsx! {
   trigger opens it.
 - The list is placed on `side` (default `Bottom`) with `align` (default
   `Start`) and `side_offset` (default `4`), flipping and shifting like
-  Popover. The list is at least as wide as its trigger, and at least 8rem (see
+  Popover. The list normally covers the trigger width and at least 8rem (see
   [RFC 0046](../rfcs/0046-listbox-width-follows-trigger.md)).
+- In development builds the viewport takes priority. The list leaves
+  an 8 px margin, wraps long options and scrolls vertically up to a
+  height of 24rem. Home and End reveal options inside the list.
+  Refresh `select.rs` and `listbox.rs` in source copies and rebuild Tailwind.
 - Focus stays on the trigger. The selected option, or the first enabled one,
   is highlighted with `data-highlighted` and referenced by the trigger's
   `aria-activedescendant`. ArrowDown and ArrowUp move between enabled options
@@ -113,16 +117,32 @@ rsx! {
 Escape and outside interactions still close it (see
 [RFC 0062](../rfcs/0062-multi-select.md)).
 
+The multiple example shows the count on the trigger. A wrapping
+description lists every selected language. Toggle an option again to
+remove it. Changing the site language keeps the chosen IDs.
+
 The Web renderer is covered by `npm run verify:runtime-interactions` and the
 Desktop renderer by `npm run verify:desktop-interactions`, and the iOS
 Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 `npm run verify:android-interactions`.
+
+## Raised fields
+
+With the development components and stylesheet, put
+`data-dxui-surface="raised"` on a wrapper.
+SelectTrigger matches Input at 32 px under `UiDensity::Compact`.
+The list items keep their own spacing.
+
+`SelectContent` uses the control radius and a deeper shadow.
 
 ## Accessibility Notes
 
 The trigger uses select-only combobox semantics with `aria-haspopup="listbox"`
 and `aria-activedescendant`; content uses listbox and option semantics. Apps
 provide a visible or programmatic label for the trigger.
+`SelectSeparator` draws a decorative line. In development builds it is
+hidden from assistive technology so the list contains only options and
+groups.
 
 The listbox renders `id="{trigger id}-content"` and takes the trigger's name
 through `aria-labelledby`, and the trigger points `aria-controls` at it; a

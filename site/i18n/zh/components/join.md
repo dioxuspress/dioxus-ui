@@ -7,13 +7,22 @@
 
 ```rust
 rsx! {
-  Join { orientation: JoinOrientation::Horizontal,
-    Input { placeholder: "搜索组件..." }
-    Button { "搜索" }
+  Join {
+    Input { class: "h-auto min-w-0", "aria-label": "搜索 Rust 包", placeholder: "搜索 Rust 包" }
+    Button { r#type: "submit", "搜索" }
   }
 }
 ```
 
+把这段代码放在表单中，并为用到的控件一并安装 `button`、`input` 和 `join`。
+在横排示例中，按回车或点击搜索可查询四个本地示例包。提交空白查询可恢复两页结果。
+在竖排示例中，选择「浮层」，输入 `dia` 查找 `Dialog`。点击清空后可以直接继续输入。
+
 ## 无障碍说明
 
-`Join` 仅负责相邻控件的布局与圆角拼接，并通过 `focus-visible:z-10` 确保键盘聚焦时的外轮廓不会被相邻边框遮挡。
+`Join` 负责布局。为一组相关按钮设置带名称的 `role="group"`，并给输入框单独命名。
+Tab 键按 DOM 顺序移动，获得焦点的控件会显示在相邻控件上方，避免焦点环被遮挡。
+
+开发版在接缝处保留前一项的边框。横向拼接跟随文字方向，纵向拼接移除后续项的上边框。
+从 0.11.0 升级时，每处接缝最多多占 1 像素。已复制源码的项目请更新 `join.rs` 并重新构建 Tailwind。
+为拼接的 Input 添加 `class: "min-w-0 h-auto"`，输入框就能随可用宽度收窄，并与触控按钮等高。

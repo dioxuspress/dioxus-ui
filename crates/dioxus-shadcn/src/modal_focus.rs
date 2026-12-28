@@ -45,6 +45,14 @@ export async function run(dioxus) {
     delete root.dataset.dxuiScrollRestore;
   };
   const previous = document.activeElement;
+  const restoreFocus = () => {
+    // Focus still inside the hidden scope, or already blurred to the body, goes
+    // back; focus anywhere else was moved on purpose, such as by an outside click,
+    // and stays there.
+    const active = document.activeElement;
+    const focusLeft = active !== null && active !== document.body && !scope.contains(active);
+    if (!focusLeft && previous instanceof HTMLElement && previous.isConnected) previous.focus();
+  };
   const selector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
   // Roving grids keep inactive items at tabindex -1; they are not Tab stops.
   const focusables = () =>
@@ -79,11 +87,16 @@ export async function run(dioxus) {
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (!scope.isConnected || scope.hidden) {
     if (listenEscape) document.removeEventListener("keydown", onDocumentKeyDown);
+    // A closing button can take focus before the initial focus frame.
+    restoreFocus();
     return;
   }
   if (locksScroll) lockScroll();
   scope.addEventListener("keydown", onKeyDown);
-  (scope.querySelector("[data-dxui-autofocus]") ?? focusables()[0] ?? scope).focus();
+  // A user may have reached a control during the opening frame.
+  if (!scope.contains(document.activeElement)) {
+    (scope.querySelector("[data-dxui-autofocus]") ?? focusables()[0] ?? scope).focus();
+  }
   await new Promise((resolve) => {
     const observer = new MutationObserver(() => {
       if (!scope.isConnected || scope.hidden) {
@@ -96,12 +109,7 @@ export async function run(dioxus) {
   scope.removeEventListener("keydown", onKeyDown);
   if (listenEscape) document.removeEventListener("keydown", onDocumentKeyDown);
   if (locksScroll) unlockScroll();
-  // Focus still inside the hidden scope, or already blurred to the body, goes
-  // back; focus anywhere else was moved on purpose, such as by an outside click,
-  // and stays there.
-  const active = document.activeElement;
-  const focusLeft = active !== null && active !== document.body && !scope.contains(active);
-  if (!focusLeft && previous instanceof HTMLElement && previous.isConnected) previous.focus();
+  restoreFocus();
 }
 "#
 );

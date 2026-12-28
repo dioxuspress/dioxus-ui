@@ -1752,6 +1752,7 @@ dependencies = [
  "pulldown-cmark",
  "wasm-bindgen",
  "wasm-bindgen-futures",
+ "web-sys",
 ]
 
 [[package]]

@@ -1,7 +1,7 @@
 # Chart
 
-Chart provides source-copy friendly SVG composition parts for simple line, bar,
-and area charts.
+Chart combines SVG series, legends and data tables for line, area,
+bar, pie and donut charts.
 
 ## Source Copy
 
@@ -46,6 +46,8 @@ value, and a color, as shares of their total, from the top and clockwise:
 
 ```rust
 ChartSvg { view_box: chart_view_box(200.0, 200.0), title_id: "traffic-title", description_id: "traffic-description",
+  ChartTitle { id: "traffic-title", "Traffic sources" }
+  ChartDescription { id: "traffic-description", "Visits from direct links and search." }
   ChartPieSeries {
     inner_radius: 60.0,
     slices: vec![
@@ -67,6 +69,26 @@ finite draw nothing. `ChartColorToken::Chart1` to `Chart5` read the
 does not scan in crate mode; `CHART_COLOR_CLASSES` spells its classes out in
 this crate so they are generated.
 
+### Months and units
+
+`chart_fallback_rows` uses each point's numeric coordinates. For
+categories, set `x_label` to the month and `y_label` to a formatted
+value from your data. Keep bar offsets in the plot. For example,
+April's desktop and mobile bars sit at 2.86 and 3.14, but both rows
+say `Apr`. Choosing April shows `32k` and `24k` sessions. Clear hides
+the reading and leaves the table available.
+
+The line and donut examples only need `chart`. The month buttons
+also use `button`. Select a language before copying the example
+to include the matching entry point.
+
+### Narrow tables
+
+The next release lets `ChartFallbackTable` wrap long labels and
+aligns values at the inline end. It keeps a native table with one
+row header per point. Refresh `chart.rs` and rebuild Tailwind for
+source copies. With 0.11.0, add `class: "wrap-anywhere"` to the
+table to allow long labels to break.
 
 ## Accessibility Notes
 

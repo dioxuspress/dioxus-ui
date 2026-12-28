@@ -2,6 +2,7 @@ use dioxus::prelude::*;
 
 use crate::components::ui::button::Button;
 use crate::components::ui::card::{Card, CardContent, CardHeader, CardTitle};
+use crate::components::ui::density::{density_control_class, use_density};
 use crate::components::ui::field::{Field, FieldError, FieldLabel};
 use crate::components::ui::input::Input;
 use crate::components::ui::label::Label;
@@ -55,6 +56,7 @@ pub fn CheckoutBlock(#[props(default)] on_place_order: Option<EventHandler<Order
   let mut cvc = use_signal(String::new);
   let mut submitted = use_signal(|| false);
   let mut placed = use_signal(|| false);
+  let shipping_row = density_control_class(use_density());
 
   let subtotal: u32 = ITEMS.iter().map(|(_, quantity, cents)| quantity * cents).sum();
   let shipping_cents =
@@ -255,7 +257,7 @@ pub fn CheckoutBlock(#[props(default)] on_place_order: Option<EventHandler<Order
                   value: shipping(),
                   on_value_change: move |value| shipping.set(value),
                   for (id, label, cents) in SHIPPING {
-                    div { key: "{id}", class: "flex items-center gap-2",
+                    div { key: "{id}", class: "flex items-center gap-2 {shipping_row}",
                       RadioGroupItem { id: "checkout-shipping-{id}", value: id }
                       Label { class: "flex-1", r#for: "checkout-shipping-{id}", "{label}" }
                       span { class: "text-sm text-muted-foreground",

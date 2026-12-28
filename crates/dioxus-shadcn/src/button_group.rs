@@ -16,7 +16,7 @@ pub enum ButtonGroupOrientation {
 
 const BUTTON_GROUP_BASE_CLASS: &str = "inline-flex items-stretch";
 const BUTTON_GROUP_GAP_CLASS: &str = "gap-1";
-const BUTTON_GROUP_ATTACHED_HORIZONTAL_CLASS: &str = "gap-0 [&>button:not(:first-child)]:rounded-l-none [&>button:not(:first-child)]:border-l-0 [&>button:not(:last-child)]:rounded-r-none";
+const BUTTON_GROUP_ATTACHED_HORIZONTAL_CLASS: &str = "gap-0 [&>button:not(:first-child)]:rounded-s-none [&>button:not(:first-child)]:border-s-0 [&>button:not(:last-child)]:rounded-e-none";
 const BUTTON_GROUP_ATTACHED_VERTICAL_CLASS: &str = "gap-0 [&>button:not(:first-child)]:rounded-t-none [&>button:not(:first-child)]:border-t-0 [&>button:not(:last-child)]:rounded-b-none";
 const BUTTON_GROUP_ITEM_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
@@ -152,7 +152,9 @@ mod tests {
 
     assert!(actual.contains(BUTTON_GROUP_BASE_CLASS));
     assert!(actual.contains("flex-row"));
-    assert!(actual.contains(BUTTON_GROUP_ATTACHED_HORIZONTAL_CLASS));
+    assert!(actual.contains("border-s-0"));
+    assert!(actual.contains("rounded-s-none"));
+    assert!(actual.contains("rounded-e-none"));
     assert!(actual.ends_with("w-full"));
   }
 
@@ -163,6 +165,10 @@ mod tests {
     assert!(actual.contains("flex-col"));
     assert!(actual.contains(BUTTON_GROUP_GAP_CLASS));
     assert!(actual.ends_with("items-start"));
+    assert!(!actual.contains("border-"));
+    let attached = button_group_class(ButtonGroupOrientation::Vertical, true, "");
+    assert!(attached.contains("border-t-0"));
+    assert!(!attached.contains("border-s-0"));
   }
 
   #[test]

@@ -6,7 +6,7 @@ use dioxus_shadcn_core::{classes, merge_classes};
 use dioxus_shadcn_primitives::NavigationOrientation;
 
 use crate::choice::{Choice, use_choice};
-use crate::density::{density_control_class, use_density, with_density};
+use crate::density::{density_control_class, density_hit_area_class, use_density};
 use crate::root_state::use_root_context;
 use crate::roving_group::use_roving_group;
 
@@ -127,8 +127,11 @@ pub fn ToggleGroupItem(
 ) -> Element {
   let context = use_root_context::<ToggleGroupContext>("ToggleGroupItem", "ToggleGroup");
   let pressed = context.pressed.chosen().contains(&value);
-  let class =
-    toggle_group_item_class(pressed, &with_density(density_control_class(use_density()), &class));
+  // Rounded corners cut into the 44 px square when the label is short.
+  let density = use_density();
+  let target =
+    classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = toggle_group_item_class(pressed, &merge_classes(target, &class));
 
   rsx! {
     button {

@@ -4,7 +4,7 @@ use super::choice::{Choice, use_choice};
 use super::root_state::use_root_context;
 use super::roving_group::use_roving_group;
 use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, use_density, with_density};
+use super::density::{density_control_class, density_hit_area_class, use_density};
 use dioxus::prelude::*;
 
 /// Axis used for arrow-key navigation in composite widgets.
@@ -133,7 +133,10 @@ pub fn ToggleGroupItem(
 ) -> Element {
   let context = use_root_context::<ToggleGroupContext>("ToggleGroupItem", "ToggleGroup");
   let pressed = context.pressed.chosen().contains(&value);
-  let class = toggle_group_item_class(pressed, &with_density(density_control_class(use_density()), &class));
+  // Rounded corners cut into the 44 px square when the label is short.
+  let density = use_density();
+  let target = classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = toggle_group_item_class(pressed, &merge_classes(target, &class));
 
   rsx! {
     button {

@@ -69,6 +69,8 @@ For a runnable example, open [Dialog](https://ui.dioxuspress.dev/components/dial
 choose **Crate** or **Source copy**, then expand **Dependencies** under
 the form. Copy the setup, the Code tab and the Web entry point for that
 example. Its button, input and label are optional for a bare Dialog.
+On the development branch, the Chinese Web entry uses
+`DialogFormDemo { zh: true }`. Omit `zh` to use English.
 
 ### Source-Copy Mode
 
@@ -242,10 +244,13 @@ div { "data-dxui-surface": "raised",
 }
 ```
 
-Button, Badge, Card, Input, Switch and Dialog opt in together. Remove the
-attribute to restore the original finish. Existing stylesheets keep their
+Button, Badge, Card, Input, Switch, Dialog, Textarea, NativeSelect, Select
+and Combobox share this scope. It also styles [popup and modal panels](docs/rfcs/0094-overlay-appearance-and-motion.md#m238),
+including menus, pickers, Drawer and Sheet. Remove the attribute to
+restore the original finish. Existing stylesheets keep their
 defaults. In the raised scope, `UiDensity::Compact` uses 32 px for medium
-buttons, icon buttons and inputs. Touch buttons are at least 48 px square.
+buttons, icon buttons and single-line fields, including selection triggers.
+Touch buttons are at least 48 px square.
 To try the new look, copy the `Optional raised surfaces` block
 from [the current input](examples/web-demo/assets/preview.css) into your
 Tailwind input, refresh any copied components and rebuild CSS. `dxui init`
@@ -253,7 +258,7 @@ preserves existing token edits. See [RFC 0089](docs/rfcs/0089-control-behavior-a
 
 #### Motion preferences (development version)
 
-Button, Switch, Dialog, TextRotate, Swap, Carousel, Hover3D, Skeleton,
+Button, Switch, Dialog, AlertDialog, Drawer, Sheet, TextRotate, Swap, Carousel, Hover3D, Skeleton,
 Spinner, Loading and Sonner honor system reduced motion. To stop their
 effects in one section, set `data-dxui-motion="off"` on an ancestor.
 Status labels, keyboard actions and the app's clock remain available.
@@ -371,6 +376,13 @@ format!("bg-{}-500", color)
 
 ## Component Site
 
+On the development site, open **Theming** to compare the 33 presets
+on one editable form. Try the draft in a bottom Drawer or a side Sheet.
+Choose corners, density, finish and motion, then copy the theme command and
+Rust component for your installation mode. Turn off **Raised** and
+**Reduce motion** for 0.11.0. [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+describes the component versions and browser checks.
+
 `site/` is a Dioxus Web app that browses the catalog in the manner of the
 shadcn/ui site: a sidebar grouped by category, a page per component with its
 install commands and live examples (each with a Preview and a Code tab
@@ -390,11 +402,9 @@ the registry, catalog, or theme presets, run `npm run site:catalog`. The release
 when either generated file is stale, and `npm run verify:site` checks every
 route in a browser.
 
-Every push to `main` deploys the site to
-<https://ui.dioxuspress.dev/> through `.github/workflows/pages.yml`:
-`npm run site:pages` copies
-`index.html` to each route and to `404.html`, since GitHub Pages serves files
-only.
+On each push to `main`, `.github/workflows/pages.yml` builds and checks
+the site for <https://ui.dioxuspress.dev/>. `npm run site:pages` writes
+a static introduction for each route and a separate `404.html`.
 
 ## Documentation
 
@@ -502,6 +512,43 @@ only.
 - [RFC 0089: Control Behavior, Density and Visual Design](docs/rfcs/0089-control-behavior-and-visual-design.md)
 - [RFC 0090: Motion and Component Lifecycle](docs/rfcs/0090-motion-and-lifecycle.md)
 - [RFC 0091: Find, Try and Install on the Component Site](docs/rfcs/0091-component-site.md)
+- [RFC 0092: A Visual Catalog for Dioxus Components](docs/rfcs/0092-site-showcase.md)
+- [RFC 0093: Raised Fields and a Local Theme Preview](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+- [RFC 0094: Overlay Appearance and Motion](docs/rfcs/0094-overlay-appearance-and-motion.md)
+- [RFC 0095: Bilingual Overlay Examples](docs/rfcs/0095-bilingual-overlay-examples.md)
+- [RFC 0096: Bilingual Data Examples](docs/rfcs/0096-bilingual-data-examples.md)
+- [RFC 0097: Bilingual Forms and Tabs](docs/rfcs/0097-bilingual-forms-and-tabs.md)
+- [RFC 0098: Bilingual Fields](docs/rfcs/0098-bilingual-fields.md)
+- [RFC 0099: Bilingual Choices](docs/rfcs/0099-bilingual-choices.md)
+- [RFC 0100: Bilingual Carousel](docs/rfcs/0100-bilingual-carousel.md)
+- [RFC 0101: Bilingual Calendar](docs/rfcs/0101-bilingual-calendar.md)
+- [RFC 0102: Joined Controls](docs/rfcs/0102-joined-controls.md)
+- [RFC 0103: Bilingual Button Examples](docs/rfcs/0103-bilingual-button.md)
+- [RFC 0104: Bilingual Toggle Examples](docs/rfcs/0104-bilingual-toggle.md)
+- [RFC 0105: Theme picker and canvas toolbar](docs/rfcs/0105-theme-picker-and-toolbar.md)
+- [RFC 0106: Command input and install palette](docs/rfcs/0106-command-input-and-install-palette.md)
+- [RFC 0107: Select and Menu](docs/rfcs/0107-select-and-menu.md)
+- [RFC 0108: Combobox](docs/rfcs/0108-combobox.md)
+- [RFC 0109: Dropdown](docs/rfcs/0109-dropdown.md)
+- [RFC 0110: Menubar](docs/rfcs/0110-menubar.md)
+- [RFC 0111: Context Menu](docs/rfcs/0111-context-menu.md)
+- [RFC 0112: Popover](docs/rfcs/0112-popover.md)
+- [RFC 0113: Hover Card](docs/rfcs/0113-hover-card.md)
+- [RFC 0114: Tooltip](docs/rfcs/0114-tooltip.md)
+- [RFC 0115: Breadcrumb](docs/rfcs/0115-breadcrumb.md)
+- [RFC 0116: Rating](docs/rfcs/0116-rating.md)
+- [RFC 0117: Tree](docs/rfcs/0117-tree.md)
+- [RFC 0118: Skeleton](docs/rfcs/0118-skeleton.md)
+- [RFC 0119: Steps](docs/rfcs/0119-steps.md)
+- [RFC 0120: Wheel selection](docs/rfcs/0120-wheel-selection.md)
+- [RFC 0121: Calendar reflow](docs/rfcs/0121-calendar-reflow.md)
+- [RFC 0122: Chart labels and reflow](docs/rfcs/0122-charts.md)
+- [RFC 0123: Color and number fields](docs/rfcs/0123-picker-fields.md)
+- [RFC 0124: Stat layout and actions](docs/rfcs/0124-stat.md)
+- [RFC 0125: Tabs reflow](docs/rfcs/0125-tabs.md)
+- [RFC 0126: Hover 3D reflow and motion](docs/rfcs/0126-hover-3d.md)
+- [RFC 0127: Scroll Area reflow and keyboard focus](docs/rfcs/0127-scroll-area.md)
+- [RFC 0128: Timeline reflow](docs/rfcs/0128-timeline.md)
 
 ## Verification Shortcuts
 

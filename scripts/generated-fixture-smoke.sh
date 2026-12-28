@@ -113,10 +113,11 @@ pub mod calendar_month;
 pub mod components;
 RS
 
-# The Calendar page's month example builds from the copied calendar with only
-# its import path changed: the month grid helpers come with `dxui add calendar`.
-sed 's/^use dioxus_shadcn::{/use crate::components::ui::calendar::{/' \
-  site/src/examples/calendar_month.rs > "${fixture_root}/src/calendar_month.rs"
+# Exercise the same calendar and density imports as the site's copy button.
+node --input-type=module > "${fixture_root}/src/calendar_month.rs" <<'JS'
+import { sourceCopies } from "./scripts/docs-catalog-builder.mjs";
+process.stdout.write(sourceCopies().examples.find(({ module }) => module === "calendar_month").body);
+JS
 
 # The fixture declares the crates the `script` helper uses (RFC 0080), so
 # `dxui add` names none of them.

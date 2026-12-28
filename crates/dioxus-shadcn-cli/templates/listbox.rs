@@ -22,12 +22,11 @@ export async function run(dioxus) {
   const anchor = anchorId ? document.getElementById(anchorId) : null;
   const previous = document.activeElement;
   const isMenu = mode === "menu";
-  const jumps = mode !== "combobox";
+  const button = mode === "select" || (mode === "combobox" && anchor instanceof HTMLButtonElement);
   // Space and typeahead are for modes where no input takes the typing.
-  const searchesByKey = mode === "select" || isMenu;
-  // Command goes back to the first option when the query changes.
-  const resetsOnInput = mode === "command";
-  const alwaysOpen = mode === "command";
+  const searchesByKey = button || isMenu;
+  const isCommand = mode === "command";
+  const jumps = searchesByKey || isCommand;
   const itemSelector = isMenu
     ? '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
     : '[role="option"]';
@@ -39,12 +38,19 @@ export async function run(dioxus) {
   const opensSubmenu = (option) => isMenu && option?.getAttribute("aria-haspopup") === "menu";
   const enabled = (option) =>
     option.dataset.disabled !== "true" && option.getAttribute("aria-disabled") !== "true";
+  let nextId = 0;
   const options = () => {
     const all = Array.from(listbox.querySelectorAll(itemSelector)).filter(owns);
-    all.forEach((option, index) => {
-      if (!option.id) option.id = `${scopeId}-option-${index}`;
+    for (const option of all) {
+      // Keyed rows retain IDs across filtering and reopening. Their new
+      // position can be the old position of another row.
+      if (!option.id) {
+        let id;
+        do id = `${scopeId}-option-${nextId++}`; while (document.getElementById(id));
+        option.id = id;
+      }
       if (isMenu && !option.hasAttribute("tabindex")) option.tabIndex = -1;
-    });
+    }
     return all.filter(enabled);
   };
   let highlighted = null;
@@ -53,22 +59,21 @@ export async function run(dioxus) {
     highlighted = option;
     if (option) {
       option.dataset.highlighted = "";
-      if (isMenu) {
-        // The menu may still be in normal flow before placement makes it fixed;
-        // scrolling the page then would move it away from its anchor point.
-        option.focus({ preventScroll: true });
-        // Reveal a keyboard target inside a tall menu without scrolling
-        // the page or a parent menu before this level has been placed.
-        if (listbox.scrollHeight > listbox.clientHeight) {
-          const top = listbox.getBoundingClientRect().top + listbox.clientTop;
-          const item = option.getBoundingClientRect();
-          if (item.top < top) listbox.scrollTop += item.top - top;
-          else if (item.bottom > top + listbox.clientHeight) listbox.scrollTop += item.bottom - top - listbox.clientHeight;
-        }
-      } else {
-        option.scrollIntoView({ block: "nearest" });
-        if (anchor) anchor.setAttribute("aria-activedescendant", option.id);
+      // A popup can still be in normal flow before placement. An inline
+      // Command can mount below the fold. Reveal only within their lists.
+      if (isMenu) option.focus({ preventScroll: true });
+      const panel = isMenu ? listbox : option.closest('[role="listbox"]');
+      if (panel && panel.scrollHeight > panel.clientHeight) {
+        // Rects include CSS zoom. scrollTop uses unscaled layout pixels.
+        const rect = panel.getBoundingClientRect();
+        const scale = rect.height / panel.offsetHeight || 1;
+        const top = rect.top + panel.clientTop * scale;
+        const bottom = top + panel.clientHeight * scale;
+        const item = option.getBoundingClientRect();
+        if (item.top < top) panel.scrollTop -= Math.ceil((top - item.top) / scale);
+        else if (item.bottom > bottom) panel.scrollTop += Math.ceil((item.bottom - bottom) / scale);
       }
+      if (!isMenu && anchor) anchor.setAttribute("aria-activedescendant", option.id);
     } else if (anchor && !isMenu) {
       anchor.removeAttribute("aria-activedescendant");
     }
@@ -176,6 +181,10 @@ export async function run(dioxus) {
     return option && owns(option) ? option : null;
   };
   const onPointerMove = (event) => {
+    // WebKit can report a mouse move with no samples when scrolling under
+    // a stationary cursor. Keep keyboard focus until the mouse moves.
+    if (isMenu && event.isTrusted && event.pointerType === "mouse" &&
+        !event.movementX && !event.movementY && event.getCoalescedEvents?.().length === 0) return;
     const option = optionFrom(event.target);
     if (option && option !== highlighted) highlight(option);
     if (opensSubmenu(option) && option.getAttribute("aria-expanded") !== "true") {
@@ -196,7 +205,10 @@ export async function run(dioxus) {
   // Keep focus where the keys are read (the anchor, or the highlighted menu
   // item) when the pointer presses inside.
   // Preventing pointerdown also suppresses the tap-generated click in WebKit.
-  const onMouseDown = (event) => event.preventDefault();
+  const onMouseDown = (event) => {
+    // Command contains its own input. Keep native focus and text selection.
+    if (!isCommand || event.target !== anchor) event.preventDefault();
+  };
   const onClick = (event) => {
     const option = itemFrom(event.target);
     if (!opensSubmenu(option)) choose(option);
@@ -217,9 +229,9 @@ export async function run(dioxus) {
   // open, so a hidden ancestor (a closed Dialog, Popover, or tab) only pauses
   // it: it keeps no highlight while hidden and starts over when shown.
   const hidden = () => listbox.closest("[hidden]") !== null;
-  const closed = () => !listbox.isConnected || (!alwaysOpen && hidden());
+  const closed = () => !listbox.isConnected || (!isCommand && hidden());
   let wasHidden = false;
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver((records) => {
     if (closed()) return finish();
     const isHidden = hidden();
     const shown = wasHidden && !isHidden;
@@ -233,35 +245,51 @@ export async function run(dioxus) {
       highlight(initial());
     } else if (highlighted && !options().includes(highlighted)) {
       highlight(initial());
-    } else if (alwaysOpen && !highlighted) {
+    } else if (mode === "combobox" && highlighted && records.some(({ target }) => listbox.contains(target))) {
+      // Filtering can move a surviving row beyond the visible part of the list.
+      highlight(highlighted);
+    } else if (isCommand && !highlighted) {
       // Results can arrive after the change that took the reset, as from a
       // debounced server search; Command highlights them when they do.
       const first = initial();
       if (first) highlight(first);
     }
   });
+  const pointerOpened = isSubmenu && anchor !== null && "dxuiPointerOpen" in anchor.dataset;
+  if (anchor) delete anchor.dataset.dxuiPointerOpen;
+  // Hover skips initial(), but the forward arrow still needs focusable items.
+  if (pointerOpened) options();
   if (keySource) keySource.addEventListener("keydown", onKeyDown);
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (closed()) {
     if (keySource) keySource.removeEventListener("keydown", onKeyDown);
     return;
   }
-  const pointerOpened = isSubmenu && anchor !== null && "dxuiPointerOpen" in anchor.dataset;
-  if (anchor) delete anchor.dataset.dxuiPointerOpen;
   wasHidden = hidden();
-  if (!pointerOpened && !wasHidden) highlight(initial());
+  // WebKit may focus the trigger's container on click. Leave focus
+  // alone if the user has already moved to another control.
+  if (button && anchor && previous === document.activeElement && previous?.contains(anchor)) {
+    anchor.focus({ preventScroll: true });
+  }
+  // Keep any choice reached by a key before the first animation frame.
+  if (!wasHidden) highlight(highlighted || (pointerOpened ? optionFrom(document.activeElement) : initial()));
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "data-disabled", "aria-disabled"] });
-  if (resetsOnInput && anchor) anchor.addEventListener("input", onInput);
+  if (isCommand && anchor) anchor.addEventListener("input", onInput);
   listbox.addEventListener("pointermove", onPointerMove);
   listbox.addEventListener("mousedown", onMouseDown);
+  // WebKit can focus the button's container before click, dismissing
+  // the menu just in time for the same click to reopen it.
+  const menuButton = isMenu && anchor instanceof HTMLButtonElement ? anchor : null;
+  menuButton?.addEventListener("mousedown", onMouseDown);
   listbox.addEventListener("click", onClick);
   if (isMenu) listbox.addEventListener("focusin", onFocusIn);
   await ended;
   observer.disconnect();
   if (keySource) keySource.removeEventListener("keydown", onKeyDown);
-  if (resetsOnInput && anchor) anchor.removeEventListener("input", onInput);
+  if (isCommand && anchor) anchor.removeEventListener("input", onInput);
   listbox.removeEventListener("pointermove", onPointerMove);
   listbox.removeEventListener("mousedown", onMouseDown);
+  menuButton?.removeEventListener("mousedown", onMouseDown);
   listbox.removeEventListener("click", onClick);
   if (isMenu) listbox.removeEventListener("focusin", onFocusIn);
   highlight(null);
@@ -287,7 +315,7 @@ pub(crate) enum ListboxMode {
   /// Select: starts on the selected option, handles Home, End, Space, and
   /// typeahead.
   Select,
-  /// Combobox: starts without a highlight and leaves typing to the input.
+  /// Combobox: starts without a highlight. Only the button uses typeahead.
   Combobox,
   /// Command: like Select for Home and End, but leaves typing to the input
   /// and goes back to the first option when the query changes.

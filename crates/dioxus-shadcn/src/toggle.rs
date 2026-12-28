@@ -1,6 +1,6 @@
 //! Toggle: a controlled pressed button for compact commands and formatting
 //! controls.
-use crate::density::{density_control_class, use_density, with_density};
+use crate::density::{density_control_class, density_hit_area_class, use_density};
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
@@ -80,12 +80,11 @@ pub fn Toggle(
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let class = toggle_class(
-    variant,
-    size,
-    pressed,
-    &with_density(density_control_class(use_density()), &class),
-  );
+  // Rounded corners cut into the 44 px square when the label is short.
+  let density = use_density();
+  let target =
+    classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = toggle_class(variant, size, pressed, &merge_classes(target, &class));
 
   rsx! {
     button {

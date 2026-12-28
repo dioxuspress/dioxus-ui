@@ -62,6 +62,10 @@ See [RFC 0072](../rfcs/0072-menu-and-mockup.md).
 Unlike `Dropdown` or `Menubar`, Menu has no `role="menu"`; it is a list of
 links, read and moved through like any other list, with Tab.
 
+The documentation example uses local buttons to show a CLI command.
+Selecting an item changes the command without executing it. Collapsing
+the group or changing the site language keeps the selected guide.
+
 ## Accessibility Notes
 
 Put the menu in a `nav` with an `aria-label`. The active link or button has

@@ -93,7 +93,10 @@ fn Effects() -> Element {
 #[component]
 fn Layers() -> Element {
   use dioxus_shadcn::{
-    Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle, DialogTrigger,
+    AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogOverlay, AlertDialogTitle,
+    AlertDialogTrigger, Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle,
+    DialogTrigger, Drawer, DrawerClose, DrawerContent, DrawerOverlay, DrawerTitle, DrawerTrigger,
+    Sheet, SheetClose, SheetContent, SheetOverlay, SheetSide, SheetSize, SheetTitle, SheetTrigger,
   };
   rsx! {
     main { class: "p-8",
@@ -110,6 +113,40 @@ fn Layers() -> Element {
               DialogTitle { "Leave this page?" }
               DialogClose { "Keep editing" }
               Link { to: Route::Settings {}, "Leave" }
+            }
+          }
+        }
+      }
+      div { id: "panels", class: "grid gap-4", "data-dxui-surface": "raised",
+        section {
+          AlertDialog {
+            AlertDialogTrigger { "Delete draft" }
+            AlertDialogOverlay {}
+            AlertDialogContent {
+              AlertDialogTitle { "Delete draft?" }
+              AlertDialogCancel { "Cancel" }
+            }
+          }
+        }
+        section {
+          Drawer {
+            DrawerTrigger { "Preview" }
+            DrawerOverlay {}
+            DrawerContent {
+              DrawerTitle { "Review changes" }
+              DrawerClose { "Close" }
+            }
+          }
+        }
+        for side in [SheetSide::Left, SheetSide::Right, SheetSide::Top, SheetSide::Bottom] {
+          section { key: "{side:?}",
+            Sheet {
+              SheetTrigger { "Open {side:?}" }
+              SheetOverlay {}
+              SheetContent { side, size: if side == SheetSide::Right { SheetSize::Md } else { SheetSize::Sm },
+                SheetTitle { "Filters" }
+                SheetClose { "Close" }
+              }
             }
           }
         }

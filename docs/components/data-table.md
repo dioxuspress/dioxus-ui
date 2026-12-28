@@ -60,5 +60,10 @@ Sorted headers map to `aria-sort`, selected rows map to `data-selected`, hidden
 cells use `hidden`, and loading content uses `role="status"`. Filtering,
 keyboard shortcuts, async loading, and virtualization remain app-owned.
 
+`DataTableSelectedCount` displays an English sentence. For a translated
+count, render a paragraph with `role="status"` and `text-sm text-muted-foreground`.
+Keep selection by row ID. If filtering hides selected rows, count them
+against the full dataset, as in the first example.
+
 `DataTableRow` changes color immediately when the system requests reduced
 motion or an ancestor sets `data-dxui-motion="off"`.

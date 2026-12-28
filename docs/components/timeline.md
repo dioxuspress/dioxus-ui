@@ -35,20 +35,28 @@ rsx! {
     TimelineItem {
       TimelineTime { datetime: "2026-10-05", "Oct 5" }
       TimelineMarker {}
-      TimelineContent { "Published 0.1.0" }
+      TimelineContent { "Published the field guide" }
     }
   }
 }
 ```
 
-`TimelineOrientation::Vertical`, the default, puts the time beside the
-marker; `Horizontal` puts it above and the content below. The connector runs
-between markers only. `TimelineMarker` draws a primary dot without children;
-pass an icon to replace it, and a class such as `text-success` to color it.
+`TimelineOrientation::Vertical` puts the date beside the marker by
+default. Use `Horizontal` for a few short milestones with dates above
+the markers and labels below. The line joins adjacent markers. Pass
+an icon to `TimelineMarker` to replace the dot. A 1 rem icon fits the
+marker column. Use `text-success` for a completed event.
+
+In the development version, lists narrower than 24 em show the date
+above its description in both orientations. The layout follows the
+list width, including inside sidebars. Version 0.11.0 keeps the
+requested orientation at every width. To update a source copy, review
+custom flex and grid classes, refresh `timeline.rs` and rebuild Tailwind.
 
 ## Accessibility Notes
 
-`Timeline` is an `ol` and each item an `li`, so assistive technology reads
-the events in order with their count. `TimelineTime` is a `time` element;
-pass `datetime`. The marker is `aria-hidden`, so put any state it shows in
-the content text too (see [RFC 0059](../rfcs/0059-display-components.md)).
+`Timeline` renders an `ol` with one `li` per event. Use `aria_label`
+to distinguish multiple lists. Give `TimelineTime` a machine-readable
+`datetime` and a visible date or time in the reader's language. Omit
+it for undated entries. The marker is `aria-hidden`, so put the
+status in the text too (see [RFC 0059](../rfcs/0059-display-components.md)).

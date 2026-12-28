@@ -30,7 +30,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["toggl
 
 `ToggleGroup` owns which items are pressed
 ([RFC 0077](../rfcs/0077-component-owned-state.md)). In the default single
-mode one item is pressed, named by `default_value` or, to control it,
+mode at most one item is pressed, named by `default_value` or, to control it,
 `value`; the empty string means none. `on_value_change` hears every change,
 including `""` when the pressed item is released:
 
@@ -61,6 +61,10 @@ pressed, and the group takes `values`, `default_values`, and
 
 The Web renderer is covered by `npm run verify:runtime-interactions`.
 
+For a narrow container, pass `class: "max-w-full flex-wrap"` to the
+horizontal group. Arrow keys still follow the order of enabled items
+across lines. Keep values stable when translating their labels.
+
 ## Accessibility Notes
 
 Toggle Group renders `role="group"` and items render buttons with
@@ -72,3 +76,8 @@ direction (see [RFC 0025](../rfcs/0025-right-to-left-arrow-mirroring.md)).
 `aria-labelledby` (see [RFC 0040](../rfcs/0040-composite-widget-names.md)).
 The group reports its orientation as `data-orientation` only, since
 `role="group"` does not support `aria-orientation`.
+
+In the development version, Touch reserves a centered 44 px square
+on each button with `::after`. Apply custom decorations to a child to
+preserve the hit area. On 0.11.0, give short labels extra width so the
+rounded corners clear the target.

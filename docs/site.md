@@ -9,20 +9,54 @@ source. [The build script](../site/build.rs) renders both English and Chinese
 component and block references from Markdown. [The Pages writer](../scripts/site-pages.mjs)
 links the stylesheet, preloads WASM and adds a title, summary and links to each route.
 
+On the home page, change an email preference, try a theme swatch and
+open the example source. **Browse components** jumps to the visual catalog.
+Choose a category or switch to the compact list. Each diagram is one
+link to the working example. When adding a component, add its diagram in
+[gallery.rs](../site/src/gallery.rs) and check both layouts with
+`npm run verify:site -- --navigation`. See [RFC 0092](rfcs/0092-site-showcase.md).
+
+On **Theming**, edit the project name, visibility and description, then
+compare presets, density, corners and the raised finish. Choose a name in
+the swatch catalog to return to the form with that palette. Choose **Drawer**
+or **Sheet** from the menu beside **Preview project** to open the draft at
+the bottom or on the right. **Edit project** and Escape both return to the
+form. **Reduce motion** turns off transitions inside the preview. A system
+preference for less motion also applies when this switch is off.
+**Reset appearance** restores Nord, default density, automatic corners,
+the raised finish, the bottom panel and system motion preferences
+without clearing your text. The example keeps its state only while the
+page is mounted. The header controls the site's saved preference separately.
+
+Under **Use in your project**, choose **Crate** or **Source copy**.
+For 0.11.0, switch off **Raised** and **Reduce motion**. The Rust wrapper
+exports the appearance settings. Panel choice and drafts stay local.
+Start in an initialized app. For
+source copies the example expects the standard `components::ui` layout
+and a component with density support such as Input. Run the copied
+`dxui theme add` command. Save the Rust sample to `src/theme.rs`,
+declare `mod theme;` at the crate root and rebuild Tailwind. For example,
+wrap a section of the app in `rsx! { theme::ProjectTheme { Settings {} } }`.
+See [RFC 0093](rfcs/0093-raised-fields-and-theme-preview.md) and
+[RFC 0094](rfcs/0094-overlay-appearance-and-motion.md).
+
 Press Ctrl+K or Cmd+K to find components, blocks or examples in either
 language. The first live example opens above the installation reference.
-Switch the card to Code or expand its setup to get matching dependencies
-and the Web entry point for the selected install mode and density. See
+Choose **Crate** or **Source copy** once at the top. This choice follows
+you across examples and component pages during client navigation. Each
+example has its own density where applicable. Switch to Code or open
+Dependencies to get the matching source, manifest and Web entry point. See
 [RFC 0087](rfcs/0087-installable-examples.md) for per-example installs and
 [RFC 0091](rfcs/0091-component-site.md) for site usability, static pages and
-browser verification. The [task log](../TODOs.md#active-plan) covers M229,
-M230, M234 and M235. The milestone notes below describe earlier iterations.
+browser verification. The [task log](../TODOs.md#active-plan) records
+the latest checks. The milestone notes below describe earlier iterations.
 
 ## Keyboard and narrow screens
 
 Press Tab once for **Skip to content** or **跳到正文**. Enter moves focus
-to the main article without changing the route. The catalog scrolls
-independently to the current page. On phones the menu holds the links to
+to the main article without changing the route. On guides, blocks and
+component pages the sidebar scrolls independently to the current link.
+On phones the menu holds the links to
 DioxusPress, GitHub and all blocks. Theme and language stay in the header.
 
 Each code sample has a toolbar above its scroll area. Copy always takes
@@ -44,8 +78,17 @@ page slug and title in `examples!`. Include only extra component slugs,
 sorted and unique. For example, the rename form needs three additions.
 
 ```rust
-dialog_form => DialogFormDemo, "dialog", "Form in a dialog", ["button", "input", "label"];
+dialog_form => DialogFormDemo(zh), "dialog", "Form in a dialog", ["button", "input", "label"];
 ```
+
+Mark a bilingual demo with `(zh)` and declare `#[props(default)] zh: bool`
+on its component. The preview receives the site language. Web entries use
+`DialogFormDemo {}` in English and `DialogFormDemo { zh: true }` in Chinese.
+Store user data and selection state independently of labels so switching
+language preserves edits. See [RFC 0095](rfcs/0095-bilingual-overlay-examples.md).
+For sortable tables, key rows by ID and translate the status derived
+from those IDs. The [data demos](rfcs/0096-bilingual-data-examples.md)
+also show how to keep actions reachable on narrow screens.
 
 The first feature is always the page component. The bare component keeps
 its own dependency graph. In the live example, expand **Dependencies**

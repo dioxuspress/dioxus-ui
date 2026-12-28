@@ -34,3 +34,8 @@ app-owned. Pair grouped inputs with `Label`; use text or `aria-hidden` for
 decorative addons as appropriate. `InputGroupAction` renders a native button
 that takes `onclick` and passes through other attributes; icon-only actions
 need an `aria-label` from the app.
+
+In the example, pressing Clear empties the search box and disables
+the button. The handler uses `onmounted` and `set_focus(true)` to return
+focus to the input so you can type again immediately. The handle field
+reserves `taken` locally and removes its error as you edit.

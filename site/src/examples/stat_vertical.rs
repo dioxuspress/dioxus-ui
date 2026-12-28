@@ -1,26 +1,24 @@
 use dioxus::prelude::*;
-use dioxus_shadcn::{
-  Stat, StatDescription, StatGroup, StatGroupOrientation, StatTitle, StatValue,
-};
+use dioxus_shadcn::{Stat, StatDescription, StatGroup, StatGroupOrientation, StatTitle, StatValue};
 
 #[component]
-pub fn StatVerticalDemo() -> Element {
+pub fn StatVerticalDemo(#[props(default)] zh: bool) -> Element {
   rsx! {
     StatGroup { orientation: StatGroupOrientation::Vertical, class: "w-full max-w-xs",
       Stat {
-        StatTitle { "Active nodes" }
+        StatTitle { if zh { "活跃节点" } else { "Active nodes" } }
         StatValue { "48" }
-        StatDescription { "Across 4 edge regions" }
+        StatDescription { if zh { "分布在 4 个区域" } else { "Across 4 edge regions" } }
       }
       Stat {
-        StatTitle { "Median build time" }
+        StatTitle { if zh { "构建耗时" } else { "Median build time" } }
         StatValue { "14.2s" }
-        StatDescription { "-3.8s after workspace cache" }
+        StatDescription { if zh { "中位数缩短 3.8 秒" } else { "3.8s faster with caching" } }
       }
       Stat {
-        StatTitle { "Error budget left" }
+        StatTitle { if zh { "剩余错误预算" } else { "Error budget left" } }
         StatValue { "99.4%" }
-        StatDescription { "30-day rolling SLO" }
+        StatDescription { if zh { "近 30 天" } else { "Last 30 days" } }
       }
     }
   }

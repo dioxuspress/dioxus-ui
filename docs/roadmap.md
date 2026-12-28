@@ -1,9 +1,557 @@
 # Roadmap
 
+## Overlays and motion
+
+[M238 and M239](rfcs/0094-overlay-appearance-and-motion.md) extend the
+raised treatment to anchored popups and modal panels. The theme guide
+lets readers compare the same draft in a Drawer or Sheet with motion
+enabled or disabled.
+
+## Bilingual overlay examples
+
+[M240](rfcs/0095-bilingual-overlay-examples.md) covers the nine Dialog,
+AlertDialog, Drawer and Sheet examples. Readers can switch languages
+without losing the project name or filters. Both installation modes
+include a Web entry that follows the chosen language.
+
+For the baseline, visit all component pages in English, switch to Chinese
+and compare the mounted examples by `data-example-module`. All 182 titles
+changed. In 143 previews at least one visible control, link, label,
+placeholder or accessible label kept the same string containing three
+consecutive Latin letters. This count includes identifiers and sample
+data. Review the actual strings before treating them as translation gaps.
+The M240 build brought that count down to 134. The nine changed previews
+match the nine targeted modules. Opening panels and exercising their
+controls is a separate part of the [navigation check](quality-gates.md#ci-plan).
+
+## Bilingual data examples
+
+[M241](rfcs/0096-bilingual-data-examples.md) covers the two DataTable,
+three Table and three Empty demos. Switch languages after filtering,
+selecting, hiding columns or changing pages. The previews keep those
+choices. The invoice total and member actions fit at 320 px. The
+regional metrics table scrolls independently. All three Empty actions
+are local and reversible.
+
+## Bilingual forms and tabs
+
+[M242](rfcs/0097-bilingual-forms-and-tabs.md) covers two Textarea,
+three Input and three Tabs demos. The feedback form counts Unicode
+scalar values after trimming. The Web email example follows browser
+validity and requires a dotted domain. Try changing languages after
+entering text, revealing the sample key or switching a tab. The example
+repository now describes Atlas and shows the badge and its source.
+
+## Bilingual fields
+
+[M243](rfcs/0098-bilingual-fields.md) covers Field, Label, Validator,
+InputGroup and InputOtp. Switch languages while editing a username,
+an email address or a partial code. Correct the invalid email to see
+the hint change, or clear the component search and immediately type
+another query. The six code slots share the width of one native input.
+
+## Bilingual choices
+
+[M244](rfcs/0099-bilingual-choices.md) covers both Checkbox demos, all
+three RadioGroup demos and both Switch demos. Change the language while
+the checkbox is mixed, a plan is selected or optional channels are off.
+The examples keep their state. In Touch, the default radio grid leaves
+a 28 px gap between 16 px items. Checkout also reserves room around
+Standard and Express. See the [reproduction](rfcs/0099-bilingual-choices.md#checkout-reproduction-and-result)
+for existing source copies.
+
+## Bilingual Carousel
+
+[M245](rfcs/0100-bilingual-carousel.md) covers both slide examples.
+Select Touch and click the first two dots at 320 px. Each now selects
+its own slide. The horizontal example places arrows over the view and
+gives the dots their own row. The vertical example loops through keyboard
+tips. Both preserve the slide when switching languages or density.
+See the [Carousel guide](components/carousel.md#accessibility-notes) for
+spacing in published 0.11.0 projects.
+
+## Bilingual Calendar and pickers
+
+[M246](rfcs/0101-bilingual-calendar.md) covers both Calendar grids, both
+Date Pickers and both Date Time Pickers. Select Touch at 320 px. The
+days narrow to fit seven columns. Try the edges of a day, move across
+a month with the keyboard and switch languages. The selection survives
+browsing. The wheel keeps the last drag step after release. Short
+dialogs scroll internally so Reset and Done stay reachable.
+
+The recipes include the sizing for 0.11.0. The fixes for stale keyboard
+requests and drag release require the development calendar or an updated
+source copy. Review [the calendar guide](components/calendar.md#accessibility-notes)
+before updating a copy.
+
+## Joined controls
+
+[M247](rfcs/0102-joined-controls.md) covers both Join demos and Button
+Group. Search for a crate, switch pages, or filter a component category.
+Switch language while editing. The submitted results and draft stay
+separate. The alignment preview supports undo and redo. Join keeps
+adjacent targets separate, and both components place the outside
+corners correctly in right-to-left layouts.
+
+## Bilingual Button
+
+[M248](rfcs/0103-bilingual-button.md) shows the Rust variant and size
+after each press. The three plus buttons share a count. In the icon
+example, add tasks or start a new project. Download exports the current
+draft, including unsaved changes. Save changes keeps a snapshot in
+the preview until the example unmounts. Switching languages during a
+save preserves the project and task count.
+
+## Bilingual Toggle
+
+[M249](rfcs/0104-bilingual-toggle.md) applies formatting and alignment
+to preview text and reports selected sizes. Switch languages with
+several formats active or clear them all. Try moving across wrapped
+rows with the arrow keys. The library keeps short Touch labels
+clickable at the rounded corners.
+
+## Theme picker and toolbar
+
+[M250](rfcs/0105-theme-picker-and-toolbar.md) lets the copied theme
+picker run on its own. On the site it shares the header's controller.
+Try changing the grid, snapping the image and fitting the canvas in
+the Toolbar example. Switch languages, undo a change and create a
+different one to clear Redo.
+
+## Command input and install palette
+
+[M251](rfcs/0106-command-input-and-install-palette.md) restores native
+input focus and scrolls the results inside their list. Search in
+English or Chinese, choose an item and change languages. Open the
+dialog to copy one component's install command or all three components
+for that example. Ctrl or Cmd + K still opens site search outside
+editors and modal dialogs.
+
+## Select and Menu
+
+[M252](rfcs/0107-select-and-menu.md) keeps Select choices reachable
+on short screens. Try End after a click, change languages with several
+options selected, or choose a city in Native Select. The documentation
+Menu shows the command for the selected guide even when its group is
+closed. Tab and Shift+Tab move between available buttons.
+
+## Combobox
+
+[M253](rfcs/0108-combobox.md) covers framework search and grouped
+models in both languages. Try filtering with `y`, highlighting Yew
+and clearing the text. The option stays visible and the active ID
+still identifies it. The model button supports prefix search while
+the framework input keeps native text editing.
+
+## Dropdown
+
+[M254](rfcs/0109-dropdown.md) covers both menu levels, long labels
+and right-to-left check marks. In Actions, share Atlas with the team,
+pin it and switch languages. Remove and restore the project to check
+its settings. In View, move the panel to the right and turn on the
+minimap. Press Ctrl+/ with focus on View to toggle the status bar.
+
+## Menubar
+
+[M255](rfcs/0110-menubar.md) keeps Touch triggers inside the bar.
+At 320 × 380 with 200% text, the editor wraps to two rows and the
+page fits at 320 px. Try adding a line, hiding line numbers with
+Ctrl+/ and switching languages. Open Orbit in the workspace and
+change Layout to Grid. Reset returns to Atlas in List view.
+
+## Context Menu
+
+[M256](rfcs/0111-context-menu.md) gives both previews a visible
+menu button. Right-click the file, create a copy and star the
+original. Open the landscape with Shift+F10, change its light and
+zoom in. Switch languages to check the file and landscape together.
+Both examples use only the `context-menu` feature.
+
+## Popover
+
+[M257](rfcs/0112-popover.md) keeps the panel within an 8 px
+viewport inset and follows changes in its size. Resize the column
+or filter the campaign list. Compare a live edit with a draft
+that takes effect on Apply. Switch languages to check the results.
+
+## Hover Card
+
+[M258](rfcs/0113-hover-card.md) keeps the profile and its link
+in view. Hover or focus the link, then try Project details on a
+touchscreen. The same bilingual description works without a
+second component feature. The first tap on the link navigates.
+
+## Tooltip
+
+[M259](rfcs/0114-tooltip.md) keeps a narrow tooltip clear of its
+button and preserves existing descriptions. Try copying the guide
+link, changing the borders or using B, I, U and M while a formatting
+button has focus. The keycaps stay visible without hover.
+
+## Breadcrumb
+
+[M260](rfcs/0115-breadcrumb.md) gives each trail a name and links
+to real parent pages. Switch languages, visit the catalog or follow
+the Files link. The paths work in a standalone app. Try a long
+file name and increase the text size at 320 px. Check the component
+heading as well as the previews.
+
+### M261 baseline
+
+Start with Rating. At 320 px, switch to Chinese and select Touch.
+In Chrome 159 and WebKit 26.5 the ten-star row uses 286 px of a
+262 px preview. Check the nine hit points for each radio in both
+rows. 39 of 135 points miss their intended control. With 200%
+root text the document needs 609 px at default density or 629 px
+in Touch. Check native keyboard selection, translated score names,
+read-only averages and the two independently controlled scores.
+Repeat with both installation methods.
+
+## Rating
+
+[M261](rfcs/0116-rating.md) separates Touch targets and keeps the
+five- and ten-point ratings independent. Try pressing the bottom
+corner of star five, moving to six with ArrowDown and switching
+languages. The Web example needs only the `rating` feature.
+
+### M262 baseline
+
+Start with Tree. In Chrome 159 and WebKit 26.5 at 320 px the
+32 px main.rs row hits src and components at 21 px above and
+below its center. The demo has no density selector. At 200% text
+the preview needs 512 px in a 206 px column and the document
+reaches 569 px. Setting only `max-width: 100%` on the tree still
+leaves the grid that wide. A composing ArrowDown moves focus to
+components and cancels the event. Check expansion, selection,
+typeahead, long paths and translated names in both Web installs.
+
+## Tree
+
+[M262](rfcs/0117-tree.md) gives Touch rows and arrows separate
+targets. Try opening a folder with its arrow, selecting a file with
+Space and closing all folders. The path stays visible. Expand all
+and press Tab to return to the selected file. The example uses
+`tree` and `button`. Installing Tree alone still takes just `tree`.
+
+### M263 baseline
+
+Start with Skeleton. At 320 px and 200% root text, both browsers
+report a 562 px document. The profile placeholder needs 416 px in
+a 206 px column and the avatar shrinks to zero. The list needs
+505 px. The table has its own scroller but eight placeholders
+overlap adjacent columns even at normal text size. Check all three
+layouts, the English loading names currently shown in Chinese,
+reduced motion and motion off, and both standalone installs.
+
+## Skeleton
+
+[M263](rfcs/0118-skeleton.md) fits all 35 shapes within the preview.
+Switch the profile from loading to ready, change languages and return
+to loading. The profile keeps its height. The other two examples
+use only `skeleton`. All three include motion overrides for 0.11.0.
+On a muted background, the old fill disappears in all 33 presets.
+Use `bg-muted-foreground/20` on 0.11.0 to get the new default.
+
+### M264 baseline
+
+Start with Steps. At 320 px and 200% root text the document reaches
+541 px in Chrome 159 and WebKit 26.5. In a 206 px column, checkout,
+milestones and onboarding need 484, 277 and 476 px. With normal
+text and Touch, Continue grows to 48 px while the clickable stage
+labels stay 24 px tall. A hit 21 px above or below the center of
+Workspace misses it. Check the steps, actions, current step and
+completion text in Chinese, RTL, both orientations and both installs.
+
+In a browser experiment, wrapping the labels reduced the document
+width to 320 px but left two previews wider than their columns.
+With wrapping actions and the existing vertical orientation, all
+three fit. Measure each preview as well as the page.
+
+## Steps
+
+[M264](rfcs/0119-steps.md) keeps four numbers in one row and
+shows the current checkout label below them in tight columns.
+The milestone descriptions and onboarding buttons stack vertically.
+Switch language after choosing a stage. The selection persists
+and keyboard focus stays on Back or Next at either end of the list.
+
+### M265 baseline
+
+Start with the shared Calendar wheel. At 320 px and double text
+size, select 2027 using ArrowDown in the year column. Chrome 159
+and WebKit 26.5 show 2007 through 2013. The year, month and day
+centers for October 15, 2026 miss the selection line by 1,072,
+208 and 368 px. The minute in DateTimeWheel misses by 880 px.
+All eleven columns align at 16 px. The translation assumes 32 px
+rows and a 192 px column while both dimensions use rem.
+
+In both browsers a temporary change anchored the stack halfway
+down the column and translated it by the fraction of its own height
+up to the selected row's center. All eleven columns aligned at both
+sizes, with 5 px spacing and with a 152 px column. Test empty lists,
+month lengths, swipes and keyboard selection too. Check the page
+width separately. The Calendar document still needs 523 px at
+double text size. The two previews have 206 px each.
+
+## Wheel selection
+
+[M265](rfcs/0120-wheel-selection.md) centers the selected option in
+CalendarWheel, DateTimeWheel and TimePicker using the height of the
+rendered stack. Changing the font or spacing keeps the active row
+on the selection line. System reduced motion and local motion off
+both skip the transition.
+
+### M266 baseline
+
+Fit the month grid and wheel groups on narrow screens with enlarged
+text. In a 320 px viewport at double text size, the calendar day
+cells shrink to 15.4 px each, and the date wheel preview needs
+466 px in 206 px. Text ranges for 23 pairs of adjacent days in
+the first grid overlap in both languages and both engines. No pairs
+overlap at normal size. Check both Calendar examples, the DateTimePicker
+examples and the picker popups. Count collisions between numbers
+and verify keyboard focus stays visible as well as measuring document
+width. Keep the date and time groups legible and selectable.
+
+## Calendar reflow
+
+[M266](rfcs/0121-calendar-reflow.md) keeps weekday headings and dates
+aligned as the grid scrolls. All three dialogs show a full week at
+320 px with double text. The wheel groups keep the year, month and
+day on one line, with time on a separate line when needed. At double
+text the Calendar page width fell from 523 to 320 px and Date Time
+Picker from 473 to 320 px.
+
+### M267 baseline
+
+Check the three Chart examples at 320 px. At normal size each fits
+in 262 px. At double text, the donut is 384 px wide in 206 px and
+the grouped bar chart needs 443 px. In both languages and engines,
+bounding the donut and its companion grid alone still leaves a
+500 px document. The two data tables need 218 and 443 px. Temporarily
+hiding them after constraining the diagrams brings the page back to
+320 px. Keep the data available while fixing the layout.
+
+Compare the table values with the tooltips. The grouped bars use
+offset coordinates to position each series. Readers should see
+month names and units in both languages. Check both keyboard and
+touch, changing languages after choosing a month, the labels on
+the SVGs and readability of the total inside the donut.
+
+## Chart labels and reflow
+
+[M267](rfcs/0122-charts.md) pairs desktop and mobile values by
+month. Each selected reading matches its two rows, including after a
+language change. The donut moves its total below the ring when the
+center is too small. Both languages now fit 320 px at double text.
+
+### M268 baseline
+
+Check Color Picker and Number Input at 320 px. With normal text,
+both fit. At double text in Touch, Color Picker expands the page
+to 524 px in Chrome 159 and 526 px in WebKit 26.5. Setting the two
+outer grids to `minmax(0, 1fr)` brings the page back to 320 px but
+the 206 px preview still needs 241 px. The field for `#2563EB` has
+88 px for a value that needs 101 or 106 px. Check the whole hex
+value, including the leading hash, and the preset hit areas. Compare
+preview with commit, including a short hex value and invalid input.
+
+The English Number Input page needs 484 px at double text. The
+cart example fits its 206 px. The reference paragraph about `value`
+and `step` needs 452 px in 256 px. Allowing that paragraph to wrap
+anywhere brings the document to 320 px in both browsers. Check
+the two labels, distinct names for the step buttons, keyboard
+bounds and decimal steps. Try switching language mid-edit on both
+pages. Keep the published 0.11.0 example installation checks.
+
+## Color and number fields
+
+[M268](rfcs/0123-picker-fields.md) keeps all five field sizes inside
+206 px at double text. The two examples now fit on a 320 px screen
+and retain state across language changes. Compare the preview with
+the applied color, or change quantity and weight to see the total.
+The step buttons name their field and the reference lists each key
+separately.
+
+### M269 baseline
+
+Open Stat at 320 px in English and Chinese. In Chrome 159 and
+WebKit 26.5 the page fits at normal size and grows to 481 px at
+double text. The vertical example needs 424 px in a 206 px preview.
+Allowing its titles, values and descriptions to wrap brings the
+page back to 320 px, but leaves only 76 px for the numbers. Both
+`14.2s` and `99.4%` take three lines. Reducing inline padding to
+4% and removing the unused column gap leaves 188 px and both fit
+on one line. Check the layout both with and without a figure.
+
+Keep horizontal scrolling within the two horizontal groups.
+At double text they need 1057 and 964 px in 204 px. Check keyboard
+access and visibility of each individual stat. In the actions
+example, Enter changes the balance on Add $100. Usage and Withdraw
+have no handler. Give those controls local demo behavior and
+verify the three examples in both languages and install modes.
+
+## Stat layout and actions
+
+[M269](rfcs/0124-stat.md) bounds each stat to the list width.
+Use Tab and the arrow keys to read a horizontal list. A figure
+moves under the description when space is tight. The three
+examples now support English and Chinese. Open the usage details,
+add credits or simulate and undo a payout. The account exists
+only in the example.
+
+### M270 baseline
+
+The [Tabs plan](rfcs/0125-tabs.md) used the following measurements.
+
+Open Tabs in Touch at 320 px in Chrome 159 and WebKit 26.5. Both
+languages fit at normal text size. With double text, the English
+page needs 469 px and the Chinese page needs 337 px. The account
+strip needs 412 and 280 px in a 206 px preview. The English
+bordered strip needs 290 px. The vertical example fits.
+
+Limit lists to the available width, let their height follow
+the triggers, and allow the triggers and their text to wrap.
+That brought both pages to 320 px in a CSS trial. Check the
+selected indicator, long words, disabled Billing tab and keyboard
+order with wrapped rows. Preserve the account draft, password
+field and language switch. Check the three examples in both
+install modes.
+
+## Tabs reflow
+
+[M270](rfcs/0125-tabs.md) lets horizontal lists wrap. Select Touch
+and double the text size. Move from Account to Password with Right.
+Press it again to skip Billing and return to Account. The vertical
+list keeps its Up and Down keys. Try switching languages with both
+drafts filled in.
+
+### M271 baseline
+
+The [Hover 3D plan](rfcs/0126-hover-3d.md) used these measurements.
+
+Open Hover 3D at 320 px in Chrome 159 and WebKit 26.5. The examples
+stay in English on the Chinese page. At normal text size both fit.
+With double text, the page needs 441 px. The single card preview
+needs 384 px and the intensity comparison needs 239 px in 206 px.
+
+In a CSS trial, limiting the width and allowing line breaks made
+the page fit, but left 44 px for the first description. It took
+18 lines. Capping horizontal padding at 4% around the card and 6%
+in the body gave the description 165 px and reduced it to five
+lines. Check the tilted surface at each pointer zone, pointer exit,
+touch scrolling, reduced motion and the explicit motion opt-out.
+Localize both examples and check both installation paths.
+
+## Hover 3D reflow and motion
+
+[M271](rfcs/0126-hover-3d.md) shows the angle of each preset even
+when motion is off. Move to the corner of each card, then return to
+the center. Switch languages and double the text size. The cards
+stack when the comparison gets too narrow for three columns.
+
+### M272 baseline
+
+The [Scroll Area plan](rfcs/0127-scroll-area.md) used these measurements.
+
+Open Scroll Area at 320 px in Chrome 159 and WebKit 26.5. In both
+languages the Tags example fits at normal text size. Double the root
+font size. The example now needs 384 px in a 206 px preview, taking
+the document to 441 px. The title remains in English. The viewport
+has no accessible name and the decorative rail starts below it.
+
+Adding `max-w-full` to the root in a CSS trial brought the document
+back to 320 px. The list then had 204 px of inner width and no
+horizontal overflow. Pressing End scrolled the list by 1,880 px
+without moving the document. Check Home, PageDown, focus visibility
+and touch scrolling. Preserve deliberate horizontal scrolling in
+other layouts. Localize the example, name its viewport, review the
+decorative parts and check both installation modes.
+
+## Scroll Area reflow and keyboard focus
+
+[M272](rfcs/0127-scroll-area.md) keeps long lists within the frame.
+Press Tab to focus the version list, then End to see the last
+entry. Change languages and press Home. The title stays in view.
+Both installation modes now need only `scroll-area`. The
+[horizontal example](components/scroll-area.md#api-surface)
+shows how to scroll wide content with the arrow keys.
+
+### M273 baseline
+
+The [Timeline plan](rfcs/0128-timeline.md) used these measurements.
+
+Open Timeline at 320 px in Chrome 159 and WebKit 26.5. The three
+examples fit at normal size but remain in English on the Chinese
+page. Double the root text size. The page needs 438 px and the
+three previews need 347, 381 and 319 px in 206 px. The first
+vertical item in each gives its description zero width after
+laying out the date, marker and gaps.
+
+A CSS trial placing dates above descriptions and spanning the
+marker across both rows left 169 to 175 px for text. Letting the
+horizontal timeline scroll within its own frame brought the page
+back to 320 px. Compare that layout with stacking the steps.
+Keep dates readable and connectors aligned. Check keyboard and
+touch navigation, both writing directions, translated examples
+and both installation paths.
+
+## Timeline reflow
+
+[M273](rfcs/0128-timeline.md) aligns dates, dots and icons in
+both writing directions. In a list narrower than 24 em, dates
+move above the descriptions and horizontal milestones stack.
+Switch languages to read the guide releases, map updates and
+deployment log. Only the status cards add a Badge.
+
+### Next candidate for M274
+
+Open Join at 320 px with the default density and double the root
+font size. The English page needs 437 px in both Chrome 159 and
+WebKit 26.5. The Chinese page needs 380 and 379 px respectively.
+The first example's English pagination uses 372 px in a 206 px
+preview. In the second example the English filter input reports a
+`clientWidth` of just 10 px in Chrome and 58 px in WebKit.
+
+Try four 44 px pagination buttons, short arrows with full accessible
+names, wrapping package names and stacking each search field over
+its action. A CSS trial brought both pages back to 320 px and the
+filter to 140 px in Chrome and 188 px in WebKit. Check the shared
+edges, focus, target sizes and RTL arrow direction. Preserve the
+search, clear action and pagination on language and density changes.
+Verify both installation modes with 0.11.0.
+
+### Recheck at double text size
+
+Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
+after each group. At 320 px and 200% root text, 15 component pages
+still exceed the viewport in both languages. Four more do so in
+English. The groups use English document width in Chrome 159.
+WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
+
+| Languages affected | Width | Components, widest first |
+| --- | --- | --- |
+| Both | 400–499 px | Join, Card |
+| Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
+| English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
+
+## Fields and themes
+
+[M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
+opt-in finish to four more form components. The [theme guide](rfcs/0093-raised-fields-and-theme-preview.md)
+lets users compare presets on a live form and copy the selected settings.
+
+## Visual catalog after PR 41
+
+[M236](../TODOs.md#m236-site-showcase) gives the live settings preview
+the full home page, adds visual browsing for all 102 components and
+shares one install choice across examples. [RFC 0092](rfcs/0092-site-showcase.md)
+keeps the redesign inside the site and preserves per-example installation.
+
 ## Component experience after 0.10.1
 
 The planning baseline is `v0.10.1` on Dioxus 0.7. The development branch
-includes `v0.11.0` and the [M228–M235 changes](../TODOs.md#active-plan).
+includes `v0.11.0` and the [M228–M235 changes](../TODOs.md#m228-through-m235).
 Release numbers, a Dioxus upgrade and the 1.0 candidate schedule remain
 separate decisions.
 
@@ -98,8 +646,10 @@ at nine tap points each in both writing directions.
   before changing defaults. Partial utility overlaps and unclassified
   values still have [override limits](rfcs/0076-user-class-overrides.md).
 - The pinned `dx` 0.7.12 CLI reports a patch mismatch with Dioxus 0.7.10.
-  The tested builds exited successfully. The checks ran locally. Hosted
-  runner behavior and deployment to the live domain remain unverified.
+  The tested builds exited successfully. [Main CI](https://github.com/dioxuspress/dioxus-ui/actions/runs/52031510121)
+  and [Pages](https://github.com/dioxuspress/dioxus-ui/actions/runs/52031510124)
+  passed for `c2cc77b6`. The deployed site served Home and Dialog, returned
+  404 for a missing page and passed the Dialog and Chinese search smoke test.
 
 ### Migration and rollback
 

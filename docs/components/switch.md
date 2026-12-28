@@ -56,7 +56,10 @@ or a system request for reduced motion snaps the thumb to its final edge.
 The development version moves the checked thumb to the inline end in
 both directions. The three tracks stay 36 × 20, 44 × 24 and 52 × 28 CSS
 px in every density. Leave room around the track for its centered 44 px
-Touch target. A 52 px column fits all three sizes.
+Touch target. A 52 px column fits all three sizes. Center each switch
+in a row at least 32 px tall with a 12 px gap between rows. The
+settings example links each switch to its description and excludes
+required security alerts from the optional count.
 
 Use switch semantics for settings that take effect immediately. Use checkbox
 semantics instead when the value is submitted as part of a form.

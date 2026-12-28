@@ -10,7 +10,7 @@ use crate::script::{Script, component_script};
 component_script!(
   hover_open_script = r#"
 export async function run(dioxus) {
-  const [scopeId, openDelayMs, closeDelayMs, closeOnPress, describes] = await dioxus.recv();
+  const [scopeId, openDelayMs, closeDelayMs, closeOnPress] = await dioxus.recv();
   const root = document.querySelector(`[data-dxui-hover-open="${scopeId}"]`);
   if (!root) return;
   const part = (name) =>
@@ -56,7 +56,10 @@ export async function run(dioxus) {
     clearTimeout(openTimer);
     if (!isOpen()) return;
     clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => request(false), closeDelayMs);
+    closeTimer = setTimeout(() => {
+      // The mouse can leave while a keyboard user is still reading the card.
+      if (closeOnPress || !insideParts(document.activeElement)) request(false);
+    }, closeDelayMs);
   };
   const onPointerDown = (event) => {
     if (!inside(trigger(), event.target)) return;
@@ -67,20 +70,31 @@ export async function run(dioxus) {
     pressing = false;
   };
   const onFocusIn = (event) => {
-    if (inside(trigger(), event.target) && !pressing) request(true);
+    // Chrome can focus a button after touch pointerup and before its click.
+    if (event.sourceCapabilities?.firesTouchEvents) return;
+    if (pressing || !inside(trigger(), event.target) || event.target.hasAttribute("data-dxui-restoring")) return;
+    queueMicrotask(() => {
+      // A script may already have moved focus past this trigger.
+      if (root.isConnected && inside(trigger(), document.activeElement)) request(true);
+    });
   };
   // Focus moving between the parts keeps it open. Focus leaving while the
   // pointer rests on the parts, such as a press on the content's text, leaves
   // closing to the pointer.
   const onFocusOut = (event) => {
-    if (insideParts(event.target) && !insideParts(event.relatedTarget) && !hovered) request(false);
+    if (hovered || !insideParts(event.target) || insideParts(event.relatedTarget)) return;
+    // The anchored card handles focusin at a known destination, including
+    // its focus_outside option. A bare blur has no matching focusin.
+    if (closeOnPress || !event.relatedTarget) {
+      // A script can blur and refocus the trigger before Rust renders the close.
+      queueMicrotask(() => {
+        if (root.isConnected && !insideParts(document.activeElement)) request(false);
+      });
+    }
   };
-  const describe = () => {
-    const button = trigger();
-    const described = content();
-    if (!describes || !button) return;
-    if (described && described.id && isOpen()) button.setAttribute("aria-describedby", described.id);
-    else button.removeAttribute("aria-describedby");
+  const onClick = (event) => {
+    // Keyboard and assistive technology activation have no pointerdown.
+    if (closeOnPress && event.detail === 0 && inside(trigger(), event.target)) request(false);
   };
   let finish;
   const ended = new Promise((resolve) => {
@@ -88,10 +102,9 @@ export async function run(dioxus) {
   });
   const observer = new MutationObserver(() => {
     if (!root.isConnected) return finish();
-    describe();
   });
-  describe();
-  observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] });
+  observer.observe(document.documentElement, { subtree: true, childList: true });
+  root.addEventListener("click", onClick);
   root.addEventListener("pointerover", onPointerOver);
   root.addEventListener("pointerout", onPointerOut);
   root.addEventListener("pointerdown", onPointerDown);
@@ -116,8 +129,6 @@ pub(crate) struct HoverOpenOptions {
   /// A press on the trigger closes the content, and it stays closed while the
   /// pointer rests on the trigger.
   pub(crate) close_on_press: bool,
-  /// The trigger's `aria-describedby` names the content while it is open.
-  pub(crate) describe_trigger: bool,
 }
 
 /// Runs the hover-open script for the component's lifetime. Hover and focus
@@ -141,7 +152,6 @@ pub(crate) fn use_hover_open(
       options.open_delay_ms,
       options.close_delay_ms,
       options.close_on_press,
-      options.describe_trigger,
     ));
     spawn(async move {
       while let Ok(message) = script.recv::<String>().await {

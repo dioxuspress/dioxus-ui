@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, DensityProvider, Tabs, TabsContent,
-  TabsList, TabsTrigger, UiDensity,
+  TabsList, TabsTrigger, TabsVariant, Theme, UiDensity,
 };
 
 use crate::Route;
@@ -10,6 +10,8 @@ use crate::catalog::{CATEGORIES, Category, Component};
 use crate::examples::EXAMPLES;
 use crate::highlight::highlight_html;
 use crate::i18n::{self, SiteLang, use_site_lang};
+
+mod theme_preview;
 
 const H1: &str = "text-3xl font-bold tracking-normal";
 const H2: &str = "mt-10 border-b border-border pb-2 text-xl font-semibold";
@@ -176,82 +178,97 @@ fn CodeBlock(
 pub fn Home() -> Element {
   let lang = use_site_lang()();
   let zh = lang == SiteLang::Zh;
-  let count: usize = CATEGORIES.iter().map(|category| category.components.len()).sum();
 
   rsx! {
     article { "data-site-page": "home",
-      div { class: "grid items-center gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8",
-        div {
-          p { class: "mb-3 font-mono text-xs font-medium text-muted-foreground", "Dioxus 0.7  /  Tailwind CSS v4" }
-          h1 { class: "text-4xl font-semibold tracking-tight xl:text-5xl", "dioxus-shadcn" }
-          p { class: "mt-4 max-w-lg text-base leading-relaxed text-muted-foreground",
+      div { class: "grid items-center gap-6 pb-4 min-[56rem]:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:py-4",
+        div { class: "mx-auto w-full max-w-xl",
+          h1 { class: "text-[clamp(2.25rem,9vw,3.75rem)] leading-[1.08] font-bold tracking-[-0.03em] min-[56rem]:text-[clamp(3rem,5.3vw,3.75rem)]", "dioxus-shadcn" }
+          p { class: "mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg",
             if zh {
-              "按需启用组件，或把源码拷进项目。试着更改邮件通知，看看开关、状态标签和对话框如何配合。"
+              "为 Dioxus 0.7 打造的 Rust 组件库。按需引入组件或拷贝源码，用 Tailwind CSS v4 定制样式。"
             } else {
-              "Enable individual components or copy their Rust source. Try changing an email alert to see a switch, badge and dialog work together."
+              "Rust components for Dioxus 0.7. Enable just the Cargo features you need, or copy the source and style it with Tailwind CSS v4."
             }
           }
-          div { class: "mt-6 flex flex-wrap gap-2",
+          div { class: "mt-6 flex flex-wrap gap-2 sm:gap-3",
             Link {
-              class: "inline-flex min-h-11 items-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90",
+              class: "inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:underline sm:px-5",
               to: Route::GettingStarted {},
               if zh { "快速开始" } else { "Get started" }
             }
             a {
-              class: "inline-flex min-h-11 items-center rounded-md border border-input px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground",
+              class: "inline-flex min-h-11 items-center gap-2 rounded-lg border border-input px-4 text-sm font-medium hover:bg-accent hover:text-accent-foreground sm:px-5",
               href: "#catalog",
               onclick: move |event| {
                 event.prevent_default();
                 #[cfg(target_arch = "wasm32")]
-                crate::focus_section("catalog");
+                crate::jump_to("catalog");
               },
+              svg { class: "hidden size-4 sm:block", view_box: "0 0 16 16", fill: "currentColor", "aria-hidden": "true",
+                path { d: "M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z" }
+              }
               if zh { "浏览组件" } else { "Browse components" }
             }
           }
         }
-        section { "data-dxui-surface": "raised",
+        section { class: "mx-auto w-full max-w-xl", "data-dxui-surface": "raised",
           h2 { class: "sr-only", if zh { "交互示例" } else { "Live example" } }
-          crate::settings::NotificationSettings { zh }
+          div { class: "site-sample relative px-2 py-6 sm:px-[11%] sm:py-10",
+            div { class: "absolute inset-0", "aria-hidden": "true" }
+            div { class: "relative", crate::settings::NotificationSettings { zh } }
+          }
+          ThemeShortcuts {}
         }
       }
-      details { class: "mt-5 rounded-lg border border-border", "data-example-cargo": "",
-        summary { class: "cursor-pointer px-4 py-3 text-sm font-medium hover:underline",
-          if zh { "查看通知设置的源码和安装步骤" } else { "View source and install this example" }
-        }
-        SettingsSetup {}
-      }
-      nav { class: "mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm",
-        "aria-label": if zh { "常见任务" } else { "Common tasks" },
-        for (label, route) in [
-          (if zh { "构建表单" } else { "Build a form" }, Route::ComponentPage { slug: "field".into() }),
-          (if zh { "打开对话框" } else { "Open a dialog" }, Route::ComponentPage { slug: "dialog".into() }),
-          (if zh { "展示数据" } else { "Display data" }, Route::ComponentPage { slug: "data-table".into() }),
-          (if zh { "完整设置页" } else { "Settings block" }, Route::BlockPage { slug: "settings".into() }),
-          (if zh { "全部区块" } else { "All blocks" }, Route::Blocks {}),
-        ] {
-          Link { class: "inline-flex min-h-9 items-center font-medium underline underline-offset-4", to: route, "{label}" }
-        }
-      }
-      h2 { class: "{H2} scroll-mt-16", id: "catalog", tabindex: "-1",
-        if zh { "{count} 个组件" } else { "{count} components" }
-      }
-      div { class: "mt-6 grid gap-4 sm:grid-cols-2",
-        for category in CATEGORIES {
-          section {
-            key: "{category.id}",
-            class: "rounded-md border border-border bg-card p-4 text-card-foreground",
-            h3 { class: "font-semibold", "{i18n::category_label(lang, category.id, category.label)}" }
-            ul { class: "mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm",
-              for component in category.components {
-                li { key: "{component.slug}",
-                  Link {
-                    class: "text-muted-foreground hover:text-foreground hover:underline",
-                    to: Route::ComponentPage { slug: component.slug.to_string() },
-                    "{i18n::component_title(lang, component.slug, component.title)}"
-                  }
-                }
-              }
+      div { class: "flex flex-wrap items-center justify-between gap-2 border-y border-border py-3",
+        details { class: "min-w-0 open:w-full", "data-example-cargo": "",
+          summary { class: "flex min-h-10 w-fit cursor-pointer list-none items-center gap-2 text-sm font-medium hover:underline",
+            svg { class: "size-5 shrink-0", view_box: "0 0 24 24", fill: "none", stroke: "currentColor", stroke_width: "1.8", "aria-hidden": "true",
+              path { d: "m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18" }
             }
+            if zh { "查看通知设置的源码和安装步骤" } else { "View source and install this example" }
+          }
+          SettingsSetup {}
+        }
+        nav { class: "flex flex-wrap items-center gap-x-5 text-sm",
+          "aria-label": if zh { "常见任务" } else { "Common tasks" },
+          for (label, route) in [
+            (if zh { "构建表单" } else { "Build a form" }, Route::ComponentPage { slug: "field".into() }),
+            (if zh { "打开对话框" } else { "Open a dialog" }, Route::ComponentPage { slug: "dialog".into() }),
+            (if zh { "展示数据" } else { "Display data" }, Route::ComponentPage { slug: "data-table".into() }),
+            (if zh { "完整设置页" } else { "Settings block" }, Route::BlockPage { slug: "settings".into() }),
+            (if zh { "全部区块" } else { "All blocks" }, Route::Blocks {}),
+          ] {
+            Link { class: "inline-flex min-h-9 items-center font-medium text-muted-foreground hover:text-foreground hover:underline", to: route, "{label}" }
+          }
+        }
+      }
+      crate::gallery::Gallery {}
+    }
+  }
+}
+
+#[component]
+fn ThemeShortcuts() -> Element {
+  let zh = use_site_lang()() == SiteLang::Zh;
+  let mut theme = use_context::<Signal<Theme>>();
+  let label = if zh { "切换主题" } else { "Try a theme" };
+  rsx! {
+    div { class: "mt-2 flex flex-wrap items-center justify-center gap-x-1 sm:gap-x-2", role: "group", "aria-label": label,
+      span { class: "text-sm text-muted-foreground", "{label}" }
+      for preset in crate::themes::THEMES.iter().filter(|p| matches!(p.name, "dracula" | "emerald" | "nord" | "sunset" | "valentine")) {
+        button {
+          key: "{preset.name}",
+          class: "grid size-9 place-items-center rounded-full hover:bg-muted focus-visible:outline-2 aria-pressed:ring-2 aria-pressed:ring-foreground",
+          r#type: "button",
+          title: preset.title,
+          "aria-label": preset.title,
+          "aria-pressed": if theme().as_str() == preset.name { "true" } else { "false" },
+          onclick: move |_| theme.set(Theme::parse(preset.name)),
+          span {
+            class: "size-6 rounded-full border border-foreground/20 bg-[linear-gradient(135deg,var(--primary)_50%,var(--background)_50%)]",
+            "data-theme": preset.name,
           }
         }
       }
@@ -432,17 +449,19 @@ pub fn GettingStarted() -> Element {
 #[component]
 pub fn Theming() -> Element {
   let zh = use_site_lang()() == SiteLang::Zh;
+  let mut preset = use_signal(|| "nord");
 
   rsx! {
     article { "data-site-page": "theming",
       h1 { class: H1, if zh { "主题定制" } else { "Theming" } }
       p { class: LEAD,
         if zh {
-          "所有组件均通过 shadcn/ui 语义化颜色令牌着色，重定义令牌即可一键统一切换全站视觉风格。"
+          "在同一张表单上试用 33 套主题。调整只影响预览，切换主题会保留填写的内容。"
         } else {
-          "Components color through the shadcn/ui semantic tokens, so redefining a token restyles every component."
+          "Try 33 presets on one form. Your edits stay in place and the rest of the site keeps its theme."
         }
       }
+      theme_preview::ThemePreview { zh, preset }
       h2 { class: H2, if zh { "语义化颜色令牌" } else { "Tokens" } }
       if zh {
         p { class: P,
@@ -517,9 +536,10 @@ pub fn Theming() -> Element {
           " sets it on the page root, follows the system's light or dark scheme by default, and remembers the choice; this site's header menu uses it."
         }
       }
+      CodeBlock { code: "dxui theme add nord dracula".to_string() }
       CodeBlock {
         lang: "rust".to_string(),
-        code: "dxui theme add nord dracula\n\n// main.rs\nlet mut theme = use_signal(|| Theme::System);\nrsx! {\n  ThemeController { theme: theme(), on_theme_change: move |stored| theme.set(stored) }\n  // theme.set(Theme::Preset(\"nord\".into())) from any control\n  App {}\n}"
+        code: "// main.rs\nlet mut theme = use_signal(|| Theme::System);\nrsx! {\n  ThemeController { theme: theme(), on_theme_change: move |stored| theme.set(stored) }\n  // theme.set(Theme::Preset(\"nord\".into())) from any control\n  App {}\n}"
           .to_string()
       }
       ul { class: "mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3", "data-site-presets": "",
@@ -529,7 +549,19 @@ pub fn Theming() -> Element {
             "data-theme": theme.name,
             class: "rounded-lg border border-border bg-background p-4 text-foreground",
             div { class: "flex items-baseline justify-between gap-2",
-              h3 { class: "font-semibold", "{theme.title}" }
+              h3 {
+                button {
+                  class: "min-h-9 font-semibold underline decoration-current/40 underline-offset-4 hover:decoration-current",
+                  r#type: "button",
+                  "aria-label": if zh { "预览 {theme.title}" } else { "Preview {theme.title}" },
+                  onclick: move |_| {
+                    preset.set(theme.name);
+                    #[cfg(target_arch = "wasm32")]
+                    crate::focus_section("preview-preset");
+                  },
+                  "{theme.title}"
+                }
+              }
               span { class: "text-xs text-muted-foreground",
                 if theme.dark {
                   if zh { "深色" } else { "dark" }
@@ -599,41 +631,47 @@ pub fn ComponentPage(slug: String) -> Element {
 
   rsx! {
     article { "data-site-page": "component", "data-component": component.slug,
-      p { class: "text-sm text-muted-foreground",
-        "{i18n::category_label(lang, category.id, category.label)}"
+      div { class: "flex flex-wrap items-start justify-between gap-4",
+        div { class: "min-w-0 flex-[1_1_19rem]",
+          p { class: "mb-1 text-sm font-medium text-muted-foreground",
+            "{i18n::category_label(lang, category.id, category.label)}"
+          }
+          h1 { class: "text-3xl font-semibold tracking-tight wrap-anywhere @max-[12em]/site:text-2xl sm:text-4xl",
+            "{i18n::component_title(lang, component.slug, component.title)}"
+          }
+          p { class: "mt-2 text-base leading-relaxed text-muted-foreground", "{i18n::component_description(lang, component.slug, component.description)}" }
+        }
+        div { class: "flex flex-wrap items-center gap-3 text-sm text-muted-foreground",
+          span { if zh { "示例接入方式" } else { "Example setup" } }
+          InstallPicker {}
+        }
       }
-      h1 { class: "{H1} mt-1", "{i18n::component_title(lang, component.slug, component.title)}" }
-      p { class: LEAD, "{i18n::component_description(lang, component.slug, component.description)}" }
-      h2 { class: "sr-only", if zh { "交互示例" } else { "Examples" } }
-      for (position, (index, example)) in examples.enumerate() {
-        div { key: "{example.module}",
-          ExampleCard { index }
-          if position == 0 {
-            nav { class: "mt-3 flex flex-wrap gap-x-4 text-sm font-medium",
-              "aria-label": if zh { "本页目录" } else { "On this page" },
-              for (id, label, show) in [
-                ("install", if zh { "单独安装" } else { "Install component" }, true),
-                ("api", "API", true),
-                ("keyboard", if zh { "交互与键盘" } else { "Interaction & keys" }, has_behavior),
-                ("accessibility", if zh { "无障碍" } else { "Accessibility" }, true),
-                ("related", if zh { "相关区块" } else { "Related blocks" }, !related.is_empty()),
-              ] {
-                if show {
-                  a {
-                    class: "inline-flex min-h-9 items-center underline underline-offset-4",
-                    href: "#{id}",
-                    onclick: move |event| {
-                      event.prevent_default();
-                      #[cfg(target_arch = "wasm32")]
-                      crate::jump_to(id);
-                    },
-                    "{label}"
-                  }
-                }
-              }
+      nav { class: "mt-2 flex flex-wrap gap-x-4 border-b border-border pb-2 text-sm font-medium text-muted-foreground sm:mt-3 sm:gap-x-5 sm:pb-3",
+        "aria-label": if zh { "本页目录" } else { "On this page" },
+        for (id, label, show) in [
+          ("install", if zh { "单独安装" } else { "Install" }, true),
+          ("api", "API", true),
+          ("keyboard", if zh { "交互与键盘" } else { "Keyboard" }, has_behavior),
+          ("accessibility", if zh { "无障碍" } else { "Accessibility" }, true),
+          ("related", if zh { "相关区块" } else { "Related blocks" }, !related.is_empty()),
+        ] {
+          if show {
+            a {
+              class: "inline-flex min-h-9 items-center hover:text-foreground hover:underline",
+              href: "#{id}",
+              onclick: move |event| {
+                event.prevent_default();
+                #[cfg(target_arch = "wasm32")]
+                crate::jump_to(id);
+              },
+              "{label}"
             }
           }
         }
+      }
+      h2 { class: "sr-only", if zh { "交互示例" } else { "Examples" } }
+      for (index, example) in examples {
+        ExampleCard { key: "{example.module}", index }
       }
       section { "data-site-install": "",
         h2 { id: "install", tabindex: "-1", class: "{H2} scroll-mt-16",
@@ -887,7 +925,9 @@ fn ExampleCard(index: usize) -> Element {
   let shown_title = i18n::example_title(lang, example.title);
   let local = mode() == InstallMode::Source;
   let commands = format!("dxui init\ndxui add {}", example.features.join(" "));
-  let demo = format!("{} {{}}", example.demo);
+  let demo_zh = zh && example.bilingual;
+  let props = if demo_zh { " zh: true " } else { "" };
+  let demo = format!("{} {{{props}}}", example.demo);
   let content = match density() {
     UiDensity::Comfortable => demo,
     value => {
@@ -909,16 +949,14 @@ fn ExampleCard(index: usize) -> Element {
   let source = if local { example.local_source() } else { example.source.to_string() };
 
   rsx! {
-    section { class: "mt-6 rounded-xl border border-border bg-background p-3 sm:p-4", "data-site-example": example.title,
+    section { class: "@container/example mt-5 sm:mt-7", "data-site-example": example.title,
       "data-example-module": example.module,
       "data-example-features": example.features.join(","),
-      div { class: "flex flex-wrap items-center justify-between gap-2",
-        h3 { class: "font-semibold", "{shown_title}" }
-        InstallPicker {}
-      }
-      Tabs { class: "mt-3", default_value: "preview",
-        div { class: "flex flex-wrap items-center justify-between gap-2",
+      Tabs { variant: TabsVariant::Underline, default_value: "preview",
+        div { class: "flex flex-wrap items-center gap-x-1 gap-y-2 @[36rem]/example:gap-x-6",
+          h3 { class: "w-full text-lg font-semibold tracking-tight @[36rem]/example:me-auto @[36rem]/example:w-auto", "{shown_title}" }
           TabsList {
+            class: "gap-2 border-b-0 sm:gap-4",
             "aria-label": if zh {
               format!("{shown_title} 示例")
             } else {
@@ -929,7 +967,7 @@ fn ExampleCard(index: usize) -> Element {
           }
           if !crate::examples::FIXED_DENSITY.contains(&example.module) {
             div {
-              class: "inline-flex items-center gap-1 rounded-md bg-muted p-1 text-xs",
+              class: "ms-auto inline-flex max-w-full flex-wrap items-center justify-center rounded-lg bg-muted p-0.5 text-xs @[36rem]/example:ms-0",
               role: "group",
               "aria-label": if zh {
                 format!("{shown_title} 密度")
@@ -946,9 +984,9 @@ fn ExampleCard(index: usize) -> Element {
                   key: "{label_en}",
                   r#type: "button",
                   class: if density() == value {
-                    "min-h-8 rounded-sm bg-background px-2.5 py-1 font-medium text-foreground shadow-sm transition-colors"
+                    "min-h-8 rounded-md bg-background px-1.5 py-1 font-medium text-foreground shadow-sm sm:px-2"
                   } else {
-                    "min-h-8 rounded-sm px-2.5 py-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
+                    "min-h-8 rounded-md px-1.5 py-1 font-medium text-muted-foreground hover:text-foreground sm:px-2"
                   },
                   "aria-pressed": if density() == value { "true" } else { "false" },
                   onclick: move |_| density.set(value),
@@ -960,9 +998,9 @@ fn ExampleCard(index: usize) -> Element {
         }
         TabsContent {
           value: "preview",
-          class: "rounded-md border border-border p-2 sm:p-5",
+          class: "grid min-h-32 grid-cols-1 items-center rounded-xl border border-border px-3 py-6 sm:min-h-40 sm:p-7",
           div { "data-site-example-preview": "",
-            DensityProvider { density: density(), ExampleRender { index } }
+            DensityProvider { density: density(), ExampleRender { index, zh: demo_zh } }
           }
         }
         TabsContent { value: "code",
@@ -979,10 +1017,10 @@ fn ExampleCard(index: usize) -> Element {
         }
       }
       details {
-        class: "group mt-2 rounded-md border border-border text-sm",
+        class: "group mt-1 rounded-lg text-sm open:ring-1 open:ring-border",
         "data-example-cargo": "",
         summary {
-          class: "flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-md px-3 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+          class: "grid min-h-11 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1 gap-y-0.5 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring @[16em]/example:flex @[16em]/example:gap-3 @[16em]/example:px-2",
           svg {
             view_box: "0 0 16 16",
             fill: "none",
@@ -992,10 +1030,10 @@ fn ExampleCard(index: usize) -> Element {
             "aria-hidden": "true",
             path { d: "m6 3 5 5-5 5" }
           }
-          span { class: "shrink-0 font-medium",
+          span { class: "shrink-0 font-medium wrap-anywhere",
             if zh { "示例依赖" } else { "Dependencies" }
           }
-          code { class: "min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]",
+          code { class: "col-start-2 min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]",
             {example.features.join(", ")}
           }
         }
@@ -1060,9 +1098,9 @@ fn ExampleCard(index: usize) -> Element {
 
 /// Renders an example in its own scope, so its hooks belong to it.
 #[component]
-fn ExampleRender(index: usize) -> Element {
+fn ExampleRender(index: usize, zh: bool) -> Element {
   match EXAMPLES.get(index) {
-    Some(example) => (example.render)(),
+    Some(example) => (example.render)(zh),
     None => rsx! {},
   }
 }

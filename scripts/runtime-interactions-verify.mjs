@@ -316,6 +316,8 @@ async function runBrowserAssertions() {
     await popoverTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await popoverTrigger.click();
     await expect(popoverContent).toHaveAttribute("data-side", "bottom");
+    await expect(popoverTrigger).toHaveAttribute("id", "preview-dimensions-trigger");
+    await expect(popoverTrigger).toHaveAttribute("aria-controls", await popoverContent.getAttribute("id"));
     // Without a title or description the content points at neither.
     const plainPopover = popover.locator('[data-interaction-control="plain-popover"]');
     await expect(plainPopover).not.toHaveAttribute("aria-labelledby");
@@ -455,7 +457,15 @@ async function runBrowserAssertions() {
     });
     // The first option starts highlighted.
     await expectCommandHighlight("Calendar");
-    await commandInput.focus();
+    await commandInput.click();
+    await expect(commandInput).toBeFocused();
+    await page.keyboard.type("billing");
+    await expectCommandHighlight("Billing");
+    await commandInput.click({ position: { x: 6, y: 12 } });
+    await page.keyboard.press("Delete");
+    await expect(commandInput).toHaveValue("illing");
+    await commandInput.fill("");
+    await expectCommandHighlight("Calendar");
     // Arrows skip the disabled item and stop at the ends.
     await page.keyboard.press("ArrowDown");
     await expectCommandHighlight("Search Emoji");
@@ -493,6 +503,7 @@ async function runBrowserAssertions() {
     await commandInput.fill("zzz");
     await expect(command.getByText("No results found.")).toBeVisible();
     await expect(commandStatus).toHaveText("No results");
+    await expect(commandList).toBeEmpty();
     await expect(commandInput).not.toHaveAttribute("aria-activedescendant", /./);
     await page.keyboard.press("Enter");
     await expect(command).toHaveAttribute("data-result", "settings");
@@ -732,6 +743,11 @@ async function runBrowserAssertions() {
     await page.keyboard.press("Tab");
     await expect(dropdownMenu).toBeHidden();
     await openDropdown();
+    await expect(dropdownItem("Edit")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(dropdownTrigger).toBeFocused();
+    await expect(dropdownMenu).toBeHidden();
+    await openDropdown();
     await dropdownItem("Edit").hover();
     await expect(dropdownItem("Edit")).toBeFocused();
     await dropdownItem("Edit").click();
@@ -846,6 +862,10 @@ async function runBrowserAssertions() {
     await expect(shareContent).toBeHidden();
     await fileItem("Share").hover();
     await expect(shareContent).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(fileItem("Copy link")).toBeFocused();
+    await fileItem("Email").hover();
+    await expect(fileItem("Email")).toBeFocused();
     await fileItem("Copy link").hover();
     await expect(fileItem("Copy link")).toBeFocused();
     await fileItem("Copy link").click();
@@ -866,6 +886,15 @@ async function runBrowserAssertions() {
 
     const menubar = page.locator('[data-interaction-target="menubar"]');
     await expect(menubar.getByRole("menubar", { name: "Editor", exact: true })).toHaveCount(1);
+    // Check the default bar without any example-specific sizing.
+    expect(await menubar.getByRole("menubar").evaluate((bar) => {
+      const fits = () => bar.scrollWidth <= bar.clientWidth && bar.scrollHeight <= bar.clientHeight;
+      const normal = bar.offsetHeight;
+      bar.style.width = "120px";
+      const wraps = fits() && bar.offsetHeight > normal;
+      bar.style.removeProperty("width");
+      return wraps;
+    })).toBe(true);
     const menubarTrigger = (value) => menubar.locator(`[data-value="${value}"] [data-dxui-menubar-trigger]`);
     const menubarMenu = (value) =>
       menubar.locator(`[data-value="${value}"] [role="menu"]:not([data-dxui-submenu])`);
@@ -2376,7 +2405,8 @@ async function runBrowserAssertions() {
     const tooltipContent = tooltip.locator('[role="tooltip"]');
     await tooltipTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(tooltipContent).toBeHidden();
-    await expect(tooltipTrigger).not.toHaveAttribute("aria-describedby", /./);
+    await expect(tooltipTrigger).toHaveId("tooltip-action");
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
     // Hover opens after the 700 ms delay.
     await tooltipTrigger.hover();
     await page.waitForTimeout(300);
@@ -2385,7 +2415,7 @@ async function runBrowserAssertions() {
     await expect(tooltipContent).toHaveAttribute("data-side", "top");
     await expectAccessibleOpen(page, "open tooltip");
     const tooltipContentId = await tooltipContent.getAttribute("id");
-    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", tooltipContentId);
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", `tooltip-heading ${tooltipContentId}`);
     const tooltipTriggerBox = await tooltipTrigger.boundingBox();
     const tooltipBox = await tooltipContent.boundingBox();
     if (tooltipBox.y + tooltipBox.height > tooltipTriggerBox.y) {
@@ -2398,7 +2428,7 @@ async function runBrowserAssertions() {
     await expect(tooltipContent).toBeVisible();
     await page.mouse.move(5, 5);
     await expect(tooltipContent).toBeHidden();
-    await expect(tooltipTrigger).not.toHaveAttribute("aria-describedby", /./);
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
     // A press closes it, and hover does not reopen it while the pointer rests.
     await tooltipTrigger.hover();
     await expect(tooltipContent).toBeVisible();
@@ -2411,6 +2441,13 @@ async function runBrowserAssertions() {
     // Keyboard focus opens it before the hover delay would.
     await page.keyboard.press("Tab");
     await expect(tooltipTrigger).toBeFocused();
+    await expect(tooltipContent).toBeVisible({ timeout: 400 });
+    await page.keyboard.press("Enter");
+    await expect(tooltipContent).toBeHidden();
+    await expect(tooltipTrigger).toBeFocused();
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
     await expect(tooltipContent).toBeVisible({ timeout: 400 });
     // Tooltips ignore outside presses; dispatch the press alone so focus stays.
     await page.evaluate(() => {
@@ -2443,6 +2480,8 @@ async function runBrowserAssertions() {
     await expect(hoverCardContent).toBeHidden();
     await expectAnchoredReady(hoverCard);
     await expect(hoverCardContent).toHaveAttribute("data-side", "bottom");
+    await expect(hoverCardTrigger).toHaveId("preview-profile");
+    await expect(hoverCardContent).toHaveCSS("top", /^[0-9]+px$/);
     await expectAccessibleOpen(page, "open hover card");
     // The card is not named in the trigger's description.
     await expect(hoverCardTrigger).not.toHaveAttribute("aria-describedby", /./);
@@ -2484,18 +2523,32 @@ async function runBrowserAssertions() {
     await expect(hoverCard.getByRole("link", { name: "View profile" })).toBeFocused();
     await page.waitForTimeout(300);
     await expect(hoverCardContent).toBeVisible();
+    const closes = Number(await hoverCard.getAttribute("data-close-requests"));
     await page.keyboard.press("Tab");
     await expect(hoverCardContent).toBeHidden();
+    await expect(hoverCard).toHaveAttribute("data-close-requests", String(closes + 1));
+    // Scripted focus moves deliver focusout and focusin before the close renders.
+    await hoverCardTrigger.focus();
+    await expectAnchoredReady(hoverCard);
+    await hoverCard.getByRole("link", { name: "View profile" }).focus();
+    const toastTrigger = page.locator('[data-interaction-control="toast-trigger"]');
+    await toastTrigger.focus();
+    await expect(hoverCardContent).toBeHidden();
+    await expect(toastTrigger).toBeFocused();
+    await expect(hoverCard).toHaveAttribute("data-close-requests", String(closes + 2));
     await hoverCardHeading.click();
     await page.keyboard.press("Tab");
     await expect(hoverCardContent).toBeVisible({ timeout: 400 });
-    // Escape is handled once the card is placed.
     await expectAnchoredReady(hoverCard);
+    await page.keyboard.press("Tab");
+    await expect(hoverCard.getByRole("link", { name: "View profile" })).toBeFocused();
     await page.keyboard.press("Escape");
+    await expect(hoverCardContent).toBeHidden();
+    await expect(hoverCardTrigger).toBeFocused();
+    await page.waitForTimeout(400);
     await expect(hoverCardContent).toBeHidden();
 
     const toast = page.locator('[data-interaction-target="toast"]');
-    const toastTrigger = page.locator('[data-interaction-control="toast-trigger"]');
     const toastRoot = toast.locator('[role="status"]');
     await toastTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     const toastViewport = toast.locator('[role="region"]');

@@ -2,7 +2,7 @@
 //! and arrow-key focus that moves the selection.
 use super::root_state::{Controllable, use_controllable, use_root_context};
 use super::roving_group::use_roving_group;
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use super::density::{density_hit_area_class, use_density, with_density};
 use dioxus::prelude::*;
 
@@ -226,6 +226,8 @@ pub fn RadioGroup(
   #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
+  // Direct 16 px items need 28 px between them for centered 44 px targets.
+  let class = if use_density() == UiDensity::Touch { with_density("gap-7", &class) } else { class };
   let class = radio_group_class(orientation, &class);
   let change = use_callback(move |next: Option<String>| {
     if let (Some(handler), Some(next)) = (on_value_change, next) {

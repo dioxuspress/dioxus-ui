@@ -7,8 +7,8 @@ pub use dioxus_shadcn_primitives::{ScrollAreaOrientation, scroll_area_orientatio
 
 use crate::default_attribute::default_attribute;
 
-const SCROLL_AREA_BASE_CLASS: &str = "relative overflow-hidden";
-const SCROLL_AREA_VIEWPORT_BASE_CLASS: &str = "h-full w-full overflow-auto rounded-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const SCROLL_AREA_BASE_CLASS: &str = "relative max-w-full overflow-hidden";
+const SCROLL_AREA_VIEWPORT_BASE_CLASS: &str = "h-full w-full overflow-auto rounded-[inherit] focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 const SCROLL_AREA_CONTENT_BASE_CLASS: &str = "min-w-full";
 const SCROLL_AREA_SCROLLBAR_BASE_CLASS: &str = "flex touch-none select-none transition-colors data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5";
 const SCROLL_AREA_THUMB_BASE_CLASS: &str = "relative flex-1 rounded-full bg-border";
@@ -140,6 +140,38 @@ mod tests {
     let mut dom = VirtualDom::new(app);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
+  }
+
+  #[test]
+  fn bounds_the_frame_but_keeps_wide_content_scrollable() {
+    let html = render(|| {
+      rsx! {
+        ScrollArea { class: "w-48", orientation: ScrollAreaOrientation::Horizontal,
+          ScrollAreaViewport {
+            ScrollAreaContent { class: "w-max", "Panorama" }
+          }
+        }
+      }
+    });
+    for token in
+      ["w-48", "max-w-full", r#"data-orientation="horizontal""#, "overflow-auto", "w-max"]
+    {
+      assert!(html.contains(token), "{html}");
+    }
+    let custom = scroll_area_class("max-w-none");
+    assert!(custom.contains("max-w-none") && !custom.contains("max-w-full"), "{custom}");
+  }
+
+  #[test]
+  fn keeps_focus_inside_the_frame_even_in_forced_colors() {
+    let viewport = scroll_area_viewport_class("");
+    for token in
+      ["rounded-[inherit]", "focus-visible:outline-hidden", "focus-visible:-outline-offset-2"]
+    {
+      assert!(viewport.contains(token), "{viewport}");
+    }
+    let custom = scroll_area_viewport_class("rounded-none");
+    assert!(custom.contains("rounded-none") && !custom.contains("rounded-[inherit]"), "{custom}");
   }
 
   #[test]

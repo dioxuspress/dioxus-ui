@@ -48,6 +48,10 @@ Web 渲染器的交互行为已由 `npm run verify:runtime-interactions` 覆盖�
 
 ### 手动输入日期
 
+两个示例都会在打开时定位到已选日期或初始日期。切换月份只会移动焦点，按 Escape 保留原有选择。`DatePickerValue` 显示子节点，空值时需同时传入 `placeholder` 属性和对应的提示文字。选中日期后只传格式化后的日期文字。
+
+输入示例在两种语言下都采用月/日/年顺序。输入 `02/29/2028` 后打开日历，切换页面语言也会保留该日期。
+
 `DatePickerInput` 是用于手动输入日期的文本框，通过 `value: Option<CalendarDate>` 受控管理。可将其与日历共享同一个值，并在旁边放置一个带有 `aria-label` 的图标按钮作为触发器：
 
 ```rust
@@ -61,7 +65,14 @@ DatePickerInput {
 
 `parse_date(text, order)` 会解析由 `-`、`/`、`.` 或空格分隔的三组数字：若第一组数字为四位数，则无论 `order` 如何均按 ISO 年-月-日格式解析；否则由 `DateOrder`（`YearMonthDay`、`MonthDayYear` 或 `DayMonthYear`）决定字段顺序。年份必须为四位数，且不存在的日期（如 2 月 30 日）会被拒绝。输入框在用户输入过程中保留原始文本，一旦文本成功解析为合法日期则携带该日期调用 `on_value_change`（清空文本时传入 `None`），对无法解析的文本标记 `aria-invalid` 但不清空输入内容，并在失焦（blur）时通过 `format_date` 将有效日期格式化重写。占位符默认采用对应 `order` 的格式模式（参见 [RFC 0064](../../../../docs/rfcs/0064-typed-date-input.md)）。
 
+## 立体外观
+
+使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+`DatePickerContent` 使用控件圆角。
+
 ## 无障碍说明
+
+开发版的面板与视口边缘预留 8px 间距，内容过高时可以在面板内滚动。使用 0.11.0 时，可给 `DatePickerContent` 传入 `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`。
 
 触发器使用带有 `aria-haspopup="dialog"` 以及展开/校验失败状态的按钮语义。浮层内容使用对话框（dialog）语义，支持焦点进入、内部 `Tab` 焦点锁定与焦点归还，并通过 `aria-labelledby` 继承触发器的名称（参见 [RFC 0055](../../../../docs/rfcs/0055-open-state-accessibility-audit.md)）。文本日期解析逻辑仍由应用按需管理。
 

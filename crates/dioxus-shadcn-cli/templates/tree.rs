@@ -1,18 +1,19 @@
 //! Tree: nested items, such as folders, that expand and collapse, with
 //! WAI-ARIA tree keyboard navigation.
 
+use super::density::{density_control_class, use_density, with_density};
 use super::element_id::next_element_id;
 use super::root_state::{Controllable, use_controllable, use_root_context};
 use super::script::{Script, component_script};
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use dioxus::prelude::*;
 
 const TREE_BASE_CLASS: &str = "grid min-w-0 gap-0.5 text-sm";
 const TREE_GROUP_BASE_CLASS: &str = "grid min-w-0 gap-0.5";
 const TREE_ITEM_BASE_CLASS: &str = "min-w-0 outline-none";
-const TREE_ITEM_ROW_BASE_CLASS: &str = "flex min-w-0 min-h-8 cursor-pointer select-none items-center gap-1.5 rounded-md py-1 pe-2 hover:bg-accent hover:text-accent-foreground [[aria-selected=true]>&]:bg-accent [[aria-selected=true]>&]:font-medium [[aria-selected=true]>&]:text-accent-foreground [[role=treeitem]:focus-visible>&]:ring-2 [[role=treeitem]:focus-visible>&]:ring-ring [[aria-disabled=true]>&]:cursor-not-allowed [[aria-disabled=true]>&]:opacity-50";
+const TREE_ITEM_ROW_BASE_CLASS: &str = "flex min-w-0 min-h-8 wrap-anywhere cursor-pointer select-none items-center gap-1.5 rounded-md py-1 pe-2 hover:bg-accent hover:text-accent-foreground [[aria-selected=true]>&]:bg-accent [[aria-selected=true]>&]:font-medium [[aria-selected=true]>&]:text-accent-foreground [[role=treeitem]:focus-visible>&]:ring-2 [[role=treeitem]:focus-visible>&]:ring-ring [[aria-disabled=true]>&]:cursor-not-allowed [[aria-disabled=true]>&]:opacity-50";
 const TREE_ITEM_CHEVRON_TARGET_CLASS: &str =
-  "inline-flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-muted/60";
+  "inline-flex shrink-0 items-center justify-center hover:bg-muted/60";
 const TREE_ITEM_CHEVRON_CLASS: &str = "size-4 shrink-0 text-muted-foreground transition-transform";
 
 // Runs for the tree's lifetime and reads the items from the DOM on every
@@ -72,11 +73,13 @@ export async function run(dioxus) {
     return key;
   };
   const onKeyDown = (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const item = event.target;
     if (!(item instanceof Element) || item.getAttribute("role") !== "treeitem" || !own(item)) return;
     const visible = enabled();
     const index = visible.indexOf(item);
+    if (index < 0) return;
     const expanded = item.getAttribute("aria-expanded");
     let next = null;
     switch (visualKey(event.key)) {
@@ -94,7 +97,7 @@ export async function run(dioxus) {
         break;
       case "ArrowRight":
         if (expanded === "false") dioxus.send(["expand", item.dataset.value || ""]);
-        else if (expanded === "true") next = enabled().find((child) => child.parentElement.closest('[role="treeitem"]') === item);
+        else if (expanded === "true") next = visible.find((child) => child.parentElement.closest('[role="treeitem"]') === item);
         next = next || item;
         break;
       case "ArrowLeft":
@@ -103,12 +106,12 @@ export async function run(dioxus) {
           next = item;
         } else {
           next = item.parentElement.closest('[role="treeitem"]');
-          next = next && own(next) ? next : item;
+          if (!visible.includes(next)) next = item;
         }
         break;
       case "Enter":
       case " ":
-        if (item.getAttribute("aria-disabled") !== "true") dioxus.send(["select", item.dataset.value || ""]);
+        dioxus.send(["select", item.dataset.value || ""]);
         next = item;
         break;
       default:
@@ -120,6 +123,7 @@ export async function run(dioxus) {
   };
   const onFocusIn = (event) => {
     if (!(event.target instanceof Element) || event.target.getAttribute("role") !== "treeitem" || !own(event.target)) return;
+    if (event.target.getAttribute("aria-disabled") === "true") return;
     lastFocused = event.target;
     root.querySelectorAll('[role="treeitem"]').forEach((item) => {
       if (own(item)) item.tabIndex = item === event.target ? 0 : -1;
@@ -134,7 +138,9 @@ export async function run(dioxus) {
   });
   const observer = new MutationObserver(() => {
     if (!root.isConnected) return finish();
-    if (!root.contains(document.activeElement)) setTabStop();
+    const active = document.activeElement;
+    if (!root.contains(active) || active.getAttribute("aria-disabled") === "true" ||
+        active.closest('[role="group"][hidden]')) setTabStop();
   });
   setTabStop();
   observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-selected", "aria-disabled", "hidden"] });
@@ -255,7 +261,7 @@ pub fn Tree(
 
 /// An item: `children` is its label and `group` its child items, which make
 /// it a branch that opens and closes. A click selects it and, on a branch,
-/// opens or closes it. A disabled item can be reached but not selected.
+/// opens or closes it. Disabled items are skipped by the keys.
 #[component]
 pub fn TreeItem(
   value: String,
@@ -268,13 +274,21 @@ pub fn TreeItem(
   let context = use_root_context::<TreeContext>("TreeItem", "Tree");
   let TreeLevel(level) = use_root_context::<TreeLevel>("TreeItem", "Tree");
   use_context_provider(|| TreeLevel(level + 1));
-  let class = tree_item_row_class(&class);
-  let group_class = tree_group_class(&group_class);
+  let density = use_density();
+  // Rounding a 44px target sends corner taps to the row instead of the chevron.
+  let slot =
+    if density == UiDensity::Touch { "size-[max(44px,1.25rem)]" } else { "size-5 rounded-sm" };
+  let class = tree_item_row_class(&with_density(density_control_class(density), &class));
+  // Chrome can otherwise redirect taps near an open row's bottom edge to its first child.
+  let gap = if density == UiDensity::Touch { "mt-2" } else { "" };
+  let group_class = tree_group_class(&with_density(gap, &group_class));
   let branch = group.is_some();
   let open = branch && context.expanded.get().contains(&value);
   let selected = context.selected.get() == value;
-  // Each level indents by 1rem from the row's own 0.5rem.
-  let indent = format!("padding-inline-start: {}rem;", 0.5 + (level - 1) as f32);
+  // Keep room for the chevron and label in narrow, deeply nested trees.
+  let depth = level as f32 - 0.5;
+  let percent = (depth * 8.0).min(25.0);
+  let indent = format!("padding-inline-start: min({depth}rem, {percent}%, 100% - 4.5rem);");
   let click_value = value.clone();
   let chevron_value = value.clone();
 
@@ -302,7 +316,7 @@ pub fn TreeItem(
         },
         if branch {
           span {
-            class: TREE_ITEM_CHEVRON_TARGET_CLASS,
+            class: "{TREE_ITEM_CHEVRON_TARGET_CLASS} {slot}",
             "data-dxui-tree-chevron": "",
             onclick: move |event: MouseEvent| {
               event.stop_propagation();
@@ -312,7 +326,7 @@ pub fn TreeItem(
               context.set_expanded(&chevron_value, !open);
             },
             svg {
-              class: if open { format!("{TREE_ITEM_CHEVRON_CLASS} rotate-90") } else { TREE_ITEM_CHEVRON_CLASS.to_string() },
+              class: if open { format!("{TREE_ITEM_CHEVRON_CLASS} rotate-90") } else { format!("{TREE_ITEM_CHEVRON_CLASS} rtl:rotate-180") },
               "aria-hidden": "true",
               view_box: "0 0 24 24",
               fill: "none",
@@ -324,7 +338,7 @@ pub fn TreeItem(
             }
           }
         } else {
-          span { class: "size-5 shrink-0", "aria-hidden": "true" }
+          span { class: "{slot} shrink-0", "aria-hidden": "true" }
         }
         {children}
       }

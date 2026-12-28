@@ -1,11 +1,10 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Button, ButtonSize, ButtonVariant, Empty, EmptyActions, EmptyDescription, EmptyHeader,
-  EmptyTitle,
+  Button, ButtonSize, ButtonVariant, Empty, EmptyActions, EmptyDescription, EmptyHeader, EmptyTitle,
 };
 
 #[component]
-pub fn EmptyPermissionDemo() -> Element {
+pub fn EmptyPermissionDemo(#[props(default)] zh: bool) -> Element {
   let mut requested = use_signal(|| false);
 
   rsx! {
@@ -23,25 +22,29 @@ pub fn EmptyPermissionDemo() -> Element {
             path { d: "M8 11V7a4 4 0 0 1 8 0v4" }
           }
         }
-        EmptyTitle { "Restricted workspace" }
+        EmptyTitle { if zh { "工作区访问受限" } else { "Restricted workspace" } }
         EmptyDescription {
-          "Billing and production API keys require the Maintainer role in this organization."
+          span { role: "status",
+            if requested() {
+              if zh { "已申请访问权限。此示例不会发送真实请求。" }
+              else { "Access requested. This demo sends no real request." }
+            } else if zh {
+              "只有维护者才能查看账单和生产环境的 API 密钥。"
+            } else {
+              "Only maintainers can view billing and production API keys."
+            }
+          }
         }
       }
       EmptyActions {
         Button {
+          r#type: "button",
           size: ButtonSize::Sm,
-          disabled: requested(),
-          onclick: move |_| requested.set(true),
-          if requested() { "Access requested" } else { "Request access" }
-        }
-        if requested() {
-          Button {
-            variant: ButtonVariant::Ghost,
-            size: ButtonSize::Sm,
-            onclick: move |_| requested.set(false),
-            "Cancel request"
-          }
+          variant: if requested() { ButtonVariant::Outline } else { ButtonVariant::Primary },
+          onclick: move |_| requested.toggle(),
+          if requested() {
+            if zh { "取消申请" } else { "Cancel request" }
+          } else if zh { "申请访问" } else { "Request access" }
         }
       }
     }

@@ -173,9 +173,9 @@ export function siteExamples(repoRoot = defaultRepoRoot) {
   const files = new Set(namesFromFiles(repoRoot, dir, ".rs").filter((name) => name !== "mod"));
   const examples = [];
   for (const line of block[1].trim().split(/\r?\n/)) {
-    const match = /^(\w+) => (\w+), "([a-z0-9-]+)", "([^"]+)"(?:, (\[[^\]]+\]))?(?:, web = (\[.+\]))?;$/.exec(line.trim());
+    const match = /^(\w+) => (\w+)(\(zh\))?, "([a-z0-9-]+)", "([^"]+)"(?:, (\[[^\]]+\]))?(?:, web = (\[.+\]))?;$/.exec(line.trim());
     if (!match) throw new Error(`Invalid example declaration: ${line}`);
-    const [, module, demo, slug, title, extra, web] = match;
+    const [, module, demo, lang, slug, title, extra, web] = match;
     if (!files.delete(module)) throw new Error(`Missing or duplicate example file: ${module}`);
     const extras = JSON.parse(extra ?? "[]");
     const features = [slug, ...extras].map((name) => {
@@ -186,7 +186,7 @@ export function siteExamples(repoRoot = defaultRepoRoot) {
     if (new Set(features).size !== features.length || extras.some((name, i) => i && name < extras[i - 1])) {
       throw new Error(`${module}: expected distinct components with sorted extras`);
     }
-    examples.push({ module, demo, slug, title, features, web: JSON.parse(web ?? "[]") });
+    examples.push({ module, demo, bilingual: Boolean(lang), slug, title, features, web: JSON.parse(web ?? "[]") });
   }
   if (files.size) throw new Error(`Missing example declarations: ${[...files].join(", ")}`);
   for (const slug of slugs.keys()) {
@@ -218,6 +218,8 @@ export function sourceCopies(repoRoot = defaultRepoRoot) {
   // OverlaySide as TooltipSide and distinguish calendar from calendar_grid.
   const lib = readFileSync(join(repoRoot, "crates/dioxus-shadcn/src/lib.rs"), "utf8");
   const exports = new Map();
+  // The standalone core re-export lives alongside the copied class utilities.
+  exports.set("UiDensity", { owner: "utils", item: "UiDensity" });
   for (const [, owner, list] of lib.matchAll(/^pub use (\w+)::\{([^}]+)\};/gm)) {
     for (const item of list.split(",").map((part) => part.trim()).filter(Boolean)) {
       const name = item.split(" as ").at(-1);

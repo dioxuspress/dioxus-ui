@@ -249,6 +249,7 @@ mod dismiss_timer;
   feature = "dialog",
   feature = "drawer",
   feature = "dropdown",
+  feature = "hover-card",
   feature = "message-scroller",
   feature = "pagination",
   feature = "popover",
@@ -257,7 +258,9 @@ mod dismiss_timer;
   feature = "sheet",
   feature = "sidebar",
   feature = "sonner",
-  feature = "toast"
+  feature = "stat",
+  feature = "toast",
+  feature = "tooltip"
 ))]
 mod default_attribute;
 

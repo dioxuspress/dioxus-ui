@@ -72,10 +72,10 @@ pub fn normalize_hex_color(raw: &str) -> Option<String> {
   }
 }
 
-const COLOR_PICKER_ROOT_CLASS: &str = "flex flex-col gap-2";
-const COLOR_PICKER_ROW_BASE_CLASS: &str = "flex w-full items-center gap-2 rounded-md border bg-background px-2 transition-colors focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
+const COLOR_PICKER_ROOT_CLASS: &str = "flex min-w-0 flex-col gap-2";
+const COLOR_PICKER_ROW_BASE_CLASS: &str = "flex w-full items-center gap-[min(3%,0.5rem)] rounded-md border bg-background px-[min(3%,0.5rem)] transition-colors focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
 const COLOR_PICKER_INPUT_CLASS: &str = "min-w-0 flex-1 bg-transparent font-mono uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground disabled:cursor-not-allowed";
-const COLOR_PICKER_NATIVE_CLASS: &str = "shrink-0 cursor-pointer rounded border border-border bg-transparent p-0.5 disabled:cursor-not-allowed";
+const COLOR_PICKER_NATIVE_CLASS: &str = "max-w-1/4 shrink-0 cursor-pointer rounded border border-border bg-transparent p-0.5 disabled:cursor-not-allowed";
 const COLOR_PICKER_SWATCH_GRID_CLASS: &str = "flex flex-wrap items-center gap-1.5";
 const COLOR_SWATCH_BASE_CLASS: &str = "inline-flex min-h-7 items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
@@ -210,7 +210,7 @@ fn commit_color_draft(
 /// selections (native picker change, swatch clicks, Enter, and blur) call
 /// `on_value_commit` so apps can record a single undo/history entry. Extra
 /// attributes such as `id`, `name`, and `aria-label` forward to the hex text
-/// input.
+/// input. Set `lang: "zh"` for the Chinese preset group name.
 #[component]
 pub fn ColorPicker(
   value: String,
@@ -227,6 +227,11 @@ pub fn ColorPicker(
   #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
   let density = use_density();
+  let zh = attributes.iter().any(|attr| {
+    attr.name == "lang"
+      && matches!(&attr.value, dioxus::dioxus_core::AttributeValue::Text(lang)
+        if lang.split('-').next().is_some_and(|tag| tag.eq_ignore_ascii_case("zh")))
+  });
   let mut draft = use_signal(|| ColorDraft::new(value.clone()));
 
   use_effect(use_reactive((&value,), move |(value,)| {
@@ -252,7 +257,7 @@ pub fn ColorPicker(
     &with_density(density_field_row_class(density), &class),
   );
   let trigger_class = if density == UiDensity::Touch {
-    merge_classes(COLOR_PICKER_NATIVE_CLASS.to_string(), "size-11 rounded-xs p-2")
+    merge_classes(COLOR_PICKER_NATIVE_CLASS.to_string(), "size-[44px] min-w-[44px] rounded-[2px] p-[8px]")
   } else {
     classes([Some(COLOR_PICKER_NATIVE_CLASS), Some(size.trigger_class())])
   };
@@ -268,7 +273,7 @@ pub fn ColorPicker(
         div {
           class: COLOR_PICKER_SWATCH_GRID_CLASS,
           role: "group",
-          "aria-label": "Preset colors",
+          "aria-label": if zh { "预设颜色" } else { "Preset colors" },
           for swatch in swatches {
             {
               let normalized = normalize_hex_color(&swatch.value).unwrap_or_else(|| "#000000".to_string());
@@ -342,7 +347,7 @@ pub fn ColorPicker(
             }
           },
           onkeydown: move |event: KeyboardEvent| {
-            if event.key() == Key::Enter {
+            if !event.is_composing() && event.key() == Key::Enter {
               event.prevent_default();
               commit_color_draft(draft, &key_fallback, allow_empty, on_value_change, on_value_commit);
             }

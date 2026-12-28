@@ -18,10 +18,10 @@ impl JoinOrientation {
   pub const fn class(self) -> &'static str {
     match self {
       Self::Horizontal => {
-        "flex-row [&>*:not(:first-child)]:rounded-l-none [&>*:not(:first-child)]:-ml-px [&>*:not(:last-child)]:rounded-r-none"
+        "flex-row [&>*:not(:first-child)]:rounded-s-none [&>*:not(:first-child)]:border-s-0 [&>*:not(:last-child)]:rounded-e-none"
       }
       Self::Vertical => {
-        "flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:first-child)]:-mt-px [&>*:not(:last-child)]:rounded-b-none"
+        "flex-col [&>*:not(:first-child)]:rounded-t-none [&>*:not(:first-child)]:border-t-0 [&>*:not(:last-child)]:rounded-b-none"
       }
     }
   }
@@ -78,7 +78,7 @@ mod tests {
     let horizontal = join_class(JoinOrientation::Horizontal, "");
     let vertical = join_class(JoinOrientation::Vertical, "w-full");
     assert!(horizontal.contains("flex-row"));
-    assert!(horizontal.contains("rounded-l-none"));
+    assert!(horizontal.contains("rounded-s-none"));
     assert!(vertical.contains("flex-col"));
     assert!(vertical.contains("rounded-t-none"));
     assert!(vertical.ends_with("w-full"));

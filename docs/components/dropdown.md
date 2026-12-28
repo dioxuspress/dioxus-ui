@@ -41,10 +41,19 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["dropd
 
 ## Behavior
 
-By default each menu and submenu reserves 8 px above and below in the
-viewport. A taller list scrolls internally to reveal the focused item,
-including after Home or End. Custom height or overflow classes can change
-that behavior.
+The development version leaves 8 px on each side of menus and
+submenus. Long labels wrap. Tall menus scroll internally to reveal
+the focused item, including after Home or End. Custom size and
+overflow classes can change this behavior. In 0.11.0, use
+`max-w-[calc(100vw-16px)] wrap-anywhere` on wide panels. The View
+example also limits the height for 0.11.0. On short screens that
+release needs manual scrolling to reveal offscreen keyboard focus.
+
+`DropdownShortcut` displays a hint. Bind the key in your app.
+In the View example, focus the button or a menu item and press
+Ctrl+/ to toggle the status bar. The Actions example changes only
+the sample project's local state. Restoring it keeps its previous
+sharing and pin settings.
 
 `Dropdown` owns whether the menu is open and its parts read it, so they must
 sit inside it (see [RFC 0077](../rfcs/0077-component-owned-state.md)).
@@ -133,6 +142,12 @@ The Web renderer is covered by `npm run verify:runtime-interactions` and the
 Desktop renderer by `npm run verify:desktop-interactions`, and the iOS
 Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 `npm run verify:android-interactions`.
+
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`DropdownContent` uses the control radius.
 
 ## Accessibility Notes
 

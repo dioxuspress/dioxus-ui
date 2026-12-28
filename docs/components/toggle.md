@@ -46,3 +46,11 @@ with the requested state, `!pressed`, and the app passes it back as
 
 Toggle renders a button with `aria-pressed`. Use it for binary commands where
 the pressed state changes the command itself, not for navigation between views.
+
+Let a visible label like “Bold” name the button. For a single letter or
+an icon, give the command a stable accessible name as in the example.
+
+In the development version, Touch reserves a centered 44 px square
+with `::after`. Put decorative pseudo-elements on a child to preserve
+the hit area. On 0.11.0, give short labels extra width so the rounded
+corners clear the target.

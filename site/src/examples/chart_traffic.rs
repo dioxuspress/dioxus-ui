@@ -5,13 +5,13 @@ use dioxus_shadcn::{
 };
 
 #[component]
-pub fn ChartTrafficDemo() -> Element {
+pub fn ChartTrafficDemo(#[props(default)] zh: bool) -> Element {
   let slices = vec![
-    ChartSlice::new("direct", "Direct", 4_200.0, ChartColorToken::Chart1),
-    ChartSlice::new("search", "Search", 3_100.0, ChartColorToken::Chart2),
-    ChartSlice::new("social", "Social", 1_600.0, ChartColorToken::Chart3),
-    ChartSlice::new("email", "Email", 900.0, ChartColorToken::Chart4),
-    ChartSlice::new("other", "Other", 400.0, ChartColorToken::Chart5),
+    ChartSlice::new("direct", if zh { "直接" } else { "Direct" }, 4_200.0, ChartColorToken::Chart1),
+    ChartSlice::new("search", if zh { "搜索" } else { "Search" }, 3_100.0, ChartColorToken::Chart2),
+    ChartSlice::new("social", if zh { "社交" } else { "Social" }, 1_600.0, ChartColorToken::Chart3),
+    ChartSlice::new("email", if zh { "邮件" } else { "Email" }, 900.0, ChartColorToken::Chart4),
+    ChartSlice::new("other", if zh { "其他" } else { "Other" }, 400.0, ChartColorToken::Chart5),
   ];
   let total = slices.iter().map(|slice| slice.value).sum::<f64>();
   let rows = slices
@@ -26,20 +26,24 @@ pub fn ChartTrafficDemo() -> Element {
     .collect::<Vec<_>>();
 
   rsx! {
-    ChartRoot { class: "max-w-sm",
-      ChartTitle { id: "chart-traffic-title", "Traffic sources" }
-      ChartDescription { id: "chart-traffic-description", "10,200 visits last month, by source." }
-      div { class: "relative mx-auto mt-4 w-48",
+    ChartRoot { class: "mx-auto max-w-sm",
+      div { class: "@container relative mx-auto w-full max-w-48",
         ChartSvg {
           view_box: chart_view_box(200.0, 200.0),
           title_id: "chart-traffic-title",
           description_id: "chart-traffic-description",
+          ChartTitle { id: "chart-traffic-title", if zh { "访问来源" } else { "Traffic sources" } }
+          ChartDescription { id: "chart-traffic-description",
+            if zh { "上月共 {total} 次访问，按来源分类。" } else { "{total} visits last month, by source." }
+          }
           ChartPieSeries { slices: slices.clone(), inner_radius: 60.0 }
         }
-        // The total sits in the donut's hole.
-        div { class: "pointer-events-none absolute inset-0 grid place-content-center text-center",
-          span { class: "text-2xl font-bold tabular-nums", "10.2k" }
-          span { class: "text-xs text-muted-foreground", "visits" }
+        // Put the total below the ring when the hole is too small for both lines.
+        div {
+          class: "pointer-events-none grid place-content-center text-center @[11em]:absolute @[11em]:inset-0",
+          "data-chart-total": "",
+          span { class: "text-2xl font-bold tabular-nums", "{total}" }
+          span { class: "text-xs text-muted-foreground", if zh { "次访问" } else { "visits" } }
         }
       }
       ChartLegend { class: "justify-center",
@@ -50,7 +54,11 @@ pub fn ChartTrafficDemo() -> Element {
           }
         }
       }
-      ChartFallbackTable { rows, caption: "Visits by source" }
+      ChartFallbackTable {
+        rows,
+        class: "text-xs wrap-anywhere [&_td]:whitespace-nowrap",
+        caption: if zh { "各来源占比和访问次数" } else { "Share and visits by source" },
+      }
     }
   }
 }

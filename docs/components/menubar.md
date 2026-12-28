@@ -44,6 +44,25 @@ The module also re-exports `DropdownPrimitiveConfig`, `DismissBehavior`,
 
 ## Behavior
 
+In the editor, open the sample and delete the last line. Add line
+restores the next line of the three-line checklist. With focus in
+the editor menu, Ctrl+/ toggles line numbers. `MenubarShortcut`
+displays the hint. The example handles the key on its wrapper.
+
+In the workspace, open Orbit from Project and choose Grid under Layout.
+Reset returns to the Atlas list. Both examples keep their state when
+the language changes. They only change local sample data.
+
+The development version wraps the bar when its triggers need another
+row. Left and Right still follow the menu order. The bar grows with
+Touch targets and long labels. Changing the enabled triggers leaves
+one Tab stop whenever a trigger is available. Menu navigation ignores
+arrow keys during IME composition.
+
+Both levels wrap long items and leave 8 px at each side by default.
+Use logical spacing such as `ps-8` for custom insets in RTL. Refresh
+`menubar.rs` and rebuild Tailwind after updating a source copy.
+
 By default each menu and submenu reserves 8 px above and below in the
 viewport. A taller list scrolls internally to reveal the focused item,
 including after Home or End. Custom height or overflow classes can change
@@ -124,6 +143,12 @@ rsx! {
 - The submenu opens at the trigger's inline end and flips when there is no
   room. Moving the pointer diagonally across sibling items closes it; there
   is no pointer grace area.
+
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`MenubarContent` uses the control radius.
 
 ## Accessibility Notes
 

@@ -5,6 +5,10 @@
 - `theme_init_script`
 - `THEME_STORAGE_KEY`
 
+下例还需要 `toggle-group`。请在 Cargo 中添加该特性，或运行
+`dxui add theme-controller toggle-group`。同一页面只需一个主题控制器。
+在线示例与页头共用 `Signal<Theme>`，复制到没有该上下文的应用中时会自行挂载控制器。
+
 ```rust
 let mut theme = use_signal(|| Theme::System);
 
@@ -14,6 +18,7 @@ rsx! {
     on_theme_change: move |stored| theme.set(stored),
   }
   ToggleGroup {
+    class: "max-w-full flex-wrap",
     "aria-label": "Theme",
     value: theme().as_str().to_string(),
     // Pressing the current theme again asks to clear it; a theme stays set.

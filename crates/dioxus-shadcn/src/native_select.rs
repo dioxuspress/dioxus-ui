@@ -28,8 +28,8 @@ impl NativeSelectSize {
   }
 }
 
-const NATIVE_SELECT_BASE_CLASS: &str = "h-10 w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const NATIVE_SELECT_CORE_CLASS: &str = "w-full rounded-md border bg-background text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const NATIVE_SELECT_BASE_CLASS: &str = "h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const NATIVE_SELECT_CORE_CLASS: &str = "w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 const NATIVE_SELECT_GROUP_BASE_CLASS: &str = "text-sm font-medium text-foreground";
 const NATIVE_SELECT_OPTION_BASE_CLASS: &str = "text-sm text-foreground";
 
@@ -39,7 +39,7 @@ pub fn native_select_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
   };
 
   merge_classes(classes([Some(NATIVE_SELECT_BASE_CLASS), Some(invalid_class)]), class)
@@ -50,7 +50,7 @@ pub fn native_select_sized_class(size: NativeSelectSize, invalid: bool, class: &
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
   };
 
   merge_classes(
@@ -83,11 +83,14 @@ pub fn NativeSelect(
   children: Element,
 ) -> Element {
   // WebKit keeps a native select's height over a `min-height`.
-  let touch_class = match use_density() {
+  let density_class = match use_density() {
     UiDensity::Touch => "h-11",
+    UiDensity::Compact if size == NativeSelectSize::Md => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] py-[var(--dxui-compact-inset,calc(var(--spacing)*2))]"
+    }
     UiDensity::Compact | UiDensity::Comfortable => "",
   };
-  let merged_user = with_density(touch_class, &class);
+  let merged_user = with_density(density_class, &class);
   let class = if size == NativeSelectSize::Md {
     native_select_class(invalid, &merged_user)
   } else {
@@ -156,10 +159,8 @@ mod tests {
   fn native_select_class_reflects_invalid_state() {
     let actual = native_select_class(true, "w-48");
 
-    assert_eq!(
-      actual,
-      "h-10 rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 border-destructive focus-visible:ring-destructive w-48"
-    );
+    assert!(actual.contains("--dxui-radius-control"));
+    assert!(!actual.contains("w-full"));
     assert!(actual.contains("border-destructive focus-visible:ring-destructive"));
     assert!(actual.ends_with("w-48"));
   }
@@ -170,7 +171,7 @@ mod tests {
     let lg = native_select_sized_class(NativeSelectSize::Lg, true, "w-56");
 
     assert!(sm.contains("h-8 px-2.5 py-1 text-xs") && !sm.contains("h-10"), "{sm}");
-    assert!(sm.contains("border-input focus-visible:ring-ring"), "{sm}");
+    assert!(sm.contains("--dxui-track") && sm.contains("--dxui-focus"), "{sm}");
     assert!(lg.contains("h-12 px-4 py-2.5 text-base"), "{lg}");
     assert!(lg.contains("border-destructive") && lg.ends_with("w-56"), "{lg}");
   }

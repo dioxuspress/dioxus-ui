@@ -86,7 +86,8 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
 - A click on the overlay closes it when `dismiss.outside_pointer` is set.
   The default `DismissBehavior::dialog_default()` leaves it off.
 - `DialogClose` always closes it.
-- Opening focuses the element marked `data-dxui-autofocus`, such as a
+- If focus has already moved inside during opening, keep it there.
+  Otherwise focus the element marked `data-dxui-autofocus`, such as a
   keyboard-managed Calendar day, otherwise the first focusable element, or the
   content itself.
 - Tab and Shift+Tab wrap inside the content while it is open, skipping

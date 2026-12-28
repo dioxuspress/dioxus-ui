@@ -1,73 +1,72 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Calendar, CalendarBody, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell,
-  CalendarHeader, CalendarMonth, CalendarNav, CalendarNavButton, CalendarNavDirection, CalendarRow,
-  CalendarSelect, CalendarWeekday, CalendarWheel, calendar_clamp_date, calendar_month_grid,
-  calendar_move_date,
+  CalendarHeader, CalendarMonth, CalendarRow, CalendarSelect, CalendarWeekday, CalendarWheel,
+  UiDensity, calendar_clamp_date, calendar_month_grid, calendar_move_date, use_density,
 };
 
 #[component]
-pub fn CalendarWheelDemo() -> Element {
+pub fn CalendarWheelDemo(#[props(default)] zh: bool) -> Element {
   let mut selected = use_signal(|| CalendarDate::unchecked(2026, 10, 15));
-  let mut month = use_signal(|| CalendarMonth::unchecked(2026, 10));
   let mut focused = use_signal(|| CalendarDate::unchecked(2026, 10, 15));
-  let mut sync_date = move |date: CalendarDate| {
-    selected.set(date);
-    focused.set(date);
-    month.set(CalendarMonth::unchecked(date.year, date.month));
+  let first = CalendarDate::unchecked(1990, 1, 1);
+  let last = CalendarDate::unchecked(2040, 12, 31);
+  let month = CalendarMonth::unchecked(focused().year, focused().month);
+  let weekdays = if zh {
+    ["日", "一", "二", "三", "四", "五", "六"]
+  } else {
+    ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
   };
+  // Keep the seven columns separate on 0.11.0 as well.
+  let touch = use_density() == UiDensity::Touch;
+  let day_size = if touch {
+    "w-11 min-w-0 max-w-full justify-self-center"
+  } else {
+    "max-w-full justify-self-center"
+  };
+  let select_size = if touch { "min-h-11 min-w-11" } else { "" };
   let grid =
-    calendar_month_grid(month(), CalendarWeekday::Sunday, None, Some(selected()), None, None, &[]);
+    calendar_month_grid(month, CalendarWeekday::Sunday, None, Some(selected()), None, None, &[]);
 
   rsx! {
-    div { class: "flex flex-wrap items-start gap-6",
-      div { class: "grid gap-2",
-        p { class: "text-xs font-medium text-muted-foreground", "Year / Month dropdown" }
+    div { class: "flex max-w-full flex-wrap items-start justify-center gap-6",
+      div { class: "grid max-w-full grid-cols-1 gap-2",
+        p { class: "text-xs font-medium text-muted-foreground", if zh { "按年月浏览" } else { "Browse by year and month" } }
         Calendar {
           CalendarHeader {
-            div { class: "flex items-center gap-1.5",
+            div { class: "flex w-full flex-wrap items-center gap-2",
               CalendarSelect {
-                "aria-label": "Year",
-                value: month().year.to_string(),
+                class: "flex-auto {select_size}",
+                "aria-label": if zh { "年" } else { "Year" },
+                value: month.year.to_string(),
                 onchange: move |event: FormEvent| {
                   if let Ok(year) = event.value().parse::<i32>() {
-                    month.set(CalendarMonth::unchecked(year, month().month));
+                    focused.set(calendar_clamp_date(year, month.month, focused().day));
                   }
                 },
-                for y in 1990..=2040 {
-                  option { key: "{y}", value: "{y}", selected: y == month().year, "{y}" }
+                for y in first.year..=last.year {
+                  option { key: "{y}", value: "{y}", selected: y == month.year, "{y}" }
                 }
               }
               CalendarSelect {
-                "aria-label": "Month",
-                value: month().month.to_string(),
+                class: "flex-auto {select_size}",
+                "aria-label": if zh { "月" } else { "Month" },
+                value: month.month.to_string(),
                 onchange: move |event: FormEvent| {
                   if let Ok(m) = event.value().parse::<u8>() {
-                    month.set(CalendarMonth::unchecked(month().year, m));
+                    focused.set(calendar_clamp_date(month.year, m, focused().day));
                   }
                 },
                 for m in 1..=12_u8 {
-                  option { key: "{m}", value: "{m}", selected: m == month().month, "{m:02}" }
+                  option { key: "{m}", value: "{m}", selected: m == month.month, "{m:02}" }
                 }
               }
             }
-            CalendarNav {
-              CalendarNavButton {
-                direction: CalendarNavDirection::Previous,
-                onclick: move |_| month.set(month().add_months(-1)),
-                "<"
-              }
-              CalendarNavButton {
-                direction: CalendarNavDirection::Next,
-                onclick: move |_| month.set(month().add_months(1)),
-                ">"
-              }
-            }
           }
-          CalendarGrid { "aria-label": "Calendar with year and month dropdowns",
+          CalendarGrid { "aria-label": if zh { format!("{}年{}月", month.year, month.month) } else { format!("{}-{:02}", month.year, month.month) },
             CalendarHead {
-              for day_name in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
-                CalendarHeadCell { key: "{day_name}", "{day_name}" }
+              for (index, name) in weekdays.into_iter().enumerate() {
+                CalendarHeadCell { key: "{index}", class: "max-w-full justify-self-center", "{name}" }
               }
             }
             CalendarBody {
@@ -76,20 +75,21 @@ pub fn CalendarWheelDemo() -> Element {
                   for day in week {
                     CalendarDay {
                       key: "{day.date.year}-{day.date.month}-{day.date.day}",
+                      class: day_size,
                       date: day.date,
+                      disabled: day.date < first || day.date > last,
                       selected: day.selected,
                       outside_month: day.outside_month,
                       focused: day.date == focused(),
-                      on_key_move: move |key_move| {
-                        let next = calendar_move_date(focused(), key_move, CalendarWeekday::Sunday);
-                        focused.set(next);
-                        month.set(CalendarMonth::unchecked(next.year, next.month));
+                      on_key_move: move |key| {
+                        let next = calendar_move_date(day.date, key, CalendarWeekday::Sunday);
+                        focused.set(next.clamp(first, last));
                       },
                       on_select: move |date| {
                         selected.set(date);
                         focused.set(date);
-                        month.set(CalendarMonth::unchecked(date.year, date.month));
                       },
+                      span { class: "sr-only", "{day.date.year}-{day.date.month:02}-" }
                       "{day.date.day}"
                     }
                   }
@@ -99,20 +99,25 @@ pub fn CalendarWheelDemo() -> Element {
           }
         }
       }
-      div { class: "grid gap-2",
-        p { class: "text-xs font-medium text-muted-foreground", "Year / Month / Day wheel" }
+      div { class: "grid max-w-full grid-cols-1 gap-2",
+        p { class: "text-xs font-medium text-muted-foreground", if zh { "滚动选择日期" } else { "Select with wheels" } }
         CalendarWheel {
           value: selected(),
-          min_year: 1990,
-          max_year: 2040,
+          year_label: if zh { "年" } else { "Year" },
+          month_label: if zh { "月" } else { "Month" },
+          day_label: if zh { "日" } else { "Day" },
+          min_year: first.year,
+          max_year: last.year,
           on_value_change: move |date: CalendarDate| {
-            sync_date(calendar_clamp_date(date.year, date.month, date.day));
+            selected.set(date);
+            focused.set(date);
           },
         }
       }
     }
-    p { class: "mt-3 text-sm text-muted-foreground",
-      "Selected: {selected().year}-{selected().month:02}-{selected().day:02}"
+    p { role: "status", class: "mt-3 text-sm text-muted-foreground tabular-nums",
+      if zh { "已选日期：" } else { "Selected: " }
+      span { class: "inline-block", "{selected().year}-{selected().month:02}-{selected().day:02}" }
     }
   }
 }
