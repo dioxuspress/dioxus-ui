@@ -123,3 +123,20 @@ from 101 to 100. The control count stayed at 79 because the
 handle `@dioxus` is the same in both languages. These counts
 include sample data. Browser checks exclude physical touchscreens,
 native WebViews, Firefox and screen readers.
+
+## Controlled focus dismissal
+
+On `338be842`, give the profile link a custom ID and place a
+second link inside the card. Let the parent ignore the first
+request to close and honor the second. Press Escape twice from
+the inner link. Both engines kept focus inside on the first
+press and returned it to the trigger on the second.
+
+Repeat with a single focus move from the inner link to an outside
+button instead of Escape. Both browsers reported two requests,
+so the card closed against the parent's decision. The root sees
+`focusout` and the anchored panel sees `focusin` for the same
+move. M258.3 will use anchored dismissal for a known destination
+and keep the root's blur check when focus has no destination.
+Count the requests in the Web fixture, check the focus dismissal
+option, then repeat the mixed input and Tooltip checks.

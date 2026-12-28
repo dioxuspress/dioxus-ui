@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M258).
-- Next: M258.2
+- Active plan: 2 of 3 tasks complete (M258).
+- Next: M258.3
 - Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
@@ -57,8 +57,14 @@ Follow [RFC 0113](docs/rfcs/0113-hover-card.md) from
     workspace tests, registry, template parity, generated fixture
     smoke, `npm run verify`, 59 strict CSP fixtures and hydration
     passed. No native device run.
-- TODO M258.2 Show the bilingual profile with a touch disclosure.
+- DONE M258.2 Show the bilingual profile with a touch disclosure.
   - Verify link navigation, language changes and both Web installs.
+  - DONE (`338be842`). Both engines passed 48 layouts and 96
+    simulated taps each. Both `verify:example-installs -- --run`
+    modes and the published 0.11.0 Web recipes passed strict CSP.
+    With only `hover-card` enabled, scoped CSS matched 17 elements.
+- TODO M258.3 Send one close request when focus moves outside.
+  - Check a controlled parent, Tab, blur and the focus dismissal option.
 
 ### M257 Popover
 
