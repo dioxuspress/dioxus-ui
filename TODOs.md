@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M275).
-- Next: M275.1
+- Active plan: 1 of 2 tasks complete (M275).
+- Next: M275.2
 - Previous plan: 3 of 3 tasks complete (M274).
 - Previous plan: 2 of 2 tasks complete (M273).
 - Previous plan: 2 of 2 tasks complete (M272).
@@ -67,8 +67,12 @@
 Follow [RFC 0130](docs/rfcs/0130-card.md) from
 `951ffa88` and the [completion criteria](#completion-criteria).
 
-- TODO M275.1 Fit side media and footer actions and retain readable descriptions.
+- DONE M275.1 Fit side media and footer actions and retain readable descriptions.
   - Check both engines, theme contrast, class overrides and source-copy parity.
+  - DONE (`5083143a`). Both engines passed the [side and contrast checks](docs/rfcs/0130-card.md#component-results).
+    Workspace check, 720 tests, Clippy, registry, template parity,
+    generated fixtures, npm run verify, hydration and 59 strict CSP
+    fixtures passed. See [delivery results](docs/rfcs/0130-card.md#delivery-measurements).
 - TODO M275.2 Make the three Card examples bilingual, responsive and interactive.
   - Check local state, Touch, keyboard order, both install modes, 0.11.0 and Pages.
 
