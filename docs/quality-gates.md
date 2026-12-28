@@ -859,6 +859,9 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+In Hover Card, compare the floating description with Project
+details. Keep the native disclosure open while switching languages.
+Check both touch targets and the link destination.
 In Popover, halve the column width and measure the guide. Try
 empty, fractional, nonnumeric and out-of-range input. Check both
 limits and the last valid width after Escape. Check every filter's

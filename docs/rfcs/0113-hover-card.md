@@ -76,3 +76,50 @@ the link regained focus and the subsequent open saw a still-open
 card. With no related target, check focus again in a microtask.
 The test now passes in both engines. Tooltip retains press dismissal
 and its original focus and pointer timing.
+
+## Bilingual preview
+
+The old link was about 56 × 17 px. `checkHoverCardLanguage` found
+one target where it expected two. The project link and summary
+now have separate 44 px targets at normal text size. A keyboard
+user can open Project details with Enter or Space. The expanded
+text stays visible when switching languages.
+
+At 320 × 380 with 200% text, the first version needed 260 px
+inside a 132 px scroll area. Shortening the sentence, setting
+12 px padding and tightening the description line height reduced
+the content to 126 px in both languages. Larger descriptions
+still scroll. The example sets explicit panel bounds for readers
+using 0.11.0. The available height beside the trigger and focus
+fixes require the development version.
+
+Chrome 159 and WebKit 26.5 each displayed the full text in 48
+layouts at 320, 360, 390 and 1024 px, in both directions and
+languages, with text at 100%, 150% and 200%. Per engine, 96
+simulated taps opened and closed the disclosure. The first tap
+on the link navigated in both languages. The test intercepted
+the destination locally. Chromium also passed 72 layouts across
+36 theme settings and 18 axe scans in light, dark and Nord.
+
+Run `npm run verify:example-installs -- --run hover_card_profile`
+and repeat with `--copy`. The local CLI checked English and Chinese
+clipboard content. Both Chinese Web apps passed under strict CSP.
+The same actions passed for the optimized site's clipboard with
+the registry crate and CLI at 0.11.0. At 200% text, each published
+app placed the 304 × 128 px panel at (8, 92) below an 88 px link.
+Only `hover-card` is enabled.
+
+In an isolated app, compare `dxui init --crate` with `dxui init
+--crate --scoped`. Render the Chinese example on the server,
+expose the hidden panel and compare computed styles in Chrome
+on default and raised surfaces. All 17 elements matched. The
+minified stylesheet at gzip level nine went from 16,697 to
+4,573 bytes. This measurement covers CSS only.
+
+The optimized site's CSS, WebAssembly and JavaScript together
+grew from 1,615,375 to 1,618,287 bytes at gzip level nine.
+Across 182 previews the unchanged English body count dropped
+from 101 to 100. The control count stayed at 79 because the
+handle `@dioxus` is the same in both languages. These counts
+include sample data. Browser checks exclude physical touchscreens,
+native WebViews, Firefox and screen readers.

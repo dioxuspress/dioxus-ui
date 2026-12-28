@@ -166,7 +166,7 @@ examples! {
   drawer_actions => DrawerActionsDemo(zh), "drawer", "Action sheet", ["button"];
   dropdown_actions => DropdownActionsDemo(zh), "dropdown", "Actions menu", ["button"];
   dropdown_options => DropdownOptionsDemo(zh), "dropdown", "View options", ["button"];
-  hover_card_profile => HoverCardProfileDemo, "hover-card", "Profile card";
+  hover_card_profile => HoverCardProfileDemo(zh), "hover-card", "Profile card";
   menubar_editor => MenubarEditorDemo(zh), "menubar", "Editor menus";
   menubar_submenu => MenubarSubmenuDemo(zh), "menubar", "Submenus and radio choices";
   popover_basic => PopoverBasicDemo(zh), "popover", "Form in a popover", ["button", "input", "label"];

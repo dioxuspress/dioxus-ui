@@ -174,15 +174,25 @@ viewport inset and follows changes in its size. Resize the column
 or filter the campaign list. Compare a live edit with a draft
 that takes effect on Apply. Switch languages to check the results.
 
-### Next candidate for M258
+## Hover Card
 
-Open Hover Card at 320 × 380 by focusing the profile link.
-In Chrome 159 and WebKit 26.5 the panel ends at x = 328 with
-normal text and x = 648 with 200% text. Applying the Popover
-bounds brings it to x = 312. Escape keeps focus on the link.
-The profile remains in English on the Chinese page. Check the
-hover delay, moving into the card, keyboard dismissal and how
-to reach the information on touch without losing link navigation.
+[M258](rfcs/0113-hover-card.md) keeps the profile and its link
+in view. Hover or focus the link, then try Project details on a
+touchscreen. The same bilingual description works without a
+second component feature. The first tap on the link navigates.
+
+### Next candidate for M259
+
+Open Tooltip at 320 × 380 and focus Right or Left at 200% text.
+In Chrome 159 and WebKit 26.5 the tooltip stretches from x = 49
+to 320 and covers the button center. Top and Bottom keep the
+button visible. Check a vertical fallback, Escape and touch input.
+
+The three Chinese previews still show English controls. Copy
+link is 38 px tall and increments a counter without writing to
+the clipboard. The last example shows keyboard shortcuts and
+reports the clicked label. Check what each action actually does
+and whether keyboard users can discover it without hovering.
 
 ## Fields and themes
 

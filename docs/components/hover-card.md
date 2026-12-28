@@ -91,6 +91,11 @@ With the development components and stylesheet, set
 
 ## Accessibility Notes
 
+In the profile example, tap `@dioxus` to visit the project or
+open **Project details** to read the same description in the page.
+The native `details` element also works with a keyboard. Both
+paths use one text value and only the `hover-card` feature.
+
 The card is a preview for sighted pointer and keyboard users; the trigger has
 no ARIA link to it, and the content renders no role, as in the Radix Hover
 Card (see [RFC 0055](../rfcs/0055-open-state-accessibility-audit.md)). Mobile behavior should not rely on hover; use tap/click

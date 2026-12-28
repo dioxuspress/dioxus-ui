@@ -2549,6 +2549,41 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkHoverCardLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/hover-card?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const link = preview.getByRole("link", { name: "@dioxus" });
+  const panel = preview.locator("[data-dxui-hover-content]");
+  const summary = preview.locator("summary");
+  const profile = preview.locator("details p");
+  await expect(link).toHaveAttribute("href", "https://dioxuslabs.com");
+  await checkTouchTargets(article, 2, "a, summary");
+  await expect(summary).toHaveText("Project details");
+  await link.focus();
+  await expect(panel).toHaveCSS("position", "fixed");
+  const english = await panel.locator("p").innerText();
+  assert.match(english, /desktop and mobile apps/);
+  await summary.press("Enter");
+  await expect(panel).toBeHidden();
+  await expect(profile).toBeVisible();
+  await expect(profile).toHaveText(english);
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(summary).toHaveText("项目简介");
+  await expect(profile).toBeVisible();
+  const chinese = await profile.innerText();
+  assert.match(chinese, /桌面和移动应用/);
+  await summary.click();
+  await expect(profile).toBeHidden();
+  await checkTouchTargets(article, 2, "a, summary");
+  await link.focus();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator("p")).toHaveText(chinese);
+  await link.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(link).toBeFocused();
+}
+
 async function checkPopoverLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/popover?lang=en");
@@ -3823,6 +3858,7 @@ async function run() {
       await checkMenubarLanguage(navigation);
       await checkContextMenuLanguage(navigation);
       await checkPopoverLanguage(navigation);
+      await checkHoverCardLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

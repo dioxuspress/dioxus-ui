@@ -342,6 +342,24 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "hover_card_profile") {
+      await page.setViewportSize({ width: 320, height: 380 });
+      const link = page.getByRole("link", { name: "@dioxus" });
+      const panel = page.locator("[data-dxui-hover-content]");
+      const summary = page.locator("summary");
+      await expect(link).toHaveAttribute("href", "https://dioxuslabs.com");
+      await link.focus();
+      await expect(panel).toHaveCSS("position", "fixed");
+      const text = await panel.locator("p").innerText();
+      assert.match(text, /桌面和移动应用/);
+      const box = await panel.boundingBox();
+      assert.ok(box.x >= 7 && box.x + box.width <= 313);
+      await page.keyboard.press("Escape");
+      await expect(panel).toBeHidden();
+      await expect(link).toBeFocused();
+      await summary.click();
+      await expect(page.locator("details p")).toBeVisible();
+      await expect(page.locator("details p")).toHaveText(text);
     } else if (module === "popover_basic") {
       const trigger = page.getByRole("button", { name: "调整宽度" });
       await trigger.press("Enter");
