@@ -860,6 +860,13 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+In Breadcrumb, check the six absolute destinations and three
+navigation names. Switch languages and check for a single current
+page per trail. Test the nine points of each 44 px hit area and
+check that each separator stays with a label at 200% text.
+Run `npm run verify:example-installs -- --run breadcrumb_basic breadcrumb_custom`
+and repeat with `--copy`.
+
 In Tooltip, read the copied guide URL, deny write permission,
 verify the read-only fallback and retry. Toggle the right border.
 Try B, I, U and M within the formatting group and B outside it.

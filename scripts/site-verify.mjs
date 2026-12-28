@@ -2659,6 +2659,47 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkBreadcrumbLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/breadcrumb?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const site = "https://ui.dioxuspress.dev";
+  const repo = "https://github.com/dioxuspress/dioxus-ui";
+  for (const lang of ["en", "zh"]) {
+    const zh = lang === "zh";
+    if (zh) await page.locator("[data-site-lang-toggle]").click();
+    const home = `${site}/?lang=${lang}`;
+    const paths = [
+      [zh ? "组件路径" : "Component path", zh ? "面包屑" : "Breadcrumb",
+        [zh ? "首页" : "Home", home], [zh ? "组件目录" : "Catalog", home + "#catalog"]],
+      [zh ? "仓库路径" : "Repository path", "dioxus-shadcn",
+        [zh ? "代码仓库" : "Repository", repo], [zh ? "包目录" : "Crates", repo + "/tree/main/crates"]],
+      [zh ? "文件路径" : "File path", zh ? "设计" : "Design",
+        [zh ? "区块" : "Blocks", `${site}/blocks?lang=${lang}`],
+        [zh ? "文件管理器" : "Files", `${site}/blocks/files?lang=${lang}`]],
+    ];
+    for (const [label, current, ...parents] of paths) {
+      const nav = preview.getByRole("navigation", { name: label });
+      await expect(nav.locator('ol [aria-current="page"]')).toContainText(current);
+      await expect(nav.getByRole("listitem")).toHaveCount(3);
+      for (const [name, href] of parents) {
+        const link = nav.getByRole("link", { name, exact: true });
+        await expect(link).toHaveAttribute("href", href);
+        await expect(link).toHaveAttribute("aria-current", "false");
+      }
+    }
+    await checkTouchTargets(article, 6, "a");
+    const fits = await preview.evaluateAll((nodes) => {
+      document.documentElement.style.fontSize = "200%";
+      const fits = nodes.every((node) => node.scrollWidth <= node.clientWidth &&
+        [...node.querySelectorAll("li")].every((item) => item.querySelector('a, [aria-current="page"]')));
+      document.documentElement.style.fontSize = "";
+      return fits;
+    });
+    assert.ok(fits, "Each breadcrumb mark must wrap with a label inside the preview");
+  }
+}
+
 async function checkTooltipLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/tooltip?lang=en");
@@ -4059,6 +4100,7 @@ async function run() {
       await checkPopoverLanguage(navigation);
       await checkTooltipLanguage(navigation);
       await checkHoverCardLanguage(navigation);
+      await checkBreadcrumbLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

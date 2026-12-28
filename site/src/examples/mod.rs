@@ -176,8 +176,8 @@ examples! {
   tooltip_basic => TooltipBasicDemo(zh), "tooltip", "Tooltip", web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
   tooltip_sides => TooltipSidesDemo(zh), "tooltip", "Four sides", ["button"];
   tooltip_shortcut => TooltipShortcutDemo(zh), "tooltip", "With keyboard shortcut", ["button", "kbd"];
-  breadcrumb_basic => BreadcrumbBasicDemo, "breadcrumb", "Collapsed path";
-  breadcrumb_custom => BreadcrumbCustomDemo, "breadcrumb", "Icons and custom separators", ["badge"];
+  breadcrumb_basic => BreadcrumbBasicDemo(zh), "breadcrumb", "Collapsed path";
+  breadcrumb_custom => BreadcrumbCustomDemo(zh), "breadcrumb", "Icons and custom separators", ["badge"];
   navigation_menu_basic => NavigationMenuBasicDemo, "navigation-menu", "Product menu";
   navigation_menu_mega => NavigationMenuMegaDemo, "navigation-menu", "Mega menu";
   pagination_basic => PaginationBasicDemo, "pagination", "Pages";

@@ -342,6 +342,19 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "breadcrumb_basic" || module === "breadcrumb_custom") {
+      await page.setViewportSize({ width: 320, height: 568 });
+      const basic = module === "breadcrumb_basic";
+      const nav = page.getByRole("navigation", { name: basic ? "组件路径" : "文件路径" });
+      const link = nav.getByRole("link", { name: basic ? "组件目录" : "文件管理器" });
+      await expect(link).toHaveAttribute("href", basic
+        ? "https://ui.dioxuspress.dev/?lang=zh#catalog"
+        : "https://ui.dioxuspress.dev/blocks/files?lang=zh");
+      await expect(nav.locator('[aria-current="page"]')).toHaveText(basic ? "面包屑" : "设计");
+      await expect(page.getByRole("link")).toHaveCount(basic ? 2 : 4);
+      await expect(link).toHaveCSS("min-height", "44px");
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (module === "tooltip_basic") {
       const copy = page.getByRole("button", { name: "复制链接" });
       const url = "https://ui.dioxuspress.dev/components/tooltip";

@@ -47,3 +47,6 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["bread
 - `BreadcrumbLink` passes through anchor attributes such as `title` and
   `target`.
 - Routing and hidden labels for custom icons remain app-owned.
+- The examples use absolute links to the component site and GitHub.
+  Replace those URLs with your app's parent routes. Give each trail a
+  distinct name and mark only one item as the current page.

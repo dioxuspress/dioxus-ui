@@ -18,3 +18,4 @@
 - `BreadcrumbLink { current: true }` 与 `BreadcrumbPage` 均会暴露 `aria-current="page"`。
 - `BreadcrumbLink` 会透传 `title` 和 `target` 等链接属性。
 - 路由集成以及自定义图标的视觉隐藏标签仍由应用自行管理。
+- 示例使用组件站和 GitHub 的绝对地址。复制后请换成应用内的上级页面地址。为每条路径指定不同的导航名称，每条路径只标记一个当前页。

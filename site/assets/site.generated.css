@@ -663,6 +663,10 @@
     width: calc(var(--spacing) * 3);
     height: calc(var(--spacing) * 3);
   }
+  .size-3\.5 {
+    width: calc(var(--spacing) * 3.5);
+    height: calc(var(--spacing) * 3.5);
+  }
   .size-3\/4 {
     width: calc(3 / 4 * 100%);
     height: calc(3 / 4 * 100%);
@@ -722,6 +726,10 @@
   .size-\[40px\] {
     width: 40px;
     height: 40px;
+  }
+  .size-auto {
+    width: auto;
+    height: auto;
   }
   .size-full {
     width: 100%;
@@ -954,6 +962,9 @@
   }
   .min-h-\[32rem\] {
     min-height: 32rem;
+  }
+  .min-h-\[44px\] {
+    min-height: 44px;
   }
   .min-h-full {
     min-height: 100%;
@@ -1200,6 +1211,9 @@
   }
   .min-w-\[28rem\] {
     min-width: 28rem;
+  }
+  .min-w-\[48px\] {
+    min-width: 48px;
   }
   .min-w-\[max\(48px\,2\.75rem\)\] {
     min-width: max(48px, 2.75rem);
@@ -3861,6 +3875,9 @@
     .hover\:decoration-current:hover {
       text-decoration-color: currentcolor;
     }
+    .hover\:underline-offset-4:hover {
+      text-underline-offset: 4px;
+    }
     .hover\:opacity-100:hover {
       opacity: 100%;
     }
@@ -5232,6 +5249,9 @@
   }
   .\[\&\>select\]\:border-primary > select {
     border-color: var(--primary);
+  }
+  .\[\&\>svg\]\:mt-1 > svg {
+    margin-top: var(--spacing);
   }
   .\[\&\>textarea\]\:border-destructive > textarea {
     border-color: var(--destructive);

@@ -34,7 +34,7 @@ Use the site's sans face, muted ancestors and separators, foreground
 current page and focus ring. Give the repository a small icon and a
 soft Rust badge. Align the two custom paths at the inline start.
 
-    Home / … / Components / Breadcrumb
+    Home / … / Catalog / Breadcrumb
     Repository > Crates > dioxus-shadcn [Rust]
     Blocks · Files · Design
 
@@ -63,3 +63,60 @@ both directions and languages, with normal and doubled root font
 size. Chrome and WebKit each passed all 32 combinations. The
 browser check targets Web layout. The SSR check covers markup
 and class overrides.
+
+## Example results
+
+`checkBreadcrumbLanguage` first failed to find the navigation
+named Component path. Each example now switches language, including
+its navigation names and the site links' language parameters.
+The repository links use the public project and its crates directory
+on main. The badge identifies Rust and scales with the user's text.
+
+In Chrome 159 and WebKit 26.5, repeat the 32 layouts above.
+Each engine checked 1,728 hit points across the six links. At
+320 px, intercept the trusted click at the window before leaving
+the page. Compare the destination of each tap and Enter with the
+link address in both directions and languages. All 48 activations
+per engine matched. Load the four site targets from the optimized
+build, including focus on `#catalog`. The two GitHub paths were
+checked against the remote tracking branch. No external requests
+are required for these tests.
+
+Chromium checked 144 example layouts across 36 theme settings and
+both languages, plus 24 axe scans in light, dark and Nord. Among
+182 previews, the count with matching English body text dropped
+from 97 to 95. The count with unchanged control strings fell from
+76 to 74. Both counts include names and sample data.
+
+Run `npm run verify:example-installs -- --run breadcrumb_basic breadcrumb_custom`
+and repeat with `--copy`. Both commands checked English and Chinese
+clipboard content, then ran the Chinese Web apps under strict CSP.
+The same four installs also passed using the published crate and
+CLI 0.11.0. For arbitrary long labels on 0.11.0, use the item
+class documented in the [component guide](../components/breadcrumb.md).
+
+In isolated SSR apps with default features off, compare `dxui init --crate`
+with `dxui init --crate --scoped`. Compare computed styles in
+the default and raised surfaces. Minify the CSS and measure it at
+gzip level nine. These sizes exclude JavaScript and WebAssembly.
+
+| Example | Features | Full CSS (bytes) | Scoped CSS (bytes) | Elements matched |
+| --- | --- | ---: | ---: | ---: |
+| Collapsed path | `breadcrumb` | 16,663 | 3,876 | 12 |
+| Custom separators | `breadcrumb,badge` | 16,680 | 4,536 | 27 |
+
+## Follow-up on component headings
+
+The previews fit at double text size while the document still
+needs 348 px at a 320 px viewport. The Breadcrumb title occupies
+316 px in a 256 px column. Check all 102 components in each language
+at 320 px with `document.documentElement.style.fontSize = "200%"`.
+In Chrome and WebKit 13 headings overflow their columns per language.
+38 English pages and 33 Chinese pages scroll horizontally.
+
+Allowing a word break alone splits Breadcrumb after the u.
+At 1.5rem the name fits on one line. Use that title size below
+12em of site width and let longer names wrap. Keep the existing
+sizes for wider containers. Verify title bounds, the entire
+Breadcrumb page and a short name as a control. Recount document
+overflow separately. Avoid clipping interactive examples.
