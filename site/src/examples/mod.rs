@@ -193,9 +193,9 @@ examples! {
   accordion_multiple => AccordionMultipleDemo, "accordion", "Multiple open items", ["button"];
   accordion_bordered => AccordionBorderedDemo, "accordion", "Bordered cards", ["badge"];
   aspect_ratio_basic => AspectRatioBasicDemo, "aspect-ratio", "Ratios";
-  card_basic => CardBasicDemo, "card", "Form card", ["button", "input", "label"];
-  card_variants => CardVariantsDemo, "card", "Border, dash, and sizes", ["badge", "button"];
-  card_media => CardMediaDemo, "card", "Media, side, and overlay", ["badge", "button"];
+  card_basic => CardBasicDemo(zh), "card", "Form card", ["button", "input", "label"];
+  card_variants => CardVariantsDemo(zh), "card", "Border, dash, and sizes", ["button"];
+  card_media => CardMediaDemo(zh), "card", "Media, side, and overlay", ["button"];
   carousel_basic => CarouselBasicDemo(zh), "carousel", "Slides";
   carousel_vertical => CarouselVerticalDemo(zh), "carousel", "Vertical looping slides";
   collapsible_basic => CollapsibleBasicDemo, "collapsible", "Show more";

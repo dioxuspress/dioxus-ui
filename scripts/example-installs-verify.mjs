@@ -74,7 +74,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
-            "button", "button-group", "calendar", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
+            "button", "button-group", "calendar", "card", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "popover", "rating", "select", "toggle", "toggle-group",
             "tabs", "theme-controller", "toolbar", "tree",
           ].includes(slug);
@@ -279,6 +279,34 @@ async function runApp(cwd, module, features, recipe) {
         await page.getByRole("button", { name: "清空" }).click();
         await expect(page.getByLabel("筛选组件")).toBeFocused();
       }
+    } else if (module === "card_basic" || module === "card_variants" || module === "card_media") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      const buttons = page.getByRole("button");
+      const status = page.getByRole("status");
+      await expect(buttons.first()).toHaveCSS("min-height", "96px");
+      if (module === "card_basic") {
+        const name = page.getByLabel("项目名称");
+        await name.fill(" Atlas ");
+        await name.press("Enter");
+        await expect(status).toContainText("已保存");
+        await name.fill("Test");
+        await page.getByRole("button", { name: "还原" }).click();
+        await expect(name).toHaveValue("Atlas");
+      } else {
+        await expect(buttons).toHaveCount(4);
+        await buttons.last().click();
+        await expect(buttons.last()).toHaveAttribute("aria-pressed", "true");
+        await expect(status).toContainText(module === "card_media" ? "1 / 4" : "CardVariant::Muted");
+        if (module === "card_media") {
+          await page.setViewportSize({ width: 768, height: 640 });
+          const side = page.locator('[data-layout="side"]');
+          await expect(side.locator("figure")).toHaveCSS("width", "766px");
+          assert.ok(await side.evaluate((card) => card.scrollWidth === card.clientWidth));
+          await page.setViewportSize({ width: 320, height: 640 });
+        }
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "button_variants") {
       const dash = page.getByRole("button", { name: "虚线" });
       await expect(dash).toHaveCSS("min-height", "48px");

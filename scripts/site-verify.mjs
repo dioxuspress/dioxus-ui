@@ -2081,6 +2081,7 @@ async function checkSearch(browser) {
   await checkScrollAreaExample(page);
   await checkTimelineLayout(page);
   await checkCardSurfaces(page);
+  await checkCardExamples(page);
   await checkFieldLayout(page);
   await checkColorEdits(page);
   await checkCartEdits(page);
@@ -2727,6 +2728,85 @@ async function checkCardSurfaces(page) {
   }, ["light", "dark", ...presets]);
   assert.deepEqual(await page.evaluate(lowContrastText), []);
   await page.setViewportSize(viewport);
+}
+
+async function checkCardExamples(page) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const article = await visit(page, "/components/card?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const [form, variants, prints] = await previews.all();
+  const input = form.getByRole("textbox");
+  const actions = form.getByRole("button");
+  const dashed = variants.getByRole("button").nth(1);
+  const cover = prints.getByRole("button").last();
+  const narrow = async () => {
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    assert.ok(await input.evaluate((el) => el.clientWidth >= 140));
+    assert.ok(await previews.evaluateAll((views) => views.every((view) =>
+      view.scrollWidth <= view.clientWidth && [...view.querySelectorAll("button,[data-layout]")].every(
+        (el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1,
+      ))));
+  };
+  await narrow();
+  const artwork = prints.locator("figure").first();
+  assert.ok(await artwork.evaluate((el) => el.clientHeight < el.clientWidth), "Keep the print landscape");
+  await expect(input).toHaveAccessibleName("Project name");
+  await input.fill("   ");
+  await expect(actions.last()).toBeDisabled();
+  await input.fill("  Atlas  ");
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  for (const button of await actions.all()) {
+    await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+    await expect(button).toBeFocused();
+  }
+  await page.keyboard.press("Enter");
+  await expect(form.getByRole("status")).toContainText("Saved");
+  await expect(input).toHaveValue("Atlas");
+  await input.fill("x".repeat(45));
+  await dashed.press("Space");
+  await expect(variants.getByRole("status")).toContainText("CardVariant::Dash");
+  await cover.tap();
+  await expect(cover).toHaveAttribute("aria-pressed", "true");
+  await checkTouchTargets(article, 11, "input, button:enabled");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(input).toHaveAccessibleName("项目名称");
+  await expect(input).toHaveValue("x".repeat(45));
+  await expect(dashed).toHaveAttribute("aria-pressed", "true");
+  await expect(dashed).toHaveAccessibleName(/虚线/);
+  await expect(dashed).toHaveAccessibleName(new RegExp((await dashed.innerText()).trim()));
+  await expect(cover).toHaveAccessibleName(/收藏.*月/);
+  await expect(prints.getByRole("status")).toContainText("1 / 4");
+  await narrow();
+  await form.getByRole("button", { name: "还原" }).click();
+  await expect(input).toHaveValue("Atlas");
+  await cover.press("Enter");
+  await expect(prints.getByRole("status")).toContainText("0 / 4");
+  await input.fill("山海图集");
+  await input.press("Enter");
+  await expect(form.getByRole("status")).toContainText("已保存");
+  await page.setViewportSize(viewport);
+}
+
+async function checkCardHover(page) {
+  const article = await visit(page, "/components/card?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const save = previews.nth(0).getByRole("button").last();
+  const choose = previews.nth(1).getByRole("button").first();
+  const prints = previews.nth(2).getByRole("button");
+  await choose.press("Space");
+  await prints.first().press("Space");
+  await page.mouse.move(0, 0);
+  for (const [theme, button] of [["autumn", prints.last()], ["abyss", save],
+    ["winter", choose], ["winter", prints.first()]]) {
+    await button.evaluate((el, name) => el.closest("[data-site-example-preview]").dataset.theme = name, theme);
+    await settle(page);
+    const fill = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await button.hover();
+    await settle(page);
+    assert.equal(await button.evaluate((el) => getComputedStyle(el).backgroundColor), fill, theme);
+    await expect(button).toHaveCSS("text-decoration-line", "underline");
+  }
 }
 
 async function checkTimelineLayout(page) {
@@ -5298,6 +5378,7 @@ async function run() {
       await checkCarouselLanguage(navigation);
       await checkButtonLanguage(navigation);
       await checkButtonProject(navigation);
+      await checkCardHover(navigation);
       await checkToggleLanguage(navigation);
       await checkToggleGroupLanguage(navigation);
       await checkThemePicker(navigation);

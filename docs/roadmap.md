@@ -534,7 +534,9 @@ Tab from the search field to the action. The shared Button now
 draws a foreground ring and keeps an outline in forced colors.
 For 0.11.0 use the [Button focus classes](components/button.md#accessibility-notes).
 
-### Next candidate for M275
+### M275 baseline
+
+The [Card plan](rfcs/0130-card.md) used these measurements.
 
 Open Card in Chrome 159 and WebKit 26.5 at 320 px. Both languages
 fit at normal size. At double text size the page needs 410 px.
@@ -553,17 +555,59 @@ local project draft with working actions and bilingual examples
 that demonstrate each layout. Check keyboard order, Touch,
 overlaid text contrast, both installation modes and 0.11.0.
 
+## Card reflow and contrast
+
+[M275](rfcs/0130-card.md) keeps side media above the body below
+24 rem of card width. Footers wrap and text stays opaque over
+images and primary surfaces. Save a trimmed draft, edit the name
+and restore it. Choose a surface to see its Rust variant. Save
+individual prints and check the count across a language change.
+State lasts until you leave the page. See the [0.11.0 classes](components/card.md#api-surface)
+for existing apps.
+
+### Next candidate for M276
+
+Start with the shared Button. In Chromium, hover each of the eight
+variants on the Button page with the default light and dark colors
+and each of the 33 presets. Use reduced motion, wait for the colors
+to settle and measure the label against its painted background.
+At the default surface, 3 Primary, 7 Secondary, 1 Soft and 21
+Destructive combinations scored below 4.5. All 280 combinations
+passed with `data-dxui-surface="raised"` on the preview.
+
+Try the raised fill and tint values on the default surface while
+retaining visible hover feedback and user overrides. Check forced
+colors, disabled and loading controls, both browsers, CLI parity
+and the published installation advice. The [Card examples](rfcs/0130-card.md#hover-check)
+already keep their filled actions opaque for 0.11.0. Changing a
+public Button default also affects other callers and needs separate
+regression tests.
+
+Try Button Group at 320 px. In Chrome 159 and WebKit 26.5 the
+English page fits at 100% text. At 200% the alignment group needs
+346 px and the page needs 411 px. The Chinese page fits but the
+preview needs 240 px in Chrome and 239 px in WebKit with only
+206 px available. In Touch the Chinese page also grows to 329 px.
+
+Try alignment icons with full accessible names below the width
+needed by the three labels. A trial removing horizontal padding
+and letting the grid column shrink worked at the default density.
+Touch still needed 264 px for three buttons with 88 px minimum
+widths. Setting a 44 px minimum for these icons yielded 64, 63
+and 63 px. Check real target corners, keyboard focus, RTL edges
+and the localized Undo, Redo and Clear actions. Check both install
+modes and 0.11.0 before deciding whether the component needs changes.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 14 component pages
+after each group. At 320 px and 200% root text, 13 component pages
 still exceed the viewport in both languages. Four more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 400–499 px | Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
 

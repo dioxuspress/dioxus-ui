@@ -586,6 +586,9 @@
   .mt-10 {
     margin-top: calc(var(--spacing) * 10);
   }
+  .mt-auto {
+    margin-top: auto;
+  }
   .mb-1 {
     margin-bottom: var(--spacing);
   }
@@ -834,9 +837,6 @@
   .h-32 {
     height: calc(var(--spacing) * 32);
   }
-  .h-36 {
-    height: calc(var(--spacing) * 36);
-  }
   .h-40 {
     height: calc(var(--spacing) * 40);
   }
@@ -872,6 +872,12 @@
   }
   .h-\[min\(5cqi\,1\.25rem\)\] {
     height: min(5cqi, 1.25rem);
+  }
+  .h-\[min\(8rem\,55cqi\)\] {
+    height: min(8rem, 55cqi);
+  }
+  .h-\[min\(9rem\,60cqi\)\] {
+    height: min(9rem, 60cqi);
   }
   .h-\[var\(--dxui-compact-height\,calc\(var\(--spacing\)\*10\)\)\] {
     height: var(--dxui-compact-height,calc(var(--spacing) * 10));
@@ -990,9 +996,6 @@
   .min-h-40 {
     min-height: calc(var(--spacing) * 40);
   }
-  .min-h-44 {
-    min-height: calc(var(--spacing) * 44);
-  }
   .min-h-48 {
     min-height: calc(var(--spacing) * 48);
   }
@@ -1010,6 +1013,9 @@
   }
   .min-h-\[44px\] {
     min-height: 44px;
+  }
+  .min-h-\[min\(9rem\,60cqi\)\] {
+    min-height: min(9rem, 60cqi);
   }
   .min-h-full {
     min-height: 100%;
@@ -1322,6 +1328,9 @@
   }
   .basis-1\/2 {
     flex-basis: calc(1 / 2 * 100%);
+  }
+  .basis-24 {
+    flex-basis: calc(var(--spacing) * 24);
   }
   .basis-28 {
     flex-basis: calc(var(--spacing) * 28);
@@ -2654,6 +2663,9 @@
   .px-\[min\(5\%\,0\.5rem\)\] {
     padding-inline: min(5%, 0.5rem);
   }
+  .px-\[min\(5\%\,0\.75rem\)\] {
+    padding-inline: min(5%, 0.75rem);
+  }
   .px-\[min\(5cqi\,0\.75rem\)\] {
     padding-inline: min(5cqi, 0.75rem);
   }
@@ -3059,35 +3071,8 @@
   .text-primary-foreground {
     color: var(--primary-foreground);
   }
-  .text-primary\/15 {
-    color: var(--primary);
-    @supports (color: color-mix(in lab, red, red)) {
-      color: color-mix(in oklab, var(--primary) 15%, transparent);
-    }
-  }
-  .text-primary\/35 {
-    color: var(--primary);
-    @supports (color: color-mix(in lab, red, red)) {
-      color: color-mix(in oklab, var(--primary) 35%, transparent);
-    }
-  }
-  .text-primary\/45 {
-    color: var(--primary);
-    @supports (color: color-mix(in lab, red, red)) {
-      color: color-mix(in oklab, var(--primary) 45%, transparent);
-    }
-  }
-  .text-primary\/50 {
-    color: var(--primary);
-    @supports (color: color-mix(in lab, red, red)) {
-      color: color-mix(in oklab, var(--primary) 50%, transparent);
-    }
-  }
   .text-red-500 {
     color: var(--color-red-500);
-  }
-  .text-secondary {
-    color: var(--secondary);
   }
   .text-secondary-foreground {
     color: var(--secondary-foreground);
@@ -3972,6 +3957,9 @@
         background-color: color-mix(in oklab, var(--muted) 60%, transparent);
       }
     }
+    .hover\:bg-primary:hover {
+      background-color: var(--primary);
+    }
     .hover\:bg-primary\/90:hover {
       background-color: var(--primary);
     }
@@ -3979,6 +3967,9 @@
       .hover\:bg-primary\/90:hover {
         background-color: color-mix(in oklab, var(--primary) 90%, transparent);
       }
+    }
+    .hover\:bg-secondary:hover {
+      background-color: var(--secondary);
     }
     .hover\:bg-sidebar-accent:hover {
       background-color: var(--sidebar-accent);
@@ -4519,9 +4510,6 @@
     .sm\:h-28 {
       height: calc(var(--spacing) * 28);
     }
-    .sm\:h-full {
-      height: 100%;
-    }
     .sm\:min-h-40 {
       min-height: calc(var(--spacing) * 40);
     }
@@ -4673,9 +4661,6 @@
     }
     .md\:grid-flow-col {
       grid-auto-flow: column;
-    }
-    .md\:grid-cols-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .md\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4927,6 +4912,9 @@
     }
   }
   @container card (width < 24rem) {
+    .\@max-\[24rem\]\/card\:w-full\! {
+      width: 100% !important;
+    }
     .\@max-\[24rem\]\/card\:basis-full {
       flex-basis: 100%;
     }
@@ -5094,9 +5082,19 @@
       grid-template-columns: 10rem 1fr;
     }
   }
+  @container (width >= 30em) {
+    .\@\[30em\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @container (width >= 32em) {
     .\@min-\[32em\]\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container (width >= 38em) {
+    .\@\[38em\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @container site (width >= 40em) {
@@ -5676,6 +5674,12 @@
   }
   .\[\&\>div\]\:bg-card > div {
     background-color: var(--card);
+  }
+  .\[\&\>div\]\:bg-foreground\/85\! > div {
+    background-color: var(--foreground) !important;
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--foreground) 85%, transparent) !important;
+    }
   }
   .\[\&\>div\]\:px-4 > div {
     padding-inline: calc(var(--spacing) * 4);

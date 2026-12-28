@@ -914,6 +914,15 @@ At a 768 px viewport, test side cards with 201, 383, 384 and 548 px
 inside the border. Check both writing directions and body overflow.
 Test Primary and composite ImageFull over black and white with each
 theme. The ordinary page contrast scan cannot see a sibling scrim.
+Hover the filled actions in Autumn, Abyss and Winter. Verify that
+the label gains an underline and the background stays opaque.
+At 320 px and 200% text, use Tab to reach Save. Reject a blank
+name, trim a saved one and restore it after editing. Select a
+dashed card and save a print. Switch density and language before
+checking the draft, pressed states, count and Touch targets. Run
+`npm run verify:example-installs -- --run card_basic card_variants card_media`
+and repeat with `--copy`. Check the side media at 768 px and 200%
+text in the standalone app too.
 
 On Timeline, run `npm run verify:site -- --navigation --webkit-search`.
 Check the four list names and the 13 machine-readable dates and
