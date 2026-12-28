@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M262).
-- Next: M262.2
+- Active plan: 2 of 2 tasks complete (M262).
+- Next: No active tasks remain in M262. See the
+  [M263 candidate](docs/roadmap.md#next-candidate-for-m263).
 - Previous plan: 3 of 3 tasks complete (M261).
 - Previous plan: 3 of 3 tasks complete (M260).
 - Previous plan: 3 of 3 tasks complete (M259).
@@ -61,8 +62,16 @@ Follow [RFC 0117](docs/rfcs/0117-tree.md) from
     taps across LTR and RTL. Isolated Tree, workspace tests, Clippy,
     template parity, registry, generated fixture smoke, `npm run verify`,
     59 strict CSP fixtures and hydration passed.
-- TODO M262.2 Translate the project tree and display the selected path.
+- DONE M262.2 Translate the project tree and display the selected path.
   - Test branch actions, reflow, both Web install modes and optimized Pages.
+  - DONE (`6d5b58fb`). The preview now fits 206 px at double text size.
+    Both engines passed 96 layouts each. Crate and copy installs passed
+    locally and on 0.11.0. Scoped CSS for the full example measured
+    5,620 bytes compressed. Making primitives optional saved no WASM
+    download bytes in the isolated test. Clippy, 703 workspace tests,
+    `npm run verify`, CSP, hydration and optimized Pages passed across
+    117 routes, 182 examples and all 33 presets on six pages.
+    Physical devices and native WebViews remain untested.
 
 ### M261 Rating
 
