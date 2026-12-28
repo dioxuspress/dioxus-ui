@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M257).
-- Next: M257.2
+- Active plan: 2 of 3 tasks complete (M257).
+- Next: M257.3
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
@@ -55,8 +55,12 @@ Follow [RFC 0112](docs/rfcs/0112-popover.md) from
     dismissal, custom IDs, live rectangle placement and 200% text.
     Clippy, 696 workspace tests, registry, parity, generated copies,
     `npm run verify`, 59 strict CSP fixtures and hydration passed.
-- TODO M257.2 Show live width and applied filters in both languages.
+- DONE M257.2 Show live width and applied filters in both languages.
   - Check Touch, input boundaries, cancellation and both Web installs.
+  - DONE (`2c31fc77`). Each engine passed 96 layouts. Local
+    crate and copy installs passed `verify:example-installs -- --run`
+    in Touch with EN/ZH clipboard checks. Four 0.11.0 apps ran
+    under strict CSP. Mixed input in WebKit continues in M257.3.
 - TODO M257.3 Keep internal button presses working after keyboard use.
   - Check WebKit ancestor focus, Reset, Apply, Escape and outside dismissal.
 
