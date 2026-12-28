@@ -802,6 +802,44 @@ async function checkWheelPositions(page) {
   }
 }
 
+async function checkStatLayout(page) {
+  await page.setViewportSize({ width: 320, height: 680 });
+  for (const lang of ["en", "zh"]) {
+    const article = await visit(page, "/components/stat?lang=" + lang);
+    const lists = article.locator("[data-site-example-preview] dl");
+    await expect(lists).toHaveCount(3);
+    for (const size of ["100%", "200%"]) {
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      const [revenue, vertical, actions] = await lists.all();
+      const fits = await vertical.evaluate((list) => document.documentElement.scrollWidth <= innerWidth &&
+        list.scrollWidth === list.clientWidth && [...list.querySelectorAll("dt + dd")].every((value) =>
+          value.clientHeight <= parseFloat(getComputedStyle(value).lineHeight) + 1));
+      assert.ok(fits, `Vertical stats at ${size} in ${lang}`);
+      for (const list of [revenue, actions]) {
+        const bounded = await list.evaluate((el) => el.scrollWidth > el.clientWidth &&
+          [...el.children].every((stat) => stat.offsetWidth <= el.clientWidth + 1));
+        assert.ok(bounded, `One stat must fit the scroll area at ${size} in ${lang}`);
+        await list.evaluate((el) => { el.scrollLeft = 0; });
+        await list.focus();
+        await expect(list).toBeFocused();
+        for (const stat of (await list.locator(":scope > div").all()).slice(1)) {
+          await page.keyboard.press("ArrowRight");
+          // The next item can be fully visible before the native snap ends.
+          await expect.poll(() => stat.evaluate((node) => {
+            const group = node.parentElement;
+            const item = node.getBoundingClientRect();
+            const list = group.getBoundingClientRect();
+            return node.nextElementSibling
+              ? Math.abs(item.left - list.left - group.clientLeft)
+              : Math.abs(item.right - list.right + group.clientLeft);
+          })).toBeLessThan(1);
+        }
+      }
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+}
+
 async function checkFieldLayout(page) {
   await page.setViewportSize({ width: 320, height: 680 });
   for (const slug of ["color-picker", "number-input"]) {
@@ -1961,6 +1999,7 @@ async function checkSearch(browser) {
   await checkStepsLayout(page);
   await checkChartLayout(page);
   await checkChartLanguage(page);
+  await checkStatLayout(page);
   await checkFieldLayout(page);
   await checkColorEdits(page);
   await checkCartEdits(page);

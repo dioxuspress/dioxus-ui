@@ -258,6 +258,7 @@ mod dismiss_timer;
   feature = "sheet",
   feature = "sidebar",
   feature = "sonner",
+  feature = "stat",
   feature = "toast",
   feature = "tooltip"
 ))]

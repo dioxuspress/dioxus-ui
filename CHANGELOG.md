@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Stat groups wrap text, stack figures in narrow tracks and support
+  keyboard scrolling in horizontal lists. Review custom track sizes
+  and tab order. Source copies need the updated `stat.rs` and
+  `default_attribute.rs`. Rebuild Tailwind after updating.
 - ColorPicker and NumberInput reserve room for the value at large
   text sizes and leave composing keys to the input method. Set
   `lang: "zh"` on ColorPicker for the Chinese preset group name.

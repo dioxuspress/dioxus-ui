@@ -43,9 +43,12 @@ rsx! {
 }
 ```
 
-`StatGroupOrientation::Horizontal`, the default, puts dividers between the
-stats and scrolls sideways when narrow; `Vertical` stacks them. `StatFigure`
-takes a second column spanning the rows, wherever it sits in source.
+The default horizontal group scrolls sideways when space is tight.
+Each stat fits within the group's width. Set `orientation` to
+`StatGroupOrientation::Vertical` for a single stacked column.
+Labels and values wrap, so keep units short. A `StatFigure` sits
+beside the text and moves below it when the stat has less than
+12 em of content width. Let groups of buttons wrap with `flex-wrap`.
 
 ## Accessibility Notes
 
@@ -54,3 +57,8 @@ value, description, and figure `dd`s, so assistive technology reads each
 value with its title. Keep `Stat` inside a `StatGroup` and the title first.
 Mark a decorative figure icon `aria-hidden` (see
 [RFC 0059](../rfcs/0059-display-components.md)).
+
+Give each horizontal list a short `aria-label`. Tab to the list
+and use the left and right arrow keys to scroll. Use `tabindex: "-1"`
+only when the list needs no keyboard scrolling. Vertical lists
+have no tab stop by default.
