@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M258).
-- Next: M258.1
+- Active plan: 1 of 2 tasks complete (M258).
+- Next: M258.2
 - Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
@@ -50,8 +50,13 @@
 Follow [RFC 0113](docs/rfcs/0113-hover-card.md) from
 `5c07eb10` and the [completion criteria](#completion-criteria).
 
-- TODO M258.1 Keep Hover Card in view and preserve keyboard focus.
+- DONE M258.1 Keep Hover Card in view and preserve keyboard focus.
   - Check delays, custom IDs, Escape, pointer movement and source parity.
+  - DONE (`f370fda8`). Chrome and WebKit passed mixed input,
+    focus return, 200% text and immediate refocus. Clippy, 698
+    workspace tests, registry, template parity, generated fixture
+    smoke, `npm run verify`, 59 strict CSP fixtures and hydration
+    passed. No native device run.
 - TODO M258.2 Show the bilingual profile with a touch disclosure.
   - Verify link navigation, language changes and both Web installs.
 
