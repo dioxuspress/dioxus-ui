@@ -844,6 +844,9 @@
   .max-h-40 {
     max-height: calc(var(--spacing) * 40);
   }
+  .max-h-48 {
+    max-height: calc(var(--spacing) * 48);
+  }
   .max-h-56 {
     max-height: calc(var(--spacing) * 56);
   }
@@ -879,6 +882,9 @@
   }
   .max-h-\[min\(55dvh\,24rem\)\] {
     max-height: min(55dvh, 24rem);
+  }
+  .max-h-\[min\(calc\(100dvh-16px\)\,var\(--dxui-available-height\,100dvh\)\)\] {
+    max-height: min(calc(100dvh - 16px), var(--dxui-available-height,100dvh));
   }
   .max-h-full {
     max-height: 100%;
@@ -2750,6 +2756,9 @@
   }
   .wrap-anywhere {
     overflow-wrap: anywhere;
+  }
+  .wrap-normal {
+    overflow-wrap: normal;
   }
   .whitespace-nowrap {
     white-space: nowrap;

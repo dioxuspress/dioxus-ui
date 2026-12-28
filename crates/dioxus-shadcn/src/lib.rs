@@ -249,6 +249,7 @@ mod dismiss_timer;
   feature = "dialog",
   feature = "drawer",
   feature = "dropdown",
+  feature = "hover-card",
   feature = "message-scroller",
   feature = "pagination",
   feature = "popover",

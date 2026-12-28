@@ -655,7 +655,8 @@ Tabs trigger and panel id links; and a real Accordion: toggle reporting, Up
 and Down trigger movement with every trigger a Tab stop, and trigger and
 region id links; Tooltip hover delay, content hover, keyboard focus
 opening, press closing, and `aria-describedby`; and Hover Card open and close
-delays, card hover and focus, and presses that keep it open; and Command
+delays, custom link placement, card hover and focus, Escape from
+a nested link and presses that keep it open; and Command
 click focus, caret placement, highlight movement, query resets, and
 choosing from the input; and Left and
 Right swapped under `dir="rtl"` in Tabs, Radio Group, Toggle Group, Menubar,
@@ -911,6 +912,10 @@ no checked statuses. Escape returns to the trigger. Repeat with
 Apply by mouse in Chromium and by touch in WebKit. Check all three
 rows. Focusing the surrounding tab panel directly or clicking the
 page background still closes the filter without refocusing its button.
+On Hover Card, move the mouse off a focused link and wait past the
+close delay. Check cancelled Escape and composition. At 320 × 380
+in RTL with 200% text, the long description must wrap inside the
+viewport while the link stays reachable. Escape keeps link focus.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

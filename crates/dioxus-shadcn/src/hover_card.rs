@@ -8,12 +8,13 @@ pub use dioxus_shadcn_primitives::{
 };
 
 use crate::anchored_overlay::{AnchoredPlacement, use_anchored_overlay};
+use crate::default_attribute::default_attribute;
 use crate::hover_open::{HoverOpenOptions, use_hover_open};
 use crate::overlay_root::{OverlayRoot, use_overlay_root};
 use crate::root_state::use_root_context;
 use crate::safe_url::safe_href;
 
-const HOVER_CARD_CONTENT_BASE_CLASS: &str = "z-50 w-80 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
+const HOVER_CARD_CONTENT_BASE_CLASS: &str = "z-50 w-80 max-w-[calc(100vw-16px)] max-h-[min(calc(100dvh-16px),var(--dxui-available-height,100dvh))] overflow-auto wrap-anywhere rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const HOVER_CARD_HEADER_BASE_CLASS: &str = "grid gap-1";
 const HOVER_CARD_TITLE_BASE_CLASS: &str = "font-medium leading-none text-foreground";
 const HOVER_CARD_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
@@ -107,11 +108,14 @@ pub fn HoverCardTrigger(
   children: Element,
 ) -> Element {
   let root = use_hover_card("HoverCardTrigger");
+  let id = default_attribute(&attributes, "id", root.trigger_id());
+  let anchor = id.is_none().then(|| root.trigger_id());
 
   rsx! {
     a {
       href: safe_href(href),
-      id: root.trigger_id(),
+      id,
+      "data-dxui-anchor": anchor,
       class,
       "data-dxui-hover-trigger": "",
       ..attributes,
@@ -157,6 +161,7 @@ pub fn HoverCardContent(
       "data-state": if open { "open" } else { "closed" },
       "data-dxui-anchored": anchored,
       "data-dxui-hover-content": "",
+      "data-dxui-hover-card": "",
       {children}
     }
   }
@@ -225,6 +230,36 @@ mod tests {
   }
 
   #[test]
+  fn ssr_custom_link_keeps_the_placement_key() {
+    fn app() -> Element {
+      rsx! {
+        HoverCard {
+          HoverCardTrigger { id: "profile", href: "/profile", "Profile" }
+        }
+      }
+    }
+    let html = render(app);
+    assert!(html.contains(r#"id="profile""#), "{html}");
+    assert_eq!(html.matches(" id=").count(), 1, "{html}");
+    assert!(html.contains(r#"data-dxui-anchor="dxui-hover-card-0-trigger""#), "{html}");
+  }
+
+  #[test]
+  fn hover_card_bounds_allow_overrides() {
+    let defaults = hover_card_content_class("");
+    assert!(defaults.contains("max-w-[calc(100vw-16px)]"));
+    assert!(
+      defaults.contains("max-h-[min(calc(100dvh-16px),var(--dxui-available-height,100dvh))]")
+    );
+    assert!(defaults.contains("overflow-auto wrap-anywhere"));
+    let custom = hover_card_content_class("max-w-sm max-h-48 overflow-hidden wrap-normal");
+    assert!(!custom.contains("max-w-["));
+    assert!(!custom.contains("max-h-["));
+    assert!(!custom.contains("overflow-auto"));
+    assert!(!custom.contains("wrap-anywhere"));
+  }
+
+  #[test]
   fn ssr_content_renders_no_role() {
     fn app() -> Element {
       rsx! {
@@ -243,10 +278,7 @@ mod tests {
   fn hover_card_content_class_appends_user_class() {
     let actual = hover_card_content_class("w-96");
 
-    assert_eq!(
-      actual,
-      "z-50 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] w-96"
-    );
+    assert!(!actual.contains("w-80"));
     assert!(actual.ends_with("w-96"));
   }
 

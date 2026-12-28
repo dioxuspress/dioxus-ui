@@ -794,6 +794,9 @@
   .max-h-40 {
     max-height: calc(var(--spacing) * 40);
   }
+  .max-h-48 {
+    max-height: calc(var(--spacing) * 48);
+  }
   .max-h-64 {
     max-height: calc(var(--spacing) * 64);
   }
@@ -817,6 +820,9 @@
   }
   .max-h-\[min\(24rem\,calc\(100dvh-16px\)\,var\(--dxui-available-height\,100dvh\)\)\] {
     max-height: min(24rem, calc(100dvh - 16px), var(--dxui-available-height,100dvh));
+  }
+  .max-h-\[min\(calc\(100dvh-16px\)\,var\(--dxui-available-height\,100dvh\)\)\] {
+    max-height: min(calc(100dvh - 16px), var(--dxui-available-height,100dvh));
   }
   .max-h-full {
     max-height: 100%;
@@ -2383,6 +2389,9 @@
   }
   .wrap-anywhere {
     overflow-wrap: anywhere;
+  }
+  .wrap-normal {
+    overflow-wrap: normal;
   }
   .text-ellipsis {
     text-overflow: ellipsis;

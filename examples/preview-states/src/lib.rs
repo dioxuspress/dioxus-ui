@@ -2871,7 +2871,7 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
               // A link in a line of text, which the touch target size exempts.
               p { class: "mt-3 text-sm",
                 "Built with "
-                HoverCardTrigger { href: "#hover-card-dioxus", class: "font-medium underline", "@dioxus" }
+                HoverCardTrigger { id: "preview-profile", href: "#hover-card-dioxus", class: "font-medium underline", "@dioxus" }
               }
               HoverCardContent {
                 HoverCardHeader {

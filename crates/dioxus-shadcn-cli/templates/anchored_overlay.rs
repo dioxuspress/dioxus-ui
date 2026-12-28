@@ -17,8 +17,9 @@ export async function run(dioxus) {
   const content = document.querySelector(`[data-dxui-anchored="${scopeId}"]`);
   if (!content) return;
   const popover = content.hasAttribute("data-dxui-popover");
+  const hoverCard = content.hasAttribute("data-dxui-hover-card");
   let anchor = anchorId ? document.getElementById(anchorId) : null;
-  if (popover && anchorId && !anchor) {
+  if ((popover || hoverCard) && anchorId && !anchor) {
     anchor = document.querySelector(`[data-dxui-anchor="${anchorId}"]`);
   }
   let offset = initialOffset;
@@ -79,9 +80,8 @@ export async function run(dioxus) {
       left: rect.left - padding,
       right: viewportWidth - padding - rect.right,
     };
-    // Keep the field visible while editing, even when neither side can
-    // accommodate every result. The list itself scrolls.
-    if (combobox && vertical(preferred)) {
+    // Keep the field or link reachable when the panel needs to scroll.
+    if ((combobox || hoverCard) && vertical(preferred)) {
       const available = Math.max(space.top, space.bottom) - Math.max(offset, 0);
       content.style.setProperty("--dxui-available-height", `${Math.max(0, Math.floor(available))}px`);
     }
@@ -108,13 +108,17 @@ export async function run(dioxus) {
   // A browser may blur a hidden field to the body. Remember whether the
   // last interaction was inside, including presses on non-focusing buttons.
   let returnFocus = content.contains(document.activeElement);
-  const restorePopoverFocus = () => {
+  const restoreFocus = () => {
     const active = document.activeElement;
-    if (!popover || !returnFocus || !anchor?.isConnected) return;
-    if (active === document.body || content.contains(active) || active?.contains(content)) anchor.focus();
+    if ((!popover && !hoverCard) || !returnFocus || !anchor?.isConnected) return;
+    if (active !== document.body && !content.contains(active) && !active?.contains(content)) return;
+    // Focus opens a hover card synchronously. Ignore just the return trip.
+    if (hoverCard) anchor.setAttribute("data-dxui-restoring", "");
+    anchor.focus();
+    if (hoverCard) anchor.removeAttribute("data-dxui-restoring");
   };
   const onPointerDown = (event) => {
-    returnFocus = content.contains(event.target);
+    returnFocus = popover && content.contains(event.target);
     if (currentPoint !== null && isContextClick(event)) {
       // A focusable ancestor can take focus before contextmenu repositions the panel.
       if (event.target.closest?.('[data-dxui-context-trigger][data-state="open"]')) event.preventDefault();
@@ -146,7 +150,7 @@ export async function run(dioxus) {
       requestAnimationFrame(() => { tabFromMenu = false; });
     }
     if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
-      if (popover && event.defaultPrevented) return;
+      if ((popover || hoverCard) && event.defaultPrevented) return;
       returnFocus ||= content.contains(event.target);
       dioxus.send("escape");
     }
@@ -156,7 +160,7 @@ export async function run(dioxus) {
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (!content.isConnected || content.hidden) {
     document.removeEventListener("keydown", onKeyDown);
-    restorePopoverFocus();
+    restoreFocus();
     return;
   }
   place();
@@ -166,7 +170,7 @@ export async function run(dioxus) {
   // Filtering or editing can change the panel height without a viewport event.
   // Placement can itself resize the panel, so write on the next frame.
   let frame;
-  const resize = combobox || popover ? new ResizeObserver(() => {
+  const resize = combobox || popover || hoverCard ? new ResizeObserver(() => {
     frame = requestAnimationFrame(place);
   }) : null;
   resize?.observe(content);
@@ -217,7 +221,7 @@ export async function run(dioxus) {
   Object.assign(content.style, { position: "", margin: "", left: "", top: "" });
   content.style.removeProperty("--dxui-anchor-width");
   content.style.removeProperty("--dxui-available-height");
-  restorePopoverFocus();
+  restoreFocus();
 }
 "#);
 

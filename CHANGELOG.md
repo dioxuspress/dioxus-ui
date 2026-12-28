@@ -33,6 +33,13 @@ for commit messages.
 
 ### Fixed
 
+- Hover Card wraps long text and scrolls beside its link. Custom IDs
+  preserve placement. Moving the mouse away keeps a focused card
+  open. Escape from a link inside returns focus to the trigger.
+  Refresh `hover_card.rs`, `hover_open.rs` and `anchored_overlay.rs`
+  in source copies and rebuild Tailwind. Review maximum size,
+  wrapping and overflow overrides.
+
 - Popover wraps and scrolls inside the viewport and repositions when
   its content changes size. Closing from within returns focus to the
   trigger even with a custom trigger ID. WebKit button presses

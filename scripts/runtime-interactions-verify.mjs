@@ -2472,6 +2472,8 @@ async function runBrowserAssertions() {
     await expect(hoverCardContent).toBeHidden();
     await expectAnchoredReady(hoverCard);
     await expect(hoverCardContent).toHaveAttribute("data-side", "bottom");
+    await expect(hoverCardTrigger).toHaveId("preview-profile");
+    await expect(hoverCardContent).toHaveCSS("top", /^[0-9]+px$/);
     await expectAccessibleOpen(page, "open hover card");
     // The card is not named in the trigger's description.
     await expect(hoverCardTrigger).not.toHaveAttribute("aria-describedby", /./);
@@ -2518,9 +2520,13 @@ async function runBrowserAssertions() {
     await hoverCardHeading.click();
     await page.keyboard.press("Tab");
     await expect(hoverCardContent).toBeVisible({ timeout: 400 });
-    // Escape is handled once the card is placed.
     await expectAnchoredReady(hoverCard);
+    await page.keyboard.press("Tab");
+    await expect(hoverCard.getByRole("link", { name: "View profile" })).toBeFocused();
     await page.keyboard.press("Escape");
+    await expect(hoverCardContent).toBeHidden();
+    await expect(hoverCardTrigger).toBeFocused();
+    await page.waitForTimeout(400);
     await expect(hoverCardContent).toBeHidden();
 
     const toast = page.locator('[data-interaction-target="toast"]');

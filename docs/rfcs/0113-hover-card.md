@@ -45,3 +45,34 @@ The link remains an anchor and Hover Card remains optional context.
 Native `details` works without a second overlay, timer or component
 feature. Revisit the example if the two paths display different
 information in `checkHoverCardLanguage`.
+
+## Component checks
+
+Run `cargo test -p dioxus-shadcn --all-features hover_card`. The
+baseline failed the width check and wrote two IDs on the link in
+SSR. The tests now cover user overrides for width, height, wrapping
+and overflow. With `--no-default-features --features hover-card`
+the crate builds using the same default attribute helper that
+`overlay-root` already includes in the CLI dependency tree.
+
+`checkHoverCardPanel` failed at normal size on the previous Pages
+build. Chrome and WebKit now place the panel from x = 8 to 312.
+At 200% text in RTL the card stays on one side of the trigger with
+a 240-character unbroken word. The height limit uses the larger
+side for vertical placement and retains a viewport limit if the
+link scrolls off screen. A class override can still change the cap.
+
+With a focused link both browsers kept the panel open for 500 ms
+after the pointer left. With only the pointer over the link, the
+card was still closed at 260 ms. Crossing into the open card and
+returning to the link after 115 ms both kept the card open. Moving
+outside both closed it. Escape from an inner link returned focus
+to the original link and the card remained hidden 825 ms later.
+Moving focus outside kept it on the chosen control.
+
+Calling `blur()` and `focus()` on the link in a single task exposed
+another premature close. The old handler requested closure before
+the link regained focus and the subsequent open saw a still-open
+card. With no related target, check focus again in a microtask.
+The test now passes in both engines. Tooltip retains press dismissal
+and its original focus and pointer timing.

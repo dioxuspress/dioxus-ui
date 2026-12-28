@@ -51,10 +51,9 @@ open; `on_open_change` hears every change in both modes.
 
 - Hovering the trigger opens it after `open_delay_ms` (default `700`).
   Keyboard focus on the trigger opens it at once.
-- The card stays open while the pointer or focus is on the trigger or the
-  card, so the pointer can reach links inside it. Leaving both with the
-  pointer closes it after `close_delay_ms` (default `300`). Focus leaving
-  both closes it at once, unless the pointer is over them.
+- Move from the trigger to the card within `close_delay_ms` (default
+  `300`) to reach links inside it. With the development version, leaving
+  both with the pointer keeps the card open while either has focus.
 - A press on the trigger follows the link and keeps the card open.
 - Touch pointers do not open the card.
 - `HoverCardTrigger` renders an `a` with the required `href` and passes
@@ -70,6 +69,19 @@ open; `on_open_change` hears every change in both modes.
   `dismiss` (default `DismissBehavior::popover_default()`).
 
 The Web renderer is covered by `npm run verify:runtime-interactions`.
+
+## Development version
+
+The card keeps an 8 px viewport inset and wraps long words. Above or
+below the link it scrolls within the larger available space. Placement
+tracks panel size changes and works with a custom trigger `id`.
+Escape from a link inside the card returns focus to the trigger on
+close. Composition and cancelled Escape events leave the card open.
+Tab into the page to continue without returning to the trigger.
+
+For source copies, refresh `hover_card.rs`, `hover_open.rs` and
+`anchored_overlay.rs` together and rebuild Tailwind. Check any
+custom `max-w-*`, `max-h-*`, `wrap-*` or `overflow-*` classes.
 
 ## Raised panels
 

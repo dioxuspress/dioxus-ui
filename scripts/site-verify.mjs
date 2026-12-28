@@ -601,6 +601,52 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkHoverCardPanel(page) {
+  await page.setViewportSize({ width: 320, height: 380 });
+  const article = await visit(page, "/components/hover-card?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const trigger = preview.locator("[data-dxui-hover-trigger]");
+  const panel = preview.locator("[data-dxui-hover-content]");
+  await page.mouse.move(1, 1);
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.focus();
+  await expect(panel).toHaveCSS("position", "fixed");
+  const fits = () => preview.evaluate((el) => {
+    const card = el.querySelector("[data-dxui-hover-content]");
+    const link = el.querySelector("[data-dxui-hover-trigger]").getBoundingClientRect();
+    const r = card.getBoundingClientRect();
+    return r.left >= 7 && r.right <= innerWidth - 7 && r.top >= 7 &&
+      r.bottom <= innerHeight - 7 && card.scrollWidth <= card.clientWidth &&
+      (r.top >= link.bottom + 3 || r.bottom <= link.top - 3);
+  });
+  await expect.poll(fits).toBe(true);
+  await trigger.hover();
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(400);
+  await expect(trigger).toBeFocused();
+  await expect(panel).toBeVisible();
+  // Restoring the same link in one turn must not leave a stale close request.
+  await trigger.evaluate((el) => { el.blur(); el.focus(); });
+  await page.waitForTimeout(100);
+  await expect(panel).toBeVisible();
+  await trigger.evaluate((el) => el.addEventListener("keydown", (e) => e.preventDefault(), { once: true }));
+  await page.keyboard.press("Escape");
+  await trigger.dispatchEvent("keydown", { key: "Escape", isComposing: true });
+  await trigger.dispatchEvent("keydown", { key: "Escape", keyCode: 229 });
+  await preview.evaluate((el) => {
+    el.dir = "rtl";
+    document.documentElement.style.fontSize = "200%";
+    el.querySelector("[data-dxui-hover-trigger]").scrollIntoView({ block: "center" });
+  });
+  await panel.locator("p").first().evaluate((el) => { el.textContent = "Dioxus".repeat(40); });
+  await expect.poll(fits).toBe(true);
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+}
+
 async function checkPopoverPanel(page) {
   await page.setViewportSize({ width: 320, height: 380 });
   const article = await visit(page, "/components/popover?lang=en");
@@ -1188,6 +1234,7 @@ async function checkSearch(browser) {
   await checkContextMenuPanel(page);
   await checkPopoverPanel(page);
   await checkPopoverPointer(page);
+  await checkHoverCardPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');
