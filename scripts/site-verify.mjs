@@ -601,6 +601,62 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkContextMenuPanel(page) {
+  await page.setViewportSize({ width: 320, height: 380 });
+  const article = await visit(page, "/components/context-menu?lang=en");
+  for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
+    await button.click();
+  }
+  const bounded = async (panel) => {
+    await expect(panel).toHaveCSS("position", "fixed");
+    await expect.poll(() => panel.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 7 && r.right <= innerWidth - 7 && r.top >= 7 &&
+        r.bottom <= innerHeight - 7 && el.scrollWidth <= el.clientWidth;
+    })).toBe(true);
+  };
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const previews = article.locator("[data-site-example-preview]");
+  await expect(previews).toHaveCount(2);
+  for (const preview of await previews.all()) {
+    await preview.evaluate((el) => { el.dir = "rtl"; });
+    const trigger = preview.locator("[data-dxui-context-trigger]");
+    const menu = preview.locator('[role="menu"]').first();
+    // Apps can give the area itself a Tab stop.
+    await trigger.evaluate((el) => { el.tabIndex = 0; el.scrollIntoView({ block: "center" }); });
+    await trigger.focus();
+    for (const guard of [{ isComposing: true }, { keyCode: 229 }, { ctrlKey: true }]) {
+      const untouched = await trigger.evaluate((el, guard) => el.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "F10", shiftKey: true, bubbles: true, cancelable: true, ...guard }),
+      ), guard);
+      assert.ok(untouched, `Context Menu consumed guarded Shift+F10 ${JSON.stringify(guard)}`);
+      await expect(menu).toBeHidden();
+    }
+    await trigger.press("Shift+F10");
+    await bounded(menu);
+    const markFits = await menu.locator("[aria-checked]").first().evaluate((el) => {
+      const mark = getComputedStyle(el, "::before");
+      return parseFloat(getComputedStyle(el).paddingInlineStart) >=
+        parseFloat(mark.insetInlineStart) + parseFloat(mark.width);
+    });
+    assert.ok(markFits, "Context Menu mark clears its RTL label");
+    const sub = menu.locator("[data-dxui-submenu]");
+    if (await sub.count()) {
+      const opener = menu.locator('[aria-haspopup="menu"]');
+      await sub.locator("[role=menuitem]").first().evaluate((el) => { el.textContent = "longfilename1234567890.svg"; });
+      await expect(opener).toBeFocused();
+      await page.keyboard.press("ArrowLeft");
+      await bounded(sub);
+      await expect(sub.getByRole("menuitem").first()).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(opener).toBeFocused();
+    }
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+}
+
 async function checkMenubarScroll(page) {
   await page.setViewportSize({ width: 390, height: 700 });
   const article = await visit(page, "/components/menubar?lang=en");
@@ -968,6 +1024,7 @@ async function checkSearch(browser) {
   await checkMenubarScroll(page);
   await checkMenubarKeys(page);
   await checkMenubarPanel(page);
+  await checkContextMenuPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

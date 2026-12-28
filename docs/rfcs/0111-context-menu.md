@@ -47,3 +47,20 @@ Confine the richer colors to the print. Keep every change local
 and preserve it across language changes. Run the navigation and
 WebKit checks, then compare local and published crate and copy
 installs with only `context-menu` selected.
+
+## Component results
+
+Before changing the examples, run `checkContextMenuPanel` from
+`scripts/site-verify.mjs` against the M255 build. The browser
+reports that the composing event was canceled. The new Rust test
+`context_menu_panels_and_insets_respect_overrides` also fails on
+the missing width bound. Both now pass. A regular Shift+F10 still
+opens the menu and two Escapes from the submenu restore focus.
+
+Chrome 159 and WebKit 26.5 each passed 72 panel measurements across
+240, 320, 390 and 1024 px widths, both directions and 100%, 150%
+and 200% text. The original canvas menu ends at x = 312.3 in the
+320 px case. The RTL checkbox now has 64 px of space with a mark
+ending at 48 px. Home and End still use the panel scroll area.
+Refresh `context_menu.rs` and rebuild Tailwind for source copies.
+Review physical padding and margin overrides for marks and hints.

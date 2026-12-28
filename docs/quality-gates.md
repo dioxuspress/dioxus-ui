@@ -876,6 +876,11 @@ Scroll the workspace into view with the mouse parked over the future
 position of Reset or Layout. Open Project immediately with ArrowDown.
 Focus must stay on Open until the mouse moves. Check hover on both
 the menu item and the adjacent trigger.
+On Context Menu, try Shift+F10 during composition, with key code
+229 and with Ctrl held. Each must leave the event untouched. Open
+both panels with Shift+F10 in RTL at 320 × 380 with Touch and 200%
+text. Check the mark inset, a long submenu filename, ArrowLeft
+and focus return after each Escape.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

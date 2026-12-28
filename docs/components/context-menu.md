@@ -42,10 +42,12 @@ The module also re-exports `DropdownPrimitiveConfig` for users importing from
 
 ## Behavior
 
-By default each menu and submenu reserves 8 px above and below in the
-viewport. A taller list scrolls internally to reveal the focused item,
-including after Home or End. Custom height or overflow classes can change
-that behavior.
+In the development version, menus and submenus reserve 8 px on each
+side of the viewport. Long labels wrap and taller lists scroll to
+reveal the focused item, including after Home or End. Custom size or
+overflow classes can change that behavior. In RTL, marks use the
+inline start and shortcut hints use the inline end. Review overrides
+of `pl-8` and `ml-auto` when updating source copies.
 
 `ContextMenu` owns whether the menu is open and its parts read it, so they
 must sit inside it (see
@@ -63,9 +65,11 @@ inset:
 ```rust
 rsx! {
   ContextMenu {
-    ContextMenuTrigger { class: "h-32 border border-dashed", "Right-click here" }
+    ContextMenuTrigger {
+      textarea { "aria-label": "Notes", placeholder: "Write a note" }
+    }
     ContextMenuContent {
-      ContextMenuItem { onclick: move |_| copy(), "Copy" }
+      ContextMenuItem { onclick: move |_| copy_note(), "Copy note" }
     }
   }
 }
@@ -78,12 +82,10 @@ rsx! {
   menu from explicit viewport coordinates when mounted outside an
   `overflow-hidden` or CSS-transformed canvas container (see
   [RFC 0085](../rfcs/0085-canvas-workbench-overlay-and-input-ergonomics.md)).
-  Shift+F10 and the ContextMenu key open it at the center of the focused
-  element inside the trigger: a page script sends that element the same
-  `contextmenu` event the ContextMenu key does, so handlers on descendants
-  hear both. Mac keyboards have no ContextMenu key, and browsers send nothing
-  for Shift+F10 themselves. The trigger takes no focus, so put a focusable
-  element inside it.
+  Shift+F10 dispatches a `contextmenu` event at the center of the focused
+  element. In the development version the shortcut ignores IME composition,
+  including key code 229. The ContextMenu key uses the browser event.
+  The trigger has no Tab stop by default. Give it a focusable child.
 - Opening focuses the first enabled item. ArrowDown and ArrowUp move focus and
   wrap at the ends, skipping disabled items; Home and End jump to the first and
   last item; typing a prefix focuses the next matching item.
