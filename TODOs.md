@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M255).
-- Next: M255.1
+- Active plan: 1 of 2 tasks complete (M255).
+- Next: M255.2
 - Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
@@ -47,8 +47,12 @@
 Follow [RFC 0110](docs/rfcs/0110-menubar.md) from
 `5c08c2b` and the [completion criteria](#completion-criteria).
 
-- TODO M255.1 Fit Menubar triggers and panels and preserve keyboard access.
+- DONE M255.1 Fit Menubar triggers and panels and preserve keyboard access.
   - Check Touch corners, RTL, dynamic triggers, composition and source parity.
+  - DONE (`00c2ef07`). Chrome and WebKit each passed 240 trigger checks,
+    720 hit probes and 24 panel checks. Clippy, 694 workspace tests,
+    registry, source parity, generated fixture smoke, npm run verify,
+    59 strict CSP fixtures and hydration passed.
 - TODO M255.2 Localize the editor and workspace with reversible actions.
   - Check both languages, nested menus and both Web installs.
 
