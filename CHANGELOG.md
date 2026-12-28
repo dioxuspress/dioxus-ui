@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Tree leaves composition keys to the input method, skips disabled
+  parents and mirrors closed arrows in RTL. Long names wrap and deep
+  rows limit their indentation. Touch enlarges rows and arrows.
+  Update `tree.rs`, include `density.rs` and rebuild Tailwind for
+  source copies. Review custom row sizing and indentation.
 - Rating wraps long rows and reserves separate Touch targets. Its ring
   follows focus after arrow keys in WebKit and on pointer focus. Use
   `flex-nowrap` to opt out of wrapping. Set `lang: "zh"` on Rating

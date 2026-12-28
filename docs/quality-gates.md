@@ -946,6 +946,11 @@ and press ArrowDown. The sixth star must be checked and focused,
 with six stars filled and the quality score unchanged. Check the
 ring on six, move it to five with ArrowUp and blur the input.
 Neither label should still have a ring.
+On Tree, dispatch composing key events including key code 229.
+Check the enabled Tab stop, a disabled parent, prefix search, RTL
+branch keys and arrow orientation. Test nine points on Touch rows
+and chevrons at 320 px, open a branch by tapping the chevron corner
+and select a child with an 80-character name.
 On Tooltip, tap an unfocused border button. Its first tap must
 toggle the border and leave the tooltip closed. Then focus all
 four sides at 320 × 380 and 200% text.

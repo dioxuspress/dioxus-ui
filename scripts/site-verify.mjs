@@ -601,6 +601,89 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkTreeNavigation(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/tree?lang=en");
+  const tree = article.getByRole("tree");
+  const src = tree.getByRole("treeitem").first();
+  const main = tree.locator('[aria-selected="true"]');
+  const folder = tree.locator('[aria-level="2"][aria-expanded]');
+  await expect(main).toHaveAttribute("tabindex", "0");
+  await main.focus();
+  for (const guard of [{ isComposing: true }, { keyCode: 229 }]) {
+    for (const key of ["ArrowDown", "c", "Enter"]) {
+      const accepted = await main.evaluate((node, init) =>
+        node.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init })),
+      { key, ...guard });
+      assert.ok(accepted, `Tree intercepted ${key} during composition`);
+      await expect(main).toBeFocused();
+    }
+  }
+  await src.evaluate((node) => node.setAttribute("aria-disabled", "true"));
+  await page.keyboard.press("ArrowLeft");
+  await expect(main).toBeFocused();
+  await src.evaluate((node) => node.removeAttribute("aria-disabled"));
+  await page.keyboard.press("ArrowLeft");
+  await expect(src).toBeFocused();
+  await src.evaluate((node) => node.setAttribute("aria-disabled", "true"));
+  await expect(main).toHaveAttribute("tabindex", "0");
+  await src.evaluate((node) => node.removeAttribute("aria-disabled"));
+  await page.keyboard.press("c");
+  await expect(folder).toBeFocused();
+  await tree.evaluate((node) => { node.dir = "rtl"; });
+  const arrow = folder.locator(":scope > div svg").first();
+  await expect(arrow).toHaveCSS("rotate", "180deg");
+  await page.keyboard.press("ArrowLeft");
+  await expect(folder).toHaveAttribute("aria-expanded", "true");
+  await expect(arrow).toHaveCSS("rotate", "90deg");
+  await page.keyboard.press("ArrowRight");
+  await expect(folder).toHaveAttribute("aria-expanded", "false");
+  await expect(main).toHaveText("main.rs");
+  await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
+}
+
+async function checkTreeTargets(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/tree?lang=en");
+  const tree = article.getByRole("tree");
+  const main = tree.locator('[aria-selected="true"] > [data-dxui-tree-row]');
+  await expect(main).toHaveCSS("height", "32px");
+  await checkTouchTargets(article, 5, "[data-dxui-tree-row]:visible");
+  await checkTouchTargets(article, 3, "[data-dxui-tree-chevron]:visible");
+  // Chrome can redirect taps on an open branch to its first child.
+  const src = tree.getByRole("treeitem").first();
+  const arrow = src.locator(":scope > div > [data-dxui-tree-chevron]");
+  const corner = await arrow.evaluate(hitGrid);
+  await page.touchscreen.tap(...corner.points[2]);
+  await expect(src).toHaveAttribute("aria-expanded", "false");
+  await arrow.tap();
+  await expect(src).toHaveAttribute("aria-expanded", "true");
+  const folder = tree.locator('[aria-level="2"][aria-expanded]');
+  const chevron = folder.locator("[data-dxui-tree-chevron]");
+  const { points } = await chevron.evaluate(hitGrid);
+  await page.touchscreen.tap(...points[8]);
+  await expect(folder).toHaveAttribute("aria-expanded", "true");
+  await expect(main).toHaveText("main.rs");
+  const file = folder.getByRole("treeitem").first();
+  const row = file.locator("[data-dxui-tree-row]");
+  await row.evaluate((node) => { node.lastChild.textContent = "x".repeat(80); });
+  await expect(row).toHaveText("x".repeat(80));
+  assert.ok(await row.evaluate((node) => node.scrollWidth <= node.clientWidth));
+  const hit = await row.evaluate(hitGrid);
+  await page.touchscreen.tap(...hit.points[1]);
+  await expect(file).toHaveAttribute("aria-selected", "true");
+  // Reserve space for text as well as the arrow at large font sizes.
+  await tree.evaluate((node) => {
+    document.documentElement.style.fontSize = "200%";
+    node.style.width = "206px";
+  });
+  await expect(chevron).toHaveCSS("width", "44px");
+  assert.ok(await row.evaluate((node) =>
+    parseFloat(getComputedStyle(node).paddingInlineStart) >
+    parseFloat(getComputedStyle(node.closest('[role="group"]').previousElementSibling).paddingInlineStart)));
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+}
+
 async function checkRatingTargets(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/rating?lang=en");
@@ -1380,6 +1463,8 @@ async function checkSearch(browser) {
   await checkHoverCardPanel(page);
   await checkBreadcrumbWrapping(page);
   await checkRatingTargets(page);
+  await checkTreeNavigation(page);
+  await checkTreeTargets(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

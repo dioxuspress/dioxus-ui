@@ -49,11 +49,12 @@ rsx! {
 }
 ```
 
-- The visible items form one Tab stop: the selected item, or the one that
-  last had focus, or the first.
+- The visible, enabled items share one Tab stop. It goes to the selected
+  item, then the last focused item, then the first available item.
 - Up and Down move between visible items, and Home and End go to the first
   and last. Typing moves to the next item whose label starts with the typed
-  text; repeating a letter steps through the items that start with it.
+  text. Repeating a letter steps through the items that start with it.
+  During IME composition, Tree leaves keystrokes to the input method.
 - Right opens a closed branch, or moves into an open one. Left closes an open
   branch, or moves to the parent. In a right-to-left layout the two swap.
 - Enter or Space selects the focused item. A click selects an item and, by
@@ -62,8 +63,13 @@ rsx! {
   clicking a branch row only selects it while clicking its chevron
   (`data-dxui-tree-chevron`) toggles expansion without changing selection.
 - A disabled item is skipped by the keys and cannot be selected.
-- Each level indents its rows by 1rem; `class` styles an item's row and
-  `group_class` its group.
+- Indentation grows by up to 1rem per level. It takes at most a quarter
+  of the row and leaves 4.5rem where possible. Long names wrap. Use
+  `class` on an item to style its row and `group_class` for its children.
+- With `DensityProvider` set to `UiDensity::Touch`, rows and chevrons
+  have separate targets at least 44 px high at the default text size.
+  In a source copy, refresh `tree.rs`, include `density.rs` and rebuild
+  Tailwind. These density and wrapping changes follow 0.11.0.
 - A `TreeItem` outside a `Tree` renders nothing and logs which root it is
   missing.
 

@@ -727,6 +727,10 @@
     width: 40px;
     height: 40px;
   }
+  .size-\[max\(44px\,1\.25rem\)\] {
+    width: max(44px, 1.25rem);
+    height: max(44px, 1.25rem);
+  }
   .size-auto {
     width: auto;
     height: auto;
