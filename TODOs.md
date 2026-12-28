@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M258).
-- Next: M258.3
+- Active plan: 3 of 3 tasks complete (M258).
+- Next: No active tasks remain in M258. See the
+  [M259 candidate](docs/roadmap.md#next-candidate-for-m259).
 - Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
@@ -63,8 +64,16 @@ Follow [RFC 0113](docs/rfcs/0113-hover-card.md) from
     simulated taps each. Both `verify:example-installs -- --run`
     modes and the published 0.11.0 Web recipes passed strict CSP.
     With only `hover-card` enabled, scoped CSS matched 17 elements.
-- TODO M258.3 Send one close request when focus moves outside.
+- DONE M258.3 Send one close request when focus moves outside.
   - Check a controlled parent, Tab, blur and the focus dismissal option.
+  - DONE (`8d994c95`). Both engines reported one request
+    on a scripted focus transfer and zero with `focus_outside`
+    disabled. Immediate refocus and rapid focus changes passed.
+    Clippy, 698 workspace tests, registry, parity, generated
+    fixture smoke, `npm run verify`, CSP and hydration passed.
+    The optimized `verify:site -- --artifact … --webkit-search`
+    run covered 117 routes, 182 live examples and 33 presets
+    on six pages. No physical device or screen reader run.
 
 ### M257 Popover
 
