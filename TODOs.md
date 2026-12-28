@@ -89,7 +89,7 @@ Follow [RFC 0125](docs/rfcs/0125-tabs.md) from
     passed both local install paths and all twelve published 0.11.0
     app checks. Optimized Pages passed `npm run verify:site` with
     `--webkit-search`, 117 routes, 182 examples and 33 presets on
-    six pages. See the [Hover 3D baseline](docs/roadmap.md#next-candidate-for-m271).
+    six pages. See the [Hover 3D baseline](docs/roadmap.md#m271-baseline).
 
 ### M269 Stat layout and actions
 

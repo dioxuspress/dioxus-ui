@@ -892,6 +892,16 @@ changes. Run
 and repeat with `--copy`. The wheel examples check width, selected
 text and vertical alignment at double size.
 
+On Hover 3D, run `npm run verify:site -- --navigation --webkit-search`.
+Check the single card and the three presets at 320 px with normal
+and double text. Switch to Chinese and tap the card. Move the mouse
+to the upper left of each card. Check the angle, tilted bounds,
+matching corner radii and reset on exit. Return to desktop width
+and compare all three presets on one row. Run
+`npm run verify:example-installs -- --run hover_3d_card hover_3d_intensity`
+and repeat with `--copy` to check the standalone examples.
+See [Motion](#motion) for the nine zones and both motion preferences.
+
 On Tabs, run `npm run verify:site -- --navigation --webkit-search`.
 At 320 px, check that horizontal lists stay on one row at normal
 text size and wrap at double size. Check each button and list for

@@ -224,8 +224,8 @@ examples! {
   mask_shapes_gallery => MaskShapesGalleryDemo, "mask", "Shape gallery and halves";
   stack_cards => StackCardsDemo, "stack", "Stacked cards", ["card"];
   hover_gallery_product => HoverGalleryProductDemo, "hover-gallery", "Product angles";
-  hover_3d_card => Hover3dCardDemo, "hover-3d", "3D tilt card", ["card"];
-  hover_3d_intensity => Hover3dIntensityDemo, "hover-3d", "Tilt intensity comparison", ["card"];
+  hover_3d_card => Hover3dCardDemo(zh), "hover-3d", "3D tilt card", ["card"];
+  hover_3d_intensity => Hover3dIntensityDemo(zh), "hover-3d", "Tilt intensity comparison", ["card"];
   text_rotate_headline => TextRotateHeadlineDemo, "text-rotate", "Rotating headline";
   aura_spotlight => AuraSpotlightDemo, "aura", "Ambient spotlight", ["card"];
   aura_tones => AuraTonesDemo, "aura", "All semantic tones", ["card"];

@@ -426,7 +426,9 @@ Press it again to skip Billing and return to Account. The vertical
 list keeps its Up and Down keys. Try switching languages with both
 drafts filled in.
 
-### Next candidate for M271
+### M271 baseline
+
+The [Hover 3D plan](rfcs/0126-hover-3d.md) used these measurements.
 
 Open Hover 3D at 320 px in Chrome 159 and WebKit 26.5. The examples
 stay in English on the Chinese page. At normal text size both fit.
@@ -441,17 +443,40 @@ lines. Check the tilted surface at each pointer zone, pointer exit,
 touch scrolling, reduced motion and the explicit motion opt-out.
 Localize both examples and check both installation paths.
 
+## Hover 3D reflow and motion
+
+[M271](rfcs/0126-hover-3d.md) shows the angle of each preset even
+when motion is off. Move to the corner of each card, then return to
+the center. Switch languages and double the text size. The cards
+stack when the comparison gets too narrow for three columns.
+
+### Next candidate for M272
+
+Open Scroll Area at 320 px in Chrome 159 and WebKit 26.5. In both
+languages the Tags example fits at normal text size. Double the root
+font size. The example now needs 384 px in a 206 px preview, taking
+the document to 441 px. The title remains in English. The viewport
+has no accessible name and the decorative rail starts below it.
+
+Adding `max-w-full` to the root in a CSS trial brought the document
+back to 320 px. The list then had 204 px of inner width and no
+horizontal overflow. Pressing End scrolled the list by 1,880 px
+without moving the document. Check Home, PageDown, focus visibility
+and touch scrolling. Preserve deliberate horizontal scrolling in
+other layouts. Localize the example, name its viewport, review the
+decorative parts and check both installation modes.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 18 component pages
+after each group. At 320 px and 200% root text, 17 component pages
 still exceed the viewport in both languages. Four more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 400–499 px | Hover 3D, Scroll Area, Timeline, Join, Card |
+| Both | 400–499 px | Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
 

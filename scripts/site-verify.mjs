@@ -2055,6 +2055,7 @@ async function checkSearch(browser) {
   await checkStatLayout(page);
   await checkStatActions(page);
   await checkTabsLanguage(page);
+  await checkHover3dExamples(page);
   await checkFieldLayout(page);
   await checkColorEdits(page);
   await checkCartEdits(page);
@@ -2598,6 +2599,57 @@ async function checkInputLanguage(page) {
   await check(false, /full domain/);
   await expect(key).toHaveValue("sample-key");
   await page.setViewportSize(viewport);
+}
+
+async function checkHover3dExamples(page) {
+  await page.setViewportSize({ width: 320, height: 720 });
+  const article = await visit(page, "/components/hover-3d?lang=en");
+  const cards = article.locator("[data-site-example-preview] [data-hover-3d-active]");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const checkBounds = async () => {
+    const failures = await article.evaluate((root) => {
+      const nodes = [document.documentElement, ...root.querySelectorAll(
+        "[data-site-example-preview], [data-hover-3d-active] > div, [data-hover-3d-active] p"
+      )];
+      return nodes.filter((el) => el.scrollWidth > el.clientWidth + 1)
+        .map((el) => [el.tagName, el.scrollWidth, el.clientWidth]);
+    });
+    assert.deepEqual(failures, [], "Keep tilted cards and their text inside the preview");
+  };
+  await expect(cards).toHaveCount(4);
+  await checkBounds();
+  expect(await cards.evaluateAll((nodes) => nodes.every((card) => {
+    const surface = card.firstElementChild;
+    return getComputedStyle(surface).borderRadius === getComputedStyle(surface.firstElementChild).borderRadius;
+  }))).toBe(true);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await checkBounds();
+  await expect(cards).toContainText(["Tilt test", "Subtle", "Default", "Strong"]);
+  await toggle.click();
+  await expect(cards).toContainText(["试试倾斜", "轻微", "默认", "强烈"]);
+  await checkBounds();
+  await cards.first().tap();
+  await expect(cards.first()).toHaveAttribute("data-hover-3d-active", "false");
+  for (const [index, angle] of [10, 5, 10, 15].entries()) {
+    const card = cards.nth(index);
+    if (index) await expect(card).toContainText(`${angle}°`);
+    await card.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = await card.boundingBox();
+    await page.mouse.move(box.x + box.width / 6, box.y + box.height / 6);
+    const surface = card.locator(":scope > div").first();
+    await expect.poll(() => surface.evaluate((el) => el.style.getPropertyValue("--dxui-tilt")))
+      .toContain(`rotateX(${angle}deg) rotateY(-${angle}deg)`);
+    await surface.evaluate((el) => Promise.all(el.getAnimations().map((effect) => effect.finished)));
+    await checkBounds();
+    await page.mouse.move(0, 0);
+    await expect(card).toHaveAttribute("data-hover-3d-active", "false");
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await toggle.click();
+  await expect(cards.first()).toContainText("Tilt test");
+  await page.setViewportSize(viewport);
+  const tops = await cards.evaluateAll((els) => els.slice(1).map((el) => el.getBoundingClientRect().top));
+  assert.equal(new Set(tops).size, 1, "Compare all three angles side by side on desktop");
 }
 
 async function checkTabsLanguage(page) {

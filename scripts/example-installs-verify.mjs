@@ -345,6 +345,22 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (["hover_3d_card", "hover_3d_intensity"].includes(module)) {
+      await page.setViewportSize({ width: 320, height: 720 });
+      const cards = page.locator("[data-hover-3d-active]");
+      const single = module === "hover_3d_card";
+      await expect(cards).toContainText(single ? ["试试倾斜"] : ["轻微", "默认", "强烈"]);
+      for (const [index, angle] of (single ? [10] : [5, 10, 15]).entries()) {
+        const card = cards.nth(index);
+        if (!single) await expect(card).toContainText(`${angle}°`);
+        await card.hover({ position: { x: 20, y: 20 } });
+        await expect(card).toHaveAttribute("data-hover-3d-active", "true");
+        await page.mouse.move(0, 0);
+        await expect(card).toHaveAttribute("data-hover-3d-active", "false");
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await cards.evaluateAll((items) => document.documentElement.scrollWidth <= innerWidth &&
+        items.every((item) => item.firstElementChild.scrollWidth <= item.clientWidth + 1)));
     } else if (["tabs_account", "tabs_vertical", "tabs_underline"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 640 });
       const tabs = page.getByRole("tab");
