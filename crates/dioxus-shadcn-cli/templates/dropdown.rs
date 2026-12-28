@@ -15,14 +15,15 @@ use super::utils::{classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
 
-const DROPDOWN_CONTENT_BASE_CLASS: &str = "z-50 min-w-32 max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
+// Auto width can grow after placement changes the available inline space.
+const DROPDOWN_CONTENT_BASE_CLASS: &str = "z-50 w-max min-w-[min(calc(var(--spacing)*32),calc(100vw-16px))] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const DROPDOWN_GROUP_BASE_CLASS: &str = "p-1";
 const DROPDOWN_LABEL_BASE_CLASS: &str = "px-2 py-1.5 text-xs font-medium text-muted-foreground";
 const DROPDOWN_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
-const DROPDOWN_ITEM_INSET_CLASS: &str = "pl-8";
+const DROPDOWN_ITEM_INSET_CLASS: &str = "ps-8";
 const DROPDOWN_SEPARATOR_BASE_CLASS: &str = "-mx-1 my-1 h-px bg-border";
 const DROPDOWN_SHORTCUT_BASE_CLASS: &str =
-  "ml-auto text-xs tracking-normal text-muted-foreground";
+  "ms-auto max-w-1/2 shrink-0 ps-2 text-xs tracking-normal text-muted-foreground [unicode-bidi:plaintext]";
 
 /// Classes for the menu panel: base classes with `class` merged over them.
 pub fn dropdown_content_class(class: &str) -> String {

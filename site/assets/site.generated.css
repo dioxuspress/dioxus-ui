@@ -1070,6 +1070,9 @@
   .w-px {
     width: 1px;
   }
+  .max-w-1\/2 {
+    max-width: calc(1 / 2 * 100%);
+  }
   .max-w-2xl {
     max-width: var(--container-2xl);
   }
@@ -1171,6 +1174,9 @@
   }
   .min-w-\[min\(calc\(100vw-16px\)\,max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\)\] {
     min-width: min(calc(100vw - 16px), max(8rem, var(--dxui-anchor-width,0px)));
+  }
+  .min-w-\[min\(calc\(var\(--spacing\)\*32\)\,calc\(100vw-16px\)\)\] {
+    min-width: min(calc(var(--spacing) * 32), calc(100vw - 16px));
   }
   .min-w-\[var\(--dxui-touch-width\,calc\(var\(--spacing\)\*11\)\)\] {
     min-width: var(--dxui-touch-width,calc(var(--spacing) * 11));
@@ -3106,6 +3112,9 @@
   }
   .\[perspective\:600px\] {
     perspective: 600px;
+  }
+  .\[unicode-bidi\:plaintext\] {
+    unicode-bidi: plaintext;
   }
   .group-last\/item\:pb-0:is(:where(.group\/item):last-child *) {
     padding-bottom: 0px;

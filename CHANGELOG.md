@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Dropdown bounds both menu levels on narrow screens and wraps long
+  labels. Marks and shortcut hints now align with the writing direction.
+  Check overrides of `pl-8` and `ml-auto`, refresh `dropdown.rs` in
+  source copies and rebuild Tailwind.
+
 - Combobox keeps the field visible while filtering on short screens.
   The button keeps focus on click and gains arrow opening, Home, End,
   Space and prefix search. Filtered lists retain unique option IDs and

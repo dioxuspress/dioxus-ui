@@ -601,6 +601,67 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkDropdownPanel(page) {
+  await page.setViewportSize({ width: 320, height: 380 });
+  const article = await visit(page, "/components/dropdown?lang=en");
+  await checkTouchTargets(article, 2, "button[aria-haspopup=menu]");
+  const options = article.locator('[data-example-module="dropdown_options"] [data-site-example-preview]');
+  const view = options.getByRole("button");
+  const menu = options.getByRole("menu");
+  const fits = async (panel) => {
+    await expect(panel).toHaveAttribute("data-side", /.+/);
+    await expect.poll(() => panel.evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.left >= 7 && rect.right <= innerWidth - 7 && node.scrollWidth <= node.clientWidth;
+    })).toBe(true);
+  };
+  await options.evaluate((el) => {
+    document.documentElement.style.fontSize = "200%";
+    el.dir = "rtl";
+  });
+  await view.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const offset = await page.evaluate(() => scrollY);
+  await view.click();
+  await fits(menu);
+  const first = menu.getByRole("menuitemcheckbox").first();
+  await expect(first).toBeFocused();
+  assert.ok(await first.evaluate((item) => {
+    const mark = getComputedStyle(item, "::before");
+    return parseFloat(getComputedStyle(item).paddingInlineStart) >=
+      parseFloat(mark.insetInlineStart) + parseFloat(mark.width);
+  }), "The check must clear the label in RTL");
+  await expect(first.getByText("Ctrl+/")).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("End");
+  const last = menu.getByRole("menuitemradio").last();
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Home");
+  await expect(first).toBeInViewport({ ratio: 1 });
+  assert.equal(await page.evaluate(() => scrollY), offset);
+  await page.keyboard.press("Escape");
+  await expect(view).toBeFocused();
+
+  const actions = article.locator('[data-example-module="dropdown_actions"] [data-site-example-preview]');
+  const trigger = actions.getByRole("button");
+  const share = actions.getByRole("menuitem", { name: "Share" });
+  const sub = actions.locator("[data-dxui-submenu]");
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  await fits(actions.getByRole("menu").first());
+  // Exercise a long unbroken label without imposing it on the example.
+  await sub.locator("[role=menuitem]").first().evaluate((item) => {
+    item.textContent = "longprojectname1234567890";
+  });
+  await share.focus();
+  await page.keyboard.press("ArrowRight");
+  await fits(sub);
+  await expect(sub.getByRole("menuitem").first()).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(share).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+}
+
 async function checkComboboxPanel(page) {
   await page.setViewportSize({ width: 320, height: 380 });
   const article = await visit(page, "/components/combobox?lang=en");
@@ -738,6 +799,7 @@ async function checkSearch(browser) {
   const errors = await watchSite(page);
   await checkSelectPanel(page);
   await checkComboboxPanel(page);
+  await checkDropdownPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

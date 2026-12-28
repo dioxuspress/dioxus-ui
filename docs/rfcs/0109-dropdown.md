@@ -36,3 +36,23 @@ Run the site check with `--webkit-search`, the interaction and
 template checks, generated fixtures and both `verify:example-installs
 --run` modes. Check the optimized site and compare the published
 0.11.0 Web entries separately. No external sharing or storage.
+
+## Component results
+
+The width limit alone kept View inside the viewport, but the long
+submenu still reached x = 320. Its auto width grew when the placement
+script set `left`. Using `w-max` with the same limit measures the final
+width before positioning. The long submenu starts at 8 and ends at
+312. The existing `w-56` override still wins for View. Both levels
+share the same class helper. No placement script changed.
+
+With the direction set to RTL, the label now ends at x = 239 and
+the check starts at 255. Inline padding and a separate writing
+direction for the shortcut keep `Ctrl+/` legible. Refresh `dropdown.rs`
+and rebuild Tailwind. Use inline-start padding and margin for custom
+insets and shortcut spacing.
+
+On the original examples with the fix applied, Chrome 159 and WebKit
+26.5 each passed 72 panel checks across two directions, three text
+sizes and four viewport widths from 240 to 640 px. End brought the
+last entry into view. Escape returned focus to Share, then Actions.
