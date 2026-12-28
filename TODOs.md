@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M254).
-- Next: M254.2
+- Active plan: 2 of 3 tasks complete (M254).
+- Next: M254.3
 - Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
 - Previous plan: 2 of 2 tasks complete (M251).
@@ -52,8 +52,14 @@ Follow [RFC 0109](docs/rfcs/0109-dropdown.md) from
     across four widths, both directions and three text sizes. Clippy,
     694 workspace tests, registry, template parity, generated fixture
     smoke, npm run verify, 59 CSP fixtures and hydration passed.
-- TODO M254.2 Localize Actions and View with visible, reversible results.
+- DONE M254.2 Localize Actions and View with visible, reversible results.
   - Check shortcuts, nested choices, Touch and both Web installs.
+  - DONE (`c3a7371f`). Both engines passed 84 layouts and 210 taps.
+    Both local and published Web modes passed the example flow.
+    Site tests, Clippy, npm run verify and scoped CSS checks passed.
+    RFC 0109 records manual scrolling on 0.11.0.
+- TODO M254.3 Support keyboard entry after hover and reverse Tab dismissal.
+  - Check each focus destination, ordinary clicks and template parity.
 
 ### M253 Combobox
 

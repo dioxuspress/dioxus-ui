@@ -102,3 +102,20 @@ axe checks in light, dark and Nord. Both examples left the control
 text survey, which now flags 83 of 182 previews including sample data.
 The checks cover desktop browsers with touch simulation. Physical
 devices, native WebViews, screen readers and Firefox remain untested.
+
+## Follow-up on c3a7371f
+
+After opening Actions at 390 × 700, hover Share, then press the
+forward arrow. In both Chrome and WebKit the submenu is visible
+but focus stays on Share. Its first option has no tabindex. Opening
+by keyboard alone works. Shift+Tab from the first item in either
+root menu returns to the trigger in Chrome and leaves the menu
+open. Forward Tab closes it. WebKit also closes it on reverse Tab
+when it skips buttons.
+
+Prepare hover-opened menu items for programmatic focus without
+moving focus on hover. Send a focus dismissal when tabbing from a
+menu to its anchor. Keep the existing dismissal setting, pointer
+toggle and native Tab destination. Verify the keyboard handoff,
+both tab directions and focus restoration in both engines and
+mirror the scripts in the CLI.
