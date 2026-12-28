@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M259).
-- Next: M259.2
+- Active plan: 2 of 3 tasks complete (M259).
+- Next: M259.3
 - Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
@@ -58,8 +58,14 @@ Follow [RFC 0114](docs/rfcs/0114-tooltip.md) from
     descriptions passed SSR and strict CSP. Clippy, 699 workspace
     tests, registry, template parity, fixture smoke, `npm run verify`,
     59 CSP fixtures and hydration passed. No native device run.
-- TODO M259.2 Make all three Tooltip previews bilingual and actionable.
+- DONE M259.2 Make all three Tooltip previews bilingual and actionable.
   - Check clipboard results, shortcuts, touch, both installs and optimized Pages.
+  - DONE (`a24a0645`). Chrome and WebKit passed 48 layouts and
+    162 placements each. Both `verify:example-installs -- --run`
+    modes and the published 0.11.0 recipes passed strict CSP.
+    Full navigation exposed a separate early press issue below.
+- TODO M259.3 Handle early menu dismissal and focus inside a scrolling tooltip.
+  - Verify the first frame, Escape, focus return, hydration and optimized Pages.
 
 ### M258 Hover Card
 
