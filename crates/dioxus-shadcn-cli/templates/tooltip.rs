@@ -1,6 +1,7 @@
 //! Tooltip: a short supplemental description shown on hover or focus of its
 //! trigger.
 use super::anchored_overlay::{AnchoredPlacement, use_anchored_overlay};
+use super::default_attribute::default_attribute;
 use super::hover_open::{HoverOpenOptions, use_hover_open};
 pub use super::overlay::{DismissBehavior, OverlayAlign, OverlaySide, TooltipPrimitiveConfig};
 use super::overlay_root::{OverlayRoot, use_overlay_root};
@@ -8,7 +9,7 @@ use super::root_state::use_root_context;
 use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
-const TOOLTIP_CONTENT_BASE_CLASS: &str = "z-50 overflow-hidden rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground shadow-md";
+const TOOLTIP_CONTENT_BASE_CLASS: &str = "z-50 w-max max-w-[calc(100vw-16px)] max-h-[min(calc(100dvh-16px),var(--dxui-available-height,100dvh))] overflow-auto wrap-anywhere rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground shadow-md";
 
 /// Classes for the tooltip bubble, with `class` merged over them.
 pub fn tooltip_content_class(class: &str) -> String {
@@ -45,7 +46,6 @@ pub fn Tooltip(
       // Covers the gap between the trigger and the content.
       close_delay_ms: 100,
       close_on_press: true,
-      describe_trigger: true,
     },
   );
   use_context_provider(|| TooltipContext(root));
@@ -69,11 +69,32 @@ pub fn TooltipTrigger(
   children: Element,
 ) -> Element {
   let root = use_tooltip("TooltipTrigger");
+  let id = default_attribute(&attributes, "id", root.trigger_id());
+  let anchor = id.is_none().then(|| root.trigger_id());
+
+  // Render one ID list in SSR and Web. Closing restores the app's own list.
+  let mut attributes = attributes;
+  if root.is_open() {
+    let content = root.content_id();
+    if let Some(attr) = attributes.iter_mut().find(|attr| attr.name == "aria-describedby") {
+      if let dioxus::dioxus_core::AttributeValue::Text(ids) = &mut attr.value {
+        if !ids.split_ascii_whitespace().any(|id| id == content) {
+          ids.push(' ');
+          ids.push_str(&content);
+        }
+      } else {
+        attr.value = dioxus::dioxus_core::AttributeValue::Text(content);
+      }
+    } else {
+      attributes.push(Attribute::new("aria-describedby", content, None, false));
+    }
+  }
 
   rsx! {
     button {
       r#type: "button",
-      id: root.trigger_id(),
+      id,
+      "data-dxui-anchor": anchor,
       class,
       disabled,
       "data-dxui-hover-trigger": "",

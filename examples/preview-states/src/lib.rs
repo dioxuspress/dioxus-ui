@@ -2855,10 +2855,15 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
             class: "rounded-md border border-border p-4",
             "data-interaction-target": "tooltip",
             "data-state": if tooltip_open() { "open" } else { "closed" },
-            h2 { class: "text-sm font-medium", "Tooltip interaction" }
+            h2 { id: "tooltip-heading", class: "text-sm font-medium", "Tooltip interaction" }
             Tooltip {
               on_open_change: move |open| tooltip_open.set(open),
-              TooltipTrigger { class: "{secondary_button_class} mt-3", "Hover for tooltip" }
+              TooltipTrigger {
+                id: "tooltip-action",
+                "aria-describedby": "tooltip-heading",
+                class: "{secondary_button_class} mt-3",
+                "Hover for tooltip"
+              }
               TooltipContent { "Saved 2 minutes ago" }
             }
           }

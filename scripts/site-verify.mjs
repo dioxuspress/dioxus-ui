@@ -601,6 +601,56 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkTooltipPanel(page) {
+  await page.setViewportSize({ width: 1366, height: 820 });
+  const article = await visit(page, "/components/tooltip?lang=en");
+  const sides = article.locator('[data-example-module="tooltip_sides"] [data-site-example-preview]');
+  await page.mouse.move(1, 1);
+  const buttons = sides.locator("button");
+  await expect(buttons).toHaveCount(4);
+  for (const [index, side] of [[1, "right"], [3, "left"]]) {
+    const trigger = buttons.nth(index);
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await trigger.focus();
+    await expect(sides.getByRole("tooltip")).toHaveAttribute("data-side", side);
+    await trigger.press("Escape");
+    await expect(sides.getByRole("tooltip")).toBeHidden();
+  }
+  await page.setViewportSize({ width: 320, height: 380 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  for (const trigger of await buttons.all()) {
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await trigger.focus();
+    const tip = sides.getByRole("tooltip");
+    await expect(tip).toHaveCSS("position", "fixed");
+    await expect(trigger).toHaveAttribute("aria-describedby", await tip.getAttribute("id"));
+    const separated = () => tip.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const b = el.parentElement.querySelector("button").getBoundingClientRect();
+      const gap = { top: b.top - r.bottom, bottom: r.top - b.bottom, left: b.left - r.right, right: r.left - b.right };
+      return gap[el.dataset.side] >= 3 && r.left >= 7 && r.right <= innerWidth - 7 &&
+        r.top >= 7 && r.bottom <= innerHeight - 7 && el.scrollWidth <= el.clientWidth;
+    });
+    await expect.poll(separated).toBe(true);
+    await tip.evaluate((el) => { el.textContent = "Dioxus".repeat(40); });
+    await expect(tip).toHaveAttribute("data-side", /^(top|bottom)$/);
+    await expect.poll(separated).toBe(true);
+    await trigger.evaluate((el) => el.addEventListener("keydown", (e) => e.preventDefault(), { once: true }));
+    await page.keyboard.press("Escape");
+    await trigger.dispatchEvent("keydown", { key: "Escape", isComposing: true });
+    await page.waitForTimeout(100);
+    await expect(tip).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).not.toHaveAttribute("aria-describedby", /./);
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await buttons.first().evaluate((el) => { el.focus(); el.blur(); });
+  await page.waitForTimeout(100);
+  await expect(sides.getByRole("tooltip")).toBeHidden();
+}
+
 async function checkHoverCardPanel(page) {
   await page.setViewportSize({ width: 320, height: 380 });
   const article = await visit(page, "/components/hover-card?lang=en");
@@ -1234,6 +1284,7 @@ async function checkSearch(browser) {
   await checkContextMenuPanel(page);
   await checkPopoverPanel(page);
   await checkPopoverPointer(page);
+  await checkTooltipPanel(page);
   await checkHoverCardPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");

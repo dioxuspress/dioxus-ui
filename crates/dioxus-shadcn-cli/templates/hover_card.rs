@@ -81,7 +81,6 @@ pub fn HoverCard(
       open_delay_ms,
       close_delay_ms,
       close_on_press: false,
-      describe_trigger: false,
     },
   );
   use_context_provider(|| HoverCardContext(root));

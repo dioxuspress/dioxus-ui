@@ -33,6 +33,14 @@ for commit messages.
 
 ### Fixed
 
+- Tooltip moves above or below its trigger when neither horizontal
+  side fits. It wraps long words and follows size changes. Custom IDs,
+  existing descriptions and cancelled Escape events are preserved.
+  Keyboard activation closes the tooltip. Refresh `tooltip.rs`,
+  `hover_open.rs`, `anchored_overlay.rs` and `hover_card.rs` if present
+  in source copies. Include `default_attribute.rs` and rebuild Tailwind.
+  Review width, height, wrapping and overflow overrides.
+
 - Hover Card wraps long text and scrolls beside its link. Custom IDs
   preserve placement. Moving the mouse away keeps a focused card
   open. Escape from a link inside returns focus to the trigger.

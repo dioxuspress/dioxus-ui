@@ -18,8 +18,9 @@ export async function run(dioxus) {
   if (!content) return;
   const popover = content.hasAttribute("data-dxui-popover");
   const hoverCard = content.hasAttribute("data-dxui-hover-card");
+  const tooltip = content.getAttribute("role") === "tooltip";
   let anchor = anchorId ? document.getElementById(anchorId) : null;
-  if ((popover || hoverCard) && anchorId && !anchor) {
+  if ((popover || hoverCard || tooltip) && anchorId && !anchor) {
     anchor = document.querySelector(`[data-dxui-anchor="${anchorId}"]`);
   }
   let offset = initialOffset;
@@ -80,15 +81,18 @@ export async function run(dioxus) {
       left: rect.left - padding,
       right: viewportWidth - padding - rect.right,
     };
-    // Keep the field or link reachable when the panel needs to scroll.
-    if ((combobox || hoverCard) && vertical(preferred)) {
+    // A shifted horizontal tooltip can cover its own trigger on narrow screens.
+    let side = preferred;
+    if (tooltip && !vertical(side) && Math.max(space.left, space.right) < content.offsetWidth + Math.max(offset, 0)) {
+      side = space.top >= space.bottom ? "top" : "bottom";
+    }
+    if ((combobox || hoverCard || tooltip) && vertical(side)) {
       const available = Math.max(space.top, space.bottom) - Math.max(offset, 0);
       content.style.setProperty("--dxui-available-height", `${Math.max(0, Math.floor(available))}px`);
-    }
+    } else if (tooltip) content.style.removeProperty("--dxui-available-height");
     const width = content.offsetWidth;
     const height = content.offsetHeight;
-    const required = (vertical(preferred) ? height : width) + Math.max(offset, 0);
-    let side = preferred;
+    const required = (vertical(side) ? height : width) + Math.max(offset, 0);
     if (space[side] < required && space[opposite[side]] >= space[side]) side = opposite[side];
     let x;
     let y;
@@ -150,7 +154,7 @@ export async function run(dioxus) {
       requestAnimationFrame(() => { tabFromMenu = false; });
     }
     if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
-      if ((popover || hoverCard) && event.defaultPrevented) return;
+      if ((popover || hoverCard || tooltip) && event.defaultPrevented) return;
       returnFocus ||= content.contains(event.target);
       dioxus.send("escape");
     }
@@ -173,7 +177,7 @@ export async function run(dioxus) {
   // Filtering or editing can change the panel height without a viewport event.
   // Placement can itself resize the panel, so write on the next frame.
   let frame;
-  const resize = combobox || popover || hoverCard ? new ResizeObserver(() => {
+  const resize = combobox || popover || hoverCard || tooltip ? new ResizeObserver(() => {
     frame = requestAnimationFrame(place);
   }) : null;
   resize?.observe(content);

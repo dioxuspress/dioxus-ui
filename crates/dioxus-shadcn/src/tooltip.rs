@@ -8,11 +8,12 @@ pub use dioxus_shadcn_primitives::{
 };
 
 use crate::anchored_overlay::{AnchoredPlacement, use_anchored_overlay};
+use crate::default_attribute::default_attribute;
 use crate::hover_open::{HoverOpenOptions, use_hover_open};
 use crate::overlay_root::{OverlayRoot, use_overlay_root};
 use crate::root_state::use_root_context;
 
-const TOOLTIP_CONTENT_BASE_CLASS: &str = "z-50 overflow-hidden rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground shadow-md";
+const TOOLTIP_CONTENT_BASE_CLASS: &str = "z-50 w-max max-w-[calc(100vw-16px)] max-h-[min(calc(100dvh-16px),var(--dxui-available-height,100dvh))] overflow-auto wrap-anywhere rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground shadow-md";
 
 /// Classes for the tooltip bubble, with `class` merged over them.
 pub fn tooltip_content_class(class: &str) -> String {
@@ -49,7 +50,6 @@ pub fn Tooltip(
       // Covers the gap between the trigger and the content.
       close_delay_ms: 100,
       close_on_press: true,
-      describe_trigger: true,
     },
   );
   use_context_provider(|| TooltipContext(root));
@@ -73,11 +73,32 @@ pub fn TooltipTrigger(
   children: Element,
 ) -> Element {
   let root = use_tooltip("TooltipTrigger");
+  let id = default_attribute(&attributes, "id", root.trigger_id());
+  let anchor = id.is_none().then(|| root.trigger_id());
+
+  // Render one ID list in SSR and Web. Closing restores the app's own list.
+  let mut attributes = attributes;
+  if root.is_open() {
+    let content = root.content_id();
+    if let Some(attr) = attributes.iter_mut().find(|attr| attr.name == "aria-describedby") {
+      if let dioxus::dioxus_core::AttributeValue::Text(ids) = &mut attr.value {
+        if !ids.split_ascii_whitespace().any(|id| id == content) {
+          ids.push(' ');
+          ids.push_str(&content);
+        }
+      } else {
+        attr.value = dioxus::dioxus_core::AttributeValue::Text(content);
+      }
+    } else {
+      attributes.push(Attribute::new("aria-describedby", content, None, false));
+    }
+  }
 
   rsx! {
     button {
       r#type: "button",
-      id: root.trigger_id(),
+      id,
+      "data-dxui-anchor": anchor,
       class,
       disabled,
       "data-dxui-hover-trigger": "",
@@ -160,6 +181,24 @@ mod tests {
   }
 
   #[test]
+  fn ssr_tooltip_keeps_the_app_id_and_descriptions() {
+    fn app() -> Element {
+      rsx! {
+        Tooltip { default_open: true,
+          TooltipTrigger { id: "share", "aria-describedby": "hint limit", "Copy" }
+          TooltipContent { "Copy link" }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches(" id=").count(), 2, "{html}");
+    assert!(html.contains(r#"id="share""#), "{html}");
+    assert!(html.contains(r#"data-dxui-anchor="dxui-tooltip-0-trigger""#), "{html}");
+    assert_eq!(html.matches("aria-describedby=").count(), 1, "{html}");
+    assert!(html.contains(r#"aria-describedby="hint limit dxui-tooltip-0-content""#), "{html}");
+  }
+
+  #[test]
   fn ssr_tooltip_content_follows_the_root() {
     fn app() -> Element {
       rsx! {
@@ -176,6 +215,8 @@ mod tests {
     let html = render(app);
 
     assert!(html.contains(r#"role="tooltip" id="dxui-tooltip-0-content""#), "{html}");
+    assert_eq!(html.matches("aria-describedby=").count(), 1, "{html}");
+    assert!(html.contains(r#"aria-describedby="dxui-tooltip-0-content""#), "{html}");
     assert_eq!(html.matches(r#"data-state="open""#).count(), 1, "{html}");
     assert_eq!(html.matches(r#"data-state="closed""#).count(), 1, "{html}");
   }
@@ -195,11 +236,15 @@ mod tests {
   }
 
   #[test]
-  fn tooltip_content_class_appends_user_class() {
-    let actual = tooltip_content_class("max-w-48");
-
-    assert!(actual.contains(TOOLTIP_CONTENT_BASE_CLASS));
-    assert!(actual.ends_with("max-w-48"));
+  fn tooltip_content_bounds_allow_overrides() {
+    let defaults = tooltip_content_class("");
+    assert!(defaults.contains("w-max max-w-[calc(100vw-16px)]"));
+    assert!(defaults.contains("--dxui-available-height"));
+    assert!(defaults.contains("overflow-auto wrap-anywhere"));
+    let custom = tooltip_content_class("w-36 max-w-48 max-h-20 overflow-hidden wrap-normal");
+    for replaced in ["w-max", "max-w-[", "max-h-[", "overflow-auto", "wrap-anywhere"] {
+      assert!(!custom.contains(replaced), "{custom}");
+    }
   }
 
   #[test]

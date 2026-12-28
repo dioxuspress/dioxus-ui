@@ -52,3 +52,26 @@ commands and site search. Keep the first demo on `tooltip`
 alone. Only the clipboard demo needs a Web binding. Revisit
 these choices if `checkTooltipLanguage` or the isolated Web
 installs show a missing action or dependency.
+
+## Component results
+
+`cargo test -p dioxus-shadcn --all-features tooltip` failed three
+of six checks on the baseline. The server emitted duplicate IDs,
+omitted the open description and lacked viewport limits. All six
+pass with the ID list rendered by the trigger. The shared hover
+script no longer searches for descriptions on every DOM change.
+The CLI already included `default-attribute` via `overlay-root`.
+`cargo check -p dioxus-shadcn --no-default-features --features tooltip`
+also passes.
+
+`checkTooltipPanel` failed the separation check on the previous
+site build. Chrome and WebKit now keep the same four descriptions
+between x = 8 and 312 at 200% text. The two side descriptions
+both move above the trigger with a 4 px gap. Resize the open
+example from 1366 × 820 to 320 × 380 at double text size and back.
+Both horizontal placements return to their requested side.
+
+The test also substitutes a 240-character word, checks the actual
+side against the button bounds, and verifies Escape, cancellation,
+composition and immediate blur. Recheck Hover Card after changes
+to the shared focus handler. These are Web and SSR results.

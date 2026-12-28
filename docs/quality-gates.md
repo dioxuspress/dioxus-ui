@@ -916,6 +916,12 @@ no checked statuses. Escape returns to the trigger. Repeat with
 Apply by mouse in Chromium and by touch in WebKit. Check all three
 rows. Focusing the surrounding tab panel directly or clicking the
 page background still closes the filter without refocusing its button.
+On Tooltip, focus all four sides at 320 × 380 and 200% text.
+Check the reported side and the gap to the trigger. Replace each
+description with a long word, check the vertical fallback and try
+cancelled Escape, composition, normal Escape and immediate blur.
+The runtime fixture checks a custom ID and an existing description
+across hover, keyboard activation and dismissal.
 On Hover Card, move the mouse off a focused link and wait past the
 close delay. Check cancelled Escape and composition. At 320 × 380
 in RTL with 200% text, the long description must wrap inside the

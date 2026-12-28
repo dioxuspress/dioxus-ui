@@ -51,16 +51,24 @@ open; `on_open_change` hears every change in both modes.
   does not reopen the tooltip until the pointer leaves the trigger.
 - Touch pointers do not open the tooltip.
 - While open, the trigger has `aria-describedby` pointing to the content.
+  The development version appends the tooltip ID to existing descriptions
+  and keeps a custom trigger ID. Closing restores the original list.
 - The content anchors to `TooltipTrigger`.
 - Content is placed next to its anchor using fixed positioning, flips to the
   opposite side when the preferred side lacks room, shifts to stay inside the
   viewport, and follows resize and scroll. `side_offset` defaults to `4`
   pixels.
 - `side` defaults to `Top` and `align` to `Center`.
+- In the development version, when neither horizontal side can fit the
+  tooltip, it moves above or below the trigger. `data-side` reports the
+  result. Text wraps within the viewport. Keep descriptions short enough
+  to read without scrolling.
 - Escape closes it per `dismiss` (default
   `DismissBehavior::tooltip_default()`); outside pointer presses do not.
 - `TooltipTrigger` takes `onclick` for its action and passes through other
   button attributes, such as `aria-label` for an icon-only trigger.
+  In the development version, keyboard activation closes the tooltip too.
+  Cancelling the Escape key event leaves the tooltip open.
 
 The Web renderer is covered by `npm run verify:runtime-interactions`.
 

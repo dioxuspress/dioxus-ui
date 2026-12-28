@@ -81,12 +81,7 @@ pub fn HoverCard(
   let root = use_overlay_root("hover-card", open, default_open, on_open_change);
   let hover_id = use_hover_open(
     Some(root.set_open),
-    HoverOpenOptions {
-      open_delay_ms,
-      close_delay_ms,
-      close_on_press: false,
-      describe_trigger: false,
-    },
+    HoverOpenOptions { open_delay_ms, close_delay_ms, close_on_press: false },
   );
   use_context_provider(|| HoverCardContext(root));
 

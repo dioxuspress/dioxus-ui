@@ -2405,7 +2405,8 @@ async function runBrowserAssertions() {
     const tooltipContent = tooltip.locator('[role="tooltip"]');
     await tooltipTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(tooltipContent).toBeHidden();
-    await expect(tooltipTrigger).not.toHaveAttribute("aria-describedby", /./);
+    await expect(tooltipTrigger).toHaveId("tooltip-action");
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
     // Hover opens after the 700 ms delay.
     await tooltipTrigger.hover();
     await page.waitForTimeout(300);
@@ -2414,7 +2415,7 @@ async function runBrowserAssertions() {
     await expect(tooltipContent).toHaveAttribute("data-side", "top");
     await expectAccessibleOpen(page, "open tooltip");
     const tooltipContentId = await tooltipContent.getAttribute("id");
-    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", tooltipContentId);
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", `tooltip-heading ${tooltipContentId}`);
     const tooltipTriggerBox = await tooltipTrigger.boundingBox();
     const tooltipBox = await tooltipContent.boundingBox();
     if (tooltipBox.y + tooltipBox.height > tooltipTriggerBox.y) {
@@ -2427,7 +2428,7 @@ async function runBrowserAssertions() {
     await expect(tooltipContent).toBeVisible();
     await page.mouse.move(5, 5);
     await expect(tooltipContent).toBeHidden();
-    await expect(tooltipTrigger).not.toHaveAttribute("aria-describedby", /./);
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
     // A press closes it, and hover does not reopen it while the pointer rests.
     await tooltipTrigger.hover();
     await expect(tooltipContent).toBeVisible();
@@ -2440,6 +2441,13 @@ async function runBrowserAssertions() {
     // Keyboard focus opens it before the hover delay would.
     await page.keyboard.press("Tab");
     await expect(tooltipTrigger).toBeFocused();
+    await expect(tooltipContent).toBeVisible({ timeout: 400 });
+    await page.keyboard.press("Enter");
+    await expect(tooltipContent).toBeHidden();
+    await expect(tooltipTrigger).toBeFocused();
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
     await expect(tooltipContent).toBeVisible({ timeout: 400 });
     // Tooltips ignore outside presses; dispatch the press alone so focus stays.
     await page.evaluate(() => {
