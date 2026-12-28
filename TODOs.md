@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M254).
-- Next: M254.1
+- Active plan: 1 of 2 tasks complete (M254).
+- Next: M254.2
 - Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
 - Previous plan: 2 of 2 tasks complete (M251).
@@ -46,8 +46,12 @@
 Follow [RFC 0109](docs/rfcs/0109-dropdown.md) from
 `de9c93ef` and the [completion criteria](#completion-criteria).
 
-- TODO M254.1 Keep Dropdown panels and check marks clear of their labels.
+- DONE M254.1 Keep Dropdown panels and check marks clear of their labels.
   - Check both levels, RTL, enlarged text, focus and source parity.
+  - DONE (`05baaadd`). Chrome and WebKit each passed 72 panel checks
+    across four widths, both directions and three text sizes. Clippy,
+    694 workspace tests, registry, template parity, generated fixture
+    smoke, npm run verify, 59 CSP fixtures and hydration passed.
 - TODO M254.2 Localize Actions and View with visible, reversible results.
   - Check shortcuts, nested choices, Touch and both Web installs.
 
