@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M274).
-- Next: No active tasks remain in M274. See the
-  [M275 candidate](docs/roadmap.md#next-candidate-for-m275).
+- Active plan: 0 of 2 tasks complete (M275).
+- Next: M275.1
+- Previous plan: 3 of 3 tasks complete (M274).
 - Previous plan: 2 of 2 tasks complete (M273).
 - Previous plan: 2 of 2 tasks complete (M272).
 - Previous plan: 2 of 2 tasks complete (M271).
@@ -61,6 +61,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M275 Card reflow and contrast
+
+Follow [RFC 0130](docs/rfcs/0130-card.md) from
+`951ffa88` and the [completion criteria](#completion-criteria).
+
+- TODO M275.1 Fit side media and footer actions and retain readable descriptions.
+  - Check both engines, theme contrast, class overrides and source-copy parity.
+- TODO M275.2 Make the three Card examples bilingual, responsive and interactive.
+  - Check local state, Touch, keyboard order, both install modes, 0.11.0 and Pages.
 
 ### M274 Join reflow and site navigation
 

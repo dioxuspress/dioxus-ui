@@ -168,7 +168,8 @@ Read in this order:
 161. [RFC 0127: Scroll Area reflow and keyboard focus](rfcs/0127-scroll-area.md)
 162. [RFC 0128: Timeline reflow](rfcs/0128-timeline.md)
 163. [RFC 0129: Join reflow and site navigation](rfcs/0129-join.md)
-164. [TODO Plan](../TODOs.md)
+164. [RFC 0130: Card reflow and contrast](rfcs/0130-card.md)
+165. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
