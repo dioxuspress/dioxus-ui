@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M252).
-- Next: No active tasks remain in M252. See the
-  [M253 candidate](docs/roadmap.md#next-candidate-for-m253).
+- Active plan: 0 of 2 tasks complete (M253).
+- Next: M253.1
+- Previous plan: 2 of 2 tasks complete (M252).
 - Previous plan: 2 of 2 tasks complete (M251).
 - Previous plan: 4 of 4 tasks complete (M250).
 - Previous plan: 3 of 3 tasks complete (M249).
@@ -39,6 +39,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M253 Combobox
+
+Follow [RFC 0108](docs/rfcs/0108-combobox.md) from
+`8d358a0b` and the [completion criteria](#completion-criteria).
+
+- TODO M253.1 Keep Combobox choices visible and keyboard references accurate.
+  - Check both anchors, filtering, IME keys, placement and source parity.
+- TODO M253.2 Localize the framework search and grouped model examples.
+  - Check result announcements, empty recovery, Touch and both Web installs.
 
 ### M252 Select and Menu
 

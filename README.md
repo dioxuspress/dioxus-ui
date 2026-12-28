@@ -525,6 +525,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0105: Theme picker and canvas toolbar](docs/rfcs/0105-theme-picker-and-toolbar.md)
 - [RFC 0106: Command input and install palette](docs/rfcs/0106-command-input-and-install-palette.md)
 - [RFC 0107: Select and Menu](docs/rfcs/0107-select-and-menu.md)
+- [RFC 0108: Combobox](docs/rfcs/0108-combobox.md)
 
 ## Verification Shortcuts
 
