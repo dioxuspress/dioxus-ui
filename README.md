@@ -526,6 +526,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0106: Command input and install palette](docs/rfcs/0106-command-input-and-install-palette.md)
 - [RFC 0107: Select and Menu](docs/rfcs/0107-select-and-menu.md)
 - [RFC 0108: Combobox](docs/rfcs/0108-combobox.md)
+- [RFC 0109: Dropdown](docs/rfcs/0109-dropdown.md)
 
 ## Verification Shortcuts
 

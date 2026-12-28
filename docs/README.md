@@ -147,7 +147,8 @@ Read in this order:
 140. [RFC 0106: Command input and install palette](rfcs/0106-command-input-and-install-palette.md)
 141. [RFC 0107: Select and Menu](rfcs/0107-select-and-menu.md)
 142. [RFC 0108: Combobox](rfcs/0108-combobox.md)
-143. [TODO Plan](../TODOs.md)
+143. [RFC 0109: Dropdown](rfcs/0109-dropdown.md)
+144. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

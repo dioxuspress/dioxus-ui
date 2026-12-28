@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M253).
-- Next: No active tasks remain in M253. See the
-  [M254 candidate](docs/roadmap.md#next-candidate-for-m254).
+- Active plan: 0 of 2 tasks complete (M254).
+- Next: M254.1
+- Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
 - Previous plan: 2 of 2 tasks complete (M251).
 - Previous plan: 4 of 4 tasks complete (M250).
@@ -40,6 +40,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M254 Dropdown
+
+Follow [RFC 0109](docs/rfcs/0109-dropdown.md) from
+`de9c93ef` and the [completion criteria](#completion-criteria).
+
+- TODO M254.1 Keep Dropdown panels and check marks clear of their labels.
+  - Check both levels, RTL, enlarged text, focus and source parity.
+- TODO M254.2 Localize Actions and View with visible, reversible results.
+  - Check shortcuts, nested choices, Touch and both Web installs.
 
 ### M253 Combobox
 
