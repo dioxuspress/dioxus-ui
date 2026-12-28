@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M254).
-- Next: M254.3
+- Active plan: 3 of 3 tasks complete (M254).
+- Next: No active tasks remain in M254. See the
+  [M255 candidate](docs/roadmap.md#next-candidate-for-m255).
 - Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
 - Previous plan: 2 of 2 tasks complete (M251).
@@ -58,8 +59,14 @@ Follow [RFC 0109](docs/rfcs/0109-dropdown.md) from
     Both local and published Web modes passed the example flow.
     Site tests, Clippy, npm run verify and scoped CSS checks passed.
     RFC 0109 records manual scrolling on 0.11.0.
-- TODO M254.3 Support keyboard entry after hover and reverse Tab dismissal.
+- DONE M254.3 Support keyboard entry after hover and reverse Tab dismissal.
   - Check each focus destination, ordinary clicks and template parity.
+  - DONE (`b1009430`). Chrome and WebKit passed both directions,
+    repeat clicks and taps, native Tab and custom focus dismissal.
+    Both Web installs, 694 workspace tests, registry, template parity,
+    generated fixture smoke, Clippy, npm run verify, 59 CSP fixtures
+    and hydration passed. RFC 0109 records the full Pages run and
+    the optimized navigation and CSP checks after the script fixes.
 
 ### M253 Combobox
 
