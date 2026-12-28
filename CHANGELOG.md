@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Scrolling in WebKit no longer moves keyboard focus to a menu item
+  or opens a neighboring menu under a stationary mouse when the browser
+  reports an empty set of pointer samples. Refresh `menubar.rs` and
+  `listbox.rs` in source copies.
+
 - Menubar wraps triggers and long menu labels, keeps Touch targets
   inside the bar and aligns marks in RTL. Dynamic triggers retain one
   Tab stop and composition keys leave the menu alone. Review fixed

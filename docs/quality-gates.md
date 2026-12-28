@@ -872,6 +872,10 @@ On Menubar, check Touch targets at 320 × 380, text up to 200%,
 RTL check marks and a long submenu option. Disable the Tab stop,
 remove its replacement and restore both triggers. Verify a single
 enabled Tab stop and unchanged focus after composition keys.
+Scroll the workspace into view with the mouse parked over the future
+position of Reset or Layout. Open Project immediately with ArrowDown.
+Focus must stay on Open until the mouse moves. Check hover on both
+the menu item and the adjacent trigger.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

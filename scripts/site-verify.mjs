@@ -601,6 +601,39 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkMenubarScroll(page) {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const article = await visit(page, "/components/menubar?lang=en");
+  const workspace = article.getByRole("menubar", { name: "Workspace" });
+  const item = (name) => workspace.getByRole("menuitem", { name, exact: true });
+  const project = item("Project");
+  const open = item("Open");
+  const show = async () => {
+    await project.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await project.press("ArrowDown");
+    await expect(open).toBeFocused();
+  };
+  await page.mouse.move(2, 2);
+  for (const name of ["Reset", "Layout"]) {
+    await show();
+    const target = item(name);
+    const box = await target.boundingBox();
+    await page.keyboard.press("Escape");
+    await expect(project).toBeFocused();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.mouse.move(box.x + box.width / 2 - 5, box.y + box.height / 2);
+    await show();
+    // WebKit can send a delayed pointermove about 100 ms after scrolling.
+    await page.waitForTimeout(200);
+    await expect(open).toBeFocused();
+    await target.hover();
+    await expect(name === "Layout" ? workspace.getByRole("menuitemradio").first() : target).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(workspace.getByRole("menu")).toHaveCount(0);
+    await page.mouse.move(2, 2);
+  }
+}
+
 async function checkMenubarKeys(page) {
   const article = await visit(page, "/components/menubar?lang=en");
   const editor = article.getByRole("menubar").first();
@@ -932,6 +965,7 @@ async function checkSearch(browser) {
   await checkComboboxPanel(page);
   await checkDropdownPanel(page);
   await checkDropdownHandoff(page);
+  await checkMenubarScroll(page);
   await checkMenubarKeys(page);
   await checkMenubarPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });

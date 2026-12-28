@@ -120,7 +120,7 @@ version separately with the registry crate and the matching CLI.
 
 ## Site checks
 
-The site now ships 1,596,979 bytes of CSS, JavaScript and WebAssembly
+At `4c6dabbf` the site shipped 1,596,979 bytes of CSS, JavaScript and WebAssembly
 compressed with gzip level nine, up from 1,591,945 (+0.32%). The
 control text survey flags 81 of 182 previews, down from 83. This
 count includes sample data. Both Menubar examples left the list.
@@ -130,7 +130,7 @@ Chrome and WebKit each passed 270 simulated taps. Chromium passed
 light, dark and Nord. The two engines passed 240 trigger measurements
 and 24 panel checks each with the pointer parked outside the panels.
 An additional WebKit run with the pointer over Reset moved focus
-away from Open after scrolling. Investigate this separately. These
+away from Open after scrolling. See the follow-up below. These
 tests do not cover physical devices, native WebViews, screen readers
 or Firefox.
 
@@ -154,3 +154,19 @@ pointer types, script dispatch and browsers without the sample API
 alone. Avoid timing thresholds and page-wide pointer tracking.
 Check real hover after the scroll, submenu keys, both templates,
 the Web installs and strict CSP.
+
+### Results
+
+The menu list and the bar now ignore a trusted mouse pointermove
+only when both movement deltas are zero and `getCoalescedEvents()`
+returns an empty array. The check is local to those listeners. It
+does not cancel the event. Browsers without that API keep the previous
+behavior. The same applies to touch, pen and script-generated events.
+
+On the optimized build, Chrome and WebKit each kept focus on Open in
+24 trials across the two screen sizes, including the nine immediate
+opens that previously failed in WebKit. Moving the pointer still
+focused Reset or switched to Layout. Both engines passed the original
+240 trigger measurements, 24 panel checks and 270 simulated taps.
+The fix adds 73 compressed bytes for a total of 1,597,052. Refresh
+`listbox.rs` and `menubar.rs` for source copies.

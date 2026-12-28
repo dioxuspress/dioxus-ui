@@ -181,6 +181,10 @@ export async function run(dioxus) {
     return option && owns(option) ? option : null;
   };
   const onPointerMove = (event) => {
+    // WebKit can report a mouse move with no samples when scrolling under
+    // a stationary cursor. Keep keyboard focus until the mouse moves.
+    if (isMenu && event.isTrusted && event.pointerType === "mouse" &&
+        !event.movementX && !event.movementY && event.getCoalescedEvents?.().length === 0) return;
     const option = optionFrom(event.target);
     if (option && option !== highlighted) highlight(option);
     if (opensSubmenu(option) && option.getAttribute("aria-expanded") !== "true") {
