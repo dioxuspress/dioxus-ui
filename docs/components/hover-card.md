@@ -78,6 +78,9 @@ tracks panel size changes and works with a custom trigger `id`.
 Escape from a link inside the card returns focus to the trigger on
 close. Composition and cancelled Escape events leave the card open.
 Tab into the page to continue without returning to the trigger.
+Moving focus to another control sends one close request. Set
+`dismiss.focus_outside` to `false` to keep the card open on that
+move. An outside press has its own `outside_pointer` option.
 
 For source copies, refresh `hover_card.rs`, `hover_open.rs` and
 `anchored_overlay.rs` together and rebuild Tailwind. Check any

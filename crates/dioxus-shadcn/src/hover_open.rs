@@ -70,21 +70,27 @@ export async function run(dioxus) {
     pressing = false;
   };
   const onFocusIn = (event) => {
-    if (!pressing && inside(trigger(), event.target) && !event.target.hasAttribute("data-dxui-restoring")) {
-      request(true);
-    }
+    if (pressing || !inside(trigger(), event.target) || event.target.hasAttribute("data-dxui-restoring")) return;
+    if (closeOnPress) request(true);
+    else queueMicrotask(() => {
+      // A script may already have moved focus past this link.
+      if (root.isConnected && inside(trigger(), document.activeElement)) request(true);
+    });
   };
   // Focus moving between the parts keeps it open. Focus leaving while the
   // pointer rests on the parts, such as a press on the content's text, leaves
   // closing to the pointer.
   const onFocusOut = (event) => {
     if (hovered || !insideParts(event.target) || insideParts(event.relatedTarget)) return;
-    // A script can blur and refocus the link before Rust renders the close.
-    if (!closeOnPress && !event.relatedTarget) {
+    // The anchored card handles focusin at a known destination, including
+    // its focus_outside option. A bare blur has no matching focusin.
+    if (closeOnPress) request(false);
+    else if (!event.relatedTarget) {
+      // A script can blur and refocus the link before Rust renders the close.
       queueMicrotask(() => {
         if (root.isConnected && !insideParts(document.activeElement)) request(false);
       });
-    } else request(false);
+    }
   };
   const describe = () => {
     const button = trigger();

@@ -1165,6 +1165,7 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
   };
   let mut tooltip_open = use_signal(|| false);
   let mut hover_card_open = use_signal(|| false);
+  let mut hover_card_closes = use_signal(|| 0_u32);
   let mut toast_open = use_signal(|| false);
   let mut toast_reason = use_signal(|| "none");
   let mut sonner_open = use_signal(|| false);
@@ -2865,9 +2866,15 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
             class: "rounded-md border border-border p-4",
             "data-interaction-target": "hover-card",
             "data-state": if hover_card_open() { "open" } else { "closed" },
+            "data-close-requests": "{hover_card_closes}",
             h2 { class: "text-sm font-medium", "Hover card interaction" }
             HoverCard {
-              on_open_change: move |open| hover_card_open.set(open),
+              on_open_change: move |open| {
+                if !open {
+                  hover_card_closes += 1;
+                }
+                hover_card_open.set(open);
+              },
               // A link in a line of text, which the touch target size exempts.
               p { class: "mt-3 text-sm",
                 "Built with "

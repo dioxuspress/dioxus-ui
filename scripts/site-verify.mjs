@@ -2560,6 +2560,15 @@ async function checkHoverCardLanguage(page) {
   await expect(link).toHaveAttribute("href", "https://dioxuslabs.com");
   await checkTouchTargets(article, 2, "a, summary");
   await expect(summary).toHaveText("Project details");
+  // Scripts can move on before the first open request reaches the renderer.
+  await preview.evaluate(async (el) => {
+    el.querySelector("a").focus();
+    el.querySelector("summary").focus();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+  await expect(summary).toBeFocused();
+  await expect(panel).toBeHidden();
   await link.focus();
   await expect(panel).toHaveCSS("position", "fixed");
   const english = await panel.locator("p").innerText();

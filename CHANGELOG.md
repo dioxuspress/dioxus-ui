@@ -36,6 +36,8 @@ for commit messages.
 - Hover Card wraps long text and scrolls beside its link. Custom IDs
   preserve placement. Moving the mouse away keeps a focused card
   open. Escape from a link inside returns focus to the trigger.
+  Moving focus to an outside control respects `focus_outside`
+  and sends at most one close request.
   Refresh `hover_card.rs`, `hover_open.rs` and `anchored_overlay.rs`
   in source copies and rebuild Tailwind. Review maximum size,
   wrapping and overflow overrides.

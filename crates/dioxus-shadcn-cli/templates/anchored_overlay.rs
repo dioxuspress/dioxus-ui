@@ -157,9 +157,12 @@ export async function run(dioxus) {
   };
   // A list can already accept keys before its first placement.
   document.addEventListener("keydown", onKeyDown);
+  // Tab can leave a keyboard-opened card before the first placement.
+  if (hoverCard) document.addEventListener("focusin", onFocusIn);
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (!content.isConnected || content.hidden) {
     document.removeEventListener("keydown", onKeyDown);
+    if (hoverCard) document.removeEventListener("focusin", onFocusIn);
     restoreFocus();
     return;
   }
@@ -179,7 +182,7 @@ export async function run(dioxus) {
   document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("contextmenu", onContextMenu);
   document.addEventListener("dxui:point-overlay-open", onPointOverlayOpen);
-  document.addEventListener("focusin", onFocusIn);
+  if (!hoverCard) document.addEventListener("focusin", onFocusIn);
   let running = true;
   (async () => {
     while (running) {

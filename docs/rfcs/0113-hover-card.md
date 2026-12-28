@@ -117,7 +117,7 @@ minified stylesheet at gzip level nine went from 16,697 to
 4,573 bytes. This measurement covers CSS only.
 
 The optimized site's CSS, WebAssembly and JavaScript together
-grew from 1,615,375 to 1,618,287 bytes at gzip level nine.
+grew from 1,615,375 to 1,618,155 bytes at gzip level nine.
 Across 182 previews the unchanged English body count dropped
 from 101 to 100. The control count stayed at 79 because the
 handle `@dioxus` is the same in both languages. These counts
@@ -140,3 +140,28 @@ move. M258.3 will use anchored dismissal for a known destination
 and keep the root's blur check when focus has no destination.
 Count the requests in the Web fixture, check the focus dismissal
 option, then repeat the mixed input and Tooltip checks.
+
+Also move focus from the profile link to the summary in one
+script while the card is closed. On both engines the card opened
+after focus had already moved. Waiting one, two or three frames
+between the two calls worked. Check the active element before
+sending the open request so the renderer sees the final target.
+
+### Results
+
+In the runtime fixture, count `on_open_change(false)` calls in
+`data-close-requests`. Tab from View profile to the next button
+produced one request before the fix. Calling `focus()` on that
+button in the page produced two. The latter was the failing case.
+
+The card now listens for outside focus as soon as the anchored
+script starts. The hover handler leaves moves with a known
+destination to that listener. The trigger checks for a lasting
+focus change in a microtask. A bare blur still closes the card
+if neither the trigger nor the card retains focus or hover.
+
+With a controlled parent, one scripted move now yields one
+request. Declining it leaves the card open and the destination
+focused. With `focus_outside` disabled it yields zero requests.
+Chrome and WebKit agreed. The Tooltip trigger still opens on
+focus and closes on press.

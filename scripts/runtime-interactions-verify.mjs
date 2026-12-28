@@ -2515,8 +2515,19 @@ async function runBrowserAssertions() {
     await expect(hoverCard.getByRole("link", { name: "View profile" })).toBeFocused();
     await page.waitForTimeout(300);
     await expect(hoverCardContent).toBeVisible();
+    const closes = Number(await hoverCard.getAttribute("data-close-requests"));
     await page.keyboard.press("Tab");
     await expect(hoverCardContent).toBeHidden();
+    await expect(hoverCard).toHaveAttribute("data-close-requests", String(closes + 1));
+    // Scripted focus moves deliver focusout and focusin before the close renders.
+    await hoverCardTrigger.focus();
+    await expectAnchoredReady(hoverCard);
+    await hoverCard.getByRole("link", { name: "View profile" }).focus();
+    const toastTrigger = page.locator('[data-interaction-control="toast-trigger"]');
+    await toastTrigger.focus();
+    await expect(hoverCardContent).toBeHidden();
+    await expect(toastTrigger).toBeFocused();
+    await expect(hoverCard).toHaveAttribute("data-close-requests", String(closes + 2));
     await hoverCardHeading.click();
     await page.keyboard.press("Tab");
     await expect(hoverCardContent).toBeVisible({ timeout: 400 });
@@ -2530,7 +2541,6 @@ async function runBrowserAssertions() {
     await expect(hoverCardContent).toBeHidden();
 
     const toast = page.locator('[data-interaction-target="toast"]');
-    const toastTrigger = page.locator('[data-interaction-control="toast-trigger"]');
     const toastRoot = toast.locator('[role="status"]');
     await toastTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     const toastViewport = toast.locator('[role="region"]');

@@ -46,6 +46,8 @@ Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试。
 
 在卡片内的链接上按 Escape 关闭卡片，焦点会回到触发器。输入法组词期间或事件已被取消时，Escape 不会关闭卡片。用 Tab 移到卡片外，焦点会留在新目标上。
 
+焦点移到外部控件时只请求关闭一次。将 `dismiss.focus_outside` 设为 `false` 可以保留卡片。外部指针按下由 `outside_pointer` 单独控制。
+
 使用源码复制模式时，请同步更新 `hover_card.rs`、`hover_open.rs` 和 `anchored_overlay.rs` 并重新构建 Tailwind。请检查自定义的 `max-w-*`、`max-h-*`、`wrap-*` 和 `overflow-*` 类。
 
 ## 立体外观

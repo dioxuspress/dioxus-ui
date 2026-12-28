@@ -656,7 +656,8 @@ and Down trigger movement with every trigger a Tab stop, and trigger and
 region id links; Tooltip hover delay, content hover, keyboard focus
 opening, press closing, and `aria-describedby`; and Hover Card open and close
 delays, custom link placement, card hover and focus, Escape from
-a nested link and presses that keep it open; and Command
+a nested link, a single close request on Tab or scripted focus
+transfer and presses that keep it open; and Command
 click focus, caret placement, highlight movement, query resets, and
 choosing from the input; and Left and
 Right swapped under `dir="rtl"` in Tabs, Radio Group, Toggle Group, Menubar,
