@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M256).
-- Next: M256.1
+- Active plan: 1 of 2 tasks complete (M256).
+- Next: M256.2
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
@@ -48,8 +48,12 @@
 Follow [RFC 0111](docs/rfcs/0111-context-menu.md) from
 `cc00da35` and the [completion criteria](#completion-criteria).
 
-- TODO M256.1 Fit both menu levels and ignore Shift+F10 during composition.
+- DONE M256.1 Fit both menu levels and ignore Shift+F10 during composition.
   - Verify RTL, focus return, pointer coordinates, overrides and source parity.
+  - DONE (`5dd1d43a`). Chrome and WebKit each passed 72 panel checks.
+    Clippy, 695 workspace tests, registry, template parity, generated
+    fixture smoke, npm run verify, class merge, 59 strict CSP fixtures
+    and fullstack hydration passed. Native WebViews remain untested.
 - TODO M256.2 Give both examples bilingual keyboard and touch controls.
   - Exercise local actions, language changes and both Web installs.
 
