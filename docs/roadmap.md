@@ -188,15 +188,38 @@ button and preserves existing descriptions. Try copying the guide
 link, changing the borders or using B, I, U and M while a formatting
 button has focus. The keycaps stay visible without hover.
 
-### Next candidate for M260
+## Breadcrumb
 
-Open Breadcrumb in Chinese at 320 px. The two examples show six
-links, each pointing to a fragment without a matching destination.
-In Chrome 159 and WebKit 26.5 their heights are 20 px at normal
-size. The three navigation labels remain in English. Check real
-destinations, language, the current page, long path segments,
-separators at line breaks and touch targets. Keep the two examples
-useful when copied into an empty app.
+[M260](rfcs/0115-breadcrumb.md) gives each trail a name and links
+to real parent pages. Switch languages, visit the catalog or follow
+the Files link. The paths work in a standalone app. Try a long
+file name and increase the text size at 320 px. Check the component
+heading as well as the previews.
+
+### Next candidate for M261
+
+Start with Rating. At 320 px, switch to Chinese and select Touch.
+In Chrome 159 and WebKit 26.5 the ten-star row uses 286 px of a
+262 px preview. Check the nine hit points for each radio in both
+rows. 39 of 135 points miss their intended control. With 200%
+root text the document needs 609 px at default density or 629 px
+in Touch. Check native keyboard selection, translated score names,
+read-only averages and the two independently controlled scores.
+Repeat with both installation methods.
+
+### Recheck at double text size
+
+Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
+after each group. At 320 px and 200% root text, 28 component pages
+still exceed the viewport in both languages. Five more do so in
+English. Group the affected pages by English document width.
+
+| Languages affected | Width | Components, widest first |
+| --- | --- | --- |
+| Both | ≥500 px | Rating, Tree, Skeleton, Steps, Calendar, Chart |
+| Both | 400–499 px | Color Picker, Stat, Date Time Picker, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
+| Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
+| English only | 321–484 px | Number Input, Button Group, Switch, Data Table, Checkbox |
 
 ## Fields and themes
 

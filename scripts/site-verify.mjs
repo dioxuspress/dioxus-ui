@@ -2691,12 +2691,13 @@ async function checkBreadcrumbLanguage(page) {
     await checkTouchTargets(article, 6, "a");
     const fits = await preview.evaluateAll((nodes) => {
       document.documentElement.style.fontSize = "200%";
-      const fits = nodes.every((node) => node.scrollWidth <= node.clientWidth &&
-        [...node.querySelectorAll("li")].every((item) => item.querySelector('a, [aria-current="page"]')));
+      const fits = document.documentElement.scrollWidth <= innerWidth &&
+        nodes.every((node) => node.scrollWidth <= node.clientWidth &&
+          [...node.querySelectorAll("li")].every((item) => item.querySelector('a, [aria-current="page"]')));
       document.documentElement.style.fontSize = "";
       return fits;
     });
-    assert.ok(fits, "Each breadcrumb mark must wrap with a label inside the preview");
+    assert.ok(fits, "Breadcrumb page and its grouped separators must fit at 200% text");
   }
 }
 
@@ -4016,11 +4017,16 @@ async function checkNavigation(page) {
           if (article?.sitePage !== page || article.component !== slug || article.block !== block) {
             throw new Error("Wrong route " + path);
           }
-          const heading = document.querySelector("main [data-site-page] h1").textContent;
-          const expected = page === "home" ? heading : heading + " · dioxus-shadcn";
+          const heading = document.querySelector("main [data-site-page] h1");
+          const expected = page === "home" ? heading.textContent : heading.textContent + " · dioxus-shadcn";
           if (document.title !== expected) failures.push([path, document.title, expected]);
           const root = document.documentElement;
           if (root.scrollWidth > root.clientWidth) failures.push([path, root.scrollWidth]);
+          if (slug && root.clientWidth === 320) {
+            root.style.fontSize = "200%";
+            if (heading.scrollWidth > heading.clientWidth) failures.push([path, "Title at 200%"]);
+            root.style.fontSize = "";
+          }
           for (const button of document.querySelectorAll("main [data-site-copy]")) {
             const rect = button.getBoundingClientRect();
             if (!rect.width) continue;

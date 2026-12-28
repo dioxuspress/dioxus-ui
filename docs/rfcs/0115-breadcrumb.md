@@ -120,3 +120,30 @@ At 1.5rem the name fits on one line. Use that title size below
 sizes for wider containers. Verify title bounds, the entire
 Breadcrumb page and a short name as a control. Recount document
 overflow separately. Avoid clipping interactive examples.
+
+### Heading results
+
+Extending `checkBreadcrumbLanguage` to assert the document width
+failed before the title change. The same test now passes. Both
+engines show the English name on one line at 320 px. The title
+uses 30 px at normal text size and 48 px at doubled root size.
+The 1366 px control still uses 36 and 72 px respectively. Button
+also stays on one line. The navigation test now checks the width
+of every component heading in both languages at 200% text.
+
+For a separate count of full documents, open each catalog route
+in English, set the root font size to 200% and compare
+`document.documentElement.scrollWidth` with `innerWidth`. Reset
+the size, switch to Chinese and repeat. Chrome and WebKit agreed.
+
+| Overflow at 320 px, 102 components | English before | English after | Chinese before | Chinese after |
+| --- | ---: | ---: | ---: | ---: |
+| Title wider than its container | 13 | 0 | 13 | 0 |
+| Document wider than the viewport | 38 | 33 | 33 | 28 |
+
+The remaining pages need separate review of examples and reference
+content. [The roadmap](../roadmap.md#next-candidate-for-m261)
+starts with the widest example. The optimized site's CSS, JavaScript
+and WebAssembly total 1,628,801 bytes at gzip level nine, up from
+1,626,140 before M260. These checks exclude physical devices,
+native WebViews, Firefox and screen readers.

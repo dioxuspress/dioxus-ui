@@ -636,7 +636,9 @@ pub fn ComponentPage(slug: String) -> Element {
           p { class: "mb-1 text-sm font-medium text-muted-foreground",
             "{i18n::category_label(lang, category.id, category.label)}"
           }
-          h1 { class: "text-3xl font-semibold tracking-tight sm:text-4xl", "{i18n::component_title(lang, component.slug, component.title)}" }
+          h1 { class: "text-3xl font-semibold tracking-tight wrap-anywhere @max-[12em]/site:text-2xl sm:text-4xl",
+            "{i18n::component_title(lang, component.slug, component.title)}"
+          }
           p { class: "mt-2 text-base leading-relaxed text-muted-foreground", "{i18n::component_description(lang, component.slug, component.description)}" }
         }
         div { class: "flex flex-wrap items-center gap-3 text-sm text-muted-foreground",

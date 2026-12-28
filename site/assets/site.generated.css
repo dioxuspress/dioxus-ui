@@ -4660,6 +4660,12 @@
       line-height: var(--tw-leading, var(--text-xs--line-height));
     }
   }
+  @container site (width < 12em) {
+    .\@max-\[12em\]\/site\:text-2xl {
+      font-size: var(--text-2xl);
+      line-height: var(--tw-leading, var(--text-2xl--line-height));
+    }
+  }
   @container (width >= 12em) {
     .\@\[12em\]\:gap-3 {
       gap: calc(var(--spacing) * 3);

@@ -932,6 +932,8 @@ page background still closes the filter without refocusing its button.
 On Breadcrumb, replace a link and then the current page with an
 80-character word at 320 px. Both labels must fit the list and the
 document without horizontal scrolling.
+At 320 px and 200% root text size, check the entire Breadcrumb page
+and the heading of each component in English and Chinese.
 On Tooltip, tap an unfocused border button. Its first tap must
 toggle the border and leave the tooltip closed. Then focus all
 four sides at 320 × 380 and 200% text.
