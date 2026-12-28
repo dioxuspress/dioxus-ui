@@ -601,6 +601,56 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkPopoverPanel(page) {
+  await page.setViewportSize({ width: 320, height: 380 });
+  const article = await visit(page, "/components/popover?lang=en");
+  await checkTouchTargets(article, 2, "button[aria-haspopup=dialog]");
+  const previews = article.locator("[data-site-example-preview]");
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  for (const preview of await previews.all()) {
+    const trigger = preview.locator("button[aria-haspopup=dialog]");
+    const panel = preview.locator("[role=dialog]");
+    const input = panel.locator("input").first();
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await trigger.press("Enter");
+    await expect(panel).toHaveCSS("position", "fixed");
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+    await expect(input).toBeFocused();
+    await input.evaluate((el) => el.addEventListener("keydown", (e) => e.preventDefault(), { once: true }));
+    await page.keyboard.press("Escape");
+    for (const guard of [{ isComposing: true }, { keyCode: 229 }]) {
+      await input.dispatchEvent("keydown", { key: "Escape", ...guard });
+    }
+    await page.keyboard.press(macWebKit ? "Alt+Shift+Tab" : "Shift+Tab");
+    await expect(trigger).toBeFocused();
+    await expect(panel).toBeVisible();
+    await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+    await expect(input).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await preview.evaluate((el) => { el.dir = "rtl"; });
+    await trigger.press("Enter");
+    await expect(panel).toHaveCSS("position", "fixed");
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await expect.poll(() => panel.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 7 && r.right <= innerWidth - 7 && r.top >= 7 &&
+        r.bottom <= innerHeight - 7 && el.scrollWidth <= el.clientWidth;
+    })).toBe(true);
+    const last = panel.locator("input,button").last();
+    await last.focus();
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    const outside = article.locator("[data-site-density-controls] button").first();
+    await outside.focus();
+    await expect(panel).toBeHidden();
+    await expect(outside).toBeFocused();
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+}
+
 async function checkContextMenuReposition(page) {
   await page.setViewportSize(viewport);
   const article = await visit(page, "/components/context-menu?lang=en");
@@ -1093,6 +1143,7 @@ async function checkSearch(browser) {
   await checkMenubarPanel(page);
   await checkContextMenuReposition(page);
   await checkContextMenuPanel(page);
+  await checkPopoverPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

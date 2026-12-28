@@ -893,6 +893,11 @@ and focus return after each Escape.
 Open the file menu from the button and right-click the file at two
 points within the same focusable tab panel. Check both coordinates,
 retained focus, zero `hidden` changes and ordinary click dismissal.
+On Popover, focus a field, send composition and key code 229 events,
+then press Escape. Check trigger focus. Enlarge text to 200% with
+the panel open in RTL. Keep its edges visible and its last control
+reachable at 320 × 380. Moving to the density controls must dismiss
+the panel and leave focus on the new control.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

@@ -1528,11 +1528,14 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
             // Controlled: the trigger asks the app, which sets `open`.
             Popover { open: popover_open(), on_open_change: move |open| popover_open.set(open),
               PopoverTrigger {
+                id: "preview-dimensions-trigger",
+                "aria-controls": "preview-dimensions",
                 class: "{secondary_button_class} mt-3",
                 "data-interaction-control": "popover-trigger",
                 "Toggle popover"
               }
               PopoverContent {
+                id: "preview-dimensions",
                 PopoverTitle { "Dimensions" }
                 PopoverDescription { "Placed below the trigger, or above it near the viewport bottom." }
               }

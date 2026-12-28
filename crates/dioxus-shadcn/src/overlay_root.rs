@@ -73,6 +73,9 @@ pub(crate) fn overlay_trigger(
 ) -> Element {
   let open = root.is_open();
   let id = default_attribute(&attributes, "id", root.trigger_id());
+  let controls = default_attribute(&attributes, "aria-controls", root.content_id());
+  // Popover placement still needs the generated key when the app owns the DOM id.
+  let anchor = (id.is_none() && root.kind == "popover").then(|| root.trigger_id());
 
   rsx! {
     button {
@@ -82,7 +85,8 @@ pub(crate) fn overlay_trigger(
       disabled,
       "aria-haspopup": haspopup,
       "aria-expanded": open.to_string(),
-      "aria-controls": root.content_id(),
+      "aria-controls": controls,
+      "data-dxui-anchor": anchor,
       "data-state": if open { "open" } else { "closed" },
       onclick: move |_| root.set_open.call(!open),
       ..attributes,

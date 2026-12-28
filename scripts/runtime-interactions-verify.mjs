@@ -316,6 +316,8 @@ async function runBrowserAssertions() {
     await popoverTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await popoverTrigger.click();
     await expect(popoverContent).toHaveAttribute("data-side", "bottom");
+    await expect(popoverTrigger).toHaveAttribute("id", "preview-dimensions-trigger");
+    await expect(popoverTrigger).toHaveAttribute("aria-controls", await popoverContent.getAttribute("id"));
     // Without a title or description the content points at neither.
     const plainPopover = popover.locator('[data-interaction-control="plain-popover"]');
     await expect(plainPopover).not.toHaveAttribute("aria-labelledby");

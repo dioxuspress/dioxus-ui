@@ -33,6 +33,12 @@ for commit messages.
 
 ### Fixed
 
+- Popover wraps and scrolls inside the viewport and repositions when
+  its content changes size. Closing from within returns focus to the
+  trigger even with a custom trigger ID. Refresh `popover.rs`,
+  `overlay_root.rs` and `anchored_overlay.rs` in source copies and
+  rebuild Tailwind. Review maximum size and overflow overrides.
+
 - Context Menu ignores Shift+F10 during composition. Both menu levels
   wrap long labels within the viewport. Marks and shortcut hints use
   logical spacing in RTL. Repeated right-clicks inside a focusable

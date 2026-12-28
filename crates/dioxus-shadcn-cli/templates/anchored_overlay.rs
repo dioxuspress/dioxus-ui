@@ -16,7 +16,11 @@ export async function run(dioxus) {
   const [scopeId, anchorId, preferredSide, align, initialOffset, point, initialRect] = await dioxus.recv();
   const content = document.querySelector(`[data-dxui-anchored="${scopeId}"]`);
   if (!content) return;
-  const anchor = anchorId ? document.getElementById(anchorId) : null;
+  const popover = content.hasAttribute("data-dxui-popover");
+  let anchor = anchorId ? document.getElementById(anchorId) : null;
+  if (popover && anchorId && !anchor) {
+    anchor = document.querySelector(`[data-dxui-anchor="${anchorId}"]`);
+  }
   let offset = initialOffset;
   let currentPoint = point;
   let currentRect = initialRect;
@@ -101,7 +105,17 @@ export async function run(dioxus) {
   const inside = (target) => content.contains(target) || (anchor !== null && anchor.contains(target));
   const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
   const isContextClick = (event) => event.button === 2 || (mac && event.button === 0 && event.ctrlKey);
+  // A browser may blur a hidden field to the body. Remember whether the
+  // last interaction was inside, including presses on non-focusing buttons.
+  let returnFocus = content.contains(document.activeElement);
+  const restorePopoverFocus = () => {
+    const active = document.activeElement;
+    if (popover && returnFocus && anchor?.isConnected && (active === document.body || content.contains(active))) {
+      anchor.focus();
+    }
+  };
   const onPointerDown = (event) => {
+    returnFocus = content.contains(event.target);
     if (currentPoint !== null && isContextClick(event)) {
       // A focusable ancestor can take focus before contextmenu repositions the panel.
       if (event.target.closest?.('[data-dxui-context-trigger][data-state="open"]')) event.preventDefault();
@@ -121,6 +135,7 @@ export async function run(dioxus) {
   // the same button must still reach the trigger's own toggle handler.
   let tabFromMenu = false;
   const onFocusIn = (event) => {
+    returnFocus = content.contains(event.target);
     if (!inside(event.target) || (tabFromMenu && event.target === anchor)) dioxus.send("focus-outside");
     tabFromMenu = false;
   };
@@ -129,23 +144,28 @@ export async function run(dioxus) {
       tabFromMenu = true;
       requestAnimationFrame(() => { tabFromMenu = false; });
     }
-    if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) dioxus.send("escape");
+    if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
+      if (popover && event.defaultPrevented) return;
+      returnFocus = content.contains(event.target);
+      dioxus.send("escape");
+    }
   };
   // A list can already accept keys before its first placement.
   document.addEventListener("keydown", onKeyDown);
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (!content.isConnected || content.hidden) {
     document.removeEventListener("keydown", onKeyDown);
+    restorePopoverFocus();
     return;
   }
   place();
   if (currentPoint !== null) {
     document.dispatchEvent(new CustomEvent("dxui:point-overlay-open", { detail: scopeId }));
   }
-  // Filtering can change the panel height without a viewport event.
+  // Filtering or editing can change the panel height without a viewport event.
   // Placement can itself resize the panel, so write on the next frame.
   let frame;
-  const resize = combobox ? new ResizeObserver(() => {
+  const resize = combobox || popover ? new ResizeObserver(() => {
     frame = requestAnimationFrame(place);
   }) : null;
   resize?.observe(content);
@@ -196,6 +216,7 @@ export async function run(dioxus) {
   Object.assign(content.style, { position: "", margin: "", left: "", top: "" });
   content.style.removeProperty("--dxui-anchor-width");
   content.style.removeProperty("--dxui-available-height");
+  restorePopoverFocus();
 }
 "#);
 

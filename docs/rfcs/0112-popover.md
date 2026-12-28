@@ -45,3 +45,42 @@ empty selection shows every row.
 Use the site's sans face and semantic background, foreground, muted,
 primary and border colors. Keep the blueprints and rows legible
 on narrow screens with Touch enabled and long translated labels.
+
+## Trigger IDs and changes while open
+
+In a Web application with only `popover` enabled, set
+`PopoverTrigger { id: "mytrigger", "Custom" }` and include a field in
+the content. Both browsers leave `data-side` unset and lose focus on
+Escape. The placement script looks up the generated trigger ID. Keep
+the user's ID and provide the generated key separately when overridden.
+If the caller also specifies a content ID, accept the matching explicit
+`aria-controls` once in SSR. Exercise the pair in the Web fixture.
+
+With viewport bounds alone, changing the open title to a longer
+description moved the bottom edge to 394 px in a 380 px viewport
+on both browsers. Reuse the resize observer for open Popover panels.
+
+## Component checks
+
+Before the change, `popover_content_bounds_allow_user_overrides`
+failed on the missing maximum width and `checkPopoverPanel` on
+the inactive trigger. With custom IDs the SSR test failed on
+the missing anchor key. Run `cargo test -p dioxus-shadcn --all-features popover`,
+`npm run verify:csp` and the site navigation check with
+`--webkit-search`. The fixture now uses a custom button ID and
+an explicit content ID. The unmodified trigger keeps its original
+markup.
+
+Both browser engines placed the custom panel below the button
+and returned focus on Escape. The rectangle test moved the open
+panel from x = 20 to 140 at y = 119 without a trigger. Escape
+left focus in the field while the controlled parent kept the
+panel open. An outside button press and a press on the page
+background both closed it without refocusing the trigger.
+
+In the two site examples, Tab and Shift+Tab move between the
+trigger and first control. Escape during composition or after
+`preventDefault` keeps the panel open. The long title test now
+places the panel from y = 8 to 188. The last control fits after
+scrolling in RTL at 200% text. Both examples pass the Touch
+target checks.
