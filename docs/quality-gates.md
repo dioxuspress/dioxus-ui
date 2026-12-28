@@ -857,6 +857,10 @@ On Dropdown, open View at 320 × 380 in RTL with Touch and 200% text.
 Check the mark, label, shortcut and both ends of the list. Open Share
 with a long unbroken option. Check both panel edges and focus return
 after ArrowLeft and Escape.
+Hover Share before pressing ArrowRight and ArrowDown. Escape must
+return to Share. A second click on Actions closes the root menu.
+Check that Shift+Tab from the first item closes the menu on return
+to its trigger.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

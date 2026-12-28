@@ -601,6 +601,38 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkDropdownHandoff(page) {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const article = await visit(page, "/components/dropdown?lang=en");
+  const actions = article.locator('[data-example-module="dropdown_actions"] [data-site-example-preview]');
+  const trigger = actions.getByRole("button");
+  const menu = actions.getByRole("menu").first();
+  const pin = actions.getByRole("menuitem", { name: "Pin", exact: true });
+  const share = actions.getByRole("menuitem", { name: "Share", exact: true });
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  await expect(pin).toBeFocused();
+  await page.keyboard.press(macWebKit ? "Shift+Alt+Tab" : "Shift+Tab");
+  await expect(trigger).toBeFocused();
+  await expect(menu).toBeHidden();
+
+  await trigger.click();
+  await expect(pin).toBeFocused();
+  await share.hover();
+  const sub = actions.locator("[data-dxui-submenu]");
+  await expect(sub).toHaveCSS("position", "fixed");
+  await expect(share).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(sub.getByRole("menuitem").first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(sub.getByRole("menuitem").last()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(share).toBeFocused();
+  await trigger.click();
+  await expect(menu).toBeHidden();
+}
+
 async function checkDropdownPanel(page) {
   await page.setViewportSize({ width: 320, height: 380 });
   const article = await visit(page, "/components/dropdown?lang=en");
@@ -802,6 +834,7 @@ async function checkSearch(browser) {
   await checkSelectPanel(page);
   await checkComboboxPanel(page);
   await checkDropdownPanel(page);
+  await checkDropdownHandoff(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

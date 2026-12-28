@@ -115,10 +115,18 @@ export async function run(dioxus) {
   const onPointOverlayOpen = (event) => {
     if (currentPoint !== null && event.detail !== scopeId) dioxus.send("pointer-outside");
   };
+  // Tabbing back to a menu button leaves its menu. A pointer press on
+  // the same button must still reach the trigger's own toggle handler.
+  let tabFromMenu = false;
   const onFocusIn = (event) => {
-    if (!inside(event.target)) dioxus.send("focus-outside");
+    if (!inside(event.target) || (tabFromMenu && event.target === anchor)) dioxus.send("focus-outside");
+    tabFromMenu = false;
   };
   const onKeyDown = (event) => {
+    if (event.key === "Tab" && !event.defaultPrevented && content.getAttribute("role") === "menu" && content.contains(event.target)) {
+      tabFromMenu = true;
+      requestAnimationFrame(() => { tabFromMenu = false; });
+    }
     if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) dioxus.send("escape");
   };
   // A list can already accept keys before its first placement.
@@ -316,6 +324,9 @@ mod tests {
     assert!(dismisses(&popover, "escape"));
     assert!(dismisses(&popover, "pointer-outside"));
     assert!(dismisses(&popover, "focus-outside"));
+    let keep_focus = DismissBehavior { focus_outside: false, ..popover };
+    assert!(!dismisses(&keep_focus, "focus-outside"));
+    assert!(dismisses(&keep_focus, "pointer-outside"));
     assert!(dismisses(&tooltip, "escape"));
     assert!(!dismisses(&tooltip, "pointer-outside"));
     assert!(!dismisses(&popover, "unknown"));

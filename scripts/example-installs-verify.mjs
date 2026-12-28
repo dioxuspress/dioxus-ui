@@ -348,9 +348,11 @@ async function runApp(cwd, module, features, recipe) {
       const share = page.getByRole("menuitem", { name: "分享" });
       await expect(share).toHaveCSS("min-height", "44px");
       await expect(page.getByRole("menuitem", { name: "置顶" })).toBeFocused();
-      await page.keyboard.press("ArrowDown");
+      await share.hover();
+      await expect(share).toHaveAttribute("aria-expanded", "true");
       await expect(share).toBeFocused();
       await page.keyboard.press("ArrowRight");
+      await expect(page.getByRole("menuitem", { name: "仅自己" })).toBeFocused();
       await page.getByRole("menuitem", { name: "团队" }).click();
       await expect(trigger).toBeFocused();
       await expect(page.getByRole("status")).toContainText("团队可见");

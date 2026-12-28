@@ -119,3 +119,30 @@ menu to its anchor. Keep the existing dismissal setting, pointer
 toggle and native Tab destination. Verify the keyboard handoff,
 both tab directions and focus restoration in both engines and
 mirror the scripts in the CLI.
+
+The click check exposed another path in WebKit. When pressing the
+open menu button, mousedown focuses the surrounding tab panel.
+The menu closes on focus loss and opens again on click. A simulated
+tap follows the same sequence. Keep focus in the open menu on button
+mousedown until the click toggles it. Retain native pointerdown so
+WebKit can still generate the click.
+
+### Results
+
+Hover now prepares focusable items before the first frame and leaves
+focus on Share until the user enters the submenu. A return to the
+anchor while tabbing goes through the existing focus dismissal rule.
+In a separate app with `focus_outside: false`, both browsers kept the
+menu open on reverse Tab. Clicking outside or pressing Escape closed
+it. Pressing the open button by mouse, simulated tap or keyboard
+closed the menu once. Chrome and WebKit each passed three successive
+hover and arrow sequences in both directions for Dropdown and Menubar.
+
+The full Pages check at `c3a7371f` covered 117 routes, 182 examples
+and 33 presets on six pages. The follow-up adds 101 compressed bytes
+to the site for a total of 1,591,945. The optimized follow-up passed
+the static Pages check, navigation with WebKit search and both
+languages at 320 and 375 px. Repeat `npm run verify:site` with
+`--navigation --webkit-search` against a prepared artifact to check
+the handoff. Refresh `listbox.rs` and `anchored_overlay.rs` for the
+interaction fixes in source copies.

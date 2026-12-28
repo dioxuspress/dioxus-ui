@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Menus accept the forward arrow after hovering a submenu trigger.
+  Tabbing back to the menu button respects the focus dismissal setting.
+  Refresh `listbox.rs` and `anchored_overlay.rs` in source copies.
+
 - Dropdown bounds both menu levels on narrow screens and wraps long
   labels. Marks and shortcut hints now align with the writing direction.
   Check overrides of `pl-8` and `ml-auto`, refresh `dropdown.rs` in

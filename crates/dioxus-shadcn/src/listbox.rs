@@ -252,14 +252,16 @@ export async function run(dioxus) {
       if (first) highlight(first);
     }
   });
+  const pointerOpened = isSubmenu && anchor !== null && "dxuiPointerOpen" in anchor.dataset;
+  if (anchor) delete anchor.dataset.dxuiPointerOpen;
+  // Hover skips initial(), but the forward arrow still needs focusable items.
+  if (pointerOpened) options();
   if (keySource) keySource.addEventListener("keydown", onKeyDown);
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (closed()) {
     if (keySource) keySource.removeEventListener("keydown", onKeyDown);
     return;
   }
-  const pointerOpened = isSubmenu && anchor !== null && "dxuiPointerOpen" in anchor.dataset;
-  if (anchor) delete anchor.dataset.dxuiPointerOpen;
   wasHidden = hidden();
   // WebKit may focus the trigger's container on click. Leave focus
   // alone if the user has already moved to another control.
@@ -267,11 +269,15 @@ export async function run(dioxus) {
     anchor.focus({ preventScroll: true });
   }
   // Keep any choice reached by a key before the first animation frame.
-  if (!pointerOpened && !wasHidden) highlight(highlighted || initial());
+  if (!wasHidden) highlight(highlighted || (pointerOpened ? optionFrom(document.activeElement) : initial()));
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "data-disabled", "aria-disabled"] });
   if (isCommand && anchor) anchor.addEventListener("input", onInput);
   listbox.addEventListener("pointermove", onPointerMove);
   listbox.addEventListener("mousedown", onMouseDown);
+  // WebKit can focus the button's container before click, dismissing
+  // the menu just in time for the same click to reopen it.
+  const menuButton = isMenu && anchor instanceof HTMLButtonElement ? anchor : null;
+  menuButton?.addEventListener("mousedown", onMouseDown);
   listbox.addEventListener("click", onClick);
   if (isMenu) listbox.addEventListener("focusin", onFocusIn);
   await ended;
@@ -280,6 +286,7 @@ export async function run(dioxus) {
   if (isCommand && anchor) anchor.removeEventListener("input", onInput);
   listbox.removeEventListener("pointermove", onPointerMove);
   listbox.removeEventListener("mousedown", onMouseDown);
+  menuButton?.removeEventListener("mousedown", onMouseDown);
   listbox.removeEventListener("click", onClick);
   if (isMenu) listbox.removeEventListener("focusin", onFocusIn);
   highlight(null);

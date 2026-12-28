@@ -741,6 +741,11 @@ async function runBrowserAssertions() {
     await page.keyboard.press("Tab");
     await expect(dropdownMenu).toBeHidden();
     await openDropdown();
+    await expect(dropdownItem("Edit")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(dropdownTrigger).toBeFocused();
+    await expect(dropdownMenu).toBeHidden();
+    await openDropdown();
     await dropdownItem("Edit").hover();
     await expect(dropdownItem("Edit")).toBeFocused();
     await dropdownItem("Edit").click();
@@ -855,6 +860,10 @@ async function runBrowserAssertions() {
     await expect(shareContent).toBeHidden();
     await fileItem("Share").hover();
     await expect(shareContent).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(fileItem("Copy link")).toBeFocused();
+    await fileItem("Email").hover();
+    await expect(fileItem("Email")).toBeFocused();
     await fileItem("Copy link").hover();
     await expect(fileItem("Copy link")).toBeFocused();
     await fileItem("Copy link").click();
