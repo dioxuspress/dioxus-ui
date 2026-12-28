@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M256).
-- Next: M256.2
+- Active plan: 2 of 3 tasks complete (M256).
+- Next: M256.3
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
@@ -54,8 +54,13 @@ Follow [RFC 0111](docs/rfcs/0111-context-menu.md) from
     Clippy, 695 workspace tests, registry, template parity, generated
     fixture smoke, npm run verify, class merge, 59 strict CSP fixtures
     and fullstack hydration passed. Native WebViews remain untested.
-- TODO M256.2 Give both examples bilingual keyboard and touch controls.
+- DONE M256.2 Give both examples bilingual keyboard and touch controls.
   - Exercise local actions, language changes and both Web installs.
+  - DONE (`544aa5fb`). Both browser checks passed for Tab entry,
+    mouse or touch dismissal, nested choices and language changes.
+    Each engine passed 216 simulated taps. Clipboard and Web install
+    checks passed for local and published 0.11.0 crate and copy modes.
+    Recheck the final recipes with M256.3.
 - TODO M256.3 Keep an open menu in place during repeated context clicks.
   - Check focusable ancestors, live point offsets and outside dismissal.
 
