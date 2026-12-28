@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M276).
-- Next: M276.1
+- Active plan: 1 of 2 tasks complete (M276).
+- Next: M276.2
 - Previous plan: 2 of 2 tasks complete (M275).
 - Previous plan: 3 of 3 tasks complete (M274).
 - Previous plan: 2 of 2 tasks complete (M273).
@@ -68,8 +68,13 @@
 Follow [RFC 0131](docs/rfcs/0131-buttons.md) from
 `037843a2` and the [completion criteria](#completion-criteria).
 
-- TODO M276.1 Keep Button labels readable on hover and preserve feedback.
+- DONE M276.1 Keep Button labels readable on hover and preserve feedback.
   - Check both surfaces, overrides, forced colors, disabled controls and CLI parity.
+  - DONE (`27f45549`). Both browsers passed all 560 [hover cases](docs/rfcs/0131-buttons.md#button-results).
+    The 0.11.0 classes passed both installs. Workspace check, Clippy,
+    721 tests, registry, template parity, generated fixtures, npm run verify,
+    hydration, 59 CSP fixtures, visual and scoped CSS checks and
+    [verify:delivery](docs/rfcs/0131-buttons.md#button-delivery) passed.
 - TODO M276.2 Fit the alignment group in narrow columns at double text size.
   - Check labels, focus, RTL, Touch, history, both install modes, 0.11.0 and Pages.
 
