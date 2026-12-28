@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M259).
-- Next: No active tasks remain in M259. See the
-  [M260 candidate](docs/roadmap.md#next-candidate-for-m260).
+- Active plan: 0 of 2 tasks complete (M260).
+- Next: M260.1
+- Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
@@ -46,6 +46,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M260 Breadcrumb
+
+Follow [RFC 0115](docs/rfcs/0115-breadcrumb.md) from
+`11248ca1` and the [completion criteria](#completion-criteria).
+
+- TODO M260.1 Wrap unbroken breadcrumb labels inside their items.
+  - Check both engines, class overrides, SSR and source parity.
+- TODO M260.2 Give both bilingual Breadcrumb examples working links.
+  - Verify destinations, semantics, wrapping, touch, Web installs and Pages.
 
 ### M259 Tooltip
 
