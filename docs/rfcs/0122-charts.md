@@ -50,3 +50,18 @@ gate with `--webkit-search`, install both copies of each example
 and compare with published 0.11.0. Check template parity, strict
 CSP, hydration and the optimized Pages build. Repeat the 102-page
 width survey to find the next group.
+
+## Table results
+
+With the original ten bar rows, including the long decimal, both
+browsers now measure all three tables at 262 px and 206 px at the
+two sizes. In a separate trial, replace a series label with
+`UnbrokenOfficeIdentifier`, the value with `missing` and the caption
+with `AnnualRevenueInUSDByQuarterAndOffice`. At 200% text no cell or
+caption overflows in either direction. The row headers align at
+the start and values at the end in LTR and RTL.
+
+`cargo test -p dioxus-shadcn --no-default-features --features chart --lib chart::tests`
+first failed on the missing wrap rule, with nine other tests passing.
+All ten now pass, including the missing row and class override checks.
+The donut still needs its own size limit.

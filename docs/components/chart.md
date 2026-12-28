@@ -67,6 +67,13 @@ finite draw nothing. `ChartColorToken::Chart1` to `Chart5` read the
 does not scan in crate mode; `CHART_COLOR_CLASSES` spells its classes out in
 this crate so they are generated.
 
+### Narrow tables
+
+The next release lets `ChartFallbackTable` wrap long labels and
+aligns values at the inline end. It keeps a native table with one
+row header per point. Refresh `chart.rs` and rebuild Tailwind for
+source copies. With 0.11.0, add `class: "wrap-anywhere"` to the
+table to allow long labels to break.
 
 ## Accessibility Notes
 

@@ -42,6 +42,10 @@ ChartSvg { view_box: chart_view_box(200.0, 200.0), title_id: "traffic-title", de
 
 `chart_color_class` 定义在 primitives crate 中，在 crate 依赖模式下不会被 Tailwind 的 `@source` 扫描到；因此当前 crate 通过 `CHART_COLOR_CLASSES` 显式列出这些类名，确保样式能够正常生成。
 
+### 窄屏表格
+
+下一版的 `ChartFallbackTable` 允许长标签换行，数值按行尾对齐。每个数据点仍有对应的原生表格行标题。使用源码复制时，请更新 `chart.rs` 并重新构建 Tailwind。使用 0.11.0 时，可给表格传入 `class: "wrap-anywhere"` 让长标签换行。
+
 ## 无障碍说明
 
 请为 `ChartSvg` 指定稳定的 `title_id` 与 `description_id`。对于非简单示意的数据，请提供 `ChartFallbackTable` 或相邻的数据表格。数据系列必须通过文本加以区分，而不能仅依赖颜色：请为饼图各扇区提供带标签的图例，并在 `ChartFallbackTable` 中列出具体数值。悬浮提示（tooltip）仅作为补充信息；指针跟踪、键盘游标探索、数值格式化、本地化以及外部图表后端集成均由应用自行负责。

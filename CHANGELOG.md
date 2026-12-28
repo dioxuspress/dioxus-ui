@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- ChartFallbackTable wraps long labels and aligns values at the
+  inline end. Refresh `chart.rs` in source copies and rebuild
+  Tailwind. Use `wrap-normal` to restore normal line breaking.
 - CalendarWheel, DateTimeWheel and TimePicker center the selected
   row as text size, spacing and column height change. Both motion
   opt-outs disable scrolling transitions. Update `calendar.rs` in
