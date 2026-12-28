@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M268).
-- Next: No active tasks remain in M268. See the
-  [M269 candidate](docs/roadmap.md#next-candidate-for-m269).
+- Active plan: 0 of 2 tasks complete (M269).
+- Next: M269.1
+- Previous plan: 2 of 2 tasks complete (M268).
 - Previous plan: 2 of 2 tasks complete (M267).
 - Previous plan: 2 of 2 tasks complete (M266).
 - Previous plan: 1 of 1 task complete (M265).
@@ -55,6 +55,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M269 Stat layout and actions
+
+Follow [RFC 0124](docs/rfcs/0124-stat.md) from
+`1a0a7525` and the [completion criteria](#completion-criteria).
+
+- TODO M269.1 Bound individual stats and enable keyboard scrolling.
+  - Check both orientations, figure placement, SSR and class overrides.
+- TODO M269.2 Localize the three Stat examples and wire up every action.
+  - Check complete values, language changes, Touch and both install modes.
 
 ### M268 Color and number fields
 

@@ -162,7 +162,8 @@ Read in this order:
 155. [RFC 0121: Calendar reflow](rfcs/0121-calendar-reflow.md)
 156. [RFC 0122: Chart labels and reflow](rfcs/0122-charts.md)
 157. [RFC 0123: Color and number fields](rfcs/0123-picker-fields.md)
-158. [TODO Plan](../TODOs.md)
+158. [RFC 0124: Stat layout and actions](rfcs/0124-stat.md)
+159. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

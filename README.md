@@ -541,6 +541,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0121: Calendar reflow](docs/rfcs/0121-calendar-reflow.md)
 - [RFC 0122: Chart labels and reflow](docs/rfcs/0122-charts.md)
 - [RFC 0123: Color and number fields](docs/rfcs/0123-picker-fields.md)
+- [RFC 0124: Stat layout and actions](docs/rfcs/0124-stat.md)
 
 ## Verification Shortcuts
 
