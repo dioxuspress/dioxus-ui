@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M273).
-- Next: M273.2
+- Active plan: 2 of 2 tasks complete (M273).
+- Next: No active tasks remain in M273. See the
+  [M274 candidate](docs/roadmap.md#next-candidate-for-m274).
 - Previous plan: 2 of 2 tasks complete (M272).
 - Previous plan: 2 of 2 tasks complete (M271).
 - Previous plan: 2 of 2 tasks complete (M270).
@@ -72,8 +73,14 @@ Follow [RFC 0128](docs/rfcs/0128-timeline.md) from
     template parity, generated fixtures, `npm run verify`, hydration
     and 59 strict CSP fixtures passed. `e03dd808` fixed the cached
     reference build in a second worktree.
-- TODO M273.2 Localize the three Timeline examples and verify both install modes.
+- DONE M273.2 Localize the three Timeline examples and verify both install modes.
   - Check date semantics, names, connectors, reflow, page navigation and Pages.
+  - DONE (`c9bb0ab4`). Both [installation paths](docs/rfcs/0128-timeline.md#installation-cost)
+    passed locally and in 12 Web apps using published 0.11.0 packages. See the
+    [paired code measurements](docs/rfcs/0128-timeline.md#release-code).
+    Optimized Pages passed `npm run verify:site` with `--webkit-search`,
+    117 routes, 182 examples and 33 presets on six pages. See the
+    [Join candidate](docs/roadmap.md#next-candidate-for-m274).
 
 ### M272 Scroll Area reflow and keyboard focus
 
