@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M266).
-- Next: M266.2
+- Active plan: 2 of 2 tasks complete (M266).
+- Next: No active tasks remain in M266. See the
+  [M267 candidate](docs/roadmap.md#next-candidate-for-m267).
 - Previous plan: 1 of 1 task complete (M265).
 - Previous plan: 2 of 2 tasks complete (M264).
 - Previous plan: 3 of 3 tasks complete (M263).
@@ -65,8 +66,15 @@ Follow [RFC 0121](docs/rfcs/0121-calendar-reflow.md) from
     and WebKit passed the focus sequence in both languages. Both
     `verify:controls` installs, template parity, generated fixtures,
     Clippy and `npm run verify` passed.
-- TODO M266.2 Fit the date and time wheels on narrow screens.
+- DONE M266.2 Fit the date and time wheels on narrow screens.
   - Check every column, both installs, optimized Pages and the width survey.
+  - DONE (`70fc0114`). Calendar and Date Time Picker now fit at 320 px
+    with double text. Each engine passed 5,400 adjacent pairs and
+    390 wheel measurements. WebKit kept the year wheel stationary.
+    All 96 opens stayed within the viewport. Both installs, 708
+    workspace tests, Clippy, generated fixtures, `npm run verify`,
+    strict CSP, hydration and optimized Pages checks passed.
+    See RFC 0121 for the 0.11.0 comparison and test limits.
 
 ### M265 Wheel selection
 
