@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M269).
-- Next: M269.1
+- Active plan: 1 of 2 tasks complete (M269).
+- Next: M269.2
 - Previous plan: 2 of 2 tasks complete (M268).
 - Previous plan: 2 of 2 tasks complete (M267).
 - Previous plan: 2 of 2 tasks complete (M266).
@@ -61,8 +61,12 @@
 Follow [RFC 0124](docs/rfcs/0124-stat.md) from
 `1a0a7525` and the [completion criteria](#completion-criteria).
 
-- TODO M269.1 Bound individual stats and enable keyboard scrolling.
+- DONE M269.1 Bound individual stats and enable keyboard scrolling.
   - Check both orientations, figure placement, SSR and class overrides.
+  - DONE (`1ddc10a4`). The four isolated Stat tests and both engines
+    passed the [RFC checks](docs/rfcs/0124-stat.md#component-results).
+    Workspace tests, Clippy, generated fixtures, class merging,
+    `npm run verify`, hydration and 59 strict CSP fixtures passed.
 - TODO M269.2 Localize the three Stat examples and wire up every action.
   - Check complete values, language changes, Touch and both install modes.
 
