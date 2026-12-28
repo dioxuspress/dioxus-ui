@@ -44,6 +44,15 @@ The module also re-exports `DropdownPrimitiveConfig`, `DismissBehavior`,
 
 ## Behavior
 
+In the editor, open the sample and delete the last line. Add line
+restores the next line of the three-line checklist. With focus in
+the editor menu, Ctrl+/ toggles line numbers. `MenubarShortcut`
+displays the hint. The example handles the key on its wrapper.
+
+In the workspace, open Orbit from Project and choose Grid under Layout.
+Reset returns to the Atlas list. Both examples keep their state when
+the language changes. They only change local sample data.
+
 The development version wraps the bar when its triggers need another
 row. Left and Right still follow the menu order. The bar grows with
 Touch targets and long labels. Changing the enabled triggers leaves

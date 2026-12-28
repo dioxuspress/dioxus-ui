@@ -2248,6 +2248,94 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkMenubarLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/menubar?lang=en");
+  const language = page.locator("[data-site-lang-toggle]");
+  const editor = article.locator('[data-example-module="menubar_editor"] [data-site-example-preview]');
+  const note = editor.getByRole("status");
+  const item = (name) => editor.getByRole("menuitem", { name, exact: true });
+  const workspace = article.locator('[data-example-module="menubar_submenu"] [data-site-example-preview]');
+  const command = (name) => workspace.getByRole("menuitem", { name, exact: true });
+  const project = workspace.getByRole("status");
+  await expect(note).toContainText("Try Touch");
+  await item("File").click();
+  await expect(item("Share")).toBeDisabled();
+  await item("New note").click();
+  await expect(note).toContainText("Empty note");
+  await item("Edit").click();
+  await expect(item("Delete line")).toBeDisabled();
+  await item("Add line").click();
+  await expect(note).toContainText("Release checklist");
+  await expect(note).not.toContainText("Try Touch");
+  for (const guard of [{ isComposing: true }, { repeat: true }, { altKey: true }]) {
+    await item("View").dispatchEvent("keydown", { key: "/", ctrlKey: true, ...guard });
+    await expect(note.getByText("1", { exact: true })).toBeVisible();
+  }
+  await item("View").press("Control+/");
+  await expect(note.getByText("1", { exact: true })).toBeHidden();
+  await command("Project").press("Control+/");
+  await command("Project").press("ArrowDown");
+  await expect(command("Open")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(command("Atlas")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(command("Project")).toBeFocused();
+  await command("Layout").click();
+  await workspace.getByRole("menuitemradio", { name: "Grid" }).click();
+  await expect(project).toContainText("Orbit");
+  await expect(project).toContainText("Stars");
+  const files = project.getByRole("listitem");
+  await expect(files).toHaveCount(3);
+  const intact = await files.evaluateAll((items) => {
+    document.documentElement.style.fontSize = "200%";
+    const range = document.createRange();
+    const fits = items.every((item) => {
+      range.selectNodeContents(item.lastChild);
+      return range.getClientRects().length === 1;
+    });
+    document.documentElement.style.removeProperty("font-size");
+    return fits;
+  });
+  assert.ok(intact, "Grid should keep each file name on one line at 200%");
+  await language.click();
+  await expect(editor.getByRole("menubar")).toHaveAccessibleName("编辑器");
+  await expect(note).toContainText("发布清单");
+  await expect(note).not.toContainText("试用触控");
+  await item("视图").click();
+  const numbers = editor.getByRole("menuitemcheckbox");
+  await expect(numbers).toHaveAttribute("aria-checked", "false");
+  const hint = numbers.getByText("Ctrl+/");
+  assert.equal(await hint.evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getClientRects().length;
+  }), 1, "Keep the shortcut on one line beside the Chinese label");
+  await numbers.click();
+  await expect(note.getByText("1", { exact: true })).toBeVisible();
+  await item("文件").click();
+  await item("打开示例").click();
+  await expect(note).toContainText("检查深色模式");
+  await item("编辑").click();
+  await expect(item("添加一行")).toBeDisabled();
+  await item("删除末行").click();
+  await expect(note).not.toContainText("检查深色模式");
+  await expect(workspace.getByRole("menubar")).toHaveAccessibleName("工作区");
+  await expect(project).toContainText("恒星");
+  await command("布局").click();
+  await expect(workspace.getByRole("menuitemradio", { name: "网格" })).toBeChecked();
+  await page.keyboard.press("Escape");
+  await command("项目").click();
+  await command("重置").click();
+  await expect(project).toContainText("地图");
+  await language.click();
+  await expect(project).toContainText("Atlas");
+  await command("Layout").click();
+  await expect(workspace.getByRole("menuitemradio", { name: "List" })).toBeChecked();
+  await page.keyboard.press("Escape");
+}
+
 async function checkDropdownLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/dropdown?lang=en");
@@ -3302,6 +3390,7 @@ async function run() {
       await checkCommandLanguage(navigation);
       await checkComboboxLanguage(navigation);
       await checkDropdownLanguage(navigation);
+      await checkMenubarLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

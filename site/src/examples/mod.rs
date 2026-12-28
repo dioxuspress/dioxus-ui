@@ -167,8 +167,8 @@ examples! {
   dropdown_actions => DropdownActionsDemo(zh), "dropdown", "Actions menu", ["button"];
   dropdown_options => DropdownOptionsDemo(zh), "dropdown", "View options", ["button"];
   hover_card_profile => HoverCardProfileDemo, "hover-card", "Profile card";
-  menubar_editor => MenubarEditorDemo, "menubar", "Editor menus";
-  menubar_submenu => MenubarSubmenuDemo, "menubar", "Submenus and radio choices";
+  menubar_editor => MenubarEditorDemo(zh), "menubar", "Editor menus";
+  menubar_submenu => MenubarSubmenuDemo(zh), "menubar", "Submenus and radio choices";
   popover_basic => PopoverBasicDemo, "popover", "Form in a popover", ["button", "input", "label"];
   popover_filter => PopoverFilterDemo, "popover", "Filter panel", ["badge", "button", "checkbox", "label"];
   sheet_side => SheetSideDemo(zh), "sheet", "Sides", ["button"];

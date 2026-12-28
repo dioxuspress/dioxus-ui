@@ -25,6 +25,13 @@
 
 ## 行为与交互
 
+在编辑器中打开示例，删除末行，再点“添加一行”恢复清单中的下一行。清单共三行。
+焦点在编辑器菜单内时，可用 Ctrl+/ 切换行号。`MenubarShortcut` 负责显示快捷键提示，
+外层容器处理按键。
+
+在工作区的“项目”菜单中打开 Orbit，通过“布局”切换到网格。选择“重置”可回到
+Atlas 列表。这两个示例只操作本地示例数据，切换中英文时会保留当前状态。
+
 开发版的菜单栏在宽度不足时会换行，左右方向键仍按菜单顺序移动。
 菜单栏高度会适应触控按钮和长标签。动态增删或禁用按钮后，只要还有可用按钮，
 就会保留一个 Tab 入口。使用输入法选字时，方向键不会切换菜单。
@@ -38,7 +45,7 @@
 
 与 Radix 一样，`Menubar` 通过其子级 `MenubarMenu` 的 `value` 记录当前处于打开状态的菜单（无任何菜单打开时为空字符串，参见 [RFC 0077](../../../../docs/rfcs/0077-component-owned-state.md)）。每个菜单的触发器与内容容器会自动读取该状态并互相关联 ID。可传入 `value` 与 `on_value_change` 进行受控管理，或传入 `default_value` 默认打开指定菜单。未显式传入 `value` 的 `MenubarMenu` 会自动生成一个唯一值。
 
-`MenubarRadioGroup` 通过 `value`、`default_value` 与 `on_value_change` 管理单选值，其子项接收 `value`；`MenubarCheckboxItem` 接收 `checked`，由应用在 `onclick` 中翻转状态。选中的复选菜单项会在左侧内缩区显示勾选图标，选中的单选菜单项则显示圆点。
+`MenubarRadioGroup` 通过 `value`、`default_value` 与 `on_value_change` 管理单选值，子项接收 `value`。`MenubarCheckboxItem` 接收 `checked`，由应用在 `onclick` 中翻转状态。选中后，复选菜单项在行首显示勾选图标，单选菜单项显示圆点。
 
 ```rust
 rsx! {

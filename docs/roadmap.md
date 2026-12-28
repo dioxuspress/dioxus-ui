@@ -151,17 +151,29 @@ pin it and switch languages. Remove and restore the project to check
 its settings. In View, move the panel to the right and turn on the
 minimap. Press Ctrl+/ with focus on View to toggle the status bar.
 
-### Next candidate for M255
+## Menubar
 
-At `de9c93ef`, open Menubar in Touch at 320 × 380. With normal text
-the 44 px triggers extend 2 px above and below their 40 px bars.
-At 200% text, Chrome 159 and WebKit 26.5 both report a document
-width of 378 px. The last editor trigger ends at 378 px and the
-last workspace trigger at 336 px. In the browser, wrapping both bars
-and using auto height brings the document back to 320 px. The editor
-now takes three rows and 298 px. Compare that result with reduced
-inline padding. Check arrow navigation, submenu placement, Touch,
-both languages and the two Web recipes before choosing a layout.
+[M255](rfcs/0110-menubar.md) keeps Touch triggers inside the bar.
+At 320 × 380 with 200% text, the editor wraps to two rows and the
+page fits at 320 px. Try adding a line, hiding line numbers with
+Ctrl+/ and switching languages. Open Orbit in the workspace and
+change Layout to Grid. Reset returns to Atlas in List view.
+
+### Next candidate for M256
+
+On the M255 site, both Context Menu examples render a div with
+`tabIndex = -1` and no focusable child. In Chrome 159 and WebKit
+26.5, set `tabIndex = 0` on each preview trigger and press Shift+F10.
+The menu opens. A synthetic Shift+F10 with `isComposing` also opens
+it. At 320 × 380 in Touch with RTL and 200% text, the checkbox
+mark ends at 48 px with just 16 px of padding. The canvas panel
+ends near x = 319. Setting its width to max-content with the same
+viewport bound as Dropdown brings that edge to about 312 px.
+
+Check keyboard entry, focus return and a visible touch alternative
+in both languages. Keep arbitrary trigger content possible. Verify
+both panel levels and the published and local Web recipes before
+deciding which changes belong in the component.
 
 ## Fields and themes
 

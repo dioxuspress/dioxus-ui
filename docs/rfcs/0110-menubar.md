@@ -67,3 +67,69 @@ passed 240 trigger measurements, 720 hit probes and 24 panel checks
 across both directions. Refresh `menubar.rs` and regenerate Tailwind
 in source copies. Review fixed heights and use logical insets for
 custom marks and hints.
+
+## Editor and workspace
+
+The editor starts with two lines of a three-line sample. New note
+clears them, Open sample restores all three and Edit adds or removes
+one at a time. Each command disables at its limit. The View checkbox
+and Ctrl+/ control the line numbers. The listener sits on the editor
+wrapper, so the shortcut has no effect in the workspace. It ignores
+composition, repeat keys and extra modifiers.
+
+Project opens Atlas or Orbit in a submenu. Layout switches the three
+files between a list and a grid. Reset returns to the Atlas list.
+Both examples keep choices across language changes. Neither example
+reads or writes user files.
+
+At 320 × 380 with 200% text, three columns gave each file just 41 px.
+The grid now switches to two 86 px columns. The note narrows the gutter
+and uses the code font only for line numbers. Keeping it for the title
+still broke the word “checklist” across lines in WebKit. Chrome and
+WebKit each passed 18 combinations of width, language and text size
+for the sample words and filenames.
+
+The short Chinese label initially left only 39 px for the shortcut
+and pushed the slash onto its own line. Let the fixed Ctrl+/ hint
+use its full width in this example. Both engines displayed it on
+one line in both languages at 100%, 150% and 200%.
+
+## Delivery
+
+Both examples enable only `menubar` with default features off. Compare
+`dxui init --crate` against `dxui init --crate --scoped` in isolated
+projects. The computed styles of the Chinese Touch examples with
+panels revealed matched on default and raised surfaces. These numbers
+are minified CSS bytes with gzip level nine.
+
+| Example | Broad | Scoped |
+| --- | ---: | ---: |
+| Editor | 16,633 | 5,338 |
+| Workspace | 16,656 | 5,393 |
+
+Keep `h-auto flex-wrap` on the two examples while the install panel
+targets 0.11.0. The published crate and source copies both ran the
+Chinese Web examples under strict CSP. In both published apps a
+composing ArrowRight on File still moves focus to Edit. At 200% in
+RTL, the inset is 16 px and the check extends to 48 px. With the
+development version focus stays on File and the inset is 64 px.
+
+Run `npm run verify:example-installs -- --run menubar_editor menubar_submenu`
+and repeat with `--copy` to check the local paths. Test the published
+version separately with the registry crate and the matching CLI.
+
+## Site checks
+
+The site now ships 1,596,979 bytes of CSS, JavaScript and WebAssembly
+compressed with gzip level nine, up from 1,591,945 (+0.32%). The
+control text survey flags 81 of 182 previews, down from 83. This
+count includes sample data. Both Menubar examples left the list.
+
+Chrome and WebKit each passed 270 simulated taps. Chromium passed
+144 Touch layouts across 36 theme settings and 42 axe checks in
+light, dark and Nord. The two engines passed 240 trigger measurements
+and 24 panel checks each with the pointer parked outside the panels.
+An additional WebKit run with the pointer over Reset moved focus
+away from Open after scrolling. Investigate this separately. These
+tests do not cover physical devices, native WebViews, screen readers
+or Firefox.

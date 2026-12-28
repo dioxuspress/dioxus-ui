@@ -842,6 +842,13 @@ and that the minimap and panel placement survive a language switch.
 Run `npm run verify:example-installs -- --run dropdown_actions dropdown_options`
 and repeat with `--copy`.
 
+In Menubar, create an empty note and add a line. Hide line numbers
+with Ctrl+/. Open Orbit by keyboard, choose Grid and switch languages.
+Check the note, disabled items, radio selection and visible files.
+Reset the workspace. Run
+`npm run verify:example-installs -- --run menubar_editor menubar_submenu`
+and repeat with `--copy`.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers open Select by click at 320 × 380 with 200% text
 and Touch. Check trigger focus, axe, disabled item skipping, Home,

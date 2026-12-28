@@ -679,6 +679,10 @@
     width: calc(var(--spacing) * 6);
     height: calc(var(--spacing) * 6);
   }
+  .size-7 {
+    width: calc(var(--spacing) * 7);
+    height: calc(var(--spacing) * 7);
+  }
   .size-8 {
     width: calc(var(--spacing) * 8);
     height: calc(var(--spacing) * 8);
@@ -1732,6 +1736,10 @@
   .rounded-b-md {
     border-bottom-right-radius: calc(var(--radius) - 2px);
     border-bottom-left-radius: calc(var(--radius) - 2px);
+  }
+  .rounded-b-none {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
   }
   .rounded-b-xl {
     border-bottom-right-radius: calc(var(--radius) + 4px);
@@ -4551,6 +4559,25 @@
     .\@max-\[18em\]\/site\:text-xs {
       font-size: var(--text-xs);
       line-height: var(--tw-leading, var(--text-xs--line-height));
+    }
+  }
+  @container (width >= 12em) {
+    .\@\[12em\]\:gap-3 {
+      gap: calc(var(--spacing) * 3);
+    }
+    .\@\[12em\]\:px-3 {
+      padding-inline: calc(var(--spacing) * 3);
+    }
+    .\@\[12em\]\:pe-3 {
+      padding-inline-end: calc(var(--spacing) * 3);
+    }
+  }
+  @container (width >= 15em) {
+    .\@\[15em\]\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .\@\[15em\]\:gap-2 {
+      gap: calc(var(--spacing) * 2);
     }
   }
   @container example (width >= 16em) {
