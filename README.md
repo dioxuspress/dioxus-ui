@@ -539,6 +539,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0119: Steps](docs/rfcs/0119-steps.md)
 - [RFC 0120: Wheel selection](docs/rfcs/0120-wheel-selection.md)
 - [RFC 0121: Calendar reflow](docs/rfcs/0121-calendar-reflow.md)
+- [RFC 0122: Chart labels and reflow](docs/rfcs/0122-charts.md)
 
 ## Verification Shortcuts
 

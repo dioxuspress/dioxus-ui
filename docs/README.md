@@ -160,7 +160,8 @@ Read in this order:
 153. [RFC 0119: Steps](rfcs/0119-steps.md)
 154. [RFC 0120: Wheel selection](rfcs/0120-wheel-selection.md)
 155. [RFC 0121: Calendar reflow](rfcs/0121-calendar-reflow.md)
-153. [TODO Plan](../TODOs.md)
+156. [RFC 0122: Chart labels and reflow](rfcs/0122-charts.md)
+157. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

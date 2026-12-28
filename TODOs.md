@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M266).
-- Next: No active tasks remain in M266. See the
-  [M267 candidate](docs/roadmap.md#next-candidate-for-m267).
+- Active plan: 0 of 2 tasks complete (M267).
+- Next: M267.1
+- Previous plan: 2 of 2 tasks complete (M266).
 - Previous plan: 1 of 1 task complete (M265).
 - Previous plan: 2 of 2 tasks complete (M264).
 - Previous plan: 3 of 3 tasks complete (M263).
@@ -53,6 +53,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M267 Chart labels and reflow
+
+Follow [RFC 0122](docs/rfcs/0122-charts.md) from
+`bb3a13e2` and the [completion criteria](#completion-criteria).
+
+- TODO M267.1 Keep fallback data readable in narrow charts.
+  - Preserve semantics, missing values and overrides in both delivery modes.
+- TODO M267.2 Show the same months and units in plots, controls and tables.
+  - Check both languages, the dashboard, touch, keyboard and copied examples.
 
 ### M266 Calendar reflow
 
