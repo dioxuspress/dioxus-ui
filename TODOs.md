@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M270).
-- Next: M270.2
+- Active plan: 2 of 2 tasks complete (M270).
+- Next: No active tasks remain in M270. See the
+  [M271 candidate](docs/roadmap.md#next-candidate-for-m271).
 - Previous plan: 2 of 2 tasks complete (M269).
 - Previous plan: 2 of 2 tasks complete (M268).
 - Previous plan: 2 of 2 tasks complete (M267).
@@ -68,8 +69,13 @@ Follow [RFC 0125](docs/rfcs/0125-tabs.md) from
     checks](docs/rfcs/0125-tabs.md#component-results). Workspace tests,
     template parity, generated fixtures, Clippy, `npm run verify`,
     hydration and 59 strict CSP fixtures passed.
-- TODO M270.2 Exercise the three Tabs recipes in both install modes.
+- DONE M270.2 Exercise the three Tabs recipes in both install modes.
   - Check Touch, language changes, keyboard navigation and drafts.
+  - DONE (`9de9d799`). The [three recipes](docs/rfcs/0125-tabs.md#recipes)
+    passed both local install paths and all twelve published 0.11.0
+    app checks. Optimized Pages passed `npm run verify:site` with
+    `--webkit-search`, 117 routes, 182 examples and 33 presets on
+    six pages. See the [Hover 3D baseline](docs/roadmap.md#next-candidate-for-m271).
 
 ### M269 Stat layout and actions
 
