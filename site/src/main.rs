@@ -255,6 +255,13 @@ fn Shell() -> Element {
               to: Route::Theming {},
               if zh { "主题" } else { "Theming" }
             }
+            a {
+              class: "inline-flex items-center gap-0.5 font-medium text-foreground transition-colors hover:text-primary",
+              href: "https://pro.dioxuspress.dev/",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              if zh { "Pro 模板 ↗" } else { "Pro ↗" }
+            }
           }
           div { class: "ml-auto flex items-center gap-1.5 @[40rem]/site:gap-2",
             search::Search {}
@@ -400,6 +407,13 @@ fn SiteNav() -> Element {
           class: link,
           href: lang.main_site_href(),
           if zh { "← 返回 DioxusPress 主站" } else { "← DioxusPress Home" }
+        }
+        a {
+          class: link,
+          href: "https://pro.dioxuspress.dev/",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          if zh { "Dioxus UI Pro 商业模板 ↗" } else { "Dioxus UI Pro Templates ↗" }
         }
         a { class: "{link} @[40rem]/site:hidden", href: "https://github.com/dioxuspress/dioxus-ui",
           if zh { "GitHub 源码仓库" } else { "GitHub repository" }

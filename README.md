@@ -12,7 +12,10 @@
 It ships 102 components, the `dxui` CLI, and a
 [component site](https://ui.dioxuspress.dev/). Version 0.11.0 is
 on crates.io as [`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) and
-[`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli).
+[`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli). For
+commercial Arc-grade OKLCH skins, SaaS blocks, and complete Web + Desktop
+application screens layered directly on top of unmodified `dioxus-shadcn`, see
+[Dioxus UI Pro](https://pro.dioxuspress.dev/).
 
 ## Product Direction
 
