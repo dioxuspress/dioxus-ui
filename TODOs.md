@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M272).
-- Next: M272.2
+- Active plan: 2 of 2 tasks complete (M272).
+- Next: No active tasks remain in M272. See the
+  [M273 candidate](docs/roadmap.md#next-candidate-for-m273).
 - Previous plan: 2 of 2 tasks complete (M271).
 - Previous plan: 2 of 2 tasks complete (M270).
 - Previous plan: 2 of 2 tasks complete (M269).
@@ -70,8 +71,13 @@ Follow [RFC 0127](docs/rfcs/0127-scroll-area.md) from
     checks](docs/rfcs/0127-scroll-area.md#component-results) passed.
     Workspace tests, Clippy, template parity, generated fixtures,
     `npm run verify`, hydration and 59 strict CSP fixtures passed.
-- TODO M272.2 Localize the version list and limit installation to Scroll Area.
+- DONE M272.2 Localize the version list and limit installation to Scroll Area.
   - Check names, reflow, native scrolling, language changes and both install modes.
+  - DONE (`4af42f39`). Both [install modes](docs/rfcs/0127-scroll-area.md#installation-cost)
+    passed locally and with the four published 0.11.0 app variants.
+    Optimized Pages passed `npm run verify:site` with `--webkit-search`,
+    117 routes, 182 examples and 33 presets on six pages. See the
+    [Timeline candidate](docs/roadmap.md#next-candidate-for-m273).
 
 ### M271 Hover 3D reflow and motion
 
