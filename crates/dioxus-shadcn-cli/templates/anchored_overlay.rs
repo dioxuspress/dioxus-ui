@@ -19,8 +19,9 @@ export async function run(dioxus) {
   const popover = content.hasAttribute("data-dxui-popover");
   const hoverCard = content.hasAttribute("data-dxui-hover-card");
   const tooltip = content.getAttribute("role") === "tooltip";
+  const hover = hoverCard || tooltip;
   let anchor = anchorId ? document.getElementById(anchorId) : null;
-  if ((popover || hoverCard || tooltip) && anchorId && !anchor) {
+  if ((popover || hover) && anchorId && !anchor) {
     anchor = document.querySelector(`[data-dxui-anchor="${anchorId}"]`);
   }
   let offset = initialOffset;
@@ -86,7 +87,7 @@ export async function run(dioxus) {
     if (tooltip && !vertical(side) && Math.max(space.left, space.right) < content.offsetWidth + Math.max(offset, 0)) {
       side = space.top >= space.bottom ? "top" : "bottom";
     }
-    if ((combobox || hoverCard || tooltip) && vertical(side)) {
+    if ((combobox || hover) && vertical(side)) {
       const available = Math.max(space.top, space.bottom) - Math.max(offset, 0);
       content.style.setProperty("--dxui-available-height", `${Math.max(0, Math.floor(available))}px`);
     } else if (tooltip) content.style.removeProperty("--dxui-available-height");
@@ -114,12 +115,12 @@ export async function run(dioxus) {
   let returnFocus = content.contains(document.activeElement);
   const restoreFocus = () => {
     const active = document.activeElement;
-    if ((!popover && !hoverCard) || !returnFocus || !anchor?.isConnected) return;
+    if ((!popover && !hover) || !returnFocus || !anchor?.isConnected) return;
     if (active !== document.body && !content.contains(active) && !active?.contains(content)) return;
-    // Focus opens a hover card synchronously. Ignore just the return trip.
-    if (hoverCard) anchor.setAttribute("data-dxui-restoring", "");
+    // Both hover triggers open on focus. Ignore just the return trip.
+    if (hover) anchor.setAttribute("data-dxui-restoring", "");
     anchor.focus();
-    if (hoverCard) anchor.removeAttribute("data-dxui-restoring");
+    if (hover) anchor.removeAttribute("data-dxui-restoring");
   };
   const onPointerDown = (event) => {
     returnFocus = popover && content.contains(event.target);
@@ -154,18 +155,21 @@ export async function run(dioxus) {
       requestAnimationFrame(() => { tabFromMenu = false; });
     }
     if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
-      if ((popover || hoverCard || tooltip) && event.defaultPrevented) return;
+      if ((popover || hover) && event.defaultPrevented) return;
       returnFocus ||= content.contains(event.target);
       dioxus.send("escape");
     }
   };
   // A list can already accept keys before its first placement.
   document.addEventListener("keydown", onKeyDown);
+  // A second press can dismiss a point menu before the first placement.
+  if (currentPoint !== null) document.addEventListener("pointerdown", onPointerDown, true);
   // Tab can leave a keyboard-opened card before the first placement.
   if (hoverCard) document.addEventListener("focusin", onFocusIn);
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (!content.isConnected || content.hidden) {
     document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("pointerdown", onPointerDown, true);
     if (hoverCard) document.removeEventListener("focusin", onFocusIn);
     restoreFocus();
     return;
@@ -177,13 +181,13 @@ export async function run(dioxus) {
   // Filtering or editing can change the panel height without a viewport event.
   // Placement can itself resize the panel, so write on the next frame.
   let frame;
-  const resize = combobox || popover || hoverCard || tooltip ? new ResizeObserver(() => {
+  const resize = combobox || popover || hover ? new ResizeObserver(() => {
     frame = requestAnimationFrame(place);
   }) : null;
   resize?.observe(content);
   window.addEventListener("resize", place);
   window.addEventListener("scroll", place, true);
-  document.addEventListener("pointerdown", onPointerDown, true);
+  if (currentPoint === null) document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("contextmenu", onContextMenu);
   document.addEventListener("dxui:point-overlay-open", onPointOverlayOpen);
   if (!hoverCard) document.addEventListener("focusin", onFocusIn);

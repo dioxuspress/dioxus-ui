@@ -36,7 +36,10 @@ for commit messages.
 - Tooltip moves above or below its trigger when neither horizontal
   side fits. It wraps long words and follows size changes. Custom IDs,
   existing descriptions and cancelled Escape events are preserved.
-  Keyboard activation closes the tooltip. Refresh `tooltip.rs`,
+  A tap that focuses the button after pointer release no longer
+  opens a tooltip ahead of the click. Keyboard activation closes
+  the tooltip. Escape from a focused scroll area returns focus
+  to the button. Refresh `tooltip.rs`,
   `hover_open.rs`, `anchored_overlay.rs` and `hover_card.rs` if present
   in source copies. Include `default_attribute.rs` and rebuild Tailwind.
   Review width, height, wrapping and overflow overrides.
@@ -57,7 +60,8 @@ for commit messages.
   `overlay_root.rs` and `anchored_overlay.rs` in source copies and
   rebuild Tailwind. Review maximum size and overflow overrides.
 
-- Context Menu ignores Shift+F10 during composition. Both menu levels
+- Context Menu accepts outside presses before its first placement
+  and ignores Shift+F10 during composition. Both menu levels
   wrap long labels within the viewport. Marks and shortcut hints use
   logical spacing in RTL. Repeated right-clicks inside a focusable
   container keep the panel open and use the new point and side offset.

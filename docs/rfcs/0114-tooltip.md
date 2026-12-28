@@ -36,7 +36,7 @@ reports button clicks without applying the indicated commands.
 
 Keep the site's existing sans face, primary ink, muted text,
 border and focus ring. Reserve monospace for the URL, keycaps
-and the type specimen's code style. Center each demonstration
+and the type specimen's monospace style. Center each demonstration
 and let the controls wrap. Keep a visible manual copy path.
 
     [Copy link]   selectable address and live result
@@ -83,6 +83,8 @@ the clipboard still read `pending`. `checkTooltipLanguage` failed on
 the missing URL. The new demo writes the canonical Tooltip URL.
 Chromium verified the actual clipboard, read-only fallback after
 denial, unchanged clipboard on failure and successful retry.
+At 320 × 380 and 200% text, Tab reached the read-only field and
+Select All covered the entire address in both languages.
 The binding is confined to this example and its Web manifest.
 
 Button presses now change individual borders. The four letter
@@ -115,7 +117,8 @@ Across all 182 site examples, unchanged English bodies fell from
 100 to 97 and unchanged control strings appeared in 76 previews,
 down from 79. These counts include names and sample data.
 The optimized site's CSS, JavaScript and WebAssembly together
-grew from 1,618,155 to 1,626,043 bytes at gzip level nine.
+grew from 1,618,155 to 1,626,140 bytes at gzip level nine,
+including the follow-up below.
 
 Run `npm run verify:example-installs -- --run tooltip_basic tooltip_sides tooltip_shortcut`
 and repeat with `--copy`. Both checked English and Chinese clipboard
@@ -142,3 +145,39 @@ to Bottom. An explicit negative tabindex skips the scroll area in
 Chrome but fails the axe keyboard access check. Preserve native
 scrolling. Return focus to the trigger on actual dismissal from
 inside a tooltip, without reopening it or moving outside focus.
+
+Also test a first tap on an unfocused trigger. The layout probes
+above tapped buttons immediately after Escape, with focus still on
+each button. On a fresh page in Chrome, tapping Copy link writes
+the URL but also opens its tooltip. The event trace shows a touch
+`pointerup` followed by compatibility `mousedown`, `focusin`,
+`mouseup` and `click`. The focus event identifies the touch source.
+WebKit moves focus to the containing panel and keeps the tip closed.
+Ignore touch-generated focus while preserving the action and the
+next keyboard focus. Recheck the same case without prior focus.
+
+On Top, the same tap also lost its action. The tooltip entered
+the flex row before placement and the browser delivered mouseup
+and click to a div. The new check requires both a changed pressed
+state and a closed tooltip. The Popover width check had a similar
+timing problem. Measuring the full width with the panel in normal
+flow gave a 45% result after halving. Wait for fixed positioning
+and the 100% reading before measuring. Keep the 50% assertion.
+
+### Results
+
+`checkContextMenuReposition` and `checkTooltipPanel` both failed
+on `a24a0645`. The first menu stayed open and Escape left Right
+inactive. Both pass after moving the point menu listener ahead of
+placement and sharing focus return with Hover Card. Four presses
+in the first frame closed the menu four times per engine. Escape
+from the scroll area restored Right in Chrome. In WebKit focus
+remained on Bottom.
+
+Repeat the 64 taps per browser, explicitly blurring each button
+before tapping. Every tap changed the intended border or style
+and left the tooltip closed. Both engines reported a successful
+copy from a first tap, a mouse click and Enter. Only Chromium
+ran clipboard readback and permission denial. The development
+script checks the focus event's touch source. Existing 0.11.0
+copies still have the old press timing.

@@ -62,7 +62,8 @@ open; `on_open_change` hears every change in both modes.
 - In the development version, when neither horizontal side can fit the
   tooltip, it moves above or below the trigger. `data-side` reports the
   result. Text wraps within the viewport. Keep descriptions short enough
-  to read without scrolling.
+  to read without scrolling. If the browser gives a long tooltip keyboard
+  focus for scrolling, Escape closes it and returns focus to its button.
 - Escape closes it per `dismiss` (default
   `DismissBehavior::tooltip_default()`); outside pointer presses do not.
 - `TooltipTrigger` takes `onclick` for its action and passes through other

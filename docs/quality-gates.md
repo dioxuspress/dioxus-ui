@@ -922,10 +922,16 @@ no checked statuses. Escape returns to the trigger. Repeat with
 Apply by mouse in Chromium and by touch in WebKit. Check all three
 rows. Focusing the surrounding tab panel directly or clicking the
 page background still closes the filter without refocusing its button.
-On Tooltip, focus all four sides at 320 × 380 and 200% text.
+On Tooltip, tap an unfocused border button. Its first tap must
+toggle the border and leave the tooltip closed. Then focus all
+four sides at 320 × 380 and 200% text.
 Check the reported side and the gap to the trigger. Replace each
 description with a long word, check the vertical fallback and try
 cancelled Escape, composition, normal Escape and immediate blur.
+Tab onto a scrolling tooltip or the next button, then use Escape.
+Focus must end on the corresponding trigger. Open File actions and
+dispatch an outside press before the first placement. Check that it
+closes and that a new right click still moves an open menu.
 The runtime fixture checks a custom ID and an existing description
 across hover, keyboard activation and dismissal.
 On Hover Card, move the mouse off a focused link and wait past the

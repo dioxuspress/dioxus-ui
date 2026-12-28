@@ -608,6 +608,15 @@ async function checkTooltipPanel(page) {
   await page.mouse.move(1, 1);
   const buttons = sides.locator("button");
   await expect(buttons).toHaveCount(4);
+  // After Escape the trigger retains focus, masking touch-generated focus.
+  // The first tap must start with the button unfocused.
+  const top = buttons.first();
+  await expect(top).not.toBeFocused();
+  await top.tap();
+  await expect(top).toHaveAttribute("aria-pressed", "false");
+  await page.waitForTimeout(200);
+  await expect(sides.getByRole("tooltip")).toBeHidden();
+  await page.mouse.move(1, 1);
   for (const [index, side] of [[1, "right"], [3, "left"]]) {
     const trigger = buttons.nth(index);
     await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
@@ -652,6 +661,23 @@ async function checkTooltipPanel(page) {
   await buttons.first().evaluate((el) => { el.focus(); el.blur(); });
   await page.waitForTimeout(100);
   await expect(sides.getByRole("tooltip")).toBeHidden();
+  // Chrome gives overflowing text its own tab stop. WebKit skips it.
+  const right = buttons.nth(1);
+  await right.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await right.focus();
+  const scroller = sides.getByRole("tooltip");
+  await expect(scroller).toHaveCSS("position", "fixed");
+  await scroller.evaluate((el) => { el.textContent = "Dioxus".repeat(200); });
+  await expect.poll(() => scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+  const destination = await sides.locator(":focus").getAttribute("role") === "tooltip" ? right : buttons.nth(2);
+  await expect(sides.getByRole("tooltip")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(scroller).toBeHidden();
+  await expect(destination).toBeFocused();
+  await page.waitForTimeout(200);
+  await expect(scroller).toBeHidden();
 }
 
 async function checkHoverCardPanel(page) {
@@ -801,6 +827,17 @@ async function checkContextMenuReposition(page) {
   const menu = file.getByRole("menu");
   const button = file.getByRole("button");
   await area.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  // Dispatch the second press before placement, without a browser round trip.
+  await button.evaluate(async (el) => {
+    el.focus();
+    el.click();
+    await new Promise(requestAnimationFrame);
+    const menu = el.closest("[data-site-example-preview]").querySelector('[role="menu"]');
+    if (menu.hidden || menu.style.position) throw new Error("Missed the opening frame");
+    el.parentElement.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
+  });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(button).toBeFocused();
   await button.click();
   await expect(menu).toHaveCSS("position", "fixed");
   const hidden = await menu.evaluateHandle((el) => {
@@ -2664,7 +2701,13 @@ async function checkTooltipLanguage(page) {
     try {
       await copy.click();
       await expect(basic.getByRole("status")).toContainText("手动复制");
-      await expect(basic.getByRole("textbox", { name: "文档地址" })).toHaveValue(url);
+      const fallback = basic.getByRole("textbox", { name: "文档地址" });
+      await expect(fallback).toHaveValue(url);
+      await expect(fallback).toHaveAttribute("readonly", /.*/);
+      await page.keyboard.press("Tab");
+      await expect(fallback).toBeFocused();
+      await page.keyboard.press("ControlOrMeta+a");
+      assert.equal(await fallback.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd)), url);
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("unchanged");
     } finally {
       await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -2730,7 +2773,10 @@ async function checkPopoverLanguage(page) {
   await expect(edit).toHaveAccessibleName("Edit width");
   await edit.press("Enter");
   await expect(width).toHaveAccessibleName("Width (%)");
+  // Before placement the panel can still stretch the preview grid.
+  await expect(column.getByRole("dialog")).toHaveCSS("position", "fixed");
   await width.fill("100");
+  await expect(reading).toContainText("100%");
   const guide = column.locator("[aria-hidden=true][style]").first();
   const full = (await guide.boundingBox()).width;
   await width.fill("50");

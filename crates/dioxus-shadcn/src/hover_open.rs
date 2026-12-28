@@ -70,6 +70,8 @@ export async function run(dioxus) {
     pressing = false;
   };
   const onFocusIn = (event) => {
+    // Chrome can focus a button after touch pointerup and before its click.
+    if (event.sourceCapabilities?.firesTouchEvents) return;
     if (pressing || !inside(trigger(), event.target) || event.target.hasAttribute("data-dxui-restoring")) return;
     queueMicrotask(() => {
       // A script may already have moved focus past this trigger.
