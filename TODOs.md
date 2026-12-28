@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M274).
-- Next: M274.3
+- Active plan: 3 of 3 tasks complete (M274).
+- Next: No active tasks remain in M274. See the
+  [M275 candidate](docs/roadmap.md#next-candidate-for-m275).
 - Previous plan: 2 of 2 tasks complete (M273).
 - Previous plan: 2 of 2 tasks complete (M272).
 - Previous plan: 2 of 2 tasks complete (M271).
@@ -78,8 +79,15 @@ Follow [RFC 0129](docs/rfcs/0129-join.md) from
     0.11.0. See [delivery measurements](docs/rfcs/0129-join.md#installation-cost).
     Workspace tests, Clippy, `npm run verify`, hydration, 59 strict
     CSP fixtures and the optimized Pages route checks passed.
-- TODO M274.3 Make Button focus visible on light and dark backgrounds.
+- DONE M274.3 Make Button focus visible on light and dark backgrounds.
   - Follow the [focus finding](docs/rfcs/0129-join.md#follow-up-on-button-focus) and check forced colors, overrides, CLI parity and both install paths.
+  - DONE (`c942e3b6`). The [focused buttons](docs/rfcs/0129-join.md#focus-results)
+    passed 70 theme checks per browser. Both 0.11.0 installation
+    modes passed with the documented override. Clippy, 719 workspace
+    tests, template parity, fixtures, `npm run verify`, hydration and
+    59 strict CSP fixtures passed. Optimized Pages passed
+    `npm run verify:site` with `--webkit-search`, 117 routes,
+    182 examples and 33 presets on six pages.
 
 ### M273 Timeline reflow
 
