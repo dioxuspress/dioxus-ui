@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- ButtonGroupItem keeps keyboard focus above adjacent items and
+  shows an outline in forced colors. Update `button_group.rs` in
+  source copies and rebuild Tailwind.
 - Button retains opaque fills and limits the Soft hover tint to 12%.
   Flat buttons use an inset edge for feedback. Review custom hover
   colors, update `button.rs` in source copies and rebuild Tailwind.

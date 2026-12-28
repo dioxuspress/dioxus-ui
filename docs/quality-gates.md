@@ -796,8 +796,11 @@ and focus after Clear. Tab from the search field and check the
 foreground ring, gap and stacking order. In Chromium, emulate
 forced colors and check for a solid 2 px outline. For both standalone
 examples check the RTL corners at desktop width and the full field
-above its action at 320 px. On Button Group check alignment, undo
-and redo history and starting a new branch. Run
+above its action at 320 px. On Button Group check the keyboard
+ring above adjacent items and the forced colors outline. At 320 px
+double the root text size and check both languages, three visible
+alignment icons, accessible names, RTL seams and nine hit points
+per icon. Undo, redo and start a new history branch. Run
 `npm run verify:example-installs -- --run join_items join_vertical button_group_basic`
 and repeat with `--copy` for the three standalone Touch examples.
 

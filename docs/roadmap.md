@@ -565,7 +565,7 @@ individual prints and check the count across a language change.
 State lasts until you leave the page. See the [0.11.0 classes](components/card.md#api-surface)
 for existing apps.
 
-### Next candidate for M276
+### M276 baseline
 
 Start with the shared Button. In Chromium, hover each of the eight
 variants on the Button page with the default light and dark colors
@@ -598,18 +598,51 @@ and 63 px. Check real target corners, keyboard focus, RTL edges
 and the localized Undo, Redo and Clear actions. Check both install
 modes and 0.11.0 before deciding whether the component needs changes.
 
+## Button hover and narrow groups
+
+[M276](rfcs/0131-buttons.md) keeps the filled buttons opaque and
+uses the 12% Soft hover tint on both surfaces. Button Group raises
+the focused item above its neighbors. The example keeps all three
+alignment commands visible at 320 px and double text. See the
+[Button](components/button.md#api-surface) and
+[Button Group](components/button-group.md#accessibility-notes)
+notes for 0.11.0.
+
+### Next candidate for M277
+
+Open Tags Input at 320 px in either language. The default example
+fits at normal size. At 200% text the page measures 368 px in
+Chrome 159 and 440 px in WebKit 26.5. The preview has 206 px.
+A single `minmax(0,1fr)` grid column fixes document width but
+leaves 209 px of content. Capping the input minimum at its available
+width and wrapping tags fits the 206 px preview. Add
+`dioxuspress-component-library` and switch to Touch. The same
+trial still needs 209 px. Check the remove targets for overlap
+when tags wrap, including long values without separators.
+
+Type `pinyin` and dispatch a cancelable Enter keydown with
+`isComposing: true`. Both engines cancel the event, create a tag
+and empty the draft. In Chromium, focus the input and send
+`Input.imeSetComposition` with `pin` then `pinyin` via Playwright's
+CDP session. Press Enter. The browser reported a trusted keydown
+with `isComposing` still true. The tag appeared before any
+`compositionend` event. Exercise Backspace, pasted commas,
+duplicates and form submission. The Chinese page still shows
+English field and removal labels. Check bilingual instructions,
+counts, clipboard output, both install modes and 0.11.0.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
 after each group. At 320 px and 200% root text, 13 component pages
-still exceed the viewport in both languages. Four more do so in
+still exceed the viewport in both languages. Three more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
-| English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
+| English only | 321–388 px | Switch, Data Table, Checkbox |
 
 ## Fields and themes
 

@@ -4726,7 +4726,30 @@ async function checkButtonGroupLanguage(page) {
   const button = (name) => view.getByRole("button", { name, exact: true });
   const pressed = view.getByRole("button", { pressed: true });
   const sample = view.getByRole("status");
-  await checkButtonGroupEdges(view.getByRole("group", { name: "Text alignment" }));
+  const alignment = view.getByRole("group", { name: "Text alignment" });
+  await checkButtonGroupEdges(alignment);
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  await button("Left").press(macWebKit ? "Alt+Tab" : "Tab");
+  const center = button("Center");
+  await expect(center).toBeFocused();
+  await expect(center).toHaveCSS("z-index", "10");
+  if (page.context().browser().browserType().name() === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(center).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+  await expect(center.locator("svg")).toBeHidden();
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  const fits = () => view.evaluate((node) => document.documentElement.scrollWidth <= innerWidth &&
+    [node, ...node.querySelectorAll("button, [role=group], [role=status]")]
+      .every((el) => el.scrollWidth <= el.clientWidth + 1));
+  assert.ok(await fits(), "Fit the English alignment group at double text size");
+  await expect(center).toBeFocused();
+  await expect(alignment.locator("svg:visible")).toHaveCount(3);
+  await checkButtonGroupEdges(alignment);
+  for (const item of await alignment.getByRole("button").all()) {
+    assert.deepEqual((await item.evaluate(hitGrid)).misses, []);
+  }
   await button("Right").click();
   await button("Undo").click();
   await expect(pressed).toHaveText("Left");
@@ -4738,6 +4761,9 @@ async function checkButtonGroupLanguage(page) {
   await page.locator("[data-site-lang-toggle]").click();
   await expect(view.getByRole("group", { name: "文本对齐" })).toBeVisible();
   await expect(view.getByRole("group", { name: "操作历史" })).toBeVisible();
+  assert.ok(await fits(), "Fit the Chinese alignment group at double text size");
+  await expect(button("右对齐").locator("svg")).toBeVisible();
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
   await expect(pressed).toHaveText("右对齐");
   await expect(sample).toHaveCSS("text-align", "right");
   await button("重做").click();

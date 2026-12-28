@@ -37,6 +37,17 @@ Right. Choosing Left instead starts a new history branch. Clear history
 keeps the current alignment. The example owns these commands, so a
 standalone button group needs no history dependency.
 
+Below 14 em of column width, the example shows alignment icons.
+The text stays available to assistive technology and the paragraph
+reports the selected alignment. The example uses a 48 px minimum
+width per icon. Keep enough room for all three buttons or choose
+a vertical group.
+
+In the development version, keyboard focus draws a 2 px foreground
+ring above adjacent items and an outline in forced colors. Leave
+4 px around the group. In 0.11.0 add `focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background`
+to each item's `class` for the same focus treatment.
+
 The development version follows the surrounding text direction for
 horizontal attached borders and corners. For existing copies, update
 `button_group.rs` and rebuild Tailwind. Vertical groups and groups

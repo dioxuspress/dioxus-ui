@@ -2612,6 +2612,9 @@
   .p-\[min\(4cqi\,1rem\)\] {
     padding: min(4cqi, 1rem);
   }
+  .p-\[min\(5cqi\,0\.75rem\)\] {
+    padding: min(5cqi, 0.75rem);
+  }
   .p-px {
     padding: 1px;
   }
@@ -4068,6 +4071,9 @@
   .focus-visible\:z-10:focus-visible {
     z-index: 10;
   }
+  .focus-visible\:z-20:focus-visible {
+    z-index: 20;
+  }
   .focus-visible\:border-\[color\:var\(--dxui-track\,var\(--input\)\)\]:focus-visible {
     border-color: var(--dxui-track,var(--input));
   }
@@ -4096,6 +4102,12 @@
   }
   .focus-visible\:ring-destructive:focus-visible {
     --tw-ring-color: var(--destructive);
+  }
+  .focus-visible\:ring-foreground:focus-visible {
+    --tw-ring-color: var(--foreground);
+  }
+  .focus-visible\:ring-primary:focus-visible {
+    --tw-ring-color: var(--primary);
   }
   .focus-visible\:ring-ring:focus-visible {
     --tw-ring-color: var(--ring);
@@ -4872,6 +4884,19 @@
       padding-inline: 0px;
     }
   }
+  @container (width < 14em) {
+    .\@max-\[14em\]\:sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+  }
   @container stat (width < 12em) {
     .\@max-\[12em\]\/stat\:col-start-1 {
       grid-column-start: 1;
@@ -4952,6 +4977,11 @@
     }
     .\@\[13em\]\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container (width >= 14em) {
+    .\@\[14em\]\:hidden {
+      display: none;
     }
   }
   @container (width >= 15em) {

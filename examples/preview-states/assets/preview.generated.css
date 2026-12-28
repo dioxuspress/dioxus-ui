@@ -3459,6 +3459,9 @@
   .focus-visible\:z-10:focus-visible {
     z-index: 10;
   }
+  .focus-visible\:z-20:focus-visible {
+    z-index: 20;
+  }
   .focus-visible\:border-\[color\:var\(--dxui-track\,var\(--input\)\)\]:focus-visible {
     border-color: var(--dxui-track,var(--input));
   }
@@ -3483,6 +3486,12 @@
   }
   .focus-visible\:ring-destructive:focus-visible {
     --tw-ring-color: var(--destructive);
+  }
+  .focus-visible\:ring-foreground:focus-visible {
+    --tw-ring-color: var(--foreground);
+  }
+  .focus-visible\:ring-primary:focus-visible {
+    --tw-ring-color: var(--primary);
   }
   .focus-visible\:ring-ring:focus-visible {
     --tw-ring-color: var(--ring);

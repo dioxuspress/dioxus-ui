@@ -5,7 +5,7 @@
 
 ## Evidence and scope
 
-The [theme sweep](../roadmap.md#next-candidate-for-m276) found 32
+The [theme sweep](../roadmap.md#m276-baseline) found 32
 hover failures across 280 combinations on the default surface.
 The same labels passed on raised buttons. In a 206 px preview at
 double text size, three attached buttons need up to 346 px. Their
@@ -31,7 +31,7 @@ labels and the history commands are already localized.
 ## Appearance
 
 Keep the site sans serif and theme palette. Use the existing
-background, foreground, accent and muted foreground for the
+background, foreground, primary and muted foreground for the
 paragraph, selection and lines. Center the controls. Use the same
 uneven lines in the icons and sample so the selection can be read
 without color. Keep the command history beside the sample when
@@ -113,3 +113,68 @@ even when the group fits. Raise the focused item above its siblings
 and keep a system outline. Apply this to the primitive and template
 so horizontal and vertical groups share the fix. Keep alignment
 icons, selection styling and history specific to the example.
+
+## Group results
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features button-group --lib button_group::tests`.
+The new focus test failed with five controls passing. All six now
+pass. The site test found `z-index: auto` on Center. Running the
+width assertion separately also failed. Check both with
+`npm run verify:site -- --navigation --webkit-search`. On macOS,
+repeat the group check in WebKit using Option+Tab.
+
+At 320 px with double root text the preview and its contents each
+measure 206 px. A 190 px track holds 64, 63 and 63 px targets.
+Below 14 em of column width the text remains in the accessible
+names. The icons mirror the alignment of the sample lines.
+At ordinary size the 254 px track has room for all three labels.
+Move focus to Center while Right is selected. The ring now crosses
+both seams. A system outline remains visible in Chromium forced
+colors. The same focus rules apply to the vertical history controls.
+
+On the optimized Pages build, select Center and Right and undo.
+Measure at 23 widths from 320 through 1440 px, both directions,
+three densities, both languages and 100%, 150% and 200% root text.
+Check document, preview and button bounds, focus clearance, label
+visibility and selection. Redo after resizing. Chrome 159 and
+WebKit 26.5 each passed 828 layouts. At 320 px each engine passed
+264 simulated taps including all nine points on each alignment
+button, undo, redo, changing branches and clearing history. Both
+languages passed the Chromium preset and axe checks after undo.
+Hover Left, Center, Undo, Redo and Clear history in each of the
+35 color schemes. Both engines passed all 175 label checks.
+
+## Group delivery
+
+The Chinese Touch recipe uses only `button-group`. A source install
+contains `button_group.rs` and shared helpers without `button.rs`.
+In Chromium compare all 26 elements after focusing Center in both
+directions at 206 px with double text and 700 px with normal text.
+Broad, scoped and copied CSS gave the same geometry and sampled
+styles. Gzip level 9 stylesheet sizes were 18,814, 4,551 and
+4,489 bytes respectively. Removing `button_group.rs` from the
+scoped scan changed the group from flex to block. Restore the
+scan before running `dxui doctor`. Both projects passed.
+
+Run `npm run verify:example-installs -- --run button_variants button_group_basic`
+and repeat with `--copy`. Both local paths passed the EN/ZH clipboard
+comparison and the four standalone Web builds under strict CSP.
+Use the published CLI and registry package separately. Confirm
+the crate version in the lockfile and its absence in the source
+install. Both examples ran from the optimized site's clipboard
+in both languages and modes. All eight published apps passed
+their strict CSP interactions. Check the new focus and contrast
+styles separately with the documented overrides.
+
+The published 0.11.0 horizontal group still uses physical
+edges. At double text in RTL the first button has a zero outer
+radius and a 14 px inner radius. Use detached buttons or update
+the copied module for RTL. The [focus classes](../components/button-group.md#accessibility-notes)
+address keyboard visibility independently of this limitation.
+Adding them to each item in both published installs restored the
+stacking order, 2 px gap and forced colors outline in Chromium.
+
+The optimized documentation site's CSS, Wasm and JavaScript total
+1,680,990 bytes at gzip level 9, up 1,439 bytes from M275. The
+browser tests use simulated input. Physical devices, native WebViews,
+Firefox and screen readers remain untested.

@@ -840,7 +840,12 @@ async function runApp(cwd, module, features, recipe) {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });
       await expect(center).toHaveCSS("min-height", "44px");
-      await center.click();
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      await expect(center.locator("svg")).toBeVisible();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      await center.press("Space");
+      await expect(center).toHaveCSS("z-index", "10");
       await page.getByRole("button", { name: "撤销" }).click();
       await expect(page.getByRole("status")).toHaveCSS("text-align", "left");
       await page.getByRole("button", { name: "重做" }).click();
