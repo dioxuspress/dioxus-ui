@@ -11,14 +11,16 @@
 ```rust
 let mut color = use_signal(|| "#2563EB".to_string());
 let swatches = vec![
-  ColorSwatchOption::new("Blue", "#2563EB"),
-  ColorSwatchOption::new("Green", "#059669"),
-  ColorSwatchOption::new("Purple", "#7C3AED"),
+  ColorSwatchOption::new("蓝色", "#2563EB"),
+  ColorSwatchOption::new("绿色", "#059669"),
+  ColorSwatchOption::new("紫色", "#7C3AED"),
 ];
 
 rsx! {
   ColorPicker {
-    "aria-label": "Stroke color",
+    lang: "zh",
+    "aria-label": "描边色十六进制值",
+    picker_label: "选择描边色",
     size: ColorPickerSize::Sm,
     value: color(),
     swatches,

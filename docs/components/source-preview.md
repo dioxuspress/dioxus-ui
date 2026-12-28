@@ -35,7 +35,7 @@ Source preview routes: 102
 | [Checkbox](checkbox.md) | /components/checkbox/source | crates/dioxus-shadcn-cli/templates/checkbox.rs | src/components/ui/checkbox.rs | rust | 149 | 7256 |
 | [Code Tabs](code-tabs.md) | /components/code-tabs/source | crates/dioxus-shadcn-cli/templates/code_tabs.rs | src/components/ui/code_tabs.rs | rust | 187 | 6549 |
 | [Collapsible](collapsible.md) | /components/collapsible/source | crates/dioxus-shadcn-cli/templates/collapsible.rs | src/components/ui/collapsible.rs | rust | 135 | 4893 |
-| [Color Picker](color-picker.md) | /components/color-picker/source | crates/dioxus-shadcn-cli/templates/color_picker.rs | src/components/ui/color_picker.rs | rust | 364 | 13115 |
+| [Color Picker](color-picker.md) | /components/color-picker/source | crates/dioxus-shadcn-cli/templates/color_picker.rs | src/components/ui/color_picker.rs | rust | 364 | 13118 |
 | [Combobox](combobox.md) | /components/combobox/source | crates/dioxus-shadcn-cli/templates/combobox.rs | src/components/ui/combobox.rs | rust | 439 | 16526 |
 | [Command](command.md) | /components/command/source | crates/dioxus-shadcn-cli/templates/command.rs | src/components/ui/command.rs | rust | 343 | 10299 |
 | [Context Menu](context-menu.md) | /components/context-menu/source | crates/dioxus-shadcn-cli/templates/context_menu.rs | src/components/ui/context_menu.rs | rust | 498 | 16600 |

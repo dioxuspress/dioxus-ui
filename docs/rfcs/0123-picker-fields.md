@@ -69,3 +69,47 @@ control in WebKit. Limit each number button to a quarter of the
 row with a 44 px Touch floor. Source copies should update both
 component files and rebuild Tailwind. The shared density defaults
 and feature lists are unchanged.
+
+## Example results
+
+The first site run failed on the Green button outside the preview.
+With the grid constrained and its extra padding removed, the native
+trigger still missed a corner at 175% in Chrome and 200% in both
+engines. The radius was growing to 4 px on a fixed 44 px square.
+Keeping it at 2 px preserved all nine test points. Rebuild Tailwind
+after refreshing the picker source.
+
+The two labeled samples show the last valid preview and the last
+commit. Type `#c36` to preview `#CC3366` alongside `#2563EB`. Enter
+or blur applies the color. The readings stack if the available
+width falls below 15em. The number example shows the total weight
+to one decimal place. It flags an out-of-range quantity or negative
+weight before commit. At 200% in Chinese, the first version split
+the weight unit across two lines. Both engines kept `（千克）`
+together with balanced wrapping.
+
+Use the [site and clipboard checks](../quality-gates.md)
+for reproduction. The picker requires only `color-picker` and
+the cart requires `number-input` and `label`. The same Chinese
+examples copied from optimized Pages ran with the 0.11.0 crate
+and published CLI in standalone Web apps under strict CSP.
+Published components retain the old widths, composition handling
+and English preset group name.
+
+## Measurements
+
+At 320 px, check 16, 20, 24, 28 and 32 px root text with Compact,
+Comfortable and Touch. Exercise both pages in English and Chinese
+with LTR and RTL. Chrome 159 and WebKit 26.5 each passed 120
+combinations, 60 simulated taps and 2,160 target points. Both
+pages passed axe and text contrast checks in light and dark themes
+in both languages. No physical device, native WebView, Firefox
+or screen reader was tested.
+
+In Touch, both pages now fit 320 px at double text size. In the
+default density survey, Color Picker fell from 484 px in Chrome
+and 486 px in WebKit to 320 px. English Number Input fell from
+484 to 320 px. See the [remaining pages](../roadmap.md#recheck-at-double-text-size).
+The optimized site's CSS, JS and WASM total 1,653,348 bytes at
+gzip level 9, up 3,755 bytes including the examples and reference
+text. The figure measures the entire documentation site.

@@ -345,7 +345,7 @@ month. Each selected reading matches its two rows, including after a
 language change. The donut moves its total below the ring when the
 center is too small. Both languages now fit 320 px at double text.
 
-### Next candidate for M268
+### M268 baseline
 
 Check Color Picker and Number Input at 320 px. With normal text,
 both fit. At double text in Touch, Color Picker expands the page
@@ -364,19 +364,46 @@ the two labels, distinct names for the step buttons, keyboard
 bounds and decimal steps. Try switching language mid-edit on both
 pages. Keep the published 0.11.0 example installation checks.
 
+## Color and number fields
+
+[M268](rfcs/0123-picker-fields.md) keeps all five field sizes inside
+206 px at double text. The two examples now fit on a 320 px screen
+and retain state across language changes. Compare the preview with
+the applied color, or change quantity and weight to see the total.
+The step buttons name their field and the reference lists each key
+separately.
+
+### Next candidate for M269
+
+Open Stat at 320 px in English and Chinese. In Chrome 159 and
+WebKit 26.5 the page fits at normal size and grows to 481 px at
+double text. The vertical example needs 424 px in a 206 px preview.
+Allowing its titles, values and descriptions to wrap brings the
+page back to 320 px, but leaves only 76 px for the numbers. Both
+`14.2s` and `99.4%` take three lines. Reducing inline padding to
+4% and removing the unused column gap leaves 188 px and both fit
+on one line. Check the layout both with and without a figure.
+
+Keep horizontal scrolling within the two horizontal groups.
+At double text they need 1057 and 964 px in 204 px. Check keyboard
+access and visibility of each individual stat. In the actions
+example, Enter changes the balance on Add $100. Usage and Withdraw
+have no handler. Give those controls local demo behavior and
+verify the three examples in both languages and install modes.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 21 component pages
-still exceed the viewport in both languages. Five more do so in
+after each group. At 320 px and 200% root text, 20 component pages
+still exceed the viewport in both languages. Four more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 400–499 px | Color Picker, Stat, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
+| Both | 400–499 px | Stat, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
-| English only | 321–484 px | Number Input, Button Group, Switch, Data Table, Checkbox |
+| English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
 
 ## Fields and themes
 

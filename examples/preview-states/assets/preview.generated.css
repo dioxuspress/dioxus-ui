@@ -1552,6 +1552,9 @@
   .rounded-\[2\.5rem\] {
     border-radius: 2.5rem;
   }
+  .rounded-\[2px\] {
+    border-radius: 2px;
+  }
   .rounded-\[var\(--dxui-radius-control\,calc\(var\(--radius\)_-_2px\)\)\] {
     border-radius: var(--dxui-radius-control,calc(var(--radius) - 2px));
   }

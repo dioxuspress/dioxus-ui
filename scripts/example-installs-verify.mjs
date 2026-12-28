@@ -74,8 +74,8 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
-            "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "rating", "select", "toggle", "toggle-group",
+            "button", "button-group", "calendar", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
+            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "popover", "rating", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
@@ -345,6 +345,27 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (["color_picker_swatches", "number_input_cart"].includes(module)) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const status = page.getByRole("status");
+      if (module === "color_picker_swatches") {
+        const field = page.getByRole("textbox", { name: "强调色十六进制值" });
+        await page.getByRole("button", { name: "蓝色" }).press("Space");
+        await field.fill("#abc");
+        await expect(status.locator("code")).toHaveText(["#AABBCC", "#2563EB"]);
+        await field.press("Enter");
+        await expect(field).toHaveValue("#AABBCC");
+        await expect(status.locator("code")).toHaveText(["#AABBCC", "#AABBCC"]);
+      } else {
+        await page.getByRole("button", { name: "增加数量" }).click();
+        await page.getByRole("spinbutton", { name: "单件重量（千克）" }).press("ArrowUp");
+        await expect(status).toContainText("5.2 千克");
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      for (const button of await page.locator("button:enabled").all()) {
+        assert.deepEqual((await button.evaluate(hitGrid)).misses, []);
+      }
     } else if (["chart_revenue", "chart_traffic", "chart_bar"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 640 });
       const table = page.getByRole("table");

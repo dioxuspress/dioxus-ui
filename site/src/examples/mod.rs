@@ -235,7 +235,7 @@ examples! {
   countdown_sale => CountdownSaleDemo, "countdown", "Sale timer", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
   diff_compare => DiffCompareDemo, "diff", "Design comparison";
   rating_review => RatingReviewDemo(zh), "rating", "Review";
-  number_input_cart => NumberInputCartDemo, "number-input", "Quantity and weight", ["label"];
+  number_input_cart => NumberInputCartDemo(zh), "number-input", "Quantity and weight", ["label"];
   tags_input_topics => TagsInputTopicsDemo, "tags-input", "Topics", ["label"];
   file_input_upload => FileInputUploadDemo, "file-input", "Documents", ["label"];
   file_input_dropzone => FileInputDropzoneDemo, "file-input", "Drag-and-drop dropzone", ["badge", "button", "label"];
@@ -291,7 +291,7 @@ examples! {
   footer_newsletter => FooterNewsletterDemo, "footer", "Newsletter subscription", ["button", "input", "label"];
   megamenu_columns => MegamenuColumnsDemo, "megamenu", "Megamenu columns";
   validator_states => ValidatorStatesDemo(zh), "validator", "Validation states", ["input"], web = ["wasm-bindgen = \"0.2\"", "web-sys = { version = \"0.3\", features = [\"Event\", \"HtmlInputElement\", \"ValidityState\"] }"];
-  color_picker_swatches => ColorPickerSwatchesDemo, "color-picker", "Swatches and hex input";
+  color_picker_swatches => ColorPickerSwatchesDemo(zh), "color-picker", "Swatches and hex input";
   toolbar_workbench => ToolbarWorkbenchDemo(zh), "toolbar", "Workbench controls";
 }
 

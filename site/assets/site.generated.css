@@ -1813,6 +1813,9 @@
   .rounded-\[2\.5rem\] {
     border-radius: 2.5rem;
   }
+  .rounded-\[2px\] {
+    border-radius: 2px;
+  }
   .rounded-\[var\(--dxui-radius-control\,calc\(var\(--radius\)_-_2px\)\)\] {
     border-radius: var(--dxui-radius-control,calc(var(--radius) - 2px));
   }
@@ -4833,6 +4836,9 @@
     }
   }
   @container (width >= 15em) {
+    .\@\[15em\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .\@\[15em\]\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -5083,6 +5089,9 @@
   }
   .\[\&_a\]\:underline-offset-4 a {
     text-underline-offset: 4px;
+  }
+  .\[\&_button\]\:grow button {
+    flex-grow: 1;
   }
   .\[\&_code\]\:font-mono code {
     font-family: var(--font-mono);

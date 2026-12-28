@@ -257,7 +257,7 @@ pub fn ColorPicker(
     &with_density(density_field_row_class(density), &class),
   );
   let trigger_class = if density == UiDensity::Touch {
-    merge_classes(COLOR_PICKER_NATIVE_CLASS.to_string(), "size-[44px] min-w-[44px] rounded-xs p-[8px]")
+    merge_classes(COLOR_PICKER_NATIVE_CLASS.to_string(), "size-[44px] min-w-[44px] rounded-[2px] p-[8px]")
   } else {
     classes([Some(COLOR_PICKER_NATIVE_CLASS), Some(size.trigger_class())])
   };

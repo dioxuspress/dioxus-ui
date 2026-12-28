@@ -891,6 +891,18 @@ changes. Run
 and repeat with `--copy`. The wheel examples check width, selected
 text and vertical alignment at double size.
 
+On Color Picker and Number Input, run
+`npm run verify:site -- --navigation --webkit-search`. At 320 px,
+check row bounds and the full input value at normal and double
+text sizes. Tap presets and steppers. Keep the Chinese weight unit
+on one line. Compare short hex previews with applied colors, retain
+an invalid draft across a language change and commit valid input on
+blur. Check the four button names, composition, keyboard bounds,
+decimal steps and the cart total. Run
+`npm run verify:example-installs -- --run color_picker_swatches number_input_cart`
+and repeat with `--copy`. The published 0.11.0 picker still uses
+"Preset colors" for the group name in both languages.
+
 On Chart, run `npm run verify:site -- --navigation --webkit-search`.
 Check all three SVG names, months, units and the ten grouped values
 against the keyboard selection. Switch languages with May selected.

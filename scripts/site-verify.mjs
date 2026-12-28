@@ -802,6 +802,138 @@ async function checkWheelPositions(page) {
   }
 }
 
+async function checkFieldLayout(page) {
+  await page.setViewportSize({ width: 320, height: 680 });
+  for (const slug of ["color-picker", "number-input"]) {
+    for (const lang of ["en", "zh"]) {
+      const article = await visit(page, "/components/" + slug + "?lang=" + lang);
+      const preview = article.locator("[data-site-example-preview]");
+      const color = slug === "color-picker";
+      await article.locator("[data-site-density-controls] button").last().click();
+      const input = preview.locator("input[type=text]").first();
+      for (const size of ["100%", "200%"]) {
+        await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+        const red = color && size === "200%";
+        await preview.locator("button").nth(red ? 4 : 1).tap();
+        const expected = color ? (red ? "#DC2626" : "#059669") : (size === "100%" ? "2" : "3");
+        await expect(input).toHaveValue(expected);
+        await checkTouchTargets(article, color ? 7 : 6, "button:enabled, input");
+        // A clipped stepper can disappear without changing the document width.
+        const fits = await preview.evaluate((root) => document.documentElement.scrollWidth <= innerWidth &&
+          [root, ...root.querySelectorAll("button, input, [role=status], code")].every((el) => {
+            const bounds = el.getBoundingClientRect();
+            const parent = el.parentElement.getBoundingClientRect();
+            return bounds.left >= parent.left - 1 && bounds.right <= parent.right + 1 &&
+              el.scrollWidth <= el.clientWidth + 1 && el.scrollLeft === 0;
+          }));
+        assert.ok(fits, [slug, lang, size].join(" "));
+        if (!color && lang === "zh") {
+          const lines = await preview.locator("label").last().evaluate((label) => {
+            const text = label.firstChild;
+            const unit = document.createRange();
+            unit.setStart(text, text.textContent.indexOf("（"));
+            unit.setEnd(text, text.length);
+            return unit.getClientRects().length;
+          });
+          assert.equal(lines, 1, "Keep the weight unit together");
+        }
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    }
+  }
+}
+
+async function checkColorEdits(page) {
+  await page.setViewportSize(viewport);
+  const article = await visit(page, "/components/color-picker?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const group = preview.getByRole("group");
+  const field = preview.locator("input[type=text]");
+  const native = preview.locator("input[type=color]");
+  const readings = preview.getByRole("status").locator("code");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  await expect(group).toHaveAccessibleName("Preset colors");
+  await expect(group.getByRole("button")).toHaveText(["Blue", "Green", "Purple", "Amber", "Red"]);
+  await expect(field).toHaveAccessibleName("Accent hex color");
+  await expect(native).toHaveAccessibleName("Pick accent color");
+  await field.fill("#abc");
+  await field.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(field).toHaveValue("#abc");
+  await expect(readings).toHaveText(["#AABBCC", "#2563EB"]);
+  await field.press("Enter");
+  await expect(field).toHaveValue("#AABBCC");
+  await expect(readings).toHaveText(["#AABBCC", "#AABBCC"]);
+  await field.fill("#xyz");
+  await field.press("Enter");
+  await toggle.click();
+  await expect(field).toHaveAccessibleName("强调色十六进制值");
+  await expect(native).toHaveAccessibleName("选择强调色");
+  await expect(group).toHaveAccessibleName("预设颜色");
+  await expect(group.getByRole("button")).toHaveText(["蓝色", "绿色", "紫色", "琥珀色", "红色"]);
+  await expect(field).toHaveValue("#xyz");
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(readings).toHaveText(["#AABBCC", "#AABBCC"]);
+  const purple = group.getByRole("button", { name: "紫色" });
+  await purple.press("Space");
+  await expect(purple).toHaveAttribute("aria-pressed", "true");
+  await expect(field).toHaveAttribute("aria-invalid", "false");
+  await expect(readings).toHaveText(["#7C3AED", "#7C3AED"]);
+  await field.fill("#fff");
+  await toggle.click();
+  await expect(field).toHaveAccessibleName("Accent hex color");
+  await expect(readings).toHaveText(["#FFFFFF", "#FFFFFF"]);
+}
+
+async function checkCartEdits(page) {
+  await page.setViewportSize(viewport);
+  const article = await visit(page, "/components/number-input?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const fields = preview.getByRole("spinbutton");
+  const [quantity, weight] = [fields.first(), fields.last()];
+  const buttons = preview.getByRole("button");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  for (const zh of [false, true]) {
+    const names = zh ? ["减少数量", "增加数量", "减少单件重量", "增加单件重量"]
+      : ["Decrease quantity", "Increase quantity", "Decrease weight", "Increase weight"];
+    for (const [i, name] of names.entries()) await expect(buttons.nth(i)).toHaveAccessibleName(name);
+    await expect(quantity).toHaveAccessibleName(zh ? "数量" : "Quantity");
+    await expect(weight).toHaveAccessibleName(zh ? "单件重量（千克）" : "Weight (kg)");
+    await preview.locator("label").first().click();
+    await expect(quantity).toBeFocused();
+    await quantity.fill("12");
+    await expect(preview.getByRole("status")).toContainText(zh ? "整数" : "whole quantity");
+    await quantity.press("Enter");
+    await expect(quantity).toHaveValue("10");
+    await quantity.press("ArrowDown");
+    await expect(quantity).toHaveValue("9");
+    await quantity.press("End");
+    await quantity.press("ArrowUp");
+    await expect(quantity).toHaveValue("10");
+    await expect(buttons.nth(1)).toBeDisabled();
+    await quantity.press("Home");
+    await quantity.press("ArrowDown");
+    await expect(quantity).toHaveValue("1");
+    await expect(buttons.first()).toBeDisabled();
+    await quantity.press("ArrowUp");
+    await weight.fill("-1");
+    await expect(preview.getByRole("status")).toContainText(zh ? "请检查" : "Check");
+    await weight.press("Enter");
+    await expect(weight).toHaveValue("0");
+    await expect(buttons.nth(2)).toBeDisabled();
+    await weight.fill("0.2");
+    await weight.dispatchEvent("keydown", { key: "ArrowUp", isComposing: true });
+    await expect(weight).toHaveValue("0.2");
+    await weight.press("ArrowUp");
+    await expect(weight).toHaveValue("0.3");
+    await expect(weight).toHaveAttribute("aria-valuenow", "0.3");
+    await weight.fill("-");
+    await toggle.click();
+    await expect(weight).toHaveValue("0.3");
+    await expect(quantity).toHaveValue("2");
+    await expect(preview.getByRole("status")).toContainText(zh ? "0.6 kg" : "0.6 千克");
+  }
+}
+
 async function checkChartLayout(page) {
   await page.setViewportSize({ width: 320, height: 680 });
   for (const lang of ["en", "zh"]) {
@@ -1829,6 +1961,9 @@ async function checkSearch(browser) {
   await checkStepsLayout(page);
   await checkChartLayout(page);
   await checkChartLanguage(page);
+  await checkFieldLayout(page);
+  await checkColorEdits(page);
+  await checkCartEdits(page);
   await checkMonthReflow(page);
   await checkWheelPositions(page);
   await page.setViewportSize({ width: 320, height: 480 });
