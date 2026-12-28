@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M274).
-- Next: M274.2
+- Active plan: 2 of 3 tasks complete (M274).
+- Next: M274.3
 - Previous plan: 2 of 2 tasks complete (M273).
 - Previous plan: 2 of 2 tasks complete (M272).
 - Previous plan: 2 of 2 tasks complete (M271).
@@ -71,8 +71,15 @@ Follow [RFC 0129](docs/rfcs/0129-join.md) from
   - DONE (`17544768`). Both browsers passed the [header checks](docs/rfcs/0129-join.md#header-results)
     after the 768 px failure. Workspace check, 718 tests, native and
     Web Clippy, site CSS, catalog and `npm run verify:docs` passed.
-- TODO M274.2 Fit the Join examples at double text size.
+- DONE M274.2 Fit the Join examples at double text size.
   - Check shared edges, RTL, focus, Touch, state, both install modes and Pages.
+  - DONE (`53365a76`). Both engines passed the [828 layout cases](docs/rfcs/0129-join.md#join-results)
+    and 64 taps each. Both install modes passed locally and with
+    0.11.0. See [delivery measurements](docs/rfcs/0129-join.md#installation-cost).
+    Workspace tests, Clippy, `npm run verify`, hydration, 59 strict
+    CSP fixtures and the optimized Pages route checks passed.
+- TODO M274.3 Make Button focus visible on light and dark backgrounds.
+  - Follow the [focus finding](docs/rfcs/0129-join.md#follow-up-on-button-focus) and check forced colors, overrides, CLI parity and both install paths.
 
 ### M273 Timeline reflow
 
