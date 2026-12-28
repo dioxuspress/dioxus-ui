@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M260).
-- Next: M260.3
+- Active plan: 3 of 3 tasks complete (M260).
+- Next: No active tasks remain in M260. See the
+  [M261 candidate](docs/roadmap.md#next-candidate-for-m261).
 - Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
@@ -66,8 +67,17 @@ Follow [RFC 0115](docs/rfcs/0115-breadcrumb.md) from
     modes and the four published 0.11.0 Web recipes passed strict
     CSP. The Pages route and navigation checks passed. The previews
     fit at double text size. The page title still overflows.
-- TODO M260.3 Keep component names readable at double text size.
+- DONE M260.3 Keep component names readable at double text size.
   - Check all 102 titles and the Breadcrumb document at 320 px in EN/ZH.
+  - DONE (`c47ba265d33d9b797b42c0a60c08eb823b00c782`). The page originally
+    needed 348 px and now fits 320 px. At double text size Chrome and WebKit
+    found zero overflowing component headings, down from 13 in
+    each language. Other content still overflows on 33 English
+    and 28 Chinese pages. See the roadmap for the affected pages.
+    Clippy, 700 workspace tests, `npm run verify` and optimized
+    `verify:site -- --webkit-search` passed with 117 routes,
+    182 examples and 33 presets on six pages. Browser tests
+    exclude physical devices, screen readers and native WebViews.
 
 ### M259 Tooltip
 
