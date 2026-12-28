@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M269).
-- Next: No active tasks remain in M269. See the
-  [M270 candidate](docs/roadmap.md#next-candidate-for-m270).
+- Active plan: 0 of 2 tasks complete (M270).
+- Next: M270.1
+- Previous plan: 2 of 2 tasks complete (M269).
 - Previous plan: 2 of 2 tasks complete (M268).
 - Previous plan: 2 of 2 tasks complete (M267).
 - Previous plan: 2 of 2 tasks complete (M266).
@@ -56,6 +56,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M270 Tabs reflow
+
+Follow [RFC 0125](docs/rfcs/0125-tabs.md) from
+`67aa5aa5` and the [completion criteria](#completion-criteria).
+
+- TODO M270.1 Fit the three tab styles to their container.
+  - Check long labels, focus, selected indicators and class overrides.
+- TODO M270.2 Exercise the three Tabs recipes in both install modes.
+  - Check Touch, language changes, keyboard navigation and drafts.
 
 ### M269 Stat layout and actions
 
