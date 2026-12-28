@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = ["dialog_form", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
+          const touch = ["dialog_form", "skeleton_card", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "rating", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar", "tree",
@@ -342,6 +342,30 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (["skeleton_card", "skeleton_list", "skeleton_table"].includes(module)) {
+      await page.setViewportSize({ width: 320, height: 568 });
+      const status = page.getByRole("status");
+      const loading = { skeleton_card: "正在加载个人资料", skeleton_list: "正在加载动态", skeleton_table: "正在加载表格数据" };
+      await expect(status).toHaveText(loading[module]);
+      const shape = page.locator('[aria-hidden="true"]').first();
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await expect(shape).toHaveCSS("animation-name", "pulse");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(shape).toHaveCSS("animation-name", "none");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.evaluate(() => {
+        document.documentElement.dataset.dxuiMotion = "off";
+        document.documentElement.style.fontSize = "200%";
+      });
+      await expect(shape).toHaveCSS("animation-name", "none");
+      if (module === "skeleton_card") {
+        await page.getByRole("button", { name: "显示资料" }).press("Enter");
+        await expect(status).toHaveText("个人资料已加载");
+        await expect(page.getByText("林雨", { exact: true })).toBeVisible();
+        await page.getByRole("button", { name: "显示骨架" }).press("Space");
+        await expect(status).toHaveText(loading[module]);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (module === "tree_files") {
       await page.setViewportSize({ width: 320, height: 568 });
       const tree = page.getByRole("tree", { name: "项目文件" });

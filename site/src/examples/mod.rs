@@ -260,9 +260,9 @@ examples! {
   alert_variants => AlertVariantsDemo, "alert", "Variants";
   alert_status => AlertStatusDemo, "alert", "Status";
   alert_actions => AlertActionsDemo, "alert", "With icons and actions", ["button"];
-  skeleton_card => SkeletonCardDemo, "skeleton", "Loading profile";
-  skeleton_list => SkeletonListDemo, "skeleton", "Feed and list placeholders";
-  skeleton_table => SkeletonTableDemo, "skeleton", "Table placeholder";
+  skeleton_card => SkeletonCardDemo(zh), "skeleton", "Loading profile", ["button"];
+  skeleton_list => SkeletonListDemo(zh), "skeleton", "Feed and list placeholders";
+  skeleton_table => SkeletonTableDemo(zh), "skeleton", "Table placeholder";
   sonner_variants => SonnerVariantsDemo, "sonner", "Variants", ["button"];
   sonner_async => SonnerAsyncDemo, "sonner", "Loading and status updates", ["button"];
   spinner_sizes => SpinnerSizesDemo, "spinner", "Sizes";

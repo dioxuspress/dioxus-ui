@@ -4085,6 +4085,9 @@
   :where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:transition-none {
     transition-property: none;
   }
+  :where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:\[--animate-pulse\:none\] {
+    --animate-pulse: none;
+  }
   .has-\[input\:disabled\]\:cursor-not-allowed:has(:is(input:disabled)) {
     cursor: not-allowed;
   }
@@ -4359,6 +4362,9 @@
     }
     .motion-reduce\:transition-none {
       transition-property: none;
+    }
+    .motion-reduce\:\[--animate-pulse\:none\] {
+      --animate-pulse: none;
     }
   }
   @media (width < 40rem) {

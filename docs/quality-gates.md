@@ -863,7 +863,12 @@ and repeat with `--copy`.
 On Skeleton, check that all 35 shapes stay visible and separate
 at 320 px, including at 200% text size and in RTL. Check a normal
 pulse and both the reduced motion and local motion opt-outs with
-`npm run verify:site -- --webkit-search`.
+`npm run verify:site -- --webkit-search`. Show the profile, switch
+languages and return to loading. Check status text, keyboard focus,
+the busy state and the height of the profile. Run
+`npm run verify:example-installs -- --run skeleton_card skeleton_list skeleton_table`
+and repeat with `--copy`. For 0.11.0, run the same clipboard samples
+with the published CLI and crate. Check both motion opt-outs again.
 
 In Tree, expand all, select tree.rs with Space and switch languages.
 Check the selected file path and both bulk actions. Keep the file

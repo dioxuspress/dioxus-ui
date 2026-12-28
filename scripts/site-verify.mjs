@@ -2815,6 +2815,37 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkSkeletonLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/skeleton?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const status = previews.getByRole("status");
+  const profile = previews.first().locator("[aria-busy]");
+  const toggle = previews.getByRole("button");
+  await expect(status).toHaveText(["Loading profile", "Loading activity feed", "Loading table rows"]);
+  await expect(previews.locator('[aria-busy="true"] [role="status"]')).toHaveCount(0);
+  await expect(toggle).toHaveText("Show profile");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const height = await profile.evaluate((el) => el.offsetHeight);
+  await toggle.press("Enter");
+  await expect(toggle).toBeFocused();
+  await expect(profile).toHaveAttribute("aria-busy", "false");
+  await expect(profile).toContainText("Designer");
+  await expect(status.first()).toHaveText("Profile loaded");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(status).toHaveText(["个人资料已加载", "正在加载动态", "正在加载表格数据"]);
+  await expect(profile).toContainText("林雨");
+  await expect(toggle).toHaveText("显示骨架");
+  assert.equal(await profile.evaluate((el) => el.offsetHeight), height);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await toggle.press("Space");
+  await expect(toggle).toBeFocused();
+  await expect(profile).toHaveAttribute("aria-busy", "true");
+  await expect(status.first()).toHaveText("正在加载个人资料");
+  await expect(profile.locator('[aria-hidden="true"]')).toHaveCount(3);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+}
+
 async function checkTreeLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/tree?lang=en");
@@ -4338,6 +4369,7 @@ async function run() {
       await checkBreadcrumbLanguage(navigation);
       await checkRatingLanguage(navigation);
       await checkTreeLanguage(navigation);
+      await checkSkeletonLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
