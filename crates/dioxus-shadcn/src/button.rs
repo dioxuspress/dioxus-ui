@@ -90,7 +90,7 @@ impl ButtonSize {
   }
 }
 
-const BUTTON_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] font-medium transition-[background-color,color,border-color,box-shadow] duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none disabled:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,currentColor)] focus-visible:ring-offset-[length:var(--dxui-offset,0px)] focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
+const BUTTON_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] font-medium transition-[background-color,color,border-color,box-shadow] duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none disabled:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] focus-visible:ring-offset-[length:var(--dxui-offset,2px)] focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
 const BUTTON_DEPTH_CLASS: &str = "shadow-[shadow:var(--dxui-depth-action,0_0_transparent)] enabled:hover:[--dxui-depth-action:var(--dxui-depth-hover)] enabled:active:[--dxui-depth-action:var(--dxui-depth-pressed)]";
 const BUTTON_SPINNER_CLASS: &str = "me-2 inline-block size-4 shrink-0 animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-2 border-current border-t-transparent";
 const BUTTON_COMPACT_SPINNER_CLASS: &str = "me-1.5 inline-block size-3 shrink-0 animate-spin motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none rounded-full border-2 border-current border-t-transparent";
@@ -218,6 +218,22 @@ mod tests {
     assert!(actual.contains("h-12 px-6 text-base"));
     assert!(actual.contains("min-h-12"));
     assert!(actual.ends_with("w-full"));
+  }
+
+  #[test]
+  fn focus_ring_uses_the_surface_foreground_and_accepts_overrides() {
+    let classes =
+      |extra| button_class(ButtonVariant::Primary, ButtonSize::Md, UiDensity::Comfortable, extra);
+    let base = classes("");
+    assert!(base.contains("focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"));
+    assert!(base.contains("focus-visible:ring-offset-[length:var(--dxui-offset,2px)]"));
+    assert!(base.contains("focus-visible:outline-hidden"));
+
+    let custom = classes("focus-visible:ring-ring focus-visible:ring-offset-2");
+    assert!(!custom.contains("--dxui-focus"));
+    assert!(!custom.contains("--dxui-offset"));
+    assert!(custom.contains("focus-visible:ring-2"));
+    assert!(custom.contains("focus-visible:ring-offset-background"));
   }
 
   #[test]

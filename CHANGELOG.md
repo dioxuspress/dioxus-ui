@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Button uses the theme foreground for keyboard focus with a 2 px
+  background gap and retains an outline in forced colors. Review
+  custom focus styles, update `button.rs` in source copies and
+  rebuild Tailwind.
 - Timeline stacks dates above descriptions below 24 em and aligns
   mixed markers and wrapping dates. Review custom flex and grid
   classes, refresh `timeline.rs` in source copies and rebuild Tailwind.

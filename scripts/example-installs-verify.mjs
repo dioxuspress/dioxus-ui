@@ -282,6 +282,10 @@ async function runApp(cwd, module, features, recipe) {
     } else if (module === "button_variants") {
       const dash = page.getByRole("button", { name: "虚线" });
       await expect(dash).toHaveCSS("min-height", "48px");
+      await page.keyboard.press("Tab");
+      const first = page.getByRole("button").first();
+      await expect(first).toBeFocused();
+      await expect(first).toHaveCSS("--tw-ring-offset-width", "2px");
       await dash.press("Enter");
       await expect(page.getByRole("status")).toContainText("ButtonVariant::Dash");
     } else if (module === "button_sizes") {

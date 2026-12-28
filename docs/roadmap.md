@@ -530,6 +530,9 @@ the two header breakpoints. Each Join field stacks above its action
 below 15 em. Four page buttons share the available width and the
 end arrows follow the writing direction. Try switching languages
 and density after paging, entering a draft and filtering a category.
+Tab from the search field to the action. The shared Button now
+draws a foreground ring and keeps an outline in forced colors.
+For 0.11.0 use the [Button focus classes](components/button.md#accessibility-notes).
 
 ### Next candidate for M275
 

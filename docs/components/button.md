@@ -72,6 +72,13 @@ interactive component follows the provider the same way.
 
 ## Accessibility Notes
 
+In the development version, keyboard focus draws a 2 px foreground
+ring outside a 2 px background gap. Forced colors use an outline.
+Set `--dxui-focus` and `--dxui-offset` to customize the ring color
+and gap. Leave space around buttons so a parent cannot clip the ring.
+For 0.11.0, add `focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden`
+to `class` for the same treatment.
+
 In the development version, a raised button changes depth over 135 ms.
 Set `--dxui-duration-fast` and `--dxui-ease` to change the timing.
 Set `data-dxui-motion="off"` on an ancestor to stop transitions and the

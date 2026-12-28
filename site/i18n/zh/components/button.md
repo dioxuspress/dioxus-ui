@@ -42,6 +42,11 @@ rsx! {
 
 ## 无障碍说明
 
+开发版使用主题前景色绘制 2 像素的键盘焦点环，与按钮之间留出 2 像素的背景色间隔。
+强制颜色模式下改用轮廓线。可设置 `--dxui-focus` 和 `--dxui-offset` 调整颜色与间距。
+请在按钮周围留出空间，避免父容器裁切焦点环。使用 0.11.0 时，可在 `class` 中添加
+`focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden`。
+
 开发版的浮起按钮用 135 毫秒过渡阴影。可用 `--dxui-duration-fast` 和
 `--dxui-ease` 调整时长与缓动。在祖先元素设置 `data-dxui-motion="off"`
 或开启系统减少动态效果后，过渡和图标旋转都会停止。加载时请保留“正在保存”等文字。

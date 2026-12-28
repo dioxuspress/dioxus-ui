@@ -3393,7 +3393,21 @@ async function checkJoinLanguage(page) {
   await expect(pages).toHaveCount(0);
   const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
   await query.press(macWebKit ? "Alt+Tab" : "Tab");
-  await expect(search.getByRole("button", { name: "搜索" })).toBeFocused();
+  const submit = search.getByRole("button", { name: "搜索" });
+  await expect(submit).toBeFocused();
+  // A focused primary button can still draw nearly white on white.
+  assert.ok(await submit.evaluate((button) => {
+    const style = getComputedStyle(button);
+    const foreground = getComputedStyle(button.closest("[data-site-example-preview]")).color;
+    return style.zIndex === "10" && style.boxShadow.includes(foreground) &&
+      style.getPropertyValue("--tw-ring-offset-width").trim() === "2px";
+  }), "Keep the foreground ring above the field with a visible gap");
+  if (page.context().browser().browserType().name() === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(submit).toHaveCSS("outline-style", "solid");
+    await expect(submit).toHaveCSS("outline-width", "2px");
+    await page.emulateMedia({ forcedColors: "none" });
+  }
   await query.fill("missing");
   await search.getByText("搜索", { exact: true }).click();
   await expect(search.getByRole("status")).toContainText("没有匹配的包");

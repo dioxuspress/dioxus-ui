@@ -792,10 +792,12 @@ On Join, use 320 px and double root text size in Chromium and WebKit.
 Check the field seams and four equal page targets in both directions.
 Change density and language after entering a draft, moving to page two
 and filtering the second list. Check the page boundary, keyboard order
-and focus after Clear. For both standalone examples check the RTL
-corners at desktop width and the full field above its action at 320 px.
-On Button Group check
-the alignment, undo and redo history and starting a new branch. Run
+and focus after Clear. Tab from the search field and check the
+foreground ring, gap and stacking order. In Chromium, emulate
+forced colors and check for a solid 2 px outline. For both standalone
+examples check the RTL corners at desktop width and the full field
+above its action at 320 px. On Button Group check alignment, undo
+and redo history and starting a new branch. Run
 `npm run verify:example-installs -- --run join_items join_vertical button_group_basic`
 and repeat with `--copy` for the three standalone Touch examples.
 
