@@ -906,6 +906,11 @@ then press Escape. Check trigger focus. Enlarge text to 200% with
 the panel open in RTL. Keep its edges visible and its last control
 reachable at 320 × 380. Moving to the density controls must dismiss
 the panel and leave focus on the new control.
+Use Space on Paused and click Reset. The panel must stay open with
+no checked statuses. Escape returns to the trigger. Repeat with
+Apply by mouse in Chromium and by touch in WebKit. Check all three
+rows. Focusing the surrounding tab panel directly or clicking the
+page background still closes the filter without refocusing its button.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

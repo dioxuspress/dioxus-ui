@@ -654,6 +654,46 @@ async function checkPopoverPanel(page) {
   }
 }
 
+async function checkPopoverPointer(page) {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const article = await visit(page, "/components/popover?lang=en");
+  const filter = article.locator('[data-example-module="popover_filter"] [data-site-example-preview]');
+  const trigger = filter.locator("[aria-haspopup=dialog]");
+  const panel = filter.locator("[role=dialog]");
+  const paused = panel.getByLabel("Paused");
+  const reset = panel.getByRole("button", { name: "Reset" });
+  const apply = panel.getByRole("button", { name: "Apply" });
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  await expect(panel).toHaveCSS("position", "fixed");
+  await paused.press("Space");
+  await expect(paused).toBeChecked();
+  await reset.click();
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(panel).toHaveCSS("position", "fixed");
+  await paused.press("Space");
+  if (page.context().browser().browserType() === webkit) await apply.tap();
+  else await apply.click();
+  await expect(filter.getByRole("listitem")).toHaveCount(3);
+  await expect(trigger).toBeFocused();
+  await trigger.press("Enter");
+  await expect(panel).toHaveCSS("position", "fixed");
+  await paused.focus();
+  await filter.evaluate((el) => el.closest('[role="tabpanel"]').focus());
+  await expect(panel).toBeHidden();
+  await expect(trigger).not.toBeFocused();
+  await trigger.press("Enter");
+  await expect(panel).toHaveCSS("position", "fixed");
+  await paused.focus();
+  await page.mouse.click(2, 300);
+  await expect(panel).toBeHidden();
+  await expect(trigger).not.toBeFocused();
+}
+
 async function checkContextMenuReposition(page) {
   await page.setViewportSize(viewport);
   const article = await visit(page, "/components/context-menu?lang=en");
@@ -1147,6 +1187,7 @@ async function checkSearch(browser) {
   await checkContextMenuReposition(page);
   await checkContextMenuPanel(page);
   await checkPopoverPanel(page);
+  await checkPopoverPointer(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

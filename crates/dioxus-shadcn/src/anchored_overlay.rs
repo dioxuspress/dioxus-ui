@@ -113,9 +113,8 @@ export async function run(dioxus) {
   let returnFocus = content.contains(document.activeElement);
   const restorePopoverFocus = () => {
     const active = document.activeElement;
-    if (popover && returnFocus && anchor?.isConnected && (active === document.body || content.contains(active))) {
-      anchor.focus();
-    }
+    if (!popover || !returnFocus || !anchor?.isConnected) return;
+    if (active === document.body || content.contains(active) || active?.contains(content)) anchor.focus();
   };
   const onPointerDown = (event) => {
     returnFocus = content.contains(event.target);
@@ -138,6 +137,8 @@ export async function run(dioxus) {
   // the same button must still reach the trigger's own toggle handler.
   let tabFromMenu = false;
   const onFocusIn = (event) => {
+    // WebKit can focus a surrounding tab panel before delivering a button's click.
+    if (popover && returnFocus && event.target.contains(content) && content.matches(":active")) return;
     returnFocus = content.contains(event.target);
     if (!inside(event.target) || (tabFromMenu && event.target === anchor)) dioxus.send("focus-outside");
     tabFromMenu = false;
@@ -149,7 +150,7 @@ export async function run(dioxus) {
     }
     if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
       if (popover && event.defaultPrevented) return;
-      returnFocus = content.contains(event.target);
+      returnFocus ||= content.contains(event.target);
       dioxus.send("escape");
     }
   };

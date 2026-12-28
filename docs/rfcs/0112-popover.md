@@ -142,3 +142,46 @@ panel. Verify Reset and Apply on the same element by mouse after
 keyboard use, Escape after Reset, an ordinary click outside, and
 focus moving to the ancestor without a press. Keep the existing
 behavior for virtual rectangles and other overlays.
+
+### Pointer results
+
+Run `checkPopoverPointer` from `scripts/site-verify.mjs`. The first
+optimized build passed in Chromium. WebKit saw a hidden panel
+immediately after Reset. During the intervening focus event the
+panel matched `:active` for both mouse and simulated touch.
+Ignoring that ancestor focus event in a browser experiment let
+the original click reach Reset and cleared all three checkboxes.
+
+The shared script now ignores the ancestor event only during a
+press inside Popover. If WebKit leaves focus on that ancestor,
+Escape and Apply restore focus to the trigger. An ordinary
+focus change to the same ancestor still closes the panel. The
+change also ships in the `anchored_overlay.rs` source template.
+
+Chrome 159 and WebKit 26.5 each passed 12 combinations of mouse
+and simulated touch with and without keyboard selection at 320,
+390 and 1024 px. The test resets and dismisses the draft, then
+applies just Paused. A separate check confirms that an outside
+press and programmatic focus on the tab panel both close without
+moving focus to the trigger.
+
+## Site measurements
+
+On the final optimized build the Popover previews passed 144 Touch
+layouts across 36 theme settings and two languages. With light, dark
+and Nord, 24 axe scans included the input error and open filters.
+The site CSS, WebAssembly and JavaScript together grew from
+1,609,867 to 1,615,375 bytes at gzip level nine (+0.34%).
+
+In the survey of 182 previews, the count with unchanged English
+body text fell from 103 to 101. The count with unchanged English
+control text fell from 81 to 79. Both counts include sample data.
+
+Repeat `npm run verify:example-installs -- --run popover_basic popover_filter`
+with and without `--copy`. Both local runs checked the English and
+Chinese clipboard content and ran the two Chinese Web apps under
+strict CSP. The final site clipboard also passed a separate run
+with 0.11.0 from the registry on both installation paths.
+
+These browser checks do not cover physical touchscreens, native
+WebViews, screen readers or Firefox.

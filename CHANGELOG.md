@@ -35,7 +35,8 @@ for commit messages.
 
 - Popover wraps and scrolls inside the viewport and repositions when
   its content changes size. Closing from within returns focus to the
-  trigger even with a custom trigger ID. Refresh `popover.rs`,
+  trigger even with a custom trigger ID. WebKit button presses
+  inside a focusable container now reach the panel. Refresh `popover.rs`,
   `overlay_root.rs` and `anchored_overlay.rs` in source copies and
   rebuild Tailwind. Review maximum size and overflow overrides.
 
