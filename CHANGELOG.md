@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Steps wraps long labels within each track, aligns vertical labels
+  in RTL and limits horizontal circles to the available width.
+  Set `lang: "zh"` on `Step` for Chinese completion text. Refresh
+  `steps.rs` in source copies and rebuild Tailwind.
 - Skeleton stays visible on muted backgrounds with a translucent
   `bg-muted-foreground/20` fill. Refresh `skeleton.rs` in source
   copies and rebuild Tailwind. Use `class: "bg-accent"` for the

@@ -2539,6 +2539,9 @@
   .px-\[4cqi\] {
     padding-inline: 4cqi;
   }
+  .px-\[min\(5\%\,0\.5rem\)\] {
+    padding-inline: min(5%, 0.5rem);
+  }
   .py-0 {
     padding-block: 0px;
   }
@@ -3315,6 +3318,9 @@
   .group-data-highlighted\:block:is(:where(.group)[data-highlighted] *) {
     display: block;
   }
+  .group-data-\[orientation\=horizontal\]\/steps\:max-w-4\/5:is(:where(.group\/steps)[data-orientation="horizontal"] *) {
+    max-width: calc(4 / 5 * 100%);
+  }
   .group-data-\[orientation\=horizontal\]\/timeline\:col-start-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
     grid-column-start: 1;
   }
@@ -3410,8 +3416,8 @@
   .group-data-\[orientation\=vertical\]\/steps\:pb-6:is(:where(.group\/steps)[data-orientation="vertical"] *) {
     padding-bottom: calc(var(--spacing) * 6);
   }
-  .group-data-\[orientation\=vertical\]\/steps\:text-left:is(:where(.group\/steps)[data-orientation="vertical"] *) {
-    text-align: left;
+  .group-data-\[orientation\=vertical\]\/steps\:text-start:is(:where(.group\/steps)[data-orientation="vertical"] *) {
+    text-align: start;
   }
   .peer-empty\:inline:is(:where(.peer):empty ~ *) {
     display: inline;

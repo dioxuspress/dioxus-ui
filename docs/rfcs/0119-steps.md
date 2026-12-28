@@ -47,3 +47,19 @@ directions, both languages, normal and double text, keyboard navigation,
 disabled boundaries and Touch. Test the copied code in both install
 modes under strict CSP, including the published 0.11.0 versions.
 Repeat the optimized site survey and record any remaining overflow.
+
+## Isolated component
+
+Render a four-step list in both orientations with only `steps`
+enabled. Use one long unbroken word, one Chinese completion and
+a current step. Measure at 206, 262 and 600 px, at 16 and 32 px
+root size, in both directions. At the narrowest size, limiting
+width alone gave a 41 by 44 px oval because the line box plus
+borders exceeded the circle. Single line height on the number
+kept it square in Chrome 159 and WebKit 26.5. The vertical
+indicators kept their full two rem width.
+
+For the same SSR app, `dxui init --crate --scoped` included only
+`density.rs` and `steps.rs`. Minified Tailwind CSS at gzip level 9
+fell from 16,651 to 4,239 bytes. Computed styles matched the full
+scan on all 36 elements on both default and raised surfaces.
