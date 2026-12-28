@@ -322,7 +322,7 @@ day on one line, with time on a separate line when needed. At double
 text the Calendar page width fell from 523 to 320 px and Date Time
 Picker from 473 to 320 px.
 
-### Next candidate for M267
+### M267 baseline
 
 Check the three Chart examples at 320 px. At normal size each fits
 in 262 px. At double text, the donut is 384 px wide in 206 px and
@@ -338,17 +338,42 @@ month names and units in both languages. Check both keyboard and
 touch, changing languages after choosing a month, the labels on
 the SVGs and readability of the total inside the donut.
 
+## Chart labels and reflow
+
+[M267](rfcs/0122-charts.md) pairs desktop and mobile values by
+month. Each selected reading matches its two rows, including after a
+language change. The donut moves its total below the ring when the
+center is too small. Both languages now fit 320 px at double text.
+
+### Next candidate for M268
+
+Check Color Picker and Number Input at 320 px. With normal text,
+both fit. At double text in Touch, Color Picker expands the page
+to 524 px in Chrome 159 and 526 px in WebKit 26.5. Setting the two
+outer grids to `minmax(0, 1fr)` brings the page back to 320 px but
+the 206 px preview still needs 241 px. The field for `#2563EB` has
+88 px for a value that needs 101 or 106 px. Check the whole hex
+value, including the leading hash, and the preset hit areas. Compare
+preview with commit, including a short hex value and invalid input.
+
+The English Number Input page needs 484 px at double text. The
+cart example fits its 206 px. The reference paragraph about `value`
+and `step` needs 452 px in 256 px. Allowing that paragraph to wrap
+anywhere brings the document to 320 px in both browsers. Check
+the two labels, distinct names for the step buttons, keyboard
+bounds and decimal steps. Try switching language mid-edit on both
+pages. Keep the published 0.11.0 example installation checks.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 22 component pages
+after each group. At 320 px and 200% root text, 21 component pages
 still exceed the viewport in both languages. Five more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | ≥500 px | Chart |
 | Both | 400–499 px | Color Picker, Stat, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–484 px | Number Input, Button Group, Switch, Data Table, Checkbox |

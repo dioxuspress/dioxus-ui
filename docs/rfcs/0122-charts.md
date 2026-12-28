@@ -64,4 +64,72 @@ the start and values at the end in LTR and RTL.
 `cargo test -p dioxus-shadcn --no-default-features --features chart --lib chart::tests`
 first failed on the missing wrap rule, with nine other tests passing.
 All ten now pass, including the missing row and class override checks.
-The donut still needs its own size limit.
+At this point the donut still needed its own size limit.
+
+## Example results
+
+The earlier layout failed the pressed-state check on January.
+The Dashboard table read 0 through 5 instead of January to June.
+Each month now has a button with `aria-pressed`. Enter and Space
+update the selected pair and the live reading. The selection
+survives changing language. Clearing it removes the reading and
+marker while leaving the ten rows available. The dashboard uses
+English months and amounts from $18k through $36k.
+
+Render title and description inside the SVG. Use the same sample
+values in both locales. The examples show 32,000 sessions as
+`32k` in English and `3.2万` in Chinese. The revenue example uses
+USD, consistent with the dashboard. The donut computes the total
+from the slices. The center label fits inside the ring at 11em
+and moves below it when the chart is narrower.
+
+Page width alone missed several issues. At 200% text the first
+Chinese source label left just 54 px for 4200 and its final digit
+wrapped. The shorter label `直接` fits alongside both values.
+With a wider font the English names still competed with the
+values. Adding 0.12em of letter spacing reproduced split numbers
+with the default font. Restoring normal word wrapping in data
+cells fixed English but still allowed Chinese line breaks before
+`月` and `万`. Use `wrap-anywhere` for long labels and
+`[&_td]:whitespace-nowrap` for the short months and amounts in
+these three examples. Keep the general table able to wrap raw
+numbers and other unbounded strings.
+
+The extended check also caught a caption overflow in Chromium 149.
+With 200% text and 0.12em spacing the original Chinese revenue
+caption needed 215 px. Changing it to `月收入（美元）` kept the
+month and currency and brought the table back to 206 px.
+
+## Verification
+
+Use `npm run verify:site -- --navigation --webkit-search` for
+layout, touch and keyboard checks. Follow the [Chart checks](../quality-gates.md)
+for clipboard installs. The full site run also checks the dashboard.
+
+At 320 px, repeat all five selections in English and Chinese with
+Compact, Default and Touch at 16, 20, 24, 28 and 32 px root size.
+Chrome 159 and WebKit 26.5 each passed 150 selections, including
+50 simulated taps. Both bars stayed inside the selection marker.
+The reading stayed below the plot and the total stayed inside
+the hole or below the donut. All 20 table rows remained visible.
+Changing to Verdana at double size wrapped some English series
+names and kept all values on one line.
+
+Both pages passed eight axe and text contrast checks across
+English and Chinese, light and dark. The 102-page width survey
+changed only Chart, from 500 px to 320 px in both languages and
+both engines. See the [remaining pages](../roadmap.md#recheck-at-double-text-size).
+The optimized site's CSS, JS and WASM total 1,649,593 bytes
+at gzip level 9, up 4,685 bytes including the examples and docs.
+This measurement is for the docs site. The line and donut
+examples still require only `chart`. The bar example also uses
+`button`. No physical device, native WebView, Firefox or screen
+reader was tested.
+
+The three examples ran in isolated Web apps with strict CSP in
+both local installation modes. The same three Chinese examples,
+copied from optimized Pages, passed with the published 0.11.0
+crate and CLI. The published packages retain their earlier table
+defaults. The updated Dashboard source also passed its standalone
+local copy test, including all six month names and amounts. Refresh
+the dashboard block separately if you copied that example.

@@ -888,6 +888,18 @@ changes. Run
 and repeat with `--copy`. The wheel examples check width, selected
 text and vertical alignment at double size.
 
+On Chart, run `npm run verify:site -- --navigation --webkit-search`.
+Check all three SVG names, months, units and the ten grouped values
+against the keyboard selection. Switch languages with May selected.
+At 320 px and both text sizes, tap a month and check that numbers
+stay on one line, the total clears the donut and no reading covers
+the bars. At double size, add 0.12em of letter spacing to the
+tables. Allow long names to wrap. Confirm the six months and dollar
+amounts in Dashboard.
+Run
+`npm run verify:example-installs -- --run chart_revenue chart_traffic chart_bar`
+and repeat with `--copy`, adding `dashboard` to the copy run.
+
 On Steps, run `npm run verify:site -- --webkit-search`. Check all
 three previews at 320 px with normal and double text, English and
 Chinese, LTR and RTL. Measure the numbers, stage names, hit areas

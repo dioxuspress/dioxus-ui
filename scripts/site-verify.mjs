@@ -802,6 +802,114 @@ async function checkWheelPositions(page) {
   }
 }
 
+async function checkChartLayout(page) {
+  await page.setViewportSize({ width: 320, height: 680 });
+  for (const lang of ["en", "zh"]) {
+    const article = await visit(page, "/components/chart?lang=" + lang);
+    const previews = article.locator("[data-site-example-preview]");
+    await expect(previews.getByRole("table")).toHaveCount(3);
+    await checkTouchTargets(article, 6, "button");
+    for (const size of ["100%", "200%"]) {
+      const fits = await previews.evaluateAll((nodes, size) => {
+        document.documentElement.style.fontSize = size;
+        return nodes.map((node) => {
+          const svg = node.querySelector("svg").getBoundingClientRect();
+          const total = node.querySelector("[data-chart-total]");
+          if (total) {
+            const text = document.createRange();
+            text.selectNodeContents(total);
+            const { left, right, top, bottom } = text.getBoundingClientRect();
+            const dx = Math.max(right - svg.left, svg.right - left) - svg.width / 2;
+            const dy = Math.max(bottom - svg.top, svg.bottom - top) - svg.height / 2;
+            if (size === "100%" ? Math.hypot(dx, dy) > svg.width * 0.3 : top < svg.bottom) return false;
+          }
+          const tip = node.querySelector('[data-visible="true"]');
+          if (tip && tip.getBoundingClientRect().top < svg.bottom - 1) return false;
+          return svg.width > 0 && node.scrollWidth <= node.clientWidth &&
+            [...node.querySelectorAll("td, th, button, [role=status] span")].every((cell) => {
+              const range = document.createRange();
+              range.selectNodeContents(cell);
+              return (cell.tagName === "TH" || range.getClientRects().length === 1) &&
+                cell.scrollWidth <= cell.clientWidth + 1 && cell.clientWidth > 0;
+            });
+        });
+      }, size);
+      assert.deepEqual(fits, [true, true, true], "Revenue, traffic and sessions " + [lang, size]);
+      if (size === "200%") {
+        // Longer names can wrap. Keep the short months and values intact.
+        const intact = await previews.locator("table").evaluateAll((tables) => tables.every((table) => {
+          table.style.letterSpacing = "0.12em";
+          const fits = table.scrollWidth <= table.closest("[data-site-example-preview]").clientWidth &&
+            [...table.querySelectorAll("td")].every((cell) => {
+              const text = document.createRange();
+              text.selectNodeContents(cell);
+              return text.getClientRects().length === 1;
+            });
+          table.style.letterSpacing = "";
+          return fits;
+        }));
+        assert.ok(intact, "Keep numbers intact with extra letter spacing");
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const month = previews.getByRole("button").nth(size === "100%" ? 0 : 4);
+      await month.tap();
+      await expect(month).toHaveAttribute("aria-pressed", "true");
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+}
+
+async function checkChartLanguage(page) {
+  await page.setViewportSize(viewport);
+  const article = await visit(page, "/components/chart?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const tables = previews.getByRole("table");
+  const buttons = previews.getByRole("button");
+  const pressed = buttons.and(page.locator('[aria-pressed="true"]'));
+  const tip = previews.getByRole("status");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  for (const zh of [false, true]) {
+    const months = zh ? ["1月", "2月", "3月", "4月", "5月"] : ["Jan", "Feb", "Mar", "Apr", "May"];
+    const labels = zh ? ["月收入", "访问来源", "每月会话数"] : ["Revenue", "Traffic sources", "Monthly sessions"];
+    const images = previews.getByRole("img");
+    for (const [index, label] of labels.entries()) {
+      await expect(images.nth(index)).toHaveAccessibleName(new RegExp("^" + label + " .+"));
+    }
+    const amount = (n) => zh ? n / 10 + "万" : n + "k";
+    await expect(tables.first().locator("td:first-of-type")).toHaveText(months);
+    await expect(tables.first().locator("td:last-of-type")).toHaveText([12, 18, 15, 24, 22].map(amount));
+    await expect(previews.locator("[data-chart-total]")).toContainText("10200");
+    await expect(tables.nth(1).locator("th")).toHaveText(zh
+      ? ["直接", "搜索", "社交", "邮件", "其他"] : ["Direct", "Search", "Social", "Email", "Other"]);
+    await expect(tables.nth(1).locator("td:last-of-type")).toHaveText(["4200", "3100", "1600", "900", "400"]);
+    await expect(pressed).toHaveText(zh ? "5月" : "Apr");
+    await expect(tables.last().locator("tr")).toHaveCount(10);
+    for (const [i, month] of months.entries()) {
+      const button = buttons.nth(i);
+      await button.press(i % 2 ? "Space" : "Enter");
+      await expect(button).toBeFocused();
+      await expect(pressed).toHaveText(month);
+      await expect(tip).toContainText(month);
+      const series = zh ? ["桌面端", "移动端"] : ["Desktop", "Mobile"];
+      const values = [[18, 26, 21, 32, 29][i], [11, 15, 19, 24, 22][i]];
+      for (const [j, name] of series.entries()) {
+        const row = tables.last().locator("tr").nth(2 * i + j);
+        await expect(row.locator("th,td")).toHaveText([name, month, amount(values[j])]);
+        await expect(tip).toContainText(name + " " + amount(values[j]));
+      }
+      const bounds = await tip.boundingBox();
+      const plot = await images.last().boundingBox();
+      assert.ok(bounds.y >= plot.y + plot.height - 1, "Keep selected values clear of the bars");
+    }
+    await toggle.click();
+  }
+  await expect(pressed).toHaveText("May");
+  await buttons.last().press("Space");
+  await expect(pressed).toHaveCount(0);
+  await expect(tip).toHaveText("");
+  await expect(tables.last().locator("tr")).toHaveCount(10);
+}
+
 async function checkStepsLayout(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   for (const lang of ["en", "zh"]) {
@@ -1719,6 +1827,8 @@ async function checkSearch(browser) {
   await checkTreeTargets(page);
   await checkSkeletonLayout(page);
   await checkStepsLayout(page);
+  await checkChartLayout(page);
+  await checkChartLanguage(page);
   await checkMonthReflow(page);
   await checkWheelPositions(page);
   await page.setViewportSize({ width: 320, height: 480 });
@@ -4910,6 +5020,9 @@ async function run() {
     await expect(pricing.getByRole("region", { name: "Team", exact: true })).toContainText("$290/year");
     await visit(page, "/blocks/dashboard");
     const dashboard = page.locator("main [data-site-block-preview]");
+    const revenue = dashboard.getByRole("table", { name: "Revenue by month" });
+    await expect(revenue.locator("td:first-of-type")).toHaveText(["Jan", "Feb", "Mar", "Apr", "May", "Jun"]);
+    await expect(revenue.locator("td:last-of-type")).toHaveText(["$18k", "$22k", "$19k", "$27k", "$31k", "$36k"]);
     // The chart's fallback table also has rows; the orders table has a Customer column.
     const orderRows = () => dashboard.locator("table", { hasText: "Customer" }).locator("tbody tr");
     const firstOrder = () => orderRows().first();

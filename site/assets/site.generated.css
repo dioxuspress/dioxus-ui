@@ -2443,6 +2443,9 @@
   .fill-foreground {
     fill: var(--foreground);
   }
+  .fill-muted {
+    fill: var(--muted);
+  }
   .fill-none {
     fill: none;
   }
@@ -4425,12 +4428,6 @@
     }
   }
   @media (width < 40rem) {
-    .max-sm\:static {
-      position: static;
-    }
-    .max-sm\:mt-2 {
-      margin-top: calc(var(--spacing) * 2);
-    }
     .max-sm\:gap-2 {
       gap: calc(var(--spacing) * 2);
     }
@@ -4792,6 +4789,14 @@
       max-width: 8.5rem;
     }
   }
+  @container (width >= 11em) {
+    .\@\[11em\]\:absolute {
+      position: absolute;
+    }
+    .\@\[11em\]\:inset-0 {
+      inset: 0px;
+    }
+  }
   @container (width >= 12em) {
     .\@\[12em\]\:gap-3 {
       gap: calc(var(--spacing) * 3);
@@ -4806,6 +4811,9 @@
   @container (width >= 13em) {
     .\@\[13em\]\:block {
       display: block;
+    }
+    .\@\[13em\]\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   @container (width >= 15em) {
@@ -4854,6 +4862,11 @@
     }
     .\@\[24em\]\:items-center {
       align-items: center;
+    }
+  }
+  @container (width >= 26em) {
+    .\@\[26em\]\:grid-cols-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
   }
   @container (width >= 28em) {
@@ -5192,6 +5205,9 @@
   }
   .\[\&_td\]\:py-2 td {
     padding-block: calc(var(--spacing) * 2);
+  }
+  .\[\&_td\]\:whitespace-nowrap td {
+    white-space: nowrap;
   }
   .\[\&_th\]\:border-b th {
     border-bottom-style: var(--tw-border-style);

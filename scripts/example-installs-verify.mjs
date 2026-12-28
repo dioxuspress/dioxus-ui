@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = ["dialog_form", "skeleton_card", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
+          const touch = ["chart_bar", "dialog_form", "skeleton_card", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "rating", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar", "tree",
@@ -224,6 +224,9 @@ async function runApp(cwd, module, features, recipe) {
         assert.deepEqual(await accessibilityViolations(page), []);
       }
       if (module === "dashboard") {
+        const table = page.getByRole("table", { name: "Revenue by month" });
+        await expect(table.locator("td:first-of-type")).toHaveText(["Jan", "Feb", "Mar", "Apr", "May", "Jun"]);
+        await expect(table.locator("td:last-of-type")).toHaveText(["$18k", "$22k", "$19k", "$27k", "$31k", "$36k"]);
         const terms = page.locator("main dl dt");
         await expect(terms).toHaveCount(4);
         const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
@@ -342,6 +345,28 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (["chart_revenue", "chart_traffic", "chart_bar"].includes(module)) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const table = page.getByRole("table");
+      const notes = { chart_revenue: /^月收入 /, chart_traffic: /^访问来源 /, chart_bar: /^每月会话数 / };
+      await expect(page.getByRole("img")).toHaveAccessibleName(notes[module]);
+      if (module === "chart_bar") {
+        const may = page.getByRole("button", { name: "5月" });
+        assert.deepEqual((await may.evaluate(hitGrid)).misses, []);
+        await may.press("Space");
+        await expect(may).toHaveAttribute("aria-pressed", "true");
+        await expect(page.getByRole("status")).toContainText("移动端 2.2万");
+        await expect(table.locator("tr").last().locator("th,td")).toHaveText(["移动端", "5月", "2.2万"]);
+        await page.getByRole("button", { name: "清除" }).press("Enter");
+        await expect(page.getByRole("status")).toHaveText("");
+      } else if (module === "chart_revenue") {
+        await expect(table.locator("tr").first().locator("th,td")).toHaveText(["收入", "1月", "1.2万"]);
+      } else {
+        await expect(page.locator("[data-chart-total]")).toContainText("10200");
+        await expect(table.locator("tr").first().locator("th,td")).toHaveText(["直接", "41%", "4200"]);
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (["steps_checkout", "steps_descriptions", "steps_clickable"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 568 });
       const current = page.locator('li[aria-current="step"]');

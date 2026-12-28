@@ -242,9 +242,9 @@ examples! {
   swap_icons => SwapIconsDemo, "swap", "Icons and text";
   dock_phone => DockPhoneDemo, "dock", "Phone tabs";
   fab_speed_dial => FabSpeedDialDemo, "fab", "Speed dial";
-  chart_revenue => ChartRevenueDemo, "chart", "Area and line";
-  chart_traffic => ChartTrafficDemo, "chart", "Donut";
-  chart_bar => ChartBarDemo, "chart", "Bar chart with tooltip", ["button"];
+  chart_revenue => ChartRevenueDemo(zh), "chart", "Area and line";
+  chart_traffic => ChartTrafficDemo(zh), "chart", "Donut";
+  chart_bar => ChartBarDemo(zh), "chart", "Bar chart with tooltip", ["button"];
   data_table_users => DataTableUsersDemo(zh), "data-table", "Filter, sort, and select", ["checkbox", "input"];
   data_table_states => DataTableStatesDemo(zh), "data-table", "Pagination and states", ["button"];
   empty_projects => EmptyProjectsDemo(zh), "empty", "No projects", ["button"];
