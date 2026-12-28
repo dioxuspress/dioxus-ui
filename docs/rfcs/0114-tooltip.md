@@ -41,7 +41,7 @@ and let the controls wrap. Keep a visible manual copy path.
 
     [Copy link]   selectable address and live result
     [Top] [Right] [Bottom] [Left]   border preview
-    [Bold B] [Italic I] [Underline U] [Code M]
+    [Bold B] [Italic I] [Underline U] [Mono M]
                  live type specimen
 
 Buttons toggle individual borders or text styles. Put keycaps
@@ -75,3 +75,70 @@ The test also substitutes a 240-character word, checks the actual
 side against the button bounds, and verifies Escape, cancellation,
 composition and immediate blur. Recheck Hover Card after changes
 to the shared focus handler. These are Web and SSR results.
+
+## Example results
+
+Before the change, the first click showed “Copied 1 times” while
+the clipboard still read `pending`. `checkTooltipLanguage` failed on
+the missing URL. The new demo writes the canonical Tooltip URL.
+Chromium verified the actual clipboard, read-only fallback after
+denial, unchanged clipboard on failure and successful retry.
+The binding is confined to this example and its Web manifest.
+
+Button presses now change individual borders. The four letter
+keys and clicks update a text sample. The scope of these shortcuts
+is the formatting group. Switching languages preserves the current
+style, borders and copy result. At 200% text a first draft of the
+border preview needed 224 px inside a 206 px area. An explicit
+single grid column lets the preview shrink. The site check now
+compares scroll and client widths at that size.
+
+Chrome 159 and WebKit 26.5 each passed 48 combinations of width,
+language, direction and text size. Each run checked 162 open
+tooltips and 64 simulated taps. Chromium passed 216 Touch layouts
+across the three examples, two languages and 36 theme settings,
+plus 30 axe scans across light, dark and Nord. This excludes
+physical devices, native WebViews, screen readers and Firefox.
+
+In separate server-rendered apps, compare `dxui init --crate`
+with `dxui init --crate --scoped` using the Chinese examples.
+Expose hidden panels, check computed styles with default and
+raised surfaces, minify CSS and compress at gzip level nine.
+
+| Example | Enabled features | Full CSS (bytes) | Scoped CSS (bytes) | Elements matched |
+| --- | --- | ---: | ---: | ---: |
+| Copy link | `tooltip` | 16,648 | 4,224 | 9 |
+| Four sides | `tooltip,button` | 16,707 | 5,426 | 18 |
+| Shortcuts | `tooltip,button,kbd` | 16,627 | 5,524 | 23 |
+
+Across all 182 site examples, unchanged English bodies fell from
+100 to 97 and unchanged control strings appeared in 76 previews,
+down from 79. These counts include names and sample data.
+The optimized site's CSS, JavaScript and WebAssembly together
+grew from 1,618,155 to 1,626,043 bytes at gzip level nine.
+
+Run `npm run verify:example-installs -- --run tooltip_basic tooltip_sides tooltip_shortcut`
+and repeat with `--copy`. Both checked English and Chinese clipboard
+content, built three isolated Web apps and passed under strict CSP.
+The same six Chinese recipes from the optimized site also passed
+with the published 0.11.0 crate and CLI. Existing 0.11.0 apps need
+the development component changes for the new placement and focus
+behavior.
+
+## Follow-up on anchored dismissal
+
+The full navigation run also caught a timing issue on the File
+actions menu. Click the button twice. Both engines ignore a second
+press between `aria-expanded=true` and the first placement. A press
+one frame later works. Only Context Menu uses point placement.
+Register its outside press listener before waiting for a frame and
+clean it up on early exit. Exercise both timings, including the
+existing right-click and touch cases.
+
+As a stress case, replace the Right tooltip with a 1,200-character
+word at 320 × 380. Chrome allows Tab to focus the 162 px scroll area.
+Escape then drops focus to the document body. WebKit tabs directly
+to Bottom. An explicit negative tabindex skips the scroll area in
+Chrome but fails the axe keyboard access check. Preserve native
+scrolling. Return focus to the trigger on actual dismissal from
+inside a tooltip, without reopening it or moving outside focus.

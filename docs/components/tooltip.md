@@ -72,6 +72,17 @@ open; `on_open_change` hears every change in both modes.
 
 The Web renderer is covered by `npm run verify:runtime-interactions`.
 
+## Try the examples
+
+Copy link writes the Tooltip guide URL. If clipboard access fails,
+select the address in the read-only field. In Four sides, press a
+button to switch that border between dashed and solid. The tooltip
+can move to fit the screen without changing which border you edit.
+
+Focus a formatting button and try `B` for bold, `I` for italic,
+`U` for underline and `M` for monospace. Press the same key again
+to remove that style. The shortcuts work only within the group.
+
 ## Accessibility Notes
 
 Tooltips open on hover and keyboard focus. Do not put essential interactive

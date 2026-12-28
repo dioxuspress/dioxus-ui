@@ -618,6 +618,9 @@ async function checkTooltipPanel(page) {
   }
   await page.setViewportSize({ width: 320, height: 380 });
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  for (const preview of await article.locator("[data-site-example-preview]").all()) {
+    assert.ok(await preview.evaluate((el) => el.scrollWidth <= el.clientWidth), "Tooltip preview must fit at 200% text");
+  }
   for (const trigger of await buttons.all()) {
     await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await trigger.focus();
@@ -2600,6 +2603,77 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkTooltipLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/tooltip?lang=en");
+  const preview = (name) => article.locator(`[data-example-module="tooltip_${name}"] [data-site-example-preview]`);
+  const basic = preview("basic");
+  const copy = basic.getByRole("button");
+  const url = "https://ui.dioxuspress.dev/components/tooltip";
+  await expect(copy).toHaveAccessibleName("Copy link");
+  await expect(basic.locator("code")).toHaveText(url);
+  await checkTouchTargets(article, 9, "button");
+  const chromium = page.context().browser().browserType() !== webkit;
+  if (chromium) {
+    await page.evaluate(() => navigator.clipboard.writeText("pending"));
+    await copy.press("Enter");
+    await expect(basic.getByRole("status")).toContainText("Copied");
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(url);
+  }
+  const sides = preview("sides");
+  const right = sides.getByRole("button").nth(1);
+  const border = sides.getByRole("img");
+  await expect(border).toHaveCSS("border-right-style", "dashed");
+  await right.press("Space");
+  await expect(border).toHaveCSS("border-right-style", "solid");
+  const tools = preview("shortcut");
+  const sample = tools.locator("p").last();
+  const bold = tools.locator('[aria-keyshortcuts="B"]');
+  await expect(bold).toHaveAccessibleName("Bold");
+  await expect(tools.locator("kbd")).toHaveText(["B", "I", "U", "M"]);
+  await bold.press("b");
+  await expect(sample).toHaveCSS("font-weight", "700");
+  for (const guard of [{ isComposing: true }, { repeat: true }, { ctrlKey: true }, { metaKey: true }]) {
+    await bold.dispatchEvent("keydown", { key: "b", ...guard });
+    await expect(bold).toHaveAttribute("aria-pressed", "true");
+  }
+  await right.press("b");
+  await expect(bold).toHaveAttribute("aria-pressed", "true");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(copy).toHaveAccessibleName("复制链接");
+  await expect(right).toHaveAccessibleName("右侧");
+  await expect(right).toHaveAttribute("aria-pressed", "true");
+  await expect(border).toHaveCSS("border-right-style", "solid");
+  await expect(bold).toHaveAccessibleName("加粗");
+  await expect(sample).toHaveText("文字预览");
+  await expect(sample).toHaveCSS("font-weight", "700");
+  await checkTouchTargets(article, 9, "button");
+  await bold.press("i");
+  await expect(sample).toHaveCSS("font-style", "italic");
+  await bold.press("u");
+  await expect(sample).toHaveCSS("text-decoration-line", "underline");
+  await bold.press("m");
+  await expect(sample).toHaveCSS("font-family", /mono/i);
+  await bold.click();
+  await expect(bold).toHaveAttribute("aria-pressed", "false");
+  if (chromium) {
+    await expect(basic.getByRole("status")).toContainText("已复制");
+    await page.evaluate(() => navigator.clipboard.writeText("unchanged"));
+    await page.context().clearPermissions();
+    await page.context().grantPermissions(["clipboard-read"]);
+    try {
+      await copy.click();
+      await expect(basic.getByRole("status")).toContainText("手动复制");
+      await expect(basic.getByRole("textbox", { name: "文档地址" })).toHaveValue(url);
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("unchanged");
+    } finally {
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    }
+    await copy.click();
+    await expect(basic.getByRole("status")).toContainText("已复制");
+  }
+}
+
 async function checkHoverCardLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/hover-card?lang=en");
@@ -3918,6 +3992,7 @@ async function run() {
       await checkMenubarLanguage(navigation);
       await checkContextMenuLanguage(navigation);
       await checkPopoverLanguage(navigation);
+      await checkTooltipLanguage(navigation);
       await checkHoverCardLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);

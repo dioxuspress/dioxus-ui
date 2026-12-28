@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = module === "dialog_form" || [
+          const touch = ["dialog_form", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar",
@@ -342,6 +342,29 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "tooltip_basic") {
+      const copy = page.getByRole("button", { name: "复制链接" });
+      const url = "https://ui.dioxuspress.dev/components/tooltip";
+      await expect(page.locator("code")).toHaveText(url);
+      await page.evaluate(() => navigator.clipboard.writeText("pending"));
+      await copy.press("Enter");
+      await expect(page.getByRole("status")).toContainText("已复制");
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(url);
+    } else if (module === "tooltip_sides") {
+      const right = page.getByRole("button", { name: "右侧" });
+      await right.focus();
+      await expect(page.getByRole("tooltip")).toHaveText("切换右边框");
+      await page.keyboard.press("Escape");
+      await right.press("Space");
+      await expect(right).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByRole("img")).toHaveCSS("border-right-style", "solid");
+    } else if (module === "tooltip_shortcut") {
+      const bold = page.getByRole("button", { name: "加粗" });
+      await expect(bold).toHaveAttribute("aria-keyshortcuts", "B");
+      await bold.press("b");
+      await expect(page.getByText("文字预览")).toHaveCSS("font-weight", "700");
+      await page.getByRole("button", { name: "斜体" }).click();
+      await expect(page.getByText("文字预览")).toHaveCSS("font-style", "italic");
     } else if (module === "hover_card_profile") {
       await page.setViewportSize({ width: 320, height: 380 });
       const link = page.getByRole("link", { name: "@dioxus" });

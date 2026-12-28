@@ -1474,6 +1474,9 @@
   .place-items-stretch {
     place-items: stretch;
   }
+  .content-center {
+    align-content: center;
+  }
   .content-start {
     align-content: flex-start;
   }
@@ -1935,14 +1938,14 @@
   .border-muted-foreground {
     border-color: var(--muted-foreground);
   }
+  .border-muted-foreground\/50 {
+    border-color: var(--muted-foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--muted-foreground) 50%, transparent);
+    }
+  }
   .border-primary {
     border-color: var(--primary);
-  }
-  .border-primary-foreground\/30 {
-    border-color: var(--primary-foreground);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--primary-foreground) 30%, transparent);
-    }
   }
   .border-primary\/20 {
     border-color: var(--primary);
@@ -2010,11 +2013,23 @@
   .border-t-foreground {
     border-top-color: var(--foreground);
   }
+  .border-t-primary {
+    border-top-color: var(--primary);
+  }
   .border-t-transparent {
     border-top-color: transparent;
   }
+  .border-r-primary {
+    border-right-color: var(--primary);
+  }
+  .border-b-primary {
+    border-bottom-color: var(--primary);
+  }
   .border-b-transparent {
     border-bottom-color: transparent;
+  }
+  .border-l-primary {
+    border-left-color: var(--primary);
   }
   .border-l-transparent {
     border-left-color: transparent;
@@ -2192,12 +2207,6 @@
   }
   .bg-primary-foreground {
     background-color: var(--primary-foreground);
-  }
-  .bg-primary-foreground\/15 {
-    background-color: var(--primary-foreground);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--primary-foreground) 15%, transparent);
-    }
   }
   .bg-primary-foreground\/20 {
     background-color: var(--primary-foreground);
@@ -2762,6 +2771,9 @@
   .tracking-wider {
     --tw-tracking: var(--tracking-wider);
     letter-spacing: var(--tracking-wider);
+  }
+  .text-balance {
+    text-wrap: balance;
   }
   .\[overflow-wrap\:anywhere\] {
     overflow-wrap: anywhere;

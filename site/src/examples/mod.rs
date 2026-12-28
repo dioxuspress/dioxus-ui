@@ -173,9 +173,9 @@ examples! {
   popover_filter => PopoverFilterDemo(zh), "popover", "Filter panel", ["badge", "button", "checkbox", "label"];
   sheet_side => SheetSideDemo(zh), "sheet", "Sides", ["button"];
   sheet_filter => SheetFilterDemo(zh), "sheet", "Filter drawer", ["badge", "button", "input", "label", "switch"];
-  tooltip_basic => TooltipBasicDemo, "tooltip", "Tooltip";
-  tooltip_sides => TooltipSidesDemo, "tooltip", "Four sides", ["button"];
-  tooltip_shortcut => TooltipShortcutDemo, "tooltip", "With keyboard shortcut", ["button", "kbd"];
+  tooltip_basic => TooltipBasicDemo(zh), "tooltip", "Tooltip", web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
+  tooltip_sides => TooltipSidesDemo(zh), "tooltip", "Four sides", ["button"];
+  tooltip_shortcut => TooltipShortcutDemo(zh), "tooltip", "With keyboard shortcut", ["button", "kbd"];
   breadcrumb_basic => BreadcrumbBasicDemo, "breadcrumb", "Collapsed path";
   breadcrumb_custom => BreadcrumbCustomDemo, "breadcrumb", "Icons and custom separators", ["badge"];
   navigation_menu_basic => NavigationMenuBasicDemo, "navigation-menu", "Product menu";

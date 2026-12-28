@@ -181,18 +181,22 @@ in view. Hover or focus the link, then try Project details on a
 touchscreen. The same bilingual description works without a
 second component feature. The first tap on the link navigates.
 
-### Next candidate for M259
+## Tooltip
 
-Open Tooltip at 320 × 380 and focus Right or Left at 200% text.
-In Chrome 159 and WebKit 26.5 the tooltip stretches from x = 49
-to 320 and covers the button center. Top and Bottom keep the
-button visible. Check a vertical fallback, Escape and touch input.
+[M259](rfcs/0114-tooltip.md) keeps a narrow tooltip clear of its
+button and preserves existing descriptions. Try copying the guide
+link, changing the borders or using B, I, U and M while a formatting
+button has focus. The keycaps stay visible without hover.
 
-The three Chinese previews still show English controls. Copy
-link is 38 px tall and increments a counter without writing to
-the clipboard. The last example shows keyboard shortcuts and
-reports the clicked label. Check what each action actually does
-and whether keyboard users can discover it without hovering.
+### Next candidate for M260
+
+Open Breadcrumb in Chinese at 320 px. The two examples show six
+links, each pointing to a fragment without a matching destination.
+In Chrome 159 and WebKit 26.5 their heights are 20 px at normal
+size. The three navigation labels remain in English. Check real
+destinations, language, the current page, long path segments,
+separators at line breaks and touch targets. Keep the two examples
+useful when copied into an empty app.
 
 ## Fields and themes
 

@@ -860,6 +860,12 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+In Tooltip, read the copied guide URL, deny write permission,
+verify the read-only fallback and retry. Toggle the right border.
+Try B, I, U and M within the formatting group and B outside it.
+Check language changes, composition, repeat and modifiers.
+Run `npm run verify:example-installs -- --run tooltip_basic tooltip_sides tooltip_shortcut`
+and repeat with `--copy`.
 In Hover Card, compare the floating description with Project
 details. Keep the native disclosure open while switching languages.
 Check both touch targets and the link destination.
