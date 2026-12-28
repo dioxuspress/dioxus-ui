@@ -252,7 +252,7 @@ use only `skeleton`. All three include motion overrides for 0.11.0.
 On a muted background, the old fill disappears in all 33 presets.
 Use `bg-muted-foreground/20` on 0.11.0 to get the new default.
 
-### Next candidate for M264
+### M264 baseline
 
 Start with Steps. At 320 px and 200% root text the document reaches
 541 px in Chrome 159 and WebKit 26.5. In a 206 px column, checkout,
@@ -267,17 +267,43 @@ width to 320 px but left two previews wider than their columns.
 With wrapping actions and the existing vertical orientation, all
 three fit. Measure each preview as well as the page.
 
+## Steps
+
+[M264](rfcs/0119-steps.md) keeps four numbers in one row and
+shows the current checkout label below them in tight columns.
+The milestone descriptions and onboarding buttons stack vertically.
+Switch language after choosing a stage. The selection persists
+and keyboard focus stays on Back or Next at either end of the list.
+
+### Next candidate for M265
+
+Start with the shared Calendar wheel. At 320 px and double text
+size, select 2027 using ArrowDown in the year column. Chrome 159
+and WebKit 26.5 show 2007 through 2013. The year, month and day
+centers for October 15, 2026 miss the selection line by 1,072,
+208 and 368 px. The minute in DateTimeWheel misses by 880 px.
+All eleven columns align at 16 px. The translation assumes 32 px
+rows and a 192 px column while both dimensions use rem.
+
+In both browsers a temporary change anchored the stack halfway
+down the column and translated it by the fraction of its own height
+up to the selected row's center. All eleven columns aligned at both
+sizes, with 5 px spacing and with a 152 px column. Test empty lists,
+month lengths, swipes and keyboard selection too. Check the page
+width separately. The Calendar document still needs 523 px at
+double text size. The two previews have 206 px each.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 25 component pages
+after each group. At 320 px and 200% root text, 24 component pages
 still exceed the viewport in both languages. Five more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | ≥500 px | Steps, Calendar, Chart |
+| Both | ≥500 px | Calendar, Chart |
 | Both | 400–499 px | Color Picker, Stat, Date Time Picker, Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–484 px | Number Input, Button Group, Switch, Data Table, Checkbox |

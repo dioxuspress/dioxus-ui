@@ -642,6 +642,49 @@ async function checkTreeNavigation(page) {
   await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
 }
 
+async function checkStepsLayout(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const lang of ["en", "zh"]) {
+    const article = await visit(page, "/components/steps?lang=" + lang);
+    const previews = article.locator("[data-site-example-preview]");
+    await expect(previews.locator("ol")).toHaveCount(4);
+    await checkTouchTargets(article, 3, "ol button");
+    for (const size of ["100%", "200%"]) {
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      for (const dir of ["ltr", "rtl"]) {
+        const fits = await previews.evaluateAll((nodes, dir) => nodes.map((node) => {
+          node.dir = dir;
+          const lists = [...node.querySelectorAll("ol")];
+          return node.scrollWidth <= node.clientWidth && lists.every((list) => {
+            const vertical = list.dataset.orientation === "vertical";
+            const steps = [...list.children];
+            const circles = steps.map((step) => step.querySelector('[aria-hidden] span').getBoundingClientRect());
+            return list.scrollWidth <= list.clientWidth && steps.every((step, i) => {
+              const dot = circles[i];
+              const prev = circles[i - 1];
+              const button = step.querySelector("button");
+              if (button) {
+                const text = document.createRange();
+                text.selectNodeContents(button);
+                if (text.getBoundingClientRect().height > parseFloat(getComputedStyle(button).lineHeight)) return false;
+              }
+              if (step.scrollWidth > step.clientWidth || !dot.width || dot.width !== dot.height) return false;
+              if (vertical) {
+                const text = step.lastElementChild.getBoundingClientRect();
+                return (!prev || prev.bottom < dot.top) && (dir === "rtl" ? text.right < dot.left : text.left > dot.right);
+              }
+              return !prev || (dir === "rtl" ? dot.right < prev.left : prev.right < dot.left);
+            });
+          });
+        }), dir);
+        assert.deepEqual(fits, [true, true, true], "Checkout, milestones and onboarding " + [lang, size, dir]);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      }
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+}
+
 async function checkSkeletonLayout(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/skeleton?lang=en");
@@ -1515,8 +1558,9 @@ async function checkSearch(browser) {
   await checkTreeNavigation(page);
   await checkTreeTargets(page);
   await checkSkeletonLayout(page);
+  await checkStepsLayout(page);
   await page.setViewportSize({ width: 320, height: 480 });
-  await visit(page, "/components/command");
+  await visit(page, "/components/command?lang=en");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');
   const input = inline.getByRole("combobox");
   await expect(input).toHaveAttribute("aria-activedescendant", /calendar/);
@@ -2827,6 +2871,57 @@ async function checkThemePicker(page) {
   await expect(header).toHaveValue("system");
   await expect(status).toHaveText("当前主题为跟随系统");
   await page.setViewportSize(viewport);
+}
+
+async function checkStepsLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/steps?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const checkout = previews.first();
+  const onboarding = previews.last();
+  const back = checkout.getByRole("button").first();
+  const next = checkout.getByRole("button").last();
+  const stages = onboarding.getByRole("list").getByRole("button");
+  const advance = onboarding.getByRole("button").last();
+  const current = previews.locator('li[aria-current="step"]');
+  await expect(current).toHaveCount(4);
+  await expect(current.first()).toContainText("Shipping");
+  await back.press("Space");
+  await expect(back).toBeDisabled();
+  await back.press("Enter");
+  await expect(back).toBeFocused();
+  await expect(current.first()).toContainText("Cart");
+  await next.press("Enter");
+  await next.press("Space");
+  await stages.nth(1).press("Enter");
+  await expect(stages.nth(1)).toBeFocused();
+  await expect(onboarding.getByRole("status")).toContainText("Theme");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(previews.locator("ol")).toHaveCount(4);
+  for (const name of ["结账进度", "设置账号", "部署进度", "项目设置"]) {
+    await expect(previews.getByRole("list", { name })).toHaveCount(1);
+  }
+  await expect(current).toHaveCount(4);
+  await expect(current.first()).toContainText("付款");
+  await expect(current.nth(1)).toContainText("验证邮箱");
+  await expect(current.nth(2)).toContainText("检查文字对比度");
+  await expect(current.last()).toContainText("主题");
+  await expect(previews.locator('[data-status="complete"] .sr-only')).toHaveText(Array(5).fill("（已完成）"));
+  await next.press("Enter");
+  await expect(next).toBeDisabled();
+  await next.press("Space");
+  await expect(next).toBeFocused();
+  await expect(checkout.getByRole("status")).toContainText("确认订单");
+  await advance.press("Enter");
+  await expect(advance).toBeDisabled();
+  await expect(onboarding.getByRole("status")).toContainText("部署");
+  await stages.first().press("Space");
+  await expect(stages.first()).toBeFocused();
+  await expect(current.last()).toContainText("工作区");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(current.first()).toContainText("Review");
+  await expect(current.last()).toContainText("Workspace");
+  await expect(previews.locator('[data-status="complete"] .sr-only')).toHaveText(Array(5).fill("(completed)"));
 }
 
 async function checkSkeletonLanguage(page) {
@@ -4384,6 +4479,7 @@ async function run() {
       await checkRatingLanguage(navigation);
       await checkTreeLanguage(navigation);
       await checkSkeletonLanguage(navigation);
+      await checkStepsLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

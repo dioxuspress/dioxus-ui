@@ -860,6 +860,16 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+On Steps, run `npm run verify:site -- --webkit-search`. Check all
+three previews at 320 px with normal and double text, English and
+Chinese, LTR and RTL. Measure the numbers, stage names, hit areas
+and both preview and page widths. Use Enter and Space to reach
+each boundary. Check focus, completion text and the current step
+after changing languages. Run
+`npm run verify:example-installs -- --run steps_checkout steps_descriptions steps_clickable`
+and repeat with `--copy`. The published 0.11.0 component always
+uses English for its hidden completion text.
+
 On Skeleton, check that all 35 shapes stay visible and separate
 at 320 px, including at 200% text size and in RTL. Check a normal
 pulse and both the reduced motion and local motion opt-outs with

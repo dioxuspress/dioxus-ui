@@ -73,7 +73,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = ["dialog_form", "skeleton_card", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
+          const touch = ["dialog_form", "skeleton_card", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "rating", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar", "tree",
@@ -184,7 +184,7 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, focusEarlyDialogAction, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, focusEarlyDialogAction, hitGrid, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -342,6 +342,28 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (["steps_checkout", "steps_descriptions", "steps_clickable"].includes(module)) {
+      await page.setViewportSize({ width: 320, height: 568 });
+      const current = page.locator('li[aria-current="step"]');
+      if (module === "steps_checkout") {
+        await expect(current.first()).toContainText("配送");
+        await page.getByRole("button", { name: "下一步" }).press("Enter");
+        await expect(page.getByRole("status")).toContainText("付款");
+        await expect(current.last()).toContainText("验证邮箱");
+      } else if (module === "steps_descriptions") {
+        await expect(current).toContainText("检查文字对比度");
+        await expect(current).toContainText("进行中");
+      } else {
+        const stages = page.getByRole("list").getByRole("button");
+        await expect(stages).toHaveCount(3);
+        for (const button of await stages.all()) assert.deepEqual((await button.evaluate(hitGrid)).misses, []);
+        await stages.nth(1).press("Space");
+        await expect(current).toContainText("主题");
+        await page.getByRole("button", { name: "继续" }).press("Enter");
+        await expect(page.getByRole("status")).toContainText("部署");
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (["skeleton_card", "skeleton_list", "skeleton_table"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 568 });
       const status = page.getByRole("status");

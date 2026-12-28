@@ -216,9 +216,9 @@ examples! {
   timeline_release => TimelineReleaseDemo, "timeline", "Release history";
   timeline_cards => TimelineCardsDemo, "timeline", "Card entries", ["badge"];
   timeline_compact => TimelineCompactDemo, "timeline", "Activity feed";
-  steps_checkout => StepsCheckoutDemo, "steps", "Checkout", ["button"];
-  steps_descriptions => StepsDescriptionsDemo, "steps", "Detailed milestones", ["badge"];
-  steps_clickable => StepsClickableDemo, "steps", "Clickable onboarding", ["button"];
+  steps_checkout => StepsCheckoutDemo(zh), "steps", "Checkout", ["button"];
+  steps_descriptions => StepsDescriptionsDemo(zh), "steps", "Detailed milestones", ["badge"];
+  steps_clickable => StepsClickableDemo(zh), "steps", "Clickable onboarding", ["button"];
   indicator_counts => IndicatorCountsDemo, "indicator", "Counts and presence", ["avatar", "badge", "button", "status"];
   mask_shapes => MaskShapesDemo, "mask", "Geometric shapes";
   mask_shapes_gallery => MaskShapesGalleryDemo, "mask", "Shape gallery and halves";

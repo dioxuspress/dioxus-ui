@@ -122,7 +122,7 @@ macro_rules! copy_setup {
   (timeline_compact) => { CopySetup { imports: "use crate::components::ui::timeline::{Timeline, TimelineContent, TimelineItem, TimelineMarker, TimelineTime};", script: false } };
   (steps_checkout) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::steps::{Step, StepStatus, Steps, StepsOrientation};", script: false } };
   (steps_descriptions) => { CopySetup { imports: "use crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::steps::{Step, StepStatus, Steps, StepsOrientation};", script: false } };
-  (steps_clickable) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::steps::{Step, StepStatus, Steps};", script: false } };
+  (steps_clickable) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::steps::{Step, StepStatus, Steps, StepsOrientation};", script: false } };
   (indicator_counts) => { CopySetup { imports: "use crate::components::ui::avatar::{Avatar, AvatarFallback};\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::indicator::{Indicator, IndicatorItem, IndicatorPlacement};\nuse crate::components::ui::status::{Status, StatusSize, StatusVariant};", script: false } };
   (mask_shapes) => { CopySetup { imports: "use crate::components::ui::mask::{Mask, MaskHalf, MaskShape};", script: false } };
   (mask_shapes_gallery) => { CopySetup { imports: "use crate::components::ui::mask::{Mask, MaskHalf, MaskShape};", script: false } };

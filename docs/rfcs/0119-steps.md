@@ -63,3 +63,43 @@ For the same SSR app, `dxui init --crate --scoped` included only
 `density.rs` and `steps.rs`. Minified Tailwind CSS at gzip level 9
 fell from 16,651 to 4,239 bytes. Computed styles matched the full
 scan on all 36 elements on both default and raised surfaces.
+
+## Examples
+
+Keep the four numbered checkout positions on screen. Below 20 em,
+move the current name under the row and visually hide the labels
+inside their list items. A status region announces the name in
+either layout. At the first or last step, native disabling caused
+the focused action to lose focus. Mark the boundary with
+`aria-disabled` and check the current index before changing it.
+
+The first version fit the preview but wrapped the last letter of
+Workspace at 320 px. A negative margin and a percentage width
+shortened the button. Keep the label flush with the start edge and
+measure the rendered text against one line in both languages.
+
+| Example | Features | Full scan | Scoped scan | Elements |
+| --- | --- | ---: | ---: | ---: |
+| Checkout | `steps`, `button` | 16,897 | 5,984 | 86 |
+| Milestones | `steps`, `badge` | 16,770 | 5,064 | 46 |
+| Onboarding | `steps`, `button` | 16,897 | 6,071 | 50 |
+
+Each standalone app above renders English and Chinese. Sizes are
+minified CSS bytes at gzip level 9. Both scans produced matching
+computed styles on the sampled elements. The optimized site CSS,
+JS and WASM total grew from 1,637,600 to 1,642,433 bytes compressed.
+
+In Chrome 159 and WebKit 26.5 all three examples fit the 206 px
+column at double text size. Of 102 pages per language, only Steps
+changed width, from 541 to 320 px. Each browser passed 96 layouts,
+2,016 hit tests and 96 simulated taps. The tests cover four widths,
+two languages, both directions, three densities and two text sizes.
+Chromium passed 18 axe scans and 216 theme layouts. Physical
+devices, native WebViews, Firefox and screen readers were not tested.
+
+The site and current generated module read the language on each step.
+The 0.11.0 crate and CLI accept the same examples, but their hidden
+completion suffix remains English. The examples set explicit circle
+sizes and logical alignment for these older stylesheets. A source
+copy can pick up the new suffix by refreshing `steps.rs` and rebuilding
+Tailwind.

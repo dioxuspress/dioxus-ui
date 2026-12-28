@@ -1,56 +1,82 @@
 use dioxus::prelude::*;
-use dioxus_shadcn::{Button, ButtonSize, ButtonVariant, Step, StepStatus, Steps};
-
-const STAGES: [(&str, &str); 3] = [
-  ("Workspace", "Choose a project name and default region for your Dioxus app."),
-  ("Theme", "Pick one of the 33 presets or customize semantic CSS tokens."),
-  ("Deploy", "Connect your repository for zero-downtime edge previews."),
-];
+use dioxus_shadcn::{Button, ButtonSize, ButtonVariant, Step, StepStatus, Steps, StepsOrientation};
 
 #[component]
-pub fn StepsClickableDemo() -> Element {
+pub fn StepsClickableDemo(#[props(default)] zh: bool) -> Element {
   let mut active = use_signal(|| 0_usize);
-  let status = move |index: usize| {
-    if index < active() {
-      StepStatus::Complete
-    } else if index == active() {
-      StepStatus::Current
-    } else {
-      StepStatus::Upcoming
-    }
+  let lang = if zh { "zh" } else { "en" };
+  let stages = if zh {
+    [
+      ("工作区", "为项目命名并选择默认区域。"),
+      ("主题", "选择一款预设主题，或自定义配色。"),
+      ("部署", "关联代码仓库并生成预览链接。"),
+    ]
+  } else {
+    [
+      ("Workspace", "Name your project and choose a default region."),
+      ("Theme", "Pick a preset or customize your colors."),
+      ("Deploy", "Connect your repository to create a preview link."),
+    ]
   };
-  let (title, summary) = STAGES.get(active()).copied().unwrap_or(STAGES[0]);
+  let index = active();
+  let last = stages.len() - 1;
+  let (title, summary) = stages[index];
+  let action = "aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
   rsx! {
-    div { class: "grid max-w-lg gap-5",
-      Steps { "aria-label": "Onboarding stages",
-        for (index, (label, _)) in STAGES.iter().enumerate() {
-          Step { key: "{label}", status: status(index),
-            button {
-              r#type: "button",
-              class: "cursor-pointer rounded px-1.5 py-0.5 text-inherit underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              onclick: move |_| active.set(index),
-              "{label}"
+    div { class: "@container mx-auto max-w-lg wrap-anywhere",
+      div { class: "grid grid-cols-1 items-center gap-3 @[28em]:grid-cols-[10rem_1fr]",
+        Steps {
+          orientation: StepsOrientation::Vertical,
+          class: "[&>li]:text-start! [&>li]:gap-[min(4cqi,0.75rem)]! [&_[aria-hidden]>span]:size-[min(2rem,20cqi)]",
+          "aria-label": if zh { "项目设置" } else { "Onboarding stages" },
+          for (i, (name, _)) in stages.into_iter().enumerate() {
+            Step {
+              key: "{i}",
+              lang,
+              status: match i.cmp(&index) {
+                std::cmp::Ordering::Less => StepStatus::Complete,
+                std::cmp::Ordering::Equal => StepStatus::Current,
+                std::cmp::Ordering::Greater => StepStatus::Upcoming,
+              },
+              Button {
+                r#type: "button",
+                variant: ButtonVariant::Link,
+                size: ButtonSize::Sm,
+                class: "-my-3 h-auto max-w-full min-w-[48px] justify-start px-0 py-3 text-start group-data-[status=current]/step:underline",
+                onclick: move |_| active.set(i),
+                "{name}"
+              }
             }
           }
         }
-      }
-      div { class: "rounded-md border border-border bg-card p-4 text-card-foreground",
-        p { class: "text-sm font-semibold", "{title}" }
-        p { class: "mt-1 text-sm text-muted-foreground", "{summary}" }
-        div { class: "mt-3 flex justify-end gap-2",
-          Button {
-            variant: ButtonVariant::Outline,
-            size: ButtonSize::Sm,
-            disabled: active() == 0,
-            onclick: move |_| active -= 1,
-            "Previous"
+        div { class: "rounded-lg border border-border bg-card p-[min(4cqi,1rem)] text-sm text-card-foreground",
+          div { role: "status",
+            p { class: "font-semibold", "{title}" }
+            p { class: "mt-1 text-muted-foreground", "{summary}" }
           }
-          Button {
-            size: ButtonSize::Sm,
-            disabled: active() + 1 == STAGES.len(),
-            onclick: move |_| active += 1,
-            "Continue"
+          div { class: "mt-4 flex flex-wrap justify-end gap-2",
+            Button {
+              r#type: "button",
+              variant: ButtonVariant::Outline,
+              size: ButtonSize::Sm,
+              class: action,
+              "aria-disabled": (index == 0).to_string(),
+              onclick: move |_| {
+                if active() > 0 { active -= 1; }
+              },
+              if zh { "上一步" } else { "Previous" }
+            }
+            Button {
+              r#type: "button",
+              size: ButtonSize::Sm,
+              class: action,
+              "aria-disabled": (index == last).to_string(),
+              onclick: move |_| {
+                if active() < last { active += 1; }
+              },
+              if zh { "继续" } else { "Continue" }
+            }
           }
         }
       }
