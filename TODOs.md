@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M268).
-- Next: M268.2
+- Active plan: 2 of 2 tasks complete (M268).
+- Next: No active tasks remain in M268. See the
+  [M269 candidate](docs/roadmap.md#next-candidate-for-m269).
 - Previous plan: 2 of 2 tasks complete (M267).
 - Previous plan: 2 of 2 tasks complete (M266).
 - Previous plan: 1 of 1 task complete (M265).
@@ -66,8 +67,14 @@ Follow [RFC 0123](docs/rfcs/0123-picker-fields.md) from
     The RFC's nine tests and both modes of `verify:controls` pass.
     Workspace tests, Clippy, template parity, generated fixtures,
     `npm run verify`, hydration and 59 strict CSP fixtures passed.
-- TODO M268.2 Localize the color and cart examples and repair reference reflow.
+- DONE M268.2 Localize the color and cart examples and repair reference reflow.
   - Check previews, commits, decimal steps, language changes and installs.
+  - DONE (`2f3ab8e6`). Both pages fit 320 px at double text.
+    Chrome and WebKit passed 240 combinations and 120 simulated taps.
+    Local and published 0.11.0 clipboard installs passed in both modes.
+    Full site verification passed before balancing the weight label.
+    Rechecked navigation with `--webkit-search`, widths, axe, contrast
+    and cart installs on the final build. See RFC 0123 for scope.
 
 ### M267 Chart labels and reflow
 
