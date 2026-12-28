@@ -934,6 +934,10 @@ On Breadcrumb, replace a link and then the current page with an
 document without horizontal scrolling.
 At 320 px and 200% root text size, check the entire Breadcrumb page
 and the heading of each component in English and Chinese.
+On Rating, check nine points on each Touch star at 320 px with normal
+and double text sizes. Tap the bottom end of the fifth service star
+and press ArrowDown. The sixth star must be checked and focused,
+with six stars filled and the quality score unchanged.
 On Tooltip, tap an unfocused border button. Its first tap must
 toggle the border and leave the tooltip closed. Then focus all
 four sides at 320 × 380 and 200% text.

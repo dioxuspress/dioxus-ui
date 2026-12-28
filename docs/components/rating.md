@@ -49,3 +49,16 @@ the arrow keys move between stars, and the value submits with a form. Each
 star is named "{n} of {max}"; name the group with `aria-label` or
 `aria-labelledby`. The focused star shows a ring around it (see
 [RFC 0060](../rfcs/0060-input-components.md)).
+
+On the development branch, set `lang: "zh"` on Rating for score names
+such as “4 分，共 5 分”. This also sets the default read-only name.
+An explicit `aria-label` or `aria-labelledby` still names the image.
+The component reads its own `lang` during rendering, including SSR.
+
+Stars wrap when space runs out. Touch reserves a separate target
+for each star. To keep a single row, use `class: "flex-nowrap"`
+where the full row fits. Refresh `rating.rs` in source copies and
+rebuild Tailwind. Published 0.11.0 uses English star names. For
+that version, apply `flex-wrap` and add
+`[&_input]:min-h-11 [&_input]:min-w-11 [&_input]:[mask-size:1.5rem]`
+in Touch for medium stars. Use `1rem` for small stars and `2rem` for large ones.

@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Rating wraps long rows and reserves separate Touch targets. Use
+  `flex-nowrap` to opt out of wrapping. Set `lang: "zh"` on Rating
+  for Chinese star names. Refresh `rating.rs` in source copies and
+  rebuild Tailwind.
 - Breadcrumb items wrap long file names and other unbroken labels.
   The item class helper includes `wrap-anywhere`. Rebuild Tailwind
   after updating a crate or source copy. Use `wrap-normal` to opt out.

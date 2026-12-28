@@ -56,3 +56,32 @@ The component has no access to inherited document language during
 SSR. Keep translation local to explicitly marked ratings. Revisit
 this choice if the site adds another language, using the
 [language check](0095-bilingual-overlay-examples.md) from M240.
+
+## Component results
+
+The first layout experiment above only checked `elementFromPoint`.
+With 44 px labels the bottom end of star five still activated
+star ten in Chrome. The pointer and click both went to the
+second row. WebKit selected five. A gap of 8 px still missed
+three of nine points on star five. A 12 px gap passed that test
+but five stars would need 268 px.
+
+Give the native radio the full Touch dimensions. Set its mask
+size to 1, 1.5 or 2rem so the star keeps its original size.
+The label still carries the keyboard ring. This removes the
+extra hit area and the duplicate medium mask definition. The
+default gap stays at 0.25rem.
+
+`checkRatingTargets` failed on the first target before the fix,
+then on the fifth star tap with just the label change. It now
+passes in Chrome 159 and WebKit 26.5. At 320 px with the original
+demo markup, `tapTargets` delivered all 135 taps to the correct
+inputs in each direction and engine. Moving from Touch to Compact
+restored the 32 and 24 px boxes. ArrowDown from five moved focus
+and selection to six. At 200% text all targets fit the preview.
+
+The isolated `rating` test run passed three tests and failed the
+two new cases before the fix. All five now pass. Coverage includes
+the disabled and static variants, explicit language tags, image
+name overrides, native grouping and a `flex-nowrap` override.
+Registry and template parity checks passed.

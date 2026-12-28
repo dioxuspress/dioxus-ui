@@ -601,6 +601,32 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkRatingTargets(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/rating?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  await checkTouchTargets(article, 15, "input[type=radio]");
+  const service = preview.getByRole("radiogroup").last();
+  const five = service.getByRole("radio", { name: "5 of 10", exact: true });
+  const six = service.getByRole("radio", { name: "6 of 10", exact: true });
+  await expect(five).toHaveCSS("width", "44px");
+  await expect(five).toHaveCSS("mask-size", /^24px(?: auto)?$/);
+  // Chrome can redirect the actual tap even if elementFromPoint sees the right label.
+  const { points } = await five.evaluate(hitGrid);
+  await page.touchscreen.tap(...points[8]);
+  await expect(five).toBeChecked();
+  await five.press("ArrowDown");
+  await expect(six).toBeFocused();
+  await expect(six).toBeChecked();
+  await expect(service.locator('[data-filled="true"]')).toHaveCount(6);
+  await expect(preview.getByRole("radio", { name: "4 of 5" })).toBeChecked();
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await checkTouchTargets(article, 15, "input[type=radio]");
+  assert.ok(await preview.evaluate((node) => node.scrollWidth <= node.clientWidth &&
+    document.documentElement.scrollWidth <= innerWidth), "Rating must fit at double text size");
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+}
+
 async function checkBreadcrumbWrapping(page) {
   await page.setViewportSize({ width: 320, height: 480 });
   const article = await visit(page, "/components/breadcrumb?lang=en");
@@ -1345,6 +1371,7 @@ async function checkSearch(browser) {
   await checkTooltipPanel(page);
   await checkHoverCardPanel(page);
   await checkBreadcrumbWrapping(page);
+  await checkRatingTargets(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');
