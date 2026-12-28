@@ -8,6 +8,11 @@
 @source "../../examples/web-demo/src/bin/visual/settings.rs";
 @source "../../scripts/site-pages.mjs";
 
+/* Keep keyboard focus below the sticky h-14 header and its border. */
+[data-site-example-preview] nav :is(a, button) {
+  scroll-margin-top: calc(3.5rem + 5px);
+}
+
 /* The brand mark, live example and catalog share one set of inks. */
 [data-site-root] {
   --site-ink: #2659e8;

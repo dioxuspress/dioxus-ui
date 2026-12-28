@@ -821,6 +821,14 @@ Run `npm run verify:example-installs -- --run command_palette command_dialog`
 and repeat with `--copy`. Both check the selected Touch recipe, real
 input focus and the full example's `dxui add` command under strict CSP.
 
+On Select and Native Select, change languages with three programming
+languages, a fruit and a city selected. Clear every language and check
+the empty trigger. In Menu, collapse a group after choosing Dialog.
+Check its command across language changes. Use Shift+Tab with 200%
+text to check that focus clears the sticky header.
+Run `npm run verify:example-installs -- --run select_basic select_multiple native_select_basic menu_docs`
+and repeat with `--copy`.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers open Select by click at 320 × 380 with 200% text
 and Touch. Check trigger focus, axe, disabled item skipping, Home,

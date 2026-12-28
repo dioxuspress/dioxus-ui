@@ -127,13 +127,24 @@ dialog to copy one component's install command or all three components
 for that example. Ctrl or Cmd + K still opens site search outside
 editors and modal dialogs.
 
-### Next candidate for M252
+## Select and Menu
 
-At 320 px and 150% root font size, the multiple Select preview needs
-384 px in 234 px and the documentation Menu needs 360 px. Chrome and
-WebKit agree. At 200% those widths reach 512 and 480 px in 206 px.
-Check the bilingual Select, Native Select and Menu examples with
-long selections, disabled items, keyboard, Touch and both Web installs.
+[M252](rfcs/0107-select-and-menu.md) keeps Select choices reachable
+on short screens. Try End after a click, change languages with several
+options selected, or choose a city in Native Select. The documentation
+Menu shows the command for the selected guide even when its group is
+closed. Tab and Shift+Tab move between available buttons.
+
+### Next candidate for M253
+
+In the Touch Combobox example at 320 × 380, click the model trigger
+and press ArrowUp. With 100% text Chrome shows the final option. At
+200% its bottom is at y = 649. WebKit leaves focus on the preview
+tab panel and the option has no highlight. Typing `missing` in the
+framework example produces an axe `aria-required-children` violation.
+Check both examples in English and Chinese. Preserve text editing keys
+in the input while testing the separate button trigger and both
+installation modes.
 
 ## Fields and themes
 

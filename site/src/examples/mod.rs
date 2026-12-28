@@ -118,7 +118,7 @@ examples! {
   command_palette => CommandPaletteDemo(zh), "command", "Command palette";
   command_dialog => CommandDialogDemo(zh), "command", "Dialog command palette", ["button", "dialog"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
   kbd_shortcuts => KbdShortcutsDemo, "kbd", "Shortcuts";
-  menu_docs => MenuDocsDemo, "menu", "Docs navigation";
+  menu_docs => MenuDocsDemo(zh), "menu", "Docs navigation";
   mockup_frames => MockupFramesDemo, "mockup", "Browser, code, and phone";
   mockup_window => MockupWindowDemo, "mockup", "Desktop window frame", ["badge"];
   theme_controller_picker => ThemeControllerPickerDemo(zh), "theme-controller", "System, light, and dark", ["toggle-group"];
@@ -141,12 +141,12 @@ examples! {
   input_group_addons => InputGroupAddonsDemo(zh), "input-group", "Addons";
   input_otp_basic => InputOtpBasicDemo(zh), "input-otp", "Six digits", ["label"];
   label_basic => LabelBasicDemo(zh), "label", "Labels", ["input", "switch"];
-  native_select_basic => NativeSelectBasicDemo, "native-select", "Groups", ["label"];
+  native_select_basic => NativeSelectBasicDemo(zh), "native-select", "Groups", ["label"];
   radio_group_basic => RadioGroupBasicDemo(zh), "radio-group", "Plan picker", ["label"];
   radio_group_cards => RadioGroupCardsDemo(zh), "radio-group", "Card option group", ["badge", "label"];
   radio_group_horizontal => RadioGroupHorizontalDemo(zh), "radio-group", "Horizontal alignment", ["label"];
-  select_basic => SelectBasicDemo, "select", "Select", ["label"];
-  select_multiple => SelectMultipleDemo, "select", "Multiple";
+  select_basic => SelectBasicDemo(zh), "select", "Select", ["label"];
+  select_multiple => SelectMultipleDemo(zh), "select", "Multiple";
   slider_basic => SliderBasicDemo, "slider", "Orientation and states", ["label"];
   slider_range => SliderRangeDemo, "slider", "Price range", ["label"];
   switch_basic => SwitchBasicDemo(zh), "switch", "States", ["label"];

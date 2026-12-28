@@ -62,6 +62,10 @@ A change calls `on_value_change` with the chosen option's `value`. Mark that
 option `selected` to keep the select controlled. Other attributes, such as
 `id`, `name`, `required`, and `aria-describedby`, are passed to the select.
 
+In the example, choose São Paulo and switch languages. The group and
+city names change. The form field `timezone` keeps the sample value
+`sao-paulo`. These values identify the example cities.
+
 ## Raised fields
 
 With the development components and stylesheet, put

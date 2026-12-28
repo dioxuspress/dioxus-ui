@@ -1955,6 +1955,111 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkSelectLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/select?lang=en");
+  const language = page.locator("[data-site-lang-toggle]");
+  const fruit = article.locator("#select-basic-trigger");
+  const multi = article.locator('[data-example-module="select_multiple"] [data-site-example-preview]');
+  const trigger = multi.getByRole("combobox");
+  const list = multi.getByRole("listbox");
+  await checkTouchTargets(article, 2, "[role=combobox]");
+  await fruit.press("ArrowDown");
+  await expect(article.getByRole("option", { name: "Cherry" })).toBeDisabled();
+  await expect(fruit).toHaveAttribute("aria-activedescendant", /.+/);
+  await page.keyboard.press("g");
+  await page.keyboard.press("Enter");
+  await expect(fruit).toHaveText("Grape");
+  await trigger.click();
+  await expect(list).toHaveAttribute("aria-multiselectable", "true");
+  await list.getByRole("option", { name: "TypeScript" }).click();
+  await page.keyboard.press("End");
+  await page.keyboard.press("Space");
+  await expect(list.locator('[aria-selected="true"]')).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveText("3 selected");
+  await language.click();
+  await expect(fruit).toHaveAccessibleName("水果");
+  await expect(fruit).toHaveText("葡萄");
+  await expect(trigger).toHaveAccessibleName("编程语言");
+  await expect(trigger).toHaveText("已选 3 项");
+  await expect(trigger).toHaveAccessibleDescription("Rust、TypeScript、Zig");
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  assert.ok(await multi.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await trigger.press("Enter");
+  for (const name of ["Rust", "Zig", "TypeScript"]) {
+    await list.getByRole("option", { name }).click();
+  }
+  await expect(list.locator('[aria-selected="true"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveText("请选择");
+  await language.click();
+  await expect(trigger).toHaveText("Choose");
+
+  const native = await visit(page, "/components/native-select?lang=en");
+  const view = native.locator("[data-site-example-preview]");
+  const zone = view.getByRole("combobox");
+  await checkTouchTargets(native, 1, "select");
+  await zone.selectOption("sao-paulo");
+  await expect(view.getByRole("status")).toContainText("São Paulo");
+  await language.click();
+  await expect(zone).toHaveAccessibleName("时区");
+  await expect(zone).toHaveValue("sao-paulo");
+  await expect(zone.locator("optgroup").first()).toHaveAttribute("label", "美洲");
+  await expect(zone.locator("option:checked")).toHaveText("圣保罗");
+  await expect(zone.locator("option:disabled")).toHaveText("上海");
+  await expect(view.getByRole("status")).toContainText("圣保罗");
+  await page.setViewportSize(viewport);
+}
+
+async function checkMenuLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/menu?lang=en");
+  const view = article.locator("[data-site-example-preview]");
+  const nav = view.getByRole("navigation");
+  const group = nav.locator("button[aria-expanded]");
+  const current = nav.locator('[aria-current="page"]');
+  const command = view.getByRole("status").locator("code");
+  await checkTouchTargets(article, 6, "button:enabled");
+  await expect(command).toHaveText("dxui init");
+  await nav.getByRole("button", { name: "Themes" }).press("Space");
+  await expect(command).toHaveText("dxui theme add nord");
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+  await expect(group).toBeFocused();
+  await nav.getByRole("button", { name: "Dialog" }).press("Enter");
+  await group.press("Space");
+  await expect(nav.getByRole("button", { name: "Dialog" })).toBeHidden();
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(nav).toHaveAccessibleName("文档");
+  await expect(group).toHaveAttribute("aria-expanded", "false");
+  await expect(command).toHaveText("dxui add dialog");
+  await expect(view.getByRole("status")).toContainText("对话框");
+  await group.press("Enter");
+  await expect(current).toHaveText("对话框");
+  await nav.getByRole("button", { name: "菜单" }).click();
+  await expect(command).toHaveText("dxui add menu");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(current).toHaveText("Menu");
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  assert.ok(await view.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await current.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await current.focus();
+  for (const label of ["Dialog", "Button", "UI kit", "Themes", "Setup"]) {
+    await page.keyboard.press(macWebKit ? "Shift+Alt+Tab" : "Shift+Tab");
+    const item = nav.getByRole("button", { name: label, exact: true });
+    await expect(item).toBeFocused();
+    await expect.poll(() => item.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return box.top >= document.querySelector("header").getBoundingClientRect().bottom && box.bottom <= innerHeight;
+    }), { message: label + " must clear the sticky header" }).toBe(true);
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await page.setViewportSize(viewport);
+}
+
 async function checkCommandLanguage(page) {
   await page.setViewportSize({ width: 320, height: 540 });
   const article = await visit(page, "/components/command?lang=en");
@@ -2787,6 +2892,8 @@ async function run() {
       await checkThemePicker(navigation);
       await checkToolbarLanguage(navigation);
       await checkCommandLanguage(navigation);
+      await checkSelectLanguage(navigation);
+      await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);

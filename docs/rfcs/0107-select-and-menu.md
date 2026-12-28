@@ -63,3 +63,71 @@ including 280 × 260 at 200%. Focusing another input immediately after
 opening left that input focused. Existing source copies need both
 `listbox.rs` and `select.rs` plus a Tailwind rebuild. The separator
 is now decorative. Check any selectors that relied on its former role.
+
+## Keyboard focus in the site
+
+At 320 × 480 and 200% text, center Menu, focus its last button and
+move backwards with Shift+Tab. In Chrome and WebKit the fixed header
+ends at y = 113 and the Button row occupies y = 12 to 100. Both it
+and the group toggle disappear behind the header. Document scroll
+padding fixed Chrome but left the row at y = 61 in WebKit. Applying
+a scroll margin to the controls put the row at y = 117 in both.
+Reserve the header height, border and focus ring for preview navigation
+on the site. Keep this header allowance out of the copied example.
+
+## Example results
+
+In both languages the fruit, language list, city and active guide
+survive a language switch. Clearing all languages restores the prompt.
+The multiple recipe uses a native label so it still needs only
+`select`. Menu shows a local command, including while its active item
+is collapsed. All five displayed commands ran in temporary projects
+with both the development CLI and published dxui 0.11.0.
+
+The four previews fit 206 px at 320 px with 200% text, including
+all five selected languages. On optimized Pages output, Chrome 159
+and WebKit 26.5 each passed 168 layout checks, 324 Touch hit probes
+and 14 simulated taps. Chromium passed 288 Touch layouts across 36
+theme settings and 42 axe checks across light, dark and Nord. The
+survey of unchanged English control text now flags 86 of 182 previews,
+down from 90. It includes sample data.
+
+## Delivery
+
+Build each example in isolation with default features disabled. Render
+the Chinese Touch example with SSR and compare `dxui init --crate` with
+`dxui init --crate --scoped`. Computed styles matched in the default
+and raised treatments. The sizes below use minification and gzip level
+nine. Only the two Select scans include the shared listbox.
+
+| Example | Features | Broad CSS (bytes) | Scoped CSS (bytes) |
+| --- | --- | ---: | ---: |
+| Fruit | `select,label` | 16,500 | 5,368 |
+| Languages | `select` | 16,500 | 5,273 |
+| Time zone | `native-select,label` | 16,458 | 4,434 |
+| Documentation | `menu` | 16,458 | 4,633 |
+
+The full site's active WASM, CSS and JavaScript assets grew from
+1,579,355 to 1,583,271 bytes at gzip level nine (+0.25%). The new
+total includes 1,519,353 bytes of WASM, 40,273 of CSS and 23,645
+of JavaScript.
+
+## Installation and input
+
+Both `verify:example-installs --run` modes passed EN/ZH clipboard
+checks and ran all four Chinese Web entries under strict CSP. The
+same eight entries built and passed the normal Touch interactions
+with the published 0.11.0 crate and CLI.
+
+At 320 × 380 with 200% text on the published 0.11.0 builds,
+End still left the last option's bottom at y = 546 in a 547 px panel
+with hidden overflow in both installs. Use the development crate or
+refresh the two source files from `a7242387` and rebuild Tailwind for
+the viewport fix.
+
+On the optimized site at 320 × 480 both browsers ignored simulated
+composition keys and a dispatched click on disabled Cherry. A Chinese
+prefix selected Grape after Enter. With 200% text, a wheel scroll
+reached the bottom of the list while the page stayed still. A tap
+selected None. These checks used desktop browsers. Physical devices,
+native WebViews, screen readers and Firefox were outside this run.

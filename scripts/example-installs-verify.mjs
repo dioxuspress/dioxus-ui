@@ -75,7 +75,8 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = module === "dialog_form" || [
             "button", "button-group", "calendar", "carousel", "command", "date-picker",
-            "date-time-picker", "join", "toggle", "toggle-group", "theme-controller", "toolbar",
+            "date-time-picker", "join", "menu", "native-select", "select", "toggle", "toggle-group",
+            "theme-controller", "toolbar",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -341,6 +342,39 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "select_basic") {
+      const trigger = page.getByRole("combobox", { name: "水果" });
+      await expect(trigger).toHaveCSS("min-height", "44px");
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-activedescendant", /.+/);
+      await expect(page.getByRole("option", { name: "樱桃" })).toBeDisabled();
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await expect(trigger).toHaveText("葡萄");
+    } else if (module === "select_multiple") {
+      const trigger = page.getByRole("combobox", { name: "编程语言" });
+      await expect(trigger).toHaveCSS("min-height", "44px");
+      await trigger.press("ArrowDown");
+      await expect(trigger).toHaveAttribute("aria-activedescendant", /.+/);
+      await page.getByRole("option", { name: "Go" }).click();
+      await page.keyboard.press("Escape");
+      await expect(trigger).toHaveText("已选 2 项");
+      await expect(trigger).toHaveAccessibleDescription("Rust、Go");
+    } else if (module === "native_select_basic") {
+      const zone = page.getByRole("combobox", { name: "时区" });
+      await expect(zone).toHaveCSS("height", "44px");
+      await zone.selectOption("new-york");
+      await expect(page.getByRole("status")).toContainText("纽约");
+      await expect(zone.locator("option:disabled")).toHaveText("上海");
+    } else if (module === "menu_docs") {
+      const nav = page.getByRole("navigation", { name: "文档" });
+      const button = nav.getByRole("button", { name: "按钮" });
+      await expect(button).toHaveCSS("min-height", "44px");
+      await button.press("Enter");
+      await expect(button).toHaveAttribute("aria-current", "page");
+      await nav.getByRole("button", { name: "组件" }).click();
+      await expect(button).toBeHidden();
+      await expect(page.getByRole("status").locator("code")).toHaveText("dxui add button");
     } else if (module === "toolbar_workbench") {
       const bar = page.getByRole("toolbar", { name: "画布工具" });
       const undo = bar.getByRole("button", { name: "撤销" });

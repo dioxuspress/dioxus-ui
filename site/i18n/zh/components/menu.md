@@ -36,6 +36,8 @@ rsx! {
 
 与 `Dropdown` 或 `Menubar` 不同，`Menu` 不使用 `role="menu"`；它本质上是普通的链接列表，用户可像浏览其他常规列表一样通过 `Tab` 键在其中阅读和切换焦点。
 
+文档导航示例通过按钮展示对应的 CLI 命令。选择条目只更新命令文本，不会执行命令。折叠分组或切换站点语言后，仍保留当前指南。
+
 ## 无障碍说明
 
 请将 `Menu` 放置在带有 `aria-label` 的 `nav` 元素内。当前激活的链接或按钮带有 `aria-current="page"`。分组按钮使用 `aria-expanded` 与 `aria-controls` 关联嵌套列表。`MenuTitle` 仅作为纯文本展示；当一组链接需要支持折叠并使用标题为其命名时，请改用 `MenuGroup` 包裹。

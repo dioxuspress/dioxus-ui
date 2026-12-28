@@ -77,6 +77,8 @@ rsx! {
 
 按下 `Escape` 或发生外部交互时仍会关闭列表（参见 [RFC 0062](../../../../docs/rfcs/0062-multi-select.md)）。
 
+多选示例在触发器上显示数量，下方列出全部已选编程语言，空间不足时自动换行。再次选择同一项即可取消。切换站点语言时保留选中项。
+
 Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试，Desktop 渲染器由 `npm run verify:desktop-interactions` 覆盖，iOS 模拟器由 `npm run verify:mobile-interactions` 覆盖，Android 模拟器由 `npm run verify:android-interactions` 覆盖。
 
 ## 立体外观

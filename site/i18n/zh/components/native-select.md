@@ -1,12 +1,14 @@
 ## API 概览
 
-- `NativeSelect { invalid, disabled, class, on_value_change, children }`
+- `NativeSelect { size, invalid, disabled, class, on_value_change, children }`
+- `NativeSelectSize`（`Sm`、`Md`、`Lg`）
 - `NativeSelectGroup { label, class, children }`
 - `NativeSelectOption { value, disabled, selected, class, children }`
 
 样式类名辅助函数：
 
 - `native_select_class(invalid, class)`
+- `native_select_sized_class(size, invalid, class)`
 - `native_select_group_class(class)`
 - `native_select_option_class(class)`
 
@@ -28,6 +30,8 @@ rsx! {
 ```
 
 选项变更时会携带所选选项的 `value` 调用 `on_value_change`。请将对应选项标记为 `selected` 以保持下拉框处于受控状态。其他属性（例如 `id`、`name`、`required` 与 `aria-describedby`）会透传至底层 `select` 元素。
+
+在示例中选择圣保罗再切换站点语言。分组和城市名称会更新，表单字段 `timezone` 保留示例城市标识 `sao-paulo`。
 
 ## 立体外观
 

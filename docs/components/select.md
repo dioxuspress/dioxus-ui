@@ -117,6 +117,10 @@ rsx! {
 Escape and outside interactions still close it (see
 [RFC 0062](../rfcs/0062-multi-select.md)).
 
+The multiple example shows the count on the trigger. A wrapping
+description lists every selected language. Toggle an option again to
+remove it. Changing the site language keeps the chosen IDs.
+
 The Web renderer is covered by `npm run verify:runtime-interactions` and the
 Desktop renderer by `npm run verify:desktop-interactions`, and the iOS
 Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
