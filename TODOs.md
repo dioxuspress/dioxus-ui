@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M257).
-- Next: No active tasks remain in M257. See the
-  [M258 candidate](docs/roadmap.md#next-candidate-for-m258).
+- Active plan: 0 of 2 tasks complete (M258).
+- Next: M258.1
+- Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
@@ -44,6 +44,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M258 Hover Card
+
+Follow [RFC 0113](docs/rfcs/0113-hover-card.md) from
+`5c07eb10` and the [completion criteria](#completion-criteria).
+
+- TODO M258.1 Keep Hover Card in view and preserve keyboard focus.
+  - Check delays, custom IDs, Escape, pointer movement and source parity.
+- TODO M258.2 Show the bilingual profile with a touch disclosure.
+  - Verify link navigation, language changes and both Web installs.
 
 ### M257 Popover
 

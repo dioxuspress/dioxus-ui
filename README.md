@@ -530,6 +530,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0110: Menubar](docs/rfcs/0110-menubar.md)
 - [RFC 0111: Context Menu](docs/rfcs/0111-context-menu.md)
 - [RFC 0112: Popover](docs/rfcs/0112-popover.md)
+- [RFC 0113: Hover Card](docs/rfcs/0113-hover-card.md)
 
 ## Verification Shortcuts
 
