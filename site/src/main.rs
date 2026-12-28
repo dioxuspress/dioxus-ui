@@ -237,7 +237,7 @@ fn Shell() -> Element {
             span { class: "@max-[23.75em]/site:sr-only", "dioxus-shadcn" }
             span { class: "@max-[18em]/site:hidden @[23.75em]/site:hidden", "aria-hidden": "true", "dx/ui" }
           }
-          nav { class: "hidden items-center gap-4 text-sm text-muted-foreground @[48em]/site:flex",
+          nav { class: "hidden items-center gap-3 whitespace-nowrap text-sm text-muted-foreground @[48em]/site:flex @[52em]/site:gap-4",
             Link {
               class: "hover:text-foreground",
               to: Route::GettingStarted {},
@@ -263,7 +263,7 @@ fn Shell() -> Element {
               if zh { "主题" } else { "Theming" }
             }
             a {
-              class: "inline-flex items-center gap-0.5 font-medium text-foreground transition-colors hover:text-primary",
+              class: "font-medium text-foreground transition-colors hover:text-primary",
               href: "https://pro.dioxuspress.dev/",
               target: "_blank",
               rel: "noopener noreferrer",

@@ -5093,6 +5093,11 @@
       display: none;
     }
   }
+  @container site (width >= 52em) {
+    .\@\[52em\]\/site\:gap-4 {
+      gap: calc(var(--spacing) * 4);
+    }
+  }
   @container site (width >= 64em) {
     .\@\[64em\]\/site\:inline {
       display: inline;

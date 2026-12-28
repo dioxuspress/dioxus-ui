@@ -769,6 +769,10 @@ contrast and runs axe-core on the form under every local preset.
 It visits all 117 routes through client navigation at
 320 and 375 px in both languages and checks for page overflow and Copy
 buttons overlapping code. The code itself can scroll horizontally.
+Check the Pro destination in the mobile sheet. At 768 and 1024 px
+the header must keep the Pro arrow on the same line as its label
+in both languages, with the theme and language controls in view.
+Include `--webkit-search` for the WebKit header check.
 
 On Checkbox, RadioGroup and Switch pages the navigation check selects
 Touch at 320 px. It probes nine points on every target in both languages,

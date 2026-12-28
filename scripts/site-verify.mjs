@@ -2028,9 +2028,30 @@ async function checkSelectPanel(page) {
   await expect(trigger).not.toHaveAttribute("aria-activedescendant", /./);
 }
 
+async function checkHeaderLinks(page) {
+  await visit(page, "/components/join?lang=en");
+  const header = page.locator("header").first();
+  const pro = header.locator('a[href="https://pro.dioxuspress.dev/"]');
+  const toggle = header.locator("[data-site-lang-toggle]");
+  for (const name of ["Pro ↗", "Pro 模板 ↗"]) {
+    for (const width of [768, 1024]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(pro).toHaveAccessibleName(name);
+      for (const control of [pro, header.locator("#site-theme"), toggle]) {
+        await expect(control).toBeInViewport({ ratio: 1 });
+      }
+      assert.ok(await pro.evaluate((link) => link.offsetHeight <= parseFloat(getComputedStyle(link).lineHeight)),
+        "Pro link must fit on one line at " + width);
+    }
+    await toggle.click();
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
+  await checkHeaderLinks(page);
   await checkSelectPanel(page);
   await checkComboboxPanel(page);
   await checkDropdownPanel(page);
@@ -5061,6 +5082,7 @@ async function checkNavigation(page) {
     await expect(sheet.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
     await expect(sheet.locator('[aria-current="page"]')).toBeFocused();
     await expect(sheet.getByRole("link", { name: /GitHub/ })).toBeVisible();
+    await expect(sheet.getByRole("link", { name: /Dioxus UI Pro/ })).toHaveAttribute("href", "https://pro.dioxuspress.dev/");
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
     await expect(page.getByRole("button", { name: "打开组件导航菜单" })).toBeFocused();
