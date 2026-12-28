@@ -504,7 +504,9 @@ move above the descriptions and horizontal milestones stack.
 Switch languages to read the guide releases, map updates and
 deployment log. Only the status cards add a Badge.
 
-### Next candidate for M274
+### M274 baseline
+
+The [Join plan](rfcs/0129-join.md) used these measurements.
 
 Open Join at 320 px with the default density and double the root
 font size. The English page needs 437 px in both Chrome 159 and
@@ -521,17 +523,44 @@ edges, focus, target sizes and RTL arrow direction. Preserve the
 search, clear action and pagination on language and density changes.
 Verify both installation modes with 0.11.0.
 
+## Join reflow and site navigation
+
+[M274](rfcs/0129-join.md) keeps the Pro arrow with its label at
+the two header breakpoints. Each Join field stacks above its action
+below 15 em. Four page buttons share the available width and the
+end arrows follow the writing direction. Try switching languages
+and density after paging, entering a draft and filtering a category.
+
+### Next candidate for M275
+
+Open Card in Chrome 159 and WebKit 26.5 at 320 px. Both languages
+fit at normal size. At double text size the page needs 410 px.
+The form, variants and media examples use 353, 339 and 305 px
+respectively in 206 px previews. Eight of the ten buttons extend
+past the right edge. The form input reports a `clientWidth` of
+58 px in Chrome and 106 px in WebKit. All three examples stay
+in English on the Chinese page. None of the ten buttons has a
+handler in the example source.
+
+A CSS trial with single-column tracks, wrapping rows, flexible
+padding and buttons that can grow in height fits all three
+previews. The input reaches 163 and 182 px. Check whether the
+footer and side media also need changes in the component. Try a
+local project draft with working actions and bilingual examples
+that demonstrate each layout. Check keyboard order, Touch,
+overlaid text contrast, both installation modes and 0.11.0.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 15 component pages
+after each group. At 320 px and 200% root text, 14 component pages
 still exceed the viewport in both languages. Four more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 400–499 px | Join, Card |
+| Both | 400–499 px | Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
 

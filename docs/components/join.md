@@ -36,6 +36,12 @@ local crates with Enter or Search. Submit an empty query to restore both
 pages. In the vertical example, choose Overlays and type `dia` to find
 `Dialog`. Clear returns focus to the field.
 
+Each example measures the space available to the field group. Below
+15 em the action sits under the input and the pager uses arrows with
+spoken labels. The same controls keep their state during reflow.
+`Join` itself follows its explicit orientation. When changing the
+direction with CSS, change the inner corners and shared border too.
+
 ## Accessibility Notes
 
 `Join` handles layout. Give a related set of buttons a named `role="group"`

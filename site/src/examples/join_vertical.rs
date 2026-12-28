@@ -14,11 +14,15 @@ pub fn JoinVerticalDemo(#[props(default)] zh: bool) -> Element {
   let mut query = use_signal(String::new);
   let mut field = use_signal(|| None::<Rc<MountedData>>);
   let filter = query.read().trim().to_ascii_lowercase();
-  let matches = sections[active()].1.into_iter().filter(|name| name.to_ascii_lowercase().contains(&filter))
+  let matches = sections[active()]
+    .1
+    .into_iter()
+    .filter(|name| name.to_ascii_lowercase().contains(&filter))
     .collect::<Vec<_>>();
 
   rsx! {
-    div { class: "mx-auto flex max-w-xl flex-wrap items-start gap-4 p-1",
+    div { class: "mx-auto flex max-w-xl flex-wrap items-start gap-4 p-1 wrap-anywhere",
+      lang: if zh { "zh" } else { "en" },
       Join {
         orientation: JoinOrientation::Vertical,
         class: "grow basis-36 [&>*:not(:first-child)]:mt-0 [&>*:not(:first-child)]:border-t-0",
@@ -34,18 +38,19 @@ pub fn JoinVerticalDemo(#[props(default)] zh: bool) -> Element {
           }
         }
       }
-      div { class: "grid min-w-0 flex-1 basis-56 gap-2",
-        Join { class: "[&>*:not(:first-child)]:ml-0",
+      div { class: "@container grid min-w-0 flex-1 basis-56 grid-cols-1 gap-2",
+        Join { class: "@max-[15em]:flex-col [&>*:not(:first-child)]:ml-0",
           Input {
-            class: "h-auto min-w-0",
+            class: "h-auto min-w-0 px-[min(5cqi,0.75rem)] @max-[15em]:rounded-t-md! @max-[15em]:rounded-b-none! @[15em]:rtl:rounded-s-md! @[15em]:rtl:rounded-e-none!",
             attributes: vec![dioxus::html::onmounted(move |event: MountedEvent| field.set(Some(event.data())))],
             "aria-label": if zh { "筛选组件" } else { "Filter components" },
-            placeholder: if zh { "筛选组件" } else { "Filter components" },
+            placeholder: if zh { "筛选组件" } else { "Filter" },
             value: query(),
             on_value_change: move |next| query.set(next),
           }
           Button {
-            variant: ButtonVariant::Secondary, class: "shrink-0",
+            variant: ButtonVariant::Secondary,
+            class: "shrink-0 @max-[15em]:rounded-t-none! @max-[15em]:rounded-b-md! @[15em]:rtl:rounded-e-md! @[15em]:rtl:rounded-s-none!",
             disabled: query.read().is_empty(),
             onclick: move |_| {
               query.set(String::new());
@@ -64,7 +69,7 @@ pub fn JoinVerticalDemo(#[props(default)] zh: bool) -> Element {
           } else {
             ul { class: "divide-y divide-border",
               for name in matches {
-                li { key: "{name}", class: "px-3 py-1.5 font-mono", "{name}" }
+                li { key: "{name}", class: "px-[min(5cqi,0.75rem)] py-1.5 font-mono", "{name}" }
               }
             }
           }

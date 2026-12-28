@@ -93,7 +93,7 @@ Follow [RFC 0128](docs/rfcs/0128-timeline.md) from
     [paired code measurements](docs/rfcs/0128-timeline.md#release-code).
     Optimized Pages passed `npm run verify:site` with `--webkit-search`,
     117 routes, 182 examples and 33 presets on six pages. See the
-    [Join candidate](docs/roadmap.md#next-candidate-for-m274).
+    [Join baseline](docs/roadmap.md#m274-baseline).
 
 ### M272 Scroll Area reflow and keyboard focus
 

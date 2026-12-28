@@ -788,8 +788,13 @@ returns to Compact. For standalone Touch installs, run
 `npm run verify:example-installs -- --run carousel_basic carousel_vertical`
 and repeat with `--copy`.
 
-On Join, check search and pagination across a language change, clearing
-the live filter and pressing near a page boundary. On Button Group check
+On Join, use 320 px and double root text size in Chromium and WebKit.
+Check the field seams and four equal page targets in both directions.
+Change density and language after entering a draft, moving to page two
+and filtering the second list. Check the page boundary, keyboard order
+and focus after Clear. For both standalone examples check the RTL
+corners at desktop width and the full field above its action at 320 px.
+On Button Group check
 the alignment, undo and redo history and starting a new branch. Run
 `npm run verify:example-installs -- --run join_items join_vertical button_group_basic`
 and repeat with `--copy` for the three standalone Touch examples.

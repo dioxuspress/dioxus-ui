@@ -2052,6 +2052,7 @@ async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
   await checkHeaderLinks(page);
+  await checkJoinLanguage(page);
   await checkSelectPanel(page);
   await checkComboboxPanel(page);
   await checkDropdownPanel(page);
@@ -3323,15 +3324,49 @@ async function checkJoinLanguage(page) {
   const results = search.getByRole("listitem");
   const pages = search.getByRole("group");
   const current = pages.locator('[aria-current="page"]');
-  for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
-    await button.click();
-  }
+  const turn = (name) => pages.getByRole("button", { name, exact: true });
+  const checkNarrow = async () => {
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    for (const preview of [search, sections]) {
+      const field = preview.getByRole("textbox");
+      assert.ok(await field.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const action = el.nextElementSibling.getBoundingClientRect();
+        const view = el.closest("[data-site-example-preview]");
+        const inputStyle = getComputedStyle(el);
+        const actionStyle = getComputedStyle(el.nextElementSibling);
+        return view.scrollWidth <= view.clientWidth && el.clientWidth >= 140 &&
+          inputStyle.borderBottomLeftRadius === "0px" && inputStyle.borderBottomRightRadius === "0px" &&
+          actionStyle.borderTopLeftRadius === "0px" && actionStyle.borderTopRightRadius === "0px" &&
+          box.left === action.left && box.right === action.right && box.bottom === action.top;
+      }), "Stack the action against the full field");
+    }
+    const arrow = pages.getByRole("button").first().locator('[aria-hidden="true"]');
+    await expect(arrow).toBeVisible();
+    for (const dir of ["rtl", "ltr"]) {
+      await pages.evaluate((el, dir) => el.dir = dir, dir);
+      assert.ok(await pages.evaluate((el, rtl) => {
+        const buttons = [...el.children];
+        return buttons.length === 4 && buttons.every((button, i) => {
+          const box = button.getBoundingClientRect();
+          if (box.width < 44 || box.height < 44 || Math.abs(box.width - el.clientWidth / 4) > 1) return false;
+          if (!i) return true;
+          const prev = buttons[i - 1].getBoundingClientRect();
+          return rtl ? prev.left === box.right : prev.right === box.left;
+        });
+      }, dir === "rtl"), dir + " page targets");
+      assert.equal(await arrow.evaluate((el) => getComputedStyle(el).scale.startsWith("-1")), dir === "rtl");
+    }
+  };
+  await checkNarrow();
   await pages.getByText("2", { exact: true }).click();
   await expect(current).toHaveText("2");
-  await expect(pages.getByText("Next")).toBeDisabled();
+  await expect(turn("Next page")).toBeDisabled();
   await query.fill(" DIO ");
   await sections.getByRole("button", { name: "Overlays" }).press("Enter");
   await filter.fill("dia");
+  await checkTouchTargets(article, 10, "input, button:enabled");
   await toggle.click();
   await expect(query).toHaveAccessibleName("搜索 Rust 包");
   await expect(query).toHaveValue(" DIO ");
@@ -3339,6 +3374,7 @@ async function checkJoinLanguage(page) {
   await expect(current).toHaveText("2");
   await expect(sections.getByRole("button", { pressed: true })).toHaveText("浮层");
   await expect(sections.getByRole("listitem")).toHaveText(["Dialog"]);
+  await checkNarrow();
   await filter.fill("none");
   await expect(sections.getByRole("status")).toContainText("没有匹配的组件");
   await sections.getByRole("button", { name: "清空" }).click();
@@ -3349,12 +3385,15 @@ async function checkJoinLanguage(page) {
   const { points } = await first.evaluate(hitGrid);
   await page.mouse.click(...points[7]);
   await expect(current).toHaveText("1");
-  await expect(pages.getByText("上一页")).toBeDisabled();
-  await pages.getByText("下一页").press("Space");
+  await expect(turn("上一页")).toBeDisabled();
+  await turn("下一页").press("Space");
   await expect(current).toHaveText("2");
   await query.press("Enter");
   await expect(results).toHaveText(["dioxus", "dioxus-shadcn"]);
   await expect(pages).toHaveCount(0);
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  await query.press(macWebKit ? "Alt+Tab" : "Tab");
+  await expect(search.getByRole("button", { name: "搜索" })).toBeFocused();
   await query.fill("missing");
   await search.getByText("搜索", { exact: true }).click();
   await expect(search.getByRole("status")).toContainText("没有匹配的包");
@@ -3363,10 +3402,11 @@ async function checkJoinLanguage(page) {
   await query.fill("  ");
   await query.press("Enter");
   await expect(current).toHaveText("1");
-  await pages.getByText("Next").click();
+  await turn("Next page").click();
   await expect(current).toHaveText("2");
-  await pages.getByText("Prev").click();
+  await turn("Previous page").click();
   await expect(current).toHaveText("1");
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
   for (const input of [query, filter]) {
     const heights = await input.evaluate((el) => [el.offsetHeight, el.nextElementSibling.offsetHeight]);
     assert.deepEqual(heights, [48, 48]);
@@ -5189,7 +5229,6 @@ async function run() {
       await checkRadioLanguage(navigation);
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
-      await checkJoinLanguage(navigation);
       await checkButtonLanguage(navigation);
       await checkButtonProject(navigation);
       await checkToggleLanguage(navigation);

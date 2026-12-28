@@ -249,24 +249,36 @@ async function runApp(cwd, module, features, recipe) {
       await expect(dialog).toBeHidden();
       await expect(page.getByText("项目：Atlas")).toBeVisible();
       await expect(trigger).toBeFocused();
-    } else if (module === "join_items") {
-      const first = page.getByRole("group").getByText("1", { exact: true });
-      await page.getByRole("button", { name: "下一页" }).click();
-      await expect(first).toHaveCSS("height", "48px");
-      await expect(first).toHaveCSS("margin-left", "0px");
-      await first.click();
-      await expect(first).toHaveAttribute("aria-current", "page");
-      await page.getByLabel("搜索 Rust 包").fill("serde");
-      await page.getByRole("button", { name: "搜索" }).click();
-      await expect(page.getByRole("listitem")).toHaveText(["serde", "serde_json"]);
-    } else if (module === "join_vertical") {
-      const overlays = page.getByRole("button", { name: "浮层" });
-      await overlays.click();
-      await expect(overlays).toHaveCSS("margin-top", "0px");
-      await page.getByLabel("筛选组件").fill("dia");
-      await expect(page.getByRole("listitem")).toHaveText(["Dialog"]);
-      await page.getByRole("button", { name: "清空" }).click();
-      await expect(page.getByLabel("筛选组件")).toBeFocused();
+    } else if (module === "join_items" || module === "join_vertical") {
+      const input = page.getByRole("textbox");
+      await expect(input).toHaveCSS("display", "flex");
+      await input.evaluate((el) => el.parentElement.dir = "rtl");
+      await expect(input).toHaveCSS("border-top-left-radius", "0px");
+      await expect(input).not.toHaveCSS("border-top-right-radius", "0px");
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      assert.ok(await input.evaluate((el) => el.clientWidth >= 240 &&
+        el.getBoundingClientRect().bottom === el.nextElementSibling.getBoundingClientRect().top));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      if (module === "join_items") {
+        const first = page.getByRole("group").getByText("1", { exact: true });
+        await page.getByRole("button", { name: "下一页" }).click();
+        await expect(first).toHaveCSS("height", "96px");
+        await expect(first).toHaveCSS("margin-left", "0px");
+        await first.click();
+        await expect(first).toHaveAttribute("aria-current", "page");
+        await page.getByLabel("搜索 Rust 包").fill("serde");
+        await page.getByRole("button", { name: "搜索" }).click();
+        await expect(page.getByRole("listitem")).toHaveText(["serde", "serde_json"]);
+      } else {
+        const overlays = page.getByRole("button", { name: "浮层" });
+        await overlays.click();
+        await expect(overlays).toHaveCSS("margin-top", "0px");
+        await page.getByLabel("筛选组件").fill("dia");
+        await expect(page.getByRole("listitem")).toHaveText(["Dialog"]);
+        await page.getByRole("button", { name: "清空" }).click();
+        await expect(page.getByLabel("筛选组件")).toBeFocused();
+      }
     } else if (module === "button_variants") {
       const dash = page.getByRole("button", { name: "虚线" });
       await expect(dash).toHaveCSS("min-height", "48px");
