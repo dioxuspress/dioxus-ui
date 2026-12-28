@@ -106,7 +106,7 @@ macro_rules! copy_setup {
   (direction_rtl) => { CopySetup { imports: "use crate::components::ui::direction::{Direction, TextDirection};\nuse crate::components::ui::toggle::Toggle;", script: false } };
   (item_list) => { CopySetup { imports: "use crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::item::{Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle};", script: false } };
   (resizable_panels) => { CopySetup { imports: "use crate::components::ui::resizable::{LayoutOrientation, ResizableHandle, ResizablePanel, ResizablePanelGroup, ResizablePanelState, resizable_resize_pair};", script: true } };
-  (scroll_area_tags) => { CopySetup { imports: "use crate::components::ui::scroll_area::{ScrollArea, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport};\nuse crate::components::ui::separator::Separator;", script: false } };
+  (scroll_area_tags) => { CopySetup { imports: "use crate::components::ui::scroll_area::{ScrollArea, ScrollAreaContent, ScrollAreaViewport};", script: false } };
   (separator_basic) => { CopySetup { imports: "use crate::components::ui::separator::{Separator, SeparatorOrientation};", script: false } };
   (avatar_basic) => { CopySetup { imports: "use crate::components::ui::avatar::{Avatar, AvatarFallback, AvatarImage};", script: false } };
   (avatar_sizes) => { CopySetup { imports: "use crate::components::ui::avatar::{Avatar, AvatarFallback, AvatarShape, AvatarSize};", script: false } };

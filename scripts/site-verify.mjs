@@ -2056,6 +2056,7 @@ async function checkSearch(browser) {
   await checkStatActions(page);
   await checkTabsLanguage(page);
   await checkHover3dExamples(page);
+  await checkScrollAreaExample(page);
   await checkFieldLayout(page);
   await checkColorEdits(page);
   await checkCartEdits(page);
@@ -2650,6 +2651,52 @@ async function checkHover3dExamples(page) {
   await page.setViewportSize(viewport);
   const tops = await cards.evaluateAll((els) => els.slice(1).map((el) => el.getBoundingClientRect().top));
   assert.equal(new Set(tops).size, 1, "Compare all three angles side by side on desktop");
+}
+
+async function checkScrollAreaExample(page) {
+  await page.setViewportSize({ width: 320, height: 720 });
+  const article = await visit(page, "/components/scroll-area?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const view = preview.getByRole("region");
+  const rows = view.getByRole("listitem");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  await expect(view).toHaveAccessibleName("Versions");
+  await expect(rows).toHaveCount(30);
+  await expect(rows.first()).toHaveText("v0.30.0");
+  await expect(rows.last()).toHaveText("v0.1.0");
+  for (const size of ["100%", "200%"]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+    await preview.locator("..").focus();
+    await page.keyboard.press("Tab");
+    await expect(view).toBeFocused();
+    assert.ok(await view.evaluate((el) => el.matches(":focus-visible") &&
+      getComputedStyle(el).boxShadow.includes("inset")));
+    await view.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const top = await page.evaluate(() => scrollY);
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => view.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await page.keyboard.press("End");
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    assert.equal(await page.evaluate(() => scrollY), top);
+    const end = await view.evaluate((el) => el.scrollTop);
+    for (const name of ["版本标签", "Versions"]) {
+      await toggle.click();
+      await expect(view).toHaveAccessibleName(name);
+      await expect(preview.getByText(name, { exact: true })).toBeVisible();
+      assert.equal(await view.evaluate((el) => el.scrollTop), end);
+      assert.ok(await view.evaluate((el) => document.documentElement.scrollWidth <= innerWidth &&
+        el.scrollWidth === el.clientWidth && el.scrollHeight > el.clientHeight), name + " at " + size);
+    }
+    await view.press("Home");
+    await expect.poll(() => view.evaluate((el) => el.scrollTop)).toBe(0);
+  }
+  if (page.context().browser().browserType().name() === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(view).toHaveCSS("outline-style", "solid");
+    await expect(view).toHaveCSS("outline-offset", "-2px");
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 }
 
 async function checkTabsLanguage(page) {

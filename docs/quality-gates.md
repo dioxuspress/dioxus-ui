@@ -892,6 +892,16 @@ changes. Run
 and repeat with `--copy`. The wheel examples check width, selected
 text and vertical alignment at double size.
 
+On Scroll Area, run `npm run verify:site -- --navigation --webkit-search`.
+At 320 px, Tab into the version list with normal and double text.
+Check the focus indicator, then press Page Down and End. The last
+tag must be visible without moving the page. Switch languages and
+back. Check the heading, accessible name, scroll position and width.
+Return to the first row with Home. In Chromium check the outline
+with forced colors. Run
+`npm run verify:example-installs -- --run scroll_area_tags` and
+repeat with `--copy`. Each app should need only `scroll-area`.
+
 On Hover 3D, run `npm run verify:site -- --navigation --webkit-search`.
 Check the single card and the three presets at 320 px with normal
 and double text. Switch to Chinese and tap the card. Move the mouse

@@ -202,7 +202,7 @@ examples! {
   direction_rtl => DirectionRtlDemo, "direction", "Right to left", ["toggle"];
   item_list => ItemListDemo, "item", "People", ["badge"];
   resizable_panels => ResizablePanelsDemo, "resizable", "Two panels";
-  scroll_area_tags => ScrollAreaTagsDemo, "scroll-area", "Tags", ["separator"];
+  scroll_area_tags => ScrollAreaTagsDemo(zh), "scroll-area", "Tags";
   separator_basic => SeparatorBasicDemo, "separator", "Orientation";
   avatar_basic => AvatarBasicDemo, "avatar", "Image and fallback";
   avatar_sizes => AvatarSizesDemo, "avatar", "Sizes and shapes";

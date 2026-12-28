@@ -512,9 +512,6 @@
   .my-1 {
     margin-block: var(--spacing);
   }
-  .my-2 {
-    margin-block: calc(var(--spacing) * 2);
-  }
   .my-4 {
     margin-block: calc(var(--spacing) * 4);
   }
@@ -1560,6 +1557,9 @@
   }
   .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,7\.5rem\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr));
+  }
+  .grid-rows-\[auto_minmax\(0\,1fr\)\] {
+    grid-template-rows: auto minmax(0,1fr);
   }
   .flex-col {
     flex-direction: column;
@@ -2642,6 +2642,9 @@
   }
   .px-\[min\(6\%\,1\.5rem\)\] {
     padding-inline: min(6%, 1.5rem);
+  }
+  .px-\[min\(6\%\,1rem\)\] {
+    padding-inline: min(6%, 1rem);
   }
   .px-\[min\(6\%\,2rem\)\] {
     padding-inline: min(6%, 2rem);

@@ -90,7 +90,7 @@ Follow [RFC 0126](docs/rfcs/0126-hover-3d.md) from
     passed both local install modes and all eight published 0.11.0
     app checks. Optimized Pages passed `npm run verify:site` with
     `--webkit-search`, 117 routes, 182 examples and 33 presets on
-    six pages. See the [Scroll Area baseline](docs/roadmap.md#next-candidate-for-m272).
+    six pages. See the [Scroll Area baseline](docs/roadmap.md#m272-baseline).
 
 ### M270 Tabs reflow
 

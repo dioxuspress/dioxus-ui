@@ -68,3 +68,55 @@ to the rendered viewport. With 582 px in 204 px, both stayed at
 zero for two zero-duration presses and both moved about 50 px per
 80 ms press. This also held when changing width or direction after
 focus. Keep native keyboard handling.
+
+## Version list
+
+The first site check failed to find a region named “Versions”.
+The install check found an extra `separator` feature. The example
+now keeps the title and total outside the viewport, names it in
+the active language and uses borders between list items. It leaves
+the platform scrollbar available. The version numbers are sample
+data. The explicit width limit keeps the example usable on 0.11.0.
+The new focus treatment requires the updated crate or template.
+
+At 320 px with double text, the 30 rows now scroll 1,816 px under
+a fixed heading in Chromium. Changing languages at End preserves
+the offset. Four simulated 120 px swipes in Chrome 159 each moved
+the list 105 px without moving the document. Chrome and WebKit
+showed at least four full rows across 19 widths from 320 to 1440 px,
+five root sizes from 16 to 32 px, both languages and both writing
+directions. Axe and contrast checks passed with double text in
+light and dark. Chromium also passed all 33 presets in each language.
+These checks exclude physical devices, native WebViews, Firefox and
+screen readers.
+
+Only Scroll Area changed width in the [102-page survey](../roadmap.md#recheck-at-double-text-size).
+It went from 441 to 320 px in both browsers and languages. The
+optimized site's CSS, JS and WASM total 1,662,073 bytes at gzip
+level 9, up 688 bytes including the reference examples.
+
+## Installation cost
+
+With the local CLI, run `dxui init --copy` and `dxui add scroll-area`
+in an empty project. The six Rust files under `src/components/ui`
+total 120,969 bytes. Only `scroll_area.rs` is a component. The
+[shared class merge table](0088-selective-delivery.md) accounts
+for 104,355 bytes. Running `dxui add separator` as a control adds
+1,729 bytes including its module declaration. These are source
+sizes on disk. They do not measure compiled WASM.
+
+`npm run verify:example-installs -- --run scroll_area_tags` and
+the same command with `--copy` checked the English and Chinese
+clipboard text and ran the Chinese example in isolated Web apps.
+Using the published 0.11.0 crate and CLI with the entries copied
+from optimized Pages, all four combinations of language and mode
+also passed the list, width and End checks under strict CSP.
+
+Compile the English example with the local CLI, local crate and
+Tailwind 4.3.3. With application discovery enabled, CSS alone at
+gzip level 9 measured 18,247 bytes for the broad crate scan, 4,430
+for [the scoped scan](0088-selective-delivery.md#scoped-scan) and
+4,185 for source copy. At 206 px with double text and keyboard
+focus, sampled styles and dimensions matched across all 37 elements
+in Chromium. Dropping `scroll_area.rs` from the scoped scan removed
+the scrollable viewport.

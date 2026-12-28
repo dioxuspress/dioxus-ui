@@ -345,6 +345,16 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "scroll_area_tags") {
+      assert.deepEqual(features, ["scroll-area"]);
+      await page.setViewportSize({ width: 320, height: 640 });
+      const view = page.getByRole("region", { name: "版本标签" });
+      await expect(view.getByRole("listitem")).toHaveCount(30);
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      assert.ok(await view.evaluate((el) => document.documentElement.scrollWidth <= innerWidth &&
+        el.scrollWidth === el.clientWidth && el.scrollHeight > el.clientHeight));
+      await view.press("End");
+      await expect(view.getByRole("listitem").last()).toBeInViewport({ ratio: 1 });
     } else if (["hover_3d_card", "hover_3d_intensity"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 720 });
       const cards = page.locator("[data-hover-3d-active]");
