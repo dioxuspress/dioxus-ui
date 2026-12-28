@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Skeleton stays visible on muted backgrounds with a translucent
+  `bg-muted-foreground/20` fill. Refresh `skeleton.rs` in source
+  copies and rebuild Tailwind. Use `class: "bg-accent"` for the
+  previous color.
 - Tree leaves composition keys to the input method, skips disabled
   parents and mirrors closed arrows in RTL. Long names wrap and deep
   rows limit their indentation. Touch enlarges rows and arrows.

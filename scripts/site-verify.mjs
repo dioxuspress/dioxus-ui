@@ -674,6 +674,20 @@ async function checkSkeletonLayout(page) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await article.evaluate((node) => { node.dataset.dxuiMotion = "off"; });
   assert.deepEqual(await animations(), ["none"]);
+  const [surface, pulse] = await shapes.first().evaluate((bar) => {
+    const context = document.createElement("canvas").getContext("2d");
+    bar.parentElement.style.backgroundColor = "var(--muted)";
+    context.fillStyle = getComputedStyle(bar.parentElement).backgroundColor;
+    bar.parentElement.style.backgroundColor = "";
+    context.fillRect(0, 0, 2, 1);
+    // Sample the faintest point of the pulse without waiting for a frame.
+    context.globalAlpha = 0.5;
+    context.fillStyle = getComputedStyle(bar).backgroundColor;
+    context.fillRect(1, 0, 1, 1);
+    const pixels = context.getImageData(0, 0, 2, 1).data;
+    return [pixels.slice(0, 3), pixels.slice(4, 7)];
+  });
+  assert.notDeepEqual(pulse, surface, "Skeleton must remain visible on muted backgrounds");
   await page.emulateMedia({ reducedMotion: null });
 }
 

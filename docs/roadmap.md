@@ -249,6 +249,8 @@ reduced motion and motion off, and both standalone installs.
 Switch the profile from loading to ready, change languages and return
 to loading. The profile keeps its height. The other two examples
 use only `skeleton`. All three include motion overrides for 0.11.0.
+On a muted background, the old fill disappears in all 33 presets.
+Use `bg-muted-foreground/20` on 0.11.0 to get the new default.
 
 ### Next candidate for M264
 

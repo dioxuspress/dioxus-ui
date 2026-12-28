@@ -36,8 +36,8 @@ fails on the motion controls in the standalone app.
 
 ## Layout
 
-Use the existing theme's accent for placeholders, muted foreground
-for secondary text and border for row dividers. Keep the site's
+Use the theme's muted foreground at 20% for placeholders, at full
+strength for secondary text and border for row dividers. Keep the site's
 typeface. Match the profile's name and occupation to its two text
 lines. Vary the lengths in the activity feed to suggest entries of
 different lengths. Keep the numeric column aligned to the end.
@@ -77,13 +77,18 @@ shows minified CSS in bytes at gzip level 9.
 
 | Example | Cargo features | Full scan | Scoped scan | Elements |
 | --- | --- | ---: | ---: | ---: |
-| Profile | `skeleton`, `button` | 16,629 | 5,293 | 16 |
-| Activity feed | `skeleton` | 16,654 | 3,959 | 40 |
-| Table | `skeleton` | 16,760 | 4,072 | 54 |
+| Profile | `skeleton`, `button` | 16,642 | 5,313 | 16 |
+| Activity feed | `skeleton` | 16,668 | 3,986 | 40 |
+| Table | `skeleton` | 16,773 | 4,088 | 54 |
 
 The sampled computed styles matched on both default and raised
 surfaces. Only the profile scanned Button. All three scans also
 included the shared density source.
+
+Isolated Clippy with only `skeleton` enabled reports the same
+unused direct dependency on `dioxus-shadcn-primitives` as
+[Tree](0117-tree.md#tree-build-cost). The CSS measurements here
+do not measure build time or the effect of that dependency on WASM.
 
 ## Example results
 
@@ -92,7 +97,7 @@ At 320 px and double root text size the profile and feed now fit
 the [width survey](../roadmap.md#recheck-at-double-text-size) on
 102 routes per language changed only Skeleton, from 562 to 320 px.
 The optimized CSS, JS and WASM together grew from 1,633,768 to
-1,637,468 bytes at gzip level 9 through M263.2.
+1,637,600 bytes at gzip level 9 including the new fill.
 
 Chrome 159 and WebKit 26.5 each passed 96 pairs of loading and
 ready states, including 64 simulated taps. The measurements cover
@@ -124,6 +129,24 @@ compare decorative fills on the same set of surfaces.
 | Foreground at 15% | 0 | 1.24–1.57 |
 | Muted foreground at 20% | 0 | 1.21–1.41 |
 
-Use `bg-muted-foreground/20` for a consistent, quiet fill. Verify
-the actual Tailwind output, pulse midpoint, caller overrides and
-source copies. Keep the shape, public API and theme tokens unchanged.
+Choose `bg-muted-foreground/20`. It keeps the lightest and darkest
+results close together and uses the same token as secondary text.
+The shape, public API and theme tokens stay unchanged. The class
+helper returns the new color unless a caller supplies a background.
+In 0.11.0 the old fill is still the default. Pass the new class
+explicitly on muted surfaces and rebuild Tailwind.
+
+On the optimized site, pause the profile's pulse in each of the
+36 theme menu choices. Seek to the start and then to half the
+duration. Read the computed fill and opacity and composite onto
+each of the three surfaces. Chrome and WebKit each returned 216
+samples with no matching background. At the midpoint, the lowest
+ratio on muted was 1.09 in both. The site regression check also
+samples the faint fill against muted. The old version produced
+RGB (244, 244, 245) twice and failed.
+
+In a separate 0.11.0 app, render two bars on `bg-muted` and set
+`class: "bg-muted-foreground/20"` on just the second. In both the
+published crate and source copy, the first bar matched the panel.
+Chrome and WebKit both returned the translucent foreground for
+the second bar after rebuilding Tailwind.

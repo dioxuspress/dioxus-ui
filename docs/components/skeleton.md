@@ -27,6 +27,11 @@ that column, use widths like `w-3/4` so lines fit narrow screens.
 The feed and table examples need only `skeleton`. The profile also
 uses `button` to switch between the two states without a network request.
 
+On muted backgrounds, use `class: "bg-muted-foreground/20"` with
+0.11.0. This is the default after 0.11.0. To keep the previous
+color, use `class: "bg-accent"`. Refresh `skeleton.rs` and rebuild
+Tailwind when updating source copies.
+
 The pulse stops when the system requests reduced motion or an ancestor
 has `data-dxui-motion="off"`. This behavior was added after 0.11.0.
 On 0.11.0, keep the examples' `--animate-pulse` overrides on the

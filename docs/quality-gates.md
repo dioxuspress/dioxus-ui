@@ -869,6 +869,9 @@ the busy state and the height of the profile. Run
 `npm run verify:example-installs -- --run skeleton_card skeleton_list skeleton_table`
 and repeat with `--copy`. For 0.11.0, run the same clipboard samples
 with the published CLI and crate. Check both motion opt-outs again.
+On a muted background, check the fill at the faintest point of the
+pulse. See the [theme comparison](rfcs/0118-skeleton.md#muted-surfaces)
+for the full set of surfaces and the 0.11.0 class override.
 
 In Tree, expand all, select tree.rs with Space and switch languages.
 Check the selected file path and both bulk actions. Keep the file
