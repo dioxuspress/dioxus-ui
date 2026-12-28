@@ -169,6 +169,7 @@ Read in this order:
 162. [RFC 0128: Timeline reflow](rfcs/0128-timeline.md)
 163. [RFC 0129: Join reflow and site navigation](rfcs/0129-join.md)
 164. [RFC 0130: Card reflow and contrast](rfcs/0130-card.md)
+165. [RFC 0131: Button hover and narrow groups](rfcs/0131-buttons.md)
 165. [TODO Plan](../TODOs.md)
 
 ## Project Principles

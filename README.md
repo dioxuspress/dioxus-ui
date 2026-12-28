@@ -551,6 +551,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0128: Timeline reflow](docs/rfcs/0128-timeline.md)
 - [RFC 0129: Join reflow and site navigation](docs/rfcs/0129-join.md)
 - [RFC 0130: Card reflow and contrast](docs/rfcs/0130-card.md)
+- [RFC 0131: Button hover and narrow groups](docs/rfcs/0131-buttons.md)
 
 ## Verification Shortcuts
 
