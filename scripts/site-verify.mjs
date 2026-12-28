@@ -642,6 +642,41 @@ async function checkTreeNavigation(page) {
   await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
 }
 
+async function checkSkeletonLayout(page) {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const article = await visit(page, "/components/skeleton?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const shapes = previews.locator('[aria-hidden="true"]');
+  await expect(shapes).toHaveCount(35);
+  for (const size of ["100%", "200%"]) {
+    await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+    for (const dir of ["ltr", "rtl"]) {
+      await previews.evaluateAll((nodes, dir) => nodes.forEach((node) => { node.dir = dir; }), dir);
+      const fits = await previews.evaluateAll((nodes) => nodes.map((node) => {
+        const box = node.getBoundingClientRect();
+        const bars = [...node.querySelectorAll('[aria-hidden="true"]')].map((el) => el.getBoundingClientRect());
+        return bars.every((bar, i) => bar.width > 0 && bar.height > 0 &&
+          bar.left >= box.left && bar.right <= box.right &&
+          bars.slice(i + 1).every((other) => bar.right <= other.left || other.right <= bar.left ||
+            bar.bottom <= other.top || other.bottom <= bar.top));
+      }));
+      assert.deepEqual(fits, [true, true, true], `Skeleton profile, feed and table at ${size} ${dir}`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  const animations = () => shapes.evaluateAll((nodes) =>
+    [...new Set(nodes.map((node) => getComputedStyle(node).animationName))]);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  assert.deepEqual(await animations(), ["pulse"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.deepEqual(await animations(), ["none"]);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await article.evaluate((node) => { node.dataset.dxuiMotion = "off"; });
+  assert.deepEqual(await animations(), ["none"]);
+  await page.emulateMedia({ reducedMotion: null });
+}
+
 async function checkTreeTargets(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/tree?lang=en");
@@ -1465,6 +1500,7 @@ async function checkSearch(browser) {
   await checkRatingTargets(page);
   await checkTreeNavigation(page);
   await checkTreeTargets(page);
+  await checkSkeletonLayout(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');
