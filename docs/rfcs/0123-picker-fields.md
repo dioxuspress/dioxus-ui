@@ -52,3 +52,20 @@ invalid edits, composition and language changes. Verify isolated
 features, template parity, generated fixtures, SSR, hydration,
 strict CSP and the optimized Pages build. Compare clipboard installs
 in both modes locally and with 0.11.0. Repeat the width survey.
+
+## Component results
+
+`cargo test -p dioxus-shadcn --no-default-features --features color-picker,number-input --lib -- color_picker::tests number_input::tests`
+first failed on the missing Chinese group name. All nine tests
+now pass. `npm run verify:controls` first stepped from `2.` to `3`
+during composition. The updated test keeps both drafts until
+an ordinary key or blur. Both the crate and generated copies pass
+in Chromium under strict CSP. Comfortable and Touch now fit all
+five field sizes in a 206 px grid at double text size.
+
+Leave the trigger at 44 CSS pixels square in Touch. A trial using
+only `aspect-ratio` with automatic height gave a 48 by 65 px native
+control in WebKit. Limit each number button to a quarter of the
+row with a 44 px Touch floor. Source copies should update both
+component files and rebuild Tailwind. The shared density defaults
+and feature lists are unchanged.

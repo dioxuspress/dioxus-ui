@@ -163,6 +163,9 @@ async function checkColor(page) {
   await hex.fill("");
   await hex.pressSequentially("#abc", { delay: 40 });
   await expect(preview).toHaveText("#AABBCC");
+  await hex.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(hex).toHaveValue("#abc");
+  await expect(commits).toHaveText("0");
   await hex.pressSequentially("def", { delay: 40 });
   await expect(hex).toHaveValue("#abcdef");
   expect(await hex.evaluate((el) => el.selectionStart)).toBe(7);
@@ -269,8 +272,32 @@ async function checkTouch(page) {
     (inputs) => inputs.map((el) => el.parentElement.getBoundingClientRect().height),
   );
   expect(await heights()).toEqual([32, 40, 28, 32, 40]);
+  const spin = fields.getByRole("spinbutton").first();
+  await spin.fill("2.");
+  for (const key of ["ArrowUp", "ArrowDown", "Enter"]) {
+    await spin.dispatchEvent("keydown", { key, isComposing: true });
+    await expect(spin).toHaveValue("2.");
+  }
+  await spin.press("ArrowUp");
+  await expect(spin).toHaveValue("3");
+  const checkRows = async () => {
+    const widths = await fields.evaluate((root) => {
+      document.documentElement.style.fontSize = "200%";
+      root.style.gridTemplateColumns = "206px";
+      const result = [...root.querySelectorAll("input[type=text]")].map((field) => {
+        const row = field.parentElement;
+        return [row.offsetWidth, row.scrollWidth - row.clientWidth, field.scrollWidth - field.clientWidth];
+      });
+      root.style.gridTemplateColumns = "";
+      document.documentElement.style.fontSize = "";
+      return result;
+    });
+    expect(widths).toEqual(Array(5).fill([206, 0, 0]));
+  };
+  await checkRows();
   await page.locator("#touch").click();
   await expect(fields.locator("button").first()).toHaveCSS("min-height", /4[48]px/);
+  await checkRows();
   expect(await sizes()).toEqual([
     [44, 44], [44, 44], [44, 44], [64, 44], [44, 44], [44, 44], [64, 44],
   ]);

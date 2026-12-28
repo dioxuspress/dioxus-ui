@@ -3,7 +3,7 @@
 
 use crate::density::{density_control_class, density_field_row_class, use_density, with_density};
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 
 /// Height, text scale, and step-button width of a [`NumberInput`].
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -140,7 +140,12 @@ pub fn NumberInput(
   } else {
     classes([Some(NUMBER_INPUT_BUTTON_CORE_CLASS), Some(size.button_class())])
   };
-  let button_class = with_density(density_control_class(density), &button_base);
+  // Three rem-based minimums can clip the increment button at large text sizes.
+  let button_class = if density == UiDensity::Touch {
+    merge_classes(button_base, "w-11 min-w-[44px] max-w-1/4")
+  } else {
+    merge_classes(button_base, "max-w-1/4")
+  };
   let mut text = use_signal(|| number_input_format(value));
 
   // Follow a new value from the app unless the text already means it, so
@@ -200,6 +205,9 @@ pub fn NumberInput(
           commit(number_input_clamp(number_input_round(typed, step), min, max));
         },
         onkeydown: move |event| {
+          if event.is_composing() {
+            return;
+          }
           if event.key() == Key::Enter {
             event.prevent_default();
             let typed = number_input_parse(&text.peek()).unwrap_or(value);

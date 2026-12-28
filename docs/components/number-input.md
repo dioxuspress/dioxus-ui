@@ -52,8 +52,10 @@ Other attributes, such as `id` and `name`, go to the input.
 
 With `UiDensity::Touch`, all sizes reserve at least 48 px for the row so
 the border and rounded corners leave a 44 px target for each step button
-and the text field. Source-copy users should refresh the `density` helper
-with the component.
+and the text field. Step buttons use at most one quarter of the available
+width each, subject to the Touch minimum. During composition the input
+method handles the keys. Refresh `number_input.rs` and `density.rs` in
+source copies and rebuild Tailwind.
 
 The input is a text field with `role="spinbutton"`, `inputmode="decimal"`,
 and `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`. ArrowUp and

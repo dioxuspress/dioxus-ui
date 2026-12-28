@@ -703,6 +703,10 @@
     width: calc(var(--spacing) * 28);
     height: calc(var(--spacing) * 28);
   }
+  .size-\[44px\] {
+    width: 44px;
+    height: 44px;
+  }
   .size-\[max\(44px\,1\.25rem\)\] {
     width: max(44px, 1.25rem);
     height: max(44px, 1.25rem);
@@ -1032,6 +1036,9 @@
   .max-w-1\/2 {
     max-width: calc(1 / 2 * 100%);
   }
+  .max-w-1\/4 {
+    max-width: calc(1 / 4 * 100%);
+  }
   .max-w-2xl {
     max-width: var(--container-2xl);
   }
@@ -1124,6 +1131,9 @@
   }
   .min-w-\[2\.5rem\] {
     min-width: 2.5rem;
+  }
+  .min-w-\[44px\] {
+    min-width: 44px;
   }
   .min-w-\[min\(calc\(100vw-16px\)\,max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\)\] {
     min-width: min(calc(100vw - 16px), max(8rem, var(--dxui-anchor-width,0px)));
@@ -1428,6 +1438,9 @@
   }
   .gap-\[min\(0\.25rem\,4px\)\] {
     gap: min(0.25rem, 4px);
+  }
+  .gap-\[min\(3\%\,0\.5rem\)\] {
+    gap: min(3%, 0.5rem);
   }
   .gap-px {
     gap: 1px;
@@ -2156,6 +2169,9 @@
   .p-\[2px\] {
     padding: 2px;
   }
+  .p-\[8px\] {
+    padding: 8px;
+  }
   .p-\[min\(0\.5rem\,8px\)\] {
     padding: min(0.5rem, 8px);
   }
@@ -2164,6 +2180,9 @@
   }
   .p-px {
     padding: 1px;
+  }
+  .px-0 {
+    padding-inline: 0px;
   }
   .px-0\.5 {
     padding-inline: calc(var(--spacing) * 0.5);
@@ -2200,6 +2219,9 @@
   }
   .px-10 {
     padding-inline: calc(var(--spacing) * 10);
+  }
+  .px-\[min\(3\%\,0\.5rem\)\] {
+    padding-inline: min(3%, 0.5rem);
   }
   .px-\[min\(5\%\,0\.5rem\)\] {
     padding-inline: min(5%, 0.5rem);

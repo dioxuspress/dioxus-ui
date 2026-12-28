@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- ColorPicker and NumberInput reserve room for the value at large
+  text sizes and leave composing keys to the input method. Set
+  `lang: "zh"` on ColorPicker for the Chinese preset group name.
+  Refresh `color_picker.rs` and `number_input.rs` in source copies
+  and rebuild Tailwind. Review custom row spacing and button widths.
 - ChartFallbackTable wraps long labels and aligns values at the
   inline end. Refresh `chart.rs` in source copies and rebuild
   Tailwind. Use `wrap-normal` to restore normal line breaking.

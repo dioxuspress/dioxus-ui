@@ -134,7 +134,10 @@ listeners during repeated mount and unmount, simultaneous instances, prop
 changes, hover, simulated visibility changes and motion preferences.
 ColorPicker checks controlled typing, paste, resets, invalid drafts, both
 clear policies, preset clicks, native input and change events, and commit
-counts across Enter and blur.
+counts across Enter and blur. With composing keys, the short hex
+draft and the trailing decimal point must survive. At double text
+in a 206 px grid, check the row and input scroll widths of all
+five field sizes in Comfortable and Touch.
 Join checks the selected button after a press 1 px inside a shared edge,
 the single border and the Tab focus order. It covers vertical groups and
 both horizontal text directions.
