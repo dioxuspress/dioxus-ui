@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M260).
-- Next: No active tasks remain in M260. See the
-  [M261 candidate](docs/roadmap.md#next-candidate-for-m261).
+- Active plan: 0 of 2 tasks complete (M261).
+- Next: M261.1
+- Previous plan: 3 of 3 tasks complete (M260).
 - Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
@@ -47,6 +47,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M261 Rating
+
+Follow [RFC 0116](docs/rfcs/0116-rating.md) from
+`71cd078d` and the [completion criteria](#completion-criteria).
+
+- TODO M261.1 Separate touch targets and wrap Rating across lines.
+  - Test score names, keyboard controls, SSR, both engines and parity.
+- TODO M261.2 Translate the review and show each score beside its caption.
+  - Verify independent values, reflow, both Web installs and Pages.
 
 ### M260 Breadcrumb
 

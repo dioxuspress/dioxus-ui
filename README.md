@@ -533,6 +533,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0113: Hover Card](docs/rfcs/0113-hover-card.md)
 - [RFC 0114: Tooltip](docs/rfcs/0114-tooltip.md)
 - [RFC 0115: Breadcrumb](docs/rfcs/0115-breadcrumb.md)
+- [RFC 0116: Rating](docs/rfcs/0116-rating.md)
 
 ## Verification Shortcuts
 
