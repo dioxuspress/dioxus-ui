@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M255).
-- Next: M255.3
+- Active plan: 3 of 3 tasks complete (M255).
+- Next: No active tasks remain in M255. See the
+  [M256 candidate](docs/roadmap.md#next-candidate-for-m256).
 - Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
@@ -59,8 +60,13 @@ Follow [RFC 0110](docs/rfcs/0110-menubar.md) from
     editing and project selection. The Web installs passed locally
     and on 0.11.0. Site checks, 42 axe scans, 144 theme layouts,
     scoped CSS, Clippy and npm run verify passed.
-- TODO M255.3 Preserve keyboard focus under a stationary mouse after scroll.
+- DONE M255.3 Preserve keyboard focus under a stationary mouse after scroll.
   - Verify the item and trigger cases, real hover and template parity.
+  - DONE (`699df46e`). Chrome and WebKit each passed 24 scroll
+    trials, 24 panels and 270 taps. Both Web installs, 694 workspace
+    tests, registry, template parity, generated fixture smoke, Clippy,
+    npm run verify, 59 CSP fixtures, hydration and optimized site
+    navigation passed.
 
 ### M254 Dropdown
 
