@@ -84,3 +84,61 @@ trigger and first control. Escape during composition or after
 places the panel from y = 8 to 188. The last control fits after
 scrolling in RTL at 200% text. Both examples pass the Touch
 target checks.
+
+## Bilingual previews
+
+The previous checkbox centers were 26 px apart. Chrome and WebKit
+each missed all three lower test points on the first two checkboxes.
+Each label now wraps its checkbox in a row with a minimum height of
+44 px at normal text size. The nine points on each checkbox now
+reach the right control. While editing, Reset clears the draft and
+the result list stays unchanged until Apply.
+
+The first width panel covered the column. Prefer the top edge of
+the button so the guide stays visible while typing. In WebKit at
+200% text the longer hint left just 68% of the input visible.
+Keep the range and validation message in the same space. Chrome
+and WebKit each passed 96 layouts across two directions, two
+languages, three text sizes and four viewport widths. The guide
+measures half its full width at 50%. Invalid values leave the
+last valid width intact.
+
+The two examples set maximum dimensions and overflow explicitly
+so they also fit with the 0.11.0 components. The source panel
+and its imports still come from the rendered example files.
+
+For the width example select `popover`, `button`, `input` and
+`label`. The filter uses `popover`, `badge`, `button`, `checkbox`
+and `label`. Both keep default features off. On the first M257
+build the four Chinese Web apps passed the example actions under
+strict CSP using the registry crate and CLI at 0.11.0. These
+checks cover the examples. The component changes require the
+development version.
+
+Compare `dxui init --crate` with `dxui init --crate --scoped`
+on each isolated example with Touch. Expose the panel in the
+server markup and compare computed styles in Chrome on default
+and raised surfaces. Minify the CSS and gzip at level nine.
+
+| Example | Broad scan | Scoped scan | Matching elements |
+| --- | ---: | ---: | ---: |
+| Column width | 16,618 B | 5,856 B | 16 |
+| Campaigns | 16,550 B | 6,416 B | 24 |
+
+## Mixed keyboard and pointer input
+
+In the M257 filter example, activate Reset and Apply by keyboard
+to check the draft and the applied rows. Then repeat by mouse in
+WebKit 26.5. Clicking Reset and pressing Escape leaves focus on the
+preview tab panel. In Chrome 159 focus returns to Filter.
+
+Focus a checkbox with the keyboard before clicking Reset. WebKit
+moves focus to the ancestor tab panel between the press and the
+click. The outside focus handler dismisses the panel. The click
+lands on the page. This also prevents Apply from saving changes.
+
+M257.3 should keep this intermediate focus change from closing the
+panel. Verify Reset and Apply on the same element by mouse after
+keyboard use, Escape after Reset, an ordinary click outside, and
+focus moving to the ancestor without a press. Keep the existing
+behavior for virtual rectangles and other overlays.

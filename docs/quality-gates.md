@@ -858,6 +858,14 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+In Popover, halve the column width and measure the guide. Try
+empty, fractional, nonnumeric and out-of-range input. Check both
+limits and the last valid width after Escape. Check every filter's
+Touch area and verify that only Apply changes the list. Switch
+languages with one row visible. Reset and Apply must show all three.
+Run `npm run verify:example-installs -- --run popover_basic popover_filter`
+and repeat with `--copy`.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers open Select by click at 320 × 380 with 200% text
 and Touch. Check trigger focus, axe, disabled item skipping, Home,

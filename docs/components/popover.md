@@ -65,6 +65,16 @@ open; `on_open_change` hears every change in both modes. The trigger sets
   keeps toggling.
 - Opening leaves focus in place. Tab into the panel to edit its fields.
 
+## When to apply edits
+
+The width example updates the column on each valid input. Enter 45,
+then clear the field and press Escape. The column stays at 45%.
+
+The filter example keeps a draft while the panel is open. Select
+Paused and press Escape to discard the change. To see only paused
+campaigns, choose Reset, check Paused and choose Apply. Applying
+an empty selection shows all campaigns.
+
 ## Development version
 
 With the current components and stylesheet, the panel wraps long words

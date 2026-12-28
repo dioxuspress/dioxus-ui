@@ -75,7 +75,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = module === "dialog_form" || [
             "button", "button-group", "calendar", "carousel", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "popover", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar",
           ].includes(slug);
           if (touch) {
@@ -342,6 +342,27 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "popover_basic") {
+      const trigger = page.getByRole("button", { name: "调整宽度" });
+      await trigger.press("Enter");
+      const input = page.getByLabel("宽度（%）");
+      await input.fill("37");
+      await expect(page.getByRole("status")).toContainText("37%");
+      await input.fill("101");
+      await expect(input).toHaveAttribute("aria-invalid", "true");
+      await input.press("Escape");
+      await expect(input).toBeHidden();
+      await expect(page.getByRole("status")).toContainText("37%");
+    } else if (module === "popover_filter") {
+      const trigger = page.locator("[aria-haspopup=dialog]");
+      const rows = page.getByRole("listitem");
+      await trigger.click();
+      await page.getByRole("button", { name: "重置" }).click();
+      await page.getByLabel("已暂停").check();
+      await expect(rows).toHaveCount(2);
+      await page.getByRole("button", { name: "应用" }).click();
+      await expect(rows).toHaveCount(1);
+      await expect(rows).toContainText("已暂停");
     } else if (module === "context_menu_basic") {
       const file = page.getByRole("button", { name: "文件操作" });
       await file.press("Shift+F10");

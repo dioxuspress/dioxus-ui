@@ -1769,6 +1769,10 @@
     border-style: var(--tw-border-style);
     border-width: 10px;
   }
+  .border-x-2 {
+    border-inline-style: var(--tw-border-style);
+    border-inline-width: 2px;
+  }
   .border-y {
     border-block-style: var(--tw-border-style);
     border-block-width: 1px;
@@ -2494,6 +2498,9 @@
   }
   .ps-3 {
     padding-inline-start: calc(var(--spacing) * 3);
+  }
+  .ps-3\.5 {
+    padding-inline-start: calc(var(--spacing) * 3.5);
   }
   .ps-4 {
     padding-inline-start: calc(var(--spacing) * 4);
@@ -3403,6 +3410,10 @@
     content: var(--tw-content);
     height: 1px;
   }
+  .before\:w-full::before {
+    content: var(--tw-content);
+    width: 100%;
+  }
   .before\:w-px::before {
     content: var(--tw-content);
     width: 1px;
@@ -3414,6 +3425,15 @@
   .before\:rounded-full::before {
     content: var(--tw-content);
     border-radius: calc(infinity * 1px);
+  }
+  .before\:border-t::before {
+    content: var(--tw-content);
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+  .before\:border-current::before {
+    content: var(--tw-content);
+    border-color: currentcolor;
   }
   .before\:bg-border::before {
     content: var(--tw-content);

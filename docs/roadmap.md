@@ -167,18 +167,22 @@ original. Open the landscape with Shift+F10, change its light and
 zoom in. Switch languages to check the file and landscape together.
 Both examples use only the `context-menu` feature.
 
-### Next candidate for M257
+## Popover
 
-On the M256 site, visit Popover at 320 × 380, select Touch and
-increase text size to 200%. In Chrome 159 and WebKit 26.5,
-Dimensions reaches x = 584 and Filter status reaches x = 520
-and y = 467. In both browsers, applying viewport bounds and
-internal scrolling brings the right edges to x = 312 and the
-filter bottom to y = 372. At normal text size focus Width, press
-Escape and check the active element. Both browsers report the body.
-Check focus return, outside interaction and virtual anchors.
-Review both examples in English and Chinese, including whether
-changes to dimensions and filters have a visible effect.
+[M257](rfcs/0112-popover.md) keeps the panel within an 8 px
+viewport inset and follows changes in its size. Resize the column
+or filter the campaign list. Compare a live edit with a draft
+that takes effect on Apply. Switch languages to check the results.
+
+### Next candidate for M258
+
+Open Hover Card at 320 × 380 by focusing the profile link.
+In Chrome 159 and WebKit 26.5 the panel ends at x = 328 with
+normal text and x = 648 with 200% text. Applying the Popover
+bounds brings it to x = 312. Escape keeps focus on the link.
+The profile remains in English on the Chinese page. Check the
+hover delay, moving into the card, keyboard dismissal and how
+to reach the information on touch without losing link navigation.
 
 ## Fields and themes
 

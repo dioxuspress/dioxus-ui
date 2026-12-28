@@ -5,67 +5,89 @@ use dioxus_shadcn::{
   button_class, use_density,
 };
 
-const STATUSES: [&str; 3] = ["Active", "Paused", "Draft"];
-
 #[component]
-pub fn PopoverFilterDemo() -> Element {
+pub fn PopoverFilterDemo(#[props(default)] zh: bool) -> Element {
   let mut open = use_signal(|| false);
-  let mut checked = use_signal(|| [true, false, true]);
-
-  let active_labels: Vec<&str> = STATUSES
-    .into_iter()
-    .enumerate()
-    .filter_map(|(index, label)| checked()[index].then_some(label))
-    .collect();
-  let count = active_labels.len();
-  let summary = if active_labels.is_empty() {
-    "All statuses".to_string()
+  let initial = || [true, false, true];
+  let mut applied = use_signal(initial);
+  let mut draft = use_signal(initial);
+  let count = applied().into_iter().filter(|&selected| selected).count();
+  let statuses =
+    if zh { ["投放中", "已暂停", "草稿"] } else { ["Active", "Paused", "Draft"] };
+  let campaigns = if zh {
+    ["春季上新", "夏日特惠", "秋季预告"]
   } else {
-    active_labels.join(", ")
+    ["Spring launch", "Summer sale", "Fall preview"]
   };
 
   rsx! {
-    div { class: "flex flex-wrap items-center gap-3",
-      Popover { open: open(), on_open_change: move |next| open.set(next),
-        PopoverTrigger {
-          class: button_class(ButtonVariant::Outline, ButtonSize::Sm, use_density(), "gap-2"),
-          span { "Filter status" }
-          Badge {
-            variant: BadgeVariant::Secondary,
-            style: BadgeStyle::Soft,
-            size: BadgeSize::Xs,
-            "{count}"
-          }
-        }
-        PopoverContent { class: "w-64",
-          PopoverHeader {
-            PopoverTitle { "Filter by status" }
-            PopoverDescription { "Choose which records stay visible." }
-          }
-          div { class: "mt-3 grid gap-2.5",
-            for (index, label) in STATUSES.into_iter().enumerate() {
-              div { key: "{label}", class: "flex items-center gap-2",
-                Checkbox {
-                  id: "popover-filter-{label}",
-                  checked: checked()[index],
-                  on_checked_change: move |next| checked.with_mut(|items| items[index] = next),
-                }
-                Label { r#for: "popover-filter-{label}", "{label}" }
+    div { class: "mx-auto max-w-sm text-sm",
+      div { class: "flex flex-wrap items-center justify-between gap-2",
+        p { class: "font-medium", if zh { "推广活动" } else { "Campaigns" } }
+        Popover {
+          open: open(),
+          on_open_change: move |next| {
+            draft.set(applied());
+            open.set(next);
+          },
+          PopoverTrigger {
+            class: button_class(ButtonVariant::Outline, ButtonSize::Sm, use_density(), "gap-2"),
+            if zh { "筛选" } else { "Filter" }
+            Badge { variant: BadgeVariant::Secondary, style: BadgeStyle::Soft, size: BadgeSize::Xs,
+              if count == 0 {
+                if zh { "全部" } else { "All" }
+              } else {
+                "{count}"
               }
             }
           }
-          div { class: "mt-4 flex items-center justify-between gap-2 border-t border-border pt-3",
-            Button {
-              variant: ButtonVariant::Ghost,
-              size: ButtonSize::Xs,
-              onclick: move |_| checked.set([false, false, false]),
-              "Reset"
+          PopoverContent { class: "w-64 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-auto",
+            PopoverHeader {
+              PopoverTitle { if zh { "按状态筛选" } else { "Filter by status" } }
+              PopoverDescription {
+                if zh { "不勾选时显示全部活动。" } else { "Clear all to show every campaign." }
+              }
             }
-            Button { size: ButtonSize::Xs, onclick: move |_| open.set(false), "Apply" }
+            div { class: "mt-2",
+              for (index, label) in statuses.into_iter().enumerate() {
+                Label { key: "{index}", class: "flex min-h-11 cursor-pointer items-center gap-4 rounded-md ps-3.5 hover:bg-muted",
+                  Checkbox {
+                    checked: draft()[index],
+                    on_checked_change: move |next| draft.with_mut(|items| items[index] = next),
+                  }
+                  "{label}"
+                }
+              }
+            }
+            div { class: "mt-2 flex flex-wrap justify-between gap-2 border-t border-border pt-3",
+              Button {
+                variant: ButtonVariant::Ghost,
+                size: ButtonSize::Sm,
+                onclick: move |_| draft.set([false; 3]),
+                if zh { "重置" } else { "Reset" }
+              }
+              Button {
+                size: ButtonSize::Sm,
+                onclick: move |_| {
+                  applied.set(draft());
+                  open.set(false);
+                },
+                if zh { "应用" } else { "Apply" }
+              }
+            }
           }
         }
       }
-      p { class: "text-sm text-muted-foreground", "Showing: {summary}" }
+      ul { "aria-live": "polite", class: "mt-3 border-t border-border",
+        for (index, name) in campaigns.into_iter().enumerate() {
+          if count == 0 || applied()[index] {
+            li { key: "{index}", class: "flex flex-wrap items-center justify-between gap-2 border-b border-border py-2.5",
+              "{name}"
+              span { class: "text-xs text-muted-foreground", "{statuses[index]}" }
+            }
+          }
+        }
+      }
     }
   }
 }

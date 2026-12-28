@@ -627,6 +627,9 @@ async function checkPopoverPanel(page) {
     await expect(panel).toBeVisible();
     await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
     await expect(input).toBeFocused();
+    for (const box of await panel.getByRole("checkbox").all()) {
+      assert.deepEqual((await box.evaluate(hitGrid)).misses, [], "Each filter needs its own Touch target");
+    }
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -2458,6 +2461,77 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkPopoverLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/popover?lang=en");
+  const language = page.locator("[data-site-lang-toggle]");
+  const previews = article.locator("[data-site-example-preview]");
+  const column = previews.first();
+  const edit = column.getByRole("button");
+  const width = column.getByRole("textbox");
+  const reading = column.getByRole("status");
+  await expect(edit).toHaveAccessibleName("Edit width");
+  await edit.press("Enter");
+  await expect(width).toHaveAccessibleName("Width (%)");
+  await width.fill("100");
+  const guide = column.locator("[aria-hidden=true][style]").first();
+  const full = (await guide.boundingBox()).width;
+  await width.fill("50");
+  await expect.poll(async () => Math.round((await guide.boundingBox()).width * 100 / full)).toBe(50);
+  for (const invalid of ["", "0", "101", "1.5", "red"]) {
+    await width.fill(invalid);
+    await expect(width).toHaveAttribute("aria-invalid", "true");
+    await expect(column.getByRole("alert")).toContainText("1–100");
+    await expect(reading).toContainText("50%");
+  }
+  await width.fill("1");
+  await expect(width).toHaveAttribute("aria-invalid", "false");
+  await expect(reading).toContainText("1%");
+  await width.fill("35");
+  await width.fill("");
+  await width.press("Escape");
+  await expect(edit).toBeFocused();
+  await expect(reading).toContainText("35%");
+
+  const filter = previews.last();
+  const trigger = filter.locator("[aria-haspopup=dialog]");
+  const rows = filter.getByRole("listitem");
+  await expect(rows).toHaveCount(2);
+  await trigger.click();
+  await filter.getByLabel("Paused").check();
+  await expect(rows).toHaveCount(2);
+  await filter.getByRole("button", { name: "Reset" }).press("Enter");
+  await expect(filter.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(filter.getByLabel("Paused")).not.toBeChecked();
+  await expect(filter.getByRole("checkbox", { checked: true })).toHaveCount(2);
+  await filter.getByRole("button", { name: "Reset" }).click();
+  await filter.getByLabel("Paused").check();
+  await filter.getByRole("button", { name: "Apply" }).press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Paused");
+
+  await language.click();
+  await expect(edit).toHaveAccessibleName("调整宽度");
+  await edit.click();
+  await expect(width).toHaveValue("35");
+  await expect(width).toHaveAccessibleName("宽度（%）");
+  await width.press("Escape");
+  await expect(rows).toContainText("已暂停");
+  await trigger.click();
+  await expect(filter.getByLabel("已暂停")).toBeChecked();
+  await filter.getByRole("button", { name: "重置" }).click();
+  await filter.getByRole("button", { name: "应用" }).press("Enter");
+  await expect(rows).toHaveCount(3);
+  await expect(trigger).toContainText("全部");
+  await language.click();
+  await expect(trigger).toContainText("All");
+  await expect(reading).toContainText("35%");
+}
+
 async function checkContextMenuLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/context-menu?lang=en");
@@ -3660,6 +3734,7 @@ async function run() {
       await checkDropdownLanguage(navigation);
       await checkMenubarLanguage(navigation);
       await checkContextMenuLanguage(navigation);
+      await checkPopoverLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M257).
+- Active plan: 1 of 3 tasks complete (M257).
 - Next: M257.2
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
@@ -57,6 +57,8 @@ Follow [RFC 0112](docs/rfcs/0112-popover.md) from
     `npm run verify`, 59 strict CSP fixtures and hydration passed.
 - TODO M257.2 Show live width and applied filters in both languages.
   - Check Touch, input boundaries, cancellation and both Web installs.
+- TODO M257.3 Keep internal button presses working after keyboard use.
+  - Check WebKit ancestor focus, Reset, Apply, Escape and outside dismissal.
 
 ### M256 Context Menu
 

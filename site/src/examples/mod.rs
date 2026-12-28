@@ -169,8 +169,8 @@ examples! {
   hover_card_profile => HoverCardProfileDemo, "hover-card", "Profile card";
   menubar_editor => MenubarEditorDemo(zh), "menubar", "Editor menus";
   menubar_submenu => MenubarSubmenuDemo(zh), "menubar", "Submenus and radio choices";
-  popover_basic => PopoverBasicDemo, "popover", "Form in a popover", ["button", "input", "label"];
-  popover_filter => PopoverFilterDemo, "popover", "Filter panel", ["badge", "button", "checkbox", "label"];
+  popover_basic => PopoverBasicDemo(zh), "popover", "Form in a popover", ["button", "input", "label"];
+  popover_filter => PopoverFilterDemo(zh), "popover", "Filter panel", ["badge", "button", "checkbox", "label"];
   sheet_side => SheetSideDemo(zh), "sheet", "Sides", ["button"];
   sheet_filter => SheetFilterDemo(zh), "sheet", "Filter drawer", ["badge", "button", "input", "label", "switch"];
   tooltip_basic => TooltipBasicDemo, "tooltip", "Tooltip";
