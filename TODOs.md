@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M266).
-- Next: M266.1
+- Active plan: 1 of 2 tasks complete (M266).
+- Next: M266.2
 - Previous plan: 1 of 1 task complete (M265).
 - Previous plan: 2 of 2 tasks complete (M264).
 - Previous plan: 3 of 3 tasks complete (M263).
@@ -58,8 +58,13 @@
 Follow [RFC 0121](docs/rfcs/0121-calendar-reflow.md) from
 `24012dbd` and the [completion criteria](#completion-criteria).
 
-- TODO M266.1 Keep month numbers separate and reveal focused days.
+- DONE M266.1 Keep month numbers separate and reveal focused days.
   - Check both inline grids and three picker dialogs with enlarged text.
+  - DONE (`a030347d`). No adjacent numbers overlap in the five grids.
+    All three dialogs fit seven days at 320 px and 200% text. Chrome
+    and WebKit passed the focus sequence in both languages. Both
+    `verify:controls` installs, template parity, generated fixtures,
+    Clippy and `npm run verify` passed.
 - TODO M266.2 Fit the date and time wheels on narrow screens.
   - Check every column, both installs, optimized Pages and the width survey.
 
