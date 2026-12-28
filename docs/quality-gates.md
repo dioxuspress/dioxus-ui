@@ -922,6 +922,9 @@ no checked statuses. Escape returns to the trigger. Repeat with
 Apply by mouse in Chromium and by touch in WebKit. Check all three
 rows. Focusing the surrounding tab panel directly or clicking the
 page background still closes the filter without refocusing its button.
+On Breadcrumb, replace a link and then the current page with an
+80-character word at 320 px. Both labels must fit the list and the
+document without horizontal scrolling.
 On Tooltip, tap an unfocused border button. Its first tap must
 toggle the border and leave the tooltip closed. Then focus all
 four sides at 320 × 380 and 200% text.

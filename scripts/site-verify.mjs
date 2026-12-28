@@ -601,6 +601,24 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkBreadcrumbWrapping(page) {
+  await page.setViewportSize({ width: 320, height: 480 });
+  const article = await visit(page, "/components/breadcrumb?lang=en");
+  const trail = article.locator('[data-example-module="breadcrumb_basic"] [data-site-example-preview] ol');
+  for (const selector of ["a", '[aria-current="page"]']) {
+    const fits = await trail.evaluate((list, selector) => {
+      const label = list.querySelector(selector);
+      const original = label.textContent;
+      label.textContent = "x".repeat(80);
+      const fits = list.scrollWidth <= list.clientWidth &&
+        document.documentElement.scrollWidth <= innerWidth && label.scrollWidth <= label.clientWidth;
+      label.textContent = original;
+      return fits;
+    }, selector);
+    assert.ok(fits, `Long breadcrumb label overflows at 320 px (${selector})`);
+  }
+}
+
 async function checkTooltipPanel(page) {
   await page.setViewportSize({ width: 1366, height: 820 });
   const article = await visit(page, "/components/tooltip?lang=en");
@@ -1326,6 +1344,7 @@ async function checkSearch(browser) {
   await checkPopoverPointer(page);
   await checkTooltipPanel(page);
   await checkHoverCardPanel(page);
+  await checkBreadcrumbWrapping(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

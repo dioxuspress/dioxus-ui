@@ -46,3 +46,20 @@ inline marks in these examples. Keep the ellipsis decorative and
 expose exactly one current page per list. Retain the existing
 feature sets. Revisit the structure if `checkBreadcrumbLanguage`
 or the isolated Web installs fail at narrow widths.
+
+## Component results
+
+`cargo test -p dioxus-shadcn --all-features breadcrumb` initially
+passed four tests and failed the new SSR case. All five pass with
+the utility on the item. The second item in the same list opts out
+with `wrap-normal`. The isolated build passes with
+`--no-default-features --features breadcrumb`.
+
+`checkBreadcrumbWrapping` failed on the long link in the previous
+Pages build. The link and current page both fit after the change.
+On the development build, replace each of the nine labels in turn
+with the same 80 characters. Check 320, 375, 768 and 1366 px in
+both directions and languages, with normal and doubled root font
+size. Chrome and WebKit each passed all 32 combinations. The
+browser check targets Web layout. The SSR check covers markup
+and class overrides.

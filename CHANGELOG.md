@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Breadcrumb items wrap long file names and other unbroken labels.
+  The item class helper includes `wrap-anywhere`. Rebuild Tailwind
+  after updating a crate or source copy. Use `wrap-normal` to opt out.
 - Tooltip moves above or below its trigger when neither horizontal
   side fits. It wraps long words and follows size changes. Custom IDs,
   existing descriptions and cancelled Escape events are preserved.
