@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M263).
-- Next: No active tasks remain in M263. See the
-  [M264 candidate](docs/roadmap.md#next-candidate-for-m264).
+- Active plan: 0 of 2 tasks complete (M264).
+- Next: M264.1
+- Previous plan: 3 of 3 tasks complete (M263).
 - Previous plan: 2 of 2 tasks complete (M262).
 - Previous plan: 3 of 3 tasks complete (M261).
 - Previous plan: 3 of 3 tasks complete (M260).
@@ -50,6 +50,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M264 Steps
+
+Follow [RFC 0119](docs/rfcs/0119-steps.md) from
+`6f7cf914` and the [completion criteria](#completion-criteria).
+
+- TODO M264.1 Fit step labels and tracks and localize completion text.
+  - Check SSR, RTL, both orientations, template parity and generated CSS.
+- TODO M264.2 Localize the three Steps examples and fix stage hit areas.
+  - Verify state, keyboard, reflow, both Web installs and optimized Pages.
 
 ### M263 Skeleton
 

@@ -157,6 +157,7 @@ Read in this order:
 150. [RFC 0116: Rating](rfcs/0116-rating.md)
 151. [RFC 0117: Tree](rfcs/0117-tree.md)
 152. [RFC 0118: Skeleton](rfcs/0118-skeleton.md)
+153. [RFC 0119: Steps](rfcs/0119-steps.md)
 153. [TODO Plan](../TODOs.md)
 
 ## Project Principles
