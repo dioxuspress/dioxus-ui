@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M268).
-- Next: M268.1
+- Active plan: 1 of 2 tasks complete (M268).
+- Next: M268.2
 - Previous plan: 2 of 2 tasks complete (M267).
 - Previous plan: 2 of 2 tasks complete (M266).
 - Previous plan: 1 of 1 task complete (M265).
@@ -60,8 +60,12 @@
 Follow [RFC 0123](docs/rfcs/0123-picker-fields.md) from
 `aaea8d39` and the [completion criteria](#completion-criteria).
 
-- TODO M268.1 Keep color and number controls usable in narrow rows.
+- DONE M268.1 Keep color and number controls usable in narrow rows.
   - Check complete values, Touch targets and composition in both modes.
+  - DONE (`933baa5c`). All five field sizes fit 206 px at 200%.
+    The RFC's nine tests and both modes of `verify:controls` pass.
+    Workspace tests, Clippy, template parity, generated fixtures,
+    `npm run verify`, hydration and 59 strict CSP fixtures passed.
 - TODO M268.2 Localize the color and cart examples and repair reference reflow.
   - Check previews, commits, decimal steps, language changes and installs.
 
