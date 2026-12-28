@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M262).
-- Next: M262.1
+- Active plan: 1 of 2 tasks complete (M262).
+- Next: M262.2
 - Previous plan: 3 of 3 tasks complete (M261).
 - Previous plan: 3 of 3 tasks complete (M260).
 - Previous plan: 3 of 3 tasks complete (M259).
@@ -54,8 +54,13 @@
 Follow [RFC 0117](docs/rfcs/0117-tree.md) from
 `485f42ec` and the [completion criteria](#completion-criteria).
 
-- TODO M262.1 Keep Tree keyboard navigation and Touch targets independent.
+- DONE M262.1 Keep Tree keyboard navigation and Touch targets independent.
   - Test composition, disabled parents, RTL, reflow, SSR and source parity.
+  - DONE (`e62a00da`). Chrome redirected 18 taps to child rows before
+    the gap. Both browsers passed 396 target checks and 156 simulated
+    taps across LTR and RTL. Isolated Tree, workspace tests, Clippy,
+    template parity, registry, generated fixture smoke, `npm run verify`,
+    59 strict CSP fixtures and hydration passed.
 - TODO M262.2 Translate the project tree and display the selected path.
   - Test branch actions, reflow, both Web install modes and optimized Pages.
 
