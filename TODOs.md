@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M275).
-- Next: M275.2
+- Active plan: 2 of 2 tasks complete (M275).
+- Next: No active tasks remain in M275. See the
+  [M276 candidate](docs/roadmap.md#next-candidate-for-m276).
 - Previous plan: 3 of 3 tasks complete (M274).
 - Previous plan: 2 of 2 tasks complete (M273).
 - Previous plan: 2 of 2 tasks complete (M272).
@@ -73,8 +74,13 @@ Follow [RFC 0130](docs/rfcs/0130-card.md) from
     Workspace check, 720 tests, Clippy, registry, template parity,
     generated fixtures, npm run verify, hydration and 59 strict CSP
     fixtures passed. See [delivery results](docs/rfcs/0130-card.md#delivery-measurements).
-- TODO M275.2 Make the three Card examples bilingual, responsive and interactive.
+- DONE M275.2 Make the three Card examples bilingual, responsive and interactive.
   - Check local state, Touch, keyboard order, both install modes, 0.11.0 and Pages.
+  - DONE (`7d839f58`). The [examples](docs/rfcs/0130-card.md#example-results)
+    passed 828 layouts and 112 taps per browser. Both [install modes](docs/rfcs/0130-card.md#installation-checks)
+    passed locally and with 0.11.0. Clippy, site tests, npm run verify,
+    optimized Pages and the full site check passed. Track shared
+    [Button hover](docs/rfcs/0130-card.md#hover-check) with Button Group next.
 
 ### M274 Join reflow and site navigation
 
