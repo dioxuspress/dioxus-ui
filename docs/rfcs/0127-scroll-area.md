@@ -41,3 +41,30 @@ languages and switching languages while scrolled. Check forced
 colors in Chromium, simulate a swipe and compare a wide child with
 a fitting one. Run the standalone examples, check optimized Pages
 and repeat the component width survey.
+
+## Component results
+
+`cargo test -p dioxus-shadcn --no-default-features --features scroll-area --lib scroll_area::tests`
+failed on the missing width and focus utilities. The other three
+tests passed. All five now pass, including `max-w-none` and
+`rounded-none` overrides. The CLI template matches the crate.
+
+With the original list in the updated frame at 200%, Tab exposed
+a 14 px radius on the viewport and frame in Chrome and WebKit.
+Page Down moved 406 px. End reached 1,880 px and Home returned
+to zero with no document movement. In Chromium forced colors,
+the focus indicator became a 2 px solid outline inset by 2 px.
+
+Render the English and Chinese [reference examples](../components/scroll-area.md#api-surface)
+through SSR with just `scroll-area` enabled. Place each in a 206 px
+block at 200% with the site CSS. The 204 px viewport scrolled
+horizontally in both writing directions with a 100 ms arrow key
+press in Chrome 159 and WebKit 26.5. The English steps occupied
+582 px. Removing `max-w-full` expanded the frame to 384 px.
+
+Instantaneous synthetic arrow key presses sometimes left WebKit
+at zero. Compare a plain `div` with `tabindex="0"` and `overflow:auto`
+to the rendered viewport. With 582 px in 204 px, both stayed at
+zero for two zero-duration presses and both moved about 50 px per
+80 ms press. This also held when changing width or direction after
+focus. Keep native keyboard handling.

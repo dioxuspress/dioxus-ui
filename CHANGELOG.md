@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Scroll Area fits the available width and keeps its keyboard focus
+  indicator inside rounded edges, including in forced colors. Use
+  `max-w-none` to let the frame exceed its container. Refresh
+  `scroll_area.rs` in source copies and rebuild Tailwind.
 - Hover3D limits its wrapper to the available width and wraps long
   words. Use `max-w-none wrap-normal` to restore the previous behavior.
   Refresh `hover_3d.rs` in source copies and rebuild Tailwind.

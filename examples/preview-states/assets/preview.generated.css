@@ -1570,6 +1570,9 @@
   .rounded-\[2px\] {
     border-radius: 2px;
   }
+  .rounded-\[inherit\] {
+    border-radius: inherit;
+  }
   .rounded-\[var\(--dxui-radius-control\,calc\(var\(--radius\)_-_2px\)\)\] {
     border-radius: var(--dxui-radius-control,calc(var(--radius) - 2px));
   }
@@ -3541,6 +3544,17 @@
   }
   .focus-visible\:ring-offset-background:focus-visible {
     --tw-ring-offset-color: var(--background);
+  }
+  .focus-visible\:outline-hidden:focus-visible {
+    --tw-outline-style: none;
+    outline-style: none;
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+  .focus-visible\:-outline-offset-2:focus-visible {
+    outline-offset: calc(2px * -1);
   }
   .focus-visible\:transition-none:focus-visible {
     transition-property: none;
