@@ -909,6 +909,12 @@ changes. Run
 and repeat with `--copy`. The wheel examples check width, selected
 text and vertical alignment at double size.
 
+On Card, run `npm run verify:site -- --navigation --webkit-search`.
+At a 768 px viewport, test side cards with 201, 383, 384 and 548 px
+inside the border. Check both writing directions and body overflow.
+Test Primary and composite ImageFull over black and white with each
+theme. The ordinary page contrast scan cannot see a sibling scrim.
+
 On Timeline, run `npm run verify:site -- --navigation --webkit-search`.
 Check the four list names and the 13 machine-readable dates and
 times across a language change. At 320 px with normal and double

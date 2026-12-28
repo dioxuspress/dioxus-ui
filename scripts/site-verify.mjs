@@ -2080,6 +2080,7 @@ async function checkSearch(browser) {
   await checkHover3dExamples(page);
   await checkScrollAreaExample(page);
   await checkTimelineLayout(page);
+  await checkCardSurfaces(page);
   await checkFieldLayout(page);
   await checkColorEdits(page);
   await checkCartEdits(page);
@@ -2674,6 +2675,58 @@ async function checkHover3dExamples(page) {
   await page.setViewportSize(viewport);
   const tops = await cards.evaluateAll((els) => els.slice(1).map((el) => el.getBoundingClientRect().top));
   assert.equal(new Set(tops).size, 1, "Compare all three angles side by side on desktop");
+}
+
+async function checkCardSurfaces(page) {
+  await page.setViewportSize({ width: 768, height: 800 });
+  const article = await visit(page, "/components/card?lang=en");
+  const side = article.locator('[data-layout="side"]');
+  // A wide viewport can still have a narrow card inside a two-column grid.
+  for (const width of [201, 383, 384, 548]) {
+    for (const dir of ["ltr", "rtl"]) {
+      assert.ok(await side.evaluate((card, { width, dir }) => {
+        card.dir = dir;
+        card.style.width = width + 2 + "px";
+        const [media, body] = card.children;
+        const stacked = media.getBoundingClientRect().bottom <= body.getBoundingClientRect().top;
+        return stacked === (width < 384) && media.clientWidth === (stacked ? width : 192) &&
+          card.scrollWidth === card.clientWidth && body.scrollWidth === body.clientWidth;
+      }, { width, dir }), `Side card at ${width}px, ${dir}`);
+    }
+  }
+  assert.ok(await side.evaluate((card) => {
+    card.removeAttribute("style");
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    card.before(row);
+    const copy = card.cloneNode(true);
+    row.append(copy);
+    const fits = copy.clientWidth > 0 && copy.scrollWidth === copy.clientWidth;
+    row.remove();
+    return fits;
+  }), "Side cards need a width in a flex row");
+  // lowContrastText follows ancestor backgrounds. Model the sibling
+  // scrim over the two extreme image colors for each theme.
+  await article.evaluate((article, themes) => {
+    const overlay = article.querySelector('[data-layout="image-full"]');
+    const primary = article.querySelector('[data-variant="primary"][data-layout]');
+    for (const theme of themes) {
+      const sample = document.createElement("div");
+      if (theme === "dark") sample.className = "dark";
+      else if (theme !== "light") sample.dataset.theme = theme;
+      article.append(sample);
+      sample.append(primary.cloneNode(true));
+      for (const color of ["black", "white"]) {
+        const card = overlay.cloneNode(true);
+        sample.append(card);
+        card.style.backgroundColor = color;
+        card.lastElementChild.style.backgroundColor =
+          getComputedStyle(card.querySelector("figure > div")).backgroundColor;
+      }
+    }
+  }, ["light", "dark", ...presets]);
+  assert.deepEqual(await page.evaluate(lowContrastText), []);
+  await page.setViewportSize(viewport);
 }
 
 async function checkTimelineLayout(page) {

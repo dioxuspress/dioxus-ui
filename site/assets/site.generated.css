@@ -13,6 +13,7 @@
     --color-blue-700: oklch(48.8% 0.243 264.376);
     --color-zinc-900: oklch(21% 0.006 285.885);
     --color-black: #000;
+    --color-white: #fff;
     --spacing: 0.25rem;
     --container-xs: 20rem;
     --container-sm: 24rem;
@@ -228,6 +229,10 @@
   .\@container\/appearance {
     container-type: inline-size;
     container-name: appearance;
+  }
+  .\@container\/card {
+    container-type: inline-size;
+    container-name: card;
   }
   .\@container\/example {
     container-type: inline-size;
@@ -2277,10 +2282,10 @@
   .bg-foreground {
     background-color: var(--foreground);
   }
-  .bg-foreground\/65 {
+  .bg-foreground\/85 {
     background-color: var(--foreground);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--foreground) 65%, transparent);
+      background-color: color-mix(in oklab, var(--foreground) 85%, transparent);
     }
   }
   .bg-info {
@@ -3024,12 +3029,6 @@
   .text-current {
     color: currentcolor;
   }
-  .text-current\/80 {
-    color: currentcolor;
-    @supports (color: color-mix(in lab, red, red)) {
-      color: color-mix(in oklab, currentcolor 80%, transparent);
-    }
-  }
   .text-destructive {
     color: var(--destructive);
   }
@@ -3113,6 +3112,9 @@
   }
   .text-warning-foreground {
     color: var(--warning-foreground);
+  }
+  .text-white {
+    color: var(--color-white);
   }
   .capitalize {
     text-transform: capitalize;
@@ -4526,9 +4528,6 @@
     .sm\:w-40 {
       width: calc(var(--spacing) * 40);
     }
-    .sm\:w-48 {
-      width: calc(var(--spacing) * 48);
-    }
     .sm\:w-52 {
       width: calc(var(--spacing) * 52);
     }
@@ -4927,6 +4926,11 @@
       max-width: 14.75rem;
     }
   }
+  @container card (width < 24rem) {
+    .\@max-\[24rem\]\/card\:basis-full {
+      flex-basis: 100%;
+    }
+  }
   @container (width < 17.25rem) {
     .\@max-\[17\.25rem\]\:max-w-\[8\.5rem\] {
       max-width: 8.5rem;
@@ -5160,6 +5164,14 @@
     }
     .\@\[64em\]\/site\:px-3 {
       padding-inline: calc(var(--spacing) * 3);
+    }
+  }
+  @container card (width >= 24rem) {
+    .\@\[24rem\]\/card\:w-32 {
+      width: calc(var(--spacing) * 32);
+    }
+    .\@\[24rem\]\/card\:w-48 {
+      width: calc(var(--spacing) * 48);
     }
   }
   @container (width >= 24rem) {

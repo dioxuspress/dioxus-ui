@@ -266,6 +266,10 @@
   }
 }
 @layer utilities {
+  .\@container\/card {
+    container-type: inline-size;
+    container-name: card;
+  }
   .\@container {
     container-type: inline-size;
   }
@@ -1938,10 +1942,10 @@
   .bg-foreground {
     background-color: var(--foreground);
   }
-  .bg-foreground\/65 {
+  .bg-foreground\/85 {
     background-color: var(--foreground);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--foreground) 65%, transparent);
+      background-color: color-mix(in oklab, var(--foreground) 85%, transparent);
     }
   }
   .bg-info {
@@ -2538,12 +2542,6 @@
   }
   .text-current {
     color: currentcolor;
-  }
-  .text-current\/80 {
-    color: currentcolor;
-    @supports (color: color-mix(in lab, red, red)) {
-      color: color-mix(in oklab, currentcolor 80%, transparent);
-    }
   }
   .text-destructive {
     color: var(--destructive);
@@ -3809,9 +3807,6 @@
     .sm\:flex {
       display: flex;
     }
-    .sm\:w-48 {
-      width: calc(var(--spacing) * 48);
-    }
     .sm\:max-w-2xl {
       max-width: var(--container-2xl);
     }
@@ -4008,6 +4003,11 @@
       margin-top: calc(var(--spacing) * 2);
     }
   }
+  @container card (width < 24rem) {
+    .\@max-\[24rem\]\/card\:basis-full {
+      flex-basis: 100%;
+    }
+  }
   @container timeline (width >= 24em) {
     .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:col-start-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
       grid-column-start: 1;
@@ -4073,6 +4073,14 @@
     .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:after\:w-auto:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::after {
       content: var(--tw-content);
       width: auto;
+    }
+  }
+  @container card (width >= 24rem) {
+    .\@\[24rem\]\/card\:w-32 {
+      width: calc(var(--spacing) * 32);
+    }
+    .\@\[24rem\]\/card\:w-48 {
+      width: calc(var(--spacing) * 48);
     }
   }
   @container (width >= 24rem) {

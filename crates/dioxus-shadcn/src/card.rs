@@ -9,7 +9,7 @@ const CARD_HEADER_BASE_CLASS: &str = "flex flex-col gap-1.5";
 const CARD_TITLE_BASE_CLASS: &str = "font-semibold leading-none tracking-normal";
 const CARD_DESCRIPTION_BASE_CLASS: &str = "text-sm";
 const CARD_CONTENT_BASE_CLASS: &str = "pt-0";
-const CARD_FOOTER_BASE_CLASS: &str = "flex items-center pt-0";
+const CARD_FOOTER_BASE_CLASS: &str = "flex flex-wrap items-center pt-0";
 const CARD_BODY_BASE_CLASS: &str = "flex flex-1 flex-col gap-2";
 const CARD_ACTIONS_BASE_CLASS: &str = "mt-2 flex flex-wrap items-center gap-2";
 
@@ -51,7 +51,7 @@ pub enum CardLayout {
   /// Stacked vertical layout (default).
   #[default]
   Vertical,
-  /// Horizontal side-by-side layout with media on the leading edge (`card-side`).
+  /// Media leads the row and stacks above the body below 24 rem (`card-side`).
   Side,
   /// Full-bleed background media with foreground content overlaid (`image-full`).
   ImageFull,
@@ -103,7 +103,7 @@ fn card_variant_tokens(variant: CardVariant) -> &'static str {
 fn card_layout_tokens(layout: CardLayout) -> Option<&'static str> {
   match layout {
     CardLayout::Vertical => None,
-    CardLayout::Side => Some("flex flex-col overflow-hidden sm:flex-row"),
+    CardLayout::Side => Some("@container/card flex w-full flex-wrap overflow-hidden"),
     CardLayout::ImageFull => Some("relative grid overflow-hidden"),
   }
 }
@@ -180,7 +180,7 @@ fn card_title_class(ctx: CardContext, class: &str) -> String {
 
 fn card_description_tokens(ctx: CardContext) -> &'static str {
   if ctx.variant == CardVariant::Primary || ctx.layout == CardLayout::ImageFull {
-    "text-current/80"
+    "text-current"
   } else {
     "text-muted-foreground"
   }
@@ -211,7 +211,12 @@ fn card_footer_class(ctx: CardContext, class: &str) -> String {
 
 fn card_body_class(ctx: CardContext, class: &str) -> String {
   let z = if ctx.layout == CardLayout::ImageFull { Some("relative z-10") } else { None };
-  merge_classes(classes([Some(CARD_BODY_BASE_CLASS), Some(card_padding_token(ctx.size)), z]), class)
+  let side = (ctx.layout == CardLayout::Side)
+    .then_some("min-w-0 wrap-anywhere @max-[24rem]/card:basis-full");
+  merge_classes(
+    classes([Some(CARD_BODY_BASE_CLASS), Some(card_padding_token(ctx.size)), side, z]),
+    class,
+  )
 }
 
 fn card_media_class(ctx: CardContext, inset: bool, class: &str) -> String {
@@ -223,7 +228,7 @@ fn card_media_class(ctx: CardContext, inset: bool, class: &str) -> String {
         "overflow-hidden rounded-t-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))]"
       }
     }
-    CardLayout::Side => "shrink-0 overflow-hidden sm:w-48",
+    CardLayout::Side => "w-full shrink-0 overflow-hidden @[24rem]/card:w-48",
     CardLayout::ImageFull => "absolute inset-0 z-0 overflow-hidden",
   };
   merge_classes(classes([Some(layout_cls)]), class)
@@ -354,7 +359,7 @@ pub fn CardContent(#[props(default)] class: String, children: Element) -> Elemen
   }
 }
 
-/// Bottom footer row of a [`Card`].
+/// Wrapping footer row of a [`Card`].
 #[component]
 pub fn CardFooter(#[props(default)] class: String, children: Element) -> Element {
   let ctx = use_card_context();
@@ -384,7 +389,7 @@ pub fn CardMedia(
       class,
       {children}
       if ctx.layout == CardLayout::ImageFull {
-        div { class: "pointer-events-none absolute inset-0 bg-foreground/65" }
+        div { class: "pointer-events-none absolute inset-0 bg-foreground/85" }
       }
     }
   }
@@ -453,6 +458,9 @@ mod tests {
     assert!(actual.contains("p-6"));
     assert!(actual.contains(CARD_FOOTER_BASE_CLASS));
     assert!(actual.ends_with("justify-end"));
+    assert!(actual.contains("flex-wrap"));
+    let fixed = card_footer_class(CardContext::default(), "flex-nowrap");
+    assert!(!fixed.contains("flex-wrap"));
   }
 
   #[test]
@@ -461,9 +469,27 @@ mod tests {
     assert!(dash.contains("border-dashed"));
 
     let side = card_variant_class(CardVariant::Border, CardSize::Sm, CardLayout::Side, "max-w-lg");
-    assert!(side.contains("sm:flex-row"));
+    assert!(side.contains("@container/card"));
+    let ctx = CardContext { layout: CardLayout::Side, ..CardContext::default() };
+    let media = card_media_class(ctx, false, "");
+    assert!(media.contains("@[24rem]/card:w-48"));
+    assert!(!media.contains("sm:"));
+    let custom = card_media_class(ctx, false, "@[24rem]/card:w-32");
+    assert!(!custom.contains("w-48"));
     assert!(side.contains("shadow-none"));
     assert!(side.ends_with("max-w-lg"));
+  }
+
+  #[test]
+  fn card_descriptions_keep_the_surface_text_color_on_high_contrast_pairs() {
+    for ctx in [
+      CardContext { variant: CardVariant::Primary, ..CardContext::default() },
+      CardContext { layout: CardLayout::ImageFull, ..CardContext::default() },
+    ] {
+      assert_eq!(card_description_class(ctx, ""), "text-sm text-current");
+      assert_eq!(card_description_class(ctx, "text-white"), "text-sm text-white");
+    }
+    assert_eq!(card_description_class(CardContext::default(), ""), "text-sm text-muted-foreground");
   }
 
   #[test]
@@ -487,7 +513,7 @@ mod tests {
     assert!(html.contains("data-size=\"sm\""));
     assert!(html.contains("data-layout=\"image-full\""));
     assert!(html.contains("<figure"));
-    assert!(html.contains("bg-foreground/65"));
+    assert!(html.contains("bg-foreground/85"));
     assert!(html.contains("p-4"));
     assert!(html.contains("justify-between"));
   }

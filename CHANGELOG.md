@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Card wraps footer actions and stacks side media below 24 rem of
+  card width. Primary and ImageFull keep descriptions opaque and the
+  image scrim uses 85% coverage. Review custom widths and contrast,
+  update `card.rs` in source copies and rebuild Tailwind.
 - Button uses the theme foreground for keyboard focus with a 2 px
   background gap and retains an outline in forced colors. Review
   custom focus styles, update `button.rs` in source copies and
