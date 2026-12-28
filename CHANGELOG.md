@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- CalendarWheel, DateTimeWheel and TimePicker center the selected
+  row as text size, spacing and column height change. Both motion
+  opt-outs disable scrolling transitions. Update `calendar.rs` in
+  source copies and rebuild Tailwind.
 - Steps wraps long labels within each track, aligns vertical labels
   in RTL and limits horizontal circles to the available width.
   Set `lang: "zh"` on `Step` for Chinese completion text. Refresh

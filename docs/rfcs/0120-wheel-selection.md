@@ -45,3 +45,39 @@ Horizontal layout of the month grid and wheel groups is a separate
 issue. At double text size, seven days share just 206 px before
 padding. Centering the selected value alone cannot give each day
 a full touch target.
+
+## Results
+
+At double size, pressing ArrowDown in the year column now places
+2027 under the center line in both examples. Previously the center
+showed 2010 in Calendar and 2025 in DateTimePicker, even as the
+status underneath reported 2027. At normal size the rows are unchanged.
+
+The two inline examples have eleven visible columns. Use the
+accessible listboxes to exclude the closed popup's two hidden
+columns. Open that popup separately to check hours and minutes.
+In Chrome 159 and WebKit 26.5 each browser passed 462 alignment
+measurements and 84 keyboard changes. The cases cover both languages,
+three motion settings and seven combinations of text size, spacing
+and height, including fractional spacing. The selected center stayed
+within half a CSS pixel. The default 150 ms transition ran when
+motion was allowed. With the transition paused at 70 ms, enabling
+either opt-out canceled it and centered the new value immediately.
+
+In each browser, select January 31, 2028. Move a month and a year
+forward. Check February 29 and then February 28. Drag the year up
+two steps, release and tap the next row. The result stayed on
+February 28, 2032 at both text sizes. The popup columns centered
+after changing minutes in both languages and at both text sizes.
+
+The optimized site CSS, JS and WASM together grew by 571 bytes
+at gzip level 9, including the calendar reference update.
+This fix requires the updated component or source copy. The
+published 0.11.0 still uses pixel offsets. The [next layout
+check](../roadmap.md#next-candidate-for-m266) tracks the narrow grid.
+
+The local crate and copied source apps passed the double text
+checks under strict CSP. Optimized Pages passed the navigation
+suite and eight axe and contrast checks on the two affected pages.
+Native WebViews, physical devices, Firefox and screen readers remain
+untested.

@@ -36,6 +36,8 @@
 
 开发版的 `CalendarWheelColumn` 允许竖向滑动选择日期。拖动两格后松手会保留结果，下一次轻触仍可直接选中一项。需要滚动页面时，请从滚轮外侧起滑。
 
+仓库版调整字号、Tailwind 间距或列高后，选中项仍然居中。请保持同一列中所有选项等高。系统开启减少动态效果或祖先元素设置 `data-dxui-motion="off"` 时，选中项直接切换。此行为适用于 `CalendarWheel`、`TimePicker` 和 `DateTimeWheel`。已发布的 0.11.0 按 32 px 行高和 192 px 列高计算位置。源码安装需同步 `calendar.rs` 并重新构建 Tailwind。
+
 当前可见月份、聚焦日期和选中日期均由应用受控管理。为每个日期单元格传入 `on_key_move` 即可启用网格的键盘导航管理：
 
 ```rust

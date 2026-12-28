@@ -46,8 +46,6 @@ const CALENDAR_WHEEL_BASE_CLASS: &str =
   "inline-flex items-center gap-1 rounded-md border border-border bg-background p-2 text-foreground";
 const CALENDAR_WHEEL_COLUMN_BASE_CLASS: &str =
   "relative h-48 w-16 overflow-hidden rounded-md touch-pan-x touch-pinch-zoom select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const CALENDAR_WHEEL_ITEM_HEIGHT_PX: isize = 32;
-const CALENDAR_WHEEL_CENTER_OFFSET_PX: isize = 80;
 
 fn calendar_class(class: &str) -> String {
   merge_classes(classes([Some(CALENDAR_BASE_CLASS)]), class)
@@ -454,7 +452,12 @@ pub fn CalendarWheelColumn(
 ) -> Element {
   let len = items.len();
   let clamped = if len == 0 { 0 } else { selected_index.min(len - 1) };
-  let offset_px = CALENDAR_WHEEL_CENTER_OFFSET_PX - (clamped as isize * CALENDAR_WHEEL_ITEM_HEIGHT_PX);
+  // Anchor the stack at mid-column. Each equal row's center is an odd
+  // number of half-rows from the top, even after the text size changes.
+  let offset = (len > 0).then(|| {
+    let half_rows = 2 * clamped + 1;
+    format!("transform: translateY(calc(-50% * {half_rows} / {len}));")
+  });
   let class = calendar_wheel_column_class(&class);
   let mut wheel_acc = use_signal(|| 0.0_f64);
   let mut drag_start_y = use_signal(|| None::<f64>);
@@ -530,8 +533,8 @@ pub fn CalendarWheelColumn(
         "aria-hidden": "true",
       }
       div {
-        class: "transition-transform duration-150 ease-out",
-        style: "transform: translateY({offset_px}px);",
+        class: "relative top-1/2 transition-transform duration-150 ease-out motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none",
+        style: offset,
         for (idx, item) in items.iter().enumerate() {
           {
             let is_selected = idx == clamped;

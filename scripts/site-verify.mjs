@@ -642,6 +642,49 @@ async function checkTreeNavigation(page) {
   await expect(tree.locator('[tabindex="0"]')).toHaveCount(1);
 }
 
+async function checkWheelPositions(page) {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  for (const [slug, count] of [["calendar", 3], ["date-time-picker", 8]]) {
+    const article = await visit(page, "/components/" + slug + "?lang=en");
+    // The closed picker mounts two more columns without layout boxes.
+    const wheels = article.locator("[data-site-example-preview]").getByRole("listbox");
+    await expect(wheels).toHaveCount(count);
+    const offsets = () => wheels.evaluateAll((nodes) => nodes.map((node) => {
+      const row = node.querySelector('[aria-selected=true]').getBoundingClientRect();
+      const mark = node.querySelector('[aria-hidden=true]').getBoundingClientRect();
+      return Math.round(Math.abs(row.top + row.height / 2 - mark.top - mark.height / 2));
+    }));
+    const centered = Array(count).fill(0);
+    assert.deepEqual(await offsets(), centered);
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    assert.deepEqual(await offsets(), centered, slug + " at double text size");
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await article.evaluate((node) => node.style.setProperty("--spacing", "5px"));
+    await wheels.evaluateAll((nodes) => nodes.forEach((node) => { node.style.height = "152px"; }));
+    assert.deepEqual(await offsets(), centered, slug + " with custom spacing and height");
+    const year = wheels.first();
+    const stack = year.locator('[aria-selected=true]').locator("..");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(stack).toHaveCSS("transition-property", /transform/);
+    await expect(stack).toHaveCSS("transition-duration", "0.15s");
+    await year.press("End");
+    await expect(year.getByRole("option").last()).toHaveAttribute("aria-selected", "true");
+    await expect.poll(offsets).toEqual(centered);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(stack).toHaveCSS("transition-property", "none");
+    await year.press("Home");
+    await expect(year.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
+    assert.deepEqual(await offsets(), centered);
+    await article.evaluate((node) => { node.dataset.dxuiMotion = "off"; });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(stack).toHaveCSS("transition-property", "none");
+    await year.press("ArrowDown");
+    await expect(year.getByRole("option").nth(1)).toHaveAttribute("aria-selected", "true");
+    assert.deepEqual(await offsets(), centered);
+    await page.emulateMedia({ reducedMotion: null });
+  }
+}
+
 async function checkStepsLayout(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   for (const lang of ["en", "zh"]) {
@@ -1559,6 +1602,7 @@ async function checkSearch(browser) {
   await checkTreeTargets(page);
   await checkSkeletonLayout(page);
   await checkStepsLayout(page);
+  await checkWheelPositions(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command?lang=en");
   const inline = page.locator('[data-example-module="command_palette"] [data-site-example-preview]');

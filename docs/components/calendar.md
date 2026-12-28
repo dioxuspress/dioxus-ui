@@ -79,6 +79,14 @@ The development version of `CalendarWheelColumn` uses vertical swipes
 for selection. Start a page scroll outside the wheel. Dragging two
 steps and releasing keeps both steps. A new tap still picks an option.
 
+In the workspace version the selection stays centered when text
+size, Tailwind spacing or column height changes. Keep all options
+in a column the same height. Reduced motion or an ancestor with
+`data-dxui-motion="off"` makes a change immediate. This applies to
+`CalendarWheel`, `TimePicker` and `DateTimeWheel`. The published
+0.11.0 implementation assumes 32 px rows in a 192 px column.
+Refresh `calendar.rs` and rebuild Tailwind in source copies.
+
 The visible month, focused date, and selected date stay controlled by the app.
 Pass `on_key_move` to every day to make the grid keyboard-managed:
 

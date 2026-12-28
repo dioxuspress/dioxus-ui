@@ -33,8 +33,6 @@ const CALENDAR_DAY_RANGE_CLASS: &str = "bg-accent text-accent-foreground";
 const CALENDAR_SELECT_BASE_CLASS: &str = "h-8 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_WHEEL_BASE_CLASS: &str = "inline-flex items-center gap-1 rounded-md border border-border bg-background p-2 text-foreground";
 const CALENDAR_WHEEL_COLUMN_BASE_CLASS: &str = "relative h-48 w-16 overflow-hidden rounded-md touch-pan-x touch-pinch-zoom select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const CALENDAR_WHEEL_ITEM_HEIGHT_PX: isize = 32;
-const CALENDAR_WHEEL_CENTER_OFFSET_PX: isize = 80;
 
 /// Which way a `CalendarNavButton` moves the month.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -471,8 +469,12 @@ pub fn CalendarWheelColumn(
 ) -> Element {
   let len = items.len();
   let clamped = if len == 0 { 0 } else { selected_index.min(len - 1) };
-  let offset_px =
-    CALENDAR_WHEEL_CENTER_OFFSET_PX - (clamped as isize * CALENDAR_WHEEL_ITEM_HEIGHT_PX);
+  // Anchor the stack at mid-column. Each equal row's center is an odd
+  // number of half-rows from the top, even after the text size changes.
+  let offset = (len > 0).then(|| {
+    let half_rows = 2 * clamped + 1;
+    format!("transform: translateY(calc(-50% * {half_rows} / {len}));")
+  });
   let class = calendar_wheel_column_class(&class);
   let mut wheel_acc = use_signal(|| 0.0_f64);
   let mut drag_start_y = use_signal(|| None::<f64>);
@@ -548,8 +550,8 @@ pub fn CalendarWheelColumn(
         "aria-hidden": "true",
       }
       div {
-        class: "transition-transform duration-150 ease-out",
-        style: "transform: translateY({offset_px}px);",
+        class: "relative top-1/2 transition-transform duration-150 ease-out motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none",
+        style: offset,
         for (idx, item) in items.iter().enumerate() {
           {
             let is_selected = idx == clamped;
@@ -713,6 +715,25 @@ mod tests {
     assert_eq!(days_in_month(2024, 2), 29);
     assert_eq!(CalendarDate::unchecked(2024, 6, 1).weekday(), CalendarWeekday::Saturday);
     assert_eq!(calendar_clamp_date(2025, 2, 31), CalendarDate::unchecked(2025, 2, 28));
+  }
+
+  #[test]
+  fn wheel_offset_uses_the_clamped_row_center_and_skips_empty_lists() {
+    let mut dom = VirtualDom::new(|| {
+      rsx! {
+        CalendarWheelColumn { label: "Empty", items: vec![], selected_index: usize::MAX }
+        CalendarWheelColumn {
+          label: "Two",
+          items: vec!["A".to_string(), "B".to_string()],
+          selected_index: usize::MAX,
+        }
+      }
+    });
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    assert_eq!(html.matches("translateY(").count(), 1);
+    assert!(html.contains("translateY(calc(-50% * 3 / 2))"), "{html}");
+    assert_eq!(html.matches("aria-selected=\"true\"").count(), 1);
   }
 
   #[test]

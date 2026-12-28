@@ -860,6 +860,16 @@ Verify the menu stays closed and the file has no copy. Run
 `npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+For CalendarWheel, DateTimeWheel and TimePicker, run
+`npm run verify:site -- --navigation --webkit-search`. Measure the
+selected row against its highlight in all eleven columns at normal
+and double text size, then with custom spacing and column height.
+Repeat with Home, End and ArrowDown and check both motion opt-outs.
+Test release after dragging, the last day in a month and leap day
+changes. Run
+`npm run verify:example-installs -- --run calendar_wheel date_time_picker_wheel`
+and repeat with `--copy`. Both apps check selection at double size.
+
 On Steps, run `npm run verify:site -- --webkit-search`. Check all
 three previews at 320 px with normal and double text, English and
 Chinese, LTR and RTL. Measure the numbers, stage names, hit areas

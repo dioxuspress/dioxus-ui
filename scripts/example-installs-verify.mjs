@@ -775,6 +775,17 @@ async function runApp(cwd, module, features, recipe) {
     } else {
       await expect(page.locator("#main > *").first()).toBeVisible();
     }
+    if (module === "calendar_wheel" || module === "date_time_picker_wheel") {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      const columns = page.getByRole("listbox");
+      await expect(columns).toHaveCount(module === "calendar_wheel" ? 3 : 8);
+      await expect.poll(() => columns.evaluateAll((nodes) => nodes.every((node) => {
+        const selected = node.querySelector('[aria-selected=true]').getBoundingClientRect();
+        const column = node.getBoundingClientRect();
+        return Math.abs(selected.top + selected.bottom - column.top - column.bottom) < 1;
+      }))).toBe(true);
+    }
     assert.deepEqual(await csp.violations(), []);
     console.log(`[${mode}] ${module} Web app passed under strict CSP${customize ? " with class overrides, both presets and motion off" : ""}`);
   } finally {

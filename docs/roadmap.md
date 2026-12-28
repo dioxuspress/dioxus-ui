@@ -275,7 +275,7 @@ The milestone descriptions and onboarding buttons stack vertically.
 Switch language after choosing a stage. The selection persists
 and keyboard focus stays on Back or Next at either end of the list.
 
-### Next candidate for M265
+### M265 baseline
 
 Start with the shared Calendar wheel. At 320 px and double text
 size, select 2027 using ArrowDown in the year column. Chrome 159
@@ -292,6 +292,26 @@ sizes, with 5 px spacing and with a 152 px column. Test empty lists,
 month lengths, swipes and keyboard selection too. Check the page
 width separately. The Calendar document still needs 523 px at
 double text size. The two previews have 206 px each.
+
+## Wheel selection
+
+[M265](rfcs/0120-wheel-selection.md) centers the selected option in
+CalendarWheel, DateTimeWheel and TimePicker using the height of the
+rendered stack. Changing the font or spacing keeps the active row
+on the selection line. System reduced motion and local motion off
+both skip the transition.
+
+### Next candidate for M266
+
+Fit the month grid and wheel groups on narrow screens with enlarged
+text. In a 320 px viewport at double text size, the calendar day
+cells shrink to 15.4 px each, and the date wheel preview needs
+466 px in 206 px. Text ranges for 23 pairs of adjacent days in
+the first grid overlap in both languages and both engines. No pairs
+overlap at normal size. Check both Calendar examples, the DateTimePicker
+examples and the picker popups. Count collisions between numbers
+and verify keyboard focus stays visible as well as measuring document
+width. Keep the date and time groups legible and selectable.
 
 ### Recheck at double text size
 
