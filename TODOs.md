@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M267).
-- Next: No active tasks remain in M267. See the
-  [M268 candidate](docs/roadmap.md#next-candidate-for-m268).
+- Active plan: 0 of 2 tasks complete (M268).
+- Next: M268.1
+- Previous plan: 2 of 2 tasks complete (M267).
 - Previous plan: 2 of 2 tasks complete (M266).
 - Previous plan: 1 of 1 task complete (M265).
 - Previous plan: 2 of 2 tasks complete (M264).
@@ -54,6 +54,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M268 Color and number fields
+
+Follow [RFC 0123](docs/rfcs/0123-picker-fields.md) from
+`aaea8d39` and the [completion criteria](#completion-criteria).
+
+- TODO M268.1 Keep color and number controls usable in narrow rows.
+  - Check complete values, Touch targets and composition in both modes.
+- TODO M268.2 Localize the color and cart examples and repair reference reflow.
+  - Check previews, commits, decimal steps, language changes and installs.
 
 ### M267 Chart labels and reflow
 
