@@ -158,6 +158,7 @@ Read in this order:
 151. [RFC 0117: Tree](rfcs/0117-tree.md)
 152. [RFC 0118: Skeleton](rfcs/0118-skeleton.md)
 153. [RFC 0119: Steps](rfcs/0119-steps.md)
+154. [RFC 0120: Wheel selection](rfcs/0120-wheel-selection.md)
 153. [TODO Plan](../TODOs.md)
 
 ## Project Principles

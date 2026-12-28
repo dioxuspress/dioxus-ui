@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M264).
-- Next: No active tasks remain in M264. See the
-  [M265 candidate](docs/roadmap.md#next-candidate-for-m265).
+- Active plan: 0 of 1 tasks complete (M265).
+- Next: M265.1
+- Previous plan: 2 of 2 tasks complete (M264).
 - Previous plan: 3 of 3 tasks complete (M263).
 - Previous plan: 2 of 2 tasks complete (M262).
 - Previous plan: 3 of 3 tasks complete (M261).
@@ -51,6 +51,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M265 Wheel selection
+
+Follow [RFC 0120](docs/rfcs/0120-wheel-selection.md) from
+`519d2fa9` and the [completion criteria](#completion-criteria).
+
+- TODO M265.1 Center date and time wheel selections and honor motion preferences.
+  - Verify sizing, empty columns, keyboard, gestures, both installs and Pages.
 
 ### M264 Steps
 
