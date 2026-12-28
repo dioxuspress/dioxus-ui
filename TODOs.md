@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M256).
-- Next: M256.3
+- Active plan: 3 of 3 tasks complete (M256).
+- Next: No active tasks remain in M256. See the
+  [M257 candidate](docs/roadmap.md#next-candidate-for-m257).
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
@@ -61,8 +62,18 @@ Follow [RFC 0111](docs/rfcs/0111-context-menu.md) from
     Each engine passed 216 simulated taps. Clipboard and Web install
     checks passed for local and published 0.11.0 crate and copy modes.
     Recheck the final recipes with M256.3.
-- TODO M256.3 Keep an open menu in place during repeated context clicks.
+- DONE M256.3 Keep an open menu in place during repeated context clicks.
   - Check focusable ancestors, live point offsets and outside dismissal.
+  - DONE (`ec1ee8ac`). Two right-clicks now cause zero hidden changes,
+    down from four. Both coordinates passed within one pixel. The
+    optimized Pages build passed 117 routes, 182 previews and 33
+    presets on six pages with the WebKit checks enabled. Both local
+    and published 0.11.0 Web install modes passed. Scoped CSS matched
+    the broad scan. Clippy, 695 workspace tests, template parity,
+    generated fixture smoke, npm run verify, strict CSP and hydration
+    passed. Chrome and WebKit each passed 216 simulated taps. The
+    macOS Chromium 149 shell crashed in a standalone touch probe.
+    No physical device, native WebView, Firefox or screen reader run.
 
 ### M255 Menubar
 
