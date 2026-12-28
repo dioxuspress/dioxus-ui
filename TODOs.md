@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M261).
-- Next: M261.1
+- Active plan: 1 of 2 tasks complete (M261).
+- Next: M261.2
 - Previous plan: 3 of 3 tasks complete (M260).
 - Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
@@ -53,8 +53,13 @@
 Follow [RFC 0116](docs/rfcs/0116-rating.md) from
 `71cd078d` and the [completion criteria](#completion-criteria).
 
-- TODO M261.1 Separate touch targets and wrap Rating across lines.
+- DONE M261.1 Separate touch targets and wrap Rating across lines.
   - Test score names, keyboard controls, SSR, both engines and parity.
+  - DONE (`c0305b4e`). Enlarged labels alone still sent a corner
+    tap on five to ten in Chrome. Giving the native input the full
+    target passed 540 simulated taps across both engines and directions.
+    Five isolated tests, Clippy, template parity, registry, all 59
+    runtime interaction fixtures and the site checks passed.
 - TODO M261.2 Translate the review and show each score beside its caption.
   - Verify independent values, reflow, both Web installs and Pages.
 
