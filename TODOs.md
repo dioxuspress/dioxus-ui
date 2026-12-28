@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M264).
-- Next: M264.2
+- Active plan: 2 of 2 tasks complete (M264).
+- Next: No active tasks remain in M264. See the
+  [M265 candidate](docs/roadmap.md#next-candidate-for-m265).
 - Previous plan: 3 of 3 tasks complete (M263).
 - Previous plan: 2 of 2 tasks complete (M262).
 - Previous plan: 3 of 3 tasks complete (M261).
@@ -63,8 +64,15 @@ Follow [RFC 0119](docs/rfcs/0119-steps.md) from
     widths. Scoped CSS matched all 36 elements. Workspace tests,
     Clippy, registry, parity, generated fixtures, class merging and
     `npm run verify` passed.
-- TODO M264.2 Localize the three Steps examples and fix stage hit areas.
+- DONE M264.2 Localize the three Steps examples and fix stage hit areas.
   - Verify state, keyboard, reflow, both Web installs and optimized Pages.
+  - DONE (`2813e846`). The baseline missed six hit points and lost focus.
+    Chromium and WebKit passed layout and language checks. Chrome
+    and WebKit each passed 96 layouts and 96 taps. Crate and copy
+    installs passed locally and on 0.11.0, whose hidden suffix remains
+    English. Workspace tests, Clippy, motion, hydration, 59 strict CSP
+    fixtures and optimized Pages passed, including 117 routes, 182
+    examples and 33 presets on six pages. See RFC 0119 for limits.
 
 ### M263 Skeleton
 
