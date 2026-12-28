@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M256).
-- Next: No active tasks remain in M256. See the
-  [M257 candidate](docs/roadmap.md#next-candidate-for-m257).
+- Active plan: 0 of 2 tasks complete (M257).
+- Next: M257.1
+- Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
@@ -43,6 +43,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M257 Popover
+
+Follow [RFC 0112](docs/rfcs/0112-popover.md) from
+`b9fa32cd` and the [completion criteria](#completion-criteria).
+
+- TODO M257.1 Fit Popover panels and restore focus on internal close.
+  - Verify outside dismissal, virtual anchors, overrides and source parity.
+- TODO M257.2 Show live width and applied filters in both languages.
+  - Check Touch, input boundaries, cancellation and both Web installs.
 
 ### M256 Context Menu
 

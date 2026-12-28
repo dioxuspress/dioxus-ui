@@ -150,7 +150,8 @@ Read in this order:
 143. [RFC 0109: Dropdown](rfcs/0109-dropdown.md)
 144. [RFC 0110: Menubar](rfcs/0110-menubar.md)
 145. [RFC 0111: Context Menu](rfcs/0111-context-menu.md)
-146. [TODO Plan](../TODOs.md)
+146. [RFC 0112: Popover](rfcs/0112-popover.md)
+147. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
