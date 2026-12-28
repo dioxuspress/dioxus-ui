@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M270).
-- Next: M270.1
+- Active plan: 1 of 2 tasks complete (M270).
+- Next: M270.2
 - Previous plan: 2 of 2 tasks complete (M269).
 - Previous plan: 2 of 2 tasks complete (M268).
 - Previous plan: 2 of 2 tasks complete (M267).
@@ -62,8 +62,12 @@
 Follow [RFC 0125](docs/rfcs/0125-tabs.md) from
 `67aa5aa5` and the [completion criteria](#completion-criteria).
 
-- TODO M270.1 Fit the three tab styles to their container.
+- DONE M270.1 Fit the three tab styles to their container.
   - Check long labels, focus, selected indicators and class overrides.
+  - DONE (`8d494ec3`). Both engines passed the [layout and keyboard
+    checks](docs/rfcs/0125-tabs.md#component-results). Workspace tests,
+    template parity, generated fixtures, Clippy, `npm run verify`,
+    hydration and 59 strict CSP fixtures passed.
 - TODO M270.2 Exercise the three Tabs recipes in both install modes.
   - Check Touch, language changes, keyboard navigation and drafts.
 
