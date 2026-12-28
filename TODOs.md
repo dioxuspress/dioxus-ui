@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M257).
-- Next: M257.3
+- Active plan: 3 of 3 tasks complete (M257).
+- Next: No active tasks remain in M257. See the
+  [M258 candidate](docs/roadmap.md#next-candidate-for-m258).
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
 - Previous plan: 3 of 3 tasks complete (M254).
@@ -61,8 +62,13 @@ Follow [RFC 0112](docs/rfcs/0112-popover.md) from
     crate and copy installs passed `verify:example-installs -- --run`
     in Touch with EN/ZH clipboard checks. Four 0.11.0 apps ran
     under strict CSP. Mixed input in WebKit continues in M257.3.
-- TODO M257.3 Keep internal button presses working after keyboard use.
+- DONE M257.3 Keep internal button presses working after keyboard use.
   - Check WebKit ancestor focus, Reset, Apply, Escape and outside dismissal.
+  - DONE (`98921fb5`). Chrome and WebKit each passed 12 mixed
+    input cases. The final `verify:site -- --artifact … --webkit-search`
+    covered 117 routes, 182 examples and 33 presets on six pages.
+    Workspace, parity, generated copies, `npm run verify`, CSP,
+    hydration and both Web installs passed. No native device run.
 
 ### M256 Context Menu
 
