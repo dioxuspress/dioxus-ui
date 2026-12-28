@@ -535,6 +535,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0115: Breadcrumb](docs/rfcs/0115-breadcrumb.md)
 - [RFC 0116: Rating](docs/rfcs/0116-rating.md)
 - [RFC 0117: Tree](docs/rfcs/0117-tree.md)
+- [RFC 0118: Skeleton](docs/rfcs/0118-skeleton.md)
 
 ## Verification Shortcuts
 

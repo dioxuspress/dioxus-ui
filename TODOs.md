@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M262).
-- Next: No active tasks remain in M262. See the
-  [M263 candidate](docs/roadmap.md#next-candidate-for-m263).
+- Active plan: 0 of 2 tasks complete (M263).
+- Next: M263.1
+- Previous plan: 2 of 2 tasks complete (M262).
 - Previous plan: 3 of 3 tasks complete (M261).
 - Previous plan: 3 of 3 tasks complete (M260).
 - Previous plan: 3 of 3 tasks complete (M259).
@@ -49,6 +49,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M263 Skeleton
+
+Follow [RFC 0118](docs/rfcs/0118-skeleton.md) from
+`119aaaf7` and the [completion criteria](#completion-criteria).
+
+- TODO M263.1 Fit profile, feed and table placeholders to the preview.
+  - Test size, separation, RTL and both motion preferences in two browsers.
+- TODO M263.2 Localize loading feedback and switch the profile to real content.
+  - Test state, keyboard focus, both Web install modes and optimized Pages.
 
 ### M262 Tree
 
