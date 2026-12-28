@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M260).
-- Next: M260.1
+- Active plan: 1 of 2 tasks complete (M260).
+- Next: M260.2
 - Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
@@ -52,8 +52,13 @@
 Follow [RFC 0115](docs/rfcs/0115-breadcrumb.md) from
 `11248ca1` and the [completion criteria](#completion-criteria).
 
-- TODO M260.1 Wrap unbroken breadcrumb labels inside their items.
+- DONE M260.1 Wrap unbroken breadcrumb labels inside their items.
   - Check both engines, class overrides, SSR and source parity.
+  - DONE (`349ed112`). The new SSR and browser cases failed before
+    the fix. Chrome and WebKit each passed 32 layout combinations.
+    Five Breadcrumb tests, 700 workspace tests, Clippy, the isolated
+    feature, registry, template parity, generated fixture smoke,
+    `npm run verify`, strict CSP and hydration passed.
 - TODO M260.2 Give both bilingual Breadcrumb examples working links.
   - Verify destinations, semantics, wrapping, touch, Web installs and Pages.
 
