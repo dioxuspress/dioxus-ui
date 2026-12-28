@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M273).
-- Next: No active tasks remain in M273. See the
-  [M274 candidate](docs/roadmap.md#next-candidate-for-m274).
+- Active plan: 0 of 2 tasks complete (M274).
+- Next: M274.1
+- Previous plan: 2 of 2 tasks complete (M273).
 - Previous plan: 2 of 2 tasks complete (M272).
 - Previous plan: 2 of 2 tasks complete (M271).
 - Previous plan: 2 of 2 tasks complete (M270).
@@ -60,6 +60,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M274 Join reflow and site navigation
+
+Follow [RFC 0129](docs/rfcs/0129-join.md) from
+`e80024f0` and the [completion criteria](#completion-criteria).
+
+- TODO M274.1 Keep the Pro link on one line in the responsive header.
+  - Check both header breakpoints, language controls and the narrow menu.
+- TODO M274.2 Fit the Join examples at double text size.
+  - Check shared edges, RTL, focus, Touch, state, both install modes and Pages.
 
 ### M273 Timeline reflow
 
