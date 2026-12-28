@@ -311,6 +311,9 @@
   .start-2 {
     inset-inline-start: calc(var(--spacing) * 2);
   }
+  .start-2\.5 {
+    inset-inline-start: calc(var(--spacing) * 2.5);
+  }
   .start-3 {
     inset-inline-start: calc(var(--spacing) * 3);
   }
@@ -1394,6 +1397,9 @@
   .grid-cols-\[auto_1fr_auto\] {
     grid-template-columns: auto 1fr auto;
   }
+  .grid-cols-\[auto_minmax\(0\,1fr\)\] {
+    grid-template-columns: auto minmax(0,1fr);
+  }
   .grid-cols-\[minmax\(0\,8rem\)_auto_minmax\(0\,1fr\)\] {
     grid-template-columns: minmax(0,8rem) auto minmax(0,1fr);
   }
@@ -1555,6 +1561,9 @@
     --tw-space-x-reverse: 0;
     margin-inline-start: calc(calc(var(--spacing) * -2) * var(--tw-space-x-reverse));
     margin-inline-end: calc(calc(var(--spacing) * -2) * calc(1 - var(--tw-space-x-reverse)));
+  }
+  .gap-y-0\.5 {
+    row-gap: calc(var(--spacing) * 0.5);
   }
   .gap-y-1 {
     row-gap: var(--spacing);
@@ -2443,6 +2452,9 @@
   }
   .ps-5 {
     padding-inline-start: calc(var(--spacing) * 5);
+  }
+  .ps-8 {
+    padding-inline-start: calc(var(--spacing) * 8);
   }
   .ps-9 {
     padding-inline-start: calc(var(--spacing) * 9);
@@ -4471,6 +4483,49 @@
       clip-path: inset(50%);
       white-space: nowrap;
       border-width: 0;
+    }
+  }
+  @container site (width < 18em) {
+    .\@max-\[18em\]\/site\:block {
+      display: block;
+    }
+    .\@max-\[18em\]\/site\:hidden {
+      display: none;
+    }
+    .\@max-\[18em\]\/site\:size-\[36px\] {
+      width: 36px;
+      height: 36px;
+    }
+    .\@max-\[18em\]\/site\:size-\[44px\] {
+      width: 44px;
+      height: 44px;
+    }
+    .\@max-\[18em\]\/site\:h-\[clamp\(56px\,3\.5rem\,80px\)\] {
+      height: clamp(56px, 3.5rem, 80px);
+    }
+    .\@max-\[18em\]\/site\:gap-\[4px\] {
+      gap: 4px;
+    }
+    .\@max-\[18em\]\/site\:px-\[2px\] {
+      padding-inline: 2px;
+    }
+    .\@max-\[18em\]\/site\:px-\[6px\] {
+      padding-inline: 6px;
+    }
+    .\@max-\[18em\]\/site\:text-xs {
+      font-size: var(--text-xs);
+      line-height: var(--tw-leading, var(--text-xs--line-height));
+    }
+  }
+  @container example (width >= 16em) {
+    .\@\[16em\]\/example\:flex {
+      display: flex;
+    }
+    .\@\[16em\]\/example\:gap-3 {
+      gap: calc(var(--spacing) * 3);
+    }
+    .\@\[16em\]\/example\:px-2 {
+      padding-inline: calc(var(--spacing) * 2);
     }
   }
   @container (width >= 20em) {

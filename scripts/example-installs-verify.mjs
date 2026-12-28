@@ -74,7 +74,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = module === "dialog_form" || [
-            "button", "button-group", "calendar", "carousel", "command", "date-picker",
+            "button", "button-group", "calendar", "carousel", "combobox", "command", "date-picker",
             "date-time-picker", "join", "menu", "native-select", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar",
           ].includes(slug);
@@ -342,6 +342,27 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "combobox_search") {
+      const field = page.getByRole("combobox", { name: "框架" });
+      await expect(field).toHaveCSS("min-height", "44px");
+      await field.fill("missing");
+      await expect(page.getByText("没有匹配项")).toBeVisible();
+      await expect(page.getByRole("status")).toHaveText("没有匹配的框架");
+      await field.fill("DIO");
+      await expect(page.getByRole("status")).toHaveText("1 个结果");
+      await page.keyboard.press("ArrowDown");
+      await expect(page.locator("[data-highlighted]")).toHaveText("Dioxus");
+      await page.keyboard.press("Enter");
+      await expect(field).toHaveValue("Dioxus");
+      await expect(field).toBeFocused();
+    } else if (module === "combobox_groups") {
+      const trigger = page.getByRole("combobox", { name: "默认模型" });
+      await expect(trigger).toHaveCSS("min-height", "44px");
+      await trigger.click();
+      await expect(page.getByText("推理")).toBeVisible();
+      await page.getByRole("option", { name: "DeepSeek R1" }).click();
+      await expect(trigger).toHaveText("DeepSeek R1");
+      await expect(page.getByRole("status")).toHaveText("已选择 DeepSeek R1");
     } else if (module === "select_basic") {
       const trigger = page.getByRole("combobox", { name: "水果" });
       await expect(trigger).toHaveCSS("min-height", "44px");

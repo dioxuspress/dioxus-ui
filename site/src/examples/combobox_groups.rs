@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Combobox, ComboboxContent, ComboboxGroup, ComboboxItem, ComboboxList, ComboboxStatus,
-  ComboboxTrigger, ComboboxValue, Label,
+  Combobox, ComboboxContent, ComboboxGroup, ComboboxItem, ComboboxList, ComboboxTrigger,
+  ComboboxValue, Label,
 };
 
 const MODELS: [(&str, &str, &str); 6] = [
@@ -14,39 +14,44 @@ const MODELS: [(&str, &str, &str); 6] = [
 ];
 
 #[component]
-pub fn ComboboxGroupsDemo() -> Element {
+pub fn ComboboxGroupsDemo(#[props(default)] zh: bool) -> Element {
   let mut selected = use_signal(|| "gemini".to_string());
-  let selected_label = MODELS
-    .iter()
-    .find(|(_, id, _)| *id == selected())
-    .map_or("Select a model", |(_, _, label)| *label);
+  let prompt = if zh { "选择模型" } else { "Select a model" };
+  let selected_label =
+    MODELS.iter().find(|(_, id, _)| *id == *selected.read()).map_or(prompt, |(_, _, label)| *label);
 
   rsx! {
-    div { class: "grid max-w-xs gap-2",
-      Label { r#for: "combobox-groups-trigger", "Default model" }
+    div { class: "grid w-full max-w-xs grid-cols-1 gap-2",
+      Label { r#for: "combobox-groups-trigger", if zh { "默认模型" } else { "Default model" } }
       Combobox {
         id: "combobox-groups-trigger",
         value: Some(selected()),
         on_value_change: move |next| selected.set(next),
         ComboboxTrigger {
           ComboboxValue { "{selected_label}" }
-          span { class: "ms-2 text-xs text-muted-foreground", "aria-hidden": "true", "▾" }
+          span {
+            "aria-hidden": "true",
+            class: "ms-1 size-2 shrink-0 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-muted-foreground",
+          }
         }
-        ComboboxStatus { "Selected model: {selected_label}" }
         ComboboxContent {
           ComboboxList {
-            for group in ["Reasoning", "General", "Edge"] {
+            for (group, title) in [("Reasoning", "推理"), ("General", "通用"), ("Edge", "端侧")] {
               ComboboxGroup { key: "{group}",
-                div { class: "px-2 py-1 text-xs font-medium text-muted-foreground", "{group}" }
+                div { class: "px-2 py-1 text-xs font-medium text-muted-foreground",
+                  if zh { "{title}" } else { "{group}" }
+                }
                 for (_, id, label) in MODELS.iter().filter(|(g, _, _)| *g == group) {
-                  ComboboxItem { key: "{id}", value: *id, "{label}" }
+                  ComboboxItem { key: "{id}", value: *id, class: "cursor-pointer", "{label}" }
                 }
               }
             }
           }
         }
       }
-      p { class: "text-sm text-muted-foreground", "Active model: {selected_label}" }
+      p { role: "status", class: "text-sm wrap-anywhere text-muted-foreground",
+        if zh { "已选择 {selected_label}" } else { "Selected {selected_label}" }
+      }
     }
   }
 }

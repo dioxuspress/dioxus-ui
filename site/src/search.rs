@@ -48,7 +48,7 @@ pub fn Search() -> Element {
     Dialog { open: open(), on_open_change: move |value| open.set(value),
       DialogTrigger {
         id: "site-search",
-        class: "inline-flex size-9 shrink-0 items-center justify-center gap-3 rounded-md text-sm hover:bg-accent hover:text-accent-foreground @[64em]/site:w-auto @[64em]/site:border @[64em]/site:border-border @[64em]/site:px-3",
+        class: "inline-flex size-9 shrink-0 items-center justify-center gap-3 @max-[18em]/site:size-[44px] rounded-md text-sm hover:bg-accent hover:text-accent-foreground @[64em]/site:w-auto @[64em]/site:border @[64em]/site:border-border @[64em]/site:px-3",
         "aria-label": label,
         "aria-keyshortcuts": "Control+K Meta+K",
         svg {

@@ -965,7 +965,7 @@ fn ExampleCard(index: usize) -> Element {
           }
           if !crate::examples::FIXED_DENSITY.contains(&example.module) {
             div {
-              class: "ms-auto inline-flex items-center rounded-lg bg-muted p-0.5 text-xs @[36rem]/example:ms-0",
+              class: "ms-auto inline-flex max-w-full flex-wrap items-center justify-center rounded-lg bg-muted p-0.5 text-xs @[36rem]/example:ms-0",
               role: "group",
               "aria-label": if zh {
                 format!("{shown_title} 密度")
@@ -1018,7 +1018,7 @@ fn ExampleCard(index: usize) -> Element {
         class: "group mt-1 rounded-lg text-sm open:ring-1 open:ring-border",
         "data-example-cargo": "",
         summary {
-          class: "flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-md px-2 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
+          class: "grid min-h-11 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1 gap-y-0.5 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring @[16em]/example:flex @[16em]/example:gap-3 @[16em]/example:px-2",
           svg {
             view_box: "0 0 16 16",
             fill: "none",
@@ -1028,10 +1028,10 @@ fn ExampleCard(index: usize) -> Element {
             "aria-hidden": "true",
             path { d: "m6 3 5 5-5 5" }
           }
-          span { class: "shrink-0 font-medium",
+          span { class: "shrink-0 font-medium wrap-anywhere",
             if zh { "示例依赖" } else { "Dependencies" }
           }
-          code { class: "min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]",
+          code { class: "col-start-2 min-w-0 text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]",
             {example.features.join(", ")}
           }
         }

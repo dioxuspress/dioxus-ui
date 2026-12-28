@@ -135,16 +135,24 @@ options selected, or choose a city in Native Select. The documentation
 Menu shows the command for the selected guide even when its group is
 closed. Tab and Shift+Tab move between available buttons.
 
-### Next candidate for M253
+## Combobox
 
-In the Touch Combobox example at 320 × 380, click the model trigger
-and press ArrowUp. With 100% text Chrome shows the final option. At
-200% its bottom is at y = 649. WebKit leaves focus on the preview
-tab panel and the option has no highlight. Typing `missing` in the
-framework example produces an axe `aria-required-children` violation.
-Check both examples in English and Chinese. Preserve text editing keys
-in the input while testing the separate button trigger and both
-installation modes.
+[M253](rfcs/0108-combobox.md) covers framework search and grouped
+models in both languages. Try filtering with `y`, highlighting Yew
+and clearing the text. The option stays visible and the active ID
+still identifies it. The model button supports prefix search while
+the framework input keeps native text editing.
+
+### Next candidate for M254
+
+At `8d358a0b`, open the Dropdown View example in Touch at 320 × 380.
+The menu fits at 100% text. In Chrome and WebKit its right edge
+reaches 344 px at 150% and 456 px at 200%. The Actions menu fits
+at all three sizes. On M253, applying `max-width: calc(100vw - 16px)`
+to the open View menu in the browser puts the edge at 312 px at both
+enlarged sizes. Check the shortcut text, nested Share menu, focus
+return, checkbox and radio choices, both languages and both Web
+installation modes before deciding where the width limit belongs.
 
 ## Fields and themes
 

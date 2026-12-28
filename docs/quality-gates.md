@@ -829,6 +829,12 @@ text to check that focus clears the sticky header.
 Run `npm run verify:example-installs -- --run select_basic select_multiple native_select_basic menu_docs`
 and repeat with `--copy`.
 
+For Combobox, switch languages after choosing a model and entering
+`missing`. Reopen the search, check the empty hint and result counts,
+choose Yew by keyboard and switch back. Check the open empty state
+with axe. Run `npm run verify:example-installs -- --run combobox_search combobox_groups`
+and repeat with `--copy`.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers open Select by click at 320 × 380 with 200% text
 and Touch. Check trigger focus, axe, disabled item skipping, Home,
@@ -837,7 +843,9 @@ At the same size, open the grouped Combobox by click and by keyboard.
 Check focus, the last choice, prefix search and Space. Filter the
 frameworks to `y`, clear the text and verify that the highlighted
 option is the only element with its ID. Check composition keys,
-native text editing and alignment after filtering.
+native text editing and alignment after filtering. Tab out, confirm
+that all five header controls fit and switch languages twice with
+200% text. Check the full page width in both languages.
 Both browsers check the menu, search, theme and language
 controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
 run covers Ctrl/Cmd+K, arrow keys, Escape

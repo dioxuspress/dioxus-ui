@@ -155,8 +155,8 @@ examples! {
   textarea_form => TextareaFormDemo(zh), "textarea", "Feedback form with validation", ["button", "label"];
   alert_dialog_confirm => AlertDialogConfirmDemo(zh), "alert-dialog", "Confirm deletion", ["button"];
   alert_dialog_input => AlertDialogInputDemo(zh), "alert-dialog", "Typed confirmation", ["button", "input", "label"];
-  combobox_search => ComboboxSearchDemo, "combobox", "Search", ["label"];
-  combobox_groups => ComboboxGroupsDemo, "combobox", "Grouped options and status", ["label"];
+  combobox_search => ComboboxSearchDemo(zh), "combobox", "Search", ["label"];
+  combobox_groups => ComboboxGroupsDemo(zh), "combobox", "Grouped options and status", ["label"];
   context_menu_basic => ContextMenuBasicDemo, "context-menu", "Right-click menu";
   context_menu_submenu => ContextMenuSubmenuDemo, "context-menu", "Submenu and radio";
   dialog_form => DialogFormDemo(zh), "dialog", "Form in a dialog", ["button", "input", "label"];

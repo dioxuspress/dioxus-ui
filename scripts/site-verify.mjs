@@ -680,6 +680,21 @@ async function checkComboboxPanel(page) {
   await page.keyboard.press("Tab");
   await expect(results).toBeHidden();
   await expect(input).not.toBeFocused();
+
+  // A narrow viewport with enlarged text leaves less room than CSS zoom
+  // on the wider viewport in the search check.
+  const header = page.locator("header").first();
+  const language = header.locator("[data-site-lang-toggle]");
+  for (const name of ["框架", "Framework"]) {
+    const controls = header.locator("a:visible, button:visible, select:visible");
+    await expect(controls).toHaveCount(5);
+    for (const control of await controls.all()) {
+      await expect(control).toBeInViewport({ ratio: 1 });
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await language.click();
+    await expect(input).toHaveAccessibleName(name);
+  }
 }
 
 async function checkSelectPanel(page) {
@@ -2037,6 +2052,53 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkComboboxLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/combobox?lang=en");
+  const language = page.locator("[data-site-lang-toggle]");
+  const search = article.locator('[data-example-module="combobox_search"] [data-site-example-preview]');
+  const field = search.getByRole("combobox");
+  const status = search.getByRole("status");
+  const models = article.locator('[data-example-module="combobox_groups"] [data-site-example-preview]');
+  const trigger = models.getByRole("combobox");
+  await expect(field).toHaveAccessibleName("Framework");
+  await expect(trigger).toHaveAccessibleName("Default model");
+  await trigger.click();
+  await models.getByRole("option", { name: "Claude Sonnet" }).click();
+  await expect(models.getByRole("status")).toHaveText("Selected Claude Sonnet");
+  await field.fill("missing");
+  await expect(search.getByText("No matches")).toBeVisible();
+  await expect(status).toHaveText("No results");
+  await expect(search.getByRole("option")).toHaveCount(0);
+  assert.deepEqual(await accessibilityViolations(page), []);
+  await language.click();
+  await expect(field).toHaveAccessibleName("框架");
+  await expect(field).toHaveValue("missing");
+  await expect(field).toHaveAttribute("placeholder", "搜索…");
+  await expect(trigger).toHaveAccessibleName("默认模型");
+  await expect(models.getByRole("status")).toHaveText("已选择 Claude Sonnet");
+  await field.click();
+  await expect(search.getByText("没有匹配项")).toBeVisible();
+  await expect(status).toHaveText("没有匹配的框架");
+  await field.fill("Y");
+  await expect(status).toHaveText("2 个结果");
+  await field.fill("YE");
+  await expect(status).toHaveText("1 个结果");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(field).toHaveValue("Yew");
+  await expect(status).toHaveText("");
+  await trigger.click();
+  await expect(models.getByText("推理")).toBeVisible();
+  await expect(models.getByText("通用")).toBeVisible();
+  await expect(models.getByText("端侧")).toBeVisible();
+  await expect(models.getByRole("option", { selected: true })).toHaveText("Claude Sonnet");
+  await page.keyboard.press("Escape");
+  await language.click();
+  await expect(field).toHaveValue("Yew");
+  await expect(models.getByRole("status")).toHaveText("Selected Claude Sonnet");
+}
+
 async function checkSelectLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/select?lang=en");
@@ -2974,6 +3036,7 @@ async function run() {
       await checkThemePicker(navigation);
       await checkToolbarLanguage(navigation);
       await checkCommandLanguage(navigation);
+      await checkComboboxLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

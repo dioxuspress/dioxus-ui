@@ -64,3 +64,79 @@ The resize callback schedules placement on the next frame to avoid
 resize loop errors in WebKit. On Chrome, Tab could land inside a
 scrollable list without a keyboard handler. Keep the list and empty
 message out of the tab order so focus can leave the field.
+
+## Language control at enlarged text sizes
+
+The 320 px screenshots revealed a gap in the language check. With
+200% root text the English header reaches 547 px in Chrome and 549 px
+in WebKit. The toggle is off screen. At 125% it already extends past
+the edge. Both browsers fit at 100%. The existing zoom check uses a
+640 px viewport and CSS zoom, so it misses this combination.
+
+Extend M253.2 to tap the language toggle at 320 px with enlarged text.
+Below 18em use the existing brand icon as the home link, reduce gaps,
+leave room for the native theme picker to shrink and keep the toggle in
+view. Verify all five controls in both languages and both browsers. Keep
+the default 320 px header unchanged.
+
+With only this fix applied, the English density switch still reaches
+351 px at 200% text. Allow the density buttons to wrap and check the
+full document width when switching languages.
+After wrapping the density buttons, the dependencies row still
+extended to 321 px in Chrome and 337 px in WebKit. Stack the feature
+names under the label in examples narrower than 16em.
+
+## Site results
+
+The framework input opens on click or typing. The empty hint sits
+beside the mounted listbox. A persistent `ComboboxStatus` announces
+the count while open and clears on selection or dismissal. In the
+model example one visible status line shows the full selected name,
+even when the button truncates it. Both examples retain their choices
+through a language switch.
+
+On the optimized build, Chrome 159 and WebKit 26.5 each passed 112
+header and document width checks over eight widths from 320 to 640 px,
+seven text sizes from 100% to 200% and both languages. The header
+keeps five controls at 320 px. At 200% text the language button ends
+at x = 314. Opening either installation recipe keeps the page at
+320 px. Each engine passed 84 example layouts, 234 Touch hit probes
+and 12 simulated taps. All six models were reachable without scrolling
+the document. Chromium passed 144 Touch layouts across 36 theme
+settings and 30 axe checks across light, dark and Nord.
+
+The control text survey flags 85 previews out of 182, down from 86.
+The framework example left the list. The model example still shows
+`Gemini 2.5 Pro` in both languages. This count includes sample data.
+The isolated tap test hit a bus error in the bundled Chromium shell.
+The site check uses a click for the language toggle. Both system
+Chrome and WebKit passed the separate tap check. This covers desktop
+engines with touch simulation. Physical devices, native WebViews,
+screen readers and Firefox were outside this run.
+
+## Delivery
+
+Run `npm run verify:example-installs -- --run combobox_search combobox_groups`
+and repeat with `--copy`. Both modes passed clipboard checks in English
+and Chinese and ran both Chinese Touch apps under strict CSP. The
+same four Web entries built and passed the normal interactions with
+the published 0.11.0 crate and CLI. At 320 × 380 with 200% text on
+0.11.0, both modes placed the bottom of the framework panel at 466 px
+and the last model at 657 px. Use the development crate or refresh
+`combobox.rs`, `listbox.rs` and `anchored_overlay.rs` from `3981a2b3`
+and rebuild Tailwind to pick up the interaction fixes.
+
+Both examples use only `combobox,label` with default features disabled.
+Compare `dxui init --crate` and `dxui init --crate --scoped` in isolated
+projects. Render Chinese Touch markup with SSR and reveal the panels.
+The measured styles matched in default and raised surfaces. Minified
+CSS sizes use gzip level nine.
+
+| Example | Broad CSS (bytes) | Scoped CSS (bytes) |
+| --- | ---: | ---: |
+| Framework | 16,499 | 5,483 |
+| Models | 16,530 | 5,533 |
+
+The site's active optimized assets grew from 1,583,271 to 1,586,194
+bytes at gzip level nine (+0.18%). The latter includes 1,521,926 bytes
+of WASM, 40,467 of CSS and 23,801 of JavaScript.

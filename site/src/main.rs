@@ -188,9 +188,9 @@ fn Shell() -> Element {
         if zh { "跳到正文" } else { "Skip to content" }
       }
       header { class: "sticky top-0 z-40 border-b border-border bg-background",
-        div { class: "mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-3 @[40em]/site:gap-3 @[40em]/site:px-4",
+        div { class: "mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-3 @max-[18em]/site:h-[clamp(56px,3.5rem,80px)] @max-[18em]/site:gap-[4px] @max-[18em]/site:px-[6px] @[40em]/site:gap-3 @[40em]/site:px-4",
           Button {
-            class: "size-9 shrink-0 px-0 @[48em]/site:hidden",
+            class: "size-9 shrink-0 px-0 @max-[18em]/site:size-[44px] @[48em]/site:hidden",
             variant: ButtonVariant::Ghost,
             size: ButtonSize::Sm,
             "aria-label": if zh { "打开组件导航菜单" } else { "Open the component menu" },
@@ -229,13 +229,13 @@ fn Shell() -> Element {
           Link {
             class: "inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold tracking-tight @[40em]/site:me-3 @[40em]/site:text-base",
             to: Route::Home {},
-            svg { class: "hidden size-6 @[40em]/site:block", view_box: "0 0 32 32", "aria-hidden": "true",
+            svg { class: "hidden size-6 @max-[18em]/site:block @max-[18em]/site:size-[36px] @[40em]/site:block", view_box: "0 0 32 32", "aria-hidden": "true",
               path { fill: "var(--site-fold)", d: "M1 20 16 27 31 20V25L16 32 1 25Z" }
               path { fill: "var(--site-sky)", d: "M1 12 16 19 31 12V17L16 24 1 17Z" }
               path { fill: "var(--site-ink)", d: "M1 9 16 1 31 9 16 16Z" }
             }
             span { class: "@max-[23.75em]/site:sr-only", "dioxus-shadcn" }
-            span { class: "@[23.75em]/site:hidden", "aria-hidden": "true", "dx/ui" }
+            span { class: "@max-[18em]/site:hidden @[23.75em]/site:hidden", "aria-hidden": "true", "dx/ui" }
           }
           nav { class: "hidden items-center gap-4 text-sm text-muted-foreground @[48em]/site:flex",
             Link {
@@ -263,7 +263,7 @@ fn Shell() -> Element {
               if zh { "主题" } else { "Theming" }
             }
           }
-          div { class: "ml-auto flex items-center gap-1.5 @[40em]/site:gap-2",
+          div { class: "ml-auto flex min-w-0 items-center gap-1.5 @max-[18em]/site:gap-[4px] @[40em]/site:gap-2",
             search::Search {}
             label {
               class: "hidden items-center gap-1.5 text-xs font-medium text-muted-foreground @[64em]/site:inline-flex",
@@ -285,7 +285,7 @@ fn Shell() -> Element {
             }
             NativeSelect {
               id: "site-theme",
-              class: "h-8 w-24 @[40em]/site:w-36",
+              class: "h-8 w-24 min-w-0 @max-[18em]/site:px-[2px] @max-[18em]/site:text-xs @[40em]/site:w-36",
               "aria-label": if zh { "主题" } else { "Theme" },
               on_value_change: move |value: String| theme.set(Theme::parse(&value)),
               NativeSelectGroup { label: if zh { "默认模式" } else { "Default" },
@@ -320,7 +320,7 @@ fn Shell() -> Element {
             }
             button {
               r#type: "button",
-              class: "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+              class: "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground @max-[18em]/site:px-[6px]",
               "aria-label": current_lang.toggle_aria_label(),
               title: current_lang.toggle_aria_label(),
               "data-site-lang-toggle": "",
