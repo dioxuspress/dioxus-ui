@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M271).
-- Next: M271.2
+- Active plan: 2 of 2 tasks complete (M271).
+- Next: No active tasks remain in M271. See the
+  [M272 candidate](docs/roadmap.md#next-candidate-for-m272).
 - Previous plan: 2 of 2 tasks complete (M270).
 - Previous plan: 2 of 2 tasks complete (M269).
 - Previous plan: 2 of 2 tasks complete (M268).
@@ -69,8 +70,13 @@ Follow [RFC 0126](docs/rfcs/0126-hover-3d.md) from
     checks](docs/rfcs/0126-hover-3d.md#component-results) passed.
     Workspace tests, Clippy, template parity, generated fixtures,
     `npm run verify`, hydration and 59 strict CSP fixtures passed.
-- TODO M271.2 Localize the two Hover 3D examples and compare the angles.
+- DONE M271.2 Localize the two Hover 3D examples and compare the angles.
   - Check narrow layouts, motion, language changes and both install modes.
+  - DONE (`ae2ff282`). Both [examples](docs/rfcs/0126-hover-3d.md#recipes)
+    passed both local install modes and all eight published 0.11.0
+    app checks. Optimized Pages passed `npm run verify:site` with
+    `--webkit-search`, 117 routes, 182 examples and 33 presets on
+    six pages. See the [Scroll Area baseline](docs/roadmap.md#next-candidate-for-m272).
 
 ### M270 Tabs reflow
 
