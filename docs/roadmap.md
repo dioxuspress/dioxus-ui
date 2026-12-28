@@ -400,7 +400,9 @@ examples now support English and Chinese. Open the usage details,
 add credits or simulate and undo a payout. The account exists
 only in the example.
 
-### Next candidate for M270
+### M270 baseline
+
+The [Tabs plan](rfcs/0125-tabs.md) used the following measurements.
 
 Open Tabs in Touch at 320 px in Chrome 159 and WebKit 26.5. Both
 languages fit at normal text size. With double text, the English
@@ -416,17 +418,40 @@ order with wrapped rows. Preserve the account draft, password
 field and language switch. Check the three examples in both
 install modes.
 
+## Tabs reflow
+
+[M270](rfcs/0125-tabs.md) lets horizontal lists wrap. Select Touch
+and double the text size. Move from Account to Password with Right.
+Press it again to skip Billing and return to Account. The vertical
+list keeps its Up and Down keys. Try switching languages with both
+drafts filled in.
+
+### Next candidate for M271
+
+Open Hover 3D at 320 px in Chrome 159 and WebKit 26.5. The examples
+stay in English on the Chinese page. At normal text size both fit.
+With double text, the page needs 441 px. The single card preview
+needs 384 px and the intensity comparison needs 239 px in 206 px.
+
+In a CSS trial, limiting the width and allowing line breaks made
+the page fit, but left 44 px for the first description. It took
+18 lines. Capping horizontal padding at 4% around the card and 6%
+in the body gave the description 165 px and reduced it to five
+lines. Check the tilted surface at each pointer zone, pointer exit,
+touch scrolling, reduced motion and the explicit motion opt-out.
+Localize both examples and check both installation paths.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 19 component pages
+after each group. At 320 px and 200% root text, 18 component pages
 still exceed the viewport in both languages. Four more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 400–499 px | Tabs, Hover 3D, Scroll Area, Timeline, Join, Card |
+| Both | 400–499 px | Hover 3D, Scroll Area, Timeline, Join, Card |
 | Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–411 px | Button Group, Switch, Data Table, Checkbox |
 

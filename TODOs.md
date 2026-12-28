@@ -87,7 +87,7 @@ Follow [RFC 0124](docs/rfcs/0124-stat.md) from
   - DONE (`57f3fe30`). All three examples passed local and published
     installs in both modes. The [browser checks](docs/rfcs/0124-stat.md#measurements)
     covered 120 layouts and 120 taps. Both languages now fit
-    at 320 px with double text. See the [Tabs baseline](docs/roadmap.md#next-candidate-for-m270).
+    at 320 px with double text. See the [Tabs baseline](docs/roadmap.md#m270-baseline).
 
 ### M268 Color and number fields
 

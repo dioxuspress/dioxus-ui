@@ -8,10 +8,10 @@ pub fn TabsAccountDemo(#[props(default)] zh: bool) -> Element {
 
   rsx! {
     Tabs { class: "max-w-sm", default_value: "account",
-      TabsList { class: "h-auto", "aria-label": if zh { "设置" } else { "Settings" },
-        TabsTrigger { class: "max-sm:px-2", value: "account", if zh { "账户" } else { "Account" } }
-        TabsTrigger { class: "max-sm:px-2", value: "password", if zh { "密码" } else { "Password" } }
-        TabsTrigger { class: "max-sm:px-2", value: "billing", disabled: true, if zh { "账单" } else { "Billing" } }
+      TabsList { class: "max-w-full h-auto flex-wrap", "aria-label": if zh { "设置" } else { "Settings" },
+        TabsTrigger { value: "account", if zh { "账户" } else { "Account" } }
+        TabsTrigger { value: "password", if zh { "密码" } else { "Password" } }
+        TabsTrigger { value: "billing", disabled: true, if zh { "账单" } else { "Billing" } }
       }
       TabsContent { value: "account",
         div { class: "grid gap-2",
@@ -34,6 +34,9 @@ pub fn TabsAccountDemo(#[props(default)] zh: bool) -> Element {
             on_value_change: move |value| password.set(value),
           }
         }
+      }
+      TabsContent { value: "billing",
+        if zh { "此账户暂未开通账单功能。" } else { "Billing is unavailable for this account." }
       }
     }
   }

@@ -76,7 +76,7 @@ async function copiedExamples() {
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "popover", "rating", "select", "toggle", "toggle-group",
-            "theme-controller", "toolbar", "tree",
+            "tabs", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -345,6 +345,36 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (["tabs_account", "tabs_vertical", "tabs_underline"].includes(module)) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const tabs = page.getByRole("tab");
+      await expect(tabs.first()).toHaveCSS("min-height", "44px");
+      for (const button of await page.locator('[role="tab"]:enabled').all()) {
+        assert.deepEqual((await button.evaluate(hitGrid)).misses, []);
+      }
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      if (module === "tabs_account") {
+        const billing = tabs.last();
+        await expect(billing).toBeDisabled();
+        await expect(page.locator('[role="tabpanel"][data-value="billing"]')).toHaveAttribute("id", await billing.getAttribute("aria-controls"));
+        await page.getByLabel("姓名").fill("Ada 张");
+        await tabs.first().press("End");
+        await expect(tabs.nth(1)).toBeFocused();
+        await page.getByLabel("新密码").fill("sample-pass");
+        await tabs.nth(1).press("ArrowRight");
+        await expect(tabs.first()).toBeFocused();
+        await expect(page.getByLabel("姓名")).toHaveValue("Ada 张");
+      } else if (module === "tabs_vertical") {
+        await tabs.first().press("ArrowUp");
+        await expect(tabs.last()).toBeFocused();
+        await expect(page.getByRole("tabpanel")).toContainText("自动部署");
+      } else {
+        await tabs.first().press("ArrowRight");
+        await expect(page.getByRole("tabpanel", { name: /问题/ })).toContainText("3 个");
+        await tabs.last().press("Enter");
+        await expect(page.locator("code")).toHaveText('Badge { "测试版" }');
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (["stat_revenue", "stat_vertical", "stat_actions"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 640 });
       const list = page.locator("dl");

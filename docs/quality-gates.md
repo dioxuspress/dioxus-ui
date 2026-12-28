@@ -891,6 +891,17 @@ changes. Run
 and repeat with `--copy`. The wheel examples check width, selected
 text and vertical alignment at double size.
 
+On Tabs, run `npm run verify:site -- --navigation --webkit-search`.
+At 320 px, check that horizontal lists stay on one row at normal
+text size and wrap at double size. Check each button and list for
+overflow. Follow the indicator to Releases and the focus ring to
+Password. Tab into the panel and change languages. The name and
+password drafts must survive. Billing stays disabled and linked to
+its hidden panel. Check the corners of a short Touch label and the
+line breaks in a long word. Run
+`npm run verify:example-installs -- --run tabs_account tabs_vertical tabs_underline`
+and repeat with `--copy` to exercise the three standalone recipes.
+
 On Stat, run `npm run verify:site -- --navigation --webkit-search`.
 At 320 px check both languages and text sizes. Arrow through both
 horizontal groups, wait for each item to snap into view and check

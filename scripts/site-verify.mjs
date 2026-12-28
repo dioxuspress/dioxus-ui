@@ -2634,6 +2634,10 @@ async function checkTabsLanguage(page) {
   await checkTouchTargets(article, 10, '[role="tab"]:enabled');
   await expect(account.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
   await expect(tab(account, "Billing")).toBeDisabled();
+  const broken = await article.locator('[data-site-example-preview] [role="tab"]').evaluateAll((tabs) =>
+    tabs.filter((el) => document.getElementById(el.getAttribute("aria-controls"))?.getAttribute("aria-labelledby") !== el.id)
+      .map((el) => el.textContent));
+  assert.deepEqual(broken, [], "Every trigger needs a matching panel, including disabled tabs");
   const rows = await account.getByRole("tab").evaluateAll((tabs) => tabs.map((el) => el.offsetTop));
   assert.ok(rows[1] > rows[0], "Move to Password on the next row");
   await account.getByLabel("Name").fill("Ada 张");

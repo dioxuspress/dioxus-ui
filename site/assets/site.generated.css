@@ -4480,9 +4480,6 @@
     .max-sm\:px-1 {
       padding-inline: var(--spacing);
     }
-    .max-sm\:px-2 {
-      padding-inline: calc(var(--spacing) * 2);
-    }
   }
   @media (width >= 40rem) {
     .sm\:right-0 {

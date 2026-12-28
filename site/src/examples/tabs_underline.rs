@@ -1,5 +1,7 @@
 use dioxus::prelude::*;
-use dioxus_shadcn::{Badge, BadgeSize, BadgeVariant, Tabs, TabsContent, TabsList, TabsTrigger, TabsVariant};
+use dioxus_shadcn::{
+  Badge, BadgeSize, BadgeVariant, Tabs, TabsContent, TabsList, TabsTrigger, TabsVariant,
+};
 
 #[component]
 pub fn TabsUnderlineDemo(#[props(default)] zh: bool) -> Element {
@@ -32,7 +34,7 @@ pub fn TabsUnderlineDemo(#[props(default)] zh: bool) -> Element {
         }
       }
       Tabs { variant: TabsVariant::Bordered, default_value: "preview",
-        TabsList { "aria-label": if zh { "徽章示例" } else { "Badge example" },
+        TabsList { class: "max-w-full flex-wrap", "aria-label": if zh { "徽章示例" } else { "Badge example" },
           TabsTrigger { value: "preview", if zh { "预览" } else { "Preview" } }
           TabsTrigger { value: "code", if zh { "代码" } else { "Code" } }
         }
