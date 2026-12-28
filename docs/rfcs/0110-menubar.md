@@ -133,3 +133,24 @@ An additional WebKit run with the pointer over Reset moved focus
 away from Open after scrolling. Investigate this separately. These
 tests do not cover physical devices, native WebViews, screen readers
 or Firefox.
+
+## Follow-up on 4c6dabbf
+
+At 320 × 380 with Touch and 200% text, place the cursor at (278, 190)
+or (270, 190). Scroll Project to the center and immediately open it
+by keyboard. WebKit 26.5 sends a trusted mouse pointermove over Reset
+about 100 ms after the scroll. Focus moves from Open to Reset in six
+of six trials. At 390 × 700 with normal text the same sequence over
+Layout switches menus in three of three trials. Moving the cursor off
+the bar and panel or opening 160 ms later leaves focus on Open.
+Chrome 159 keeps focus on Open in both cases.
+
+WebKit reported zero movement for both a mouse move and a scroll.
+The scroll event had no coalesced samples. Moving the mouse by a
+pixel had one. Filtering only the empty mouse events in a browser
+experiment kept focus on Open and preserved real hover in both
+engines. Check this in the menu list and on the bar. Leave other
+pointer types, script dispatch and browsers without the sample API
+alone. Avoid timing thresholds and page-wide pointer tracking.
+Check real hover after the scroll, submenu keys, both templates,
+the Web installs and strict CSP.

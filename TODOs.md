@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M255).
-- Next: M255.2
+- Active plan: 2 of 3 tasks complete (M255).
+- Next: M255.3
 - Previous plan: 3 of 3 tasks complete (M254).
 - Previous plan: 2 of 2 tasks complete (M253).
 - Previous plan: 2 of 2 tasks complete (M252).
@@ -53,8 +53,14 @@ Follow [RFC 0110](docs/rfcs/0110-menubar.md) from
     720 hit probes and 24 panel checks. Clippy, 694 workspace tests,
     registry, source parity, generated fixture smoke, npm run verify,
     59 strict CSP fixtures and hydration passed.
-- TODO M255.2 Localize the editor and workspace with reversible actions.
+- DONE M255.2 Localize the editor and workspace with reversible actions.
   - Check both languages, nested menus and both Web installs.
+  - DONE (`4c6dabbf`). Both engines passed 270 taps, bilingual
+    editing and project selection. The Web installs passed locally
+    and on 0.11.0. Site checks, 42 axe scans, 144 theme layouts,
+    scoped CSS, Clippy and npm run verify passed.
+- TODO M255.3 Preserve keyboard focus under a stationary mouse after scroll.
+  - Verify the item and trigger cases, real hover and template parity.
 
 ### M254 Dropdown
 
