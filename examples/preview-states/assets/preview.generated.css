@@ -1310,6 +1310,9 @@
   .auto-cols-\[minmax\(min\(100\%\,12rem\)\,1fr\)\] {
     grid-auto-columns: minmax(min(100%, 12rem),1fr);
   }
+  .auto-cols-fr {
+    grid-auto-columns: minmax(0, 1fr);
+  }
   .auto-cols-max {
     grid-auto-columns: max-content;
   }
@@ -1331,20 +1334,23 @@
   .grid-cols-\[1fr_auto\] {
     grid-template-columns: 1fr auto;
   }
+  .grid-cols-\[8rem_1rem_minmax\(0\,1fr\)\] {
+    grid-template-columns: 8rem 1rem minmax(0,1fr);
+  }
   .grid-cols-\[auto_1fr_auto\] {
     grid-template-columns: auto 1fr auto;
   }
   .grid-cols-\[minmax\(0\,1fr\)_auto\] {
     grid-template-columns: minmax(0,1fr) auto;
   }
-  .grid-cols-\[minmax\(0\,8rem\)_auto_minmax\(0\,1fr\)\] {
-    grid-template-columns: minmax(0,8rem) auto minmax(0,1fr);
-  }
   .grid-cols-\[minmax\(calc\(7\*1\.125rem_\+_24px\)\,auto\)\] {
     grid-template-columns: minmax(calc(7 * 1.125rem + 24px),auto);
   }
   .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,7\.5rem\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr));
+  }
+  .grid-rows-subgrid {
+    grid-template-rows: subgrid;
   }
   .flex-col {
     flex-direction: column;
@@ -2379,9 +2385,6 @@
   .text-left {
     text-align: left;
   }
-  .text-right {
-    text-align: right;
-  }
   .text-start {
     text-align: start;
   }
@@ -2854,8 +2857,14 @@
   .\[contain-intrinsic-inline-size\:15rem\] {
     contain-intrinsic-inline-size: 15rem;
   }
+  .\[contain-intrinsic-inline-size\:28rem\] {
+    contain-intrinsic-inline-size: 28rem;
+  }
   .\[container\:stat\/inline-size\] {
     container: stat/inline-size;
+  }
+  .\[container\:timeline\/inline-size\] {
+    container: timeline/inline-size;
   }
   .\[counter-increment\:step\] {
     counter-increment: step;
@@ -2884,45 +2893,6 @@
   }
   .group-data-\[orientation\=horizontal\]\/steps\:max-w-4\/5:is(:where(.group\/steps)[data-orientation="horizontal"] *) {
     max-width: calc(4 / 5 * 100%);
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:col-start-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    grid-column-start: 1;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:row-start-2:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    grid-row-start: 2;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:row-start-3:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    grid-row-start: 3;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:flex-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    flex: 1;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:grid-cols-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:grid-rows-\[auto_auto_1fr\]:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    grid-template-rows: auto auto 1fr;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:flex-row:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    flex-direction: row;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:px-2:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    padding-inline: calc(var(--spacing) * 2);
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:pt-0:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    padding-top: 0px;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:pt-2:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    padding-top: calc(var(--spacing) * 2);
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:pb-0:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    padding-bottom: 0px;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:pb-2:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    padding-bottom: calc(var(--spacing) * 2);
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:text-center:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
-    text-align: center;
   }
   .group-data-\[orientation\=vertical\]\/navigation-menu\:static:is(:where(.group\/navigation-menu)[data-orientation="vertical"] *) {
     position: static;
@@ -3145,18 +3115,6 @@
     content: var(--tw-content);
     visibility: hidden;
   }
-  .group-data-\[orientation\=horizontal\]\/timeline\:before\:h-px:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::before {
-    content: var(--tw-content);
-    height: 1px;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:before\:w-auto:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::before {
-    content: var(--tw-content);
-    width: auto;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:before\:flex-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::before {
-    content: var(--tw-content);
-    flex: 1;
-  }
   .group-data-\[orientation\=vertical\]\/steps\:before\:h-2:is(:where(.group\/steps)[data-orientation="vertical"] *)::before {
     content: var(--tw-content);
     height: calc(var(--spacing) * 2);
@@ -3298,14 +3256,6 @@
   .group-last\/step\:after\:invisible:is(:where(.group\/step):last-child *)::after {
     content: var(--tw-content);
     visibility: hidden;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:after\:h-px:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::after {
-    content: var(--tw-content);
-    height: 1px;
-  }
-  .group-data-\[orientation\=horizontal\]\/timeline\:after\:w-auto:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::after {
-    content: var(--tw-content);
-    width: auto;
   }
   .group-data-\[orientation\=vertical\]\/steps\:after\:h-auto:is(:where(.group\/steps)[data-orientation="vertical"] *)::after {
     content: var(--tw-content);
@@ -3664,9 +3614,6 @@
   .data-\[orientation\=horizontal\]\:flex-col[data-orientation="horizontal"] {
     flex-direction: column;
   }
-  .data-\[orientation\=horizontal\]\:flex-row[data-orientation="horizontal"] {
-    flex-direction: row;
-  }
   .data-\[orientation\=horizontal\]\:pl-4[data-orientation="horizontal"] {
     padding-left: calc(var(--spacing) * 4);
   }
@@ -4014,6 +3961,32 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
+  @container timeline (width < 24em) {
+    .\@max-\[24em\]\/timeline\:col-start-1 {
+      grid-column-start: 1;
+    }
+    .\@max-\[24em\]\/timeline\:col-start-2 {
+      grid-column-start: 2;
+    }
+    .\@max-\[24em\]\/timeline\:row-span-2 {
+      grid-row: span 2 / span 2;
+    }
+    .\@max-\[24em\]\/timeline\:row-start-2 {
+      grid-row-start: 2;
+    }
+    .\@max-\[24em\]\/timeline\:grid-cols-\[1rem_minmax\(0\,1fr\)\] {
+      grid-template-columns: 1rem minmax(0,1fr);
+    }
+    .\@max-\[24em\]\/timeline\:gap-x-2 {
+      column-gap: calc(var(--spacing) * 2);
+    }
+    .\@max-\[24em\]\/timeline\:pt-0 {
+      padding-top: 0px;
+    }
+    .\@max-\[24em\]\/timeline\:text-start {
+      text-align: start;
+    }
+  }
   @container stat (width < 12em) {
     .\@max-\[12em\]\/stat\:col-start-1 {
       grid-column-start: 1;
@@ -4029,6 +4002,73 @@
     }
     .\@max-\[12em\]\/stat\:mt-2 {
       margin-top: calc(var(--spacing) * 2);
+    }
+  }
+  @container timeline (width >= 24em) {
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:col-start-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      grid-column-start: 1;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:row-span-3:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      grid-row: span 3 / span 3;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:row-start-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      grid-row-start: 1;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:row-start-2:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      grid-row-start: 2;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:row-start-3:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      grid-row-start: 3;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:grid-cols-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:grid-rows-subgrid:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      grid-template-rows: subgrid;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:flex-row:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      flex-direction: row;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:self-end:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      align-self: flex-end;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:px-2:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      padding-inline: calc(var(--spacing) * 2);
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:pt-0:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      padding-top: 0px;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:pt-2:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      padding-top: calc(var(--spacing) * 2);
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:pb-0:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      padding-bottom: 0px;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:pb-2:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      padding-bottom: calc(var(--spacing) * 2);
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:text-center:is(:where(.group\/timeline)[data-orientation="horizontal"] *) {
+      text-align: center;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:before\:h-px:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::before {
+      content: var(--tw-content);
+      height: 1px;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:before\:w-auto:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::before {
+      content: var(--tw-content);
+      width: auto;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:before\:flex-1:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::before {
+      content: var(--tw-content);
+      flex: 1;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:after\:h-px:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::after {
+      content: var(--tw-content);
+      height: 1px;
+    }
+    .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:after\:w-auto:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::after {
+      content: var(--tw-content);
+      width: auto;
     }
   }
   @container (width >= 24rem) {

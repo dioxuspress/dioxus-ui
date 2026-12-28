@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Timeline stacks dates above descriptions below 24 em and aligns
+  mixed markers and wrapping dates. Review custom flex and grid
+  classes, refresh `timeline.rs` in source copies and rebuild Tailwind.
 - Scroll Area fits the available width and keeps its keyboard focus
   indicator inside rounded edges, including in forced colors. Use
   `max-w-none` to let the frame exceed its container. Refresh

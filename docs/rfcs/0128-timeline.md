@@ -46,3 +46,28 @@ Verify normal and double text in both browsers, switch languages,
 test both install paths and inspect the optimized Pages output.
 Run the workspace, template, fixture, hydration and CSP checks and
 repeat the [width survey](../roadmap.md#recheck-at-double-text-size).
+
+## Component results
+
+`cargo test -p dioxus-shadcn --no-default-features --features timeline --lib timeline::tests`
+first failed on the missing container and marker track. The two
+existing tests passed. All four pass with the new layout. The
+navigation check failed at 320 px on the previous Pages build.
+
+With the original examples and updated component, each preview fits
+in 262 px at normal size and 206 px at double size. Text gets 238
+and 158 px respectively. The document stays at 320 px in Chrome 159
+and WebKit 26.5. The four lists also passed at 14 list widths from
+206 to 940 px, three text sizes and both directions. Repeat after
+extending the first date, removing the second and inserting an
+unbroken identifier in the third description. This gives 672 cases
+per browser. Check text bounds, relative positions and marker centers
+to within one pixel. The horizontal list uses shared grid rows to
+keep the markers together when only one date wraps.
+
+The first workspace build reused a site build script compiled in
+a removed worktree. Running that binary in a second package with
+one registry entry also failed to read the registry. Using paths
+relative to the package directory let the same build of the script
+render both languages from the [active tree](../quality-gates.md#default-local-gate)
+and from the one-entry fixture.

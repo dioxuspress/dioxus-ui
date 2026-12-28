@@ -2057,6 +2057,7 @@ async function checkSearch(browser) {
   await checkTabsLanguage(page);
   await checkHover3dExamples(page);
   await checkScrollAreaExample(page);
+  await checkTimelineLayout(page);
   await checkFieldLayout(page);
   await checkColorEdits(page);
   await checkCartEdits(page);
@@ -2651,6 +2652,55 @@ async function checkHover3dExamples(page) {
   await page.setViewportSize(viewport);
   const tops = await cards.evaluateAll((els) => els.slice(1).map((el) => el.getBoundingClientRect().top));
   assert.equal(new Set(tops).size, 1, "Compare all three angles side by side on desktop");
+}
+
+async function checkTimelineLayout(page) {
+  const article = await visit(page, "/components/timeline?lang=en");
+  const lists = article.locator("[data-site-example-preview] ol");
+  await expect(lists).toHaveCount(4);
+  for (const [width, size] of [[320, "100%"], [320, "200%"], [viewport.width, "100%"]]) {
+    await page.setViewportSize({ width, height: 720 });
+    for (const dir of ["ltr", "rtl"]) {
+      const failures = await lists.evaluateAll((nodes, { size, dir, narrow }) => {
+        document.documentElement.style.fontSize = size;
+        const issues = [];
+        for (const list of nodes) {
+          list.dir = dir;
+          const row = !narrow && list.dataset.orientation === "horizontal";
+          const preview = list.closest("[data-site-example-preview]");
+          if (preview.scrollWidth > preview.clientWidth + 1) issues.push("preview overflow");
+          let axis;
+          for (const item of list.children) {
+            const time = item.querySelector("time").getBoundingClientRect();
+            const marker = item.querySelector('[aria-hidden="true"]');
+            const dot = marker.firstElementChild.getBoundingClientRect();
+            const center = row ? dot.top + dot.height / 2 : dot.left + dot.width / 2;
+            axis ??= center;
+            const content = item.lastElementChild;
+            const text = content.getBoundingClientRect();
+            if (Math.abs(center - axis) > 1) issues.push("marker drift");
+            if (text.width < 64 || content.scrollWidth > text.width + 1 ||
+                (narrow && (time.bottom > text.top + 1 || Math.abs(time.left - text.left) > 1)) ||
+                (row && (time.bottom > dot.top || text.top < dot.bottom)) ||
+                (!narrow && !row && (dir === "ltr" ? time.right > dot.left : time.left < dot.right))) {
+              issues.push(item.textContent);
+            }
+          }
+        }
+        return issues;
+      }, { size, dir, narrow: width === 320 });
+      assert.deepEqual(failures, [], `Timeline at ${width}px, ${size}, ${dir}`);
+    }
+  }
+  // A wrapped date should not push only its own marker down.
+  const horizontal = article.locator('[data-site-example-preview] ol[data-orientation="horizontal"]');
+  assert.ok(await horizontal.evaluate((list) => {
+    list.querySelector("time").textContent = "Wednesday, September 29, 2027";
+    list.style.width = "24em";
+    const markers = [...list.querySelectorAll('[aria-hidden="true"] > span')];
+    return new Set(markers.map((marker) => marker.offsetTop)).size === 1;
+  }), "Align the horizontal track under a wrapped date");
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
 }
 
 async function checkScrollAreaExample(page) {
