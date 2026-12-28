@@ -152,7 +152,8 @@ Read in this order:
 145. [RFC 0111: Context Menu](rfcs/0111-context-menu.md)
 146. [RFC 0112: Popover](rfcs/0112-popover.md)
 147. [RFC 0113: Hover Card](rfcs/0113-hover-card.md)
-148. [TODO Plan](../TODOs.md)
+148. [RFC 0114: Tooltip](rfcs/0114-tooltip.md)
+149. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

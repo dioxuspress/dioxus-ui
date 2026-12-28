@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M258).
-- Next: No active tasks remain in M258. See the
-  [M259 candidate](docs/roadmap.md#next-candidate-for-m259).
+- Active plan: 0 of 2 tasks complete (M259).
+- Next: M259.1
+- Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
 - Previous plan: 3 of 3 tasks complete (M255).
@@ -45,6 +45,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M259 Tooltip
+
+Follow [RFC 0114](docs/rfcs/0114-tooltip.md) from
+`5a064d0c` and the [completion criteria](#completion-criteria).
+
+- TODO M259.1 Keep Tooltip clear of its trigger and preserve descriptions.
+  - Check placement, focus, press, Escape, custom IDs and source parity.
+- TODO M259.2 Make all three Tooltip previews bilingual and actionable.
+  - Check clipboard results, shortcuts, touch, both installs and optimized Pages.
 
 ### M258 Hover Card
 
