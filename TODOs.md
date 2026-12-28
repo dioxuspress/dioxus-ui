@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M261).
-- Next: No active tasks remain in M261. See the
-  [M262 candidate](docs/roadmap.md#next-candidate-for-m262).
+- Active plan: 0 of 2 tasks complete (M262).
+- Next: M262.1
+- Previous plan: 3 of 3 tasks complete (M261).
 - Previous plan: 3 of 3 tasks complete (M260).
 - Previous plan: 3 of 3 tasks complete (M259).
 - Previous plan: 3 of 3 tasks complete (M258).
@@ -48,6 +48,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M262 Tree
+
+Follow [RFC 0117](docs/rfcs/0117-tree.md) from
+`485f42ec` and the [completion criteria](#completion-criteria).
+
+- TODO M262.1 Keep Tree keyboard navigation and Touch targets independent.
+  - Test composition, disabled parents, RTL, reflow, SSR and source parity.
+- TODO M262.2 Translate the project tree and display the selected path.
+  - Test branch actions, reflow, both Web install modes and optimized Pages.
 
 ### M261 Rating
 

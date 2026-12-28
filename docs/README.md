@@ -155,7 +155,8 @@ Read in this order:
 148. [RFC 0114: Tooltip](rfcs/0114-tooltip.md)
 149. [RFC 0115: Breadcrumb](rfcs/0115-breadcrumb.md)
 150. [RFC 0116: Rating](rfcs/0116-rating.md)
-151. [TODO Plan](../TODOs.md)
+151. [RFC 0117: Tree](rfcs/0117-tree.md)
+152. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
