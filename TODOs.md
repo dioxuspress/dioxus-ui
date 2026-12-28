@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M267).
-- Next: M267.2
+- Active plan: 2 of 2 tasks complete (M267).
+- Next: No active tasks remain in M267. See the
+  [M268 candidate](docs/roadmap.md#next-candidate-for-m268).
 - Previous plan: 2 of 2 tasks complete (M266).
 - Previous plan: 1 of 1 task complete (M265).
 - Previous plan: 2 of 2 tasks complete (M264).
@@ -65,8 +66,14 @@ Follow [RFC 0122](docs/rfcs/0122-charts.md) from
     original rows in 206 px, including long labels in LTR and RTL.
     The chart-only tests in RFC 0122, template parity, generated
     fixtures, hydration, strict CSP and `npm run verify` passed.
-- TODO M267.2 Show the same months and units in plots, controls and tables.
+- DONE M267.2 Show the same months and units in plots, controls and tables.
   - Check both languages, the dashboard, touch, keyboard and copied examples.
+  - DONE (`a1b6fcdc`). The Chart page width fell from 500 to
+    320 px at double text. Both browsers passed 150 selections each.
+    All three examples ran in both modes locally and with published
+    0.11.0. The Dashboard copy, `npm run verify`, optimized Pages
+    and `verify:site -- --webkit-search` passed. See RFC 0122 for
+    commands, the 102-page survey and the limits of these checks.
 
 ### M266 Calendar reflow
 
