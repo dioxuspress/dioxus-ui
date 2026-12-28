@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 tasks complete (M265).
-- Next: M265.1
+- Active plan: 1 of 1 task complete (M265).
+- Next: No active tasks remain in M265. See the
+  [M266 candidate](docs/roadmap.md#next-candidate-for-m266).
 - Previous plan: 2 of 2 tasks complete (M264).
 - Previous plan: 3 of 3 tasks complete (M263).
 - Previous plan: 2 of 2 tasks complete (M262).
@@ -57,8 +58,15 @@
 Follow [RFC 0120](docs/rfcs/0120-wheel-selection.md) from
 `519d2fa9` and the [completion criteria](#completion-criteria).
 
-- TODO M265.1 Center date and time wheel selections and honor motion preferences.
+- DONE M265.1 Center date and time wheel selections and honor motion preferences.
   - Verify sizing, empty columns, keyboard, gestures, both installs and Pages.
+  - DONE (`3cdb9077`). The year missed by 1,072 px at double size.
+    Chrome and WebKit each passed 462 measurements, 84 keyboard
+    changes, interrupted motion, dragging, taps and leap-day checks.
+    Both Web installs, Clippy, 707 workspace tests, registry, parity,
+    generated fixtures, `npm run verify`, motion, hydration and 59 CSP
+    fixtures passed. Optimized Pages passed static, navigation and CSP
+    checks plus eight axe and contrast scans. See RFC 0120 for limits.
 
 ### M264 Steps
 
