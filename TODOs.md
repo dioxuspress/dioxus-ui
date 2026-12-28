@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M253).
-- Next: M253.1
+- Active plan: 1 of 2 tasks complete (M253).
+- Next: M253.2
 - Previous plan: 2 of 2 tasks complete (M252).
 - Previous plan: 2 of 2 tasks complete (M251).
 - Previous plan: 4 of 4 tasks complete (M250).
@@ -45,8 +45,13 @@
 Follow [RFC 0108](docs/rfcs/0108-combobox.md) from
 `8d358a0b` and the [completion criteria](#completion-criteria).
 
-- TODO M253.1 Keep Combobox choices visible and keyboard references accurate.
+- DONE M253.1 Keep Combobox choices visible and keyboard references accurate.
   - Check both anchors, filtering, IME keys, placement and source parity.
+  - DONE (`3981a2b3`). Both browsers kept the input clear and
+    the last model visible at 320 × 380 with 200% text. Tab, rapid
+    Escape, composition, filtering and active IDs passed. Clippy,
+    693 workspace tests, registry, template parity, generated fixture
+    smoke, npm run verify, 59 CSP fixtures and hydration passed.
 - TODO M253.2 Localize the framework search and grouped model examples.
   - Check result announcements, empty recovery, Touch and both Web installs.
 
