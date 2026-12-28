@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M251).
-- Next: No active tasks remain in M251. See the
-  [M252 candidate](docs/roadmap.md#next-candidate-for-m252).
+- Active plan: 0 of 2 tasks complete (M252).
+- Next: M252.1
+- Previous plan: 2 of 2 tasks complete (M251).
 - Previous plan: 4 of 4 tasks complete (M250).
 - Previous plan: 3 of 3 tasks complete (M249).
 - Previous plan: 2 of 2 tasks complete (M248).
@@ -38,6 +38,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M252 Select and Menu
+
+Follow [RFC 0107](docs/rfcs/0107-select-and-menu.md) from
+`a9a1b9ea` and the [completion criteria](#completion-criteria).
+
+- TODO M252.1 Keep Select options reachable and keyboard focus on the trigger.
+  - Check constrained panels, scrolling, accessibility and source parity.
+- TODO M252.2 Make the Select, Native Select and Menu demos bilingual.
+  - Check language changes, long choices, disabled items, Touch and both Web installs.
 
 ### M251 Command input and examples
 

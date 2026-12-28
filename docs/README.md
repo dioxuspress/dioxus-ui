@@ -145,7 +145,8 @@ Read in this order:
 138. [RFC 0104: Bilingual Toggle Examples](rfcs/0104-bilingual-toggle.md)
 139. [RFC 0105: Theme picker and canvas toolbar](rfcs/0105-theme-picker-and-toolbar.md)
 140. [RFC 0106: Command input and install palette](rfcs/0106-command-input-and-install-palette.md)
-141. [TODO Plan](../TODOs.md)
+141. [RFC 0107: Select and Menu](rfcs/0107-select-and-menu.md)
+142. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
