@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M259).
-- Next: M259.1
+- Active plan: 1 of 2 tasks complete (M259).
+- Next: M259.2
 - Previous plan: 3 of 3 tasks complete (M258).
 - Previous plan: 3 of 3 tasks complete (M257).
 - Previous plan: 3 of 3 tasks complete (M256).
@@ -51,8 +51,13 @@
 Follow [RFC 0114](docs/rfcs/0114-tooltip.md) from
 `5a064d0c` and the [completion criteria](#completion-criteria).
 
-- TODO M259.1 Keep Tooltip clear of its trigger and preserve descriptions.
+- DONE M259.1 Keep Tooltip clear of its trigger and preserve descriptions.
   - Check placement, focus, press, Escape, custom IDs and source parity.
+  - DONE (`13dfda93`). At 200% text both engines keep the four
+    descriptions inside 8 px gutters. The custom ID and existing
+    descriptions passed SSR and strict CSP. Clippy, 699 workspace
+    tests, registry, template parity, fixture smoke, `npm run verify`,
+    59 CSP fixtures and hydration passed. No native device run.
 - TODO M259.2 Make all three Tooltip previews bilingual and actionable.
   - Check clipboard results, shortcuts, touch, both installs and optimized Pages.
 
