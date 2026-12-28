@@ -24,8 +24,15 @@
 
 ## 行为与交互
 
-菜单和子菜单默认在视口上下各保留 8 像素。内容过长时，菜单内部可以滚动。
-用方向键、Home 或 End 移动焦点时，菜单会滚动到对应项。自定义高度或溢出样式会影响这一行为。
+开发版的菜单与子菜单在视口四边各保留 8 像素，长标签自动换行。
+菜单过高时，用方向键、Home 或 End 移动焦点，菜单会在内部滚动到对应项。
+自定义尺寸或溢出样式会影响这一行为。使用 0.11.0 时，可为宽面板添加
+`max-w-[calc(100vw-16px)] wrap-anywhere`。视图示例也限制了面板高度。
+在 0.11.0 中，如果键盘焦点移到可见区域以外，仍需手动滚动菜单。
+
+`DropdownShortcut` 显示按键提示，按键响应由应用实现。在视图示例中，
+聚焦按钮或菜单项后按 Ctrl+/ 可切换状态栏。操作示例只改变本地示例项目，
+移除后再恢复会保留此前的分享范围和置顶设置。
 
 `Dropdown` 持有下拉菜单是否打开的状态，内部各子部件均读取该状态，因此必须放置在 `Dropdown` 内部（参见 [RFC 0077](../../../../docs/rfcs/0077-component-owned-state.md)）。`DropdownTrigger` 用于切换菜单展开状态并作为菜单锚点；它渲染一个无默认样式的 `button`，请通过 `class` 添加样式。可传入 `open` 与 `on_open_change` 进行受控管理，或传入 `default_open` 默认打开。`DropdownRadioGroup` 以同样的方式通过 `value`、`default_value` 与 `on_value_change` 管理单选值，其子项接收 `value`。复选菜单项持有 `checked` 属性：其 `onclick` 负责上报激活事件，由应用翻转状态：
 
@@ -36,18 +43,18 @@ rsx! {
   Dropdown {
     DropdownTrigger {
       class: button_class(ButtonVariant::Outline, ButtonSize::Md, use_density(), ""),
-      "View"
+      "视图"
     }
     DropdownContent {
       DropdownCheckboxItem {
         checked: status_bar(),
         onclick: move |_| status_bar.toggle(),
-        "Status bar"
+        "状态栏"
         DropdownShortcut { "Ctrl+/" }
       }
       DropdownRadioGroup { default_value: "bottom",
-        DropdownRadioItem { value: "bottom", "Panel bottom" }
-        DropdownRadioItem { value: "right", "Panel right" }
+        DropdownRadioItem { value: "bottom", "面板在底部" }
+        DropdownRadioItem { value: "right", "面板在右侧" }
       }
     }
   }

@@ -143,16 +143,25 @@ and clearing the text. The option stays visible and the active ID
 still identifies it. The model button supports prefix search while
 the framework input keeps native text editing.
 
-### Next candidate for M254
+## Dropdown
 
-At `8d358a0b`, open the Dropdown View example in Touch at 320 × 380.
-The menu fits at 100% text. In Chrome and WebKit its right edge
-reaches 344 px at 150% and 456 px at 200%. The Actions menu fits
-at all three sizes. On M253, applying `max-width: calc(100vw - 16px)`
-to the open View menu in the browser puts the edge at 312 px at both
-enlarged sizes. Check the shortcut text, nested Share menu, focus
-return, checkbox and radio choices, both languages and both Web
-installation modes before deciding where the width limit belongs.
+[M254](rfcs/0109-dropdown.md) covers both menu levels, long labels
+and right-to-left check marks. In Actions, share Atlas with the team,
+pin it and switch languages. Remove and restore the project to check
+its settings. In View, move the panel to the right and turn on the
+minimap. Press Ctrl+/ with focus on View to toggle the status bar.
+
+### Next candidate for M255
+
+At `de9c93ef`, open Menubar in Touch at 320 × 380. With normal text
+the 44 px triggers extend 2 px above and below their 40 px bars.
+At 200% text, Chrome 159 and WebKit 26.5 both report a document
+width of 378 px. The last editor trigger ends at 378 px and the
+last workspace trigger at 336 px. In the browser, wrapping both bars
+and using auto height brings the document back to 320 px. The editor
+now takes three rows and 298 px. Compare that result with reduced
+inline padding. Check arrow navigation, submenu placement, Touch,
+both languages and the two Web recipes before choosing a layout.
 
 ## Fields and themes
 

@@ -56,3 +56,49 @@ On the original examples with the fix applied, Chrome 159 and WebKit
 26.5 each passed 72 panel checks across two directions, three text
 sizes and four viewport widths from 240 to 640 px. End brought the
 last entry into view. Escape returned focus to Share, then Actions.
+
+## Site and published recipes
+
+Actions changes the sample project locally. Removing Atlas leaves
+Restore enabled. Restoring it retains pinning and visibility. View
+renders the panel, status bar and minimap and announces their state
+in a separate live region. A Ctrl+/ handler on the example ignores
+repeat keys, extra modifiers and composition. A press on Actions
+leaves the status bar alone.
+
+The first copied View example used `w-56`. With the published 0.11.0
+crate and CLI at 320 × 380, Touch and 200% text, it reached x = 456
+and y = 507. Constraining the width and enabling vertical scrolling
+put those edges at 312 and 372. Keep these bounds on the example
+while the installer targets 0.11.0. That release still leaves the last
+item outside the scroll area after End. Use the development version
+for automatic focus scrolling and RTL check marks.
+
+Both published Web modes measured 304 × 364 px after the change.
+The last item ends at y = 498 before manual scrolling. The same
+clipboard entries with the local crate and CLI kept the focused item
+in view under strict CSP. Run
+`npm run verify:example-installs -- --run dropdown_actions dropdown_options`
+and repeat with `--copy`.
+
+### Delivery measurements
+
+Both examples enable only `dropdown,button` with default features
+off. Compare `dxui init --crate` against `dxui init --crate --scoped`
+in isolated projects. Computed styles matched for the Chinese Touch
+SSR markup with panels revealed on default and raised surfaces.
+The table reports minified CSS bytes with gzip level nine.
+
+| Example | Broad | Scoped |
+| --- | ---: | ---: |
+| Actions | 16,596 | 6,140 |
+| View | 16,659 | 6,415 |
+
+With the two new examples the optimized site grew from 1,586,194
+to 1,591,844 compressed bytes (+0.36%). Chrome and WebKit each
+passed 84 layouts, 198 Touch hit probes and 210 simulated taps.
+Chromium passed 144 Touch layouts across 36 theme settings and 24
+axe checks in light, dark and Nord. Both examples left the control
+text survey, which now flags 83 of 182 previews including sample data.
+The checks cover desktop browsers with touch simulation. Physical
+devices, native WebViews, screen readers and Firefox remain untested.

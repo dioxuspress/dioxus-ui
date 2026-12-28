@@ -835,6 +835,13 @@ choose Yew by keyboard and switch back. Check the open empty state
 with axe. Run `npm run verify:example-installs -- --run combobox_search combobox_groups`
 and repeat with `--copy`.
 
+In Dropdown, pin a project, share it with the team and switch languages.
+Remove and restore it. Check the disabled actions and the restored
+settings. Verify that Ctrl+/ toggles the status bar only inside View
+and that the minimap and panel placement survive a language switch.
+Run `npm run verify:example-installs -- --run dropdown_actions dropdown_options`
+and repeat with `--copy`.
+
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
 WebKit. Both browsers open Select by click at 320 × 380 with 200% text
 and Touch. Check trigger focus, axe, disabled item skipping, Home,

@@ -652,7 +652,9 @@ async function checkDropdownPanel(page) {
   await sub.locator("[role=menuitem]").first().evaluate((item) => {
     item.textContent = "longprojectname1234567890";
   });
-  await share.focus();
+  await expect(actions.getByRole("menuitem").first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(share).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await fits(sub);
   await expect(sub.getByRole("menuitem").first()).toBeFocused();
@@ -2114,6 +2116,74 @@ async function checkThemePicker(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkDropdownLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const article = await visit(page, "/components/dropdown?lang=en");
+  const language = page.locator("[data-site-lang-toggle]");
+  const actions = article.locator('[data-example-module="dropdown_actions"] [data-site-example-preview]');
+  const project = actions.getByRole("status");
+  const trigger = actions.getByRole("button");
+  const item = (name) => actions.getByRole("menuitem", { name, exact: true });
+  const options = article.locator('[data-example-module="dropdown_options"] [data-site-example-preview]');
+  const view = options.getByRole("button");
+  const status = options.getByRole("status");
+  await expect(project).toContainText("Private");
+  await trigger.click();
+  await item("Pin").click();
+  await expect(project).toContainText("Pinned");
+  await trigger.click();
+  await expect(item("Unpin")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(item("Share")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(item("Only me")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(project).toContainText("Shared with team");
+
+  await trigger.press("Control+/");
+  await expect(options.getByText("UTF-8")).toBeVisible();
+  await view.press("Control+/");
+  await expect(options.getByText("UTF-8")).toBeHidden();
+  for (const guard of [{ isComposing: true }, { repeat: true }, { altKey: true }]) {
+    await view.dispatchEvent("keydown", { key: "/", ctrlKey: true, ...guard });
+    await expect(options.getByText("UTF-8")).toBeHidden();
+  }
+  await view.click();
+  const checkbox = options.getByRole("menuitemcheckbox").first();
+  await expect(checkbox).toHaveAttribute("aria-checked", "false");
+  await options.getByRole("menuitemcheckbox", { name: "Minimap" }).click();
+  await view.click();
+  await options.getByRole("menuitemradio", { name: "Right" }).click();
+  await expect(status).toContainText("Panel on right");
+  await language.click();
+  await expect(trigger).toHaveText("操作");
+  await expect(project).toContainText("已置顶");
+  await expect(project).toContainText("团队可见");
+  await expect(view).toHaveText("视图");
+  await expect(status).toContainText("面板在右侧");
+  await view.click();
+  await expect(checkbox).toBeFocused();
+  await expect(checkbox).toHaveAttribute("aria-checked", "false");
+  await expect(options.getByRole("menuitemcheckbox", { name: "缩略图" })).toBeChecked();
+  await expect(options.getByRole("menuitemradio", { name: "右侧" })).toBeChecked();
+  await page.keyboard.press("Control+/");
+  await expect(checkbox).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(options.getByText("UTF-8")).toBeVisible();
+  await trigger.click();
+  await item("移除").click();
+  await expect(project).toContainText("已移除");
+  await trigger.click();
+  await expect(item("分享")).toBeDisabled();
+  await expect(item("恢复")).toBeFocused();
+  await page.keyboard.press("Space");
+  await language.click();
+  await expect(project).toContainText("Shared with team");
+  await expect(project).toContainText("Pinned");
+}
+
 async function checkComboboxLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/combobox?lang=en");
@@ -3099,6 +3169,7 @@ async function run() {
       await checkToolbarLanguage(navigation);
       await checkCommandLanguage(navigation);
       await checkComboboxLanguage(navigation);
+      await checkDropdownLanguage(navigation);
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);

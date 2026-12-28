@@ -164,8 +164,8 @@ examples! {
   dialog_share => DialogShareDemo(zh), "dialog", "Share link with copy", ["badge", "button", "input", "label"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
   drawer_basic => DrawerBasicDemo(zh), "drawer", "Bottom drawer", ["button"];
   drawer_actions => DrawerActionsDemo(zh), "drawer", "Action sheet", ["button"];
-  dropdown_actions => DropdownActionsDemo, "dropdown", "Actions menu", ["button"];
-  dropdown_options => DropdownOptionsDemo, "dropdown", "View options", ["button"];
+  dropdown_actions => DropdownActionsDemo(zh), "dropdown", "Actions menu", ["button"];
+  dropdown_options => DropdownOptionsDemo(zh), "dropdown", "View options", ["button"];
   hover_card_profile => HoverCardProfileDemo, "hover-card", "Profile card";
   menubar_editor => MenubarEditorDemo, "menubar", "Editor menus";
   menubar_submenu => MenubarSubmenuDemo, "menubar", "Submenus and radio choices";

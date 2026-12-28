@@ -75,7 +75,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = module === "dialog_form" || [
             "button", "button-group", "calendar", "carousel", "combobox", "command", "date-picker",
-            "date-time-picker", "join", "menu", "native-select", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "join", "menu", "native-select", "select", "toggle", "toggle-group",
             "theme-controller", "toolbar",
           ].includes(slug);
           if (touch) {
@@ -342,6 +342,36 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toBeFocused();
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("dxui add command button dialog");
       await expect(page.getByRole("status")).toContainText("已复制");
+    } else if (module === "dropdown_actions") {
+      const trigger = page.getByRole("button", { name: "操作" });
+      await trigger.click();
+      const share = page.getByRole("menuitem", { name: "分享" });
+      await expect(share).toHaveCSS("min-height", "44px");
+      await expect(page.getByRole("menuitem", { name: "置顶" })).toBeFocused();
+      await page.keyboard.press("ArrowDown");
+      await expect(share).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await page.getByRole("menuitem", { name: "团队" }).click();
+      await expect(trigger).toBeFocused();
+      await expect(page.getByRole("status")).toContainText("团队可见");
+    } else if (module === "dropdown_options") {
+      await page.setViewportSize({ width: 320, height: 380 });
+      const view = page.getByRole("button", { name: "视图" });
+      await view.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+      await view.press("Control+/");
+      await view.click();
+      const bar = page.getByRole("menuitemcheckbox").first();
+      await expect(bar).toHaveCSS("min-height", "88px");
+      await expect(page.getByRole("menu")).toBeInViewport({ ratio: 1 });
+      await expect(bar).toBeFocused();
+      await expect(bar).toHaveAttribute("aria-checked", "false");
+      await page.keyboard.press("End");
+      const right = page.getByRole("menuitemradio", { name: "右侧" });
+      await expect(right).toBeFocused();
+      await expect(right).toBeInViewport({ ratio: 1 });
+      await page.keyboard.press("Enter");
+      await expect(view).toBeFocused();
+      await expect(page.getByRole("status")).toContainText("面板在右侧");
     } else if (module === "combobox_search") {
       const field = page.getByRole("combobox", { name: "框架" });
       await expect(field).toHaveCSS("min-height", "44px");
