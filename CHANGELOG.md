@@ -35,8 +35,10 @@ for commit messages.
 
 - Context Menu ignores Shift+F10 during composition. Both menu levels
   wrap long labels within the viewport. Marks and shortcut hints use
-  logical spacing in RTL. Review overrides of `pl-8` and `ml-auto`,
-  refresh `context_menu.rs` in source copies and rebuild Tailwind.
+  logical spacing in RTL. Repeated right-clicks inside a focusable
+  container keep the panel open and use the new point and side offset.
+  Review overrides of `pl-8` and `ml-auto`, refresh `context_menu.rs`
+  and `anchored_overlay.rs` in source copies and rebuild Tailwind.
 
 - Scrolling in WebKit no longer moves keyboard focus to a menu item
   or opens a neighboring menu under a stationary mouse when the browser

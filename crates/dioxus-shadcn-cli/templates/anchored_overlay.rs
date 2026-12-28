@@ -13,10 +13,11 @@ use dioxus::prelude::*;
 // moves, and reports Escape and outside interactions to Rust.
 component_script!(anchored_overlay_script = r#"
 export async function run(dioxus) {
-  const [scopeId, anchorId, preferredSide, align, offset, point, initialRect] = await dioxus.recv();
+  const [scopeId, anchorId, preferredSide, align, initialOffset, point, initialRect] = await dioxus.recv();
   const content = document.querySelector(`[data-dxui-anchored="${scopeId}"]`);
   if (!content) return;
   const anchor = anchorId ? document.getElementById(anchorId) : null;
+  let offset = initialOffset;
   let currentPoint = point;
   let currentRect = initialRect;
   // Without an anchor element, a virtual viewport rect (`[left, top, width,
@@ -101,7 +102,11 @@ export async function run(dioxus) {
   const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
   const isContextClick = (event) => event.button === 2 || (mac && event.button === 0 && event.ctrlKey);
   const onPointerDown = (event) => {
-    if (currentPoint !== null && isContextClick(event)) return;
+    if (currentPoint !== null && isContextClick(event)) {
+      // A focusable ancestor can take focus before contextmenu repositions the panel.
+      if (event.target.closest?.('[data-dxui-context-trigger][data-state="open"]')) event.preventDefault();
+      return;
+    }
     if (!inside(event.target)) dioxus.send("pointer-outside");
   };
   const onContextMenu = (event) => {
@@ -155,8 +160,9 @@ export async function run(dioxus) {
     while (running) {
       const next = await dioxus.recv();
       if (!running || !Array.isArray(next)) break;
-      if (next.length === 2) {
+      if (next.length === 3) {
         currentPoint = next;
+        offset = next[2];
         currentRect = null;
         place();
       } else if (next.length === 4) {
@@ -249,7 +255,7 @@ pub(crate) fn use_anchored_overlay(
   let scope_id = use_hook(|| format!("dxui-anchored-{}", next_element_id()));
   let was_open = use_hook(|| Rc::new(Cell::new(false)));
   let channel = use_hook(|| Rc::new(RefCell::new(None::<Rc<Script>>)));
-  let sent_point = use_hook(|| Rc::new(RefCell::new(None::<(f64, f64)>)));
+  let sent_point = use_hook(|| Rc::new(RefCell::new(None::<(f64, f64, i32)>)));
   let sent_rect = use_hook(|| Rc::new(RefCell::new(None::<(f64, f64, f64, f64)>)));
   // Counted among the open overlays, so a dialog under it leaves Escape to
   // it; menus and submenus share Escape through their own scripts.
@@ -266,6 +272,7 @@ pub(crate) fn use_anchored_overlay(
         *sent_rect.borrow_mut() = None;
         return;
       }
+      let point = placement.anchor_point.map(|(x, y)| (x, y, placement.side_offset));
       if was_open.replace(true) {
         let Some(script) = channel.borrow().clone() else { return };
         if let Some(rect) = placement.anchor_rect {
@@ -273,9 +280,7 @@ pub(crate) fn use_anchored_overlay(
             let _ = script.send(rect);
             *sent_rect.borrow_mut() = Some(rect);
           }
-        } else if let Some(point) =
-          placement.anchor_point.filter(|p| Some(*p) != *sent_point.borrow())
-        {
+        } else if let Some(point) = point.filter(|p| Some(*p) != *sent_point.borrow()) {
           let _ = script.send(point);
           *sent_point.borrow_mut() = Some(point);
         }
@@ -293,7 +298,7 @@ pub(crate) fn use_anchored_overlay(
         placement.anchor_rect,
       ));
       *channel.borrow_mut() = Some(script.clone());
-      *sent_point.borrow_mut() = placement.anchor_point;
+      *sent_point.borrow_mut() = point;
       *sent_rect.borrow_mut() = placement.anchor_rect;
       spawn(async move {
         while let Ok(message) = script.recv::<String>().await {

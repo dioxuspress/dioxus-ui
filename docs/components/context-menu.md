@@ -56,6 +56,12 @@ right-click or Shift+F10 uses its own coordinates. While expanded,
 the button passes pointer presses through to the trigger area so
 a second press dismisses the menu.
 
+With the development version, right-click the file again while
+its menu is open. The panel moves to the new point without
+closing, even inside a focusable tab panel. Live point updates
+include the current `side_offset`. Update `anchored_overlay.rs`
+alongside `context_menu.rs` when refreshing source copies.
+
 In the development version, menus and submenus reserve 8 px on each
 side of the viewport. Long labels wrap and taller lists scroll to
 reveal the focused item, including after Home or End. Custom size or

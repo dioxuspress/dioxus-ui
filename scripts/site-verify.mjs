@@ -601,6 +601,39 @@ async function checkHome(browser) {
   console.log("Home settings, both quick starts and catalog passed in EN/ZH by keyboard and touch");
 }
 
+async function checkContextMenuReposition(page) {
+  await page.setViewportSize(viewport);
+  const article = await visit(page, "/components/context-menu?lang=en");
+  const file = article.locator("[data-site-example-preview]").first();
+  const area = file.locator("[data-dxui-context-trigger]");
+  const menu = file.getByRole("menu");
+  const button = file.getByRole("button");
+  await area.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await button.click();
+  await expect(menu).toHaveCSS("position", "fixed");
+  const hidden = await menu.evaluateHandle((el) => {
+    const changes = [];
+    const observer = new MutationObserver((records) => changes.push(...records));
+    observer.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+    return { changes, observer };
+  });
+  const box = await area.boundingBox();
+  for (const x of [90, 15]) {
+    await area.click({ button: "right", position: { x, y: 15 } });
+    await expect.poll(async () => {
+      const panel = await menu.boundingBox();
+      return panel ? Math.max(Math.abs(panel.x - box.x - x), Math.abs(panel.y - box.y - 15)) : Infinity;
+    }).toBeLessThanOrEqual(1);
+    await expect(menu.getByRole("menuitem").first()).toBeFocused();
+  }
+  assert.equal(await hidden.evaluate(({ changes, observer }) => {
+    observer.disconnect();
+    return changes.length;
+  }), 0, "A repeated context click must move the existing menu");
+  await area.click({ position: { x: 6, y: 6 } });
+  await expect(menu).toBeHidden();
+}
+
 async function checkContextMenuPanel(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/context-menu?lang=en");
@@ -1058,6 +1091,7 @@ async function checkSearch(browser) {
   await checkMenubarScroll(page);
   await checkMenubarKeys(page);
   await checkMenubarPanel(page);
+  await checkContextMenuReposition(page);
   await checkContextMenuPanel(page);
   await page.setViewportSize({ width: 320, height: 480 });
   await visit(page, "/components/command");

@@ -117,3 +117,57 @@ open trigger. Send the current offset with a live point update.
 Check both entry paths without closing between them, including
 focus, actual coordinates, the absence of hidden transitions and
 ordinary dismissal. Keep the existing rectangle and element paths.
+
+### Repositioning results
+
+With the final button gap the offset is 36 px. The new site test
+opens from the button and right-clicks twice on the file. On
+`544aa5fb` both final coordinates looked correct, but the observer
+recorded four changes to `hidden`.
+
+The existing pointer handler now prevents the focus transfer for
+context clicks inside an open trigger. The live point message carries
+x, y and the current side offset together. The previous comparison
+only tracked x and y. The four-coordinate rectangle message remains
+unchanged. Update the shared `anchored_overlay.rs` in source copies.
+
+In Chromium and WebKit the same test now observes no hidden
+transitions. Both coordinates are within one pixel of the pointer
+each time, the first item keeps focus and an ordinary click outside
+the menu still dismisses it.
+
+## Delivery and site checks
+
+The clipboard examples select only `context-menu` with default
+features off. The local crate and source copy both passed
+`npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
+and its `--copy` counterpart. A separate run of the four Chinese
+Web apps used the registry crate and CLI at 0.11.0 under strict
+CSP. They support the example actions. The fixes in this RFC
+require the development components.
+
+Compare `dxui init --crate` with `dxui init --crate --scoped`
+on the two isolated Touch examples. Reveal both panel levels in
+SSR markup, compare computed styles on default and raised surfaces,
+then minify CSS and compress at gzip level nine.
+
+| Example | Broad scan | Scoped scan | Elements compared |
+| --- | ---: | ---: | ---: |
+| File | 16,729 B | 5,383 B | 17 |
+| Landscape | 16,696 B | 5,488 B | 32 |
+
+The styles matched. The scoped scans include the menu helpers
+and omit Button, Dropdown and Dialog. These are stylesheet sizes
+for the individual examples. The optimized site’s CSS, JavaScript
+and WebAssembly together went from 1,597,052 to 1,609,867 bytes
+at the same compression level (+0.80%).
+
+The site checks covered 144 Touch layouts across 36 theme settings
+and 24 axe scans across light, dark and Nord. Switching languages
+now changes both previews. Among the 182 examples the count with
+unchanged English body text fell from 105 to 103. The control
+survey still flags 81 previews because neither original trigger
+had a control. Both counts include sample data.
+
+The browser probes do not cover physical devices, native WebViews,
+screen readers or Firefox.
