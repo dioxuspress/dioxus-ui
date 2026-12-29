@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M283).
-- Next: M283.3
+- Active plan: 3 of 3 tasks complete (M283).
+- Next: No active tasks remain in M283. See the
+  [M284 candidate](docs/roadmap.md#next-candidate-for-m284).
 - Previous plan: 3 of 3 tasks complete (M282).
 - Previous plan: 2 of 2 tasks complete (M281).
 - Previous plan: 2 of 2 tasks complete (M280).
@@ -86,8 +87,12 @@ Follow [RFC 0138](docs/rfcs/0138-navigation-menu-and-progress.md) from
     touch, RTL and inline flex checks. Workspace tests, registry,
     template parity, generated fixtures, hydration and `npm run verify`
     passed. See RFC 0138 for the container and keyboard checks.
-- TODO M283.3 Fit five bilingual navigation and progress examples.
+- DONE M283.3 Fit five bilingual navigation and progress examples.
   - Check destinations, counts, both installs, scoped CSS and optimized Pages.
+  - DONE (`521da4cd`). Chrome and WebKit passed 2,760 layouts each.
+    All 15 destinations opened in both languages. Ten local and 20
+    published 0.11.0 installs, scoped CSS, `npm run verify` and the
+    optimized Pages suite passed. See RFC 0138 for sizes and limits.
 
 ### M282 Avatar and Mask
 
