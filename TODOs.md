@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M285).
-- Next: M285.1
+- Active plan: 1 of 2 tasks complete (M285).
+- Next: M285.2
 - Previous plan: 2 of 2 tasks complete (M284).
 - Previous plan: 3 of 3 tasks complete (M283).
 - Previous plan: 3 of 3 tasks complete (M282).
@@ -77,8 +77,11 @@
 Follow [RFC 0140](docs/rfcs/0140-swap-and-text-rotate.md) from
 `7db7f969` and the [completion criteria](#completion-criteria).
 
-- TODO M285.1 Fit long layers and restore Swap focus and Touch targets.
+- DONE M285.1 Fit long layers and restore Swap focus and Touch targets.
   - Check corner taps, forced colors, motion preferences and CLI copies.
+  - DONE (`0a68b61f`). All 736 workspace tests, generated fixtures,
+    motion, controls, hydration, strict CSP, scoped CSS and `npm run verify`
+    passed. See RFC 0140 for touch and delivery results.
 - TODO M285.2 Make both motion examples usable in English and Chinese.
   - Check state, motion controls, scoped CSS, both installs and optimized Pages.
 
