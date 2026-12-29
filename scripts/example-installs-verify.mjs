@@ -76,7 +76,7 @@ async function copiedExamples() {
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "card", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "popover", "rating", "select", "toggle", "toggle-group",
-            "tabs", "theme-controller", "toolbar", "tree",
+            "tabs", "tags-input", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -836,6 +836,22 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toContainText("150%");
       await bar.getByRole("button", { name: "重做" }).press("Space");
       await expect(page.getByRole("status")).toContainText("100%");
+    } else if (module === "tags_input_topics") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const field = page.getByRole("textbox", { name: "话题" });
+      await expect(field).toHaveAccessibleDescription("按回车或输入英文逗号添加话题。");
+      await field.fill("设计,设计,dioxuspresscomponentlibrary,组件");
+      await expect(field).toHaveValue("组件");
+      await field.press("Enter");
+      await expect(page.getByRole("status")).toHaveText("5 个话题");
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      for (const button of await page.getByRole("button").all()) {
+        assert.deepEqual((await button.evaluate(hitGrid)).misses, []);
+      }
+      await page.getByRole("button", { name: "移除 设计" }).click();
+      await field.press("Backspace");
+      await expect(page.getByRole("status")).toHaveText("3 个话题");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "button_group_basic") {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));
       const center = page.getByRole("button", { name: "居中" });

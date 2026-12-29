@@ -820,6 +820,14 @@ Run `npm run verify:example-installs -- --run button_variants button_sizes butto
 and repeat with `--copy` to exercise the Chinese Touch entries and
 their manifests under strict CSP.
 
+On Tags Input, add short and unbroken values at 320 px, choose
+Touch and double the root text size. Check label, description,
+placeholder, remove names, singular and plural counts and retention
+of the draft. Check nine points on each remove button in English
+and again in Chinese with RTL layout. Delete to an empty list.
+Run `npm run verify:example-installs -- --run tags_input_topics`
+and repeat with `--copy` to check both Touch recipes under strict CSP.
+
 On Toggle, compare visible and accessible names, activate Bold and
 Italic independently and clear all three sizes across language changes.
 Run `npm run verify:example-installs -- --run toggle_basic toggle_sizes`

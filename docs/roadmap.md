@@ -608,7 +608,7 @@ alignment commands visible at 320 px and double text. See the
 [Button Group](components/button-group.md#accessibility-notes)
 notes for 0.11.0.
 
-### Next candidate for M277
+### M277 baseline
 
 Open Tags Input at 320 px in either language. The default example
 fits at normal size. At 200% text the page measures 368 px in
@@ -631,17 +631,41 @@ duplicates and form submission. The Chinese page still shows
 English field and removal labels. Check bilingual instructions,
 counts, clipboard output, both install modes and 0.11.0.
 
+[M277](rfcs/0132-tags-input.md) keeps the draft during composition,
+wraps long tags and reserves a separate removal target for each
+Touch chip. The Topics example keeps a visible hint in both languages.
+Its 0.11.0 layout overrides work independently of the composition fix,
+which requires an updated component.
+
+### Next candidate for M278
+
+Check Pagination with one sibling at the last page. Extract
+`PaginationRangeItem` and `pagination_range` from `pagination.rs`
+and run `pagination_range(total, total, 1)` in a small Rust program.
+With `total = u32::MAX - 1` the result has seven entries. With
+`total = u32::MAX` the exclusive upper bound overflows in debug.
+With `rustc -O` only the first page and the ellipsis remain. Test
+the final page and its neighbors in the crate and CLI template.
+
+At 320 px in both languages, double the root font size. In Chrome
+159 and WebKit 26.5 the summary example needs 317 px inside a 206 px
+preview and the page grows to 374 px. Allowing the page-size row to
+wrap and the grid column to shrink fits the preview. Check both
+examples for localized previous and next actions, selected page and
+page size, disabled boundaries, keyboard focus and Touch. Verify both
+install paths and 0.11.0.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 13 component pages
+after each group. At 320 px and 200% root text, 12 component pages
 still exceed the viewport in both languages. Three more do so in
 English. The groups use English document width in Chrome 159.
-WebKit 26.5 has the same affected pages, with Tags Input at 440 px.
+WebKit 26.5 has the same affected pages, with Kbd at 348 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 321–399 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Tags Input, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
+| Both | 327–389 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–388 px | Switch, Data Table, Checkbox |
 
 ## Fields and themes

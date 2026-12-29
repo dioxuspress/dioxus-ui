@@ -4784,6 +4784,57 @@ async function checkButtonGroupLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkTagsInputLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 680 });
+  const article = await visit(page, "/components/tags-input?lang=en");
+  const view = article.locator("[data-site-example-preview]");
+  const field = view.getByRole("textbox");
+  const count = view.getByRole("status");
+  const remove = (name) => view.getByRole("button", { name, exact: true });
+  const checkTargets = async () => {
+    assert.ok(await view.evaluate((node) => document.documentElement.scrollWidth <= innerWidth &&
+      [node, ...node.querySelectorAll("ul, li, button, p")]
+        .every((el) => el.scrollWidth <= el.clientWidth + 1)), "Fit wrapped tags inside the preview");
+    for (const button of await view.getByRole("button").all()) {
+      const { name, misses } = await button.evaluate(hitGrid);
+      assert.deepEqual(misses, [], name);
+    }
+  };
+  await expect(field).toHaveAccessibleName("Topics");
+  await expect(field).toHaveAccessibleDescription("Press Enter or type a comma to add a topic.");
+  await expect(field).toHaveAttribute("placeholder", "Add topic");
+  await field.fill("a,b,c,d,e,f,g,h,i,dioxuspresscomponentlibrary,草稿");
+  await expect(count).toHaveText("12 topics");
+  await article.locator("[data-site-density-controls] button").last().click();
+  await checkTargets();
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  await checkTargets();
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(field).toHaveAccessibleName("话题");
+  await expect(field).toHaveAccessibleDescription("按回车或输入英文逗号添加话题。");
+  await expect(field).toHaveAttribute("placeholder", "添加话题");
+  await expect(count).toHaveText("12 个话题");
+  await expect(field).toHaveValue("草稿");
+  await view.evaluate((node) => node.dir = "rtl");
+  await checkTargets();
+  await remove("移除 a").click();
+  await expect(remove("移除 b")).toBeVisible();
+  await expect(count).toHaveText("11 个话题");
+  await field.press("Enter");
+  await expect(remove("移除 草稿")).toBeVisible();
+  await view.evaluate((node) => node.removeAttribute("dir"));
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(count).toHaveText("12 topics");
+  await expect(remove("Remove 草稿")).toBeVisible();
+  for (let i = 0; i < 11; i++) await field.press("Backspace");
+  await expect(count).toHaveText("1 topic");
+  await remove("Remove dioxus").press("Space");
+  await expect(count).toHaveText("0 topics");
+  await expect(view.getByRole("list")).toHaveCount(0);
+  await page.setViewportSize(viewport);
+}
+
 async function checkCalendarLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/calendar?lang=en");
@@ -5449,6 +5500,7 @@ async function run() {
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
+      await checkTagsInputLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);
       await checkDateTimeLanguage(navigation);

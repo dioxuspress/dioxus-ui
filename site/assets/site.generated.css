@@ -3006,6 +3006,9 @@
   .text-balance {
     text-wrap: balance;
   }
+  .text-pretty {
+    text-wrap: pretty;
+  }
   .\[overflow-wrap\:anywhere\] {
     overflow-wrap: anywhere;
   }
@@ -5404,8 +5407,22 @@
   .\[\&_a\]\:underline-offset-4 a {
     text-underline-offset: 4px;
   }
+  .\[\&_button\]\:shrink-0 button {
+    flex-shrink: 0;
+  }
   .\[\&_button\]\:grow button {
     flex-grow: 1;
+  }
+  .\[\&_button\.relative\]\:size-\[48px\] button.relative {
+    width: 48px;
+    height: 48px;
+  }
+  .\[\&_button\.relative\]\:rounded-\[4px\] button.relative {
+    border-radius: 4px;
+  }
+  .\[\&_button\.relative\]\:after\:hidden button.relative::after {
+    content: var(--tw-content);
+    display: none;
   }
   .\[\&_code\]\:font-mono code {
     font-family: var(--font-mono);
@@ -5461,12 +5478,18 @@
   .\[\&_input\]\:\[mask-size\:2rem\] input {
     mask-size: 2rem;
   }
+  .\[\&_input\.min-w-24\]\:min-w-\[min\(6rem\,100\%\)\] input.min-w-24 {
+    min-width: min(6rem, 100%);
+  }
   .\[\&_label\]\:after\:hidden label::after {
     content: var(--tw-content);
     display: none;
   }
   .\[\&_li\]\:mt-1\.5 li {
     margin-top: calc(var(--spacing) * 1.5);
+  }
+  .\[\&_li\]\:max-w-full li {
+    max-width: 100%;
   }
   .\[\&_li\]\:min-w-0 li {
     min-width: 0px;
@@ -5577,6 +5600,9 @@
   }
   .\[\&_ul\]\:mt-4 ul {
     margin-top: calc(var(--spacing) * 4);
+  }
+  .\[\&_ul\]\:min-w-0 ul {
+    min-width: 0px;
   }
   .\[\&_ul\]\:list-disc ul {
     list-style-type: disc;
