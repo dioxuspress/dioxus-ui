@@ -199,6 +199,7 @@ export function siteExamples(repoRoot = defaultRepoRoot) {
 // including code in string literals, must still be the live example's body.
 export function sourceCopies(repoRoot = defaultRepoRoot) {
   const cli = join(repoRoot, "crates/dioxus-shadcn-cli");
+  const guideVersion = versionRequirement(repoRoot);
   const entries = new Map();
   for (const dir of ["registry", "helpers", "blocks"]) {
     for (const file of readdirSync(join(cli, dir))) {
@@ -247,7 +248,11 @@ export function sourceCopies(repoRoot = defaultRepoRoot) {
     }).join("\n");
     const body = source.replace(matches[0][0], imports);
     const deps = dependencies(features);
-    return { ...example, imports, body, script: deps.has("script"), density: deps.has("density") };
+    const script = deps.has("script");
+    // The guide accepts dxui 0.11.0, which also copies Checkbox and Command
+    // with Data Table. Keep local install checks on the actual dependency set.
+    const siteScript = script || (guideVersion === "0.11" && deps.has("data-table"));
+    return { ...example, imports, body, script, siteScript, density: deps.has("density") };
   }
   const examples = siteExamples(repoRoot).map((example) => resolveCopy(example,
     readFileSync(join(repoRoot, "site/src/examples", example.module + ".rs"), "utf8")));

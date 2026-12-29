@@ -10,15 +10,9 @@ fetching, filtering, or virtualization.
 dxui add data-table
 ```
 
-This creates Data Table and its common composition dependencies:
-
-```text
-src/components/ui/data_table.rs
-src/components/ui/table.rs
-src/components/ui/pagination.rs
-src/components/ui/checkbox.rs
-src/components/ui/command.rs
-```
+The development CLI writes `src/components/ui/data_table.rs`, the shared
+class helpers and module declarations. A fresh copy needs only Dioxus.
+Adding Data Table again preserves previously copied components.
 
 ## Crate Feature
 
@@ -31,6 +25,14 @@ use dioxus_shadcn::{DataTable, DataTableHeaderCell, DataTableSortDirection};
 ```
 
 ## API Surface
+
+`DataTablePagination` is part of Data Table. Add `pagination` only for
+the standalone Pagination component. To reproduce the 0.11.0 bundle,
+run `dxui add data-table table pagination checkbox command`.
+
+The release example includes `serde`, `serde_json` and `wasm-bindgen`
+in its source setup for the scripts copied by CLI 0.11.0. With the
+development CLI, a fresh `dxui add data-table button` needs only Dioxus.
 
 - `DataTable { class, children }`
 - `DataTableToolbar { class, children }`

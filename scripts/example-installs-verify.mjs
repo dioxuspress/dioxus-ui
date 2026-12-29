@@ -89,7 +89,7 @@ async function copiedExamples() {
             const shell = setup.locator("[data-example-commands]");
             const commands = await copy(shell.locator("[data-site-copy]"), shell.locator("pre code"));
             assert.equal(commands, `dxui init\ndxui add ${features.join(" ")}`, module);
-            assert.equal(manifest, sourceManifest(example), module);
+            assert.equal(manifest, sourceManifest({ script: example.siteScript, web: example.web }), module);
           } else {
             assert.ok(manifest.includes(`version = "${version}"`), module);
             assert.deepEqual(JSON.parse(/^features = (.+)$/m.exec(manifest)[1]), features, module);

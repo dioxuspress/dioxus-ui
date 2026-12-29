@@ -312,6 +312,36 @@ fn doctor_reports_mixed_roots_stale_scans_and_missing_files() {
 }
 
 #[test]
+fn data_table_copies_only_required_modules_and_preserves_optional_ones() {
+  let root = project("data-table");
+  cli(&root, &["init", "--copy"], true);
+  let report = cli(&root, &["add", "data-table"], true);
+  let ui = root.join("src/components/ui");
+  let files = snapshot(&ui).into_iter().map(|(path, _)| path).collect::<Vec<_>>();
+  assert_eq!(
+    files,
+    ["class_merge.rs", "class_merge_table.rs", "data_table.rs", "mod.rs", "utils.rs"]
+      .map(|file| ui.join(file))
+  );
+  assert!(!report.contains("serde"));
+  cli(&root, &["diff", "data-table"], true);
+
+  let report =
+    cli(&root, &["add", "data-table", "table", "pagination", "checkbox", "command"], true);
+  assert!(report.contains("serde"));
+  for file in ["table.rs", "pagination.rs", "checkbox.rs", "command.rs"] {
+    assert!(ui.join(file).is_file());
+    fs::write(ui.join(file), "// customized").unwrap();
+  }
+  let before = snapshot(&ui);
+  cli(&root, &["add", "data-table", "--overwrite"], true);
+  assert_eq!(before, snapshot(&ui));
+  cli(&root, &["diff", "data-table"], true);
+  assert!(cli(&root, &["diff"], false).contains("checkbox.rs"));
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn doctor_checks_copy_script_dependencies_and_does_not_create_a_lock() {
   let root = project("doctor-copy");
   package(&root, "app", "dioxus = '0.7'");

@@ -5972,10 +5972,14 @@ async function checkNavigation(page) {
           if (document.title !== expected) failures.push([path, document.title, expected]);
           const root = document.documentElement;
           if (root.scrollWidth > root.clientWidth) failures.push([path, root.scrollWidth]);
-          if (slug && root.clientWidth === 320) {
+          if ((slug || page === "getting-started") && root.clientWidth === 320) {
             root.style.fontSize = "200%";
             if (heading.scrollWidth > heading.clientWidth) failures.push([path, "Title at 200%"]);
             if (root.scrollWidth > root.clientWidth) failures.push([path, "Page at 200%", root.scrollWidth]);
+            const reference = document.querySelector("[data-site-reference]");
+            if (reference && reference.scrollWidth > reference.clientWidth + 1) {
+              failures.push([path, "Reference at 200%", reference.scrollWidth, reference.clientWidth]);
+            }
             if (["accordion", "alert", "checkbox", "data-table", "input", "label", "radio-group", "slider", "stack"].includes(slug)) {
               for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
                 if (preview.scrollWidth > preview.clientWidth + 1) {

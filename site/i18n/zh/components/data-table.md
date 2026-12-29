@@ -1,5 +1,12 @@
 ## API 概览
 
+数据表格自带 `DataTablePagination`，用到独立的 Pagination 组件时才需要另加 `pagination`。
+开发版 CLI 只复制数据表格和必要的辅助模块，保留已复制的其他组件。
+如需复制 0.11.0 版的整组组件，可运行 `dxui add data-table table pagination checkbox command`。
+
+发布记录示例的源码安装清单保留了 0.11.0 版 CLI 所复制脚本需要的 `serde`、`serde_json` 和 `wasm-bindgen`。
+用开发版 CLI 在空项目中运行 `dxui add data-table button`，只需依赖 Dioxus。
+
 - `DataTable { class, children }`
 - `DataTableToolbar { class, children }`
 - `DataTableContainer { class, children }`

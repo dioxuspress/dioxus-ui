@@ -44,15 +44,17 @@ This verifies:
 - registry template source and target paths match generated module names.
 - every template file is registered exactly once, including the helpers in
   `helpers/` (RFC 0074).
-- each template's `super::` imports are registry dependencies, and each
-  helper dependency is imported.
+- each component or helper template's `super::` imports match its registry
+  dependencies in both directions. [Data Table](rfcs/0142-data-table-source-copies.md)
+  also checks a clean copy and custom edits to optional components.
 - `scripts/feature-check.sh` covers every public component feature.
 - `dxui list` returns public components.
 - `dxui init` creates the generated project structure.
 - `dxui add` can add every public component.
 - generated `mod.rs` includes every public component and the helpers they use.
 - generated code does not import `dioxus-shadcn-core` or `dioxus-shadcn-primitives`.
-- generated source compiles with only `dioxus = "0.7"`, denying warnings once
+- generated source compiles with Dioxus 0.7 and the script dependencies
+  (`serde`, plus `serde_json` and `wasm-bindgen` for Wasm), denying warnings once
   the `allow(dead_code, unused_imports)` header of the generated `ui/mod.rs`
   is removed, so an unused private helper or import in a template fails.
 - an app binary that uses Button, Dialog, and Popover builds while denying

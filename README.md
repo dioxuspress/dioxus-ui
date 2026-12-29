@@ -81,6 +81,11 @@ dxui init
 dxui add button dialog input
 ```
 
+Source copied by `dxui` 0.11.0 uses Rust 2024 let chains. Check that
+the app's `Cargo.toml` uses `edition = "2024"`. Fresh development CLI
+copies also compile with edition 2021. Running `dxui add` again keeps
+the old syntax in existing files.
+
 The development CLI adds two explicit choices. `dxui init --copy` creates
 local modules offline, even before Cargo can resolve the project.
 `dxui init --crate` requires the app's dependency and refreshes its

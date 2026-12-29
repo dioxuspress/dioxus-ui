@@ -281,7 +281,7 @@ pub fn GettingStarted() -> Element {
   let zh = use_site_lang()() == SiteLang::Zh;
 
   rsx! {
-    article { "data-site-page": "getting-started",
+    article { class: "wrap-anywhere", "data-site-page": "getting-started",
       h1 { class: H1, if zh { "安装指南" } else { "Installation" } }
       p { class: LEAD,
         if zh {
@@ -295,13 +295,17 @@ pub fn GettingStarted() -> Element {
         p { class: P,
           "使用 CLI 初始化 Tailwind CSS 输入样式表，并将组件源码拷贝到项目的 "
           code { class: INLINE_CODE, "src/components/ui" }
-          " 目录，由你完全拥有并自由修改。"
+          " 目录。0.11.0 版 CLI 生成的代码需要在应用的 Cargo.toml 中设置 "
+          code { class: INLINE_CODE, "edition = \"2024\"" }
+          "。开发版 CLI 新生成的组件也支持 2021 版。"
         }
       } else {
         p { class: P,
           "The CLI writes the Tailwind input stylesheet and copies component source into "
           code { class: INLINE_CODE, "src/components/ui" }
-          ", where you own and edit it."
+          ". Source copied by CLI 0.11.0 requires "
+          code { class: INLINE_CODE, "edition = \"2024\"" }
+          " in your app’s Cargo.toml. Fresh copies from the development CLI also support edition 2021."
         }
       }
       CodeBlock {
@@ -692,7 +696,7 @@ pub fn ComponentPage(slug: String) -> Element {
         }
       }
       if let Some(reference) = reference {
-        div { class: "{PROSE} [&_h2]:scroll-mt-16", "data-site-reference": "", dangerous_inner_html: reference }
+        div { class: "{PROSE} wrap-anywhere [&_h2]:scroll-mt-16", "data-site-reference": "", dangerous_inner_html: reference }
       }
       if !related.is_empty() {
         h2 { id: "related", tabindex: "-1", class: "{H2} scroll-mt-16",

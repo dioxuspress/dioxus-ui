@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- `dxui add data-table` now copies just Data Table and its class helpers.
+  To get the previous set, run `dxui add data-table table pagination checkbox command`.
+  Existing copies stay in place. Keep the script dependencies if your
+  project still uses the copied scripts.
 - Accordion wraps long words, follows text direction and motion settings,
   and keeps keyboard focus visible in forced colors. Shared arrow key
   navigation leaves input method composition alone. Review alignment
