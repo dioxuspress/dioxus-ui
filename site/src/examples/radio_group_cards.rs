@@ -42,7 +42,7 @@ pub fn RadioGroupCardsDemo(#[props(default)] zh: bool) -> Element {
     .map_or("", |(_, _, (name, _))| *name);
 
   rsx! {
-    div { class: "grid max-w-lg gap-3",
+    div { class: "@container grid max-w-lg gap-3 wrap-anywhere",
       RadioGroup {
         class: "grid gap-3",
         "aria-label": if zh { "订阅方案" } else { "Subscription tier" },
@@ -51,30 +51,32 @@ pub fn RadioGroupCardsDemo(#[props(default)] zh: bool) -> Element {
         for (value, price, (title, description)) in tiers {
           div {
             key: "{value}",
-            class: if selected.read().as_str() == value {
-              "flex items-start gap-3 rounded-lg border border-primary bg-muted/40 p-4 transition-colors"
-            } else {
-              "flex items-start gap-3 rounded-lg border border-border bg-card p-4 transition-colors"
-            },
+            class: "grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-1 rounded-lg border p-4 transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none @max-[14rem]:gap-x-2 @max-[14rem]:p-2",
+            class: if selected.read().as_str() == value { "border-primary bg-muted/40" } else { "border-border bg-card" },
             RadioGroupItem {
               id: "radio-cards-{value}",
               class: "mt-0.5",
-              "aria-describedby": "radio-cards-{value}-description",
+              "aria-describedby": "radio-cards-{value}-price radio-cards-{value}-description",
               value,
             }
-            div { class: "grid flex-1 gap-1",
-              div { class: "flex flex-wrap items-center justify-between gap-2",
-                Label { r#for: "radio-cards-{value}", class: "cursor-pointer font-medium", "{title}" }
-                Badge {
-                  variant: BadgeVariant::Secondary,
-                  style: BadgeStyle::Soft,
-                  size: BadgeSize::Sm,
-                  "{price}"
-                }
-              }
-              p { id: "radio-cards-{value}-description", class: "text-sm text-muted-foreground",
-                "{description}"
-              }
+            Label {
+              r#for: "radio-cards-{value}",
+              class: "cursor-pointer leading-snug @max-[12rem]:col-span-full",
+              "{title}"
+            }
+            Badge {
+              id: "radio-cards-{value}-price",
+              dir: "ltr",
+              class: "col-start-2 justify-self-start @max-[12rem]:row-start-1 @max-[12rem]:justify-self-end @[22rem]:col-start-3 @[22rem]:justify-self-end",
+              variant: BadgeVariant::Secondary,
+              style: BadgeStyle::Soft,
+              size: BadgeSize::Sm,
+              "{price}"
+            }
+            p {
+              id: "radio-cards-{value}-description",
+              class: "col-span-full text-sm text-muted-foreground @[12rem]:col-start-2",
+              "{description}"
             }
           }
         }

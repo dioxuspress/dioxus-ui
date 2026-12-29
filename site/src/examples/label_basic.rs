@@ -17,7 +17,7 @@ pub fn LabelBasicDemo(#[props(default)] zh: bool) -> Element {
           on_value_change: move |value| name.set(value),
         }
       }
-      div { class: "flex items-center gap-2",
+      div { class: "flex flex-wrap items-center gap-2 wrap-anywhere",
         Switch {
           id: "label-basic-notify",
           checked: notify(),

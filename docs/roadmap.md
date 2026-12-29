@@ -851,15 +851,40 @@ and text spacing before choosing a layout.
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, one component page
-still exceeds the viewport in both languages. Two more do so in
-English. The groups use English document width in Chrome 159.
-WebKit 26.5 has the same affected pages and widths.
+on optimized Pages. After [M286](rfcs/0141-accordion-and-example-reflow.md)
+all 102 component documents fit at 320 px and 200% root text in both
+languages in Chrome 159 and WebKit 26.5. Accordion previously needed
+327 px in both languages. Data Table and Checkbox needed 338 px and
+321 px respectively in English.
 
-| Languages affected | Width | Components, widest first |
-| --- | --- | --- |
-| Both | 327 px | Accordion |
-| English only | 321–338 px | Data Table, Checkbox |
+Keep the separate preview check. In both browsers eight English
+previews and nine Chinese previews still exceed their boxes by more
+than 1 px. Start with Countdown and Collapsible where text extends
+into the padding. Check visible text and focus bounds before changing
+intentional local scrolling, such as the code window in Mockup.
+The [survey notes](rfcs/0141-accordion-and-example-reflow.md#preview-follow-up)
+list the remaining examples.
+
+### Next candidate for M287
+
+Measure source copies separately from compiled size. In a clean
+`dxui init --copy` project, `dxui add data-table` writes 16 Rust files
+under `src/components/ui` (189,771 bytes including `mod.rs`).
+The template uses only `utils`. Keeping `data_table`, `utils`,
+`class_merge`, `class_merge_table` and the matching module declarations
+leaves five files (126,520 bytes). A Dioxus 0.7.10 library with those
+files passes `cargo check --offline` on the host and with
+`--target wasm32-unknown-unknown`. The crate feature is already independent.
+
+Try removing Table, Pagination, Checkbox and Command from the default
+copy list. Show how to request them explicitly and keep files that
+readers have already copied. Check the Users and Releases examples,
+Dashboard and Files blocks, and the scoped CSS scan. Preserve the
+published CLI path. With `dxui` 0.11.0 the Releases app fails its Wasm
+check if the site omits `serde`, `serde_json` and `wasm-bindgen`.
+The same app compiles with only Dioxus after narrowing its module
+list to Data Table, Button and their required helpers. Both lists
+compile with the current site manifest.
 
 ## Fields and themes
 

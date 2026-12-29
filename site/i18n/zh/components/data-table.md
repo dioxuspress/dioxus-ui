@@ -27,4 +27,6 @@
 
 `DataTableSelectedCount` 默认显示英文。要显示中文计数，可以像第一个示例那样使用带有 `role="status"` 和 `text-sm text-muted-foreground` 样式的段落。按行 ID 保存选择，筛选后仍保留隐藏行的选中状态，并按全部数据统计总行数。
 
+发布记录示例中的分页按钮在空间不足时自动换行。放大文字后，按 Tab 将焦点移到“发布记录”表格，再用左右方向键查看其余列。横向滚动只发生在 `DataTableContainer` 内。
+
 系统开启“减少动态效果”或祖先元素设置 `data-dxui-motion="off"` 时，`DataTableRow` 的颜色变化会立即生效。

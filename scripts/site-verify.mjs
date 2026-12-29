@@ -2057,6 +2057,7 @@ async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
   await checkHeaderLinks(page);
+  await checkAccordionLanguage(page);
   await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);
   await checkNavigationAndProgress(page);
@@ -2373,6 +2374,54 @@ async function checkThemePreview(page) {
   console.log("Local theme preview passed for all presets, EN/ZH forms and keyboard controls");
 }
 
+async function checkAccordionLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 760 });
+  const article = await visit(page, "/components/accordion?lang=en");
+  const preview = (name) => article.locator(`[data-example-module="accordion_${name}"] [data-site-example-preview]`);
+  const faq = preview("faq");
+  const steps = preview("multiple");
+  const cards = preview("bordered");
+  const questions = faq.locator("h3 button");
+  await checkTouchTargets(article, 11, "button");
+  await questions.first().press("ArrowUp");
+  await expect(questions.last()).toBeFocused();
+  await expect(questions.first()).toHaveAttribute("aria-expanded", "true");
+  await questions.last().press("Enter");
+  await expect(faq.getByRole("region")).toHaveAccessibleName("Is there a dark theme?");
+  await cards.locator("h3 button").nth(1).press("Space");
+  await expect(cards.getByRole("region")).toContainText("script-src");
+  await expect(steps.getByRole("status")).toHaveText("2 of 3 open");
+  await steps.getByRole("button", { name: "Expand all" }).press("Enter");
+  await expect(steps.getByRole("region")).toHaveCount(3);
+  for (const zh of [false, true]) {
+    if (zh) await page.locator("[data-site-lang-toggle]").click();
+    await expect(faq.getByRole("region")).toHaveAccessibleName(zh ? "支持深色主题吗？" : "Is there a dark theme?");
+    await expect(cards.getByRole("region")).toHaveAccessibleName(zh ? /严格 CSP/ : /Strict CSP/);
+    await expect(steps.getByRole("status")).toHaveText(zh ? "已展开 3 项，共 3 项" : "3 of 3 open");
+    await expect(steps.locator("code")).toHaveText([
+      "cargo install dioxus-shadcn-cli", "dxui init", "dxui add button dialog tabs", "dxui theme add nord",
+    ]);
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    for (const dir of ["ltr", "rtl"]) {
+      const fits = await article.locator("[data-site-example-preview]").evaluateAll((previews, dir) =>
+        previews.every((p) => {
+          p.dir = dir;
+          p.style.letterSpacing = "0.12em";
+          p.style.wordSpacing = "0.16em";
+          return p.clientWidth >= p.scrollWidth && [...p.querySelectorAll("button, [role=region]:not([hidden])")].every(
+            (el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1);
+        }), dir);
+      assert.ok(fits, "Accordion actions and open panels must fit in " + dir);
+    }
+  }
+  await steps.getByRole("button", { name: "全部收起" }).press("Space");
+  await expect(steps.getByRole("region")).toHaveCount(0);
+  await steps.locator("h3 button").nth(1).press("Enter");
+  await expect(steps.getByRole("status")).toHaveText("已展开 1 项，共 3 项");
+  await expect(steps.locator("h3 button").nth(1)).toBeFocused();
+  await page.setViewportSize(viewport);
+}
+
 async function checkDataTableLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/data-table?lang=en");
@@ -2431,6 +2480,18 @@ async function checkDataTableLanguage(page) {
   await expect(states.getByRole("columnheader")).toHaveText(["Version", "Status", "Published"]);
   await expect(states.getByRole("status")).toHaveText("Page 3 of 3");
   await expect(states.getByRole("cell", { name: "2026-10-14" })).toBeVisible();
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  assert.ok(await states.evaluate((p) =>
+    p.scrollWidth <= p.clientWidth && [...p.querySelectorAll("button")].every(
+      (b) => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1)),
+    "Keep whole pagination controls visible at double text");
+  const releases = states.getByRole("table", { name: "Releases", exact: true });
+  await expect(releases).toHaveAttribute("tabindex", "0");
+  await releases.scrollIntoViewIfNeeded();
+  await releases.focus();
+  for (let i = 0; i < 10; i++) await page.keyboard.press("ArrowRight", { delay: 100 });
+  await expect(releases.getByRole("cell", { name: "2026-10-14" })).toBeInViewport({ ratio: 0.99 });
+  assert.equal(await page.evaluate(() => scrollX), 0);
   await page.setViewportSize(viewport);
 }
 
@@ -3280,6 +3341,24 @@ async function checkCheckboxLanguage(page) {
   await toggle.click();
   await expect(count).toHaveText("2 of 3 add-ons enabled");
   await expect(all).toBeChecked();
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  const basic = article.locator('[data-example-module="checkbox_basic"] [data-site-example-preview]');
+  assert.ok(await basic.evaluate((p) => {
+    p.style.letterSpacing = "0.12em";
+    p.style.wordSpacing = "0.16em";
+    return p.scrollWidth <= p.clientWidth;
+  }), "Keep the default checkbox label inside the preview with extra spacing");
+  for (const zh of [false, true]) {
+    if (zh) await toggle.click();
+    const audit = cards.getByLabel(zh ? "审计日志" : "Audit logs");
+    await expect(audit).toBeChecked();
+    await expect(audit).toHaveAccessibleDescription(zh ? /\$19\/月.*工作区/ : /\$19\/mo.*workspace/);
+    const preview = cards.locator("[data-site-example-preview]");
+    await expect(preview.locator("p[id]")).toHaveCount(3);
+    assert.ok(await preview.evaluate((p) => p.scrollWidth <= p.clientWidth &&
+      [...p.querySelectorAll("p[id]")].every((el) => el.clientWidth >= p.clientWidth * 0.75)),
+      "Keep room for add-on descriptions at double text");
+  }
   await page.setViewportSize(viewport);
 }
 
@@ -5896,6 +5975,15 @@ async function checkNavigation(page) {
           if (slug && root.clientWidth === 320) {
             root.style.fontSize = "200%";
             if (heading.scrollWidth > heading.clientWidth) failures.push([path, "Title at 200%"]);
+            if (root.scrollWidth > root.clientWidth) failures.push([path, "Page at 200%", root.scrollWidth]);
+            if (["accordion", "alert", "checkbox", "data-table", "input", "label", "radio-group", "slider", "stack"].includes(slug)) {
+              for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
+                if (preview.scrollWidth > preview.clientWidth + 1) {
+                  failures.push([path, preview.closest("[data-example-module]").dataset.exampleModule,
+                    preview.scrollWidth, preview.clientWidth]);
+                }
+              }
+            }
             root.style.fontSize = "";
           }
           for (const button of document.querySelectorAll("main [data-site-copy]")) {

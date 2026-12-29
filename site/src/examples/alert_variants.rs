@@ -4,7 +4,7 @@ use dioxus_shadcn::{Alert, AlertDescription, AlertStyle, AlertTitle, AlertVarian
 #[component]
 pub fn AlertVariantsDemo() -> Element {
   rsx! {
-    div { class: "grid max-w-lg gap-4",
+    div { class: "@container grid max-w-lg gap-4 wrap-anywhere @max-[14rem]:[&>[role=alert]]:px-2",
       Alert {
         AlertTitle { "Heads up!" }
         AlertDescription { "You can add components to your app with the CLI." }

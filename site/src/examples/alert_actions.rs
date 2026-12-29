@@ -9,19 +9,19 @@ pub fn AlertActionsDemo() -> Element {
   let mut retried = use_signal(|| 0_u32);
 
   rsx! {
-    div { class: "grid max-w-lg gap-4",
+    div { class: "@container grid max-w-lg gap-4 wrap-anywhere @max-[14rem]:[&>[role=alert]]:px-2",
       if dismissed() {
         Button {
           variant: ButtonVariant::Outline,
           size: ButtonSize::Sm,
-          class: "w-fit",
+          class: "h-auto w-fit max-w-full py-1.5",
           onclick: move |_| dismissed.set(false),
           "Show update notice"
         }
       } else {
         Alert { variant: AlertVariant::Info, style: AlertStyle::Soft,
           div { class: "flex flex-wrap items-start justify-between gap-3",
-            div { class: "flex items-start gap-3",
+            div { class: "flex items-start gap-3 @max-[14rem]:flex-col",
               svg {
                 class: "mt-0.5 size-4 shrink-0 text-foreground",
                 view_box: "0 0 16 16",
@@ -42,6 +42,7 @@ pub fn AlertActionsDemo() -> Element {
             Button {
               variant: ButtonVariant::Outline,
               size: ButtonSize::Sm,
+              class: "h-auto max-w-full px-2 py-1.5",
               onclick: move |_| dismissed.set(true),
               "Dismiss"
             }
@@ -63,6 +64,7 @@ pub fn AlertActionsDemo() -> Element {
           Button {
             variant: ButtonVariant::Secondary,
             size: ButtonSize::Sm,
+            class: "h-auto max-w-full px-2 py-1.5",
             onclick: move |_| retried += 1,
             "Retry"
           }

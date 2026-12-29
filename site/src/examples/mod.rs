@@ -189,9 +189,9 @@ examples! {
   tabs_vertical => TabsVerticalDemo(zh), "tabs", "Vertical sidebar tabs";
   tabs_underline => TabsUnderlineDemo(zh), "tabs", "Underline and badges", ["badge"];
   tree_files => TreeFilesDemo(zh), "tree", "Project files", ["button"];
-  accordion_faq => AccordionFaqDemo, "accordion", "FAQ";
-  accordion_multiple => AccordionMultipleDemo, "accordion", "Multiple open items", ["button"];
-  accordion_bordered => AccordionBorderedDemo, "accordion", "Bordered cards", ["badge"];
+  accordion_faq => AccordionFaqDemo(zh), "accordion", "FAQ";
+  accordion_multiple => AccordionMultipleDemo(zh), "accordion", "Multiple open items", ["button"];
+  accordion_bordered => AccordionBorderedDemo(zh), "accordion", "Bordered cards", ["badge"];
   aspect_ratio_basic => AspectRatioBasicDemo, "aspect-ratio", "Ratios";
   card_basic => CardBasicDemo(zh), "card", "Form card", ["button", "input", "label"];
   card_variants => CardVariantsDemo(zh), "card", "Border, dash, and sizes", ["button"];

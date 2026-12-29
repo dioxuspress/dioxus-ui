@@ -74,7 +74,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
-            "button", "button-group", "calendar", "card", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
+            "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "item", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
             "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toolbar", "tree",
           ].includes(slug);
@@ -855,6 +855,50 @@ async function runApp(cwd, module, features, recipe) {
         await expect(page.getByRole("status")).toHaveText("已开启 1 项可选通知");
         await expect(controls.last()).toHaveAccessibleDescription(/必选.*登录异常/);
       }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "accordion_faq" || module === "accordion_multiple" || module === "accordion_bordered") {
+      await page.setViewportSize({ width: 320, height: 760 });
+      const triggers = page.locator("h3 button");
+      await expect(triggers).toHaveCount(3);
+      await triggers.first().press("End");
+      await expect(triggers.last()).toBeFocused();
+      await triggers.last().press("Space");
+      const panels = page.getByRole("region");
+      if (module === "accordion_multiple") {
+        await expect(panels).toHaveCount(3);
+        await page.getByRole("button", { name: "全部收起" }).click();
+        await expect(panels).toHaveCount(0);
+        await page.getByRole("button", { name: "全部展开" }).click();
+        await expect(panels).toHaveCount(3);
+      } else {
+        await expect(panels).toHaveCount(1);
+        await expect(panels).toHaveAccessibleName(module === "accordion_faq" ? "支持深色主题吗？" : /触控/);
+      }
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "data_table_states") {
+      await page.setViewportSize({ width: 320, height: 760 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      await page.getByRole("button", { name: "下一页" }).press("Enter");
+      await expect(page.getByRole("status")).toHaveText("第 2 页，共 3 页");
+      await page.getByRole("button", { name: "隐藏日期" }).click();
+      await expect(page.getByRole("columnheader")).toHaveCount(3);
+      await expect(page.getByRole("table", { name: "发布记录" })).toHaveAttribute("tabindex", "0");
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "checkbox_basic") {
+      await page.setViewportSize({ width: 320, height: 760 });
+      const all = page.getByRole("checkbox", { name: "全选" });
+      await expect(all).toHaveJSProperty("indeterminate", true);
+      await all.press("Space");
+      await expect(page.getByRole("checkbox", { name: "推送" })).toBeChecked();
+    } else if (module === "checkbox_cards") {
+      await page.setViewportSize({ width: 320, height: 760 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      const audit = page.getByRole("checkbox", { name: "审计日志" });
+      await audit.press("Space");
+      await expect(audit).toBeChecked();
+      await expect(audit).toHaveAccessibleDescription(/\$19\/月.*工作区/);
+      await expect(page.getByRole("status")).toHaveText("已启用 2 项，共 3 项");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "swap_icons" || module === "text_rotate_headline") {
       await page.setViewportSize({ width: 320, height: 760 });

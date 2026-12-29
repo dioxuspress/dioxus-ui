@@ -4,24 +4,24 @@ use dioxus_shadcn::{Card, CardBody, CardTitle, Stack, StackAlign};
 #[component]
 pub fn StackCardsDemo() -> Element {
   rsx! {
-    div { class: "flex flex-wrap items-center gap-10 p-4",
+    div { class: "@container flex flex-wrap items-center gap-10 py-4 ps-1 pe-4 wrap-anywhere",
       Stack { align: StackAlign::Bottom, class: "w-56",
         Card { class: "bg-card shadow-sm",
-          CardBody { class: "p-4",
+          CardBody { class: "p-4 @max-[14rem]:p-2",
             CardTitle { class: "text-sm", "Notification 1" }
             p { class: "text-xs text-muted-foreground", "New comment on PR #42." }
           }
         }
         div { "aria-hidden": "true",
           Card { class: "bg-card shadow-sm",
-            CardBody { class: "p-4",
+            CardBody { class: "p-4 @max-[14rem]:p-2",
               CardTitle { class: "text-sm", "Notification 2" }
             }
           }
         }
         div { "aria-hidden": "true",
           Card { class: "bg-card shadow-sm",
-            CardBody { class: "p-4",
+            CardBody { class: "p-4 @max-[14rem]:p-2",
               CardTitle { class: "text-sm", "Notification 3" }
             }
           }

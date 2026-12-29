@@ -11,9 +11,9 @@ pub fn CheckboxBasicDemo(#[props(default)] zh: bool) -> Element {
   let some = items().iter().any(|item| *item);
 
   let (group, row) = if use_density() == UiDensity::Touch {
-    ("grid gap-4 py-1.5 ps-4", "flex min-h-8 items-center gap-2")
+    ("grid gap-4 py-1.5 ps-4 wrap-anywhere", "flex min-h-8 items-center gap-2")
   } else {
-    ("grid gap-3", "flex items-center gap-2")
+    ("grid gap-3 wrap-anywhere", "flex items-center gap-2")
   };
 
   rsx! {
@@ -34,7 +34,7 @@ pub fn CheckboxBasicDemo(#[props(default)] zh: bool) -> Element {
             checked: terms(),
             on_checked_change: move |checked| terms.set(checked),
           }
-          Label { r#for: "checkbox-basic-terms", if zh { "默认（中号）" } else { "Default (Md)" } }
+          Label { r#for: "checkbox-basic-terms", if zh { "中号 · 默认" } else { "Default (Md)" } }
         }
         div { class: row,
           Checkbox {

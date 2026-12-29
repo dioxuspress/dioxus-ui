@@ -65,5 +65,10 @@ count, render a paragraph with `role="status"` and `text-sm text-muted-foregroun
 Keep selection by row ID. If filtering hides selected rows, count them
 against the full dataset, as in the first example.
 
+In the release example the pagination buttons wrap as a group of
+separate actions. At large text sizes, Tab to the named table and
+use the horizontal arrow keys to reach the last column. The table
+scrolls inside `DataTableContainer`.
+
 `DataTableRow` changes color immediately when the system requests reduced
 motion or an ancestor sets `data-dxui-motion="off"`.

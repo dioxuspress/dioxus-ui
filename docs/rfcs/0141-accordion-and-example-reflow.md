@@ -69,3 +69,102 @@ Wasm and bundled JS at gzip level 9.
 Leaving Badge and Button enabled but unused cost 14 bytes in this
 fixture. Rendering both added 28,229 bytes with those same features.
 These numbers exclude CSS and the rest of the example code.
+
+## Additional widths found by the site check
+
+Run `checkExampleLayout` before `checkNavigation` in Chromium 149.
+After opening the Chinese Dialog page at 640 px with 200% body zoom,
+a later 320 px page lays out the word `notifications` at 172.59 px
+instead of 153.52 px. Both report a computed font size of 28 px.
+A fresh page with only the axe audit uses 153.52 px. Zoom alone
+reproduces the wider text. This is an observation on this machine.
+Use both sequences and keep the same width limit.
+
+The full check failed on Alert at 332 px, Label at 334, Radio Group
+at 328, Slider at 322 and Stack at 321 in English. Chinese also
+exposed the validation email on Input at 329 px. Include these cases
+in the reflow task. Allow long labels and addresses to break, give
+the pricing cards and alerts room for descriptions, and move slider
+tracks to separate rows when necessary. Keep overlay and stack
+effects visible. Check the preview boxes as well as the page.
+
+## Site results
+
+The new document check passed on the nine pages after the first
+round of changes. The preview check still failed on Chinese
+`checkbox_basic` at 216 px in 206 px. The label `默认（中号）`
+took 168 px in a 158 px slot. `中号 · 默认` uses 137 px on the same
+machine. The [navigation check](../quality-gates.md#ci-plan) now
+passes both sequences. It checks document width on all 102 component
+routes and preview width on the nine pages changed here.
+
+In Chrome 159 and WebKit 26.5, run the 14 changed examples at 23
+viewport widths from 320 to 1440 px, both languages and directions,
+and all three density choices where available. Use 100% to 200% root
+text in 25 point steps and repeat 200% with `0.12em` letter spacing
+and `0.16em` word spacing. Expand all the installation steps.
+All 23,184 samples per browser fit the page and preview widths
+(including repeated samples where density is fixed).
+
+A separate check of descendants flagged the expanded Touch targets
+inside Label and Radio Group and the line height of Alert titles.
+At 320 px all 144 hit points per browser reached the switch or
+radio controls. The nine titles kept visible overflow and sufficient
+space above the following text. Repeat at both 100% and 200% with
+extra spacing. For Accordion and Checkbox, tap the corners and
+center of a 44 px square with `data-dxui-motion="off"`. All 180
+trigger taps and 60 add-on taps per browser changed state. Check
+the open panels across a language switch and press ArrowRight with
+the release table focused. The date comes into view with the page
+still at horizontal offset zero.
+
+The nine pages passed contrast and axe checks in both languages
+across all 33 presets in Chromium. Browser automation covers keyboard,
+simulated touch and accessible names. Physical devices and screen
+readers still need a separate check.
+
+## Installation and CSS
+
+Run the [isolated apps](../quality-gates.md#ci-plan) in both modes.
+Repeat with the published 0.11.0 crate and CLI, taking both languages
+from the clipboard. All 24 published combinations opened under strict
+CSP and responded in Chromium and WebKit. Also compile the other
+eight changed examples from both clipboard modes with the local CLI.
+
+Compare the computed styles and geometry of the six Touch previews
+at 206 px with double text and at 700 px with regular text. Repeat
+in both directions, with and without forced colors. The local broad
+crate scan, scoped scan and source copy matched in Chromium. Dropping
+the main component from each scoped scan changed the result. The
+table gives CSS bytes at gzip level 9.
+
+| Example | Crate | Scoped | Copy |
+| --- | ---: | ---: | ---: |
+| Accordion FAQ | 19,138 | 3,993 | 3,969 |
+| Installation steps | 19,138 | 5,292 | 5,235 |
+| Bordered checks | 19,162 | 4,728 | 4,684 |
+| Release states | 19,085 | 5,396 | 6,785 |
+| Add-on cards | 19,167 | 5,331 | 5,254 |
+| Checkbox sizes | 19,059 | 4,475 | 4,411 |
+
+For the entire optimized site, CSS, JS and Wasm together grew from
+1,710,823 to 1,715,484 bytes at gzip level 9. The release example
+still copies several unused modules. See the
+[CLI measurements](../roadmap.md#next-candidate-for-m287).
+
+## Preview follow-up
+
+At 320 px and 200% root text, compare each `[data-site-example-preview]`
+scroll width with its client width. Flag a difference over 1 px.
+Chrome and WebKit both flagged Carousel (vertical), Collapsible,
+Countdown, Megamenu, Message, Mockup, Radial Progress and Typography
+in both languages, plus Empty search in Chinese. For example, the
+last Countdown value extends 39 px into the 57 px between the preview
+and the viewport edge. Inspect local scroll areas separately.
+
+Also check text controls outside tables where scroll height exceeds
+client height by over 3 px. Ten English previews and nine Chinese
+previews had at least one match. Check visible labels and focus
+outlines before treating matches as clipping. A visually hidden file
+input label and a button with visible overflow can both trigger
+this measurement.

@@ -87,6 +87,10 @@ clear of the indented items. Padding keeps the first and last targets
 inside a standalone page. Keep labels linked to stable IDs when changing
 the display language.
 
+The add-on cards use the title as the label and include both the price
+and the description in `aria-describedby`. At narrow widths, the
+description spans the card so it can use the space below the checkbox.
+
 Pair checkboxes with a visible label or accessible name. Keep checked state in
 application state so form and keyboard behavior remain predictable.
 

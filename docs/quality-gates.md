@@ -1260,8 +1260,18 @@ frame. Verify that focus returns to the opener unless it was explicitly
 moved outside the panel. Both standalone installation modes repeat the
 early close and check that no scroll lock remains.
 
-On DataTable it checks sort, selection, a filter with no results, page
-boundaries, hidden columns and view changes. The Table check verifies
+On Accordion, use Up to wrap to the last question and Enter to open
+it. Open the CSP card, expand all steps and switch to Chinese. All
+three examples should keep their open panels. Collapse all and open
+the second step with the keyboard. At 320 px and double text, inspect
+the open panels and both actions in LTR and RTL. The add-on cards on
+Checkbox must leave room for the description and include the price
+in each checkbox's accessible description.
+
+On DataTable the test checks sort, selection, a filter with no results,
+page boundaries, hidden columns and view changes. At double text size,
+use ArrowRight on the release table to reach the last visible column
+without scrolling the page sideways. The Table check verifies
 localized captions, distinct member buttons and access to the last
 column. It checks the release, invoice and member tables at 320 px
 before any manual scroll. The Empty check exercises all three actions
@@ -1269,6 +1279,7 @@ and verifies focus after each reset. To check the isolated installs, run
 
 ```bash
 demos=(
+  accordion_faq accordion_multiple accordion_bordered checkbox_cards checkbox_basic
   dialog_form dialog_scrollable dialog_share alert_dialog_confirm alert_dialog_input
   drawer_basic drawer_actions sheet_side sheet_filter
   data_table_users data_table_states table_invoices table_striped table_status
@@ -1276,6 +1287,16 @@ demos=(
 )
 npm run verify:example-installs -- --clipboard "${demos[@]}"
 npm run verify:example-installs -- --copy --clipboard "${demos[@]}"
+```
+
+For the [Accordion and reflow regression](rfcs/0141-accordion-and-example-reflow.md),
+also run the apps under strict CSP. The clipboard checks above cover
+compilation. These commands exercise the controls in the browser.
+
+```bash
+demos=(accordion_faq accordion_multiple accordion_bordered data_table_states checkbox_cards checkbox_basic)
+npm run verify:example-installs -- --run "${demos[@]}"
+npm run verify:example-installs -- --copy --run "${demos[@]}"
 ```
 
 Run `npm run verify:site-pages -- "$SITE_DIR"` on the actual Pages
@@ -1461,8 +1482,12 @@ npm run verify:site -- --pr
 The site check needs `dx` 0.7.12, the `wasm32-unknown-unknown` target and
 Playwright Chromium (`npx playwright install --with-deps chromium` on
 Linux). It runs the strict CSP and clipboard checks, search, home, Dialog
-and both languages at 320 and 375 px across the catalog. It also checks
-the [gallery](rfcs/0092-site-showcase.md), draft retention across theme
+and both languages at 320 and 375 px across the catalog. At 320 px,
+every component page and its title must also fit with the root font
+size set to 200%. Check the preview boxes separately on Accordion,
+Alert, Checkbox, Data Table, Input, Label, Radio Group, Slider and Stack.
+Content can escape a preview without widening the document. The test
+also checks the [gallery](rfcs/0092-site-showcase.md), draft retention across theme
 changes, one shared install choice and the Dialog trigger at 320 × 568.
 The PR sample runs the more expensive light and dark audits, example tabs
 and reference checks on home, Dialog, Data Table and the Dashboard block.

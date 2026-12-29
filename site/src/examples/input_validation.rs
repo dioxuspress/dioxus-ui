@@ -25,7 +25,7 @@ pub fn InputValidationDemo(#[props(default)] zh: bool) -> Element {
 
   rsx! {
     div {
-      class: "grid max-w-sm gap-2",
+      class: "grid max-w-sm gap-2 wrap-anywhere",
       oninput: move |event| validity.set(email_validity(&event)),
       Label { r#for: "input-validation-email", if zh { "工作邮箱" } else { "Work email" } }
       Input {

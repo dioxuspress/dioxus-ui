@@ -7,8 +7,8 @@ pub fn SliderBasicDemo() -> Element {
   let mut balance = use_signal(|| 50.0);
 
   rsx! {
-    div { class: "flex max-w-sm items-start gap-8",
-      div { class: "grid flex-1 gap-3",
+    div { class: "flex max-w-sm flex-wrap items-start gap-8 wrap-anywhere",
+      div { class: "grid grow basis-40 gap-3",
         Label { id: "slider-basic-volume", "Volume: {volume}" }
         Slider {
           "aria-labelledby": "slider-basic-volume",

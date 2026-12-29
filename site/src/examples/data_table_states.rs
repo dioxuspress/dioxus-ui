@@ -73,7 +73,10 @@ pub fn DataTableStatesDemo(#[props(default)] zh: bool) -> Element {
         } else if mode() == "empty" {
           DataTableEmpty { span { role: "status", if zh { "暂无发布记录" } else { "No releases yet" } } }
         } else {
-          table { class: "w-full text-sm whitespace-nowrap max-sm:[&_:is(th,td)]:px-1",
+          table {
+            "aria-label": if zh { "发布记录" } else { "Releases" },
+            tabindex: "0",
+            class: "w-full text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:-outline-offset-2 max-sm:[&_:is(th,td)]:px-1",
             thead {
               tr {
                 DataTableHeaderCell { if zh { "版本" } else { "Version" } }
@@ -104,7 +107,7 @@ pub fn DataTableStatesDemo(#[props(default)] zh: bool) -> Element {
           p { class: "text-sm text-muted-foreground", role: "status",
             if zh { "第 {page} 页，共 {page_count} 页" } else { "Page {page} of {page_count}" }
           }
-          div { class: "flex gap-2",
+          div { class: "flex flex-wrap gap-2",
             Button {
               size: ButtonSize::Sm,
               variant: ButtonVariant::Outline,

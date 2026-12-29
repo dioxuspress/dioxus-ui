@@ -1354,6 +1354,9 @@
   .basis-36 {
     flex-basis: calc(var(--spacing) * 36);
   }
+  .basis-40 {
+    flex-basis: calc(var(--spacing) * 40);
+  }
   .basis-52 {
     flex-basis: calc(var(--spacing) * 52);
   }
@@ -1575,6 +1578,9 @@
   }
   .grid-cols-\[8rem_1rem_minmax\(0\,1fr\)\] {
     grid-template-columns: 8rem 1rem minmax(0,1fr);
+  }
+  .grid-cols-\[auto_1fr\] {
+    grid-template-columns: auto 1fr;
   }
   .grid-cols-\[auto_1fr_auto\] {
     grid-template-columns: auto 1fr auto;
@@ -2849,6 +2855,9 @@
   .pe-3 {
     padding-inline-end: calc(var(--spacing) * 3);
   }
+  .pe-4 {
+    padding-inline-end: calc(var(--spacing) * 4);
+  }
   .pe-8 {
     padding-inline-end: calc(var(--spacing) * 8);
   }
@@ -3817,6 +3826,10 @@
     content: var(--tw-content);
     margin-inline-start: auto;
   }
+  .after\:me-1::after {
+    content: var(--tw-content);
+    margin-inline-end: var(--spacing);
+  }
   .after\:size-1\.5::after {
     content: var(--tw-content);
     width: calc(var(--spacing) * 1.5);
@@ -3887,10 +3900,20 @@
     border-right-style: var(--tw-border-style);
     border-right-width: 1px;
   }
+  .after\:border-r-2::after {
+    content: var(--tw-content);
+    border-right-style: var(--tw-border-style);
+    border-right-width: 2px;
+  }
   .after\:border-b::after {
     content: var(--tw-content);
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 1px;
+  }
+  .after\:border-b-2::after {
+    content: var(--tw-content);
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 2px;
   }
   .after\:bg-border::after {
     content: var(--tw-content);
@@ -5108,6 +5131,31 @@
       flex-basis: 100%;
     }
   }
+  @container (width < 14rem) {
+    .\@max-\[14rem\]\:flex-col {
+      flex-direction: column;
+    }
+    .\@max-\[14rem\]\:gap-x-2 {
+      column-gap: calc(var(--spacing) * 2);
+    }
+    .\@max-\[14rem\]\:p-2 {
+      padding: calc(var(--spacing) * 2);
+    }
+    .\@max-\[14rem\]\:px-2 {
+      padding-inline: calc(var(--spacing) * 2);
+    }
+  }
+  @container (width < 12rem) {
+    .\@max-\[12rem\]\:col-span-full {
+      grid-column: 1 / -1;
+    }
+    .\@max-\[12rem\]\:row-start-1 {
+      grid-row-start: 1;
+    }
+    .\@max-\[12rem\]\:justify-self-end {
+      justify-self: flex-end;
+    }
+  }
   @container (width >= 11em) {
     .\@\[11em\]\:absolute {
       position: absolute;
@@ -5392,9 +5440,20 @@
     }
   }
   @container (width >= 12rem) {
+    .\@\[12rem\]\:col-start-2 {
+      grid-column-start: 2;
+    }
     .\@\[12rem\]\:text-2xl {
       font-size: var(--text-2xl);
       line-height: var(--tw-leading, var(--text-2xl--line-height));
+    }
+  }
+  @container (width >= 22rem) {
+    .\@\[22rem\]\:col-start-3 {
+      grid-column-start: 3;
+    }
+    .\@\[22rem\]\:justify-self-end {
+      justify-self: flex-end;
     }
   }
   @container card (width >= 24rem) {
@@ -5982,6 +6041,11 @@
   }
   .has-\[\>\[data-avatar-fallback\]\]\:\[\&\>\[data-avatar-image\=failed\]\]\:hidden:has( > [data-avatar-fallback]) > [data-avatar-image=failed] {
     display: none;
+  }
+  @container (width < 14rem) {
+    .\@max-\[14rem\]\:\[\&\>\[role\=alert\]\]\:px-2 > [role=alert] {
+      padding-inline: calc(var(--spacing) * 2);
+    }
   }
   .\[\&\>button\]\:justify-self-center > button {
     justify-self: center;
