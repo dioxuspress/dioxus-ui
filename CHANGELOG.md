@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Switch uses a more distinct off track and the primary foreground
+  for the checked thumb. Keyboard focus and both thumb positions stay
+  visible in forced colors. The inset scales with text. All four class
+  helpers change output. Refresh `switch.rs` and rebuild Tailwind.
 - Separator uses the system text color in forced colors. Decorative
   lines omit `aria-orientation`. The `separator_class` output changes.
   Refresh `separator.rs` in source copies and rebuild Tailwind.

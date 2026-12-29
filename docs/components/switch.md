@@ -48,15 +48,22 @@ Other attributes, such as `id`, `name`, `aria-label`, and
 
 ## Accessibility Notes
 
+The development version uses `muted-foreground` for the off track and
+`primary-foreground` for the on thumb. Override `--dxui-track` and
+`--dxui-thumb` on the switch. In forced colors the thumb uses
+`ButtonText` and keyboard focus draws a separate outline. Refresh
+`switch.rs` in existing copies and rebuild Tailwind.
+
 In the development version, the thumb travels for 200 ms while
 `aria-checked` changes immediately. Customize `--dxui-duration` and
 `--dxui-ease` on the parent. An ancestor with `data-dxui-motion="off"`
 or a system request for reduced motion snaps the thumb to its final edge.
 
 The development version moves the checked thumb to the inline end in
-both directions. The three tracks stay 36 × 20, 44 × 24 and 52 × 28 CSS
-px in every density. Leave room around the track for its centered 44 px
-Touch target. A 52 px column fits all three sizes. Center each switch
+both directions. At a 16 px root font size the three tracks measure
+36 × 20, 44 × 24 and 52 × 28 CSS px in every density. Leave room around
+the track for its centered 44 px Touch target. A 52 px column fits
+all three sizes. Center each switch
 in a row at least 32 px tall with a 12 px gap between rows. The
 settings example links each switch to its description and excludes
 required security alerts from the optional count.

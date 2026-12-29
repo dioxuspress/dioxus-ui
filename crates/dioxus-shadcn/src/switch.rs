@@ -44,24 +44,19 @@ impl SwitchSize {
   }
 }
 
-const SWITCH_BASE_CLASS: &str = "inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-[background-color] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] focus-visible:ring-offset-[length:var(--dxui-offset,0px)] focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
-const SWITCH_CORE_CLASS: &str = "inline-flex shrink-0 items-center rounded-full border-2 border-transparent transition-[background-color] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] focus-visible:ring-offset-[length:var(--dxui-offset,0px)] focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
-const SWITCH_THUMB_BASE_CLASS: &str = "pointer-events-none block h-5 w-5 rounded-full bg-background data-[state=checked]:bg-[color:var(--dxui-thumb,var(--background))] shadow transition-[translate] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none in-[:disabled]:transition-none";
-const SWITCH_THUMB_CORE_CLASS: &str = "pointer-events-none block rounded-full bg-background data-[state=checked]:bg-[color:var(--dxui-thumb,var(--background))] shadow transition-[translate] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none in-[:disabled]:transition-none";
+const SWITCH_CORE_CLASS: &str = "inline-flex shrink-0 items-center rounded-full border-[0.125rem] border-transparent transition-[background-color] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] focus-visible:ring-offset-[length:var(--dxui-offset,2px)] focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50";
+const SWITCH_THUMB_CORE_CLASS: &str = "pointer-events-none block rounded-full forced-colors:[background-color:ButtonText] shadow transition-[translate] duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none in-[:disabled]:transition-none";
 
 /// Classes for the track: base classes, the primary fill when `checked`, then `class`
 /// merged over them.
 pub fn switch_class(checked: bool, class: &str) -> String {
-  let checked_class =
-    if checked { "bg-primary" } else { "bg-[color:var(--dxui-track,var(--input))]" };
-
-  merge_classes(classes([Some(SWITCH_BASE_CLASS), Some(checked_class)]), class)
+  switch_sized_class(checked, SwitchSize::Md, class)
 }
 
 /// Classes for the track with an explicit [`SwitchSize`].
 pub fn switch_sized_class(checked: bool, size: SwitchSize, class: &str) -> String {
   let checked_class =
-    if checked { "bg-primary" } else { "bg-[color:var(--dxui-track,var(--input))]" };
+    if checked { "bg-primary" } else { "bg-[color:var(--dxui-track,var(--muted-foreground))]" };
 
   merge_classes(
     classes([Some(SWITCH_CORE_CLASS), Some(size.track_class()), Some(checked_class)]),
@@ -71,17 +66,18 @@ pub fn switch_sized_class(checked: bool, size: SwitchSize, class: &str) -> Strin
 
 /// Classes for the thumb, moved to the end of the track when `checked`.
 pub fn switch_thumb_class(checked: bool) -> String {
-  let checked_class =
-    if checked { SwitchSize::Md.thumb_checked_translate() } else { "translate-x-0" };
-
-  classes([Some(SWITCH_THUMB_BASE_CLASS), Some(checked_class)])
+  switch_thumb_sized_class(checked, SwitchSize::Md)
 }
 
 /// Classes for the thumb with an explicit [`SwitchSize`].
 pub fn switch_thumb_sized_class(checked: bool, size: SwitchSize) -> String {
-  let checked_class = if checked { size.thumb_checked_translate() } else { "translate-x-0" };
+  let (fill, travel) = if checked {
+    ("bg-[color:var(--dxui-thumb,var(--primary-foreground))]", size.thumb_checked_translate())
+  } else {
+    ("bg-background", "translate-x-0")
+  };
 
-  classes([Some(SWITCH_THUMB_CORE_CLASS), Some(size.thumb_class()), Some(checked_class)])
+  classes([Some(SWITCH_THUMB_CORE_CLASS), Some(size.thumb_class()), Some(fill), Some(travel)])
 }
 
 /// Renders `data-state` for `data-[state=checked]:` style variants.
@@ -103,16 +99,8 @@ pub fn Switch(
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
 ) -> Element {
   let merged_user = with_density(density_hit_area_class(use_density()), &class);
-  let class = if size == SwitchSize::Md {
-    switch_class(checked, &merged_user)
-  } else {
-    switch_sized_class(checked, size, &merged_user)
-  };
-  let thumb_class = if size == SwitchSize::Md {
-    switch_thumb_class(checked)
-  } else {
-    switch_thumb_sized_class(checked, size)
-  };
+  let class = switch_sized_class(checked, size, &merged_user);
+  let thumb_class = switch_thumb_sized_class(checked, size);
   let state = switch_state(checked);
 
   rsx! {
@@ -145,13 +133,33 @@ mod tests {
   fn switch_class_reflects_checked_state() {
     let actual = switch_class(true, "data-demo");
 
-    assert!(actual.contains(SWITCH_BASE_CLASS));
+    assert_eq!(actual, switch_sized_class(true, SwitchSize::Md, "data-demo"));
     assert!(actual.contains("bg-primary"));
     assert!(actual.ends_with("data-demo"));
   }
 
   #[test]
+  fn switch_classes_preserve_contrast_and_track_overrides() {
+    for size in [SwitchSize::Sm, SwitchSize::Md, SwitchSize::Lg] {
+      let track = switch_sized_class(false, size, "");
+      assert!(track.contains("focus-visible:outline-hidden"));
+      assert!(track.contains("var(--dxui-track,var(--muted-foreground))"));
+      let custom = switch_sized_class(false, size, "bg-secondary border-0");
+      assert!(!custom.contains("--dxui-track"));
+      assert!(!custom.contains("0.125rem"));
+      for checked in [false, true] {
+        let thumb = switch_thumb_sized_class(checked, size);
+        assert!(thumb.contains("forced-colors:[background-color:ButtonText]"));
+        if checked {
+          assert!(thumb.contains("var(--dxui-thumb,var(--primary-foreground))"));
+        }
+      }
+    }
+  }
+
+  #[test]
   fn switch_thumb_class_reflects_checked_state() {
+    assert_eq!(switch_thumb_class(true), switch_thumb_sized_class(true, SwitchSize::Md));
     assert!(switch_thumb_class(true).contains("translate-x-5"));
     assert!(switch_thumb_class(false).contains("translate-x-0"));
   }

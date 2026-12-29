@@ -101,7 +101,9 @@ Toggle a delivery option, cancel a save, then confirm and reset another
 edit. Check the summary, status, keyboard focus and narrow layout.
 The check exercises the six raised components, including class overrides,
 disabled and busy actions, pressed depth, the invalid ring, preset text
-contrast and Switch thumb contrast. `npm run verify:scoped-css` compares
+contrast and Switch thumb contrast. The [Switch checks](rfcs/0135-switch.md)
+cover both plain and raised controls, keyboard focus in forced colors
+and thumb alignment at double text. `npm run verify:scoped-css` compares
 the default, raised and legacy stylesheet paths and checks that a Button
 build omits the Dialog shadow.
 
