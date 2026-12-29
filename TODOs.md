@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M288).
-- Next: No active tasks remain in M288. See the
-  [M289 candidate](docs/roadmap.md#next-candidate-for-m289).
+- Active plan: 0 of 2 tasks complete (M289).
+- Next: M289.1
+- Previous plan: 2 of 2 tasks complete (M288).
 - Previous plan: 3 of 3 tasks complete (M287).
 - Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
@@ -75,6 +75,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M289 Megamenu navigation
+
+Follow [RFC 0144](docs/rfcs/0144-megamenu-navigation.md) from
+`9dc6bdbc` and the [completion criteria](#completion-criteria).
+
+- TODO M289.1 Keep the navigation panel within its host and restore focus.
+  - Check the disclosure, SSR, RTL, text wrapping, motion, keyboard and source copies.
+- TODO M289.2 Localize the eight links and fit the open panel in the preview.
+  - Verify both languages, keyboard and touch, all presets, both install modes and page widths.
 
 ### M288 Countdown and Collapsible
 
