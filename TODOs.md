@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M295).
-- Next: M295.1
+- Active plan: 1 of 2 tasks complete (M295).
+- Next: M295.2
 - Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
 - Previous plan: 2 of 2 tasks complete (M292).
@@ -87,8 +87,12 @@
 Follow [RFC 0150](docs/rfcs/0150-button-label-reflow.md) from
 `5737652f` and the [completion criteria](#completion-criteria).
 
-- TODO M295.1 Keep Sonner messages and actions reachable in narrow viewports.
+- DONE M295.1 Keep Sonner messages and actions reachable in narrow viewports.
   - Check wrapping, scrolling, timer behavior, overrides and template parity.
+  - DONE (`25a135b1`). All six isolated Sonner tests, template
+    parity, generated fixture, `npm run verify`, scoped CSS, class
+    merging, motion, hydration and strict CSP passed. Both browsers
+    passed 96 notification states and a long identifier. See RFC 0150.
 - TODO M295.2 Fit long actions and open panels and localize both Sonner examples.
   - Verify density, text bounds, keyboard paths, 0.11.0 installs and optimized Pages.
 
