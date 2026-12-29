@@ -5,10 +5,10 @@
 
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Accordion, AccordionContent, AccordionItem, AccordionTrigger, CodeTabs, CodeTabsContent,
-  CodeTabsList, CodeTabsTrigger, Dialog, DialogClose, DialogContent, DialogOverlay, DialogTitle,
-  DialogTrigger, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsContent,
-  TabsList, TabsTrigger,
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Avatar, AvatarFallback,
+  AvatarImage, CodeTabs, CodeTabsContent, CodeTabsList, CodeTabsTrigger, Dialog, DialogClose,
+  DialogContent, DialogOverlay, DialogTitle, DialogTrigger, Select, SelectContent, SelectItem,
+  SelectTrigger, SelectValue, Tabs, TabsContent, TabsList, TabsTrigger,
 };
 
 fn main() {
@@ -37,6 +37,7 @@ fn App() -> Element {
       }
     }
     LocalizedGroups {}
+    Profile {}
     Dialog {
       DialogTrigger { "Edit" }
       DialogOverlay {}
@@ -45,6 +46,23 @@ fn App() -> Element {
         DialogClose { "Cancel" }
       }
     }
+  }
+}
+
+#[component]
+fn Profile() -> Element {
+  let mut available = use_signal(|| false);
+  let src = if available() {
+    "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='40'/%3E"
+  } else {
+    "data:image/png;base64,AA=="
+  };
+  rsx! {
+    Avatar {
+      AvatarImage { src, alt: "Ada Lee" }
+      AvatarFallback { "AL" }
+    }
+    button { id: "replace", onclick: move |_| available.toggle(), "Replace photo" }
   }
 }
 

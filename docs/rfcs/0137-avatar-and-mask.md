@@ -32,3 +32,21 @@ Use the site language in all five previews and clipboard entry points.
 Keep the recipes useful with the published 0.11.0 APIs and describe
 the limits of that release. Check contrast, strict CSP, source copies,
 scoped CSS and the optimized Pages build. Repeat the [width survey](../roadmap.md#recheck-at-double-text-size).
+
+## Avatar results
+
+The SSR test initially lacked both markers. With only load and
+error handlers the hydration fixture still reported an active
+image after an invalid inline PNG. Dioxus 0.7.10 leaves the
+`data-node-hydration` marker on server nodes. On Web mount, select
+the same source again on those nodes to get a fresh result. This
+can retry an uncached request. Client-created images skip that step.
+No script dependency or new Cargo feature is needed.
+
+`npm run verify:fullstack-hydration` and the same fixture in WebKit
+passed the first failure, replacement and second failure. In the
+Web site, Chrome 159 and WebKit 26.5 each loaded, failed, recovered,
+failed and recovered again in both directions. The visible part
+always occupied the same 40 px square. The accessibility snapshot
+contained only the image name or only the initials. Removing the
+fallback before another error kept the native image name available.

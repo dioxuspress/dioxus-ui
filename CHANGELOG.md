@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Avatar shows its fallback after an image error and restores a new
+  photo on load. Put both parts directly inside the frame. A hydrated
+  image reselects its source once to catch early errors. This can
+  retry an uncached request. Refresh `avatar.rs` and rebuild Tailwind.
 - Aura no longer adds scrollable space around its child. The two
   tone helpers and `AuraSize::class` return different utilities.
   Accent now pairs with primary. Refresh `aura.rs` in source copies

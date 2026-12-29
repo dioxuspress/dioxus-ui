@@ -123,7 +123,7 @@ pub fn Avatar(
 
   rsx! {
     span {
-      class,
+      class: "{class} has-[>[data-avatar-image=active]]:[&>[data-avatar-fallback]]:hidden has-[>[data-avatar-fallback]]:[&>[data-avatar-image=failed]]:hidden",
       {children}
     }
   }
@@ -137,12 +137,29 @@ pub fn AvatarImage(
   #[props(default)] class: String,
 ) -> Element {
   let class = avatar_image_class(&class);
+  let mut failed = use_signal(|| false);
 
   rsx! {
     img {
       class,
       src,
       alt,
+      "data-avatar-image": if failed() { "failed" } else { "active" },
+      // An SSR image can finish before Dioxus attaches its listeners.
+      // Re-select the source once on hydration, leaving client mounts alone.
+      onmounted: move |_event| {
+        web! {
+          use dioxus::web::WebEventExt;
+          if let Some(img) = _event.data().try_as_web_event()
+            && img.has_attribute("data-node-hydration")
+            && let Some(url) = img.get_attribute("src")
+          {
+            let _ = img.set_attribute("src", &url);
+          }
+        }
+      },
+      onerror: move |_| failed.set(true),
+      onload: move |_| failed.set(false),
     }
   }
 }
@@ -167,6 +184,7 @@ pub fn AvatarFallback(#[props(default)] class: String, children: Element) -> Ele
   rsx! {
     span {
       class,
+      "data-avatar-fallback": "",
       {children}
     }
   }

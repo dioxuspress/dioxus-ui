@@ -92,6 +92,15 @@ async function checkHydratedPage(browser) {
     }
 
     assert.deepEqual(await page.evaluate(localizedPairs), pairs);
+    // The first error can precede hydration. A new source must still load.
+    const photo = page.locator('img[alt="Ada Lee"]');
+    assert.ok(html.includes("data:image/png;base64,AA=="));
+    assert.equal(await photo.getAttribute("data-avatar-image"), "failed", "Recover a pre-hydration error");
+    await page.locator("#replace").click();
+    await page.waitForSelector('img[data-avatar-image="active"]', { timeout: 5000 });
+    await photo.evaluate((img) => img.decode());
+    await page.locator("#replace").click();
+    await page.waitForSelector('img[data-avatar-image="failed"]', { state: "attached", timeout: 5000 });
     const dialog = page.locator("#" + dialogId);
     const edit = page.locator('[aria-controls="' + dialogId + '"]');
     assert.equal(await dialog.evaluate((node) => node.hidden && node.inert), true);

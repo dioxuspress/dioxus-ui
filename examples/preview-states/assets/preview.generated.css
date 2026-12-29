@@ -2176,6 +2176,9 @@
   .object-cover {
     object-fit: cover;
   }
+  .object-top {
+    object-position: top;
+  }
   .p-0 {
     padding: 0px;
   }
@@ -4303,6 +4306,12 @@
   }
   .\[\&\>\*\:nth-child\(n\+4\)\]\:opacity-0 > :nth-child(n+4) {
     opacity: 0%;
+  }
+  .has-\[\>\[data-avatar-image\=active\]\]\:\[\&\>\[data-avatar-fallback\]\]\:hidden:has( > [data-avatar-image=active]) > [data-avatar-fallback] {
+    display: none;
+  }
+  .has-\[\>\[data-avatar-fallback\]\]\:\[\&\>\[data-avatar-image\=failed\]\]\:hidden:has( > [data-avatar-fallback]) > [data-avatar-image=failed] {
+    display: none;
   }
   .\[\&\>button\:not\(\:first-child\)\]\:rounded-s-none > button:not(:first-child) {
     border-start-start-radius: 0;

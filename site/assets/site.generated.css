@@ -2578,6 +2578,9 @@
   .object-cover {
     object-fit: cover;
   }
+  .object-top {
+    object-position: top;
+  }
   .p-0 {
     padding: 0px;
   }
@@ -5836,6 +5839,12 @@
   }
   .\[\&\>\*\>\[aria-hidden\]\]\:inset-0 > * > [aria-hidden] {
     inset: 0px;
+  }
+  .has-\[\>\[data-avatar-image\=active\]\]\:\[\&\>\[data-avatar-fallback\]\]\:hidden:has( > [data-avatar-image=active]) > [data-avatar-fallback] {
+    display: none;
+  }
+  .has-\[\>\[data-avatar-fallback\]\]\:\[\&\>\[data-avatar-image\=failed\]\]\:hidden:has( > [data-avatar-fallback]) > [data-avatar-image=failed] {
+    display: none;
   }
   .\[\&\>button\]\:justify-self-center > button {
     justify-self: center;

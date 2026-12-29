@@ -724,7 +724,9 @@ browser can load the preview.
 `npm run verify:fullstack-hydration` serves `examples/fullstack-hydration`
 with `dx serve` and runs in the release gate. It checks localized Tabs,
 CodeTabs and Accordion trigger and panel IDs in the original HTML, after
-hydration and after reordering. It also fails when three requests
+hydration and after reordering. It checks an Avatar image that fails
+before hydration, then loads and fails again on source changes.
+It also fails when three requests
 write different element ids, or when, after hydration, ArrowRight does not
 move focus between tabs or the Select list does not open under its trigger
 ([RFC 0075](rfcs/0075-render-scoped-element-ids.md)). It needs the

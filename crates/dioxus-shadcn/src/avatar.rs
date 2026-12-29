@@ -120,7 +120,7 @@ pub fn Avatar(
 
   rsx! {
     span {
-      class,
+      class: "{class} has-[>[data-avatar-image=active]]:[&>[data-avatar-fallback]]:hidden has-[>[data-avatar-fallback]]:[&>[data-avatar-image=failed]]:hidden",
       {children}
     }
   }
@@ -134,12 +134,29 @@ pub fn AvatarImage(
   #[props(default)] class: String,
 ) -> Element {
   let class = avatar_image_class(&class);
+  let mut failed = use_signal(|| false);
 
   rsx! {
     img {
       class,
       src,
       alt,
+      "data-avatar-image": if failed() { "failed" } else { "active" },
+      // An SSR image can finish before Dioxus attaches its listeners.
+      // Re-select the source once on hydration, leaving client mounts alone.
+      onmounted: move |_event| {
+        web! {
+          use dioxus::web::WebEventExt;
+          if let Some(img) = _event.data().try_as_web_event()
+            && img.has_attribute("data-node-hydration")
+            && let Some(url) = img.get_attribute("src")
+          {
+            let _ = img.set_attribute("src", &url);
+          }
+        }
+      },
+      onerror: move |_| failed.set(true),
+      onload: move |_| failed.set(false),
     }
   }
 }
@@ -164,6 +181,7 @@ pub fn AvatarFallback(#[props(default)] class: String, children: Element) -> Ele
   rsx! {
     span {
       class,
+      "data-avatar-fallback": "",
       {children}
     }
   }
@@ -203,6 +221,20 @@ mod tests {
       "flex h-full w-full items-center justify-center rounded-full text-sm font-medium text-foreground bg-blue-100"
     );
     assert!(actual.ends_with("bg-blue-100"));
+  }
+
+  #[test]
+  fn avatar_image_and_fallback_share_a_frame() {
+    let html = dioxus_ssr::render_element(rsx! {
+      Avatar { class: "size-12",
+        AvatarImage { src: "/ada.jpg", alt: "Ada Lee", class: "object-top" }
+        AvatarFallback { "AL" }
+      }
+    });
+    assert!(html.contains("data-avatar-image=\"active\""), "{html}");
+    assert!(html.contains("data-avatar-fallback"), "{html}");
+    assert!(html.contains("alt=\"Ada Lee\"") && html.contains("object-top"), "{html}");
+    assert!(html.contains("size-12") && html.contains(">AL</span>"), "{html}");
   }
 
   #[test]
