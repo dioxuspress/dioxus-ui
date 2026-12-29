@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M285).
-- Next: M285.2
+- Active plan: 2 of 2 tasks complete (M285).
+- Next: No active tasks remain in M285. See the
+  [M286 candidate](docs/roadmap.md#next-candidate-for-m286).
 - Previous plan: 2 of 2 tasks complete (M284).
 - Previous plan: 3 of 3 tasks complete (M283).
 - Previous plan: 3 of 3 tasks complete (M282).
@@ -82,8 +83,13 @@ Follow [RFC 0140](docs/rfcs/0140-swap-and-text-rotate.md) from
   - DONE (`0a68b61f`). All 736 workspace tests, generated fixtures,
     motion, controls, hydration, strict CSP, scoped CSS and `npm run verify`
     passed. See RFC 0140 for touch and delivery results.
-- TODO M285.2 Make both motion examples usable in English and Chinese.
+- DONE M285.2 Make both motion examples usable in English and Chinese.
   - Check state, motion controls, scoped CSS, both installs and optimized Pages.
+  - DONE (`7607bbf0`). Chrome and WebKit each passed 3,312 layouts.
+    Four local and eight published 0.11.0 installs passed under strict CSP.
+    Optimized Pages passed 117 routes, 182 examples and 33 presets on
+    seven pages. Both browsers passed navigation after waiting for native
+    PageDown to settle. See RFC 0140 for sizes and motion limits.
 
 ### M284 Item and Kbd
 
