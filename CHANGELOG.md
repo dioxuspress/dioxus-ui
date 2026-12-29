@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Accordion wraps long words, follows text direction and motion settings,
+  and keeps keyboard focus visible in forced colors. Shared arrow key
+  navigation leaves input method composition alone. Review alignment
+  overrides, refresh `accordion.rs` and `roving_group.rs` in source
+  copies and rebuild Tailwind.
 - Swap keeps a square Touch target and shows keyboard focus in forced
   colors. Swap and Text Rotate wrap long labels within the available
   width. Review fixed heights and use `max-w-none wrap-normal` for the

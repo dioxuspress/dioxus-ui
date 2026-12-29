@@ -2326,6 +2326,14 @@ async function runBrowserAssertions() {
     await expect(accordion).toHaveAttribute("data-value", "none");
     await expect(accordionRegion("Shipping")).toBeHidden();
     await accordionTrigger("Shipping").focus();
+    for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+      const unhandled = await accordionTrigger("Shipping").evaluate((button, init) =>
+        button.dispatchEvent(new KeyboardEvent("keydown", {
+          key: "ArrowDown", bubbles: true, cancelable: true, ...init,
+        })), composing);
+      expect(unhandled).toBe(true);
+      await expect(accordionTrigger("Shipping")).toBeFocused();
+    }
     await page.keyboard.press("ArrowDown");
     await expect(accordionTrigger("Warranty")).toBeFocused();
     // Focus moves without toggling.

@@ -69,6 +69,7 @@ export async function run(dioxus) {
     return key;
   };
   const onKeyDown = (event) => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     if (!items().includes(event.target)) return;
     const next = step(event.target, visualKey(event.key));

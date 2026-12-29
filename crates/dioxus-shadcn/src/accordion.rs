@@ -11,8 +11,9 @@ use crate::root_state::use_root_context;
 use crate::roving_group::{group_part_id, use_roving_group};
 
 const ACCORDION_ITEM_BASE_CLASS: &str = "border-b border-border";
-const ACCORDION_TRIGGER_BASE_CLASS: &str = "flex w-full items-center justify-between py-4 text-left text-sm font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const ACCORDION_CONTENT_BASE_CLASS: &str = "overflow-hidden pb-4 text-sm text-muted-foreground";
+const ACCORDION_TRIGGER_BASE_CLASS: &str = "flex w-full items-center justify-between py-4 text-start text-sm font-medium wrap-anywhere text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] disabled:pointer-events-none disabled:opacity-50";
+const ACCORDION_CONTENT_BASE_CLASS: &str =
+  "overflow-hidden pb-4 text-sm wrap-anywhere text-muted-foreground";
 
 /// Classes for an item: its bottom border, with `class` merged over it.
 pub fn accordion_item_class(class: &str) -> String {
@@ -307,6 +308,21 @@ mod tests {
 
     assert!(html.starts_with("<p>before</p>") && html.ends_with("<p>after</p>"), "{html}");
     assert!(!html.contains("Shipping") && !html.contains("Returns"), "{html}");
+  }
+
+  #[test]
+  fn triggers_and_panels_wrap_long_words_unless_overridden() {
+    let trigger = accordion_trigger_class("");
+    assert!(trigger.contains("text-start"));
+    assert!(trigger.contains("focus-visible:outline-hidden"));
+    assert!(trigger.contains("motion-reduce:transition-none"));
+    assert!(trigger.contains("in-[[data-dxui-motion=off]]:transition-none"));
+    assert!(trigger.contains("wrap-anywhere"));
+    assert!(accordion_content_class("").contains("wrap-anywhere"));
+
+    let custom = accordion_trigger_class(concat!("text-", "left wrap-normal"));
+    assert!(!custom.contains("text-start") && !custom.contains("wrap-anywhere"));
+    assert!(!accordion_content_class("wrap-normal").contains("wrap-anywhere"));
   }
 
   #[test]

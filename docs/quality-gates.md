@@ -666,10 +666,11 @@ composition, nested keyboard entry, hover over a nested link, opening
 and closing delays, Escape, outside presses and focus-out dismissal. Real
 Tabs, Radio Group, and Toggle Group components: one Tab stop, arrow movement
 past disabled items, selection following focus in Tabs and Radio Group, and
-Tabs trigger and panel id links; and a real Accordion: toggle reporting, Up
-and Down trigger movement with every trigger a Tab stop, and trigger and
-region id links; Tooltip hover delay, content hover, keyboard focus
-opening, press closing, and `aria-describedby`; and Hover Card open and close
+Tabs trigger and panel id links. Accordion checks cover toggle reporting,
+Up and Down movement with every enabled trigger in the Tab order,
+input method composition and trigger and region ID links. The tests
+also cover Tooltip hover delay, content hover, keyboard focus opening,
+press closing and `aria-describedby`, plus Hover Card open and close
 delays, custom link placement, card hover and focus, Escape from
 a nested link, a single close request on Tab or scripted focus
 transfer and presses that keep it open; and Command

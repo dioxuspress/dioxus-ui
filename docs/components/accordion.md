@@ -69,6 +69,13 @@ rsx! {
 
 The Web renderer is covered by `npm run verify:runtime-interactions`.
 
+In the development build, long words wrap in both the trigger and
+the panel. The trigger aligns with the start of the line and keeps
+a visible keyboard outline in forced colors. Its color transition
+respects reduced motion and `data-dxui-motion="off"`. Navigation
+keys stay with the input method during composition. For 0.11.0,
+use `class: "wrap-anywhere"` on the root to let long words wrap.
+
 ## Accessibility Notes
 
 Each trigger is a `button` with `aria-expanded`, wrapped in an `h3`. Content
