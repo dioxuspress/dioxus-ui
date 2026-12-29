@@ -750,10 +750,6 @@
     width: calc(var(--spacing) * 20);
     height: calc(var(--spacing) * 20);
   }
-  .size-28 {
-    width: calc(var(--spacing) * 28);
-    height: calc(var(--spacing) * 28);
-  }
   .size-\[40px\] {
     width: 40px;
     height: 40px;
@@ -897,6 +893,9 @@
   }
   .h-dvh {
     height: 100dvh;
+  }
+  .h-fit {
+    height: fit-content;
   }
   .h-full {
     height: 100%;
@@ -1240,6 +1239,9 @@
   .max-w-\[36rem\] {
     max-width: 36rem;
   }
+  .max-w-\[60\%\] {
+    max-width: 60%;
+  }
   .max-w-\[85vw\] {
     max-width: 85vw;
   }
@@ -1269,6 +1271,9 @@
   }
   .min-w-0 {
     min-width: 0px;
+  }
+  .min-w-1\/2 {
+    min-width: calc(1 / 2 * 100%);
   }
   .min-w-7 {
     min-width: calc(var(--spacing) * 7);

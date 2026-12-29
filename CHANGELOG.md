@@ -33,6 +33,13 @@ for commit messages.
 
 ### Fixed
 
+- Mockup wraps addresses and fits the phone to narrow frames.
+  Terminal lines scroll with their highlight and the terminal
+  takes keyboard focus. Radial Progress fits a square ring to
+  the available width and honors both motion opt-outs. Long
+  words and inline code wrap in Typography. Class helper output
+  changes, including `RadialProgressSize::class`. Refresh the
+  affected source copies and rebuild Tailwind.
 - Chat leaves Enter to the IME during composition, preserves line
   breaks and wraps the composer and attachments in narrow panels.
   Refresh `blocks/chat.rs` and rebuild Tailwind in existing copies.

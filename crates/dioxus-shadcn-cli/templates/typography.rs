@@ -3,7 +3,7 @@
 use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
-const TYPOGRAPHY_PROSE_BASE_CLASS: &str = "max-w-none text-foreground";
+const TYPOGRAPHY_PROSE_BASE_CLASS: &str = "max-w-none wrap-anywhere text-foreground";
 const TYPOGRAPHY_H1_BASE_CLASS: &str =
   "scroll-m-20 text-4xl font-extrabold tracking-normal text-foreground";
 const TYPOGRAPHY_H2_BASE_CLASS: &str =
@@ -16,7 +16,7 @@ const TYPOGRAPHY_MUTED_BASE_CLASS: &str = "text-sm text-muted-foreground";
 const TYPOGRAPHY_BLOCKQUOTE_BASE_CLASS: &str =
   "mt-6 border-l-2 border-border pl-6 italic text-foreground";
 const TYPOGRAPHY_INLINE_CODE_BASE_CLASS: &str =
-  "relative rounded bg-muted px-1.5 py-0.5 font-mono text-sm text-foreground";
+  "relative inline-block max-w-full wrap-anywhere rounded bg-muted px-1.5 py-0.5 font-mono text-sm text-foreground";
 
 fn typography_prose_class(class: &str) -> String {
   merge_classes(classes([Some(TYPOGRAPHY_PROSE_BASE_CLASS)]), class)

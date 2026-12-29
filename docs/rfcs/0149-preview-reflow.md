@@ -48,3 +48,45 @@ wide and narrow screenshots. Expand `npm run verify:site -- --navigation`
 to check every component preview once the three failures are resolved.
 Keep intentional scrolling inside code samples. Avoid a shared
 overflow rule that could hide the text defects above.
+
+## Motion check
+
+On the baseline, click the decrement button three times with
+a pause after each change. Use normal motion, then reduced
+motion, then normal motion with `data-dxui-motion="off"` on
+an ancestor. In all three cases the first ring's indicator
+returned one active animation in Chrome and WebKit. The
+transition took 300 ms. Apply the two existing Progress
+opt-outs to all variants. Keep the normal transition.
+
+## Component results
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features mockup,radial-progress,typography --lib -- mockup::tests radial_progress::tests typography::tests`.
+Six tests failed with the baseline defaults, including two
+motion assertions. All ten now pass. The two template parity
+tests and the generated fixture passed.
+
+Keep the original demos for the first browser pass. Set the
+preview width to 206, 320 and 760 px and repeat in RTL. At
+206 px use double text, a single column for the frames and
+a zero-minimum grid track for the progress row.
+
+- The address has 156 px and wraps. The notch measures 112 px.
+  The highlighted line extends to the end of the scroll area.
+  The final command ends 40 px inside the far edge after scrolling.
+  In WebKit the default Playwright key press did not scroll either
+  a plain focusable div or the terminal. Holding the arrow key for
+  100 ms scrolled both in each direction. Chrome also passed.
+- The first square sizing trial stretched an unaligned small ring
+  to 48 by 112 px next to a large one. With `h-fit` all rings
+  remained square in both stretched and centered rows. The large
+  ring measured 206 px at double text in the narrow column.
+  The actual animation counts changed from 1, 1, 1 to 1, 0, 0.
+  The demo's own grid and controls still need the second step.
+- The article and the 72-character token both fit. At 760 px the
+  code starts within 3 px of the paragraph top in both engines.
+  At 206 px it wraps inside a single box. Neither test hides overflow.
+
+`npm run verify:delivery` measured a 54 byte gzip difference
+in the JS and Wasm between the Button-only and all-feature
+builds of an app rendering one Button.

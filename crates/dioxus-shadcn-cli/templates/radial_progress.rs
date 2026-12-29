@@ -16,12 +16,12 @@ pub enum RadialProgressSize {
 }
 
 impl RadialProgressSize {
-  /// The size's width, height, and text size classes.
+  /// The ring's diameter and text size classes. Fit the height so a flex row cannot stretch it.
   pub const fn class(self) -> &'static str {
     match self {
-      Self::Sm => "size-12 text-xs",
-      Self::Md => "size-20 text-sm",
-      Self::Lg => "size-28 text-base",
+      Self::Sm => "w-12 h-fit aspect-square text-xs",
+      Self::Md => "w-20 h-fit aspect-square text-sm",
+      Self::Lg => "w-28 h-fit aspect-square text-base",
     }
   }
 
@@ -65,11 +65,9 @@ impl RadialProgressVariant {
 }
 
 const RADIAL_PROGRESS_BASE_CLASS: &str =
-  "relative inline-grid shrink-0 place-items-center font-medium tabular-nums";
+  "relative inline-grid max-w-full shrink-0 place-items-center font-medium tabular-nums";
 const RADIAL_PROGRESS_TRACK_CLASS: &str = "stroke-muted";
-const RADIAL_PROGRESS_INDICATOR_CLASS: &str =
-  "stroke-primary transition-[stroke-dashoffset] duration-300";
-const RADIAL_PROGRESS_INDICATOR_CORE_CLASS: &str = "transition-[stroke-dashoffset] duration-300";
+const RADIAL_PROGRESS_INDICATOR_CORE_CLASS: &str = "transition-[stroke-dashoffset] duration-300 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 // Children fill the slot; while it is empty the default percentage shows.
 const RADIAL_PROGRESS_SLOT_CLASS: &str = "peer relative empty:hidden";
 const RADIAL_PROGRESS_DEFAULT_LABEL_CLASS: &str = "relative hidden peer-empty:inline";
@@ -110,11 +108,7 @@ pub fn RadialProgress(
   children: Element,
 ) -> Element {
   let class = radial_progress_class(size, &class);
-  let indicator_class = if variant == RadialProgressVariant::Default {
-    RADIAL_PROGRESS_INDICATOR_CLASS.to_string()
-  } else {
-    radial_progress_indicator_class(variant, "")
-  };
+  let indicator_class = radial_progress_indicator_class(variant, "");
   let value = radial_progress_value(value);
   let stroke_width = size.stroke_width();
   let (radius, circumference, offset) = radial_progress_geometry(value, stroke_width);

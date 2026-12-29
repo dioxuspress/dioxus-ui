@@ -50,6 +50,20 @@ See [RFC 0072](../rfcs/0072-menu-and-mockup.md).
 - `MockupPhone` is a rounded frame with a camera notch around a display area
   with a phone screen's proportions, styled with `display_class`.
 
+## Narrow frames
+
+In the current source the address can move below the dots.
+The phone shrinks with the container and the notch stays
+within 60% of the screen width. Keep important text below
+the notch. Use `content_class: "p-[min(5%,1.5rem)]"` to make
+room for enlarged text in a window.
+
+The terminal is a keyboard stop. Arrow keys scroll long commands
+with the highlight behind the full line. Use `tabindex: "-1"`
+when the content always fits. For 0.11.0 set `tabindex: "0"`
+on `MockupCode` and `class: "min-w-full w-max"` on each line.
+Refresh `mockup.rs` and rebuild Tailwind for the frame defaults.
+
 ## Accessibility Notes
 
 The dots, notch, and line prefixes are `aria-hidden`, so a screen reader

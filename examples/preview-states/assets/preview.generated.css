@@ -689,14 +689,6 @@
     width: calc(var(--spacing) * 16);
     height: calc(var(--spacing) * 16);
   }
-  .size-20 {
-    width: calc(var(--spacing) * 20);
-    height: calc(var(--spacing) * 20);
-  }
-  .size-28 {
-    width: calc(var(--spacing) * 28);
-    height: calc(var(--spacing) * 28);
-  }
   .size-\[44px\] {
     width: 44px;
     height: 44px;
@@ -792,6 +784,9 @@
   }
   .h-dvh {
     height: 100dvh;
+  }
+  .h-fit {
+    height: fit-content;
   }
   .h-full {
     height: 100%;
@@ -1072,8 +1067,14 @@
   .max-w-56 {
     max-width: calc(var(--spacing) * 56);
   }
+  .max-w-64 {
+    max-width: calc(var(--spacing) * 64);
+  }
   .max-w-\[36rem\] {
     max-width: 36rem;
+  }
+  .max-w-\[60\%\] {
+    max-width: 60%;
   }
   .max-w-\[85vw\] {
     max-width: 85vw;
@@ -1104,6 +1105,9 @@
   }
   .min-w-0 {
     min-width: 0px;
+  }
+  .min-w-1\/2 {
+    min-width: calc(1 / 2 * 100%);
   }
   .min-w-7 {
     min-width: calc(var(--spacing) * 7);
@@ -1161,6 +1165,9 @@
   }
   .flex-1 {
     flex: 1;
+  }
+  .flex-\[1_1_6rem\] {
+    flex: 1 1 6rem;
   }
   .flex-\[1_1_10rem\] {
     flex: 1 1 10rem;
@@ -2557,6 +2564,9 @@
   }
   .whitespace-nowrap {
     white-space: nowrap;
+  }
+  .whitespace-pre-wrap {
+    white-space: pre-wrap;
   }
   .text-accent-foreground {
     color: var(--accent-foreground);

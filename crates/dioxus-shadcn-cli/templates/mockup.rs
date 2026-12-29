@@ -5,19 +5,19 @@ use dioxus::prelude::*;
 
 const MOCKUP_FRAME_BASE_CLASS: &str =
   "overflow-hidden rounded-lg border border-border bg-muted shadow-sm";
-const MOCKUP_TOOLBAR_BASE_CLASS: &str = "flex items-center gap-3 px-3 py-2";
+const MOCKUP_TOOLBAR_BASE_CLASS: &str = "flex flex-wrap items-center gap-3 px-3 py-2";
 const MOCKUP_DOT_CLASS: &str = "size-3 rounded-full bg-muted-foreground/40";
-const MOCKUP_ADDRESS_BASE_CLASS: &str = "mx-auto w-1/2 min-w-0 truncate rounded-md bg-background px-3 py-1 text-center text-xs text-muted-foreground";
-const MOCKUP_CONTENT_BASE_CLASS: &str = "border-t border-border bg-background";
+const MOCKUP_ADDRESS_BASE_CLASS: &str = "mx-auto w-fit min-w-1/2 max-w-full wrap-anywhere rounded-md bg-background px-3 py-1 text-center text-xs text-muted-foreground";
+const MOCKUP_CONTENT_BASE_CLASS: &str = "border-t border-border bg-background wrap-anywhere";
 const MOCKUP_CODE_BASE_CLASS: &str =
   "overflow-x-auto rounded-lg bg-foreground py-4 font-mono text-sm text-background shadow-sm";
-const MOCKUP_CODE_LINE_BASE_CLASS: &str = "flex gap-4 px-5 leading-6";
+const MOCKUP_CODE_LINE_BASE_CLASS: &str = "flex min-w-full w-max gap-4 px-5 leading-6";
 const MOCKUP_CODE_LINE_HIGHLIGHT_CLASS: &str = "bg-warning text-warning-foreground";
 const MOCKUP_CODE_PREFIX_CLASS: &str = "w-4 shrink-0 select-none text-end opacity-60";
 const MOCKUP_PHONE_BASE_CLASS: &str =
-  "relative mx-auto w-72 rounded-[2.5rem] border-[10px] border-foreground bg-foreground shadow-lg";
+  "relative mx-auto w-72 max-w-full rounded-[2.5rem] border-[10px] border-foreground bg-foreground shadow-lg";
 const MOCKUP_PHONE_NOTCH_CLASS: &str =
-  "absolute left-1/2 top-0 z-10 h-6 w-28 -translate-x-1/2 rounded-b-xl bg-foreground";
+  "absolute left-1/2 top-0 z-10 h-6 w-28 max-w-[60%] -translate-x-1/2 rounded-b-xl bg-foreground";
 const MOCKUP_PHONE_DISPLAY_BASE_CLASS: &str =
   "aspect-[9/19.5] overflow-hidden rounded-[1.75rem] bg-background";
 
@@ -113,6 +113,7 @@ pub fn MockupCode(
   rsx! {
     div {
       class,
+      tabindex: "0",
       ..attributes,
       {children}
     }
