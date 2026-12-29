@@ -45,3 +45,27 @@ language with values and actions in progress. Check keyboard
 access, focus, Touch targets, text ranges and field bounds at
 320 and 1366 px, including double text. Repeat both installation
 modes, the preset checks and the preview survey.
+
+## Component results
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features navbar,footer --lib -- navbar:: footer::`.
+Three layout checks failed on the previous components. All four
+tests pass with the new defaults. Callers can set `flex-nowrap`
+on a bar or individual slot, override column count with
+`grid-cols-2` and adjust spacing and wrapping independently.
+
+Use the compiled site CSS and the root and slot classes on plain
+elements, with direct links in the center. At 206 px, 72 unbroken
+letters still needed 698 px after capping the slot. Constraining
+direct children with `:where()` fixed that case and left a link's
+explicit `max-w-xs` intact. Test both components at 206, 262, 320,
+470, 640, 806 and 1250 px, at normal and double text, in LTR and
+RTL, with the original and long labels. All 56 cases per component
+fit in Chrome 159 and WebKit 26.5. At the two widest sizes with
+normal labels and text, the middle slot stayed centered within
+one pixel and all three footer columns started on the same row.
+
+Run `npm run verify:example-installs -- --copy navbar footer` for
+the two isolated roots. Native, WebAssembly and doctor passed.
+Navbar grew from 2,426 to 2,694 bytes and Footer from 2,442 to
+2,501 bytes. Neither requires another component.

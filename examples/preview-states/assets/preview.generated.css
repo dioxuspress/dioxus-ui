@@ -1364,6 +1364,9 @@
   .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,9rem\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr));
   }
+  .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,11rem\)\,1fr\)\)\] {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%, 11rem),1fr));
+  }
   .grid-rows-subgrid {
     grid-template-rows: subgrid;
   }
@@ -2293,6 +2296,9 @@
   .px-\[min\(5cqi\,1rem\)\] {
     padding-inline: min(5cqi, 1rem);
   }
+  .px-\[min\(6\%\,1rem\)\] {
+    padding-inline: min(6%, 1rem);
+  }
   .px-\[min\(6\%\,2rem\)\] {
     padding-inline: min(6%, 2rem);
   }
@@ -2533,6 +2539,9 @@
   }
   .wrap-anywhere {
     overflow-wrap: anywhere;
+  }
+  .wrap-break-word {
+    overflow-wrap: break-word;
   }
   .wrap-normal {
     overflow-wrap: normal;
@@ -4445,6 +4454,9 @@
   .\[\&\>tr\]\:last\:border-b-0 > tr:last-child {
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 0px;
+  }
+  :where(.\[\:where\(\&\>\*\)\]\:max-w-full > *) {
+    max-width: 100%;
   }
   [aria-disabled=true] > .\[\[aria-disabled\=true\]\>\&\]\:cursor-not-allowed {
     cursor: not-allowed;

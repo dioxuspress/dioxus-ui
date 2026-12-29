@@ -1615,6 +1615,9 @@
   .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,9rem\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr));
   }
+  .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,11rem\)\,1fr\)\)\] {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%, 11rem),1fr));
+  }
   .grid-rows-\[1fr_1fr_auto\] {
     grid-template-rows: 1fr 1fr auto;
   }
@@ -3112,6 +3115,9 @@
   }
   .wrap-anywhere {
     overflow-wrap: anywhere;
+  }
+  .wrap-break-word {
+    overflow-wrap: break-word;
   }
   .wrap-normal {
     overflow-wrap: normal;
@@ -6240,6 +6246,9 @@
   }
   :has([data-site-root]) .\[\:has\(\[data-site-root\]\)_\&\]\:hidden {
     display: none;
+  }
+  :where(.\[\:where\(\&\>\*\)\]\:max-w-full > *) {
+    max-width: 100%;
   }
   [aria-disabled=true] > .\[\[aria-disabled\=true\]\>\&\]\:cursor-not-allowed {
     cursor: not-allowed;

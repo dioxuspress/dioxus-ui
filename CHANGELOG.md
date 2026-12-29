@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Navbar wraps slots and their contents. Footer fits columns to the
+  available width and scales down horizontal padding. Their class
+  helpers and `FooterLayout::Columns.class()` return new utilities.
+  Refresh `navbar.rs` and `footer.rs` in copies and rebuild Tailwind.
 - Empty scales its horizontal padding down in narrow containers and
   wraps long identifiers. The output of `empty_class` changes. Refresh
   `empty.rs` in existing copies and rebuild Tailwind.
