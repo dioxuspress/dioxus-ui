@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use dioxus::html::FileData;
 use dioxus::prelude::*;
 
@@ -23,6 +25,13 @@ use crate::components::ui::textarea::Textarea;
 pub struct ChatFile {
   pub name: String,
   pub size: u64,
+}
+
+// Names can repeat and positions change when a preceding file is removed.
+struct PendingFile {
+  id: u64,
+  file: ChatFile,
+  button: Option<Rc<MountedData>>,
 }
 
 /// What sending reports: the conversation, the text, and the attached files.
@@ -97,24 +106,50 @@ fn initials(name: &str) -> String {
 
 /// A chat screen with conversations and a composer for text and files.
 /// Outside IME composition, Enter sends and Shift+Enter starts a new line.
-/// Replace `sample_conversations` with your data and use `on_send` for uploads.
+/// Replace `sample_conversations` with your data. `on_send` receives file metadata.
 #[component]
 pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> Element {
   let mut conversations = use_signal(sample_conversations);
   let mut open = use_signal(|| 1_u32);
   let mut draft = use_signal(String::new);
   let mut composing = use_signal(|| false);
-  let mut pending = use_signal(Vec::<ChatFile>::new);
+  let mut pending = use_signal(Vec::<PendingFile>::new);
+  let mut next_file = use_signal(|| 0_u64);
+  let mut editor = use_signal(|| None::<Rc<MountedData>>);
+  let mut focus_after_remove = use_signal(|| None::<usize>);
   let mut next_id = use_signal(|| 100_u32);
 
+  // Let the strip reflow before the browser scrolls the next button into view.
+  use_effect(move || {
+    let Some(index) = focus_after_remove() else { return };
+    let queue = pending.read();
+    let target = match queue.get(index).or_else(|| queue.last()) {
+      Some(item) => item.button.clone(),
+      None => editor(),
+    };
+    if let Some(target) = target {
+      focus_after_remove.set(None);
+      spawn(async move {
+        let _ = target.set_focus(true).await;
+      });
+    }
+  });
+
   let current = conversations().into_iter().find(|conversation| conversation.id == open());
-  let mut add_files = move |files: Vec<ChatFile>| pending.with_mut(|list| list.extend(files));
+  let mut add_files = move |files: Vec<FileData>| {
+    let mut id = next_file.write();
+    pending.write().extend(files.into_iter().map(|file| {
+      *id += 1;
+      let file = ChatFile { name: file.name(), size: file.size() };
+      PendingFile { id: *id, file, button: None }
+    }));
+  };
   let mut send = move || {
     let text = draft().trim().to_string();
-    let files = pending();
-    if text.is_empty() && files.is_empty() {
+    if text.is_empty() && pending.peek().is_empty() {
       return;
     }
+    let files: Vec<_> = pending.write().drain(..).map(|item| item.file).collect();
     let id = next_id();
     next_id.set(id + 1);
     let message =
@@ -125,12 +160,13 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
       }
     });
     draft.set(String::new());
-    pending.set(Vec::new());
+    focus_after_remove.set(None);
     if let Some(handler) = on_send {
       handler.call(ChatSend { conversation: open(), text, files });
     }
   };
 
+  let queue = pending.read();
   rsx! {
     div { class: "flex h-screen min-h-[32rem] bg-background text-foreground",
       nav { "aria-label": "Conversations", class: "hidden w-64 shrink-0 border-e md:block",
@@ -144,6 +180,7 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
                   open.set(conversation.id);
                   draft.set(String::new());
                   pending.set(Vec::new());
+                  focus_after_remove.set(None);
                 },
                 Item { selected: open() == conversation.id,
                   ItemMedia {
@@ -202,8 +239,8 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
                           }
                         }
                       }
-                      for file in message.files {
-                        Attachment { key: "{file.name}", class: "w-full max-w-64 flex-wrap",
+                      for (index, file) in message.files.into_iter().enumerate() {
+                        Attachment { key: "{index}", class: "w-full max-w-64 flex-wrap",
                           AttachmentMedia { variant: AttachmentMediaVariant::Icon, FileIcon {} }
                           AttachmentContent { class: "flex-[1_1_6rem]",
                             AttachmentTitle { class: "whitespace-normal", "{file.name}" }
@@ -220,9 +257,7 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
           }
           FileDropzone {
             class: "rounded-none border-0 border-t border-solid border-border p-3 text-start text-foreground",
-            on_files: move |files: Vec<FileData>| {
-              add_files(files.iter().map(|file| ChatFile { name: file.name(), size: file.size() }).collect())
-            },
+            on_files: add_files,
           form {
             class: "grid grid-cols-1 gap-2",
             "aria-label": "Message composer",
@@ -230,11 +265,11 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
               event.prevent_default();
               send();
             },
-            if !pending().is_empty() {
+            if !queue.is_empty() {
               div { role: "group", "aria-label": "Files to send",
               AttachmentGroup { class: "max-h-40 overflow-y-auto",
-                for (index, file) in pending().into_iter().enumerate() {
-                  Attachment { key: "{index}-{file.name}", class: "w-full max-w-64 shrink-0 flex-wrap wrap-anywhere",
+                for (index, &PendingFile { id, ref file, .. }) in queue.iter().enumerate() {
+                  Attachment { key: "{id}", class: "w-full max-w-64 shrink-0 flex-wrap wrap-anywhere",
                     AttachmentMedia { variant: AttachmentMediaVariant::Icon, FileIcon {} }
                     AttachmentContent { class: "flex-[1_1_6rem]",
                       AttachmentTitle { class: "whitespace-normal", "{file.name}" }
@@ -242,13 +277,22 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
                     }
                     AttachmentActions {
                       AttachmentAction {
-                        "aria-label": "Remove {file.name}",
+                        "aria-label": if queue.len() == 1 {
+                          format!("Remove {}", file.name)
+                        } else {
+                          format!("Remove {}, {}, {} of {}", file.name, format_size(file.size), index + 1, queue.len())
+                        },
+                        attributes: vec![dioxus::html::onmounted(move |event: MountedEvent| {
+                          if let Some(item) = pending.write().get_mut(index).filter(|item| item.id == id) {
+                            item.button = Some(event.data());
+                          }
+                        })],
                         onclick: move |_| {
-                          pending.with_mut(|list| {
-                            if index < list.len() {
-                              list.remove(index);
-                            }
-                          });
+                          let mut list = pending.write();
+                          if let Some(i) = list.iter().position(|item| item.id == id) {
+                            list.remove(i);
+                            focus_after_remove.set(Some(i));
+                          }
                         },
                         "\u{d7}"
                       }
@@ -265,11 +309,7 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
                   class: "sr-only",
                   r#type: "file",
                   multiple: true,
-                  onchange: move |event| {
-                    add_files(
-                      event.files().iter().map(|file| ChatFile { name: file.name(), size: file.size() }).collect(),
-                    );
-                  },
+                  onchange: move |event| add_files(event.files()),
                 }
                 "Attach"
               }
@@ -278,6 +318,7 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
                 rows: "1",
                 placeholder: "Write a message, or drop files here",
                 "aria-label": "Message",
+                attributes: vec![dioxus::html::onmounted(move |event: MountedEvent| editor.set(Some(event.data())))],
                 value: draft(),
                 on_value_change: move |value| draft.set(value),
                 oncompositionstart: move |_| composing.set(true),

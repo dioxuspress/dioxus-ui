@@ -50,3 +50,25 @@ repeat with `--run`, and test an optimized build with
 `npm run verify:site -- --navigation --webkit-search`. Check keyboard,
 touch, double text, both writing directions and a fresh queue
 after sending. No upload service or global focus selector is needed.
+
+## Queue results
+
+The new `checkChatComposer` failed on the old build at Remove
+`c.md`. The button existed but was inactive. Pending files now
+keep a local ID and mounted button until removal, send or a
+conversation change. Focus follows the vacated position after
+rendering. The draft stays in the original textarea.
+
+The same check passed on optimized Pages in Chrome 159 and
+WebKit 26.5. Both source copy commands above passed, including
+native and Wasm compilation and `dxui doctor`. Chromium 149 and
+WebKit 26.5 ran the copied app under strict CSP. The test checks
+the identity of the surviving third button, its new size and
+position label, and the 1 B and 3 B entries in the transcript.
+It also checks Enter during IME composition, Shift+Enter, sending
+files without text and removing a new file after switching chats.
+
+Use the updated local CLI to generate this block. Existing copies
+and the published 0.11.0 CLI retain their previous behavior.
+Update `src/blocks/chat.rs` in an existing project, preserving
+local edits. The callback still receives names and sizes alone.

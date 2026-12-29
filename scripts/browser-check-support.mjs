@@ -490,15 +490,30 @@ export async function checkChatComposer(chat) {
   const log = chat.getByRole("log", { name: "Messages" });
   const form = chat.getByRole("form", { name: "Message composer" });
   const input = form.getByRole("textbox", { name: "Message", exact: true });
-  const file = "x".repeat(72) + ".txt";
-  await input.fill("海报");
-  await form.evaluate((node, file) => {
-    const data = new DataTransfer();
-    data.items.add(new File(["hello"], file, { type: "text/plain" }));
-    node.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: data }));
-    node.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data }));
-  }, file);
   const pending = form.getByRole("group", { name: "Files to send" });
+  const actions = pending.getByRole("button");
+  const drop = (...names) => form.evaluate((node, names) => {
+    const data = new DataTransfer();
+    for (const name of names) data.items.add(new File(["hello"], name, { type: "text/plain" }));
+    for (const event of ["dragover", "drop"]) {
+      node.dispatchEvent(new DragEvent(event, { bubbles: true, cancelable: true, dataTransfer: data }));
+    }
+  }, names);
+  const file = "x".repeat(72) + ".txt";
+  await page.setViewportSize({ width: 320, height: 560 });
+  await input.fill("海报");
+  await drop("a.md", "b.md", "c.md");
+  await actions.nth(1).press("Enter");
+  await expect(actions).toHaveCount(2);
+  await expect(pending.getByRole("button", { name: /^Remove c\.md/ })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(actions).toHaveCount(1);
+  await expect(pending.getByRole("button", { name: "Remove a.md" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(pending).toHaveCount(0);
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("海报");
+  await drop(file);
   await expect(pending).toContainText(file);
   // Some engines only expose the composition events around the keydown.
   for (const flag of [true, false]) {
@@ -553,7 +568,28 @@ export async function checkChatComposer(chat) {
   await form.getByRole("button", { name: "Send", exact: true }).click();
   await expect(log).toContainText("x".repeat(72));
   expect(await log.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await form.locator('input[type="file"]').setInputFiles([1, 2, 3].map((size) => ({
+    name: "same.md", mimeType: "text/plain", buffer: Buffer.alloc(size),
+  })));
+  await expect(actions.nth(1)).toHaveAccessibleName("Remove same.md, 2 B, 2 of 3");
+  const third = await actions.nth(2).elementHandle();
+  await actions.nth(1).press("Enter");
+  await expect(actions.nth(1)).toHaveAccessibleName("Remove same.md, 3 B, 2 of 2");
+  await expect.poll(() => third.evaluate((el) => el === document.activeElement)).toBe(true);
+  await input.press("Enter");
+  await expect(pending).toHaveCount(0);
+  await expect(log.getByText("same.md", { exact: true })).toHaveCount(2);
+  await expect(log.getByText(/^[123] B$/)).toHaveText(["1 B", "3 B"]);
   await page.evaluate((s) => document.documentElement.style.fontSize = s, fontSize);
+  await page.setViewportSize({ width: 1366, height: 860 });
+  await drop("discard.md");
+  await expect(actions).toHaveCount(1);
+  await chat.getByRole("button", { name: /Design team/ }).click();
+  await expect(pending).toHaveCount(0);
+  await drop("fresh.md");
+  await actions.first().press("Enter");
+  await expect(input).toBeFocused();
+  await expect(pending).toHaveCount(0);
   await page.setViewportSize(viewport);
 }
 
