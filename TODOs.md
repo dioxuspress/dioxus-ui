@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M288).
-- Next: M288.1
+- Active plan: 1 of 2 tasks complete (M288).
+- Next: M288.2
 - Previous plan: 3 of 3 tasks complete (M287).
 - Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
@@ -80,8 +80,12 @@
 Follow [RFC 0143](docs/rfcs/0143-countdown-and-collapsible.md) from
 `ac3ad919` and the [completion criteria](#completion-criteria).
 
-- TODO M288.1 Keep timer fields in order and disclosure controls usable.
+- DONE M288.1 Keep timer fields in order and disclosure controls usable.
   - Check RTL, disabled updates, focus, motion preferences, SSR and source copies.
+  - DONE (`0a82bc09`). All 742 workspace tests, template parity,
+    the generated fixture, `npm run verify`, strict CSP, motion and
+    hydration passed. RFC 0143 records both isolated installs and the
+    disabled button, focus and RTL checks in Chrome and WebKit.
 - TODO M288.2 Fit and localize both examples in the site and installed apps.
   - Check zoom, language changes, keyboard, cleanup and the other component previews.
 
