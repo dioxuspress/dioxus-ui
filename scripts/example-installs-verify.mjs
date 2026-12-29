@@ -77,7 +77,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = narrowActions.includes(module) || [
+          const touch = slug === "sidebar" || narrowActions.includes(module) || [
             "chart_bar", "dialog_form", "footer_newsletter", "skeleton_card", "stat_actions",
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
@@ -241,6 +241,17 @@ async function runApp(cwd, module, features, recipe) {
         const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
+    } else if (module === "sidebar_collapsible" || module === "sidebar_right_rail") {
+      const { checkSidebar } = await import("./browser-check-support.mjs");
+      const root = page.locator("#main");
+      const trigger = root.locator("button[aria-expanded]");
+      await expect(trigger).toHaveCSS("min-height", "44px");
+      assert.deepEqual((await trigger.evaluate(hitGrid)).misses, []);
+      await root.evaluate((el) => {
+        el.style.width = "206px";
+        document.documentElement.style.fontSize = "200%";
+      });
+      await checkSidebar(root, module, "zh");
     } else if (narrowActions.includes(module)) {
       const { checkNarrowAction } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");

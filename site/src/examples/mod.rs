@@ -182,8 +182,8 @@ examples! {
   navigation_menu_mega => NavigationMenuMegaDemo(zh), "navigation-menu", "Mega menu";
   pagination_basic => PaginationBasicDemo(zh), "pagination", "Pages";
   pagination_summary => PaginationSummaryDemo(zh), "pagination", "Item range and page size", ["button"];
-  sidebar_collapsible => SidebarCollapsibleDemo, "sidebar", "Collapsible";
-  sidebar_right_rail => SidebarRightRailDemo, "sidebar", "Right sidebar with rail";
+  sidebar_collapsible => SidebarCollapsibleDemo(zh), "sidebar", "Collapsible";
+  sidebar_right_rail => SidebarRightRailDemo(zh), "sidebar", "Right sidebar with rail";
   code_tabs_compare => CodeTabsCompareDemo, "code-tabs", "Three-way syntax comparison";
   tabs_account => TabsAccountDemo(zh), "tabs", "Account settings", ["input", "label"];
   tabs_vertical => TabsVerticalDemo(zh), "tabs", "Vertical sidebar tabs";

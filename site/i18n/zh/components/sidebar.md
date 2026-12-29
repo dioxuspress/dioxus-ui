@@ -25,7 +25,7 @@ let mut section = use_signal(|| "inbox");
 
 rsx! {
   SidebarProvider {
-    SidebarTrigger { "Toggle sidebar" }
+    SidebarTrigger { class: "h-auto w-auto px-2 py-2", "切换侧栏" }
     Sidebar { "aria-label": "Main",
       SidebarContent {
         SidebarItem { active: section() == "inbox", onclick: move |_| section.set("inbox"), "Inbox" }
@@ -44,6 +44,10 @@ rsx! {
 - 当 `active` 为真时，锚点与按钮都会渲染 `aria-current="page"`。禁用按钮使用原生 `disabled`，禁用锚点则会移除 `href`，因此两者都不会获得焦点或触发 `onclick`。
 - 除 `SidebarRail` 外，其余所有部件均透传全局属性与元素属性，因此可直接为 `Sidebar` 设置 `aria-label`。
 
+默认的 `SidebarTrigger` 是方形图标按钮。使用图标时请设置 `aria-label`，显示文字时可像上例一样让按钮随文字调整宽高。折叠后，菜单项的图标可配合 `sr-only` 文字保留可访问名称。根据侧栏的实际宽度切换文字显示，桌面端折叠后再打开手机抽屉也能看到完整标签。
+
+`SidebarRail` 仅用于标示边缘。将它放在设置了 `relative` 的侧栏内，右侧栏可用 `left-0` 将导轨定位在内侧。使用 `SidebarTrigger` 控制展开与折叠。
+
 ## 抽屉模式与快捷键
 
 在 `SidebarProvider` 上设置 `off_canvas` 可使侧边栏在视口宽度小于 `SIDEBAR_MOBILE_QUERY`（768px）时切换为抽屉（off-canvas）面板；向 `Sidebar` 传入 `shortcut` 可绑定 `Ctrl` 或 `Command` 加指定按键的全局快捷键（参见 [RFC 0069](../../../../docs/rfcs/0069-off-canvas-sidebar.md)）：
@@ -56,7 +60,7 @@ rsx! {
     off_canvas: true,
     mobile_open: mobile_open(),
     on_mobile_open_change: move |next| mobile_open.set(next),
-    SidebarTrigger { "Toggle sidebar" }
+    SidebarTrigger { class: "h-auto w-auto px-2 py-2", "切换侧栏" }
     Sidebar { "aria-label": "Main", shortcut: 'b',
       SidebarContent {
         SidebarItem { onclick: move |_| mobile_open.set(false), "Inbox" }

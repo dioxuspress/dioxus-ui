@@ -1128,6 +1128,23 @@ See [RFC 0151](rfcs/0151-sidebar-preview-reflow.md) for the measured
 layout and focus failures and [M296](../TODOs.md#m296-sidebar-preview-reflow)
 for the implementation order.
 
+### M296 results
+
+Sidebar restores focus after pointer activation and closes the
+top layer on Escape. Both examples fit the narrow preview and
+keep the selection on language changes. See [RFC 0151](rfcs/0151-sidebar-preview-reflow.md)
+for keyboard results, 0.11.0 differences and scoped CSS measurements.
+
+### Next candidate for M297
+
+Repeat the [inner clipping survey](rfcs/0151-sidebar-preview-reflow.md#inner-clipping-survey)
+on the three Hero examples and the phone Dock. At 320 px and
+double text, 59 of the Profile button's 68 px sit beyond the
+preview. Check text and control bounds, touch targets and keyboard
+access to the last item. Exercise the sign-in fields, localized
+actions and both installation paths. Keep Carousel's hidden
+slides as a passing control.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

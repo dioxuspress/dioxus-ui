@@ -12,6 +12,7 @@ import {
   checkChatComposer,
   checkEarlyDialogClose,
   checkNarrowAction,
+  checkSidebar,
   emptyOverflow,
   focusEarlyDialogAction,
   hitGrid,
@@ -6343,6 +6344,43 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
+async function checkSidebarLanguage(page) {
+  const article = await visit(page, "/components/sidebar?lang=en");
+  const toggle = page.locator("[data-site-lang-toggle]");
+  for (const module of ["sidebar_collapsible", "sidebar_right_rail"]) {
+    const card = article.locator(`[data-example-module="${module}"]`);
+    const view = card.locator("[data-site-example-preview]");
+    await card.locator("[data-site-density-controls] button").last().click();
+    assert.deepEqual((await view.locator("button[aria-expanded]").evaluate(hitGrid)).misses, []);
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    if (module === "sidebar_collapsible") {
+      await page.setViewportSize({ width: 768, height: 560 });
+      await expect(view.locator("aside")).toHaveAttribute("data-mobile", "false");
+      const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+      const stops = await view.locator("button:enabled").all();
+      await stops[0].focus();
+      // A sticky header can cover a focused button that is still in the viewport.
+      const tab = macWebKit ? "Alt+Tab" : "Tab";
+      const path = stops.slice(1).concat(stops.slice(0, -1).reverse());
+      for (const [i, stop] of path.entries()) {
+        await page.keyboard.press(i < stops.length - 1 ? tab : "Shift+" + tab);
+        await expect(stop).toBeFocused();
+        expect(await stop.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        })).toBe(true);
+      }
+    }
+    await checkSidebar(view, module, "en");
+    await toggle.click();
+    await expect(view.getByRole("status")).toContainText(module === "sidebar_collapsible" ? "草稿" : "布局");
+    await checkSidebar(view, module, "zh");
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await toggle.click();
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkActionLabels(page) {
   await page.setViewportSize({ width: 320, height: 560 });
   for (const module of ["dialog_scrollable", "drawer_actions", "textarea_form", "sonner_async", "sonner_variants"]) {
@@ -6573,6 +6611,7 @@ async function run() {
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
+      await checkSidebarLanguage(navigation);
       await checkPaginationLanguage(navigation);
       await checkSeparatorLanguage(navigation);
       await checkTagsInputLanguage(navigation);

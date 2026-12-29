@@ -93,6 +93,67 @@ export function buttonLabelOverflow(root) {
   return problems;
 }
 
+// Both examples start expanded on desktop. Keep that state separate from
+// mobile visibility when switching breakpoints with a collapsed sidebar.
+export async function checkSidebar(root, module, lang) {
+  const page = root.page();
+  const left = module === "sidebar_collapsible";
+  const zh = lang === "zh";
+  const panel = root.locator("aside");
+  const trigger = root.locator("button[aria-expanded]");
+  const name = left ? (zh ? "草稿" : "Drafts") : (zh ? "布局" : "Layout");
+  const item = panel.getByRole("button", { name, exact: true });
+  const fits = async () => {
+    await panel.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    expect(await root.evaluate(buttonLabelOverflow), module).toEqual([]);
+    expect(await root.evaluate((el) => [...el.querySelectorAll("aside, div, button")]
+      .filter((node) => node.clientWidth && node.scrollWidth > node.clientWidth + 1)
+      .map((node) => node.innerText.slice(0, 30))), module).toEqual([]);
+  };
+  await page.setViewportSize({ width: left ? 768 : 320, height: 640 });
+  if (left) await expect(panel).toHaveAttribute("data-mobile", "false");
+  await expect(trigger).toHaveAttribute("aria-controls", await panel.getAttribute("id"));
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await fits();
+  await trigger.press(left ? "Control+b" : "Enter");
+  await expect(panel).toHaveAttribute("data-collapsed", "true");
+  await expect(trigger).toBeFocused();
+  await fits();
+  await expect(item.locator("svg")).toBeVisible();
+  await item.press("Enter");
+  await expect(item).toHaveAttribute("aria-current", "page");
+  await expect(root.getByRole("status")).toContainText(name);
+  if (left) {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await expect(panel).toBeHidden();
+    await trigger.press("Enter");
+    const dialog = root.getByRole("dialog", { name: zh ? "邮件" : "Mail" });
+    await expect(dialog).toBeInViewport({ ratio: 0.99 });
+    await expect(dialog.getByRole("button").first()).toBeFocused();
+    await expect(dialog.getByRole("button", { name: zh ? "归档" : "Archive" })).toBeDisabled();
+    await expect(item.locator("span")).not.toHaveCSS("width", "1px");
+    await fits();
+    await item.press("Enter");
+    await expect(trigger).toBeFocused();
+    await trigger.press("Control+b");
+    await expect(dialog.getByRole("button").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await page.setViewportSize({ width: 768, height: 640 });
+    await expect(panel).toHaveAttribute("data-mobile", "false");
+  } else {
+    const rail = root.locator('div[data-collapsed="true"][aria-hidden="true"]');
+    const edge = await rail.boundingBox();
+    const box = await panel.boundingBox();
+    expect(Math.abs(edge.y - box.y) + Math.abs(edge.height - box.height)).toBeLessThan(3);
+    expect(Math.abs(edge.x - box.x)).toBeLessThanOrEqual(edge.width);
+  }
+  await trigger.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await fits();
+  await expect(item).toHaveAttribute("aria-current", "page");
+}
+
 export async function checkNarrowAction(root, module, lang) {
   const zh = lang === "zh";
   const button = (en, cn) => root.getByRole("button", { name: zh ? cn : en, exact: true });

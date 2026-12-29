@@ -9,7 +9,8 @@
 @source "../../scripts/site-pages.mjs";
 
 /* Keep keyboard focus below the sticky h-14 header and its border. */
-[data-site-example-preview] nav :is(a, button) {
+[data-site-example-preview] nav :is(a, button),
+[data-component="sidebar"] [data-site-example-preview] button {
   scroll-margin-top: calc(3.5rem + 5px);
 }
 
