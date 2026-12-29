@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M299).
-- Next: M299.1
+- Active plan: 1 of 2 tasks complete (M299).
+- Next: M299.2
 - Previous plan: 3 of 3 tasks complete (M298).
 - Previous plan: 2 of 2 tasks complete (M297).
 - Previous plan: 3 of 3 tasks complete (M296).
@@ -91,8 +91,13 @@
 Follow [RFC 0154](docs/rfcs/0154-chat-attachment-focus.md) from
 `38749374` and the [completion criteria](#completion-criteria).
 
-- TODO M299.1 Restore focus after file removal and distinguish duplicate files in Chat.
+- DONE M299.1 Restore focus after file removal and distinguish duplicate files in Chat.
   - Check drops, picker, draft and IME, sent order, fresh queues and conversation changes.
+  - DONE (`7c28085b`). `checkChatComposer` failed on the previous Pages build
+    and passed in Chrome and WebKit after the fix. Both local
+    `verify:example-installs -- --copy chat` commands passed, including
+    `--run` under strict CSP. The installed app also passed in WebKit.
+    See RFC 0154 for same-name and IME checks.
 - TODO M299.2 Keep focused Chat controls reachable with short and long pending filenames.
   - Check hit targets, Tab, touch, both directions and text sizes on Pages and source copy.
 
