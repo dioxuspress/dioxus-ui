@@ -2881,6 +2881,9 @@
     -webkit-user-select: none;
     user-select: none;
   }
+  .\[--dxui-carousel-step\:-100\%\] {
+    --dxui-carousel-step: -100%;
+  }
   .\[animation-delay\:-0\.3s\] {
     animation-delay: -0.3s;
   }
@@ -4185,6 +4188,10 @@
     }
   }
   @media (forced-colors: active) {
+    .forced-colors\:border {
+      border-style: var(--tw-border-style);
+      border-width: 1px;
+    }
     .forced-colors\:\[background-color\:ButtonText\] {
       background-color: ButtonText;
     }
@@ -4235,6 +4242,9 @@
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--muted) 40%, transparent);
     }
+  }
+  .\[\&\:dir\(rtl\)\]\:\[--dxui-carousel-step\:100\%\]:dir(rtl) {
+    --dxui-carousel-step: 100%;
   }
   .\[\&\>\*\]\:col-start-1 > * {
     grid-column-start: 1;

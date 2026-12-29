@@ -3476,6 +3476,9 @@
   .\[--accent\:var\(--info\)\] {
     --accent: var(--info);
   }
+  .\[--dxui-carousel-step\:-100\%\] {
+    --dxui-carousel-step: -100%;
+  }
   .\[--primary\:var\(--chart-3\)\] {
     --primary: var(--chart-3);
   }
@@ -5630,6 +5633,10 @@
     }
   }
   @media (forced-colors: active) {
+    .forced-colors\:border {
+      border-style: var(--tw-border-style);
+      border-width: 1px;
+    }
     .forced-colors\:\[background-color\:ButtonText\] {
       background-color: ButtonText;
     }
@@ -5938,6 +5945,9 @@
   }
   .\[\&_ul\]\:ps-6 ul {
     padding-inline-start: calc(var(--spacing) * 6);
+  }
+  .\[\&\:dir\(rtl\)\]\:\[--dxui-carousel-step\:100\%\]:dir(rtl) {
+    --dxui-carousel-step: 100%;
   }
   .\[\&\>\*\]\:isolation-auto > * {
     isolation: auto;

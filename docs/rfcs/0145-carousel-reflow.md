@@ -48,3 +48,24 @@ Consider library support for automatic sizing if the rendered
 checks in `npm run verify:site -- --artifact <pages-dir> --webkit-search`
 fail on variable text with the CSS layout. Repeat the [preview
 survey](0144-megamenu-navigation.md#preview-survey).
+
+## Component results
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features carousel --lib -- carousel::`.
+The new focus test failed before the change. All 13 tests now pass.
+Run `npm run verify:csp` to exercise the controlled three-slide
+fixture. The composing Right key advanced to index one before the
+fix. It now leaves the index at zero. Switching its parent to RTL
+after mount and pressing Left moves slide two into the 240 px
+viewport and the first slide 256 px to its right. The mounted Web
+root checks `:dir(rtl)` on horizontal arrow presses. Each track
+sets its own translation sign. Other renderers keep the original
+keyboard mapping.
+
+With forced colors active the old dots blended into the background.
+The selected dot now uses ButtonText, the other dots have a border
+and the focused control has a solid outline. The system and local
+motion opt-outs passed in Chromium and WebKit. Run
+`npm run verify:example-installs -- --copy carousel` to check the
+standalone copy on the host and Wasm. The template grew from
+14,824 to 16,028 bytes and uses the same four dependencies.

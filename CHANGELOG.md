@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Carousel leaves composing keys to the IME. On the Web, horizontal
+  slides and arrow keys follow the inherited HTML direction. Indicators
+  and keyboard focus stay visible in forced colors. Refresh `carousel.rs`
+  in existing copies and rebuild Tailwind.
 - Megamenu wraps labels and fits its columns to the space given to
   the root. The root now fills up to 36 rem. Set its width in a shared
   toolbar. Escape returns focus to the trigger and the expanded button

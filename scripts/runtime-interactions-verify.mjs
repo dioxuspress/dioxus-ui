@@ -2312,6 +2312,26 @@ async function runBrowserAssertions() {
     await expect(carousel).toHaveAttribute("data-index", "0");
     await expect.poll(() => slideOffset(1)).toBe(0);
 
+    const indicator = carouselButton("Show product 1");
+    await indicator.dispatchEvent("keydown", { key: "ArrowRight", isComposing: true });
+    await expect(carousel).toHaveAttribute("data-index", "0");
+    await carousel.evaluate((el) => el.dir = "rtl");
+    await indicator.press("ArrowLeft");
+    await expect(carousel).toHaveAttribute("data-index", "1");
+    await expect.poll(() => slideOffset(2)).toBe(0);
+    await expect.poll(() => slideOffset(1)).toBe(256);
+    await indicator.press("ArrowRight");
+    await expect(carousel).toHaveAttribute("data-index", "0");
+    await carousel.evaluate((el) => el.removeAttribute("dir"));
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(indicator).toHaveCSS("outline-style", "solid");
+    await expect(carouselButton("Show product 2")).toHaveCSS("border-top-width", "1px");
+    await expect.poll(() => indicator.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return style.backgroundColor === style.color;
+    })).toBe(true);
+    await page.emulateMedia({ forcedColors: "none" });
+
     const accordion = page.locator('[data-interaction-target="accordion"]');
     const accordionTrigger = (name) => accordion.getByRole("button", { name, exact: true });
     const accordionRegion = (name) => accordion.getByRole("region", { name, exact: true, includeHidden: true });

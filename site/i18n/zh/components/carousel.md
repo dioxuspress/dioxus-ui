@@ -39,6 +39,7 @@ rsx! {
   开发版还可在祖先元素设置 `data-dxui-motion="off"`，让幻灯片和控制按钮立即切换状态。
 - `CarouselContent` 会将当前索引写入 `--dxui-carousel-index` CSS 自定义属性，并与传入的 `style` 合并；具体的 `transform` 样式由各幻灯片项自身持有。
 - 只要焦点位于根容器内部任意位置（包括某张幻灯片内的表单字段），水平轮播即可通过 `ArrowLeft` 与 `ArrowRight` 前后切换，垂直轮播则通过 `ArrowUp` 与 `ArrowDown` 切换。
+  开发版会把组字期间的按键留给输入法。Web 端在根容器或其祖先上设置 `dir="rtl"` 后，左键切到下一张，右键返回上一张，上下键的行为保持不变。已复制源码的项目需更新 `carousel.rs` 并重新构建 Tailwind，才能使用新的方向和强制颜色样式。
 - 所有子部件必须位于 `Carousel` 内部；否则不会渲染任何内容，并会在日志中提示缺少的根组件。
 - 所有部件均支持透传全局属性与元素属性。传入 `aria-label` 可替换 `CarouselPrevious`、`CarouselNext` 与 `CarouselIndicator` 的默认英文标签，便于为每个指示器标明其对应的幻灯片。
 - 屏幕外的幻灯片默认仍保留在 `Tab` 焦点顺序和无障碍树中。当幻灯片内部包含可聚焦内容时，请为未处于当前屏幕的幻灯片传入 `inert`。

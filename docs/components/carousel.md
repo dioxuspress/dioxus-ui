@@ -69,7 +69,11 @@ rsx! {
   style.
 - ArrowLeft and ArrowRight step a horizontal carousel, ArrowUp and ArrowDown a
   vertical one, while focus is anywhere inside the root, including fields in a
-  slide.
+  slide. The development version leaves composing keys to the input method.
+  On the Web, set `dir="rtl"` on the root or an ancestor to advance
+  with ArrowLeft and go back with ArrowRight. Vertical keys stay the same.
+  Refresh `carousel.rs` and rebuild Tailwind to get the new direction
+  and forced-color styles in an existing copy.
 - The parts must be inside `Carousel`; otherwise they render nothing and log
   which root they are missing.
 - Global and element attributes pass through every part. A passed
