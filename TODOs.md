@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M292).
-- Next: No active tasks remain in M292. See the
-  [M293 candidate](docs/roadmap.md#next-candidate-for-m293).
+- Active plan: 0 of 2 tasks complete (M293).
+- Next: M293.1
+- Previous plan: 2 of 2 tasks complete (M292).
 - Previous plan: 2 of 2 tasks complete (M291).
 - Previous plan: 2 of 2 tasks complete (M290).
 - Previous plan: 2 of 2 tasks complete (M289).
@@ -79,6 +79,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M293 Message and Bubble reflow
+
+Follow [RFC 0148](docs/rfcs/0148-message-reflow.md) from
+`52217452` and the [completion criteria](#completion-criteria).
+
+- TODO M293.1 Fit messages, metadata and reactions to their container.
+  - Check both directions, optional avatars, overrides, isolated installs and template parity.
+- TODO M293.2 Localize the thread and both Bubble demos and verify text bounds.
+  - Check both languages, reaction placement, 0.11.0 installs and the preview survey.
 
 ### M292 Navbar and Footer reflow
 
