@@ -1,5 +1,6 @@
 //! Countdown: the time left, such as until a sale ends, as `D:HH:MM:SS` with
 //! fixed-width digits.
+use super::default_attribute::default_attribute;
 use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
@@ -59,11 +60,12 @@ pub fn Countdown(
   #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
   let class = countdown_class(&class);
+  let dir = default_attribute(&attributes, "dir", "ltr");
   let segments = countdown_segments(remaining);
   let last = segments.len() - 1;
 
   rsx! {
-    span { class, role: "timer", ..attributes,
+    span { class, dir, role: "timer", ..attributes,
       for (index, segment) in segments.into_iter().enumerate() {
         span { key: "{index}", "{segment}" }
         if index < last {

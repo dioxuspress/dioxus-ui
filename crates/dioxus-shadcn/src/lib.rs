@@ -246,6 +246,7 @@ mod dismiss_timer;
   feature = "carousel",
   feature = "collapsible",
   feature = "combobox",
+  feature = "countdown",
   feature = "dialog",
   feature = "drawer",
   feature = "dropdown",

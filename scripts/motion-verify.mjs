@@ -274,6 +274,11 @@ async function effects(page) {
   await button.press("Enter");
   await expect(button).toBeFocused();
   await expect(timer).toHaveText("00:01:00");
+  await timer.evaluate((node) => node.parentElement.dir = "rtl");
+  expect(await timer.evaluate((node) =>
+    node.firstElementChild.getBoundingClientRect().left < node.lastElementChild.getBoundingClientRect().left,
+  )).toBe(true);
+  await timer.evaluate((node) => node.parentElement.removeAttribute("dir"));
   const box = await button.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(timer).toHaveText("00:02:00");

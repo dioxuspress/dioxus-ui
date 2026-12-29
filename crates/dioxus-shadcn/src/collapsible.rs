@@ -9,9 +9,10 @@ use crate::density::{density_control_class, use_density, with_density};
 use crate::overlay_root::{OverlayRoot, use_overlay_root};
 use crate::root_state::use_root_context;
 
-const COLLAPSIBLE_BASE_CLASS: &str = "grid gap-2 data-[disabled=true]:opacity-50";
-const COLLAPSIBLE_TRIGGER_BASE_CLASS: &str = "inline-flex items-center justify-between gap-2 rounded-md text-sm font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const COLLAPSIBLE_CONTENT_BASE_CLASS: &str = "overflow-hidden text-sm text-muted-foreground";
+const COLLAPSIBLE_BASE_CLASS: &str = "grid min-w-0 gap-2 data-[disabled=true]:opacity-50";
+const COLLAPSIBLE_TRIGGER_BASE_CLASS: &str = "inline-flex items-center justify-between gap-2 rounded-md text-start text-sm font-medium wrap-anywhere text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] disabled:pointer-events-none disabled:opacity-50";
+const COLLAPSIBLE_CONTENT_BASE_CLASS: &str =
+  "overflow-hidden text-sm wrap-anywhere text-muted-foreground";
 const COLLAPSIBLE_CONTENT_OPEN_CLASS: &str = "block";
 const COLLAPSIBLE_CONTENT_CLOSED_CLASS: &str = "hidden";
 
@@ -41,7 +42,7 @@ pub fn collapsible_content_class(open: bool, class: &str) -> String {
 #[derive(Clone, Copy)]
 struct CollapsibleContext {
   root: OverlayRoot,
-  disabled: bool,
+  disabled: Signal<bool>,
 }
 
 /// The root of a collapsible section: it owns whether the content shows
@@ -59,7 +60,11 @@ pub fn Collapsible(
   children: Element,
 ) -> Element {
   let root = use_overlay_root("collapsible", open, default_open, on_open_change);
-  use_context_provider(|| CollapsibleContext { root, disabled });
+  let mut context =
+    use_context_provider(|| CollapsibleContext { root, disabled: Signal::new(disabled) });
+  if *context.disabled.peek() != disabled {
+    context.disabled.set(disabled);
+  }
   let class = collapsible_class(disabled, &class);
   let open = root.is_open();
 
@@ -87,9 +92,11 @@ pub fn CollapsibleTrigger(
   let root = context.root;
   let class =
     collapsible_trigger_class(&with_density(density_control_class(use_density()), &class));
-  let disabled = disabled || context.disabled;
+  let disabled = disabled || (context.disabled)();
   let open = root.is_open();
   let id = default_attribute(&attributes, "id", root.trigger_id());
+  let controls =
+    default_attribute(&attributes, "aria-controls", root.content_id()).filter(|_| open);
 
   rsx! {
     button {
@@ -97,7 +104,7 @@ pub fn CollapsibleTrigger(
       id,
       class,
       disabled,
-      "aria-controls": open.then(|| root.content_id()),
+      "aria-controls": controls,
       "aria-expanded": open.to_string(),
       "data-state": if open { "open" } else { "closed" },
       onclick: move |_| root.set_open.call(!root.is_open()),
@@ -123,10 +130,11 @@ pub fn CollapsibleContent(
   }
 
   let class = collapsible_content_class(open, &class);
+  let id = default_attribute(&attributes, "id", context.root.content_id());
 
   rsx! {
     div {
-      id: context.root.content_id(),
+      id,
       class,
       hidden: !open,
       "data-state": if open { "open" } else { "closed" },
@@ -183,6 +191,45 @@ mod tests {
   }
 
   #[test]
+  fn disabling_then_enabling_the_root_updates_the_mounted_button() {
+    fn app() -> Element {
+      let disabled = dioxus::core::generation() == 1;
+      rsx! {
+        Collapsible { disabled, default_open: true,
+          CollapsibleTrigger { "Toggle" }
+          CollapsibleContent { "Details" }
+        }
+      }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    for disabled in [false, true, false] {
+      let html = dioxus_ssr::render(&dom);
+      assert!(html.contains(&format!(r#"data-disabled="{disabled}""#)), "{html}");
+      assert_eq!(html.contains(" disabled="), disabled, "{html}");
+      assert!(html.contains("Details"));
+      dom.mark_dirty(ScopeId::APP);
+      dom.render_immediate_to_vec();
+    }
+  }
+
+  #[test]
+  fn app_ids_do_not_duplicate_the_generated_link() {
+    fn app() -> Element {
+      rsx! {
+        Collapsible { default_open: true,
+          CollapsibleTrigger { "aria-controls": "repos", "Toggle" }
+          CollapsibleContent { id: "repos", "Details" }
+        }
+      }
+    }
+    let html = render(app);
+    assert!(html.contains(r#"aria-controls="repos""#) && html.contains(r#"id="repos""#));
+    assert_eq!(html.matches(" aria-controls=").count(), 1, "{html}");
+    assert_eq!(html.matches(" id=").count(), 2, "{html}");
+  }
+
+  #[test]
   fn a_part_outside_its_collapsible_renders_nothing() {
     fn app() -> Element {
       rsx! {
@@ -202,6 +249,13 @@ mod tests {
     assert!(actual.contains(COLLAPSIBLE_BASE_CLASS));
     assert!(actual.contains("pointer-events-none"));
     assert!(actual.ends_with("max-w-sm"));
+  }
+
+  #[test]
+  fn long_labels_and_content_wrap_by_default() {
+    assert!(collapsible_trigger_class("").contains("wrap-anywhere"));
+    assert!(collapsible_content_class(true, "").contains("wrap-anywhere"));
+    assert!(!collapsible_content_class(true, "wrap-normal").contains("wrap-anywhere"));
   }
 
   #[test]

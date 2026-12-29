@@ -33,6 +33,14 @@ for commit messages.
 
 ### Fixed
 
+- Countdown keeps digits in time order on RTL pages. An explicit
+  `dir` still wins. Refresh `countdown.rs` with the matching CLI to
+  include `default_attribute.rs` and its module declaration.
+- Collapsible updates its button when the root becomes disabled,
+  preserves custom content links in SSR and wraps long words. Its
+  trigger respects both motion preferences and retains an outline
+  in forced colors. All three class helpers change output. Refresh
+  `collapsible.rs` and rebuild Tailwind.
 - `dxui add data-table` now copies just Data Table and its class helpers.
   To get the previous set, run `dxui add data-table table pagination checkbox command`.
   Existing copies stay in place. Keep the script dependencies if your

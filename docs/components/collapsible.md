@@ -45,8 +45,14 @@ root or on the trigger disables the trigger.
 `CollapsibleContent` renders nothing while closed. Set `force_mount: true`
 (default `false`) to keep it in the DOM, hidden. All three parts pass other
 attributes, such as `aria-label` and `data-*`, to their element. The trigger
-and content must be inside `Collapsible`; otherwise they render nothing and
+and content must be inside `Collapsible`. Otherwise they render nothing and
 log which root they are missing.
+
+The development version applies changes to the root's `disabled`
+prop without remounting the panel or changing its open state. When
+providing your own content `id`, also set the trigger's `aria-controls`
+to the same value while the content is mounted. The default pair is
+enough for most panels.
 
 ## Accessibility Notes
 

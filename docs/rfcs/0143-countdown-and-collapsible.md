@@ -39,3 +39,30 @@ open panel across language switches, focus on Enter and Space, and
 timer cancellation on navigation. Run both install modes in English
 and Chinese and repeat the [preview survey](0141-accordion-and-example-reflow.md#preview-follow-up).
 Count local overflow separately from page width.
+
+## Component results
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features countdown,collapsible --lib -- countdown:: collapsible::`.
+The baseline failed four new tests. The native button kept its initial
+disabled state, the panel and trigger duplicated custom IDs in SSR,
+long words had no break opportunity and the timer inherited RTL. All
+13 tests now pass. Keep the default generated link, or supply both
+ends of a custom link. When the app omits `dir`, Countdown supplies
+`ltr`. The trigger uses the nearest root's current disabled state.
+
+Run `npm run verify:example-installs -- --copy countdown collapsible`.
+Both roots passed independent host and Web builds and doctor checks.
+With `dxui init` followed by `dxui add countdown` the six Rust files
+total 119,160 bytes. Against the baseline, the template adds 112
+bytes and the shared helper and its declaration add 448. After
+`dxui add collapsible` there are 11 files totaling 132,665 bytes,
+including one copy of `default_attribute.rs`. Neither install adds
+a clock dependency.
+
+In a Web app with both copies, set `dir="rtl"` on a 176 px container
+and put a long unbroken name in the trigger and panel. Use Enter,
+disable the root from a second button, attempt a click, enable the
+root and press Space. Chrome 159 and WebKit 26.5 kept the panel open
+until Space. Both labels fit, the timer fields stayed in order and
+reduced motion removed the transition. Chrome showed a 2 px solid
+focus outline in forced colors.

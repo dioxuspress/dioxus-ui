@@ -1884,6 +1884,13 @@ async function runBrowserAssertions() {
     const size = collapsibleSelect.getByLabel("Size", { exact: true });
     await details.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(details).toHaveAttribute("title", "Show details");
+    await expect(details).not.toHaveCSS("transition-property", "none");
+    await collapsibleSelect.evaluate((node) => node.dataset.dxuiMotion = "off");
+    await expect(details).toHaveCSS("transition-property", "none");
+    await collapsibleSelect.evaluate((node) => delete node.dataset.dxuiMotion);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(details).toHaveCSS("transition-property", "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     // The trigger points at the content only while the content is rendered.
     await expect(details).not.toHaveAttribute("aria-controls");
     await expect(details).toHaveAttribute("aria-expanded", "false");
