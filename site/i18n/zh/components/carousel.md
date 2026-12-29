@@ -37,6 +37,7 @@ rsx! {
 - `CarouselPrevious` 与 `CarouselNext` 用于前后步进切换索引，且在未开启 `looping` 时会在首尾两端自动禁用；传入 `disabled` 也可单独禁用任一按钮。`CarouselIndicator` 点击后会切换至对应幻灯片，并在选中期间设置 `aria-current`。
 - 每个幻灯片项按 `index` 乘以自身尺寸进行平移，因此 `basis-1/2` 等多列同屏视图无需测量 DOM 尺寸即可正常工作。当系统开启减弱动态效果（reduced motion）时会自动关闭过渡动画。
   开发版还可在祖先元素设置 `data-dxui-motion="off"`，让幻灯片和控制按钮立即切换状态。
+- 请让所有幻灯片在移动方向上保持相同的尺寸。竖向轮播的文字需要换行时，给 `CarouselContent` 设置 `grid grid-cols-1`，给每个 `CarouselItem` 设置 `col-start-1 row-start-1`，让最高的卡片决定所有卡片的高度。再给每张幻灯片设置 `style: "translate: 0 {index * 100}%;"`，按索引依次向下排列。
 - `CarouselContent` 会将当前索引写入 `--dxui-carousel-index` CSS 自定义属性，并与传入的 `style` 合并；具体的 `transform` 样式由各幻灯片项自身持有。
 - 只要焦点位于根容器内部任意位置（包括某张幻灯片内的表单字段），水平轮播即可通过 `ArrowLeft` 与 `ArrowRight` 前后切换，垂直轮播则通过 `ArrowUp` 与 `ArrowDown` 切换。
   开发版会把组字期间的按键留给输入法。Web 端在根容器或其祖先上设置 `dir="rtl"` 后，左键切到下一张，右键返回上一张，上下键的行为保持不变。已复制源码的项目需更新 `carousel.rs` 并重新构建 Tailwind，才能使用新的方向和强制颜色样式。

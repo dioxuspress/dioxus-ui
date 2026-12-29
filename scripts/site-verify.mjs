@@ -2060,6 +2060,7 @@ async function checkSearch(browser) {
   await checkAccordionLanguage(page);
   await checkCountdownAndCollapsible(page);
   await checkMegamenu(page);
+  await checkCarouselReflow(page);
   await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);
   await checkNavigationAndProgress(page);
@@ -3618,6 +3619,62 @@ async function checkSwitchLanguage(page) {
     await page.evaluate(() => document.documentElement.style.fontSize = "");
   }
   await toggle.click();
+  await page.setViewportSize(viewport);
+}
+
+async function checkCarouselReflow(page) {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const article = await visit(page, "/components/carousel?lang=en");
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  for (const zh of [false, true]) {
+    if (zh) await page.locator("[data-site-lang-toggle]").click();
+    for (const vertical of [true, false]) {
+      const name = vertical ? "carousel_vertical" : "carousel_basic";
+      const card = article.locator(`[data-example-module="${name}"]`);
+      const preview = card.locator("[data-site-example-preview]");
+      const dots = preview.locator("button[aria-current]");
+      const slides = preview.getByRole("group");
+      const next = preview.getByRole("button", { name: zh ? "下一张" : "Next slide" });
+      await expect(dots.nth(zh ? 1 : 0)).toHaveAttribute("aria-current", "true");
+      for (const density of [1, 2]) {
+        await card.locator("[data-site-density-controls] button").nth(density).click();
+        // Production CSS can rewrite :dir() to :lang(). Test explicit nested
+        // overrides with the same content language in both directions.
+        const rtl = density === 2;
+        await card.evaluate((el, rtl) => el.dir = rtl ? "ltr" : "rtl", rtl);
+        await preview.evaluate((el, rtl) => el.dir = rtl ? "rtl" : "ltr", rtl);
+        const count = vertical ? 3 : 4;
+        for (let i = count - 1; i >= 0; i--) {
+          await dots.nth(i).press("Enter");
+          await expect(slides.nth(i)).toHaveAttribute("data-selected", "true");
+          assert.ok(await slides.nth(i).evaluate((slide) => {
+            const view = slide.parentElement.parentElement.getBoundingClientRect();
+            const host = slide.closest("[data-site-example-preview]");
+            const buttons = [...host.querySelectorAll("button:not([aria-current])")];
+            const [prev, next] = buttons.map((el) => el.getBoundingClientRect());
+            const caption = slide.querySelector("svg + p")?.getBoundingClientRect();
+            if (caption && [prev, next].some((r) => r.bottom > caption.top && r.top < caption.bottom)) return false;
+            if (prev.left < next.right && prev.right > next.left && prev.bottom > next.top && prev.top < next.bottom) return false;
+            // The page can fit even when overflow-hidden cuts off half a tip.
+            return host.scrollWidth <= host.clientWidth && [...slide.querySelectorAll("p")].every((p) => {
+              const text = new Range();
+              text.selectNodeContents(p);
+              const lines = [...text.getClientRects()];
+              return lines.length && lines.every((r) => r.left >= view.left - 1 && r.right <= view.right + 1 &&
+                r.top >= view.top - 1 && r.bottom <= view.bottom + 1);
+            });
+          }), `${name} slide ${i + 1} at 200%, density ${density}, zh=${zh}`);
+        }
+        const key = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+        await next.dispatchEvent("keydown", { key, isComposing: true });
+        await expect(dots.first()).toHaveAttribute("aria-current", "true");
+        await next.press(key);
+        await expect(dots.nth(1)).toHaveAttribute("aria-current", "true");
+      }
+    }
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize(viewport);
 }
 
@@ -6111,7 +6168,7 @@ async function checkNavigation(page) {
             if (reference && reference.scrollWidth > reference.clientWidth + 1) {
               failures.push([path, "Reference at 200%", reference.scrollWidth, reference.clientWidth]);
             }
-            if (["accordion", "alert", "checkbox", "collapsible", "countdown", "data-table", "input", "label", "megamenu", "radio-group", "slider", "stack"].includes(slug)) {
+            if (["accordion", "alert", "carousel", "checkbox", "collapsible", "countdown", "data-table", "input", "label", "megamenu", "radio-group", "slider", "stack"].includes(slug)) {
               for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
                 if (preview.scrollWidth > preview.clientWidth + 1) {
                   failures.push([path, preview.closest("[data-example-module]").dataset.exampleModule,

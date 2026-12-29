@@ -963,6 +963,37 @@ on the vertical Next button. Both browsers advance to slide two.
 Check that handling composition preserves ordinary arrow keys and
 the existing reduced motion behavior. Repeat the [preview survey](rfcs/0144-megamenu-navigation.md#preview-survey).
 
+### M290 results
+
+[RFC 0145](rfcs/0145-carousel-reflow.md) records the shared slide
+height, nested direction changes, IME handling and keyboard focus.
+All three tips fit at 200% root text. The horizontal controls move
+below the illustration when it is too narrow for overlay buttons.
+
+### Next candidate for M291
+
+Open `/components/empty` at 320 × 760 in Chrome 159 and WebKit 26.5.
+At 100% text, toggle each of the three examples twice. All labels
+fit. Repeat with 200% root text and compare the text range to the
+button box, including the states reached after the first click.
+The Chinese search preview initially exceeds its 206 px width by
+11 px in Chrome and 9 px in WebKit. Clearing the filters removes
+that overflow but the label for restoring the query extends about
+84 px above and below a 64 px button.
+
+Inspect both states of Projects and Permission as well. Their
+Chinese buttons also lose text space without widening the page.
+In both browsers, reducing inline padding to `min(1rem, 4%)`
+alone let the Chinese project button fit. It left the English
+restore label 24 to 25 px outside the button and the Chinese
+search query still overflowed. In a browser experiment, treating
+the button height as a minimum and allowing the query to wrap
+resolved both issues. The English restore button grew to 120 px.
+Test a standalone small Button at the same width before changing
+shared sizing. Check the filter badges, keyboard activation and
+Touch in both install modes before repeating the
+[survey](rfcs/0145-carousel-reflow.md#preview-survey).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

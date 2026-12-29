@@ -21,11 +21,11 @@ pub fn CarouselVerticalDemo(#[props(default)] zh: bool) -> Element {
     ]
   };
   let count = tips.len();
-  // Also reserve the dot targets on 0.11.0.
-  let (dot, controls) = if use_density() == UiDensity::Touch {
-    ("m-4.5 shrink-0", "flex w-full max-w-64 flex-wrap items-center justify-between")
+  // Reserve 44 px per dot even when the visible dot grows with the text.
+  let (dot, dots) = if use_density() == UiDensity::Touch {
+    ("m-[calc(22px-0.25rem)] shrink-0 after:size-[44px]", "flex")
   } else {
-    ("", "flex items-center gap-2")
+    ("", "flex gap-2")
   };
 
   rsx! {
@@ -38,15 +38,18 @@ pub fn CarouselVerticalDemo(#[props(default)] zh: bool) -> Element {
       orientation: CarouselOrientation::Vertical,
       index: Some(current()),
       on_index_change: move |next| current.set(next),
-      CarouselViewport { class: "h-32",
-        CarouselContent { class: "h-32",
+      CarouselViewport {
+        // One grid cell gives every slide the height of the tallest tip.
+        CarouselContent { class: "grid grid-cols-1",
           for (index, (title, detail)) in tips.into_iter().enumerate() {
             CarouselItem {
               key: "{index}",
               index,
+              class: "col-start-1 row-start-1",
+              style: "translate: 0 {index * 100}%;",
               "aria-label": if zh { format!("第 {} 张，共 {count} 张", index + 1) } else { format!("{} of {count}", index + 1) },
               "aria-roledescription": if zh { "幻灯片" } else { "slide" },
-              div { class: "flex h-full flex-col justify-center gap-1 rounded-xl border border-border bg-card px-4 text-card-foreground",
+              div { class: "flex h-full min-h-28 flex-col justify-center gap-1 rounded-xl border border-border bg-card px-[min(1rem,5%)] py-3 wrap-anywhere text-card-foreground",
                 p { class: "font-semibold", "{title}" }
                 p { class: "text-sm", "{detail}" }
               }
@@ -54,9 +57,12 @@ pub fn CarouselVerticalDemo(#[props(default)] zh: bool) -> Element {
           }
         }
       }
-      div { class: "flex flex-wrap items-center justify-center gap-2",
-        div { class: controls,
+      div { class: "mt-2 flex flex-wrap items-center justify-center gap-2",
+        div { class: "flex items-center gap-2",
           CarouselPrevious { "aria-label": if zh { "上一张" } else { "Previous slide" }, "↑" }
+          CarouselNext { "aria-label": if zh { "下一张" } else { "Next slide" }, "↓" }
+        }
+        div { class: dots,
           for index in 0..count {
             CarouselIndicator {
               key: "{index}",
@@ -65,7 +71,6 @@ pub fn CarouselVerticalDemo(#[props(default)] zh: bool) -> Element {
               "aria-label": if zh { format!("显示第 {} 张", index + 1) } else { format!("Show slide {}", index + 1) },
             }
           }
-          CarouselNext { "aria-label": if zh { "下一张" } else { "Next slide" }, "↓" }
         }
         span { role: "status", class: "text-xs text-muted-foreground tabular-nums",
           "{current() + 1} / {count} · "

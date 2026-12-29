@@ -309,9 +309,6 @@
   .start-0 {
     inset-inline-start: calc(var(--spacing) * 0);
   }
-  .start-2 {
-    inset-inline-start: calc(var(--spacing) * 2);
-  }
   .start-2\.5 {
     inset-inline-start: calc(var(--spacing) * 2.5);
   }
@@ -353,9 +350,6 @@
   }
   .top-3 {
     top: calc(var(--spacing) * 3);
-  }
-  .top-3\/8 {
-    top: calc(3 / 8 * 100%);
   }
   .top-4 {
     top: calc(var(--spacing) * 4);
@@ -491,6 +485,9 @@
   }
   .m-4\.5 {
     margin: calc(var(--spacing) * 4.5);
+  }
+  .m-\[calc\(22px-0\.25rem\)\] {
+    margin: calc(22px - 0.25rem);
   }
   .m-auto {
     margin: auto;
@@ -1002,6 +999,9 @@
   }
   .min-h-24 {
     min-height: calc(var(--spacing) * 24);
+  }
+  .min-h-28 {
+    min-height: calc(var(--spacing) * 28);
   }
   .min-h-32 {
     min-height: calc(var(--spacing) * 32);
@@ -1743,6 +1743,9 @@
   }
   .gap-\[8px\] {
     gap: 8px;
+  }
+  .gap-\[min\(0\.5rem\,4\%\)\] {
+    gap: min(0.5rem, 4%);
   }
   .gap-\[min\(0\.25rem\,4px\)\] {
     gap: min(0.25rem, 4px);
@@ -2753,6 +2756,9 @@
   .px-\[min\(1\.5rem\,4\%\)\] {
     padding-inline: min(1.5rem, 4%);
   }
+  .px-\[min\(1rem\,5\%\)\] {
+    padding-inline: min(1rem, 5%);
+  }
   .px-\[min\(3\%\,0\.5rem\)\] {
     padding-inline: min(3%, 0.5rem);
   }
@@ -3476,9 +3482,6 @@
   .\[--accent\:var\(--info\)\] {
     --accent: var(--info);
   }
-  .\[--dxui-carousel-step\:-100\%\] {
-    --dxui-carousel-step: -100%;
-  }
   .\[--primary\:var\(--chart-3\)\] {
     --primary: var(--chart-3);
   }
@@ -3859,6 +3862,11 @@
     content: var(--tw-content);
     width: calc(var(--spacing) * 11);
     height: calc(var(--spacing) * 11);
+  }
+  .after\:size-\[44px\]::after {
+    content: var(--tw-content);
+    width: 44px;
+    height: 44px;
   }
   .after\:h-0\.5::after {
     content: var(--tw-content);
@@ -5469,6 +5477,24 @@
       line-height: var(--tw-leading, var(--text-2xl--line-height));
     }
   }
+  @container (width >= 14rem) {
+    .\@\[14rem\]\:absolute {
+      position: absolute;
+    }
+    .\@\[14rem\]\:start-2 {
+      inset-inline-start: calc(var(--spacing) * 2);
+    }
+    .\@\[14rem\]\:end-2 {
+      inset-inline-end: calc(var(--spacing) * 2);
+    }
+    .\@\[14rem\]\:top-\[21\.875cqw\] {
+      top: 21.875cqw;
+    }
+    .\@\[14rem\]\:-translate-y-1\/2 {
+      --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
+      translate: var(--tw-translate-x) var(--tw-translate-y);
+    }
+  }
   @container (width >= 15rem) {
     .\@\[15rem\]\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -5946,9 +5972,6 @@
   .\[\&_ul\]\:ps-6 ul {
     padding-inline-start: calc(var(--spacing) * 6);
   }
-  .\[\&\:dir\(rtl\)\]\:\[--dxui-carousel-step\:100\%\]:dir(rtl) {
-    --dxui-carousel-step: 100%;
-  }
   .\[\&\>\*\]\:isolation-auto > * {
     isolation: auto;
   }
@@ -6233,6 +6256,12 @@
   }
   [aria-selected=true] > .\[\[aria-selected\=true\]\>\&\]\:text-accent-foreground {
     color: var(--accent-foreground);
+  }
+  [dir=ltr]:has(.\[\[dir\=ltr\]\:has\(\&\)\]\:\[--dxui-carousel-step\:-100\%\]) {
+    --dxui-carousel-step: -100%;
+  }
+  [dir=rtl]:has(.\[\[dir\=rtl\]\:has\(\&\)\]\:\[--dxui-carousel-step\:100\%\]) {
+    --dxui-carousel-step: 100%;
   }
   [role=treeitem]:focus-visible > .\[\[role\=treeitem\]\:focus-visible\>\&\]\:ring-2 {
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);

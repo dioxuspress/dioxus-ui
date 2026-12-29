@@ -55,7 +55,9 @@ impl CarouselState {
 
 const CAROUSEL_BASE_CLASS: &str = "relative";
 const CAROUSEL_VIEWPORT_BASE_CLASS: &str = "overflow-hidden";
-const CAROUSEL_CONTENT_BASE_CLASS: &str = "flex [--dxui-carousel-step:-100%] [&:dir(rtl)]:[--dxui-carousel-step:100%] data-[orientation=horizontal]:-ml-4 data-[orientation=vertical]:-mt-4 data-[orientation=vertical]:flex-col";
+// Inherit from the nearest explicit direction. The Web bundler rewrites
+// CSS :dir() to language tests, which miss direction overrides.
+const CAROUSEL_CONTENT_BASE_CLASS: &str = "flex [[dir=ltr]:has(&)]:[--dxui-carousel-step:-100%] [[dir=rtl]:has(&)]:[--dxui-carousel-step:100%] data-[orientation=horizontal]:-ml-4 data-[orientation=vertical]:-mt-4 data-[orientation=vertical]:flex-col";
 const CAROUSEL_ITEM_BASE_CLASS: &str = "min-w-0 shrink-0 grow-0 basis-full transition-transform duration-300 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[orientation=horizontal]:pl-4 data-[orientation=vertical]:pt-4";
 const CAROUSEL_FOCUS_CLASS: &str = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]";
 const CAROUSEL_CONTROL_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-sm shadow-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent disabled:pointer-events-none disabled:opacity-50";

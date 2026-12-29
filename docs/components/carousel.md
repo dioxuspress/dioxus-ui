@@ -64,6 +64,11 @@ rsx! {
   multi-item views work without measurement. The transition is turned off for
   reduced motion. The development version also disables slide and control
   transitions inside `data-dxui-motion="off"`. The selected index still changes.
+- Keep the items the same size along the direction of travel. For vertical
+  tips that wrap, use `grid grid-cols-1` on the content and
+  `col-start-1 row-start-1` on every item. Set `style: "translate: 0 {index * 100}%;"`
+  on each item to place it below its predecessor. The tallest tip sets
+  the shared height. See the [vertical example](../../site/src/examples/carousel_vertical.rs).
 - `CarouselContent` sets the index as the `--dxui-carousel-index` style
   property, which merges with a passed `style`. Items own the `transform`
   style.

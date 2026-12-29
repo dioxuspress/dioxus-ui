@@ -13,18 +13,23 @@ pub fn CarouselBasicDemo(#[props(default)] zh: bool) -> Element {
     ("Dusk", "黄昏", 230, 94),
   ];
   let count = slides.len();
-  let arrow = "absolute top-3/8 -translate-y-1/2 text-xl disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none";
-  // Also reserve the dot targets on 0.11.0.
-  let dot = if use_density() == UiDensity::Touch { "m-4.5 shrink-0" } else { "" };
+  // Center the arrows on the 320 × 140 drawing when there is room.
+  let arrow = "@[14rem]:absolute @[14rem]:top-[21.875cqw] @[14rem]:-translate-y-1/2 text-xl disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100 disabled:shadow-none";
+  // Reserve 44 px per dot even when the visible dot grows with the text.
+  let dot = if use_density() == UiDensity::Touch {
+    "m-[calc(22px-0.25rem)] shrink-0 after:size-[44px]"
+  } else {
+    ""
+  };
 
   rsx! {
     Carousel {
-      class: "max-w-xs",
+      class: "@container max-w-xs",
       "aria-label": if zh { "山间一日" } else { "A day in the mountains" },
       "aria-roledescription": if zh { "轮播" } else { "carousel" },
       count,
-      div { class: "relative",
-        CarouselViewport { class: "rounded-xl bg-muted",
+      div { class: "relative flex flex-wrap justify-center gap-2",
+        CarouselViewport { class: "w-full rounded-xl bg-muted",
           CarouselContent {
             for (index, (title, name, x, y)) in slides.into_iter().enumerate() {
               CarouselItem {
@@ -43,7 +48,7 @@ pub fn CarouselBasicDemo(#[props(default)] zh: bool) -> Element {
                     path { d: "M0 94 84 111 141 88 215 119 320 90V140H0Z", opacity: "0.65" }
                     path { d: "M0 140V119L72 102 146 128 241 100 320 124V140Z" }
                   }
-                  p { class: "py-2 text-center font-medium text-foreground",
+                  p { class: "py-2 text-center font-medium wrap-anywhere text-foreground",
                     if zh { "{name}" } else { "{title}" }
                   }
                 }
@@ -52,17 +57,17 @@ pub fn CarouselBasicDemo(#[props(default)] zh: bool) -> Element {
           }
         }
         CarouselPrevious {
-          class: "{arrow} start-2",
+          class: "{arrow} @[14rem]:start-2",
           "aria-label": if zh { "上一张" } else { "Previous slide" },
           "‹"
         }
         CarouselNext {
-          class: "{arrow} end-2",
+          class: "{arrow} @[14rem]:end-2",
           "aria-label": if zh { "下一张" } else { "Next slide" },
           "›"
         }
       }
-      div { class: "mt-2 flex flex-wrap justify-center gap-2",
+      div { class: "mt-2 flex flex-wrap justify-center gap-[min(0.5rem,4%)]",
         for index in 0..count {
           CarouselIndicator {
             key: "{index}",
