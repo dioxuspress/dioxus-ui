@@ -33,6 +33,8 @@ for commit messages.
 
 ### Fixed
 
+- Toast and Sonner pause the countdown when an action already has
+  focus at startup. Refresh `dismiss_timer.rs` in source copies.
 - Sonner wraps long messages and actions and scrolls tall stacks.
   The toast uses flex layout. Add `grid` if your class sets grid
   columns. Refresh `sonner.rs` and rebuild Tailwind for source copies.

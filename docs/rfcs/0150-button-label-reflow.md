@@ -173,11 +173,11 @@ overrides to get the layout changes.
 
 The English desktop and Chinese phone checks passed text contrast
 and automated accessibility checks for 33 themes on each of the
-four component pages. The optimized Pages assets grew from
-1,744,857 to 1,747,430 bytes at gzip level 9, including a 122 byte
-increase in CSS. The local dx 0.7.12 reported a version mismatch
-with Dioxus 0.7.10 but produced a working build. These are browser
-checks. Native WebViews and screen readers remain untested.
+four component pages. The three assets referenced by the final Pages
+HTML grew from 1,744,857 to 1,747,432 bytes at gzip level 9. CSS
+accounts for 122 bytes of the increase. The local dx 0.7.12
+reported a version mismatch with Dioxus 0.7.10 but produced a
+working build. Native WebViews and screen readers remain untested.
 
 ## Focus when a notification opens
 
@@ -197,3 +197,29 @@ starts. Preserve the remaining time when moving between actions
 and resume when focus leaves and the pointer is outside. Keep
 the existing timeout, hover, action and close controls and test
 the template under strict CSP.
+
+### Timer results
+
+Run `npm run verify:csp`. In the Sonner fixture the button had
+focus at timer setup but disappeared by 1,800 ms in Chromium 149
+and WebKit 26.5. The timeout is 1,500 ms. Initializing focus from
+`document.activeElement` after the frame kept it visible in both
+browsers. Moving from Undo to Close after the pointer left a Toast
+also kept the countdown paused. The timeout fired after focus left.
+
+Repeat on the two preview fixtures. Focus the first button on
+mount or when `hidden` clears. Wait 1,800 ms, focus the trigger
+for 880 ms, return to the last action for 1,700 ms and focus the
+trigger again. All four runs observed dismissal within 800 ms of
+the second exit. The remaining time survived both pauses.
+
+The new CLI copy and the local crate both kept Dismiss focused
+past five seconds on the Chinese deployment app and resumed on
+exit in both engines. The touch sequence on the optimized site
+passed in both languages in Chrome 159 and WebKit 26.5.
+
+For the narrow stack, 80 lowercase letters gave a scroll height
+of exactly 120 px in WebKit, equal to the available height. With
+160 letters the scroll height reached 219 px. Both engines then
+exercised scrolling and keyboard dismissal without horizontal
+overflow.

@@ -2673,7 +2673,13 @@ async function runBrowserAssertions() {
     await page.waitForTimeout(2500);
     await expect(toastRoot).toBeVisible();
     await expectAccessibleOpen(page, "open toast");
+    await toastRoot.getByRole("button", { name: "Undo" }).focus();
     await toastTrigger.hover();
+    const closeToast = toastRoot.getByRole("button", { name: "Close notification" });
+    await closeToast.focus();
+    await page.waitForTimeout(1800);
+    await expect(closeToast).toBeFocused();
+    await toastTrigger.focus();
     await expect(toastRoot).toBeHidden({ timeout: 5000 });
     await toastTrigger.click();
     await toastRoot.getByRole("button", { name: "Undo" }).click();
@@ -2691,9 +2697,25 @@ async function runBrowserAssertions() {
     await sonnerTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(sonnerViewport).toHaveAttribute("aria-live", "polite");
     await expect(sonnerToast).toHaveCount(0);
+    // Focus on insertion, before the countdown registers its focusin listener.
+    await sonnerViewport.evaluate((node) => {
+      const observer = new MutationObserver(() => {
+        const action = node.querySelector('[role="status"] button');
+        if (!action) return;
+        observer.disconnect();
+        action.focus();
+      });
+      observer.observe(node, { childList: true, subtree: true });
+    });
     await sonnerTrigger.click();
+    const closeNotification = sonnerToast.getByRole("button", { name: "Close notification" });
+    await expect(closeNotification).toBeFocused();
+    await expect(sonnerToast).toHaveAttribute("data-timer", "running");
     await expect(sonnerToast).toHaveAttribute("aria-live", "polite");
     await expectAccessibleOpen(page, "open sonner");
+    await page.waitForTimeout(1800);
+    await expect(closeNotification).toBeFocused();
+    await sonnerTrigger.focus();
     await expect(sonnerToast).toHaveCount(0, { timeout: 5000 });
     await expect(sonner).toHaveAttribute("data-reason", "timeout");
     await sonnerViewport.evaluate((node) => {
@@ -2701,10 +2723,9 @@ async function runBrowserAssertions() {
       node.style.maxHeight = "120px";
     });
     await sonnerTrigger.click();
-    const closeNotification = sonnerToast.getByRole("button", { name: "Close notification" });
     await closeNotification.focus();
     await sonnerToast.getByText("Event created").evaluate((title) => {
-      title.firstChild.data = "a".repeat(80);
+      title.firstChild.data = "a".repeat(160);
     });
     await expect(sonnerViewport).toHaveCSS("overflow-y", "auto");
     expect(await sonnerViewport.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);

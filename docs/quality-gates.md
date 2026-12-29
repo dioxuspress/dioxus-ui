@@ -666,12 +666,13 @@ requires Playwright Chromium or `DIOXUS_UI_BROWSER_EXECUTABLE`, and is not part
 of default or release gates. It checks representative click, keyboard, focus,
 ARIA, visible text, and `data-state` transitions for disclosure, overlay,
 selection, keyboard-visible state, and scroll-status behavior, plus real
-Dialog, Alert Dialog, Popover, and Tooltip components: Escape and outside
-dismissal, initial focus, Tab wrap, focus restore, and anchored placement with
-flip; and real Toast and Sonner components: countdown dismissal, hover pause,
-dismiss reasons, and viewport live regions; and real Select and Combobox
-components: anchored listbox placement, arrow and typeahead navigation, and
-selection with focus kept on the trigger or input; and a real Date Picker
+Dialog, Alert Dialog, Popover, and Tooltip components. It checks Escape and
+outside dismissal, initial focus, Tab wrap, focus restore and anchored
+placement with flip. Toast and Sonner checks cover focus before the first
+frame, focus moving between actions, hover, timeout after focus leaves,
+dismiss reasons and viewport live regions. Select and Combobox checks cover
+anchored listbox placement, arrow and typeahead navigation, and selection
+with focus kept on the trigger or input. The checks also cover a Date Picker
 with Calendar: focus entry, day keyboard movement across months, Tab wrap,
 and focus return; and real Dropdown and Context Menu components: focus entry,
 wrapping navigation, typeahead, activation with focus return, and point

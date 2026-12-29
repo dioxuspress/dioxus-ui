@@ -22,7 +22,8 @@ export async function run(dioxus) {
   let startedAt = 0;
   let timer = null;
   let hovered = false;
-  let focused = false;
+  // Focus can enter during mount, before the first animation frame.
+  let focused = toast.contains(document.activeElement);
   let finish;
   const ended = new Promise((resolve) => {
     finish = resolve;
