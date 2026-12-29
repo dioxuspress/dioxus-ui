@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M287).
-- Next: M287.1
+- Active plan: 1 of 2 tasks complete (M287).
+- Next: M287.2
 - Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
 - Previous plan: 2 of 2 tasks complete (M284).
@@ -79,8 +79,12 @@
 Follow [RFC 0142](docs/rfcs/0142-data-table-source-copies.md) from
 `7e153a8d` and the [completion criteria](#completion-criteria).
 
-- TODO M287.1 Copy only Data Table and the helpers its template uses.
+- DONE M287.1 Copy only Data Table and the helpers its template uses.
   - Check existing copies, optional components and the 0.11 site manifests.
+  - DONE (`72bdc85b`). All 738 workspace tests, registry checks,
+    generated fixture, `npm run verify` and scoped CSS passed. Five files
+    replace sixteen in a new copy. RFC 0142 records the 0.11.0 upgrade,
+    separate Web and CSS sizes and narrow installation checks.
 - TODO M287.2 Verify selected component and block installs in isolation.
   - Check both targets, examples, published installs, scoped CSS and Pages.
 
