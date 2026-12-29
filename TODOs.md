@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M294).
-- Next: M294.2
+- Active plan: 2 of 2 tasks complete (M294).
+- Next: No active tasks remain in M294. See the
+  [M295 candidate](docs/roadmap.md#next-candidate-for-m295).
 - Previous plan: 3 of 3 tasks complete (M293).
 - Previous plan: 2 of 2 tasks complete (M292).
 - Previous plan: 2 of 2 tasks complete (M291).
@@ -92,8 +93,13 @@ Follow [RFC 0149](docs/rfcs/0149-preview-reflow.md) from
     registry, template parity, generated fixture, `npm run verify`,
     scoped CSS and delivery passed. RFC 0149 records browser checks
     for text, terminal navigation, ring geometry and motion.
-- TODO M294.2 Localize the four examples and check all component preview widths.
+- DONE M294.2 Localize the four examples and check all component preview widths.
   - Verify both languages, isolated installs, 0.11.0 copies and optimized Pages.
+  - DONE (`83157021`). All 755 workspace tests, both install modes,
+    16 published 0.11.0 apps and the full Pages run passed. Both
+    browsers fit every preview across 102 pages per language at
+    320 px with double text. RFC 0149 records the five remaining
+    button labels and the icon sizing control for M295.
 
 ### M293 Message and Bubble reflow
 
