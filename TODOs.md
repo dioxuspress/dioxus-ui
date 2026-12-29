@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M277).
-- Next: M277.2
+- Active plan: 2 of 2 tasks complete (M277).
+- Next: No active tasks remain in M277. See the
+  [M278 candidate](docs/roadmap.md#next-candidate-for-m278).
 - Previous plan: 2 of 2 tasks complete (M276).
 - Previous plan: 2 of 2 tasks complete (M275).
 - Previous plan: 3 of 3 tasks complete (M274).
@@ -77,8 +78,15 @@ Follow [RFC 0132](docs/rfcs/0132-tags-input.md) from
     check, Clippy, 723 tests, registry, template parity, generated
     fixtures, npm run verify, scoped CSS, hydration and all 59 strict
     CSP fixtures passed.
-- TODO M277.2 Localize the Topics example and verify delivery.
+- DONE M277.2 Localize the Topics example and verify delivery.
   - Check both languages, narrow layouts, Touch, both install modes, 0.11.0 and Pages.
+  - DONE (`e0332e54`). Both browsers passed 828
+    [layouts and 434 simulated taps](docs/rfcs/0132-tags-input.md#site-results)
+    each. Both [install paths](docs/rfcs/0132-tags-input.md#delivery)
+    passed locally and with 0.11.0. The published IME issue remains.
+    Site tests, Clippy, npm run verify, paired release builds and scoped
+    CSS checks passed. Optimized Pages passed all 117 routes, 182 examples
+    and 33 presets on six pages.
 
 ### M276 Button hover and narrow groups
 
