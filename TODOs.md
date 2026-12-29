@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M294).
-- Next: No active tasks remain in M294. See the
-  [M295 candidate](docs/roadmap.md#next-candidate-for-m295).
+- Active plan: 0 of 2 tasks complete (M295).
+- Next: M295.1
+- Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
 - Previous plan: 2 of 2 tasks complete (M292).
 - Previous plan: 2 of 2 tasks complete (M291).
@@ -81,6 +81,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M295 Button label reflow
+
+Follow [RFC 0150](docs/rfcs/0150-button-label-reflow.md) from
+`5737652f` and the [completion criteria](#completion-criteria).
+
+- TODO M295.1 Keep Sonner messages and actions reachable in narrow viewports.
+  - Check wrapping, scrolling, timer behavior, overrides and template parity.
+- TODO M295.2 Fit long actions and open panels and localize both Sonner examples.
+  - Verify density, text bounds, keyboard paths, 0.11.0 installs and optimized Pages.
 
 ### M294 Preview reflow
 
