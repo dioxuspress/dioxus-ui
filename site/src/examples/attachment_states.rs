@@ -57,7 +57,8 @@ pub fn AttachmentStatesDemo(#[props(default)] zh: bool) -> Element {
             }
             AttachmentActions {
               AttachmentAction {
-                class: "min-w-14 scroll-mt-20 bg-background text-foreground @max-[13em]:w-full",
+                // Keep the rounded corners clickable with the published 0.11.0 button too.
+                class: "relative min-w-14 scroll-mt-20 bg-background text-foreground after:absolute after:inset-0 @max-[13em]:w-full",
                 attributes: vec![dioxus::html::onmounted(move |event: MountedEvent| {
                   buttons.write()[i] = Some(event.data());
                 })],

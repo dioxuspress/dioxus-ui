@@ -1174,6 +1174,32 @@ scrolling from lost content using the
 layout experiment and [M298](../TODOs.md#m298-attachment-preview-reflow-and-focus)
 tracks both examples.
 
+### M298 results
+
+Both Attachment recipes show full names, file sizes and localized
+states. Removing and restoring files keeps keyboard focus in the
+list or on Restore. Default descriptions and actions now use the
+foreground token. Touch actions include their rounded corners.
+See [RFC 0153](rfcs/0153-attachment-preview-reflow.md#shared-defaults-results)
+for the preset checks, CSS sizes and 0.11.0 compatibility.
+
+### Next candidate for M299
+
+Open `/blocks/chat?lang=en` at 320 by 560 px. Drop `a.md`, `b.md`
+and `c.md` together on the composer. Press Enter on Remove for
+`b.md`, `c.md` and `a.md` in turn. Chrome 159 and WebKit 26.5
+leave focus on `body` after all three removals. The Chat block
+owns a separate queue keyed by position and filename. Check focus
+on the next file, previous file and empty composer, duplicate
+names, pending text, IME composition and sending. Keep this in
+the block so apps can choose their own empty-list action.
+
+The Marker and Indicator examples from the
+[M297 survey](rfcs/0152-hero-dock-preview-reflow.md#follow-up-survey)
+also need a narrow text check. At 320 px and double text, the
+first Marker gives 110 px to a 334 px sentence. The New badge on
+Indicator extends 9 px beyond the preview.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

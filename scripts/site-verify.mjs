@@ -320,6 +320,10 @@ async function checkPresets(page, paths) {
     if (path === "/components/badge") {
       await expect(page.getByText("9+", { exact: true })).toBeVisible();
     }
+    const uploads = page.locator('[data-example-module="attachment_states"]');
+    if (path === "/components/attachment") {
+      await uploads.locator("[data-site-density-controls] button").last().click();
+    }
     for (const preset of presets) {
       await themeMenu.selectOption(preset);
       await expect(root).toHaveAttribute("data-theme", preset);
@@ -336,6 +340,11 @@ async function checkPresets(page, paths) {
         }
       }
       const label = `${path} (${preset} preset)`;
+      if (path === "/components/attachment") {
+        // Large preset radii can cut into a short label's Touch target.
+        const remove = uploads.locator("[data-site-example-preview] button").first();
+        assert.deepEqual((await remove.evaluate(hitGrid)).misses, [], label);
+      }
       const failures = await page.evaluate(lowContrastText);
       if (failures.length > 0) {
         throw new Error(`${label}: low contrast text: ${failures.slice(0, 5).join("; ")}`);

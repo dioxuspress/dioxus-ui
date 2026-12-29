@@ -23,6 +23,8 @@
 
 需要完整显示扩展名或状态时，给 `AttachmentTitle` 设置 `class: "whitespace-normal"`，给 `AttachmentDescription` 设置 `class: "line-clamp-none"`。在容器上加上 `wrap-anywhere`，让长文件名在窄卡片中也能换行。
 
+在 0.11.0 中，为带状态底色的附件说明和操作按钮添加 `text-foreground` 可提高对比度。当前开发版已默认使用该前景色。
+
 移除焦点所在的附件后，将焦点移到下一项的操作按钮。移除末项时回到上一项，清空列表时移到“恢复”等可用操作。恢复文件后，等第一个恢复的附件挂载完成，再聚焦它的操作按钮。
 
 ## 职责边界

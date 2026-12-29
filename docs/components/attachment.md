@@ -45,6 +45,8 @@ is focusable or scrollable.
 When the extension or status matters, use `class: "whitespace-normal"` on
 `AttachmentTitle` and `class: "line-clamp-none"` on `AttachmentDescription`.
 Add `wrap-anywhere` to their container so long names can wrap in narrow cards.
+On 0.11.0, add `text-foreground` to descriptions and actions on tinted
+rows for contrast. The current development version includes it by default.
 
 When removing a focused row, move focus to the next file action or the
 previous one at the end of the list. Keep a control such as Restore available

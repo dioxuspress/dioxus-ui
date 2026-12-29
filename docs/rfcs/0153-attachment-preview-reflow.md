@@ -141,3 +141,50 @@ existing Touch action box. Keep the caller's class overrides,
 the compact layout, and the default truncation and scrolling
 policies. Check both the crate and template, including an
 unmodified action, and keep the published recipe usable.
+
+## Shared defaults results
+
+`cargo test -p dioxus-shadcn --all-features attachment::tests`
+failed two new checks on the old defaults and passed all seven
+after the change. Descriptions and actions use `text-foreground`.
+Touch actions use a positioned `::after` with zero inset. The
+button keeps its measured width and app classes can override the
+color, size and pseudo-element. Refresh `attachment.rs` in source
+copies and rebuild Tailwind. No new feature or script is required.
+
+For the browser check, remove the example's class overrides on
+`AttachmentDescription` and `AttachmentAction`. Render the four
+Chinese actions in Touch mode at 820 by 650 px. For both the
+scoped crate install and source copy, use each of the 33 preset
+backgrounds and card surfaces. Set the surface explicitly.
+`lowContrastText` assumes white below transparent ancestors,
+which reported 1.27 for light text in Abyss on a transparent
+test page. The site paints `bg-background`.
+
+Chrome 159 and WebKit 26.5 each passed 2,376 hit probes per
+installation mode across the two surfaces. The short buttons
+stayed 44 px wide. With the Acid preset, tap a different corner
+of each of the four buttons. All four files were removed and
+focus reached Restore. `npm run verify:theme-presets` also checks
+the three tints on both surfaces, including the default light
+and dark palettes.
+
+The final scan comparison for Chinese examples includes the
+updated defaults. CSS bytes use gzip level 9.
+
+| Example | Full scan | Scoped | Source copy |
+| --- | ---: | ---: | ---: |
+| Gallery | 19,451 | 4,601 | 4,544 |
+| Upload states | 19,447 | 4,495 | 4,431 |
+
+The updated Pages assets total 1,762,017 bytes at the same level.
+The full site run before the shared change covered 117 routes,
+182 examples and 33 presets on eight pages. The final build
+passed the static Pages gate, the Attachment language checks in
+both engines and the 33 preset checks with Touch enabled.
+The local crate and source installs passed in both browsers.
+Repeat Upload states with published 0.11.0, both languages and
+both modes. Set `--radius` to `1rem` and verify the computed
+14 px corners at normal text. All four apps passed the hit
+checks and double-text interactions in Chromium and WebKit.
+Native WebViews and screen readers were not exercised.

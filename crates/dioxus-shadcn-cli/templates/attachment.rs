@@ -1,7 +1,7 @@
 //! Attachment: file preview rows and cards with a title, description, and actions, for
 //! message or upload interfaces. Upload transport and object URLs stay app-owned.
 use super::density::{density_control_class, use_density, with_density};
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use dioxus::prelude::*;
 
 /// Where the file is in its upload; tints the attachment's border and background.
@@ -70,9 +70,9 @@ const ATTACHMENT_MEDIA_IMAGE_CLASS: &str =
   "h-14 w-14 [&>img]:h-full [&>img]:w-full [&>img]:object-cover";
 const ATTACHMENT_CONTENT_BASE_CLASS: &str = "grid min-w-0 flex-1 gap-1";
 const ATTACHMENT_TITLE_BASE_CLASS: &str = "truncate font-medium text-foreground";
-const ATTACHMENT_DESCRIPTION_BASE_CLASS: &str = "line-clamp-2 text-xs text-muted-foreground";
+const ATTACHMENT_DESCRIPTION_BASE_CLASS: &str = "line-clamp-2 text-xs text-foreground";
 const ATTACHMENT_ACTIONS_BASE_CLASS: &str = "flex shrink-0 items-center gap-1";
-const ATTACHMENT_ACTION_BASE_CLASS: &str = "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const ATTACHMENT_ACTION_BASE_CLASS: &str = "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-xs font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const ATTACHMENT_TRIGGER_BASE_CLASS: &str = "inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-dashed border-input bg-background px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 impl AttachmentState {
@@ -312,7 +312,13 @@ pub fn AttachmentAction(
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let class = attachment_action_class(&with_density(density_control_class(use_density()), &class));
+  // Rounded corners can cut into the 44 px Touch target. Keep the hit box inside the row.
+  let touch = if use_density() == UiDensity::Touch {
+    "relative min-h-11 min-w-11 after:absolute after:inset-0"
+  } else {
+    ""
+  };
+  let class = attachment_action_class(&with_density(touch, &class));
 
   rsx! {
     button {

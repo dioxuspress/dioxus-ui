@@ -3204,6 +3204,10 @@
     content: var(--tw-content);
     position: absolute;
   }
+  .after\:inset-0::after {
+    content: var(--tw-content);
+    inset: 0px;
+  }
   .after\:inset-y-0::after {
     content: var(--tw-content);
     inset-block: 0px;
@@ -3227,6 +3231,10 @@
   .after\:ms-auto::after {
     content: var(--tw-content);
     margin-inline-start: auto;
+  }
+  .after\:hidden::after {
+    content: var(--tw-content);
+    display: none;
   }
   .after\:size-4::after {
     content: var(--tw-content);

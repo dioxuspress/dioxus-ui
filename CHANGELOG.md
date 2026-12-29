@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Attachment descriptions and actions use the foreground color on
+  tinted rows. Touch actions keep their rounded appearance and accept
+  clicks in the corners. The class helpers return different text colors.
+  Refresh `attachment.rs` in source copies and rebuild Tailwind.
 - Off-canvas Sidebar restores focus after pointer activation in
   WebKit and backdrop clicks inside focusable containers. Escape
   works during opening, closes the top layer first and respects
