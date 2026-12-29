@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M298).
-- Next: M298.3
+- Active plan: 3 of 3 tasks complete (M298).
+- Next: No active tasks remain in M298. See the
+  [M299 candidate](docs/roadmap.md#next-candidate-for-m299).
 - Previous plan: 2 of 2 tasks complete (M297).
 - Previous plan: 3 of 3 tasks complete (M296).
 - Previous plan: 3 of 3 tasks complete (M295).
@@ -102,8 +103,14 @@ Follow [RFC 0153](docs/rfcs/0153-attachment-preview-reflow.md) from
     hit probes and 288 Tab moves. Both `verify:example-installs -- --run`
     modes and eight published apps passed. The preset sweep exposed
     low contrast in the shared defaults. See RFC 0153 for the measurements.
-- TODO M298.3 Keep default Attachment descriptions and actions readable on tinted rows.
+- DONE M298.3 Keep default Attachment descriptions and actions readable on tinted rows.
   - Check all theme presets, rounded Touch targets, overrides, crate and CLI parity.
+  - DONE (`561e6d5d`). Two new Rust tests failed before the fix. The crate
+    and CLI template passed `verify:theme-presets`, template parity,
+    generated fixture smoke, 759 workspace tests and `npm run verify`.
+    The final Pages build passed `verify:site -- --navigation --webkit-search`.
+    Both browsers passed 2,376 hit probes per standalone install mode
+    across 33 presets. See RFC 0153 for the compatibility checks.
 
 ### M297 Hero and Dock preview reflow
 
