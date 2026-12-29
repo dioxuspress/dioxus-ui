@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M293).
-- Next: M293.2
+- Active plan: 2 of 3 tasks complete (M293).
+- Next: M293.3
 - Previous plan: 2 of 2 tasks complete (M292).
 - Previous plan: 2 of 2 tasks complete (M291).
 - Previous plan: 2 of 2 tasks complete (M290).
@@ -91,8 +91,13 @@ Follow [RFC 0148](docs/rfcs/0148-message-reflow.md) from
     template parity, the generated fixture, `npm run verify`, scoped CSS,
     CSP, motion and hydration passed. RFC 0148 records the 206, 320 and
     512 px checks in Chrome and WebKit and the existing Cargo warning.
-- TODO M293.2 Localize the thread and both Bubble demos and verify text bounds.
+- DONE M293.2 Localize the thread and both Bubble demos and verify text bounds.
   - Check both languages, reaction placement, 0.11.0 installs and the preview survey.
+  - DONE (`a25d064c`). Both local modes, 12 published 0.11.0 apps,
+    the two browsers and 33 presets passed. RFC 0148 records CSS sizes,
+    reaction anchors and the remaining three overflowing previews.
+- TODO M293.3 Keep Chat drafts and attachments intact during IME entry.
+  - Follow the [block checks](docs/rfcs/0148-message-reflow.md#chat-block-follow-up) in both browsers and an isolated copy.
 
 ### M292 Navbar and Footer reflow
 
