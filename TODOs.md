@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M279).
-- Next: No active tasks remain in M279. See the
-  [M280 candidate](docs/roadmap.md#next-candidate-for-m280).
+- Active plan: 0 of 2 tasks complete (M280).
+- Next: M280.1
+- Previous plan: 2 of 2 tasks complete (M279).
 - Previous plan: 2 of 2 tasks complete (M278).
 - Previous plan: 2 of 2 tasks complete (M277).
 - Previous plan: 2 of 2 tasks complete (M276).
@@ -66,6 +66,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M280 Switch
+
+Follow [RFC 0135](docs/rfcs/0135-switch.md) from
+`ef33de3d` and the [completion criteria](#completion-criteria).
+
+- TODO M280.1 Keep the Switch thumb and keyboard focus visible in forced colors.
+  - Check all sizes, directions, motion, raised controls, overrides and source parity.
+- TODO M280.2 Fit both bilingual Switch examples at double text.
+  - Check Touch, names, descriptions, installs, published 0.11.0, scoped CSS and Pages.
 
 ### M279 Separator
 
