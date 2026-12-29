@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M281).
-- Next: M281.1
+- Active plan: 1 of 2 tasks complete (M281).
+- Next: M281.2
 - Previous plan: 2 of 2 tasks complete (M280).
 - Previous plan: 2 of 2 tasks complete (M279).
 - Previous plan: 2 of 2 tasks complete (M278).
@@ -73,8 +73,13 @@
 Follow [RFC 0136](docs/rfcs/0136-aura.md) from
 `3c10815b` and the [completion criteria](#completion-criteria).
 
-- TODO M281.1 Keep Aura glow visible without expanding the scroll area.
+- DONE M281.1 Keep Aura glow visible without expanding the scroll area.
   - Check sizes, tones, focus, motion, the source template and incremental cost.
+  - DONE (`bda15c80`). All 729 workspace tests, Clippy, registry,
+    template parity, generated fixtures and motion checks passed.
+    Chrome and WebKit measured no scroll growth across three sizes
+    and both directions. With Card present, static tone names cut
+    the increment from 5,928 to 1,507 bytes. See RFC 0136.
 - TODO M281.2 Fit both bilingual Aura examples at double text.
   - Check palettes, RTL, local and published 0.11.0 installs, scoped CSS and Pages.
 
