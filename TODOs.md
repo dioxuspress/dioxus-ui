@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M289).
-- Next: M289.1
+- Active plan: 1 of 2 tasks complete (M289).
+- Next: M289.2
 - Previous plan: 2 of 2 tasks complete (M288).
 - Previous plan: 3 of 3 tasks complete (M287).
 - Previous plan: 2 of 2 tasks complete (M286).
@@ -81,8 +81,12 @@
 Follow [RFC 0144](docs/rfcs/0144-megamenu-navigation.md) from
 `9dc6bdbc` and the [completion criteria](#completion-criteria).
 
-- TODO M289.1 Keep the navigation panel within its host and restore focus.
+- DONE M289.1 Keep the navigation panel within its host and restore focus.
   - Check the disclosure, SSR, RTL, text wrapping, motion, keyboard and source copies.
+  - DONE (`67e584b6`). All 746 workspace tests, template parity,
+    isolated copies, generated fixture, `npm run verify`, strict CSP,
+    motion and hydration passed. RFC 0144 records nested Escape, IME,
+    RTL and focus checks in Chrome and WebKit.
 - TODO M289.2 Localize the eight links and fit the open panel in the preview.
   - Verify both languages, keyboard and touch, all presets, both install modes and page widths.
 
