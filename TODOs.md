@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M289).
-- Next: M289.2
+- Active plan: 2 of 2 tasks complete (M289).
+- Next: No active tasks remain in M289. See the
+  [M290 candidate](docs/roadmap.md#next-candidate-for-m290).
 - Previous plan: 2 of 2 tasks complete (M288).
 - Previous plan: 3 of 3 tasks complete (M287).
 - Previous plan: 2 of 2 tasks complete (M286).
@@ -87,8 +88,12 @@ Follow [RFC 0144](docs/rfcs/0144-megamenu-navigation.md) from
     isolated copies, generated fixture, `npm run verify`, strict CSP,
     motion and hydration passed. RFC 0144 records nested Escape, IME,
     RTL and focus checks in Chrome and WebKit.
-- TODO M289.2 Localize the eight links and fit the open panel in the preview.
+- DONE M289.2 Localize the eight links and fit the open panel in the preview.
   - Verify both languages, keyboard and touch, all presets, both install modes and page widths.
+  - DONE (`fba1a33b`). Both local install modes, four published
+    0.11.0 apps, `npm run verify` and optimized Pages passed. All
+    33 presets passed with the panel open. RFC 0144 records scoped CSS,
+    stable clicks and five English and six Chinese previews still over width.
 
 ### M288 Countdown and Collapsible
 
