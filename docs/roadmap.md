@@ -784,7 +784,7 @@ the catalog, guides, components and blocks in the selected language.
 Upload now reports files out of five and keeps the count when the
 reader switches languages.
 
-### Next candidate for M284
+### M284 baseline
 
 At 320 px with double text, Item takes 355 px in Chrome 159 and
 WebKit 26.5. The selected row leaves zero width for Grace Hopper

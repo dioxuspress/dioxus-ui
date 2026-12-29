@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M283).
-- Next: No active tasks remain in M283. See the
-  [M284 candidate](docs/roadmap.md#next-candidate-for-m284).
+- Active plan: 0 of 2 tasks complete (M284).
+- Next: M284.1
+- Previous plan: 3 of 3 tasks complete (M283).
 - Previous plan: 3 of 3 tasks complete (M282).
 - Previous plan: 2 of 2 tasks complete (M281).
 - Previous plan: 2 of 2 tasks complete (M280).
@@ -70,6 +70,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M284 Item and Kbd
+
+Follow [RFC 0139](docs/rfcs/0139-item-and-kbd.md) from
+`42ba71a5f92fd7ea21bc84b308548ee229c705d7` and the [completion criteria](#completion-criteria).
+
+- TODO M284.1 Keep Item content and long key names visible in narrow rows.
+  - Test wrapping, compact overrides, logical alignment, motion and copies.
+- TODO M284.2 Fit the bilingual contacts and keyboard reference at double text.
+  - Verify favorites, shortcut wording, both installs and optimized Pages.
 
 ### M283 Navigation Menu and Progress
 
