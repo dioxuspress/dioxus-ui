@@ -77,7 +77,11 @@ pub fn DashboardBlock(#[props(default)] embedded: bool) -> Element {
   // Data mapped into the 640 by 320 view box, with room at the edges.
   let x = ChartScale::new(ChartDomain::new(0.0, 5.0), ChartDomain::new(32.0, 608.0));
   let y = ChartScale::new(ChartDomain::new(0.0, 40.0), ChartDomain::new(288.0, 24.0));
-  let rows = chart_fallback_rows(std::slice::from_ref(&revenue));
+  let mut rows = chart_fallback_rows(std::slice::from_ref(&revenue));
+  for (row, month) in rows.iter_mut().zip(["Jan", "Feb", "Mar", "Apr", "May", "Jun"]) {
+    row.x_label = month.into();
+    row.y_label = format!("${}k", row.y_label);
+  }
 
   const CONTENT: &str = "@container grid min-w-0 grid-cols-1 gap-6 p-4 md:p-6";
   let content = rsx! {
@@ -113,11 +117,11 @@ pub fn DashboardBlock(#[props(default)] embedded: bool) -> Element {
       }
       CardContent {
         ChartRoot {
-          ChartTitle { id: "dashboard-revenue-title", class: "sr-only", "Revenue" }
-          ChartDescription { id: "dashboard-revenue-description", class: "sr-only",
-            "Monthly revenue in thousands of dollars, January to June."
-          }
           ChartSvg { title_id: "dashboard-revenue-title", description_id: "dashboard-revenue-description",
+            ChartTitle { id: "dashboard-revenue-title", "Revenue" }
+            ChartDescription { id: "dashboard-revenue-description",
+              "Monthly revenue in thousands of dollars, January to June."
+            }
             ChartAreaSeries { series: revenue.clone(), x_scale: x, y_scale: y, color: ChartColorToken::Primary, baseline: 0.0 }
             ChartLineSeries { series: revenue.clone(), x_scale: x, y_scale: y, color: ChartColorToken::Primary }
           }

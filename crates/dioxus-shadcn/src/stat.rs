@@ -1,6 +1,7 @@
 //! Stat: key numbers, such as revenue or sign-ups, each with a title, an optional
 //! description, and an optional figure.
 
+use crate::default_attribute::default_attribute;
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
@@ -18,23 +19,22 @@ impl StatGroupOrientation {
   /// The grid flow and dividers for this orientation.
   pub const fn class(self) -> &'static str {
     match self {
-      Self::Horizontal => "grid-flow-col divide-x overflow-x-auto",
+      Self::Horizontal => {
+        "grid-flow-col divide-x auto-cols-[minmax(min(100%,12rem),1fr)] overflow-x-auto snap-x snap-mandatory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      }
       Self::Vertical => "grid-flow-row divide-y",
     }
   }
 }
 
-const STAT_GROUP_BASE_CLASS: &str =
-  "inline-grid divide-border rounded-lg border border-border bg-card text-card-foreground";
-// The figure takes a second column spanning the rows, so the title can come
-// first in source order, as the `dl` needs.
-const STAT_BASE_CLASS: &str = "grid grid-cols-[1fr_auto] content-start gap-x-4 px-6 py-4";
-const STAT_TITLE_BASE_CLASS: &str = "col-start-1 text-sm whitespace-nowrap text-muted-foreground";
-const STAT_VALUE_BASE_CLASS: &str =
-  "col-start-1 text-3xl font-bold tracking-tight whitespace-nowrap";
-const STAT_DESCRIPTION_BASE_CLASS: &str =
-  "col-start-1 text-xs whitespace-nowrap text-muted-foreground";
-const STAT_FIGURE_BASE_CLASS: &str = "col-start-2 row-span-3 row-start-1 self-center";
+const STAT_GROUP_BASE_CLASS: &str = "inline-grid max-w-full divide-border rounded-lg border border-border bg-card text-card-foreground";
+// Inline size containment lets the figure respond to its own stat. Give the
+// shrink-to-fit group an intrinsic track width even when content is contained.
+const STAT_BASE_CLASS: &str = "grid min-w-0 snap-start grid-cols-[minmax(0,1fr)_auto] content-start px-[min(1.5rem,4%)] py-4 wrap-anywhere [container:stat/inline-size] [contain-intrinsic-inline-size:15rem]";
+const STAT_TITLE_BASE_CLASS: &str = "col-start-1 text-sm text-muted-foreground";
+const STAT_VALUE_BASE_CLASS: &str = "col-start-1 text-3xl font-bold tracking-tight tabular-nums";
+const STAT_DESCRIPTION_BASE_CLASS: &str = "col-start-1 text-xs text-muted-foreground";
+const STAT_FIGURE_BASE_CLASS: &str = "col-start-2 row-span-3 row-start-1 self-center ms-3 @max-[12em]/stat:col-start-1 @max-[12em]/stat:row-start-4 @max-[12em]/stat:row-span-1 @max-[12em]/stat:ms-0 @max-[12em]/stat:mt-2";
 
 /// Classes for the group: base classes, the orientation's, then `class` merged over
 /// them.
@@ -79,8 +79,13 @@ pub fn StatGroup(
 ) -> Element {
   let class = stat_group_class(orientation, &class);
 
+  let tabindex = match orientation {
+    StatGroupOrientation::Horizontal => default_attribute(&attributes, "tabindex", "0"),
+    StatGroupOrientation::Vertical => None,
+  };
+
   rsx! {
-    dl { class, ..attributes, {children} }
+    dl { class, tabindex, ..attributes, {children} }
   }
 }
 
@@ -182,6 +187,37 @@ mod tests {
     assert!(html.contains("<dt class=\"col-start-1 text-sm"));
     assert!(html.contains(">Revenue</dt><dd"));
     assert!(html.contains(">$45,231</dd>"));
+  }
+
+  #[test]
+  fn ssr_only_horizontal_groups_default_to_a_tab_stop() {
+    fn app() -> Element {
+      rsx! {
+        StatGroup { "aria-label": "Metrics" }
+        StatGroup { tabindex: "-1" }
+        StatGroup { orientation: StatGroupOrientation::Vertical }
+      }
+    }
+    let html = render(app);
+    let mut groups = html.split("</dl>");
+    let horizontal = groups.next().unwrap();
+    assert!(horizontal.contains(r#"tabindex="0""#));
+    assert!(horizontal.contains(r#"aria-label="Metrics""#));
+    assert!(groups.next().unwrap().contains(r#"tabindex="-1""#));
+    assert!(!groups.next().unwrap().contains("tabindex"));
+    assert_eq!(html.matches("tabindex=").count(), 2);
+  }
+
+  #[test]
+  fn narrow_defaults_allow_custom_tracks_and_spacing() {
+    let group = stat_group_class(StatGroupOrientation::Horizontal, "auto-cols-max max-w-lg");
+    assert!(group.contains("auto-cols-max"));
+    assert_eq!(group.matches("auto-cols-").count(), 1);
+    assert!(!group.contains("max-w-full"));
+    let stat = stat_class("px-2 grid-cols-1");
+    assert!(stat.contains("px-2 grid-cols-1"));
+    assert_eq!(stat.matches("px-").count(), 1);
+    assert_eq!(stat.matches("grid-cols-").count(), 1);
   }
 
   #[test]

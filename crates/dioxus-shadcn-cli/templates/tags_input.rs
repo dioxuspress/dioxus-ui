@@ -1,14 +1,14 @@
 //! Tags input: collects a list of short values, such as topics or email recipients,
 //! shown as removable chips.
-use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, density_hit_area_class, use_density, with_density};
+use super::utils::{UiDensity, classes, merge_classes};
+use super::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
 
-const TAGS_INPUT_BASE_CLASS: &str = "flex min-h-10 w-full flex-wrap items-center gap-1.5 rounded-md border bg-background px-2 py-1.5 text-sm transition-colors focus-within:ring-2";
-const TAGS_INPUT_LIST_CLASS: &str = "flex flex-wrap gap-1.5";
-const TAGS_INPUT_TAG_CLASS: &str = "inline-flex items-center gap-1 rounded-md bg-secondary py-0.5 ps-2 pe-1 text-xs font-medium text-secondary-foreground";
-const TAGS_INPUT_REMOVE_CLASS: &str = "inline-flex size-4 items-center justify-center rounded-sm text-secondary-foreground hover:bg-background/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none";
-const TAGS_INPUT_FIELD_CLASS: &str = "min-w-24 flex-1 bg-transparent py-0.5 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed";
+const TAGS_INPUT_BASE_CLASS: &str = "flex min-h-10 w-full min-w-0 flex-wrap items-center gap-1.5 rounded-md border bg-background px-2 py-1.5 text-sm transition-colors focus-within:ring-2";
+const TAGS_INPUT_LIST_CLASS: &str = "flex max-w-full min-w-0 flex-wrap gap-1.5";
+const TAGS_INPUT_TAG_CLASS: &str = "inline-flex max-w-full items-center gap-1 rounded-md bg-secondary py-0.5 ps-2 pe-1 text-xs font-medium text-secondary-foreground";
+const TAGS_INPUT_REMOVE_CLASS: &str = "inline-flex size-4 shrink-0 items-center justify-center rounded-[min(var(--radius-sm),4px)] text-secondary-foreground hover:bg-background/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-secondary-foreground disabled:pointer-events-none";
+const TAGS_INPUT_FIELD_CLASS: &str = "min-w-[min(6rem,100%)] flex-1 bg-transparent py-0.5 outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed";
 
 /// Classes for the field: base classes, the invalid or normal border and focus ring,
 /// then `class` merged over them.
@@ -22,15 +22,11 @@ pub fn tags_input_class(invalid: bool, class: &str) -> String {
   merge_classes(classes([Some(TAGS_INPUT_BASE_CLASS), Some(invalid_class)]), class)
 }
 
-/// The tags with `draft` added, trimmed, unless it is empty or already there.
-fn tags_input_add(tags: &[String], draft: &str) -> Option<Vec<String>> {
+fn tags_input_add(tags: &mut Vec<String>, draft: &str) {
   let tag = draft.trim();
-  if tag.is_empty() || tags.iter().any(|existing| existing == tag) {
-    return None;
+  if !tag.is_empty() && !tags.iter().any(|existing| existing == tag) {
+    tags.push(tag.to_string());
   }
-  let mut next = tags.to_vec();
-  next.push(tag.to_string());
-  Some(next)
 }
 
 /// Typed or pasted text with commas: every segment before the last comma
@@ -41,9 +37,7 @@ fn tags_input_commit(tags: &[String], text: &str) -> (Vec<String>, String) {
   };
   let mut next = tags.to_vec();
   for segment in complete.split(',') {
-    if let Some(added) = tags_input_add(&next, segment) {
-      next = added;
-    }
+    tags_input_add(&mut next, segment);
   }
   (next, draft.trim_start().to_string())
 }
@@ -60,6 +54,7 @@ fn tags_input_remove(tags: &[String], index: usize) -> Vec<String> {
 /// Tags as removable chips before a text input. Enter or a comma adds the
 /// draft, Backspace in an empty input removes the last tag, and changes call
 /// `on_tags_change`. Each remove button is named "{remove_label} {tag}".
+/// While an IME is composing, the draft and editing keys stay with the IME.
 /// Other attributes, such as `id`, `placeholder`, and `aria-label`, go to
 /// the input.
 #[component]
@@ -74,7 +69,15 @@ pub fn TagsInput(
 ) -> Element {
   let class = tags_input_class(invalid, &class);
   let density = use_density();
+  // The remove targets must occupy their own space when rows wrap.
+  let remove_class = with_density(
+    if density == UiDensity::Touch { "min-h-[48px] min-w-[48px]" } else { "" },
+    TAGS_INPUT_REMOVE_CLASS,
+  );
   let mut draft = use_signal(String::new);
+  let mut composing = use_signal(|| false);
+  // Share one snapshot across all the remove handlers.
+  let tags = std::rc::Rc::new(tags);
   let emit = move |next: Vec<String>| {
     if let Some(handler) = on_tags_change {
       handler.call(next);
@@ -82,6 +85,14 @@ pub fn TagsInput(
   };
   let input_tags = tags.clone();
   let key_tags = tags.clone();
+  let mut split_draft = move |text: &str| {
+    let (next, rest) = tags_input_commit(&input_tags, text);
+    if next.len() != input_tags.len() {
+      emit(next);
+    }
+    draft.set(rest);
+  };
+  let mut finish_composition = split_draft.clone();
 
   rsx! {
     div { class,
@@ -89,9 +100,9 @@ pub fn TagsInput(
         ul { class: TAGS_INPUT_LIST_CLASS,
           for (index, tag) in tags.iter().enumerate() {
             li { key: "{tag}", class: TAGS_INPUT_TAG_CLASS,
-              span { "{tag}" }
+              span { class: "min-w-0 wrap-anywhere", "{tag}" }
               button {
-                class: with_density(density_hit_area_class(density), TAGS_INPUT_REMOVE_CLASS),
+                class: "{remove_class}",
                 r#type: "button",
                 disabled,
                 "aria-label": "{remove_label} {tag}",
@@ -112,26 +123,44 @@ pub fn TagsInput(
         disabled,
         value: draft(),
         "aria-invalid": invalid.then_some("true"),
-        oninput: move |event| {
-          let (next, rest) = tags_input_commit(&input_tags, &event.value());
-          if next.len() != input_tags.len() {
-            emit(next);
+        oncompositionstart: move |_| composing.set(true),
+        oncompositionend: move |event| {
+          composing.set(false);
+          // Some browsers send the final input before compositionend.
+          let committed = event.data.data();
+          if committed.contains(',') && draft.peek().contains(&committed) {
+            let text = draft.cloned();
+            finish_composition(&text);
           }
-          draft.set(rest);
         },
-        onkeydown: move |event| match event.key() {
-          Key::Enter => {
-            // Adding a tag must not submit a surrounding form.
-            event.prevent_default();
-            if let Some(next) = tags_input_add(&key_tags, &draft.peek()) {
-              emit(next);
+        oninput: move |event| {
+          let text = event.value();
+          if *composing.peek() || !text.contains(',') {
+            draft.set(text);
+          } else {
+            split_draft(&text);
+          }
+        },
+        onkeydown: move |event| {
+          if event.is_composing() || *composing.peek() {
+            return;
+          }
+          match event.key() {
+            Key::Enter => {
+              // Adding a tag must not submit a surrounding form.
+              event.prevent_default();
+              let mut next = key_tags.to_vec();
+              tags_input_add(&mut next, &draft.peek());
+              if next.len() != key_tags.len() {
+                emit(next);
+              }
+              draft.set(String::new());
             }
-            draft.set(String::new());
+            Key::Backspace if draft.peek().is_empty() && !key_tags.is_empty() => {
+              emit(tags_input_remove(&key_tags, key_tags.len() - 1));
+            }
+            _ => {}
           }
-          Key::Backspace if draft.peek().is_empty() && !key_tags.is_empty() => {
-            emit(tags_input_remove(&key_tags, key_tags.len() - 1));
-          }
-          _ => {}
         },
         ..attributes,
       }

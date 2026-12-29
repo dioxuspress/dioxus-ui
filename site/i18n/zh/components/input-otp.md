@@ -31,14 +31,14 @@
 
 ```rust
 rsx! {
-  Label { id: "code-label", "Verification code" }
+  Label { r#for: "code", "验证码" }
   InputOtp { length: 6, on_value_change: move |code: String| verify(&code),
-    InputOtpGroup {
+    InputOtpGroup { class: "min-w-0 flex-1",
       for index in 0..6 {
-        InputOtpSlot { key: "{index}", index }
+        InputOtpSlot { key: "{index}", index, class: "min-w-0 flex-1" }
       }
     }
-    InputOtpHiddenInput { "aria-labelledby": "code-label" }
+    InputOtpHiddenInput { id: "code" }
   }
 }
 ```
@@ -61,6 +61,8 @@ rsx! {
 `otp_insert_char_filtered`、`otp_delete_char`、`otp_apply_paste_filtered`、`otp_next_index` 和 `otp_previous_index` 仍保留导出，供自行构建独立单槽输入框的应用使用。
 
 ## 移动端说明
+
+用 `r#for` 和 `id` 关联 `Label` 与 `InputOtpHiddenInput`，点击标签即可聚焦验证码输入框。窄屏下可为分组和槽位设置 `min-w-0 flex-1` 来平分可用宽度。触控模式下，覆盖所有槽位的原生输入框仍至少有 44 像素高。
 
 处理纯数字验证码时，请将 `InputOtpHiddenInput` 与 `InputOtpInputMode::Numeric` 搭配使用。`autocomplete` 默认值为 `one-time-code`；若应用不希望启用平台原生的短信验证码自动填充，请传入 `None`。
 

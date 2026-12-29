@@ -1,8 +1,7 @@
 # Date Picker
 
-Date Picker provides controlled trigger, value, and anchored dialog content
-parts for composing a Calendar inside an overlay. It does not parse text input,
-format dates, or own selected state.
+Date Picker combines a trigger, a value and an anchored calendar dialog.
+The app owns the selection. `DatePickerInput` parses typed dates.
 
 ## Source Copy
 
@@ -74,6 +73,11 @@ rsx! {
 ```
 
 - Clicking the trigger toggles the calendar.
+- `DatePickerValue` displays its children. Pass the placeholder as both
+  the prop and the child when empty. After a pick, pass the formatted
+  date as the child and omit the placeholder prop.
+- Both examples open on the selection or the initial date. Browsing
+  changes only the focus date. Escape preserves the last selection.
 - Content is placed next to the trigger on `side` (default `Bottom`) with `align`
   (default `Center`) and `side_offset` (default `4`), flipping and shifting like
   Popover.
@@ -91,6 +95,9 @@ Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 `npm run verify:android-interactions`.
 
 ### Typed dates
+
+Both languages use month/day/year in this example. Enter `02/29/2028`
+and open the calendar. Changing the page language preserves the date.
 
 `DatePickerInput` is a text field for typing a date, controlled by
 `value: Option<CalendarDate>`. Share the value with the calendar, and put the
@@ -115,7 +122,18 @@ does not parse with `aria-invalid` without clearing it, and on blur rewrites
 a valid date with `format_date`. The placeholder defaults to the order's
 pattern (see [RFC 0064](../rfcs/0064-typed-date-input.md)).
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`DatePickerContent` uses the control radius.
+
 ## Accessibility Notes
+
+The development version bounds the open panel to the viewport with
+8 px of clearance on each side. Tall panels scroll internally. On
+0.11.0, pass `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`
+to `DatePickerContent`.
 
 The trigger uses button semantics with `aria-haspopup="dialog"` and
 expanded/invalid state. Content uses dialog semantics with focus entry, Tab

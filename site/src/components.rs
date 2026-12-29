@@ -39,6 +39,7 @@ pub mod ui {
   pub mod data_table {
     pub use dioxus_shadcn::*;
   }
+  pub use dioxus_shadcn::density;
   pub mod dialog {
     pub use dioxus_shadcn::*;
   }

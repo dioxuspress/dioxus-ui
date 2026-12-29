@@ -1,8 +1,11 @@
 //! Interactive cases for scripts/controls-verify.mjs, also built from CLI copies.
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  ColorPicker, ColorPickerSize, ColorSwatchOption, DensityProvider, NumberInput, NumberInputSize,
-  TextRotate, UiDensity,
+  Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow,
+  CalendarSelect, CalendarWeekday, Carousel, CarouselIndicator, ColorPicker, ColorPickerSize,
+  ColorSwatchOption, DensityProvider, Join, JoinOrientation, NavigationOrientation, NumberInput,
+  NumberInputSize, RadioGroup, RadioGroupItem, TextRotate, Toggle, ToggleGroup, ToggleGroupItem,
+  ToggleVariant, Toolbar, ToolbarButton, ToolbarToggle, UiDensity, calendar_move_date,
 };
 
 fn main() {
@@ -45,6 +48,28 @@ fn App() -> Element {
     }
     ColorEditor {}
     TouchFields {}
+    JoinedTargets {}
+  }
+}
+
+#[component]
+fn JoinedTargets() -> Element {
+  let mut selected = use_signal(|| 0);
+  rsx! {
+    div { id: "joined", class: "flex items-start gap-4 p-4",
+      for orientation in [JoinOrientation::Horizontal, JoinOrientation::Vertical] {
+        Join { key: "{orientation:?}", orientation,
+          for page in [1, 2] {
+            button {
+              key: "{page}", class: "size-11 rounded-md border",
+              "aria-pressed": (selected() == page).to_string(),
+              onclick: move |_| selected.set(page),
+              "{page}"
+            }
+          }
+        }
+      }
+    }
   }
 }
 
@@ -52,6 +77,7 @@ fn App() -> Element {
 fn TouchFields() -> Element {
   let mut quantity = use_signal(|| 0.0);
   let mut touch = use_signal(|| false);
+  let mut selected = use_signal(|| 1);
   rsx! {
     button { id: "touch", onclick: move |_| touch.toggle(), "Touch density" }
     div { id: "targets", class: "grid gap-2 p-4",
@@ -70,6 +96,71 @@ fn TouchFields() -> Element {
             size,
             value: quantity(),
             on_value_change: move |next| quantity.set(next),
+          }
+        }
+        Calendar {
+          CalendarSelect {
+            "aria-label": "Day", value: selected().to_string(),
+            onchange: move |event: FormEvent| {
+              if let Ok(day) = event.value().parse() {
+                selected.set(day);
+              }
+            },
+            for day in 1..=7 {
+              option { key: "{day}", value: "{day}", "{day}" }
+            }
+          }
+          CalendarGrid { "aria-label": "November",
+            CalendarHead {
+              for day in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
+                CalendarHeadCell { key: "{day}", "{day}" }
+              }
+            }
+            CalendarRow {
+              for day in 1..=7 {
+                CalendarDay {
+                  key: "{day}", date: CalendarDate::unchecked(2026, 11, day),
+                  selected: selected() == day,
+                  focused: selected() == day,
+                  on_key_move: move |key| {
+                    let date = CalendarDate::unchecked(2026, 11, day);
+                    let next = calendar_move_date(date, key, CalendarWeekday::Sunday);
+                    if next.month == 11 && next.day <= 7 {
+                      selected.set(next.day);
+                    }
+                  },
+                  on_select: move |date: CalendarDate| selected.set(date.day),
+                  "{day}"
+                }
+              }
+            }
+          }
+        }
+        div { id: "short-toggles", class: "flex gap-2",
+          Toggle { "B" }
+          Toggle { variant: ToggleVariant::Outline, "I" }
+          ToggleGroup { "aria-label": "Script",
+            ToggleGroupItem { value: "sub", "x" }
+            ToggleGroupItem { value: "sup", class: "min-w-16", "y" }
+          }
+        }
+        Toolbar { "aria-label": "Tools",
+          ToolbarButton { "Fit" }
+          ToolbarToggle { "G" }
+          ToolbarButton { class: "min-w-16", "Wide" }
+        }
+        Carousel { count: 3, class: "flex", "aria-label": "Steps",
+          for index in 0..3 {
+            CarouselIndicator { key: "{index}", index, "aria-label": "Step {index + 1}" }
+          }
+        }
+        div { class: "grid gap-8 py-4",
+          for orientation in [NavigationOrientation::Vertical, NavigationOrientation::Horizontal] {
+            RadioGroup { key: "{orientation:?}", orientation, "aria-label": "{orientation:?}",
+              RadioGroupItem { value: "first", "aria-label": "First" }
+              RadioGroupItem { value: "middle", "aria-label": "Disabled", disabled: true }
+              RadioGroupItem { value: "last", "aria-label": "Last" }
+            }
           }
         }
       }

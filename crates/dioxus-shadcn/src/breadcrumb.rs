@@ -9,7 +9,7 @@ use dioxus_shadcn_core::{classes, merge_classes};
 const BREADCRUMB_BASE_CLASS: &str = "";
 const BREADCRUMB_LIST_BASE_CLASS: &str =
   "flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground";
-const BREADCRUMB_ITEM_BASE_CLASS: &str = "inline-flex items-center gap-1.5";
+const BREADCRUMB_ITEM_BASE_CLASS: &str = "inline-flex items-center gap-1.5 wrap-anywhere";
 const BREADCRUMB_LINK_BASE_CLASS: &str = "transition-colors hover:text-foreground";
 const BREADCRUMB_LINK_CURRENT_CLASS: &str = "font-normal text-foreground";
 const BREADCRUMB_PAGE_BASE_CLASS: &str = "font-normal text-foreground";
@@ -27,7 +27,7 @@ pub fn breadcrumb_list_class(class: &str) -> String {
   merge_classes(classes([Some(BREADCRUMB_LIST_BASE_CLASS)]), class)
 }
 
-/// Classes for one item in the trail, with `class` merged over them.
+/// An item can break a long label to fit. Use `wrap-normal` to opt out.
 pub fn breadcrumb_item_class(class: &str) -> String {
   merge_classes(classes([Some(BREADCRUMB_ITEM_BASE_CLASS)]), class)
 }
@@ -201,6 +201,23 @@ mod tests {
 
     assert!(html.contains(r#"aria-label="Workspace path""#));
     assert!(!html.contains(r#"aria-label="breadcrumb""#));
+  }
+
+  #[test]
+  fn ssr_item_wraps_long_labels_and_respects_overrides() {
+    fn app() -> Element {
+      rsx! {
+        BreadcrumbList {
+          BreadcrumbItem { BreadcrumbLink { href: "/files", "Files" } }
+          BreadcrumbItem { class: "wrap-normal", BreadcrumbPage { "Design" } }
+        }
+      }
+    }
+    let html = render(app);
+
+    assert_eq!(html.matches("wrap-anywhere").count(), 1);
+    assert!(html.contains("wrap-normal"));
+    assert_eq!(html.matches(r#"aria-current="page""#).count(), 1);
   }
 
   #[test]

@@ -53,14 +53,14 @@ Each `InputOtpSlot` shows the character at its `index`, and
 
 ```rust
 rsx! {
-  Label { id: "code-label", "Verification code" }
+  Label { r#for: "code", "Verification code" }
   InputOtp { length: 6, on_value_change: move |code: String| verify(&code),
-    InputOtpGroup {
+    InputOtpGroup { class: "min-w-0 flex-1",
       for index in 0..6 {
-        InputOtpSlot { key: "{index}", index }
+        InputOtpSlot { key: "{index}", index, class: "min-w-0 flex-1" }
       }
     }
-    InputOtpHiddenInput { "aria-labelledby": "code-label" }
+    InputOtpHiddenInput { id: "code" }
   }
 }
 ```
@@ -93,6 +93,11 @@ The input covers the slots with zero opacity, so a press anywhere on them
 focuses it. Render it inside `InputOtp`, whose root is `relative`. Visual
 slots are presentation mirrors of the code. Keep validation,
 submission, and resend timers in the application.
+
+Pair `Label` and `InputOtpHiddenInput` with `r#for` and `id` so clicking
+the label focuses the code. In a narrow row, let groups and slots share
+the available width with `min-w-0 flex-1`. In Touch density the single
+native input still covers every slot and remains at least 44 px tall.
 
 ## Pure Helpers
 

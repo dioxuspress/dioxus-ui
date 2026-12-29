@@ -42,10 +42,32 @@ The module also re-exports `DropdownPrimitiveConfig` for users importing from
 
 ## Behavior
 
-By default each menu and submenu reserves 8 px above and below in the
-viewport. A taller list scrolls internally to reveal the focused item,
-including after Home or End. Custom height or overflow classes can change
-that behavior.
+Right-click the file or landscape, or use its menu button with a
+tap, Enter or Space. With focus on the file button, press S to
+toggle its star. Duplicate creates a single local copy. Delete copy
+leaves the original intact. On the canvas, open Light and choose
+Dusk, then select a zoom level. Switching languages keeps the changes.
+Neither preview accesses your files.
+
+The examples use `open` and `anchor_point` to place the menu next
+to the button. Set `side_offset` to half the button height plus
+a 12 px gap. Clear the explicit point in `on_open_change` so the next
+right-click or Shift+F10 uses its own coordinates. While expanded,
+the button passes pointer presses through to the trigger area so
+a second press dismisses the menu.
+
+With the development version, right-click the file again while
+its menu is open. The panel moves to the new point without
+closing, even inside a focusable tab panel. Live point updates
+include the current `side_offset`. Update `anchored_overlay.rs`
+alongside `context_menu.rs` when refreshing source copies.
+
+In the development version, menus and submenus reserve 8 px on each
+side of the viewport. Long labels wrap and taller lists scroll to
+reveal the focused item, including after Home or End. Custom size or
+overflow classes can change that behavior. In RTL, marks use the
+inline start and shortcut hints use the inline end. Review overrides
+of `pl-8` and `ml-auto` when updating source copies.
 
 `ContextMenu` owns whether the menu is open and its parts read it, so they
 must sit inside it (see
@@ -63,9 +85,11 @@ inset:
 ```rust
 rsx! {
   ContextMenu {
-    ContextMenuTrigger { class: "h-32 border border-dashed", "Right-click here" }
+    ContextMenuTrigger {
+      textarea { "aria-label": "Notes", placeholder: "Write a note" }
+    }
     ContextMenuContent {
-      ContextMenuItem { onclick: move |_| copy(), "Copy" }
+      ContextMenuItem { onclick: move |_| copy_note(), "Copy note" }
     }
   }
 }
@@ -78,12 +102,10 @@ rsx! {
   menu from explicit viewport coordinates when mounted outside an
   `overflow-hidden` or CSS-transformed canvas container (see
   [RFC 0085](../rfcs/0085-canvas-workbench-overlay-and-input-ergonomics.md)).
-  Shift+F10 and the ContextMenu key open it at the center of the focused
-  element inside the trigger: a page script sends that element the same
-  `contextmenu` event the ContextMenu key does, so handlers on descendants
-  hear both. Mac keyboards have no ContextMenu key, and browsers send nothing
-  for Shift+F10 themselves. The trigger takes no focus, so put a focusable
-  element inside it.
+  Shift+F10 dispatches a `contextmenu` event at the center of the focused
+  element. In the development version the shortcut ignores IME composition,
+  including key code 229. The ContextMenu key uses the browser event.
+  The trigger has no Tab stop by default. Give it a focusable child.
 - Opening focuses the first enabled item. ArrowDown and ArrowUp move focus and
   wrap at the ends, skipping disabled items; Home and End jump to the first and
   last item; typing a prefix focuses the next matching item.
@@ -125,6 +147,12 @@ rsx! {
 - The submenu opens at the trigger's inline end and flips when there is no
   room. Moving the pointer diagonally across sibling items closes it; there
   is no pointer grace area.
+
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`ContextMenuContent` uses the control radius.
 
 ## Accessibility Notes
 

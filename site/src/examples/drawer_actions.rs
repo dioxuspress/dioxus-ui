@@ -4,39 +4,50 @@ use dioxus_shadcn::{
   DrawerFooter, DrawerHeader, DrawerOverlay, DrawerTitle, DrawerTrigger, button_class, use_density,
 };
 
-const ACTIONS: [(&str, &str); 4] = [
-  ("Copy share link", "Anyone with the link can view"),
-  ("Duplicate workspace", "Create an editable copy in your team"),
-  ("Export CSV report", "Download the last 30 days of metrics"),
-  ("Move to archive", "Hide from the active sidebar"),
-];
-
 #[component]
-pub fn DrawerActionsDemo() -> Element {
+pub fn DrawerActionsDemo(#[props(default)] zh: bool) -> Element {
   let mut open = use_signal(|| false);
-  let mut last_action = use_signal(|| "None".to_string());
+  let mut last_action = use_signal(|| None::<usize>);
+  let actions = if zh {
+    [
+      ("复制分享链接", "获得链接的任何人都可以查看"),
+      ("创建工作区副本", "在团队内创建可编辑的副本"),
+      ("导出 CSV 报表", "下载最近 30 天的指标"),
+      ("移入归档", "从侧边栏隐藏此项目"),
+    ]
+  } else {
+    [
+      ("Copy share link", "Anyone with the link can view"),
+      ("Duplicate workspace", "Create an editable copy in your team"),
+      ("Export CSV report", "Download the last 30 days of metrics"),
+      ("Move to archive", "Hide from the active sidebar"),
+    ]
+  };
+  let last = last_action().map_or(if zh { "无" } else { "None" }, |index| actions[index].0);
 
   rsx! {
     div { class: "flex flex-wrap items-center gap-3",
       Drawer { open: open(), on_open_change: move |next| open.set(next),
         DrawerTrigger {
           class: button_class(ButtonVariant::Outline, ButtonSize::Sm, use_density(), ""),
-          "Open action sheet"
+          if zh { "打开操作列表" } else { "Open action sheet" }
         }
         DrawerOverlay {}
         DrawerContent {
           DrawerHeader {
-            DrawerTitle { "Project actions" }
-            DrawerDescription { "Choose a quick task for this workspace." }
+            DrawerTitle { if zh { "项目操作" } else { "Project actions" } }
+            DrawerDescription {
+              if zh { "此示例只记录你选择的操作。" } else { "This example only records your choice." }
+            }
           }
           div { class: "mx-auto grid w-full max-w-md gap-2",
-            for (title, hint) in ACTIONS {
+            for (index, (title, hint)) in actions.into_iter().enumerate() {
               Button {
-                key: "{title}",
+                key: "{index}",
                 variant: ButtonVariant::Outline,
                 class: "h-auto justify-between px-4 py-3 text-left",
                 onclick: move |_| {
-                  last_action.set(title.to_string());
+                  last_action.set(Some(index));
                   open.set(false);
                 },
                 span { class: "grid gap-0.5",
@@ -47,11 +58,13 @@ pub fn DrawerActionsDemo() -> Element {
             }
           }
           DrawerFooter {
-            DrawerClose { "Cancel" }
+            DrawerClose { if zh { "取消" } else { "Cancel" } }
           }
         }
       }
-      p { class: "text-sm text-muted-foreground", "Last action: {last_action}" }
+      p { class: "text-sm text-muted-foreground", role: "status",
+        if zh { "上次操作：{last}" } else { "Last action: {last}" }
+      }
     }
   }
 }

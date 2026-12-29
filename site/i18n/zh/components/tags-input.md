@@ -8,16 +8,27 @@ let mut topics = use_signal(Vec::<String>::new);
 
 rsx! {
   TagsInput {
-    "aria-label": "Topics",
-    placeholder: "Add a topic",
+    "aria-label": "话题",
+    placeholder: "添加话题",
+    remove_label: "移除",
     tags: topics(),
     on_tags_change: move |tags| topics.set(tags),
   }
 }
 ```
 
-按下 `Enter` 或输入逗号会将去除首尾空白后的草稿文本添加为标签（若为空或已存在则忽略）；粘贴包含逗号的文本时，会将其中每一个完整片段依次添加为标签。在输入框为空时按下 `Backspace` 会移除最后一个标签，且每个标签胶囊都带有独立的移除按钮。标签列表变更时会以新列表调用 `on_tags_change`。`remove_label` 用于设置移除按钮无障碍名称的前缀，默认为 `"Remove"`。其余属性会透传至文本输入框。
+按回车或输入英文逗号 `,` 即可添加标签。组件会去掉首尾空白，忽略空值和重复项。
+粘贴 `设计, 组件, 文` 会添加前两个话题，输入框中保留 `文`。
+输入框为空时按退格键可移除最后一个标签。列表变化后，`on_tags_change` 会收到新列表。
+`remove_label` 设置移除按钮的名称前缀，默认为 `"Remove"`。其余属性会传给文本输入框。
 
 ## 无障碍说明
 
-已添加的标签渲染为 `ul` 列表，以便辅助技术播报标签数量，且每个移除按钮命名为 `"Remove {tag}"`。请使用 `Label` 或 `aria-label` 为文本输入框命名。按下 `Enter` 会添加标签而不会提交外层表单（参见 [RFC 0060](../../../../docs/rfcs/0060-input-components.md)）。
+标签使用 `ul` 列表，方便辅助技术播报数量。上例中每个移除按钮都有独立名称，如“移除 设计”。
+使用 `Label` 或 `aria-label` 为输入框命名。按回车添加标签时不会提交外层表单（参见 [RFC 0060](../../../../docs/rfcs/0060-input-components.md)）。
+
+使用输入法时，先按回车确认候选词，再按回车添加标签。触控模式为每个移除按钮单独预留 48 px。
+长标签会折行，空间不足时输入框会换到下一行。
+
+这些修复需要开发版。0.11.0 在选词时可能提前添加标签，相邻的触控移除区域也可能重叠。
+使用源码副本的项目请更新 `tags_input.rs` 并重新构建 Tailwind。验证方法见 [RFC 0132](../../../../docs/rfcs/0132-tags-input.md)。

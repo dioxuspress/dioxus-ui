@@ -10,6 +10,67 @@ import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import { chromium, expect } from "@playwright/test";
 
+// Both forms put an input before the action. Move to the action before
+// the modal's deferred autofocus runs, then let the keyboard activate it.
+export async function focusEarlyDialogAction(trigger) {
+  await trigger.evaluate(async (opener) => {
+    opener.focus();
+    opener.click();
+    await new Promise(requestAnimationFrame);
+    const panel = document.getElementById(opener.getAttribute("aria-controls"));
+    if (!panel || panel.hidden || document.activeElement !== opener) throw new Error("Missed the opening frame");
+    const action = panel.querySelector("button");
+    action.focus();
+    if (document.activeElement !== action) throw new Error("Could not focus the action");
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+}
+
+// Queue dismissal before the modal's first focus frame, without racing
+// separate browser commands. The rename form has a Save button inside.
+export async function checkEarlyDialogClose(trigger, outside) {
+  await trigger.evaluate(async (opener, target) => {
+    opener.focus();
+    opener.click();
+    await new Promise(requestAnimationFrame);
+    const panel = document.getElementById(opener.getAttribute("aria-controls"));
+    if (!panel || panel.hidden || document.activeElement !== opener) throw new Error("Missed the opening frame");
+    const save = panel.querySelector("button");
+    save.focus();
+    save.click();
+    target?.focus();
+    await new Promise(requestAnimationFrame);
+  }, outside ? await outside.elementHandle() : null);
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(outside ?? trigger).toBeFocused();
+  expect(await trigger.evaluate(() => document.documentElement.dataset.dxuiScrollLocks)).toBeUndefined();
+}
+
+// The first and last buttons own the outside corners in either direction.
+export async function checkButtonGroupEdges(group) {
+  await expect(group).toHaveCSS("gap", "0px");
+  for (const dir of ["ltr", "rtl"]) {
+    const edges = await group.evaluate((node, dir) => {
+      const original = node.dir;
+      node.dir = dir;
+      const result = [...node.children].map((button) => {
+        const style = getComputedStyle(button);
+        return [style.borderInlineStartWidth, style.borderInlineEndWidth,
+          style.borderStartStartRadius !== "0px", style.borderStartEndRadius !== "0px"];
+      });
+      if (original) node.dir = original;
+      else node.removeAttribute("dir");
+      return result;
+    }, dir);
+    expect(edges, dir).toEqual([
+      ["1px", "1px", true, false],
+      ["0px", "1px", false, false],
+      ["0px", "1px", false, true],
+    ]);
+  }
+}
+
 // Check the area a user can actually reach, including rounded or clipped edges.
 export function hitGrid(control) {
   control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });

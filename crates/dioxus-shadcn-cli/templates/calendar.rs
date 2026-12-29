@@ -1,9 +1,9 @@
 //! Calendar: styled parts for a month grid of dates, with month navigation and single
 //! or range selection that the app controls.
 use std::rc::Rc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use dioxus::core::provide_root_context;
 
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
 pub use super::calendar_grid::{
@@ -24,18 +24,19 @@ pub enum CalendarNavDirection {
 }
 
 const CALENDAR_BASE_CLASS: &str =
-  "w-fit rounded-md border border-border bg-background p-3 text-foreground";
-const CALENDAR_HEADER_BASE_CLASS: &str = "mb-3 flex items-center justify-between gap-2";
+  "w-fit min-w-0 max-w-full rounded-md border border-border bg-background p-[min(0.75rem,12px)] text-foreground";
+const CALENDAR_HEADER_BASE_CLASS: &str = "mb-3 flex flex-wrap items-center justify-between gap-2";
 const CALENDAR_CAPTION_BASE_CLASS: &str = "text-sm font-medium";
-const CALENDAR_NAV_BASE_CLASS: &str = "flex items-center gap-1";
+const CALENDAR_NAV_BASE_CLASS: &str = "flex max-w-full items-center gap-1";
 const CALENDAR_NAV_BUTTON_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const CALENDAR_GRID_BASE_CLASS: &str = "grid gap-1";
-const CALENDAR_HEAD_BASE_CLASS: &str = "grid grid-cols-7 gap-1";
+// Reserve 1.125rem per date and six 4px gaps. Scroll headings and weeks together.
+const CALENDAR_GRID_BASE_CLASS: &str = "relative -m-[2px] grid grid-cols-[minmax(calc(7*1.125rem_+_24px),auto)] gap-1 overflow-x-auto scroll-p-[2px] p-[2px]";
+const CALENDAR_HEAD_BASE_CLASS: &str = "grid grid-cols-7 gap-[4px]";
 const CALENDAR_HEAD_CELL_BASE_CLASS: &str =
-  "flex h-8 w-8 items-center justify-center text-xs font-medium text-muted-foreground";
+  "flex h-8 w-8 max-w-full justify-self-center items-center justify-center text-xs font-medium text-muted-foreground";
 const CALENDAR_BODY_BASE_CLASS: &str = "grid gap-1";
-const CALENDAR_ROW_BASE_CLASS: &str = "grid grid-cols-7 gap-1";
-const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const CALENDAR_ROW_BASE_CLASS: &str = "grid grid-cols-7 gap-[4px]";
+const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 max-w-full justify-self-center items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_DAY_SELECTED_CLASS: &str =
   "bg-primary text-primary-foreground hover:bg-primary/90";
 const CALENDAR_DAY_TODAY_CLASS: &str = "border border-input";
@@ -43,11 +44,9 @@ const CALENDAR_DAY_OUTSIDE_CLASS: &str = "text-muted-foreground";
 const CALENDAR_DAY_RANGE_CLASS: &str = "bg-accent text-accent-foreground";
 const CALENDAR_SELECT_BASE_CLASS: &str = "h-8 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_WHEEL_BASE_CLASS: &str =
-  "inline-flex items-center gap-1 rounded-md border border-border bg-background p-2 text-foreground";
+  "inline-flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)] rounded-md border border-border bg-background p-[min(0.5rem,8px)] text-foreground";
 const CALENDAR_WHEEL_COLUMN_BASE_CLASS: &str =
-  "relative h-48 w-16 overflow-hidden rounded-md select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const CALENDAR_WHEEL_ITEM_HEIGHT_PX: isize = 32;
-const CALENDAR_WHEEL_CENTER_OFFSET_PX: isize = 80;
+  "relative h-48 w-16 overflow-hidden rounded-md touch-pan-x touch-pinch-zoom select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 fn calendar_class(class: &str) -> String {
   merge_classes(classes([Some(CALENDAR_BASE_CLASS)]), class)
@@ -110,7 +109,8 @@ fn calendar_day_class(
 
 // Set when a day handles a navigation key, and taken by the day that becomes
 // focused next, whether Dioxus reuses its element or mounts a new one.
-static CALENDAR_FOCUS_PENDING: AtomicBool = AtomicBool::new(false);
+#[derive(Clone, Copy)]
+struct CalendarFocusPending(Signal<bool>);
 
 /// Maps a key on a focused day to a calendar move: arrows move by a day or a
 /// week, Page Up and Page Down by a month (a year with Shift), and Home and End
@@ -234,6 +234,7 @@ pub fn CalendarGrid(
   #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
+  use_context_provider(|| CalendarFocusPending(Signal::new(false)));
   let class = calendar_grid_class(&class);
 
   rsx! {
@@ -287,7 +288,10 @@ pub fn CalendarBody(#[props(default)] class: String, children: Element) -> Eleme
 
 #[component]
 pub fn CalendarRow(#[props(default)] class: String, children: Element) -> Element {
-  let class = calendar_row_class(&class);
+  // A keyed month change can briefly empty each row. Preserve its height
+  // so scroll anchoring keeps controls below the grid under the pointer.
+  let height = if use_density() == UiDensity::Touch { "min-h-11" } else { "min-h-8" };
+  let class = calendar_row_class(&with_density(height, &class));
 
   rsx! {
     div {
@@ -316,8 +320,23 @@ pub fn CalendarDay(
   #[props(default)] class: String,
   children: Element,
 ) -> Element {
-  let class = calendar_day_class(selected, today, outside_month, disabled, range_state, &with_density(density_control_class(use_density()), &class));
+  // A fixed minimum width lets one day cover the next in a narrow grid.
+  let size = if use_density() == UiDensity::Touch { "w-11 min-h-11" } else { "" };
+  let class = calendar_day_class(
+    selected,
+    today,
+    outside_month,
+    disabled,
+    range_state,
+    &with_density(size, &class),
+  );
   let keyboard_managed = on_key_move.is_some();
+  // Standalone days without CalendarGrid share a fallback in this app.
+  let CalendarFocusPending(mut pending) = use_hook(|| {
+    try_consume_context().unwrap_or_else(|| {
+      provide_root_context(CalendarFocusPending(Signal::new_in_scope(false, ScopeId::ROOT)))
+    })
+  });
   let mut mounted = use_signal(|| None::<Rc<MountedData>>);
 
   // Runs on mount (after `onmounted`) and whenever this element shows another
@@ -325,9 +344,12 @@ pub fn CalendarDay(
   // that mount when the month changes. Only a pending key move moves focus,
   // so rendering or app-driven changes to `focused` never steal it.
   use_effect(use_reactive((&focused, &date), move |(focused, _)| {
-    if !focused || !CALENDAR_FOCUS_PENDING.swap(false, Ordering::Relaxed) {
+    // Reading the request here also consumes Home on Sunday, when
+    // the focused date itself does not change.
+    if !focused || !pending() {
       return;
     }
+    pending.set(false);
     if let Some(element) = mounted.peek().clone() {
       spawn(async move {
         // A focus error means the day is hidden or gone; nothing to focus.
@@ -345,11 +367,24 @@ pub fn CalendarDay(
       tabindex: keyboard_managed.then_some(if focused { "0" } else { "-1" }),
       "data-dxui-autofocus": (keyboard_managed && focused).then_some("true"),
       onmounted: move |event| mounted.set(Some(event.data())),
+      onfocus: move |_| {
+        // Native focus can leave a partially visible day clipped at the edge.
+        if let Some(element) = mounted.peek().clone() {
+          spawn(async move {
+            use dioxus::html::{ScrollBehavior, ScrollLogicalPosition, ScrollToOptions};
+            let _ = element.scroll_to_with_options(ScrollToOptions {
+              behavior: ScrollBehavior::Instant,
+              horizontal: ScrollLogicalPosition::Nearest,
+              vertical: ScrollLogicalPosition::Nearest,
+            }).await;
+          });
+        }
+      },
       onkeydown: move |event| {
         let key_move = calendar_key_move(&event.key(), event.modifiers().shift());
         if let (Some(handler), Some(key_move)) = (on_key_move, key_move) {
           event.prevent_default();
-          CALENDAR_FOCUS_PENDING.store(true, Ordering::Relaxed);
+          pending.set(true);
           handler.call(key_move);
         }
       },
@@ -395,7 +430,7 @@ pub fn CalendarSelect(
   #[props(extends = GlobalAttributes, extends = select)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let class = calendar_select_class(&class);
+  let class = calendar_select_class(&with_density(density_control_class(use_density()), &class));
 
   rsx! {
     select {
@@ -434,10 +469,16 @@ pub fn CalendarWheelColumn(
 ) -> Element {
   let len = items.len();
   let clamped = if len == 0 { 0 } else { selected_index.min(len - 1) };
-  let offset_px = CALENDAR_WHEEL_CENTER_OFFSET_PX - (clamped as isize * CALENDAR_WHEEL_ITEM_HEIGHT_PX);
+  // Anchor the stack at mid-column. Each equal row's center is an odd
+  // number of half-rows from the top, even after the text size changes.
+  let offset = (len > 0).then(|| {
+    let half_rows = 2 * clamped + 1;
+    format!("transform: translateY(calc(-50% * {half_rows} / {len}));")
+  });
   let class = calendar_wheel_column_class(&class);
   let mut wheel_acc = use_signal(|| 0.0_f64);
   let mut drag_start_y = use_signal(|| None::<f64>);
+  let mut dragged = use_signal(|| false);
 
   let emit_step = move |delta: isize| {
     if len == 0 {
@@ -471,6 +512,7 @@ pub fn CalendarWheelColumn(
         }
       },
       onpointerdown: move |event| {
+        dragged.set(false);
         drag_start_y.set(Some(event.client_coordinates().y));
       },
       onpointermove: move |event| {
@@ -479,13 +521,15 @@ pub fn CalendarWheelColumn(
           let diff = start_y - current_y;
           if diff.abs() >= 24.0 {
             let steps = (diff / 24.0).trunc() as isize;
-            drag_start_y.set(Some(current_y));
+            dragged.set(true);
+            drag_start_y.set(Some(start_y - steps as f64 * 24.0));
             emit_step(steps);
           }
         }
       },
       onpointerup: move |_| drag_start_y.set(None),
       onpointercancel: move |_| drag_start_y.set(None),
+      onpointerleave: move |_| drag_start_y.set(None),
       onkeydown: move |event| {
         let delta = match event.key() {
           Key::ArrowUp => Some(-1),
@@ -506,8 +550,8 @@ pub fn CalendarWheelColumn(
         "aria-hidden": "true",
       }
       div {
-        class: "transition-transform duration-150 ease-out",
-        style: "transform: translateY({offset_px}px);",
+        class: "relative top-1/2 transition-transform duration-150 ease-out motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none",
+        style: offset,
         for (idx, item) in items.iter().enumerate() {
           {
             let is_selected = idx == clamped;
@@ -526,6 +570,11 @@ pub fn CalendarWheelColumn(
                 "data-selected": is_selected.to_string(),
                 class: item_class,
                 onclick: move |_| {
+                  // A click on the original option can follow a completed drag.
+                  if dragged() {
+                    dragged.set(false);
+                    return;
+                  }
                   if let Some(handler) = on_select {
                     handler.call(idx);
                   }
@@ -590,7 +639,7 @@ pub fn CalendarWheel(
         label: year_label,
         items: years,
         selected_index: year_index,
-        class: "w-20".to_string(),
+        class: "w-20 min-w-[2.5rem]".to_string(),
         on_select: move |idx| emit_date(min_year + idx as i32, clamped_month, clamped_day),
       }
       CalendarWheelColumn {

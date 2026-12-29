@@ -70,7 +70,8 @@ rsx! {
 - The overlay never dismisses an alert dialog.
 - `AlertDialogCancel` and `AlertDialogAction` run their `onclick` and then
   close it.
-- Opening focuses the element marked `data-dxui-autofocus`, such as a
+- If focus has already moved inside during opening, keep it there.
+  Otherwise focus the element marked `data-dxui-autofocus`, such as a
   keyboard-managed Calendar day, otherwise the first focusable element, or the
   content itself.
 - Tab and Shift+Tab wrap inside the content while it is open, skipping
@@ -82,13 +83,24 @@ rsx! {
 Render the cancel action before the destructive action so it receives initial
 focus. Only the Web renderer is covered by `npm run verify:runtime-interactions`.
 
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`AlertDialogContent` uses the same corners and depth as Dialog.
+
+In the development version the panel and backdrop fade in over 200 ms
+and out over 135 ms. Focus and scroll release immediately on close.
+The fading panel ignores clicks. System reduced motion or an ancestor
+with `data-dxui-motion="off"` disables the effect.
+
 ## Accessibility Notes
 
 Content uses `role="alertdialog"` and `aria-modal="true"`. Destructive actions
 should be clearly labeled by the consuming app, and the cancel action should be
 available before committing the destructive operation.
 
-Portal mounting and transitions remain app-owned.
+The app owns portal mounting.
 
 `AlertDialogContent` takes its name from a `AlertDialogTitle` inside it and its description from a
 `AlertDialogDescription`: the parts get generated ids, and the content points

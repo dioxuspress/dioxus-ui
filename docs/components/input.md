@@ -48,6 +48,17 @@ rsx! {
 text, and the app passes it back as `value`. Other attributes, such as
 `id`, `name`, `type`, `autocomplete`, and `aria-describedby`, are passed to the input.
 
+## Live email example
+
+The Web demo combines `type="email"` with a `pattern` requiring a dotted
+domain. It reads the input's `validity.valid` on each edit and updates
+the hint and `aria-invalid` together. An empty field is allowed. A valid
+format tells you nothing about delivery or ownership.
+
+The example's Web manifest includes `web-sys` and `wasm-bindgen` for
+the browser event. They are only direct dependencies of this recipe.
+Without a browser event the demo leaves the edited field neutral.
+
 ## Accessibility Notes
 
 Pair inputs with `Label` and set `invalid` when the field is invalid; it renders

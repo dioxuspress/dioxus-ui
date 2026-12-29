@@ -21,11 +21,223 @@ for commit messages.
   with `data-dxui-surface="raised"` and the current stylesheet. Existing
   projects can copy the optional block from the Web preview input and
   rebuild Tailwind. Exact class strings change, including in class helpers.
-- Raised Compact now uses 32 px for medium Button, Icon and Input.
+- Textarea, NativeSelect, Select and Combobox fields share the raised
+  control radius and focus treatment. Their field color transitions
+  respect reduced motion and `data-dxui-motion="off"`.
+- The same raised scope styles Dropdown, ContextMenu, Menubar, Select,
+  Combobox, DatePicker, DateTimePicker, HoverCard, Popover, AlertDialog,
+  Drawer and Sheet panels. Class helpers return new utility strings.
+- Raised Compact now uses 32 px for medium Button, Icon, Input,
+  NativeSelect, SelectTrigger, ComboboxTrigger and ComboboxInput.
   Raised Touch gives buttons a 48 px minimum width for rounded targets.
 
 ### Fixed
 
+- Switch uses a more distinct off track and the primary foreground
+  for the checked thumb. Keyboard focus and both thumb positions stay
+  visible in forced colors. The inset scales with text. All four class
+  helpers change output. Refresh `switch.rs` and rebuild Tailwind.
+- Separator uses the system text color in forced colors. Decorative
+  lines omit `aria-orientation`. The `separator_class` output changes.
+  Refresh `separator.rs` in source copies and rebuild Tailwind.
+- Pagination includes the last group of pages at `u32::MAX`. Links
+  wrap long labels, mark the active page with a stronger border and
+  retain keyboard focus in forced colors. Touch reserves at least
+  48 px. Shorter custom heights need a matching minimum height.
+  Update `pagination.rs` in source copies and rebuild Tailwind.
+- TagsInput leaves editing keys and provisional commas to the input
+  method. Long tags wrap, Touch remove buttons reserve separate space
+  and the draft fits narrow fields. Update `tags_input.rs` in source
+  copies and rebuild Tailwind.
+
+- ButtonGroupItem keeps keyboard focus above adjacent items and
+  shows an outline in forced colors. Update `button_group.rs` in
+  source copies and rebuild Tailwind.
+- Button retains opaque fills and limits the Soft hover tint to 12%.
+  Flat buttons use an inset edge for feedback. Review custom hover
+  colors, update `button.rs` in source copies and rebuild Tailwind.
+- Card wraps footer actions and stacks side media below 24 rem of
+  card width. Primary and ImageFull keep descriptions opaque and the
+  image scrim uses 85% coverage. Review custom widths and contrast,
+  update `card.rs` in source copies and rebuild Tailwind.
+- Button uses the theme foreground for keyboard focus with a 2 px
+  background gap and retains an outline in forced colors. Review
+  custom focus styles, update `button.rs` in source copies and
+  rebuild Tailwind.
+- Timeline stacks dates above descriptions below 24 em and aligns
+  mixed markers and wrapping dates. Review custom flex and grid
+  classes, refresh `timeline.rs` in source copies and rebuild Tailwind.
+- Scroll Area fits the available width and keeps its keyboard focus
+  indicator inside rounded edges, including in forced colors. Use
+  `max-w-none` to let the frame exceed its container. Refresh
+  `scroll_area.rs` in source copies and rebuild Tailwind.
+- Hover3D limits its wrapper to the available width and wraps long
+  words. Use `max-w-none wrap-normal` to restore the previous behavior.
+  Refresh `hover_3d.rs` in source copies and rebuild Tailwind.
+- Tabs wrap across rows and allow breaks in long labels. The list
+  grows with the buttons. Short Touch labels keep a square hit area.
+  Review fixed heights, single-row overrides and custom `after:`
+  styles. Refresh `tabs.rs` in source copies and rebuild Tailwind.
+- Stat groups wrap text, stack figures in narrow tracks and support
+  keyboard scrolling in horizontal lists. Review custom track sizes
+  and tab order. Source copies need the updated `stat.rs` and
+  `default_attribute.rs`. Rebuild Tailwind after updating.
+- ColorPicker and NumberInput reserve room for the value at large
+  text sizes and leave composing keys to the input method. Set
+  `lang: "zh"` on ColorPicker for the Chinese preset group name.
+  Refresh `color_picker.rs` and `number_input.rs` in source copies
+  and rebuild Tailwind. Review custom row spacing and button widths.
+- ChartFallbackTable wraps long labels and aligns values at the
+  inline end. Refresh `chart.rs` in source copies and rebuild
+  Tailwind. Use `wrap-normal` to restore normal line breaking.
+- CalendarWheel, DateTimeWheel and TimePicker center the selected
+  row as text size, spacing and column height change. Both motion
+  opt-outs disable scrolling transitions. Update `calendar.rs` in
+  source copies and rebuild Tailwind.
+- Steps wraps long labels within each track, aligns vertical labels
+  in RTL and limits horizontal circles to the available width.
+  Set `lang: "zh"` on `Step` for Chinese completion text. Refresh
+  `steps.rs` in source copies and rebuild Tailwind.
+- Skeleton stays visible on muted backgrounds with a translucent
+  `bg-muted-foreground/20` fill. Refresh `skeleton.rs` in source
+  copies and rebuild Tailwind. Use `class: "bg-accent"` for the
+  previous color.
+- Tree leaves composition keys to the input method, skips disabled
+  parents and mirrors closed arrows in RTL. Long names wrap and deep
+  rows limit their indentation. Touch enlarges rows and arrows.
+  Update `tree.rs`, include `density.rs` and rebuild Tailwind for
+  source copies. Review custom row sizing and indentation.
+- Rating wraps long rows and reserves separate Touch targets. Its ring
+  follows focus after arrow keys in WebKit and on pointer focus. Use
+  `flex-nowrap` to opt out of wrapping. Set `lang: "zh"` on Rating
+  for Chinese star names. Refresh `rating.rs` in source copies and
+  rebuild Tailwind.
+- Breadcrumb items wrap long file names and other unbroken labels.
+  The item class helper includes `wrap-anywhere`. Rebuild Tailwind
+  after updating a crate or source copy. Use `wrap-normal` to opt out.
+- Tooltip moves above or below its trigger when neither horizontal
+  side fits. It wraps long words and follows size changes. Custom IDs,
+  existing descriptions and cancelled Escape events are preserved.
+  A tap that focuses the button after pointer release no longer
+  opens a tooltip ahead of the click. Keyboard activation closes
+  the tooltip. Escape from a focused scroll area returns focus
+  to the button. Refresh `tooltip.rs`,
+  `hover_open.rs`, `anchored_overlay.rs` and `hover_card.rs` if present
+  in source copies. Include `default_attribute.rs` and rebuild Tailwind.
+  Review width, height, wrapping and overflow overrides.
+
+- Hover Card wraps long text and scrolls beside its link. Custom IDs
+  preserve placement. Moving the mouse away keeps a focused card
+  open. Escape from a link inside returns focus to the trigger.
+  Moving focus to an outside control respects `focus_outside`
+  and sends at most one close request.
+  Refresh `hover_card.rs`, `hover_open.rs` and `anchored_overlay.rs`
+  in source copies and rebuild Tailwind. Review maximum size,
+  wrapping and overflow overrides.
+
+- Popover wraps and scrolls inside the viewport and repositions when
+  its content changes size. Closing from within returns focus to the
+  trigger even with a custom trigger ID. WebKit button presses
+  inside a focusable container now reach the panel. Refresh `popover.rs`,
+  `overlay_root.rs` and `anchored_overlay.rs` in source copies and
+  rebuild Tailwind. Review maximum size and overflow overrides.
+
+- Context Menu accepts outside presses before its first placement
+  and ignores Shift+F10 during composition. Both menu levels
+  wrap long labels within the viewport. Marks and shortcut hints use
+  logical spacing in RTL. Repeated right-clicks inside a focusable
+  container keep the panel open and use the new point and side offset.
+  Review overrides of `pl-8` and `ml-auto`, refresh `context_menu.rs`
+  and `anchored_overlay.rs` in source copies and rebuild Tailwind.
+
+- Scrolling in WebKit no longer moves keyboard focus to a menu item
+  or opens a neighboring menu under a stationary mouse when the browser
+  reports an empty set of pointer samples. Refresh `menubar.rs` and
+  `listbox.rs` in source copies.
+
+- Menubar wraps triggers and long menu labels, keeps Touch targets
+  inside the bar and aligns marks in RTL. Dynamic triggers retain one
+  Tab stop and composition keys leave the menu alone. Review fixed
+  heights and physical insets, refresh `menubar.rs` in source copies
+  and rebuild Tailwind.
+
+- Menus accept the forward arrow after hovering a submenu trigger.
+  Tabbing back to the menu button respects the focus dismissal setting.
+  Refresh `listbox.rs` and `anchored_overlay.rs` in source copies.
+
+- Dropdown bounds both menu levels on narrow screens and wraps long
+  labels. Marks and shortcut hints now align with the writing direction.
+  Check overrides of `pl-8` and `ml-auto`, refresh `dropdown.rs` in
+  source copies and rebuild Tailwind.
+
+- Combobox keeps the field visible while filtering on short screens.
+  The button keeps focus on click and gains arrow opening, Home, End,
+  Space and prefix search. Filtered lists retain unique option IDs and
+  Escape during composition leaves anchored panels open. Refresh
+  `combobox.rs`, `anchored_overlay.rs` and `listbox.rs` in source copies
+  and rebuild Tailwind.
+
+- Select keeps the trigger focused after a click in WebKit. The panel
+  scrolls within the viewport and wraps long labels. The decorative
+  separator no longer exposes a separator role in the listbox. Review
+  role selectors, refresh `select.rs` and `listbox.rs` in source copies
+  and rebuild Tailwind.
+
+- Command accepts clicks and taps in its input and scrolls highlighted
+  items inside the result list. Refresh `listbox.rs` in source copies.
+
+- Dialog, Alert Dialog, Drawer and Sheet keep focus on a control
+  reached during the opening frame. Refresh `modal_focus.rs` in copies.
+
+- Short Toolbar actions and toggles keep all four corners of the
+  44 px Touch target. Check custom positioning and `::after` styles.
+  Refresh `toolbar.rs` in source copies and rebuild Tailwind.
+
+- Short Toggle and Toggle Group buttons keep the corners of their
+  44 px Touch targets. Touch now uses relative positioning and a
+  centered `::after` hit area. Check custom positioning and pseudo-elements.
+  Refresh `toggle.rs` and `toggle_group.rs` in copies and rebuild Tailwind.
+- Horizontal attached Button Group keeps its outside borders and corners
+  in right-to-left layouts. Update `button_group.rs` in source copies
+  and rebuild Tailwind. Its horizontal class helper strings changed.
+- Join keeps adjacent targets separate. Horizontal corners follow text
+  direction. Allow up to one more pixel per seam. The class helper
+  strings changed. Update `join.rs` in copies and rebuild Tailwind.
+- DateTimeWheel wraps between date and time. Its columns now sit in
+  two groups, so check selectors for direct children when updating.
+- Date Picker and Date Time Picker panels scroll inside the viewport
+  on short screens. Their class helpers now include maximum dimensions
+  and overflow utilities. Update `date_picker.rs` and `date_time_picker.rs`
+  as applicable in existing copies and rebuild Tailwind.
+- Date and time wheels keep the value reached by a drag on release.
+  Vertical swipes over a wheel move its selection. Update `calendar.rs`
+  in existing copies and rebuild Tailwind.
+- Calendar keyboard focus stays in the active grid. A repeated Home
+  or End no longer steals focus on a later dropdown or wheel change.
+  Update `calendar.rs` to pick up this fix in source copies.
+- Calendar days and weekday headings stay inside their columns. Touch
+  keeps days 44 px tall and narrows them when seven 44 px columns cannot
+  fit. Calendar selects also use the Touch minimum. Update `calendar.rs`
+  in existing copies and rebuild Tailwind.
+- Carousel indicators reserve their 44 px targets under Touch. Check
+  narrow rows for wrapping and remove redundant spacing. Region and
+  slide role descriptions now accept translated overrides in SSR.
+  Update `carousel.rs` in existing copies and rebuild Tailwind.
+- Touch adds a 28 px default gap between RadioGroup items in either
+  direction. Explicit gaps still win. Checkout reserves space for the
+  shipping choices so pressing Standard cannot select Express below it.
+  Review `radio_group.rs` and `blocks/checkout.rs` in existing copies
+  and rebuild Tailwind.
+- Modal panels return focus to the opener even when a button closes
+  the panel before its first focus frame. Explicit focus moves outside
+  the panel are preserved. Update `modal_focus.rs` in existing copies.
+- Drawer, Sheet and AlertDialog ignore Escape during IME composition
+  and the same motion preferences as Dialog. Panels and backdrops can
+  fade on close while focus and scrolling are released immediately.
+- Touch respects Textarea's 64, 96 and 128 px minimum heights in all
+  themes. Override with a `min-h-*` class to request a shorter field.
+- Builds with Select or Combobox and no modal components no longer
+  compile an unused modal Escape check.
 - Input, Checkbox and DataTableRow skip color transitions under reduced
   motion or `data-dxui-motion="off"`. Rebuild Tailwind after updating the
   crate or merging these three templates into a source copy.

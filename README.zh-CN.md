@@ -58,6 +58,8 @@ dioxus-ui/
 选择 **Crate** 或 **拷贝源码**，在表单示例下展开 **示例依赖**。
 复制该示例的配置、「代码」和 Web 入口。单独安装 Dialog 时无需引入表单用到的
 Button、Input 和 Label。
+开发分支的中文 Web 入口使用 `DialogFormDemo { zh: true }`。
+省略 `zh` 就能切换到英文，无需添加语言包。
 
 ### 方式一：源码拷贝模式（Source-Copy Mode）
 
@@ -175,8 +177,10 @@ div { "data-dxui-surface": "raised",
 }
 ```
 
-Button、Badge、Card、Input、Switch 和 Dialog 会一起切换，移除属性即可恢复原样。
-在该作用域内，`UiDensity::Compact` 将中号按钮、图标按钮和输入框的高度调整为 32 像素，
+Button、Badge、Card、Input、Switch、Dialog、Textarea、NativeSelect、Select 和 Combobox
+共用这套外观。菜单、日期选择面板、Drawer 和 Sheet 等[浮层](docs/rfcs/0094-overlay-appearance-and-motion.md#m238)
+也会跟随变化。移除属性即可恢复原样。在该作用域内，`UiDensity::Compact`
+将中号按钮、图标按钮、单行输入框和选择触发器的高度调整为 32 像素，
 Touch 按钮的宽高至少为 48 像素。
 旧样式表会保留原有外观，`dxui init` 会保留已编辑的令牌。已有项目可从[当前样式表](examples/web-demo/assets/preview.css)
 复制 `Optional raised surfaces` 区块到 Tailwind 输入文件，同步使用到的组件副本后重新编译 CSS。
@@ -184,7 +188,7 @@ Touch 按钮的宽高至少为 48 像素。
 
 #### 动效偏好（开发版）
 
-Button、Switch、Dialog、TextRotate、Swap、Carousel、Hover3D、Skeleton、
+Button、Switch、Dialog、AlertDialog、Drawer、Sheet、TextRotate、Swap、Carousel、Hover3D、Skeleton、
 Spinner、Loading 和 Sonner 遵循系统减少动态效果设置。在祖先元素设置
 `data-dxui-motion="off"` 可单独关闭这一区域的效果。状态文字、键盘操作和
 应用计时仍然有效。更新依赖或组件副本后请重新构建 Tailwind，复制 Dialog 时
@@ -260,6 +264,11 @@ claude plugin install dioxus-ui@dioxuspress --scope user
 插件内置 5 步组件开发工作流与从源码注册表自动同步的组件、Blocks 与 33 套主题预设索引，完整安装作用域（`user` / `project` / `local`）、更新、卸载与版本对齐说明见 [plugins/dioxus-ui/README.md](plugins/dioxus-ui/README.md)。
 
 ## 在线组件预览站（Component Site）
+
+在开发版站点打开**主题定制**，可以在同一张表单上比较 33 套预设，调整密度、圆角和立体外观。
+在底部抽屉或侧边面板中预览草稿。选择 Crate 或拷贝源码后，复制对应的主题命令和 Rust 组件。
+使用 0.11.0 时请先关闭「立体外观」和「减少动效」。
+版本说明与浏览器验证见 [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)。
 
 `site/` 是一个完整的 Dioxus Web 应用（在线地址：[`https://ui.dioxuspress.dev/`](https://ui.dioxuspress.dev/)），按分类展示全部组件的实时交互预览（Preview）、源码标签页（Code）、安装命令、33 套主题预设切换与明暗模式对比（[RFC 0052](docs/rfcs/0052-component-site.md)）。本地启动预览站：
 

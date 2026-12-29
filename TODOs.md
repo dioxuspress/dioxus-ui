@@ -2,7 +2,53 @@
 
 ## Progress
 
-- Active plan: 30 of 30 tasks complete (M228–M235).
+- Active plan: 2 of 2 tasks complete (M280).
+- Next: No active tasks remain in M280. See the
+  [M281 candidate](docs/roadmap.md#next-candidate-for-m281).
+- Previous plan: 2 of 2 tasks complete (M279).
+- Previous plan: 2 of 2 tasks complete (M278).
+- Previous plan: 2 of 2 tasks complete (M277).
+- Previous plan: 2 of 2 tasks complete (M276).
+- Previous plan: 2 of 2 tasks complete (M275).
+- Previous plan: 3 of 3 tasks complete (M274).
+- Previous plan: 2 of 2 tasks complete (M273).
+- Previous plan: 2 of 2 tasks complete (M272).
+- Previous plan: 2 of 2 tasks complete (M271).
+- Previous plan: 2 of 2 tasks complete (M270).
+- Previous plan: 2 of 2 tasks complete (M269).
+- Previous plan: 2 of 2 tasks complete (M268).
+- Previous plan: 2 of 2 tasks complete (M267).
+- Previous plan: 2 of 2 tasks complete (M266).
+- Previous plan: 1 of 1 task complete (M265).
+- Previous plan: 2 of 2 tasks complete (M264).
+- Previous plan: 3 of 3 tasks complete (M263).
+- Previous plan: 2 of 2 tasks complete (M262).
+- Previous plan: 3 of 3 tasks complete (M261).
+- Previous plan: 3 of 3 tasks complete (M260).
+- Previous plan: 3 of 3 tasks complete (M259).
+- Previous plan: 3 of 3 tasks complete (M258).
+- Previous plan: 3 of 3 tasks complete (M257).
+- Previous plan: 3 of 3 tasks complete (M256).
+- Previous plan: 3 of 3 tasks complete (M255).
+- Previous plan: 3 of 3 tasks complete (M254).
+- Previous plan: 2 of 2 tasks complete (M253).
+- Previous plan: 2 of 2 tasks complete (M252).
+- Previous plan: 2 of 2 tasks complete (M251).
+- Previous plan: 4 of 4 tasks complete (M250).
+- Previous plan: 3 of 3 tasks complete (M249).
+- Previous plan: 2 of 2 tasks complete (M248).
+- Previous plan: 4 of 4 tasks complete (M247).
+- Previous plan: 6 of 6 tasks complete (M246).
+- Previous plan: 3 of 3 tasks complete (M245).
+- Previous plan: 4 of 4 tasks complete (M244).
+- Previous plan: 3 of 3 tasks complete (M243).
+- Previous plan: 3 of 3 tasks complete (M242).
+- Previous plan: 5 of 5 tasks complete (M241).
+- Previous plan: 3 of 3 tasks complete (M240).
+- Previous plan: 3 of 3 tasks complete (M238–M239).
+- Previous plan: 4 of 4 tasks complete (M237).
+- Previous plan: 3 of 3 tasks complete (M236).
+- Previous plan: 30 of 30 tasks complete (M228–M235).
 - Baseline: `v0.10.1` (`7ee2084b`), Dioxus 0.7.10, 2026-12-26.
 - Integrated release: `v0.11.0` (`aa35a028`) after M230.1. Keep the
   original measurements here and in the RFCs tied to their tagged versions.
@@ -16,12 +62,1224 @@
     follow-up limits menu height. At 112 px it keeps the bottom at 104 px
     and Home and End reveal items without moving the page. All 59 strict
     CSP fixtures and generated copies passed. Native WebViews remain untested.
-- Next: No active tasks remain in M228–M235.
 - Previous plan: 53 DONE and 6 historical TODO entries (M215–M227).
   M216, M218 and M219 retain their original wording for the record. Their
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M280 Switch
+
+Follow [RFC 0135](docs/rfcs/0135-switch.md) from
+`ef33de3d` and the [completion criteria](#completion-criteria).
+
+- DONE M280.1 Keep the Switch thumb and keyboard focus visible in forced colors.
+  - Check all sizes, directions, motion, raised controls, overrides and source parity.
+  - DONE (`74d7a6f9`). Both surfaces passed 35 palettes. Chrome
+    and WebKit each passed 72 inset checks and the motion suite.
+    All 728 workspace tests, registry, parity, Clippy, generated
+    fixtures, scoped CSS and class merge checks passed. RFC 0135
+    records the 1,632 byte increment with Button already present.
+- DONE M280.2 Fit both bilingual Switch examples at double text.
+  - Check Touch, names, descriptions, installs, published 0.11.0, scoped CSS and Pages.
+  - DONE (`a7e077f1`). Chrome and WebKit each passed 1,380 layouts
+    and 576 taps, including the edge of the disabled switch. Both
+    examples fit at 320 px with double text. Crate and copy installs,
+    eight published 0.11.0 apps and scoped CSS passed. See RFC 0135.
+    `npm run verify`, hydration, 59 CSP fixtures and optimized Pages
+    passed for 117 routes, 182 examples and 33 presets on six pages.
+
+### M279 Separator
+
+Follow [RFC 0134](docs/rfcs/0134-separator.md) from
+`6169cfaa` and the [completion criteria](#completion-criteria).
+
+- DONE M279.1 Keep both separator orientations visible in forced colors.
+  - Verify semantic and decorative markup, style overrides and source parity.
+  - DONE (`ffcde994`). The crate and copy keep both lines one
+    pixel thick on black and white canvases in Chromium forced colors.
+    SSR, caller overrides, 727 workspace tests, registry, template parity,
+    Clippy, generated fixtures and class merge checks passed. See RFC 0134
+    for first use and the 909 byte incremental cost with Button.
+- DONE M279.2 Fit the bilingual schedule and keep its labels together.
+  - Check both directions, 200% text, installs, published 0.11.0, scoped CSS and Pages.
+  - DONE (`9b7b30a2`). Chrome and WebKit each passed 460 layouts.
+    Double text at 320 px now fits both languages. Both modes of
+    `npm run verify:example-installs -- --run separator_basic` and
+    four published 0.11.0 apps passed under strict CSP. `npm run verify`,
+    hydration, 59 CSP fixtures and optimized Pages passed for 117 routes,
+    182 examples and 33 presets on six pages. RFC 0134 records the
+    CSS measurements and remaining platform checks.
+
+### M278 Pagination
+
+Follow [RFC 0133](docs/rfcs/0133-pagination.md) from
+`1fa57b1e` and the [completion criteria](#completion-criteria).
+
+- DONE M278.1 Keep the last page at the integer limit and improve control targets.
+  - Check range boundaries, Touch, focus, disabled links, overrides and CLI parity.
+  - DONE (`04c2fc1a`). The largest total now keeps all seven
+    entries in debug and optimized builds. Both browsers passed 270
+    Touch points each. All 725 workspace tests, registry and template
+    parity, generated fixtures, Clippy, `npm run verify`, hydration,
+    strict CSP and scoped styles passed. See the RFC for feature costs.
+- DONE M278.2 Localize both pagination examples and fit narrow result summaries.
+  - Check page and size changes, both languages, keyboard, Touch, both installs, 0.11.0 and Pages.
+  - DONE (`8c779e03`). Page 5 keeps focus as gaps move.
+    Chrome and WebKit each passed 828 layout cases, 616 simulated taps
+    and 168 keyboard activations. `npm run verify:example-installs`
+    passed for both modes, as did eight published 0.11.0 Web apps.
+    `npm run verify` and optimized Pages checks passed for 117 routes,
+    182 examples and 33 presets on six pages. See RFC 0133 for costs,
+    remaining platform checks and the full double-text survey.
+
+### M277 Tags Input
+
+Follow [RFC 0132](docs/rfcs/0132-tags-input.md) from
+`8fd72ac4` and the [completion criteria](#completion-criteria).
+
+- DONE M277.1 Preserve composition and separate wrapped Touch targets.
+  - Check Enter, Backspace, paste, form behavior, reflow, focus and CLI parity.
+  - DONE (`a7aa3c6e`). Chrome and WebKit each passed 216
+    [target checks](docs/rfcs/0132-tags-input.md#component-results) and
+    434 simulated taps. Chromium kept the composing draft. Workspace
+    check, Clippy, 723 tests, registry, template parity, generated
+    fixtures, npm run verify, scoped CSS, hydration and all 59 strict
+    CSP fixtures passed.
+- DONE M277.2 Localize the Topics example and verify delivery.
+  - Check both languages, narrow layouts, Touch, both install modes, 0.11.0 and Pages.
+  - DONE (`e0332e54`). Both browsers passed 828
+    [layouts and 434 simulated taps](docs/rfcs/0132-tags-input.md#site-results)
+    each. Both [install paths](docs/rfcs/0132-tags-input.md#delivery)
+    passed locally and with 0.11.0. The published IME issue remains.
+    Site tests, Clippy, npm run verify, paired release builds and scoped
+    CSS checks passed. Optimized Pages passed all 117 routes, 182 examples
+    and 33 presets on six pages.
+
+### M276 Button hover and narrow groups
+
+Follow [RFC 0131](docs/rfcs/0131-buttons.md) from
+`037843a2` and the [completion criteria](#completion-criteria).
+
+- DONE M276.1 Keep Button labels readable on hover and preserve feedback.
+  - Check both surfaces, overrides, forced colors, disabled controls and CLI parity.
+  - DONE (`27f45549`). Both browsers passed all 560 [hover cases](docs/rfcs/0131-buttons.md#button-results).
+    The 0.11.0 classes passed both installs. Workspace check, Clippy,
+    721 tests, registry, template parity, generated fixtures, npm run verify,
+    hydration, 59 CSP fixtures, visual and scoped CSS checks and
+    [verify:delivery](docs/rfcs/0131-buttons.md#button-delivery) passed.
+- DONE M276.2 Fit the alignment group in narrow columns at double text size.
+  - Check labels, focus, RTL, Touch, history, both install modes, 0.11.0 and Pages.
+  - DONE (`628d0b71`). Both engines passed 828 [layouts and 264 taps](docs/rfcs/0131-buttons.md#group-results)
+    each. Workspace check, Clippy, 722 tests, registry, template parity,
+    generated fixtures, npm run verify, hydration, motion and 59 CSP
+    fixtures passed. Both [install paths](docs/rfcs/0131-buttons.md#group-delivery)
+    passed locally and with 0.11.0. The published horizontal group
+    retains physical edges. Optimized Pages passed all 117 routes,
+    182 examples and 33 presets on six pages.
+
+### M275 Card reflow and contrast
+
+Follow [RFC 0130](docs/rfcs/0130-card.md) from
+`951ffa88` and the [completion criteria](#completion-criteria).
+
+- DONE M275.1 Fit side media and footer actions and retain readable descriptions.
+  - Check both engines, theme contrast, class overrides and source-copy parity.
+  - DONE (`5083143a`). Both engines passed the [side and contrast checks](docs/rfcs/0130-card.md#component-results).
+    Workspace check, 720 tests, Clippy, registry, template parity,
+    generated fixtures, npm run verify, hydration and 59 strict CSP
+    fixtures passed. See [delivery results](docs/rfcs/0130-card.md#delivery-measurements).
+- DONE M275.2 Make the three Card examples bilingual, responsive and interactive.
+  - Check local state, Touch, keyboard order, both install modes, 0.11.0 and Pages.
+  - DONE (`7d839f58`). The [examples](docs/rfcs/0130-card.md#example-results)
+    passed 828 layouts and 112 taps per browser. Both [install modes](docs/rfcs/0130-card.md#installation-checks)
+    passed locally and with 0.11.0. Clippy, site tests, npm run verify,
+    optimized Pages and the full site check passed. Track shared
+    [Button hover](docs/rfcs/0130-card.md#hover-check) with Button Group next.
+
+### M274 Join reflow and site navigation
+
+Follow [RFC 0129](docs/rfcs/0129-join.md) from
+`e80024f0` and the [completion criteria](#completion-criteria).
+
+- DONE M274.1 Keep the Pro link on one line in the responsive header.
+  - Check both header breakpoints, language controls and the narrow menu.
+  - DONE (`17544768`). Both browsers passed the [header checks](docs/rfcs/0129-join.md#header-results)
+    after the 768 px failure. Workspace check, 718 tests, native and
+    Web Clippy, site CSS, catalog and `npm run verify:docs` passed.
+- DONE M274.2 Fit the Join examples at double text size.
+  - Check shared edges, RTL, focus, Touch, state, both install modes and Pages.
+  - DONE (`53365a76`). Both engines passed the [828 layout cases](docs/rfcs/0129-join.md#join-results)
+    and 64 taps each. Both install modes passed locally and with
+    0.11.0. See [delivery measurements](docs/rfcs/0129-join.md#installation-cost).
+    Workspace tests, Clippy, `npm run verify`, hydration, 59 strict
+    CSP fixtures and the optimized Pages route checks passed.
+- DONE M274.3 Make Button focus visible on light and dark backgrounds.
+  - Follow the [focus finding](docs/rfcs/0129-join.md#follow-up-on-button-focus) and check forced colors, overrides, CLI parity and both install paths.
+  - DONE (`c942e3b6`). The [focused buttons](docs/rfcs/0129-join.md#focus-results)
+    passed 70 theme checks per browser. Both 0.11.0 installation
+    modes passed with the documented override. Clippy, 719 workspace
+    tests, template parity, fixtures, `npm run verify`, hydration and
+    59 strict CSP fixtures passed. Optimized Pages passed
+    `npm run verify:site` with `--webkit-search`, 117 routes,
+    182 examples and 33 presets on six pages.
+
+### M273 Timeline reflow
+
+Follow [RFC 0128](docs/rfcs/0128-timeline.md) from
+`e8223997` and the [completion criteria](#completion-criteria).
+
+- DONE M273.1 Keep Timeline dates, descriptions and markers aligned.
+  - Check narrow and wide lists, long text, RTL, class overrides and the CLI copy.
+  - DONE (`68461693`). All four isolated tests and the [layout checks](docs/rfcs/0128-timeline.md#component-results)
+    passed, including 672 cases per browser. Workspace tests, Clippy,
+    template parity, generated fixtures, `npm run verify`, hydration
+    and 59 strict CSP fixtures passed. `e03dd808` fixed the cached
+    reference build in a second worktree.
+- DONE M273.2 Localize the three Timeline examples and verify both install modes.
+  - Check date semantics, names, connectors, reflow, page navigation and Pages.
+  - DONE (`c9bb0ab4`). Both [installation paths](docs/rfcs/0128-timeline.md#installation-cost)
+    passed locally and in 12 Web apps using published 0.11.0 packages. See the
+    [paired code measurements](docs/rfcs/0128-timeline.md#release-code).
+    Optimized Pages passed `npm run verify:site` with `--webkit-search`,
+    117 routes, 182 examples and 33 presets on six pages. See the
+    [Join baseline](docs/roadmap.md#m274-baseline).
+
+### M272 Scroll Area reflow and keyboard focus
+
+Follow [RFC 0127](docs/rfcs/0127-scroll-area.md) from
+`9234c3cf` and the [completion criteria](#completion-criteria).
+
+- DONE M272.1 Bound Scroll Area and keep keyboard focus visible.
+  - Check overrides, horizontal content, forced colors and the CLI copy.
+  - DONE (`592319c1`). All five isolated tests and the [browser
+    checks](docs/rfcs/0127-scroll-area.md#component-results) passed.
+    Workspace tests, Clippy, template parity, generated fixtures,
+    `npm run verify`, hydration and 59 strict CSP fixtures passed.
+- DONE M272.2 Localize the version list and limit installation to Scroll Area.
+  - Check names, reflow, native scrolling, language changes and both install modes.
+  - DONE (`4af42f39`). Both [install modes](docs/rfcs/0127-scroll-area.md#installation-cost)
+    passed locally and with the four published 0.11.0 app variants.
+    Optimized Pages passed `npm run verify:site` with `--webkit-search`,
+    117 routes, 182 examples and 33 presets on six pages. See the
+    [Timeline baseline](docs/roadmap.md#m273-baseline).
+
+### M271 Hover 3D reflow and motion
+
+Follow [RFC 0126](docs/rfcs/0126-hover-3d.md) from
+`d58630b0` and the [completion criteria](#completion-criteria).
+
+- DONE M271.1 Fit Hover 3D to its container and verify the tilt.
+  - Check long words, overrides, all nine zones, exit, touch and motion settings.
+  - DONE (`e452cf1d`). All four isolated tests and the [motion
+    checks](docs/rfcs/0126-hover-3d.md#component-results) passed.
+    Workspace tests, Clippy, template parity, generated fixtures,
+    `npm run verify`, hydration and 59 strict CSP fixtures passed.
+- DONE M271.2 Localize the two Hover 3D examples and compare the angles.
+  - Check narrow layouts, motion, language changes and both install modes.
+  - DONE (`ae2ff282`). Both [examples](docs/rfcs/0126-hover-3d.md#recipes)
+    passed both local install modes and all eight published 0.11.0
+    app checks. Optimized Pages passed `npm run verify:site` with
+    `--webkit-search`, 117 routes, 182 examples and 33 presets on
+    six pages. See the [Scroll Area baseline](docs/roadmap.md#m272-baseline).
+
+### M270 Tabs reflow
+
+Follow [RFC 0125](docs/rfcs/0125-tabs.md) from
+`67aa5aa5` and the [completion criteria](#completion-criteria).
+
+- DONE M270.1 Fit the three tab styles to their container.
+  - Check long labels, focus, selected indicators and class overrides.
+  - DONE (`8d494ec3`). Both engines passed the [layout and keyboard
+    checks](docs/rfcs/0125-tabs.md#component-results). Workspace tests,
+    template parity, generated fixtures, Clippy, `npm run verify`,
+    hydration and 59 strict CSP fixtures passed.
+- DONE M270.2 Exercise the three Tabs recipes in both install modes.
+  - Check Touch, language changes, keyboard navigation and drafts.
+  - DONE (`9de9d799`). The [three recipes](docs/rfcs/0125-tabs.md#recipes)
+    passed both local install paths and all twelve published 0.11.0
+    app checks. Optimized Pages passed `npm run verify:site` with
+    `--webkit-search`, 117 routes, 182 examples and 33 presets on
+    six pages. See the [Hover 3D baseline](docs/roadmap.md#m271-baseline).
+
+### M269 Stat layout and actions
+
+Follow [RFC 0124](docs/rfcs/0124-stat.md) from
+`1a0a7525` and the [completion criteria](#completion-criteria).
+
+- DONE M269.1 Bound individual stats and enable keyboard scrolling.
+  - Check both orientations, figure placement, SSR and class overrides.
+  - DONE (`1ddc10a4`). The four isolated Stat tests and both engines
+    passed the [RFC checks](docs/rfcs/0124-stat.md#component-results).
+    Workspace tests, Clippy, generated fixtures, class merging,
+    `npm run verify`, hydration and 59 strict CSP fixtures passed.
+- DONE M269.2 Localize the three Stat examples and wire up every action.
+  - Check complete values, language changes, Touch and both install modes.
+  - DONE (`57f3fe30`). All three examples passed local and published
+    installs in both modes. The [browser checks](docs/rfcs/0124-stat.md#measurements)
+    covered 120 layouts and 120 taps. Both languages now fit
+    at 320 px with double text. See the [Tabs baseline](docs/roadmap.md#m270-baseline).
+
+### M268 Color and number fields
+
+Follow [RFC 0123](docs/rfcs/0123-picker-fields.md) from
+`aaea8d39` and the [completion criteria](#completion-criteria).
+
+- DONE M268.1 Keep color and number controls usable in narrow rows.
+  - Check complete values, Touch targets and composition in both modes.
+  - DONE (`933baa5c`). All five field sizes fit 206 px at 200%.
+    The RFC's nine tests and both modes of `verify:controls` pass.
+    Workspace tests, Clippy, template parity, generated fixtures,
+    `npm run verify`, hydration and 59 strict CSP fixtures passed.
+- DONE M268.2 Localize the color and cart examples and repair reference reflow.
+  - Check previews, commits, decimal steps, language changes and installs.
+  - DONE (`2f3ab8e6`). Both pages fit 320 px at double text.
+    Chrome and WebKit passed 240 combinations and 120 simulated taps.
+    Local and published 0.11.0 clipboard installs passed in both modes.
+    Full site verification passed before balancing the weight label.
+    Rechecked navigation with `--webkit-search`, widths, axe, contrast
+    and cart installs on the final build. See RFC 0123 for scope.
+
+### M267 Chart labels and reflow
+
+Follow [RFC 0122](docs/rfcs/0122-charts.md) from
+`bb3a13e2` and the [completion criteria](#completion-criteria).
+
+- DONE M267.1 Keep fallback data readable in narrow charts.
+  - Preserve semantics, missing values and overrides in both delivery modes.
+  - DONE (`9b9dff65`). At double text both browsers fit all 20
+    original rows in 206 px, including long labels in LTR and RTL.
+    The chart-only tests in RFC 0122, template parity, generated
+    fixtures, hydration, strict CSP and `npm run verify` passed.
+- DONE M267.2 Show the same months and units in plots, controls and tables.
+  - Check both languages, the dashboard, touch, keyboard and copied examples.
+  - DONE (`a1b6fcdc`). The Chart page width fell from 500 to
+    320 px at double text. Both browsers passed 150 selections each.
+    All three examples ran in both modes locally and with published
+    0.11.0. The Dashboard copy, `npm run verify`, optimized Pages
+    and `verify:site -- --webkit-search` passed. See RFC 0122 for
+    commands, the 102-page survey and the limits of these checks.
+
+### M266 Calendar reflow
+
+Follow [RFC 0121](docs/rfcs/0121-calendar-reflow.md) from
+`24012dbd` and the [completion criteria](#completion-criteria).
+
+- DONE M266.1 Keep month numbers separate and reveal focused days.
+  - Check both inline grids and three picker dialogs with enlarged text.
+  - DONE (`a030347d`). No adjacent numbers overlap in the five grids.
+    All three dialogs fit seven days at 320 px and 200% text. Chrome
+    and WebKit passed the focus sequence in both languages. Both
+    `verify:controls` installs, template parity, generated fixtures,
+    Clippy and `npm run verify` passed.
+- DONE M266.2 Fit the date and time wheels on narrow screens.
+  - Check every column, both installs, optimized Pages and the width survey.
+  - DONE (`70fc0114`). Calendar and Date Time Picker now fit at 320 px
+    with double text. Each engine passed 5,400 adjacent pairs and
+    390 wheel measurements. WebKit kept the year wheel stationary.
+    All 96 opens stayed within the viewport. Both installs, 708
+    workspace tests, Clippy, generated fixtures, `npm run verify`,
+    strict CSP, hydration and optimized Pages checks passed.
+    See RFC 0121 for the 0.11.0 comparison and test limits.
+
+### M265 Wheel selection
+
+Follow [RFC 0120](docs/rfcs/0120-wheel-selection.md) from
+`519d2fa9` and the [completion criteria](#completion-criteria).
+
+- DONE M265.1 Center date and time wheel selections and honor motion preferences.
+  - Verify sizing, empty columns, keyboard, gestures, both installs and Pages.
+  - DONE (`3cdb9077`). The year missed by 1,072 px at double size.
+    Chrome and WebKit each passed 462 measurements, 84 keyboard
+    changes, interrupted motion, dragging, taps and leap-day checks.
+    Both Web installs, Clippy, 707 workspace tests, registry, parity,
+    generated fixtures, `npm run verify`, motion, hydration and 59 CSP
+    fixtures passed. Optimized Pages passed static, navigation and CSP
+    checks plus eight axe and contrast scans. See RFC 0120 for limits.
+
+### M264 Steps
+
+Follow [RFC 0119](docs/rfcs/0119-steps.md) from
+`6f7cf914` and the [completion criteria](#completion-criteria).
+
+- DONE M264.1 Fit step labels and tracks and localize completion text.
+  - Check SSR, RTL, both orientations, template parity and generated CSS.
+  - DONE (`7ff52fd5`). SSR failed first for completion text and RTL.
+    Chrome and WebKit passed the isolated layout checks at three
+    widths. Scoped CSS matched all 36 elements. Workspace tests,
+    Clippy, registry, parity, generated fixtures, class merging and
+    `npm run verify` passed.
+- DONE M264.2 Localize the three Steps examples and fix stage hit areas.
+  - Verify state, keyboard, reflow, both Web installs and optimized Pages.
+  - DONE (`2813e846`). The baseline missed six hit points and lost focus.
+    Chromium and WebKit passed layout and language checks. Chrome
+    and WebKit each passed 96 layouts and 96 taps. Crate and copy
+    installs passed locally and on 0.11.0, whose hidden suffix remains
+    English. Workspace tests, Clippy, motion, hydration, 59 strict CSP
+    fixtures and optimized Pages passed, including 117 routes, 182
+    examples and 33 presets on six pages. See RFC 0119 for limits.
+
+### M263 Skeleton
+
+Follow [RFC 0118](docs/rfcs/0118-skeleton.md) from
+`119aaaf7` and the [completion criteria](#completion-criteria).
+
+- DONE M263.1 Fit profile, feed and table placeholders to the preview.
+  - Test size, separation, RTL and both motion preferences in two browsers.
+  - DONE (`c4080804`). The table failed at normal size before
+    the fix. Chromium and WebKit passed the layout and motion case
+    from `npm run verify:site -- --webkit-search` for all 35 shapes.
+    Host and Web Clippy, site tests, CSS, catalog and docs passed.
+- DONE M263.2 Localize loading feedback and switch the profile to real content.
+  - Test state, keyboard focus, both Web install modes and optimized Pages.
+  - DONE (`d54ecb96`). Chrome and WebKit each passed 96 layouts and
+    64 simulated taps. Crate and source installs passed locally and
+    on 0.11.0 under strict CSP, including both motion preferences.
+    The scoped scan kept Button out of the list and table. Optimized
+    Pages, workspace tests, Clippy, `npm run verify`, motion, CSP and
+    hydration passed. Both browsers reproduced the muted surface issue.
+- DONE M263.3 Keep the default Skeleton visible on muted surfaces.
+  - Test the pulse, class overrides, source parity and all 33 presets.
+  - DONE (`5517e628`). The previous fill disappeared on
+    muted surfaces in every preset. Chrome and WebKit each passed
+    216 color samples. The 0.11.0 class override worked in both
+    install modes. Clippy, 704 workspace tests, parity, registry,
+    generated fixtures, `npm run verify`, motion, strict CSP,
+    hydration and optimized Pages passed. Coverage includes 117
+    routes, 182 examples and 33 presets on six pages. No physical
+    devices, native WebViews, Firefox or screen readers were tested.
+
+### M262 Tree
+
+Follow [RFC 0117](docs/rfcs/0117-tree.md) from
+`485f42ec` and the [completion criteria](#completion-criteria).
+
+- DONE M262.1 Keep Tree keyboard navigation and Touch targets independent.
+  - Test composition, disabled parents, RTL, reflow, SSR and source parity.
+  - DONE (`e62a00da`). Chrome redirected 18 taps to child rows before
+    the gap. Both browsers passed 396 target checks and 156 simulated
+    taps across LTR and RTL. Isolated Tree, workspace tests, Clippy,
+    template parity, registry, generated fixture smoke, `npm run verify`,
+    59 strict CSP fixtures and hydration passed.
+- DONE M262.2 Translate the project tree and display the selected path.
+  - Test branch actions, reflow, both Web install modes and optimized Pages.
+  - DONE (`6d5b58fb`). The preview now fits 206 px at double text size.
+    Both engines passed 96 layouts each. Crate and copy installs passed
+    locally and on 0.11.0. Scoped CSS for the full example measured
+    5,620 bytes compressed. Making primitives optional saved no WASM
+    download bytes in the isolated test. Clippy, 703 workspace tests,
+    `npm run verify`, CSP, hydration and optimized Pages passed across
+    117 routes, 182 examples and all 33 presets on six pages.
+    Physical devices and native WebViews remain untested.
+
+### M261 Rating
+
+Follow [RFC 0116](docs/rfcs/0116-rating.md) from
+`71cd078d` and the [completion criteria](#completion-criteria).
+
+- DONE M261.1 Separate touch targets and wrap Rating across lines.
+  - Test score names, keyboard controls, SSR, both engines and parity.
+  - DONE (`c0305b4e`). Enlarged labels alone still sent a corner
+    tap on five to ten in Chrome. Giving the native input the full
+    target passed 540 simulated taps across both engines and directions.
+    Five isolated tests, Clippy, template parity, registry, all 59
+    runtime interaction fixtures and the site checks passed.
+- DONE M261.2 Translate the review and show each score beside its caption.
+  - Verify independent values, reflow, both Web installs and Pages.
+  - DONE (`bd2344cb`). Each browser passed 96 layouts and 4,320 hit
+    points. The narrow Pages checks and both local install modes passed.
+    Each published 0.11.0 install passed 135 simulated taps under strict
+    CSP. WebKit still drops the ring after arrow keys move focus.
+- DONE M261.3 Keep the focus ring on the active star in WebKit.
+  - Follow [the focus check](docs/rfcs/0116-rating.md#focus-follow-up) across rows and on blur.
+  - DONE (`9d80d4a6`). The shadow check failed on six in WebKit before
+    the fix. Both browsers now show the ring after ArrowDown and
+    ArrowUp and remove it on blur. Clippy, 702 workspace tests,
+    generated fixture smoke, `npm run verify`, 59 strict CSP fixtures
+    and hydration passed. The M261.2 Pages run covered 117 routes,
+    182 examples and 33 presets on six pages. The final focus build
+    passed optimized navigation, both Web installs, 18 axe scans
+    and 540 simulated taps. Physical devices remain untested.
+
+### M260 Breadcrumb
+
+Follow [RFC 0115](docs/rfcs/0115-breadcrumb.md) from
+`11248ca1` and the [completion criteria](#completion-criteria).
+
+- DONE M260.1 Wrap unbroken breadcrumb labels inside their items.
+  - Check both engines, class overrides, SSR and source parity.
+  - DONE (`349ed112`). The new SSR and browser cases failed before
+    the fix. Chrome and WebKit each passed 32 layout combinations.
+    Five Breadcrumb tests, 700 workspace tests, Clippy, the isolated
+    feature, registry, template parity, generated fixture smoke,
+    `npm run verify`, strict CSP and hydration passed.
+- DONE M260.2 Give both bilingual Breadcrumb examples working links.
+  - Verify destinations, semantics, wrapping, touch, Web installs and Pages.
+  - DONE (`130f345f`). Both browsers passed 32 layouts, 1,728 hit
+    points and 48 activations each. Both `verify:example-installs`
+    modes and the four published 0.11.0 Web recipes passed strict
+    CSP. The Pages route and navigation checks passed. The previews
+    fit at double text size. The page title still overflows.
+- DONE M260.3 Keep component names readable at double text size.
+  - Check all 102 titles and the Breadcrumb document at 320 px in EN/ZH.
+  - DONE (`c47ba265d33d9b797b42c0a60c08eb823b00c782`). The page originally
+    needed 348 px and now fits 320 px. At double text size Chrome and WebKit
+    found zero overflowing component headings, down from 13 in
+    each language. Other content still overflows on 33 English
+    and 28 Chinese pages. See the roadmap for the affected pages.
+    Clippy, 700 workspace tests, `npm run verify` and optimized
+    `verify:site -- --webkit-search` passed with 117 routes,
+    182 examples and 33 presets on six pages. Browser tests
+    exclude physical devices, screen readers and native WebViews.
+
+### M259 Tooltip
+
+Follow [RFC 0114](docs/rfcs/0114-tooltip.md) from
+`5a064d0c` and the [completion criteria](#completion-criteria).
+
+- DONE M259.1 Keep Tooltip clear of its trigger and preserve descriptions.
+  - Check placement, focus, press, Escape, custom IDs and source parity.
+  - DONE (`13dfda93`). At 200% text both engines keep the four
+    descriptions inside 8 px gutters. The custom ID and existing
+    descriptions passed SSR and strict CSP. Clippy, 699 workspace
+    tests, registry, template parity, fixture smoke, `npm run verify`,
+    59 CSP fixtures and hydration passed. No native device run.
+- DONE M259.2 Make all three Tooltip previews bilingual and actionable.
+  - Check clipboard results, shortcuts, touch, both installs and optimized Pages.
+  - DONE (`a24a0645`). Chrome and WebKit passed 48 layouts and
+    162 placements each. Both `verify:example-installs -- --run`
+    modes and the published 0.11.0 recipes passed strict CSP.
+    Full navigation exposed a separate early press issue below.
+- DONE M259.3 Handle early menu dismissal and focus inside a scrolling tooltip.
+  - Verify the first frame, Escape, focus return, hydration and optimized Pages.
+  - DONE (`ba65ccfca3557ef80d89f106258932064602b8fb`). Both browsers
+    accepted a first-frame press and 64 fresh taps each. Escape
+    kept the correct button focused.
+    Clippy, 699 workspace tests, template parity, registry, fixture
+    smoke, `npm run verify`, strict CSP, hydration and both Web
+    installs passed. Optimized Pages passed `verify:site` with
+    `--webkit-search`, 117 routes, 182 examples and 33 presets on
+    six pages. No device, native WebView, screen reader or Firefox run.
+
+### M258 Hover Card
+
+Follow [RFC 0113](docs/rfcs/0113-hover-card.md) from
+`5c07eb10` and the [completion criteria](#completion-criteria).
+
+- DONE M258.1 Keep Hover Card in view and preserve keyboard focus.
+  - Check delays, custom IDs, Escape, pointer movement and source parity.
+  - DONE (`f370fda8`). Chrome and WebKit passed mixed input,
+    focus return, 200% text and immediate refocus. Clippy, 698
+    workspace tests, registry, template parity, generated fixture
+    smoke, `npm run verify`, 59 strict CSP fixtures and hydration
+    passed. No native device run.
+- DONE M258.2 Show the bilingual profile with a touch disclosure.
+  - Verify link navigation, language changes and both Web installs.
+  - DONE (`338be842`). Both engines passed 48 layouts and 96
+    simulated taps each. Both `verify:example-installs -- --run`
+    modes and the published 0.11.0 Web recipes passed strict CSP.
+    With only `hover-card` enabled, scoped CSS matched 17 elements.
+- DONE M258.3 Send one close request when focus moves outside.
+  - Check a controlled parent, Tab, blur and the focus dismissal option.
+  - DONE (`8d994c95`). Both engines reported one request
+    on a scripted focus transfer and zero with `focus_outside`
+    disabled. Immediate refocus and rapid focus changes passed.
+    Clippy, 698 workspace tests, registry, parity, generated
+    fixture smoke, `npm run verify`, CSP and hydration passed.
+    The optimized `verify:site -- --artifact … --webkit-search`
+    run covered 117 routes, 182 live examples and 33 presets
+    on six pages. No physical device or screen reader run.
+
+### M257 Popover
+
+Follow [RFC 0112](docs/rfcs/0112-popover.md) from
+`b9fa32cd` and the [completion criteria](#completion-criteria).
+
+- DONE M257.1 Fit Popover panels and restore focus on internal close.
+  - Verify outside dismissal, virtual anchors, overrides and source parity.
+  - DONE (`3a1e585a`). Both engines passed Tab, Escape, controlled
+    dismissal, custom IDs, live rectangle placement and 200% text.
+    Clippy, 696 workspace tests, registry, parity, generated copies,
+    `npm run verify`, 59 strict CSP fixtures and hydration passed.
+- DONE M257.2 Show live width and applied filters in both languages.
+  - Check Touch, input boundaries, cancellation and both Web installs.
+  - DONE (`2c31fc77`). Each engine passed 96 layouts. Local
+    crate and copy installs passed `verify:example-installs -- --run`
+    in Touch with EN/ZH clipboard checks. Four 0.11.0 apps ran
+    under strict CSP. Mixed input in WebKit continues in M257.3.
+- DONE M257.3 Keep internal button presses working after keyboard use.
+  - Check WebKit ancestor focus, Reset, Apply, Escape and outside dismissal.
+  - DONE (`98921fb5`). Chrome and WebKit each passed 12 mixed
+    input cases. The final `verify:site -- --artifact … --webkit-search`
+    covered 117 routes, 182 examples and 33 presets on six pages.
+    Workspace, parity, generated copies, `npm run verify`, CSP,
+    hydration and both Web installs passed. No native device run.
+
+### M256 Context Menu
+
+Follow [RFC 0111](docs/rfcs/0111-context-menu.md) from
+`cc00da35` and the [completion criteria](#completion-criteria).
+
+- DONE M256.1 Fit both menu levels and ignore Shift+F10 during composition.
+  - Verify RTL, focus return, pointer coordinates, overrides and source parity.
+  - DONE (`5dd1d43a`). Chrome and WebKit each passed 72 panel checks.
+    Clippy, 695 workspace tests, registry, template parity, generated
+    fixture smoke, npm run verify, class merge, 59 strict CSP fixtures
+    and fullstack hydration passed. Native WebViews remain untested.
+- DONE M256.2 Give both examples bilingual keyboard and touch controls.
+  - Exercise local actions, language changes and both Web installs.
+  - DONE (`544aa5fb`). Both browser checks passed for Tab entry,
+    mouse or touch dismissal, nested choices and language changes.
+    Each engine passed 216 simulated taps. Clipboard and Web install
+    checks passed for local and published 0.11.0 crate and copy modes.
+    Recheck the final recipes with M256.3.
+- DONE M256.3 Keep an open menu in place during repeated context clicks.
+  - Check focusable ancestors, live point offsets and outside dismissal.
+  - DONE (`ec1ee8ac`). Two right-clicks now cause zero hidden changes,
+    down from four. Both coordinates passed within one pixel. The
+    optimized Pages build passed 117 routes, 182 previews and 33
+    presets on six pages with the WebKit checks enabled. Both local
+    and published 0.11.0 Web install modes passed. Scoped CSS matched
+    the broad scan. Clippy, 695 workspace tests, template parity,
+    generated fixture smoke, npm run verify, strict CSP and hydration
+    passed. Chrome and WebKit each passed 216 simulated taps. The
+    macOS Chromium 149 shell crashed in a standalone touch probe.
+    No physical device, native WebView, Firefox or screen reader run.
+
+### M255 Menubar
+
+Follow [RFC 0110](docs/rfcs/0110-menubar.md) from
+`5c08c2b` and the [completion criteria](#completion-criteria).
+
+- DONE M255.1 Fit Menubar triggers and panels and preserve keyboard access.
+  - Check Touch corners, RTL, dynamic triggers, composition and source parity.
+  - DONE (`00c2ef07`). Chrome and WebKit each passed 240 trigger checks,
+    720 hit probes and 24 panel checks. Clippy, 694 workspace tests,
+    registry, source parity, generated fixture smoke, npm run verify,
+    59 strict CSP fixtures and hydration passed.
+- DONE M255.2 Localize the editor and workspace with reversible actions.
+  - Check both languages, nested menus and both Web installs.
+  - DONE (`4c6dabbf`). Both engines passed 270 taps, bilingual
+    editing and project selection. The Web installs passed locally
+    and on 0.11.0. Site checks, 42 axe scans, 144 theme layouts,
+    scoped CSS, Clippy and npm run verify passed.
+- DONE M255.3 Preserve keyboard focus under a stationary mouse after scroll.
+  - Verify the item and trigger cases, real hover and template parity.
+  - DONE (`699df46e`). Chrome and WebKit each passed 24 scroll
+    trials, 24 panels and 270 taps. Both Web installs, 694 workspace
+    tests, registry, template parity, generated fixture smoke, Clippy,
+    npm run verify, 59 CSP fixtures, hydration and optimized site
+    navigation passed.
+
+### M254 Dropdown
+
+Follow [RFC 0109](docs/rfcs/0109-dropdown.md) from
+`de9c93ef` and the [completion criteria](#completion-criteria).
+
+- DONE M254.1 Keep Dropdown panels and check marks clear of their labels.
+  - Check both levels, RTL, enlarged text, focus and source parity.
+  - DONE (`05baaadd`). Chrome and WebKit each passed 72 panel checks
+    across four widths, both directions and three text sizes. Clippy,
+    694 workspace tests, registry, template parity, generated fixture
+    smoke, npm run verify, 59 CSP fixtures and hydration passed.
+- DONE M254.2 Localize Actions and View with visible, reversible results.
+  - Check shortcuts, nested choices, Touch and both Web installs.
+  - DONE (`c3a7371f`). Both engines passed 84 layouts and 210 taps.
+    Both local and published Web modes passed the example flow.
+    Site tests, Clippy, npm run verify and scoped CSS checks passed.
+    RFC 0109 records manual scrolling on 0.11.0.
+- DONE M254.3 Support keyboard entry after hover and reverse Tab dismissal.
+  - Check each focus destination, ordinary clicks and template parity.
+  - DONE (`b1009430`). Chrome and WebKit passed both directions,
+    repeat clicks and taps, native Tab and custom focus dismissal.
+    Both Web installs, 694 workspace tests, registry, template parity,
+    generated fixture smoke, Clippy, npm run verify, 59 CSP fixtures
+    and hydration passed. RFC 0109 records the full Pages run and
+    the optimized navigation and CSP checks after the script fixes.
+
+### M253 Combobox
+
+Follow [RFC 0108](docs/rfcs/0108-combobox.md) from
+`8d358a0b` and the [completion criteria](#completion-criteria).
+
+- DONE M253.1 Keep Combobox choices visible and keyboard references accurate.
+  - Check both anchors, filtering, IME keys, placement and source parity.
+  - DONE (`3981a2b3`). Both browsers kept the input clear and
+    the last model visible at 320 × 380 with 200% text. Tab, rapid
+    Escape, composition, filtering and active IDs passed. Clippy,
+    693 workspace tests, registry, template parity, generated fixture
+    smoke, npm run verify, 59 CSP fixtures and hydration passed.
+- DONE M253.2 Localize the framework search and grouped model examples.
+  - Check result announcements, empty recovery, Touch and both Web installs.
+  - DONE (`ca4746d7`). Chrome and WebKit each passed 112 page
+    width checks and 84 example layouts. Both Web install modes,
+    the four published 0.11.0 entries, site tests, Clippy and npm run
+    verify passed. Optimized Pages passed 117 routes, 182 examples
+    and 33 presets on six pages with WebKit search. RFC 0108 records
+    the 0.11.0 viewport limits, input checks and scoped CSS sizes.
+
+### M252 Select and Menu
+
+Follow [RFC 0107](docs/rfcs/0107-select-and-menu.md) from
+`a9a1b9ea` and the [completion criteria](#completion-criteria).
+
+- DONE M252.1 Keep Select options reachable and keyboard focus on the trigger.
+  - Check constrained panels, scrolling, accessibility and source parity.
+  - DONE (`a7242387`). At 200% text, 68% of the original panel
+    was visible. The new 364 px list fits. Chrome and WebKit passed
+    click, tap, disabled choices, long labels, Tab and focus checks.
+    Both Clippy targets, 692 workspace tests, template parity, registry,
+    fixture smoke, npm run verify, 59 CSP fixtures and hydration passed.
+- DONE M252.2 Make the Select, Native Select and Menu demos bilingual.
+  - Check language changes, long choices, disabled items, Touch and both Web installs.
+  - DONE (`ff23fb81`). Both verify:example-installs modes passed.
+    All eight published 0.11.0 entries ran, with the old panel issue
+    confirmed in both modes. Chrome and WebKit passed 168 layouts
+    each. Clippy, site tests and npm run verify passed. The optimized
+    site passed 117 routes, 182 examples and 33 presets on six pages
+    with WebKit search. See RFC 0107 for scoped CSS and input checks.
+
+### M251 Command input and examples
+
+Follow [RFC 0106](docs/rfcs/0106-command-input-and-install-palette.md)
+from `ebe19b02` and the [completion criteria](#completion-criteria).
+
+- DONE M251.1 Restore native Command editing and contain list scrolling.
+  - Check focus, caret placement, page position, keyboard and source parity.
+  - DONE (`e4dd83ad`). Click focus, caret editing, tap and CSS zoom
+    checks failed before the fix. Chrome and WebKit now pass. Both
+    Clippy targets, 691 workspace tests, registry, template parity,
+    fixture smoke, npm run verify, 59 CSP fixtures and hydration passed.
+- DONE M251.2 Make both Command examples bilingual and copy real commands.
+  - Check search, key hints, clipboard failure, recovery and both Web installs.
+  - DONE (`528772bf`). The old action only displayed an ID. Both
+    local verify:example-installs modes now pass, including clipboard
+    reads. Both published 0.11.0 inline installs still require Tab.
+    Clippy, 691 workspace tests, npm run verify and 59 CSP fixtures
+    passed. The optimized site passed 117 routes, 182 examples and
+    33 presets on six pages with WebKit search. See RFC 0106 for
+    the empty state, Touch, zoom and scoped CSS results.
+
+### M250 Theme picker and toolbar
+
+Follow [RFC 0105](docs/rfcs/0105-theme-picker-and-toolbar.md) from
+`ef748e25` and the [completion criteria](#completion-criteria).
+
+- DONE M250.1 Make the bilingual theme picker work outside the site.
+  - Check the header, persistence, wrapping, keyboard and both Web installs.
+  - DONE (`256bbfcc`). The previous clipboard app panicked on a missing
+    theme context. Both verify:example-installs modes now pass under
+    strict CSP. Chromium and WebKit passed the navigation test. Chrome
+    and WebKit also followed OS changes and fit a 64-character preset.
+    Both Clippy targets, site tests and npm run verify:docs passed.
+- DONE M250.2 Keep short Toolbar actions and toggles clickable in Touch.
+  - Verify all nine points in both installs and return to Comfortable.
+  - DONE (`b9cd0a83`). npm run verify:controls reproduced one missed
+    corner per short control. Both installs now pass. Scoped CSS is
+    byte-identical. Clippy, 691 workspace tests, registry, template
+    parity, fixture smoke, npm run verify, 59 CSP fixtures, motion,
+    hydration and scoped CSS checks passed. See RFC 0105.
+- DONE M250.3 Connect the bilingual Toolbar to a canvas and history.
+  - Check editing, focus, undo, branching, narrow layouts and both installs.
+  - DONE (`ed87c0f1`). Both engines passed the focused navigation,
+    layout, keyboard and Touch checks. Both local installs and both
+    0.11.0 installs passed under strict CSP. Clippy, site tests and
+    npm run verify passed. Two full site runs exposed an existing
+    Alert Dialog focus failure, tracked in M250.4.
+- DONE M250.4 Preserve focus already inside an opening modal.
+  - Check first-frame activation, default focus, restoration and both installs.
+  - DONE (`dfb53e31`). Cancel lost focus in every opening-frame probe
+    on both browsers before the fix. All ten probes, ten updated
+    transfer runs and twenty original runs passed after the fix.
+    Both dialog_form installs, Clippy, 691 workspace tests, registry,
+    parity, fixture smoke, npm run verify, 59 CSP fixtures, motion and
+    hydration passed. npm run verify:site passed for 117 routes, 182
+    examples and 33 presets on six pages. See RFC 0105 for measurements.
+
+### M249 Bilingual Toggle
+
+Follow [RFC 0104](docs/rfcs/0104-bilingual-toggle.md) from `7e75128a`
+and the [completion criteria](#completion-criteria).
+
+- DONE M249.1 Match Toggle names to labels and preview independent states.
+  - Verify formatting, disabled state, selected sizes and both Web installs.
+  - DONE (`b6192818`). Small failed the accessible name test and its
+    translated label exposed a corner miss. The site checks now pass
+    in Chromium and WebKit. Both engines passed 144 layouts and 270
+    simulated taps each. All four verify:example-installs apps passed,
+    along with both Clippy targets, site tests and npm run verify:docs.
+- DONE M249.2 Wrap the bilingual Toggle Group examples and show selections.
+  - Verify focus, clearing, language changes, narrow layouts and both installs.
+  - DONE (`cda1c9fd`). The 150% case failed at 375 px in 234 px.
+    Chromium and WebKit passed wrapped focus, language and clearing.
+    Chrome and WebKit each passed 144 layouts and 378 simulated taps.
+    Both Clippy targets, site tests, npm run verify:docs and the four
+    verify:example-installs apps passed under strict CSP.
+- DONE M249.3 Keep short Toggle and Toggle Group Touch targets clickable.
+  - Check rounded corners in both installs and restore Comfortable sizing.
+  - DONE (`5d9b7a6c`). Three short buttons missed three points each.
+    npm run verify:controls passed after the fix in both installs.
+    The scoped CSS was byte-identical before and after. Both 0.11.0
+    and local installs passed all eight Web apps under strict CSP.
+    The 691 workspace tests, Clippy, template parity, fixture smoke,
+    npm run verify, 59 CSP fixtures, motion and hydration passed.
+    npm run verify:site passed for 117 routes, 182 live examples
+    and 33 presets on six pages with the updated references.
+    See RFC 0104 for browser coverage, layout and size measurements.
+
+### M248 Bilingual Button
+
+Follow [RFC 0103](docs/rfcs/0103-bilingual-button.md) from `511c51fe`
+and the [completion criteria](#completion-criteria).
+
+- DONE M248.1 Show the active variant and size in both languages.
+  - Check enum values, accessible names, icon counts and disabled state.
+  - DONE (`f22cac61`). The Secondary status was absent on the baseline.
+    Chromium and WebKit passed the navigation case, including one item
+    and three items. The four verify:example-installs apps passed under
+    strict CSP. Chrome and WebKit each passed 162 simulated icon taps.
+    Both Clippy targets, site tests and npm run verify:docs passed.
+- DONE M248.2 Connect the icon actions to a local project.
+  - Verify download contents, finite loading, reduced motion and both installs.
+  - DONE (`825b0006`). The 150% layout check failed on the old controls.
+    The first revision still overflowed at 200%. Chromium and WebKit
+    now pass the wider text, download and save checks. All six local
+    and six published 0.11.0 Web installs passed under strict CSP.
+    npm run verify:site passed for 117 routes, 182 demos and 33 presets
+    on six pages. The 691 workspace tests, Clippy, fixture smoke,
+    npm run verify, motion, CSP, scoped CSS and hydration passed.
+    See RFC 0103 for size and device coverage.
+
+### M247 Joined controls
+
+Follow [RFC 0102](docs/rfcs/0102-joined-controls.md) from `9f32dc10`
+and the [completion criteria](#completion-criteria).
+
+- DONE M247.1 Verify and separate adjacent Join targets.
+  - Test horizontal and vertical activation, focus and single borders in both installs.
+  - DONE (`18fdd9db`). The first button stayed unselected before the fix.
+    Both installs passed verify:controls under strict CSP. Chromium Tab
+    and WebKit Option+Tab followed native button order. Workspace tests,
+    Clippy, parity, fixture smoke, class merge and npm run verify passed.
+- DONE M247.2 Make both Join demos bilingual and interactive.
+  - Test search, pagination, live filtering, recovery and Touch layout.
+  - DONE (`546491e1`). Chromium and WebKit passed search, empty results,
+    focus, language changes and 48 zoom and density checks. All four
+    verify:example-installs apps passed. The site passed 144 theme
+    layouts, 18 contrast and accessibility checks and both Clippy runs.
+- DONE M247.3 Connect the bilingual Button Group commands to the preview.
+  - Check history boundaries, branching, clearing, language and installation.
+  - DONE (`b77f83d5`). The old Right and Undo sequence left Right selected.
+    Both engines passed both languages, branching and selection checks.
+    Both verify:example-installs apps passed under strict CSP.
+- DONE M247.4 Keep attached Button Group outer edges in both text directions.
+  - Verify both installs and preserve vertical and detached layouts.
+  - DONE (`2837bfe0`). The RTL edge assertion failed on b77f83d5 and
+    passed on the new site and both installs. The component tests,
+    class merge checks, template parity, generated fixtures, workspace
+    tests, Clippy and npm run verify passed. See RFC 0102 for measurements.
+
+### M246 Bilingual Calendar
+
+Follow [RFC 0101](docs/rfcs/0101-bilingual-calendar.md) from `2f8e68b8`
+and the [completion criteria](#completion-criteria).
+
+- DONE M246.1 Fit Calendar days and weekday headings to their columns.
+  - Check Touch, ordinary widths and caller overrides in both installs.
+  - DONE (`1ed71822`). All seven days have separate left and right
+    targets at 262 and 358 px. Crate and copy passed verify:controls
+    under strict CSP. SSR overrides, parity, Clippy, workspace tests,
+    generated fixtures and npm run verify passed.
+- DONE M246.1a Consume no-op keyboard requests in the originating grid.
+  - Test Home on Sunday followed by another control changing the date.
+  - DONE (`b6734f24`). Repeated Home no longer transfers focus to a day after a
+    select or wheel change. Both controls builds passed under strict CSP.
+    Chromium and WebKit passed cross-grid, month and arrow checks.
+- DONE M246.2 Localize both Calendar examples and keep one grid Tab stop.
+  - Check pointer selection, month boundaries, dropdowns and wheels.
+  - DONE (`71ebce58`). Both engines passed the Calendar language and
+    keyboard checks including February 29. All 12 active light and dark
+    checks, host and WASM Clippy, site tests and generated copies passed.
+- DONE M246.2a Keep the wheel selection when a drag ends.
+  - Verify the release, a new click and keyboard changes independently.
+  - DONE (`00b4101e`). March used to return to January after a 53 px drag.
+    Chromium and WebKit now keep March. A new click selects April.
+    Chrome touch simulation also passed with zero page movement.
+    Template parity, Clippy and Tailwind checks passed.
+- DONE M246.3 Localize both Date Picker examples and repair focus.
+  - Test the open grids, typed input, dismissal and reopening.
+  - DONE (`4a13327e`). The empty trigger now shows its prompt. Both browsers
+    passed edge selection, typed leap dates, Escape and reopening.
+    The 12 open-panel accessibility and contrast checks passed, as
+    did WASM Clippy and site metadata verification.
+- DONE M246.4 Localize both Date Time Picker examples and verify time edits.
+  - Test all six recipes, narrow layouts and the optimized site.
+  - DONE (`d624d9fa`). Both install modes passed for all six examples
+    locally and with 0.11.0. Chrome and WebKit passed 1,260 simulated
+    taps. The optimized site passed 117 routes, 182 examples and 33
+    presets on six pages. Short dialogs scroll and time columns stay
+    together. See [the results](docs/rfcs/0101-bilingual-calendar.md#results).
+
+### M245 Bilingual Carousel
+
+Follow [RFC 0100](docs/rfcs/0100-bilingual-carousel.md) from `a87296da`
+and the [completion criteria](#completion-criteria).
+
+- DONE M245.1 Separate Carousel indicator targets in both installs.
+  - Test adjacent controls, density overrides and localized SSR roles.
+  - DONE (`9a4b809c`). The first dot missed all nine points in the
+    zero-gap fixture and reached into the NumberInput above it. Both
+    strict CSP verify:controls builds pass after reserving 18 px around
+    each dot. Carousel SSR tests cover explicit margins and duplicate
+    role descriptions. Workspace tests, Clippy, registry, template parity,
+    generated fixtures, npm run verify and scoped CSS checks passed.
+- DONE M245.2 Localize both Carousel examples and fit narrow previews.
+  - Verify keyboard and touch navigation, looping, state and both recipes.
+  - DONE (`076f6f08`). The first indicator lost six points in both
+    demos. Fixed gaps also overflowed the vertical preview by 11 px
+    under zoom. Chromium and WebKit passed the verify:site carousel
+    cases. Chrome and WebKit passed 372 simulated taps. Both modes
+    of verify:example-installs --run and four 0.11.0 Web apps passed.
+    Host and WASM Clippy, site tests and npm run verify passed.
+- DONE M245.3 Keep site navigation reachable in zoomed WebKit pages.
+  - Test the header controls and menu at 200% CSS zoom in both engines.
+  - DONE (`47dcb90a`). Before the fix WebKit showed 29.7% of the
+    theme selector and hid the language button at 640 px. Both
+    verify:site search runs passed after the container unit change.
+    All 48 language, width, zoom and browser combinations fit.
+    Workspace tests, Clippy, generated fixtures, npm run verify and
+    both narrow route sweeps passed. Physical devices remain untested.
+
+### M244 Bilingual choices
+
+Follow [RFC 0099](docs/rfcs/0099-bilingual-choices.md) from `611092e7`
+and the [completion criteria](#completion-criteria).
+
+- DONE M244.1 Correct Checkbox target overlap and localize both examples.
+  - Check Touch hits, wrapping, mixed state, labels and card counts.
+  - DONE (`4f99a415`). The small and Email checkboxes lost their lower edge
+    to the following row. After the spacing fix the first box still
+    extended past a standalone page. Touch padding and row heights now
+    pass nine points per control and the standalone bounds in Chromium
+    and WebKit. The same verify:site cases cover mixed and disabled
+    states, both languages and counts. Copy installs, site tests, Clippy
+    for host and WASM, CSS and docs passed.
+- DONE M244.2 Separate default RadioGroup Touch targets in both installs.
+  - Verify direct items, overrides, disabled neighbors and checkout shipping.
+  - DONE (`cb40b0f8`). Both axes missed three points per first item in the
+    old grid. Direct items now have a 28 px Touch gap. SSR checks keep
+    the 8 px defaults elsewhere and explicit gaps. Both strict CSP
+    verify:controls fixtures passed the nine taps and disabled checks.
+    Fresh checkout copies no longer select Express at the lower edge
+    of Standard at 320, 390 and 1280 px. Registry, parity, Clippy,
+    generated fixtures, both stylesheets and npm run verify passed.
+- DONE M244.3 Localize all three RadioGroup examples and space custom rows.
+  - Check focus, selection, wrap, summary and group names across languages.
+  - DONE (`3856d1a9`). Free and the wrapped Monthly option both lost
+    their lower edge. The three demos passed the 320 px verify:site
+    cases in Chromium and WebKit. Enabled and disabled targets, stable
+    selection, localized summaries and arrow focus survived both language
+    changes. Site tests, host and WASM Clippy, CSS and docs passed.
+- DONE M244.4 Correct Switch touch rows and localize both examples.
+  - Check counts and required settings. Verify all seven examples,
+    published consumers, workspace gates and the optimized site.
+  - DONE (`103ce2dc`). Small switch presses used to toggle Wi-Fi.
+    Switches now align under Touch and announce the required setting.
+    Chrome also redirected two diagonal taps between Select all and
+    Email. A 16 px gap fixed both. Chrome and WebKit passed 828 taps.
+    Both clipboard modes, all 14 published 0.11.0 Web projects,
+    686 workspace tests, host and WASM Clippy, generated fixtures,
+    registry, parity, npm run verify, scoped CSS, motion, strict CSP
+    and hydration passed. Optimized verify:site-pages and verify:site
+    covered 117 routes, a 404, 182 examples and 33 presets on six
+    pages. See [results and browser limits](docs/rfcs/0099-bilingual-choices.md#browser-results).
+
+## Previous plan
+
+### M243 Bilingual fields
+
+Follow [RFC 0098](docs/rfcs/0098-bilingual-fields.md) from `b45c9739`
+and the [completion criteria](#completion-criteria).
+
+- DONE M243.1 Correct the username boundary and localize Field and Label.
+  - Check whitespace, raw drafts, label activation, errors and switch state.
+  - DONE (`86e0a81d`). Three spaces used to clear the error. The 320 px
+    Chromium and WebKit checks in `verify:site` now pass with trimmed
+    Chinese and ASCII names, both label actions and retained drafts.
+    Site tests, Clippy for host and WASM, CSS, catalog and docs passed.
+- DONE M243.2 Synchronize Validator hints with native validity in both languages.
+  - Check valid, invalid and neutral states, descriptions and both Web installs.
+  - DONE (`8a727bf7`). The invalid email reported false to assistive
+    technology. Chromium and WebKit now agree on all three states,
+    including the linked hint, alert role and native validity. Both
+    modes of `verify:example-installs -- --run validator_states` passed
+    under strict CSP. Site tests, both Clippy targets and docs passed.
+- DONE M243.3 Localize InputGroup and InputOtp and keep their controls reachable.
+  - Check Clear, handle edits, OTP focus, filtering, progress and Touch layout.
+    Verify the five examples, published installs, workspace and optimized site.
+  - DONE (`2ea41670`). Clear used to drop focus and Touch slots
+    overflowed by 49 px. Chromium and WebKit passed focus, editing and
+    digit checks. Both modes of `verify:example-installs -- --clipboard`
+    and all ten published 0.11.0 Web apps passed under strict CSP.
+    All 685 workspace tests, Clippy, registry, parity, generated fixtures,
+    `npm run verify`, `verify:motion` and 59 `verify:csp` fixtures passed.
+    Optimized `verify:site-pages` and `verify:site` covered 117 routes,
+    a 404, 182 examples and 33 presets on six pages. The extra checks
+    covered 360 Touch layouts and 54 axe and contrast cases.
+    [Results and limits](docs/rfcs/0098-bilingual-fields.md#coverage-and-cost)
+    include site cost, device and SMS autofill limits.
+
+## Previous plan
+
+### M242 Bilingual forms and tabs
+
+Follow [RFC 0097](docs/rfcs/0097-bilingual-forms-and-tabs.md)
+from `08c69f32` and the [completion criteria](#completion-criteria).
+
+- DONE M242.1 Correct feedback length checks and localize both Textarea examples.
+  - Cover Unicode boundaries, retained drafts, presets, receipts and motion.
+  - DONE (`583a4dd7`). The old form accepted four Chinese characters.
+    The Chromium and WebKit boundary, draft and preset checks passed,
+    including emoji on WebKit. Chromium passed motion and opt-out with
+    a supplementary Han character. See the [local browser limitation](docs/rfcs/0097-bilingual-forms-and-tabs.md#textarea-results).
+    Site tests, both Clippy targets, CSS, catalog and docs passed.
+- DONE M242.2 Align live email hints with native validity and localize Input.
+  - Check all three examples, the reveal button, retained edits and both Web installs.
+  - DONE (`e89161bb`). The old hint accepted `@a.b`. The new check
+    passed with native validity, hints and ARIA state aligned in Chromium
+    and WebKit. Keyboard reveal and retained drafts passed. Both modes
+    of `verify:example-installs -- --run input_validation` passed under
+    strict CSP, along with site tests, Clippy, docs and lockfile checks.
+- DONE M242.3 Localize all three Tabs examples and replace stale repository claims.
+  - Exercise keyboard navigation, focus, stable IDs and drafts. Check the eight
+    example installs, narrow layouts, workspace and optimized Pages build.
+  - DONE (`872cc58a`). The old repository triggers occupied two rows
+    at 320 px. Chromium and WebKit passed the bilingual keyboard checks.
+    Both `verify:example-installs -- --clipboard` modes and 16 published
+    Web apps passed under strict CSP. All 685 workspace tests, Clippy,
+    registry, template parity, generated fixtures, `npm run verify`,
+    `verify:motion` and 59 `verify:csp` fixtures passed. Optimized
+    `verify:site-pages` and `verify:site` covered 117 routes, a 404,
+    182 examples and 33 presets on six pages. The additional checks
+    covered 576 layouts and 36 axe and contrast cases after interaction.
+    [Results and limits](docs/rfcs/0097-bilingual-forms-and-tabs.md#tabs-and-narrow-layouts)
+    include the site size change and the lack of physical device tests.
+
+### M241 Bilingual data examples
+
+Follow [RFC 0096](docs/rfcs/0096-bilingual-data-examples.md)
+from `cdd24587` and the [completion criteria](#completion-criteria).
+
+- DONE M241.1 Localize DataTable controls and feedback.
+  - Check selection, filtering, sort order, hidden columns and page
+    state across languages. Test both customized Web installs.
+  - DONE (`9536eb07`). The old page failed to expose a Chinese
+    filter. The new keyboard test and 320 px release column checks
+    passed, as did both modes of `npm run verify:example-installs`
+    with `--run --customize data_table_users`, host and WASM Clippy,
+    site tests, generated CSS, catalog and docs.
+- DONE M241.2 Localize the three Table demos and member actions.
+  - Check values, accessible names, motion and horizontal scrolling
+    in both languages at 320 px.
+  - DONE (`f4b15b08`). The old invoice caption was English in
+    Chinese. An initial translation still hid 11 px of the amounts.
+    The revised `verify:site` keyboard and width cases passed in
+    Chromium and WebKit at 320 px. The Chromium fade check, site
+    tests, Clippy, CSS, catalog and Tailwind checks passed.
+- DONE M241.3 Make the three Empty demos bilingual and reversible.
+  - Check local outcomes and keyboard controls. Verify all eight
+    examples in both install modes and the optimized Pages build.
+  - DONE (`f88b8008`). The old Create action had no result.
+    All eight isolated clipboard checks in both modes, 16 published
+    Web builds, both published DataTable apps, the workspace and the
+    static Pages checks passed. M241.3a and M241.3b resolved the
+    [two browser findings](docs/rfcs/0096-bilingual-data-examples.md#empty-actions-and-additional-findings).
+    The final site passed 576 narrow preview checks and 30 contrast
+    and axe checks after interaction. Both published metrics apps
+    passed Tab focus and last-column visibility. No physical devices.
+- DONE M241.3a Make the regional metrics keyboard scrollable.
+  - Test real horizontal keyboard scrolling at 320 px and audit axe
+    in both themes. Keep the example compatible with 0.11.0.
+  - DONE (`8ab82399`). The 320 px test initially found no region.
+    Chromium and WebKit now reach the last column using arrow keys.
+    Both clipboard modes, CSS, Tailwind, catalog and the two-theme
+    axe and contrast checks at 320, 375 and 1366 px passed.
+- DONE M241.3b Restore modal focus on close before initial focus.
+  - Cover both dismissal paths, outside focus and scroll locks in the
+    crate and copied code. Repeat the optimized Pages and workspace checks.
+  - DONE (`a4385b97`). The opening-frame close lost focus five times
+    in five trials. Both modes of `npm run verify:example-installs`
+    with `--run dialog_form` passed. All 685 workspace tests, Clippy,
+    registry, template parity, generated fixtures, `npm run verify`,
+    `verify:motion` and all 59 `verify:csp` fixtures passed. The
+    optimized `verify:site-pages` and `verify:site` runs covered 117
+    routes, a 404, 182 examples, 468 narrow route visits and all 33
+    presets on six pages. Chromium and WebKit passed early dismissal.
+
+## Previous plan
+
+### M240 Bilingual overlay examples
+
+Follow [RFC 0095](docs/rfcs/0095-bilingual-overlay-examples.md)
+from `5b9dd26c` and the [completion criteria](#completion-criteria).
+
+- DONE M240.1 Localize the three Dialog demos and their Web entries.
+  - Verify retained draft and density, copy feedback, close buttons,
+    isolated installs and the pasted application in both modes.
+  - DONE (`0b5c3160`). The M239 artifact lacked a Chinese rename trigger.
+    Touch first wrapped the Copy label over two lines. The new Dialog
+    and layout checks, strict CSP and WebKit touch simulation passed.
+    Both modes of `npm run verify:example-installs` passed with
+    `--clipboard` for the three demos and DataTable users, then with
+    `--run dialog_form dialog_share` for four fresh Web apps. Site
+    tests, host and WASM Clippy, docs, catalog and CSS passed.
+- DONE M240.2 Localize both AlertDialog demos and their outcomes.
+  - Verify cancellation, validation, confirmation, focus return and
+    language changes with a partially entered identifier.
+  - DONE (`c1a2254b`). The baseline exposed no localized status. The
+    new browser check passed with both decisions, wrong and trimmed
+    identifiers, Escape, explicit cancellation and focus restoration.
+    Both open alerts passed axe at 320 px. Site tests, host and WASM
+    Clippy and both modes of `npm run verify:example-installs` passed.
+- DONE M240.3 Localize the two Drawer and two Sheet demos.
+  - Check actions, accessible names, sides, filtering and narrow layouts.
+    Run the nine isolated demos and the optimized Pages suite.
+  - DONE (`2a0cbefe`). Cancel first reopened at 360 instead of 350.
+    The focus and state checks now pass, including the two 0.11.0
+    Drawer apps. The nine demos passed both clipboard install modes
+    and [18 published version builds](docs/rfcs/0095-bilingual-overlay-examples.md#published-version-check).
+    `npm run verify:site-pages` first expected English on a Chinese
+    route. The corrected check and `npm run verify:site` on the same
+    optimized artifact passed 117 routes, 182 examples, 468 narrow
+    layouts and 33 presets on six pages. All 685 workspace tests,
+    Clippy, template parity, registry, generated fixtures,
+    `npm run verify` and `npm run verify:motion` passed. WebKit and
+    Chromium ran on macOS. No physical device checks.
+
+### M238 Overlay appearance
+
+Follow [RFC 0094](docs/rfcs/0094-overlay-appearance-and-motion.md)
+from `91c4dceb` and the [completion criteria](#completion-criteria).
+
+- DONE M238.1 Align nine anchored panels and three modals with raised controls.
+  - Compare the original, scoped and legacy styles. Check overrides, template
+    parity, per-feature cost and real interaction.
+  - DONE (`3a1d5524`). The new SSR test first measured 6 px under the
+    raised scope. All twelve panels passed `npm run verify:scoped-css`,
+    including custom corners and a flat override. Button stayed at 4,969
+    gzip bytes. Workspace tests, Clippy, parity, registry, generated
+    fixtures, `npm run verify`, `verify:visual` and 59 CSP cases passed.
+
+### M239 Overlay motion and preview
+
+- DONE M239.1 Apply the Dialog lifecycle to Drawer, Sheet and AlertDialog.
+  - Verify cancellation, reduced motion, focus, scroll and positioning in
+    both engines. Keep the three new exits safe during rapid reopening.
+  - DONE (`275658c3`). SSR first found zero inert parts and Chromium
+    found no fade. Both engines passed `npm run verify:motion` after the
+    fixes. The left Sheet used to switch to the right on close. All four
+    edges now hold. Three isolated examples passed native and WASM checks
+    in both modes after retrying a missing local dxui binary. Workspace,
+    Clippy, generated copies, parity, registry, `npm run verify`, scoped CSS,
+    hydration and all 59 CSP cases passed. No device runs.
+- DONE M239.2 Try the same draft in a Drawer or Sheet on the theme page.
+  - Include the popup selector and motion export. Verify the optimized
+    bilingual site, clipboard, keyboard, accessibility and narrow screens.
+  - DONE (`fcf2c164`). The initial check found no motion switch. The
+    final Pages artifact passed `npm run verify:site-pages` and
+    `npm run verify:site -- --artifact "$SITE_DIR" --webkit-search`.
+    All 117 routes, 182 examples, 468 narrow layouts and six pages
+    across 33 presets passed. The two new Web consumers, the four
+    clipboard comparisons and WebKit touch simulation passed. See
+    [measurements](docs/rfcs/0094-overlay-appearance-and-motion.md#theme-preview).
+    Workspace tests (685), Clippy, `npm run verify` and CSS checks passed.
+    The dx 0.7.12 message with Dioxus 0.7.10 remains nonfatal.
+
+### M237 Raised fields and theme preview
+
+Follow [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+from `5150886b` and the [completion criteria](#completion-criteria).
+
+- DONE M237.1 Align Textarea, NativeSelect, Select and Combobox with Input.
+  - Verify scoped, broad and older CSS, overrides, motion, density,
+    generated copies and the cost of a single Button.
+  - DONE (`7e5c3c2c`). `npm run verify:scoped-css` failed the original row
+    at 32/40/40/40/40 px and passed at 32/32/32/32/32 px. Scoped Button CSS
+    stayed at 4,969 gzip bytes. Field-only Clippy failed on an unused modal
+    method and now passes. Template parity caught a missing brace pair in
+    the copy. Parity, registry, generated fixtures, workspace tests, Clippy,
+    `npm run verify` and `npm run verify:visual` passed after the fixes.
+- DONE M237.2 Preview all presets on a local editable form in the theme guide.
+  - Keep the site theme and draft intact. Verify density, corners, finish,
+    reset, keyboard and responsive layout in English and Chinese.
+  - DONE (`349a0b24`). M236 failed the new preview check.
+    `npm run verify:site -- --navigation` passed 33 palette comparisons,
+    the palette jump, draft retention, EN/ZH controls and 468 narrow routes.
+    Clippy, CSS and docs passed. WebKit touch at 320/375/768/1366 px
+    revealed a multiline sizing issue and a platform corner difference.
+- DONE M237.2a Preserve multiline height in Touch and explain native corners.
+  - Check Sm, Md, Lg, user overrides and both engines before export.
+  - DONE (`2742a0de`). The Touch SSR test first failed with missing size
+    classes. Chromium and WebKit measured 64, 96 and 128 px on both finishes
+    and 44 px for the app override after the fix. `npm run verify:scoped-css`,
+    `npm run verify:site -- --navigation`, parity, registry, generated
+    fixtures, workspace tests, Clippy and `npm run verify` passed.
+- DONE M237.3 Export the selected theme and verify adoption.
+  - Check clipboard text and compile a consumer using the copied settings.
+    Verify the optimized Pages artifact and record the results.
+  - DONE (`f20b0f4d`). The preview first lacked a copyable command.
+    The final Pages build passed `npm run verify:site-pages` and
+    `npm run verify:site -- --artifact "$SITE_DIR" --webkit-search`
+    for 117 routes, 182 examples, local and global theme checks, keyboard,
+    narrow views and strict CSP. The four [consumer builds](docs/rfcs/0093-raised-fields-and-theme-preview.md#export-and-adoption)
+    matched the optimized clipboard and preview. Workspace tests (685),
+    Clippy, docs, `verify:motion`, `verify:controls` and all 59 `verify:csp`
+    fixtures passed. WebKit touch retained the draft across EN/ZH changes
+    at 320, 375, 768 and 1366 px. No physical devices were tested.
+    The dx 0.7.12 mismatch message with Dioxus 0.7.10 remains nonfatal.
+
+## Previous plan
+
+### M236 Site showcase
+
+Follow [RFC 0092](docs/rfcs/0092-site-showcase.md) in order from `c2cc77b6`.
+Use the [completion criteria](#completion-criteria) for each task.
+
+- DONE M236.1 Give the home example the full page and add theme shortcuts.
+  - Keep navigation and source access. Verify a draft survives theme changes,
+    keyboard and touch input, narrow screens and the desktop rail on guides.
+  - DONE (`09767537`). The previous Pages build still mounted a home rail.
+    The new `npm run verify:site -- --navigation` passed EN/ZH keyboard,
+    touch, draft retention across presets and 468 narrow route checks.
+    Reviewed 320, 768 and 1366 px screenshots and fixed swatch wrapping.
+    Site CSS, formatting and Clippy passed.
+- DONE M236.2 Add a visual directory and compact list for every component.
+  - Verify each catalog route, category filtering, layout switching, names
+    and keyboard navigation in English and Chinese.
+  - DONE (`c2c03c76`). The original text directory failed the new gallery check.
+    `npm run verify:site -- --navigation` passed all 102 distinct diagrams,
+    route parity, the overlays filter, grid and list switching and opening
+    Dialog with keyboard and touch in EN/ZH. Reviewed the drawing set,
+    desktop and narrow dark views. Site CSS and Clippy passed.
+- DONE M236.3 Simplify the component page and verify the complete journey.
+  - Share one install mode per page, keep density local and reduce nested
+    frames. Check clipboard recipes, desktop and phone views, site and Pages.
+  - DONE (`b13ddd04`). The original Dialog had three install groups.
+    The first revision failed at 320 × 568 and the static home title
+    retained a 272 px sidebar offset. Both regression tests now pass.
+    The optimized local Pages build passed `npm run verify:site-pages`
+    and `npm run verify:site -- --artifact "$SITE_DIR" --webkit-search`
+    across 117 routes, 182 examples and 33 presets on six pages.
+    `npm run verify:example-installs -- --run dialog_form data_table_users`
+    and the same check with `--copy` passed in four fresh apps. Workspace
+    tests, registry, parity, generated fixtures, Clippy and `npm run verify`
+    passed. See [asset sizes](docs/rfcs/0092-site-showcase.md#local-results).
+    Extra checks passed in WebKit with touch and Chromium with a mouse
+    at narrow widths. The suite's Chromium touch checks passed, but a
+    separate Chromium 149 launch crashed on tap, also on a plain HTML
+    button. These browser checks do not cover physical devices.
+
+## M228 through M235
 
 Follow the [roadmap](docs/roadmap.md#component-experience-after-0101) and
 the [status rules](#status-rules). Work in the order below, one tested commit

@@ -1,9 +1,8 @@
 //! Carousel: slides shown one at a time, with previous, next, and indicator
-//! controls. The app owns the selected index; the parts show it and report clicks
-//! and arrow keys.
+//! controls. The root owns the index or follows the app’s selection.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 
 use crate::default_attribute::default_attribute;
 use crate::density::{density_control_class, density_hit_area_class, use_density, with_density};
@@ -71,10 +70,13 @@ fn carousel_control_class(disabled: bool, class: &str) -> String {
   )
 }
 
-fn carousel_indicator_class(selected: bool, class: &str) -> String {
+fn carousel_indicator_class(selected: bool, density: UiDensity, class: &str) -> String {
   merge_classes(
     classes([
       Some(CAROUSEL_INDICATOR_BASE_CLASS),
+      Some(density_hit_area_class(density)),
+      // Reserve the centered 44 px target around the 8 px dot on both axes.
+      (density == UiDensity::Touch).then_some("m-4.5 shrink-0"),
       Some(if selected { "bg-primary" } else { "bg-muted-foreground/40" }),
     ]),
     class,
@@ -164,12 +166,13 @@ pub fn Carousel(
     shared.set(context);
   }
   let class = carousel_class(&class);
+  let description = default_attribute(&attributes, "aria-roledescription", "carousel");
 
   rsx! {
     div {
       role: "region",
       class,
-      "aria-roledescription": "carousel",
+      "aria-roledescription": description,
       "data-orientation": carousel_orientation_attribute(orientation),
       onkeydown: move |event: KeyboardEvent| {
         if let Some(step) = carousel_key_step(&event.key().to_string(), orientation) {
@@ -245,13 +248,14 @@ pub fn CarouselItem(
   let orientation = carousel.orientation;
   let selected = carousel.current() == index;
   let class = carousel_item_class(orientation, selected, &class);
+  let description = default_attribute(&attributes, "aria-roledescription", "slide");
 
   rsx! {
     div {
       role: "group",
       class,
       transform: carousel_item_transform(orientation),
-      "aria-roledescription": "slide",
+      "aria-roledescription": description,
       "data-orientation": carousel_orientation_attribute(orientation),
       "data-selected": selected.to_string(),
       ..attributes,
@@ -335,10 +339,7 @@ pub fn CarouselIndicator(
 ) -> Element {
   let carousel = use_carousel("CarouselIndicator");
   let selected = carousel.current() == index;
-  let class = carousel_indicator_class(
-    selected,
-    &with_density(density_hit_area_class(use_density()), &class),
-  );
+  let class = carousel_indicator_class(selected, use_density(), &class);
   let aria_label = default_attribute(&attributes, "aria-label", "Go to slide");
 
   rsx! {
@@ -366,6 +367,47 @@ mod tests {
 
   fn aria_labels(html: &str) -> Vec<&str> {
     html.split("aria-label=\"").skip(1).filter_map(|rest| rest.split('"').next()).collect()
+  }
+
+  #[test]
+  fn touch_reserves_space_around_each_dot_unless_overridden() {
+    use crate::{DensityProvider, UiDensity};
+
+    fn app() -> Element {
+      rsx! {
+        Carousel { count: 3,
+          CarouselIndicator { index: 0 }
+          DensityProvider { density: UiDensity::Compact, CarouselIndicator { index: 1 } }
+          DensityProvider { density: UiDensity::Touch,
+            CarouselIndicator { index: 0 }
+            CarouselIndicator { index: 1, class: "m-0" }
+          }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("after:size-11").count(), 2, "{html}");
+    assert_eq!(html.matches("m-4.5").count(), 1, "{html}");
+    assert_eq!(html.matches("m-0").count(), 1, "{html}");
+  }
+
+  #[test]
+  fn ssr_emits_one_role_description_per_region_and_slide() {
+    fn app() -> Element {
+      rsx! {
+        Carousel { count: 1, CarouselItem { index: 0, "One" } }
+        Carousel { count: 1, "aria-roledescription": "轮播",
+          CarouselItem { index: 0, "aria-roledescription": "幻灯片", "一" }
+        }
+      }
+    }
+    let html = render(app);
+    let descriptions: Vec<_> = html
+      .split("aria-roledescription=\"")
+      .skip(1)
+      .filter_map(|rest| rest.split('"').next())
+      .collect();
+    assert_eq!(descriptions, ["carousel", "slide", "轮播", "幻灯片"]);
   }
 
   #[test]

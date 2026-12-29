@@ -33,7 +33,7 @@ async function styles(css, html) {
     return await page.locator("body *").evaluateAll((nodes) => nodes.map((node) => {
       const style = getComputedStyle(node);
       return Object.fromEntries(["display", "position", "width", "height", "minHeight", "padding",
-        "color", "backgroundColor", "borderRadius", "boxShadow", "transform", "rotate",
+        "color", "backgroundColor", "borderColor", "borderRadius", "boxShadow", "transform", "rotate",
         "opacity", "perspective", "fontSize", "animationName", "gap", "gridTemplateColumns"]
         .map((name) => [name, style[name]]));
     }));
@@ -43,6 +43,118 @@ async function styles(css, html) {
 }
 
 const button = 'DensityProvider { density: UiDensity::Touch, Button { loading: true, class: "bg-red-500 px-[23px]", "Saving" } }';
+const fields = `for density in [UiDensity::Compact, UiDensity::Comfortable, UiDensity::Touch] {
+  DensityProvider { density,
+    section {
+      Input {}
+      NativeSelect { NativeSelectOption { value: "en", "English" } }
+      Select { SelectTrigger { "Channel" } }
+      Combobox { ComboboxTrigger { "Owner" } }
+      Combobox { ComboboxInput { placeholder: "Filter" } }
+      Textarea {}
+      Textarea { invalid: true }
+      NativeSelect { disabled: true, class: "rounded-none py-0 h-12",
+        NativeSelectOption { value: "none", "Disabled" }
+      }
+    }
+  }
+}`;
+
+async function checkFields(css, html) {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
+  try {
+    await page.setContent(`<!doctype html><style>${css}</style><main dir="rtl">${html}</main>`);
+    const main = page.locator("main");
+    const rows = main.locator("section");
+    const sizes = () => rows.evaluateAll((nodes) => nodes.map((row) =>
+      Array.from(row.querySelectorAll("input, select, button"), (field) => field.offsetHeight)));
+    // Five single-line fields followed by an explicit h-12 override.
+    const row = (height) => [...Array(5).fill(height), 48];
+    assert.deepEqual(await sizes(), [row(40), row(40), row(44)]);
+    await main.evaluate((node) => {
+      node.dataset.dxuiMotion = "off";
+      node.dataset.dxuiSurface = "raised";
+    });
+    assert.deepEqual(await sizes(), [row(32), row(40), row(44)]);
+    const compact = rows.first();
+    const summary = await compact.locator("input, select, button, textarea").evaluateAll((nodes) =>
+      nodes.map((field) => {
+        const style = getComputedStyle(field);
+        return [style.borderRadius, style.borderColor, style.transitionProperty];
+      }));
+    assert.deepEqual(summary.map(([radius]) => radius), [...Array(7).fill("10px"), "0px"]);
+    // ComboboxInput (4) is borderless. The invalid Textarea (6) has its own edge.
+    for (const index of [1, 2, 3, 5]) assert.deepEqual(summary[index], summary[0]);
+    assert.notEqual(summary[6][1], summary[0][1]);
+    assert.equal(summary[0][2], "none");
+    assert.deepEqual(await rows.evaluateAll((nodes) =>
+      nodes.map((row) => row.querySelector("textarea").offsetHeight)), [96, 96, 96]);
+    assert.equal(await compact.locator("select:disabled").evaluate((node) => getComputedStyle(node).paddingTop), "0px");
+    assert.equal(await main.evaluate((node) => node.scrollWidth), 320);
+    const rings = [];
+    for (let i = 0; i < 7; i++) {
+      await page.keyboard.press("Tab");
+      rings.push(await page.evaluate(() => getComputedStyle(document.activeElement).boxShadow));
+    }
+    assert.notEqual(rings[0], "none");
+    for (const index of [1, 2, 3, 4, 5]) assert.equal(rings[index], rings[0]);
+    assert.ok(rings[6].includes(summary[6][1]));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await main.evaluate((node) => node.removeAttribute("data-dxui-motion"));
+    assert.ok(await compact.locator("select, button, textarea").evaluateAll((nodes) =>
+      nodes.every((node) => getComputedStyle(node).transitionProperty === "none")));
+  } finally {
+    await page.close();
+  }
+}
+
+const panels = `Dropdown { default_open: true, DropdownContent { class: "panel", "File" } }
+  ContextMenu { default_open: true, ContextMenuContent { class: "panel", "Share" } }
+  Menubar { default_value: "edit", MenubarMenu { value: "edit", MenubarContent { class: "panel", "Copy" } } }
+  Select { default_open: true, SelectContent { class: "panel", "Size" } }
+  Combobox { default_open: true, ComboboxContent { class: "panel", "Owner" } }
+  DatePicker { default_open: true, DatePickerContent { class: "panel", "Date" } }
+  DateTimePicker { default_open: true, DateTimePickerContent { class: "panel", "Time" } }
+  HoverCard { default_open: true, HoverCardContent { class: "panel", "Profile" } }
+  Popover { default_open: true, PopoverContent { class: "panel", "Settings" } }
+  AlertDialog { default_open: true, AlertDialogContent { class: "panel", "Delete" } }
+  Drawer { default_open: true, DrawerContent { class: "panel", "Goal" } }
+  Sheet { default_open: true, SheetContent { class: "panel", "Filter" } }
+  Popover { default_open: true, PopoverContent { class: "panel rounded-none shadow-none border-transparent", "Flat" } }
+  AlertDialog { AlertDialogOverlay {} AlertDialogContent { "Closed" } }
+  Drawer { DrawerOverlay {} DrawerContent { "Closed" } }
+  Sheet { SheetOverlay {} SheetContent { "Closed" } }`;
+
+async function checkPanels(css, html) {
+  const page = await browser.newPage();
+  try {
+    await page.setContent(`<!doctype html><style>${css}</style><main>${html}</main>`);
+    const main = page.locator("main");
+    assert.equal(await main.locator("[hidden][inert]").count(), 6);
+    assert.equal(await main.locator('[aria-modal=true][aria-hidden=true][inert]').count(), 3);
+    assert.equal(await main.locator('[data-state=open][inert]').count(), 0);
+    const read = () => main.locator(".panel").evaluateAll((nodes) => nodes.map((node) => {
+      const s = getComputedStyle(node);
+      return [s.borderRadius, s.borderColor, s.boxShadow];
+    }));
+    const plain = await read();
+    const radii = (small, large) => [...Array(7).fill(small), large, large, large, large + " " + large + " 0px 0px", "0px", "0px"];
+    assert.deepEqual(plain.map(([radius]) => radius), radii("6px", "6px"));
+    await main.evaluate((node) => node.dataset.dxuiSurface = "raised");
+    const raised = await read();
+    assert.deepEqual(raised.map(([radius]) => radius), radii("10px", "20px"));
+    for (const [i, [, edge, shadow]] of raised.slice(0, -1).entries()) {
+      assert.notEqual(edge, plain[i][1]);
+      assert.notEqual(shadow, plain[i][2]);
+    }
+    assert.deepEqual(raised.at(-1), plain.at(-1));
+    await main.evaluate((node) => node.style.cssText = "--dxui-radius-control:14px;--dxui-radius-surface:28px");
+    assert.deepEqual((await read()).map(([radius]) => radius), radii("14px", "28px"));
+  } finally {
+    await page.close();
+  }
+}
+
 const interactive = `Dialog { default_open: true, DialogOverlay {} DialogContent { DialogTitle { "Edit" } } }
   DensityProvider { density: UiDensity::Touch,
     Swap { active: true, effect: SwapEffect::Rotate, on: rsx! { "On" }, off: rsx! { "Off" } }
@@ -104,6 +216,10 @@ fn main() {
     assert.equal(selected[1].borderRadius, "10px");
     assert.equal(actual[0].borderRadius, "6px");
     assert.ok(broad.includes("var(--shadow-lg)") && !scoped.includes("var(--shadow-lg)"));
+  } else if (name === "fields") {
+    await checkFields(scoped, html);
+  } else if (name === "panels") {
+    await checkPanels(scoped, html);
   } else if (mixed) {
     assert.ok(html.includes("Sign in"));
     assert.ok(actual.some((style) => style.display === "grid"));
@@ -114,28 +230,38 @@ fn main() {
     assert.ok(actual.some((style) => style.position === "fixed"));
     const swap = actual.findIndex((style) => style.perspective === "600px");
     assert.equal(actual[swap].minHeight, "44px");
-    const valid = readFileSync(input, "utf8");
-    writeFileSync(input, valid.replace(/^@source .*\/density\.rs";\n/m, ""));
-    const broken = await styles(await compilePreviewCss(input, root), html);
-    assert.notEqual(broken[swap].minHeight, "44px", "automatic scan masked a missing helper");
-    writeFileSync(input, valid);
+    // Calendar also supplies min-h-11. Give this temporary helper a
+    // unique utility so another selected component cannot mask its loss.
+    const helper = join(vendor, "crates/dioxus-shadcn/src/density.rs");
+    const source = readFileSync(helper, "utf8");
+    const probe = async () => (await styles(await compilePreviewCss(input, root),
+      '<button class="min-h-[47px]"></button>'))[0].minHeight;
+    writeFileSync(helper, source + "\n// min-h-[47px]\n");
+    assert.equal(await probe(), "47px", "scoped scan missed the density helper");
+    writeFileSync(input, current.replace(/^@source .*\/density\.rs";\n/m, ""));
+    assert.notEqual(await probe(), "47px", "automatic scan masked a missing helper");
+    writeFileSync(input, current);
+    writeFileSync(helper, source);
     assert.ok(scoped.includes(".rotate-90 {"));
   }
   console.log(name, actual.length, "elements, CSS gzip", size(broad), "broad,", size(scoped), "scoped");
 }
 
+const vendor = join(root, "vendor");
 try {
   mkdirSync(join(root, "src"));
   copyFileSync("Cargo.lock", join(root, "Cargo.lock"));
   symlinkSync(resolve("node_modules"), join(root, "node_modules"), "junction");
   // Exercise auto-discovery of an actual in-tree path dependency.
-  const vendor = join(root, "vendor");
   for (const name of ["dioxus-shadcn", "dioxus-shadcn-core", "dioxus-shadcn-primitives"]) {
     cpSync(join("crates", name), join(vendor, "crates", name), { recursive: true });
   }
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
+  await compare("panels", ["dropdown", "context-menu", "menubar", "select", "combobox", "date-picker",
+    "date-time-picker", "hover-card", "popover", "alert-dialog", "drawer", "sheet"], panels);
   await compare("interactive", ["dialog", "swap", "date-picker"], interactive);
   await compare("mixed", ["button"], button + " LoginBlock {}");
   // A path upgrade must replace old paths, even with an existing copy.

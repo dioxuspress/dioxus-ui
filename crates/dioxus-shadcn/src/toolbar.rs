@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 use dioxus_shadcn_primitives::NavigationOrientation;
 
-use crate::density::{density_control_class, use_density, with_density};
+use crate::density::{density_control_class, density_hit_area_class, use_density};
 use crate::roving_group::use_roving_group;
 
 const TOOLBAR_BASE_CLASS: &str =
@@ -144,6 +144,14 @@ pub fn ToolbarGroup(
   }
 }
 
+// The rounded corners of short labels cut into the 44 px Touch target.
+fn use_toolbar_button_class(pressed: bool, class: &str) -> String {
+  let density = use_density();
+  let target =
+    classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  toolbar_button_class(pressed, &merge_classes(target, class))
+}
+
 /// A one-shot action button inside a [`Toolbar`]. Action buttons do not carry
 /// `aria-pressed`; use [`ToolbarToggle`] for persistent on/off controls.
 #[component]
@@ -154,8 +162,7 @@ pub fn ToolbarButton(
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let density = use_density();
-  let class = toolbar_button_class(false, &with_density(density_control_class(density), &class));
+  let class = use_toolbar_button_class(false, &class);
 
   rsx! {
     button {
@@ -185,8 +192,7 @@ pub fn ToolbarToggle(
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let density = use_density();
-  let class = toolbar_button_class(pressed, &with_density(density_control_class(density), &class));
+  let class = use_toolbar_button_class(pressed, &class);
 
   rsx! {
     button {

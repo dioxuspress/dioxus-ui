@@ -6,7 +6,7 @@ use dioxus::prelude::*;
 /// Which way the steps run.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum StepsOrientation {
-  /// Left to right, with labels under the circles.
+  /// In the inline direction, with labels under the circles.
   #[default]
   Horizontal,
   /// Top to bottom, with labels beside the circles.
@@ -68,10 +68,10 @@ impl StepStatus {
 // the `steps` group, and the list numbers its steps with a CSS counter.
 const STEPS_BASE_CLASS: &str =
   "group/steps flex [counter-reset:step] data-[orientation=vertical]:flex-col";
-const STEP_BASE_CLASS: &str = "group/step flex flex-1 flex-col items-center gap-2 text-center text-sm [counter-increment:step] group-data-[orientation=vertical]/steps:flex-row group-data-[orientation=vertical]/steps:items-stretch group-data-[orientation=vertical]/steps:gap-3 group-data-[orientation=vertical]/steps:text-left";
-const STEP_TRACK_BASE_CLASS: &str = "flex w-full items-center before:h-0.5 before:flex-1 after:h-0.5 after:flex-1 group-first/step:before:invisible group-last/step:after:invisible group-data-[orientation=vertical]/steps:w-auto group-data-[orientation=vertical]/steps:flex-col group-data-[orientation=vertical]/steps:before:h-2 group-data-[orientation=vertical]/steps:before:w-0.5 group-data-[orientation=vertical]/steps:before:flex-none group-data-[orientation=vertical]/steps:after:h-auto group-data-[orientation=vertical]/steps:after:w-0.5";
-const STEP_INDICATOR_BASE_CLASS: &str = "flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-medium before:content-[counter(step)]";
-const STEP_LABEL_BASE_CLASS: &str = "px-2 group-data-[orientation=vertical]/steps:px-0 group-data-[orientation=vertical]/steps:pt-3 group-data-[orientation=vertical]/steps:pb-6";
+const STEP_BASE_CLASS: &str = "group/step flex min-w-0 flex-1 flex-col items-center gap-2 text-center text-sm [counter-increment:step] group-data-[orientation=vertical]/steps:flex-row group-data-[orientation=vertical]/steps:items-stretch group-data-[orientation=vertical]/steps:gap-3 group-data-[orientation=vertical]/steps:text-start";
+const STEP_TRACK_BASE_CLASS: &str = "flex w-full shrink-0 items-center before:h-0.5 before:flex-1 after:h-0.5 after:flex-1 group-first/step:before:invisible group-last/step:after:invisible group-data-[orientation=vertical]/steps:w-auto group-data-[orientation=vertical]/steps:flex-col group-data-[orientation=vertical]/steps:before:h-2 group-data-[orientation=vertical]/steps:before:w-0.5 group-data-[orientation=vertical]/steps:before:flex-none group-data-[orientation=vertical]/steps:after:h-auto group-data-[orientation=vertical]/steps:after:w-0.5";
+const STEP_INDICATOR_BASE_CLASS: &str = "flex aspect-square w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm leading-none font-medium before:content-[counter(step)] group-data-[orientation=horizontal]/steps:max-w-4/5";
+const STEP_LABEL_BASE_CLASS: &str = "min-w-0 max-w-full wrap-anywhere px-[min(5%,0.5rem)] group-data-[orientation=vertical]/steps:px-0 group-data-[orientation=vertical]/steps:pt-3 group-data-[orientation=vertical]/steps:pb-6";
 
 /// Classes for the list: base classes with `class` merged over them.
 pub fn steps_class(class: &str) -> String {
@@ -117,7 +117,8 @@ pub fn Steps(
 
 /// One step; children are its label. The current step sets
 /// `aria-current="step"`, and a complete step adds hidden "completed" text,
-/// since its color alone cannot say it.
+/// since its color alone cannot say it. Set `lang: "zh"` on the step
+/// to announce completion in Chinese.
 #[component]
 pub fn Step(
   #[props(default)] status: StepStatus,
@@ -126,6 +127,14 @@ pub fn Step(
   children: Element,
 ) -> Element {
   let class = step_class(&class);
+  let completion = (status == StepStatus::Complete).then(|| {
+    let chinese = attributes.iter().any(|attr| {
+      attr.name == "lang"
+        && matches!(&attr.value, dioxus::dioxus_core::AttributeValue::Text(lang)
+          if lang.split('-').next().is_some_and(|tag| tag.eq_ignore_ascii_case("zh")))
+    });
+    if chinese { "（已完成）" } else { " (completed)" }
+  });
 
   rsx! {
     li {
@@ -142,8 +151,8 @@ pub fn Step(
       }
       div { class: step_label_class(status),
         {children}
-        if status == StepStatus::Complete {
-          span { class: "sr-only", " (completed)" }
+        if let Some(text) = completion {
+          span { class: "sr-only", "{text}" }
         }
       }
     }

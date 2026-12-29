@@ -29,6 +29,15 @@ rsx! {
 
 `Input` 为受控组件。每次触发 `input` 事件时都会携带最新文本调用 `on_value_change`，再由应用将其回传给 `value`。其他属性（例如 `id`、`name`、`type`、`autocomplete` 与 `aria-describedby`）会透传至底层 `input` 元素。
 
+## 实时邮箱校验示例
+
+Web 示例使用 `type="email"`，并通过 `pattern` 要求域名包含点号。每次编辑后，
+示例读取输入框的 `validity.valid`，同步更新提示和 `aria-invalid`。允许留空。
+格式校验无法判断邮箱能否收信或归谁所有。
+
+这条示例的 Web 安装清单单独声明了 `web-sys` 和 `wasm-bindgen`，用于读取浏览器事件。
+单独使用 `Input` 时无需添加这两项。无法读取浏览器事件时，编辑后仅显示填写说明。
+
 ## 无障碍说明
 
 请将输入框与 `Label` 搭配使用，并在字段校验未通过时设置 `invalid`；该属性会同时渲染 `aria-invalid` 和警示色边框。

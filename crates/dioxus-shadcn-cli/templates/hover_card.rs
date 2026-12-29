@@ -1,6 +1,7 @@
 //! Hover Card: rich preview content for a link, opened on hover and keyboard
 //! focus and placed like a popover.
 use super::anchored_overlay::{AnchoredPlacement, use_anchored_overlay};
+use super::default_attribute::default_attribute;
 use super::hover_open::{HoverOpenOptions, use_hover_open};
 pub use super::overlay::{DismissBehavior, OverlayAlign, OverlaySide, PopoverPrimitiveConfig};
 use super::overlay_root::{OverlayRoot, use_overlay_root};
@@ -9,7 +10,7 @@ use super::utils::{classes, merge_classes};
 use super::safe_url::safe_href;
 use dioxus::prelude::*;
 
-const HOVER_CARD_CONTENT_BASE_CLASS: &str = "z-50 w-80 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const HOVER_CARD_CONTENT_BASE_CLASS: &str = "z-50 w-80 max-w-[calc(100vw-16px)] max-h-[min(calc(100dvh-16px),var(--dxui-available-height,100dvh))] overflow-auto wrap-anywhere rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const HOVER_CARD_HEADER_BASE_CLASS: &str = "grid gap-1";
 const HOVER_CARD_TITLE_BASE_CLASS: &str = "font-medium leading-none text-foreground";
 const HOVER_CARD_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
@@ -80,7 +81,6 @@ pub fn HoverCard(
       open_delay_ms,
       close_delay_ms,
       close_on_press: false,
-      describe_trigger: false,
     },
   );
   use_context_provider(|| HoverCardContext(root));
@@ -103,11 +103,14 @@ pub fn HoverCardTrigger(
   children: Element,
 ) -> Element {
   let root = use_hover_card("HoverCardTrigger");
+  let id = default_attribute(&attributes, "id", root.trigger_id());
+  let anchor = id.is_none().then(|| root.trigger_id());
 
   rsx! {
     a {
       href: safe_href(href),
-      id: root.trigger_id(),
+      id,
+      "data-dxui-anchor": anchor,
       class,
       "data-dxui-hover-trigger": "",
       ..attributes,
@@ -153,6 +156,7 @@ pub fn HoverCardContent(
       "data-state": if open { "open" } else { "closed" },
       "data-dxui-anchored": anchored,
       "data-dxui-hover-content": "",
+      "data-dxui-hover-card": "",
       {children}
     }
   }

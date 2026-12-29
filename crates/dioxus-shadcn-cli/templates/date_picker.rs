@@ -13,7 +13,7 @@ use dioxus::prelude::*;
 const DATE_PICKER_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 const DATE_PICKER_VALUE_BASE_CLASS: &str =
   "truncate text-left data-[placeholder=true]:text-muted-foreground";
-const DATE_PICKER_CONTENT_BASE_CLASS: &str = "z-50 w-auto rounded-md border border-border bg-popover p-0 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const DATE_PICKER_CONTENT_BASE_CLASS: &str = "fixed top-[8px] left-[8px] z-50 w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-0 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 
 /// Classes for the trigger: base classes, a destructive border and ring when
 /// `invalid`, then `class` merged over them.

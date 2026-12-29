@@ -27,7 +27,8 @@ impl Hover3dIntensity {
   }
 }
 
-const HOVER_3D_BASE_CLASS: &str = "group relative inline-block select-none";
+const HOVER_3D_BASE_CLASS: &str =
+  "group relative inline-block max-w-full select-none wrap-anywhere";
 const HOVER_3D_SURFACE_BASE_CLASS: &str = "relative overflow-hidden rounded-xl transform-[var(--dxui-tilt)] transition-transform duration-200 ease-out motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none motion-reduce:transform-none in-[[data-dxui-motion=off]]:transform-none";
 
 /// Classes for the outer `Hover3D` wrapper.
@@ -159,6 +160,18 @@ mod tests {
       hover_3d_transform(0, 0, Hover3dIntensity::Strong, 800),
       "perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)"
     );
+  }
+
+  #[test]
+  fn hover_3d_bounds_wide_content_unless_overridden() {
+    let html = render_element(rsx! {
+      Hover3D { class: "w-72", "PerspectivePerspectivePerspective" }
+    });
+    for token in ["w-72", "max-w-full", "wrap-anywhere"] {
+      assert!(html.contains(token), "{html}");
+    }
+    let custom = hover_3d_class("max-w-none wrap-normal");
+    assert!(!custom.contains("max-w-full") && !custom.contains("wrap-anywhere"), "{custom}");
   }
 
   #[test]

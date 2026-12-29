@@ -9,7 +9,8 @@ const CHART_TITLE_BASE_CLASS: &str = "text-sm font-medium text-foreground";
 const CHART_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
 const CHART_LEGEND_BASE_CLASS: &str =
   "mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground";
-const CHART_FALLBACK_TABLE_BASE_CLASS: &str = "mt-4 w-full caption-bottom text-sm";
+const CHART_FALLBACK_TABLE_BASE_CLASS: &str =
+  "mt-4 w-full caption-bottom text-end text-sm tabular-nums wrap-anywhere";
 const CHART_TOOLTIP_SLOT_BASE_CLASS: &str = "pointer-events-none absolute z-20 rounded-md border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md";
 const CHART_LINE_SERIES_BASE_CLASS: &str = "fill-none stroke-current";
 const CHART_AREA_SERIES_BASE_CLASS: &str = "fill-current stroke-current";
@@ -513,18 +514,18 @@ pub fn ChartFallbackTable(
   rsx! {
     table {
       class,
-      caption {
+      caption { class: "pt-2 text-center text-muted-foreground",
         {caption}
       }
       tbody {
         for row in rows {
-          tr {
+          tr { class: "border-b border-border",
             "data-missing": row.missing.to_string(),
-            th {
+            th { class: "py-1.5 pe-1 text-start font-medium",
               scope: "row",
               {row.series_label}
             }
-            td {
+            td { class: "pe-1",
               {row.x_label}
             }
             td {

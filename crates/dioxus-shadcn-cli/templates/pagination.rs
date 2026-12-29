@@ -1,17 +1,17 @@
 //! Pagination: styled navigation parts for paged result sets, and the page range
 //! they show.
 use super::default_attribute::default_attribute;
-use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, use_density, with_density};
+use super::utils::{UiDensity, classes, merge_classes};
+use super::density::{use_density, with_density};
 use super::safe_url::safe_href;
 use dioxus::prelude::*;
 
 const PAGINATION_BASE_CLASS: &str = "mx-auto flex w-full justify-center";
 const PAGINATION_CONTENT_BASE_CLASS: &str =
-  "flex flex-row flex-wrap items-center justify-center gap-1";
-const PAGINATION_ITEM_BASE_CLASS: &str = "";
-const PAGINATION_LINK_BASE_CLASS: &str = "inline-flex h-10 min-w-10 items-center justify-center rounded-md px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const PAGINATION_LINK_ACTIVE_CLASS: &str = "border border-border bg-background";
+  "flex min-w-0 flex-row flex-wrap items-center justify-center gap-1";
+const PAGINATION_ITEM_BASE_CLASS: &str = "max-w-full";
+const PAGINATION_LINK_BASE_CLASS: &str = "inline-flex min-h-10 min-w-10 items-center justify-center rounded-md px-3 text-center text-sm font-medium tabular-nums wrap-anywhere transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+const PAGINATION_LINK_ACTIVE_CLASS: &str = "border border-foreground bg-background";
 const PAGINATION_LINK_DISABLED_CLASS: &str = "pointer-events-none opacity-50";
 const PAGINATION_ELLIPSIS_BASE_CLASS: &str =
   "flex h-10 w-10 items-center justify-center text-sm text-muted-foreground";
@@ -28,15 +28,15 @@ pub enum PaginationRangeItem {
 /// The entries for page `current` of `total` (both 1-based): every page when
 /// they fit in `2 * siblings + 5` entries, otherwise the first and last page,
 /// `siblings` pages on each side of `current`, and an ellipsis for each gap of
-/// two or more pages. Long ranges always have `2 * siblings + 5` entries, so
-/// the row does not change width as the page moves. `current` is clamped to
-/// `1..=total`; a `total` of 0 gives no entries.
+/// two or more pages. Long ranges always have `2 * siblings + 5` entries, even
+/// when the number of digits changes. `current` is clamped to `1..=total`.
+/// A `total` of 0 gives no entries. Keep `siblings` small for large totals.
 pub fn pagination_range(current: u32, total: u32, siblings: u32) -> Vec<PaginationRangeItem> {
   use PaginationRangeItem::{Ellipsis, Page};
 
   let slots = siblings.saturating_mul(2).saturating_add(5);
   if total <= slots {
-    return (1..total.saturating_add(1)).map(Page).collect();
+    return (1..=total).map(Page).collect();
   }
   let current = current.clamp(1, total);
   let left = current.saturating_sub(siblings).max(1);
@@ -44,13 +44,13 @@ pub fn pagination_range(current: u32, total: u32, siblings: u32) -> Vec<Paginati
   // An edge run covers the pages a missing ellipsis would have stood for.
   let edge = slots - 2;
   match (left > 3, right < total - 2) {
-    (false, _) => (1..edge + 1).map(Page).chain([Ellipsis, Page(total)]).collect(),
+    (false, _) => (1..=edge).map(Page).chain([Ellipsis, Page(total)]).collect(),
     (true, false) => {
-      [Page(1), Ellipsis].into_iter().chain((total - edge + 1..total + 1).map(Page)).collect()
+      [Page(1), Ellipsis].into_iter().chain((total - edge + 1..=total).map(Page)).collect()
     }
     (true, true) => [Page(1), Ellipsis]
       .into_iter()
-      .chain((left..right + 1).map(Page))
+      .chain((left..=right).map(Page))
       .chain([Ellipsis, Page(total)])
       .collect(),
   }
@@ -132,8 +132,6 @@ pub fn PaginationLink(
   #[props(extends = GlobalAttributes, extends = a)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let class = pagination_link_class(active, disabled, &with_density(density_control_class(use_density()), &class));
-
   pagination_control(href, active, disabled, onclick, class, None, attributes, children)
 }
 
@@ -145,8 +143,6 @@ pub fn PaginationPrevious(
   #[props(default)] class: String,
   #[props(extends = GlobalAttributes, extends = a)] attributes: Vec<Attribute>,
 ) -> Element {
-  let class = pagination_link_class(false, disabled, &with_density(density_control_class(use_density()), &class));
-
   pagination_control(
     href,
     false,
@@ -167,8 +163,6 @@ pub fn PaginationNext(
   #[props(default)] class: String,
   #[props(extends = GlobalAttributes, extends = a)] attributes: Vec<Attribute>,
 ) -> Element {
-  let class = pagination_link_class(false, disabled, &with_density(density_control_class(use_density()), &class));
-
   pagination_control(
     href,
     false,
@@ -196,6 +190,12 @@ fn pagination_control(
   attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
+  let touch = if use_density() == UiDensity::Touch {
+    "min-h-[max(2.5rem,48px)] min-w-[max(2.5rem,48px)] rounded-[min(var(--radius-md),4px)]"
+  } else {
+    ""
+  };
+  let class = pagination_link_class(active, disabled, &with_density(touch, &class));
   let aria_current = if active { "page" } else { "false" };
   let onclick = move |event: MouseEvent| {
     if let Some(handler) = onclick.filter(|_| !disabled) {

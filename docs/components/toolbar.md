@@ -51,14 +51,21 @@ rsx! {
 }
 ```
 
-`Toolbar` defaults to `NavigationOrientation::Horizontal` and wraps cleanly
-when `looping` is enabled (default `true`). Use `ToolbarButton` for one-shot
+`Toolbar` defaults to `NavigationOrientation::Horizontal`. The row wraps
+at the available width. Set `class: "flex-wrap"` on a group that can
+exceed that width. `looping` controls whether the arrow keys wrap at
+the first and last enabled items (default `true`). Use `ToolbarButton` for one-shot
 actions (Undo, Zoom, Fit) and `ToolbarToggle` for stateful toggles (Grid,
 Bold). `ToolbarSeparator` automatically adopts the perpendicular axis
 (`aria-orientation="vertical"` in a horizontal toolbar, `"horizontal"` in a
 vertical toolbar). All parts forward `..attributes`.
 
 ## Accessibility Notes
+
+In Touch density, action and toggle buttons have a 44 px minimum
+target. The next release uses a centered `::after` on a relatively
+positioned button to include the corners. Keep custom decorations on
+a child. On 0.11.0 leave extra width for short labels.
 
 `Toolbar` renders `role="toolbar"` with `aria-orientation`, exposing one Tab
 stop across all enabled `ToolbarButton` and `ToolbarToggle` items via the

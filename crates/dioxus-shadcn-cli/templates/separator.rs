@@ -31,7 +31,7 @@ impl SeparatorOrientation {
   }
 }
 
-const SEPARATOR_BASE_CLASS: &str = "shrink-0 bg-border";
+const SEPARATOR_BASE_CLASS: &str = "shrink-0 bg-border forced-colors:[background-color:CanvasText]";
 
 /// Classes for the line: border color, the orientation's size, then `class` merged
 /// over them.
@@ -54,7 +54,7 @@ pub fn Separator(
       class,
       role,
       "aria-hidden": aria_hidden,
-      "aria-orientation": orientation.aria_orientation(),
+      "aria-orientation": (!decorative).then_some(orientation.aria_orientation()),
     }
   }
 }

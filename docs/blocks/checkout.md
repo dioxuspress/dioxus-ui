@@ -27,6 +27,10 @@ Separator.
 
 ## Accessibility Notes
 
+In the development version the shipping rows use `density_control_class`
+to reserve 44 px of height under Touch. When adapting a copied block,
+keep enough space for adjacent radio targets even if a label wraps.
+
 The form is named "Checkout" and each section is headed. Every input has a
 label and an `autocomplete` token (shipping address parts, `cc-number`,
 `cc-exp`, `cc-csc`) that browsers fill from saved details; the card and code

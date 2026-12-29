@@ -12,7 +12,8 @@ import { buildDocsCatalog, sourceCopies } from "./docs-catalog-builder.mjs";
 function copyFixture(root) {
   const dxui = (...args) => execFileSync("cargo", ["run", "-q", "-p", "dioxus-shadcn-cli", "--", ...args, "--root", root]);
   dxui("init");
-  dxui("add", "text-rotate", "color-picker", "number-input");
+  dxui("add", "text-rotate", "color-picker", "number-input", "radio-group", "carousel", "calendar", "join",
+    "toggle", "toggle-group", "toolbar");
   // Use the same self-contained HTML. The dx fallback imports Google Fonts.
   copyFileSync("examples/web-demo/index.html", join(root, "index.html"));
   writeFileSync(join(root, "Cargo.toml"), `[package]
@@ -32,8 +33,13 @@ wasm-bindgen = "0.2"
     /use dioxus_shadcn::\{[^}]+\};/,
     `mod components;
 use components::ui::{
+  calendar::{Calendar, CalendarDate, CalendarDay, CalendarGrid, CalendarHead, CalendarHeadCell, CalendarRow, CalendarSelect, CalendarWeekday, calendar_move_date},
+  carousel::{Carousel, CarouselIndicator},
   color_picker::{ColorPicker, ColorPickerSize, ColorSwatchOption}, density::DensityProvider,
-  number_input::{NumberInput, NumberInputSize}, text_rotate::TextRotate, utils::UiDensity,
+  join::{Join, JoinOrientation},
+  number_input::{NumberInput, NumberInputSize}, radio_group::{NavigationOrientation, RadioGroup, RadioGroupItem},
+  text_rotate::TextRotate, toggle::{Toggle, ToggleVariant}, toggle_group::{ToggleGroup, ToggleGroupItem},
+  toolbar::{Toolbar, ToolbarButton, ToolbarToggle}, utils::UiDensity,
 };`,
   ));
 }
@@ -157,6 +163,9 @@ async function checkColor(page) {
   await hex.fill("");
   await hex.pressSequentially("#abc", { delay: 40 });
   await expect(preview).toHaveText("#AABBCC");
+  await hex.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(hex).toHaveValue("#abc");
+  await expect(commits).toHaveText("0");
   await hex.pressSequentially("def", { delay: 40 });
   await expect(hex).toHaveValue("#abcdef");
   expect(await hex.evaluate((el) => el.selectionStart)).toBe(7);
@@ -221,19 +230,128 @@ async function checkColor(page) {
   await expect(commits).toHaveText("6 #ABCDEF,#00FFAA,,#CD12EF,#FF0000,#FAB456");
 }
 
+async function checkJoin(page) {
+  const root = page.locator("#joined");
+  await root.scrollIntoViewIfNeeded();
+  for (const [orientation, dir, edge, dx, dy] of [
+    ["horizontal", "ltr", "left", 21, 0],
+    ["vertical", "ltr", "top", 0, 21],
+    ["horizontal", "rtl", "right", -21, 0],
+  ]) {
+    const group = root.locator(`[data-orientation="${orientation}"]`);
+    await group.evaluate((node, dir) => { node.dir = dir; }, dir);
+    const buttons = group.getByRole("button");
+    const first = buttons.first();
+    const second = buttons.last();
+    await second.tap();
+    await expect(second).toHaveAttribute("aria-pressed", "true");
+    const { x, y } = await first.boundingBox();
+    await page.touchscreen.tap(x + 22 + dx, y + 22 + dy);
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await expect(second).toHaveCSS(`border-${edge}-width`, "0px");
+    await expect(first).toHaveCSS(`border-${edge}-width`, "1px");
+    await first.press("Tab");
+    await expect(second).toBeFocused();
+    await expect(second).toHaveCSS("z-index", "10");
+  }
+}
+
 async function checkTouch(page) {
   await page.setViewportSize({ width: 390, height: 844 });
   const fields = page.locator("#targets");
-  const controls = fields.locator("input, button");
-  await expect(controls).toHaveCount(15);
+  const controls = fields.locator("input, button:enabled:not([role=gridcell])");
+  await expect(controls).toHaveCount(29);
+  const short = fields.locator("#short-toggles button, [role=toolbar] button");
+  const sizes = () => short.evaluateAll((items) => items.map((el) => [el.offsetWidth, el.offsetHeight]));
+  const comfortable = await sizes();
+  const grid = fields.getByRole("grid");
+  const days = grid.getByRole("gridcell");
+  await expect(days).toHaveCount(7);
+  await expect(days.first()).toHaveCSS("width", "32px");
   const heights = () => fields.locator("input[type=text]").evaluateAll(
     (inputs) => inputs.map((el) => el.parentElement.getBoundingClientRect().height),
   );
   expect(await heights()).toEqual([32, 40, 28, 32, 40]);
+  const spin = fields.getByRole("spinbutton").first();
+  await spin.fill("2.");
+  for (const key of ["ArrowUp", "ArrowDown", "Enter"]) {
+    await spin.dispatchEvent("keydown", { key, isComposing: true });
+    await expect(spin).toHaveValue("2.");
+  }
+  await spin.press("ArrowUp");
+  await expect(spin).toHaveValue("3");
+  const checkRows = async () => {
+    const widths = await fields.evaluate((root) => {
+      document.documentElement.style.fontSize = "200%";
+      root.style.gridTemplateColumns = "206px";
+      const result = [...root.querySelectorAll("input[type=text]")].map((field) => {
+        const row = field.parentElement;
+        return [row.offsetWidth, row.scrollWidth - row.clientWidth, field.scrollWidth - field.clientWidth];
+      });
+      root.style.gridTemplateColumns = "";
+      document.documentElement.style.fontSize = "";
+      return result;
+    });
+    expect(widths).toEqual(Array(5).fill([206, 0, 0]));
+  };
+  await checkRows();
   await page.locator("#touch").click();
   await expect(fields.locator("button").first()).toHaveCSS("min-height", /4[48]px/);
+  await checkRows();
+  expect(await sizes()).toEqual([
+    [44, 44], [44, 44], [44, 44], [64, 44], [44, 44], [44, 44], [64, 44],
+  ]);
   await tapTargets(page, fields, controls);
+  await expect(fields.locator("#short-toggles button").last()).toHaveAttribute("aria-pressed", "true");
+  // Probe edge midpoints inside the rounded corners in both layouts.
+  for (const width of ["390px", "294px"]) {
+    await fields.evaluate((el, width) => { el.style.width = width; }, width);
+    await grid.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const headers = grid.getByRole("columnheader");
+    for (const [index, day] of (await days.all()).entries()) {
+      const box = await day.boundingBox();
+      const heading = await headers.nth(index).boundingBox();
+      expect(box.height).toBe(44);
+      expect(Math.floor(box.width)).toBe(width === "390px" ? 44 : 30);
+      for (const x of [Math.ceil(box.x + 1), Math.floor(box.x + box.width - 1)]) {
+        await page.touchscreen.tap(x, box.y + box.height / 2);
+        await expect(day).toHaveAttribute("aria-selected", "true");
+      }
+      expect(Math.abs(heading.x + heading.width / 2 - box.x - box.width / 2)).toBeLessThan(1);
+    }
+    expect(await grid.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await fields.evaluate((el) => el.style.removeProperty("width"));
+  const select = fields.getByRole("combobox");
+  await expect(select).toHaveCSS("height", "44px");
+  await days.last().press("Home");
+  await expect(days.first()).toBeFocused();
+  await days.first().press("Home");
+  await select.focus();
+  await select.selectOption("3");
+  await expect(days.nth(2)).toHaveAttribute("tabindex", "0");
+  await expect(select).toBeFocused();
+  await days.nth(2).press("ArrowLeft");
+  await expect(days.nth(1)).toBeFocused();
+  const dots = fields.getByRole("region", { name: "Steps" }).getByRole("button");
+  await expect(dots.last()).toHaveAttribute("aria-current", "true");
+  await dots.first().tap();
+  await expect(dots.first()).toHaveAttribute("aria-current", "true");
+  await expect(dots.first()).toHaveCSS("width", "8px");
+  for (const group of await fields.getByRole("radiogroup").all()) {
+    const disabled = group.getByRole("radio", { name: "Disabled" });
+    await expect(disabled).toBeDisabled();
+    expect((await disabled.evaluate(hitGrid)).misses).toEqual([]);
+    const horizontal = await group.getAttribute("aria-orientation") === "horizontal";
+    await group.getByRole("radio", { name: "First" }).press(horizontal ? "ArrowRight" : "ArrowDown");
+    await expect(group.getByRole("radio", { name: "Last" })).toBeChecked();
+  }
   await page.locator("#touch").click();
+  await expect(fields.getByRole("radiogroup").first()).toHaveCSS("gap", "8px");
+  await expect(dots.first()).toHaveCSS("margin", "0px");
+  expect(await sizes()).toEqual(comfortable);
+  expect(await short.evaluateAll((items) => items.map((el) => getComputedStyle(el, "::after").content)))
+    .toEqual(comfortable.map(() => "none"));
   await expect.poll(heights).toEqual([32, 40, 28, 32, 40]);
 }
 
@@ -288,6 +406,7 @@ async function verify(browser, config) {
     await page.addInitScript(trackRotation);
     await page.goto(server.url);
     await page.addStyleTag({ content: await compilePreviewCss() });
+    await checkJoin(page);
     await checkTouch(page);
     await checkColor(page);
     await checkRotation(page);

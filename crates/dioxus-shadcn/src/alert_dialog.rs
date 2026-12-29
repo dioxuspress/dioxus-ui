@@ -34,24 +34,31 @@ impl AlertDialogActionVariant {
   }
 }
 
+const ALERT_DIALOG_MOTION_CLASS: &str = "transition-[opacity,display] transition-discrete duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none starting:opacity-0 data-[state=closed]:opacity-0 data-[state=closed]:duration-[var(--dxui-duration-fast,135ms)] data-[state=closed]:pointer-events-none";
 const ALERT_DIALOG_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-50 bg-black/50";
-const ALERT_DIALOG_CONTENT_BASE_CLASS: &str = "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-md border border-border bg-background p-6 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const ALERT_DIALOG_CONTENT_BASE_CLASS: &str = "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-background p-6 shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const ALERT_DIALOG_HEADER_BASE_CLASS: &str = "flex flex-col gap-2 text-center sm:text-left";
 const ALERT_DIALOG_FOOTER_BASE_CLASS: &str =
   "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end";
 const ALERT_DIALOG_TITLE_BASE_CLASS: &str = "text-lg font-semibold leading-none text-foreground";
 const ALERT_DIALOG_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
-const ALERT_DIALOG_ACTION_BASE_CLASS: &str = "inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const ALERT_DIALOG_CANCEL_BASE_CLASS: &str = "inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const ALERT_DIALOG_ACTION_BASE_CLASS: &str = "inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors duration-[var(--dxui-duration-fast,135ms)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const ALERT_DIALOG_CANCEL_BASE_CLASS: &str = "inline-flex h-10 items-center justify-center rounded-md border border-border bg-background px-4 text-sm font-medium transition-colors duration-[var(--dxui-duration-fast,135ms)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the overlay: the dimmed full-screen backdrop, then `class` merged over it.
 pub fn alert_dialog_overlay_class(class: &str) -> String {
-  merge_classes(classes([Some(ALERT_DIALOG_OVERLAY_BASE_CLASS)]), class)
+  merge_classes(
+    classes([Some(ALERT_DIALOG_OVERLAY_BASE_CLASS), Some(ALERT_DIALOG_MOTION_CLASS)]),
+    class,
+  )
 }
 
 /// Classes for the content: the centered panel, then `class` merged over it.
 pub fn alert_dialog_content_class(class: &str) -> String {
-  merge_classes(classes([Some(ALERT_DIALOG_CONTENT_BASE_CLASS)]), class)
+  merge_classes(
+    classes([Some(ALERT_DIALOG_CONTENT_BASE_CLASS), Some(ALERT_DIALOG_MOTION_CLASS)]),
+    class,
+  )
 }
 
 fn alert_dialog_header_class(class: &str) -> String {
@@ -127,6 +134,7 @@ pub fn AlertDialogOverlay(#[props(default)] class: String) -> Element {
     div {
       class,
       hidden: !open,
+      inert: (!open).then_some("true"),
       "data-state": if open { "open" } else { "closed" },
     }
   }
@@ -162,13 +170,15 @@ pub fn AlertDialogContent(
       "aria-labelledby": labelledby,
       "aria-describedby": describedby,
       hidden: !open,
+      inert: (!open).then_some("true"),
+      "aria-hidden": (!open).then_some("true"),
       tabindex: "-1",
       "aria-modal": "true",
       "data-state": if open { "open" } else { "closed" },
       "data-dxui-focus-scope": focus_scope,
       onkeydown: move |event| {
         // An overlay opened inside, such as a popover, takes its Escape first.
-        if event.key() == Key::Escape && dismiss.escape_key && root.is_open() && layer.is_top() {
+        if event.key() == Key::Escape && !event.is_composing() && dismiss.escape_key && root.is_open() && layer.is_top() {
           root.set_open.call(false);
         }
       },
@@ -333,10 +343,8 @@ mod tests {
   fn alert_dialog_content_class_appends_user_class() {
     let actual = alert_dialog_content_class("max-w-md");
 
-    assert_eq!(
-      actual,
-      "fixed left-1/2 top-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 rounded-md border border-border bg-background p-6 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-w-md"
-    );
+    assert!(actual.contains(ALERT_DIALOG_MOTION_CLASS));
+    assert!(!actual.contains("max-w-lg"));
     assert!(actual.ends_with("max-w-md"));
   }
 

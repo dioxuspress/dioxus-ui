@@ -519,7 +519,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Bottom drawer" => "底部滑出抽屉",
     "Actions menu" => "操作菜单",
     "View options" => "视图选项",
-    "Profile card" => "个人资料悬浮卡",
+    "Profile card" => "项目资料卡",
     "Editor menus" => "编辑器菜单栏",
     "Form in a popover" => "弹出气泡表单",
     "Sides" => "四侧滑出方向",

@@ -13,6 +13,12 @@ cargo test --workspace --all-features
 
 These commands should stay fast enough for regular development.
 
+When worktrees share a Cargo target directory, check the site in the
+second tree with `cargo check -p dioxus-ui-site -vv`. The cached build
+script must read the active tree's registry and translations. Keep its
+watched paths relative to the package directory. A path captured when
+compiling the script can point at a worktree that has since been removed.
+
 ## Source-Copy Gate
 
 Run after changes to CLI, registry, templates, or component dependencies:
@@ -95,7 +101,9 @@ Toggle a delivery option, cancel a save, then confirm and reset another
 edit. Check the summary, status, keyboard focus and narrow layout.
 The check exercises the six raised components, including class overrides,
 disabled and busy actions, pressed depth, the invalid ring, preset text
-contrast and Switch thumb contrast. `npm run verify:scoped-css` compares
+contrast and Switch thumb contrast. The [Switch checks](rfcs/0135-switch.md)
+cover both plain and raised controls, keyboard focus in forced colors
+and thumb alignment at double text. `npm run verify:scoped-css` compares
 the default, raised and legacy stylesheet paths and checks that a Button
 build omits the Dialog shadow.
 
@@ -117,8 +125,9 @@ duration, missing discrete transitions and route disposal. Use
 `npm run verify:fullstack-hydration` to check the same closed state on
 the server and after hydration. The native preview exercises focus return,
 scroll release, reopening and the local motion preference.
-The `/effects` route checks pointer, keyboard and touch activation under
-Hover3D, a controlled timer, Swap, Carousel, Aura, 13 running animations
+The `/effects` route checks all nine Hover3D zones, exit, cancellation,
+motion preferences, shine and pointer, keyboard and touch activation of
+the child. It also checks a controlled timer, Swap, Carousel, Aura, 13 running animations
 and cancellation on navigation. Pair it with `npm run verify:controls` for
 the TextRotate interval and listener checks in both delivery modes.
 Run `npm run verify:site -- --csp` for the [Fade recipe](rfcs/0090-motion-and-lifecycle.md#fade-decision).
@@ -134,10 +143,24 @@ listeners during repeated mount and unmount, simultaneous instances, prop
 changes, hover, simulated visibility changes and motion preferences.
 ColorPicker checks controlled typing, paste, resets, invalid drafts, both
 clear policies, preset clicks, native input and change events, and commit
-counts across Enter and blur.
+counts across Enter and blur. With composing keys, the short hex
+draft and the trailing decimal point must survive. At double text
+in a 206 px grid, check the row and input scroll widths of all
+five field sizes in Comfortable and Touch.
+Join checks the selected button after a press 1 px inside a shared edge,
+the single border and the Tab focus order. It covers vertical groups and
+both horizontal text directions.
 Touch checks sample the center, four edge midpoints and four corners of a
-44 px target inset by 1 px, then tap each point for both ColorPicker sizes
-and all three NumberInput sizes. Chromium intercepts the native color click
+44 px target inset by 1 px, then tap each point for both ColorPicker sizes,
+all three NumberInput sizes, enabled radios on both axes, short Toggle
+and Toggle Group labels, Toolbar actions and toggles, and adjacent
+Carousel indicators. Toggle covers both variants. Toggle Group and
+Toolbar include a width override. Returning to Comfortable
+restores their original size and removes the extra hit area.
+The last and first dots must select their own
+slides. Disabled radios still have to own their nine points and arrows
+must skip them.
+Chromium intercepts the native color click
 before it opens an OS dialog.
 
 Run `node scripts/controls-verify.mjs --audit-site` for a JSON report of
@@ -189,6 +212,11 @@ copies each dependency section and Rust source, and compares the clipboard
 contents with the displayed text. It replaces the version requirement with
 the local crate path before compiling the five projects. To try another
 example, append its module name after `--clipboard`.
+
+The two languages must have identical manifests, features and source.
+For demos marked `(zh)` only the Chinese Web entry adds `zh: true`.
+Both calls compile in isolation. The Web check runs the last recipe
+copied, so it exercises the Chinese controls in Dialog and DataTable.
 
 Use `npm run verify:example-installs -- --copy` for the source path.
 It builds the local CLI and runs `dxui init` and `dxui add` in a separate
@@ -639,8 +667,11 @@ Tabs trigger and panel id links; and a real Accordion: toggle reporting, Up
 and Down trigger movement with every trigger a Tab stop, and trigger and
 region id links; Tooltip hover delay, content hover, keyboard focus
 opening, press closing, and `aria-describedby`; and Hover Card open and close
-delays, card hover and focus, and presses that keep it open; and Command
-highlight movement, query resets, and choosing from the input; and Left and
+delays, custom link placement, card hover and focus, Escape from
+a nested link, a single close request on Tab or scripted focus
+transfer and presses that keep it open; and Command
+click focus, caret placement, highlight movement, query resets, and
+choosing from the input; and Left and
 Right swapped under `dir="rtl"` in Tabs, Radio Group, Toggle Group, Menubar,
 and Navigation Menu; and vertical, manually activated Tabs; and Combobox and
 Command result status regions; and labelled Switch and Checkbox toggling by
@@ -648,7 +679,11 @@ click, Space, and label; and Button, Toggle, Input, and Textarea events and
 passed attributes; and Slider keys, clamping, pointer press and drag, and
 disabled guards; and Collapsible toggling and Native Select choices; and
 Input OTP typing, filtering, and Backspace after a rejected character; and
-Pagination page changes and disabled anchors; and Carousel slide changes and
+Tags Input comma paste, duplicate suppression, composing Backspace
+and Enter, provisional commas and both orders of the last input and
+composition end ([RFC 0132](rfcs/0132-tags-input.md)), plus
+Pagination keyboard focus in normal and forced colors, page changes
+and disabled anchors ([RFC 0133](rfcs/0133-pagination.md)), Carousel slide changes and
 arrow keys; and Resizable handle keys and drags; and Sidebar toggles and
 items; and Radio Group, Progress, Select, and Combobox names; and dialog names
 and page-wide id references; and tab list, toggle group, menu bar, navigation,
@@ -731,12 +766,427 @@ skip link, the current page in both catalogs, and mobile theme, language
 and Copy actions. On the home page it toggles a preference, cancels,
 confirms and resets by keyboard and touch in both languages. It checks
 the five dependencies and imports for each install mode and verifies
-that Browse and the header reach the catalog. It visits all 117 routes through client navigation at
+that Browse and the header reach the catalog. In the theme guide it
+compares all local palettes with the reference swatches, switches density
+and finish, then checks that the header selection and form draft survive.
+It compares the clipboard with the displayed command and Rust code in
+both install modes. The full Pages artifact check also measures text
+contrast and runs axe-core on the form under every local preset.
+It visits all 117 routes through client navigation at
 320 and 375 px in both languages and checks for page overflow and Copy
 buttons overlapping code. The code itself can scroll horizontally.
+Check the DxCraft destination in the mobile sheet and header. Use
+the 56 em container breakpoint from PR 43 for the external link and
+72 em for the visible theme label. Keep the arrow with its label.
+At 768, 896, 1024 and 1152 px check that the theme selector and
+language control fit in both languages.
+Include `--webkit-search` for the WebKit header check.
+
+On Checkbox, RadioGroup and Switch pages the navigation check selects
+Touch at 320 px. It probes nine points on every target in both languages,
+including disabled controls, and checks that each target fits inside
+the example without relying on the site's padding. It clicks the lower
+edge of adjacent rows and verifies mixed state, selection, keyboard
+focus and settings counts across language changes. For Switch, repeat
+the hit checks at double text in both directions and check that labels
+and descriptions fit. With `--webkit-search`, tap the upper edge
+of the disabled Airplane mode switch in WebKit. Focus mode must
+remain off. Run
+`npm run verify:example-installs -- --run switch_basic switch_settings`
+and repeat with `--copy`.
+
+On Carousel, the same check probes all seven indicator targets and
+clicks their centers. It follows both arrow axes, checks the visible
+slide, buttons at the ends, looping status and translated names, then
+returns to Compact. For standalone Touch installs, run
+`npm run verify:example-installs -- --run carousel_basic carousel_vertical`
+and repeat with `--copy`.
+
+On Join, use 320 px and double root text size in Chromium and WebKit.
+Check the field seams and four equal page targets in both directions.
+Change density and language after entering a draft, moving to page two
+and filtering the second list. Check the page boundary, keyboard order
+and focus after Clear. Tab from the search field and check the
+foreground ring, gap and stacking order. In Chromium, emulate
+forced colors and check for a solid 2 px outline. For both standalone
+examples check the RTL corners at desktop width and the full field
+above its action at 320 px. On Button Group check the keyboard
+ring above adjacent items and the forced colors outline. At 320 px
+double the root text size and check both languages, three visible
+alignment icons, accessible names, RTL seams and nine hit points
+per icon. Undo, redo and start a new history branch. Run
+`npm run verify:example-installs -- --run join_items join_vertical button_group_basic`
+and repeat with `--copy` for the three standalone Touch examples.
+
+On Button the navigation check activates all eight variants, compares
+the Rust size and icon count across language changes and checks the
+icon layout at 150% and 200% root font size with extra letter spacing
+at 200%. It reads the downloaded file and changes language during a
+save with reduced motion enabled.
+Hover Primary, Secondary and Destructive in Abyss and Soft in Valentine.
+Wait for color transitions to settle before checking the text. Check
+the inner edge and the outline in Chromium forced colors. See
+[RFC 0131](rfcs/0131-buttons.md) for the complete theme sweep.
+Run `npm run verify:example-installs -- --run button_variants button_sizes button_icons`
+and repeat with `--copy` to exercise the Chinese Touch entries and
+their manifests under strict CSP.
+
+On Tags Input, add short and unbroken values at 320 px, choose
+Touch and double the root text size. Check label, description,
+placeholder, remove names, singular and plural counts and retention
+of the draft. Check nine points on each remove button in English
+and again in Chinese with RTL layout. Delete to an empty list.
+Run `npm run verify:example-installs -- --run tags_input_topics`
+and repeat with `--copy` to check both Touch recipes under strict CSP.
+
+On Pagination, press Enter on page 5 before the leading gap
+appears. The same number must keep focus. At 320 px, check three
+columns, nine points on each enabled Touch button, the pressed
+page size and the last partial result page. Repeat with double
+text and switch languages while on the second page of 25 results
+per page. See [RFC 0133](rfcs/0133-pagination.md).
+Run `npm run verify:example-installs -- --run pagination_basic pagination_summary`
+and repeat with `--copy` for both standalone recipes.
+
+On Separator, check the horizontal rule and two decorative vertical
+lines in Chromium forced colors. At 320 px double the text, switch to
+Chinese, increase letter spacing and check alignment in RTL. See
+[RFC 0134](rfcs/0134-separator.md). Run
+`npm run verify:example-installs -- --run separator_basic` and repeat
+with `--copy` for the standalone bilingual recipe.
+
+On Toggle, compare visible and accessible names, activate Bold and
+Italic independently and clear all three sizes across language changes.
+Run `npm run verify:example-installs -- --run toggle_basic toggle_sizes`
+and repeat with `--copy` to check the Touch recipes.
+
+On Toggle Group, check wrapping with larger fonts, focus without
+selection, disabled items and clearing both groups. Switch languages
+with multiple styles and again with no selection.
+Run `npm run verify:example-installs -- --run toggle_group_single toggle_group_formatting`
+and repeat with `--copy` to check the Touch entries and keyboard actions.
+
+On Theme Controller, choose a preset in the header, move focus in the
+picker and apply a scheme. Switch languages and reload the page. Check
+that only one controller is mounted and that System remains selectable.
+Run `npm run verify:example-installs -- --run theme_controller_picker`
+and repeat with `--copy` to test storage without the site's context.
+
+On Toolbar, undo a grid change and redo it using only the keyboard.
+Change the snap position and scale, switch languages and undo twice.
+Check the drawing, focus at both ends of the history, and that a new
+change clears Redo. Check that larger text keeps the Touch area inside
+each button. Run `npm run verify:example-installs -- --run toolbar_workbench`
+and repeat with `--copy` for the two standalone entries.
+
+On Command, click or tap the input, filter in both languages and switch
+languages with a query and selection. Open the install palette. Check
+composition, Escape, focus return, a fresh query on reopen and a 320 px
+square viewport with 200% text. Deny clipboard writes, compare the
+manual fallback with the selected command and restore permission.
+Check both empty lists and empty site search with axe.
+Run `npm run verify:example-installs -- --run command_palette command_dialog`
+and repeat with `--copy`. Both check the selected Touch recipe, real
+input focus and the full example's `dxui add` command under strict CSP.
+
+On Select and Native Select, change languages with three programming
+languages, a fruit and a city selected. Clear every language and check
+the empty trigger. In Menu, collapse a group after choosing Dialog.
+Check its command across language changes. Use Shift+Tab with 200%
+text to check that focus clears the sticky header.
+Run `npm run verify:example-installs -- --run select_basic select_multiple native_select_basic menu_docs`
+and repeat with `--copy`.
+
+For Combobox, switch languages after choosing a model and entering
+`missing`. Reopen the search, check the empty hint and result counts,
+choose Yew by keyboard and switch back. Check the open empty state
+with axe. Run `npm run verify:example-installs -- --run combobox_search combobox_groups`
+and repeat with `--copy`.
+
+In Dropdown, pin a project, share it with the team and switch languages.
+Remove and restore it. Check the disabled actions and the restored
+settings. Verify that Ctrl+/ toggles the status bar only inside View
+and that the minimap and panel placement survive a language switch.
+Run `npm run verify:example-installs -- --run dropdown_actions dropdown_options`
+and repeat with `--copy`.
+
+In Menubar, create an empty note and add a line. Hide line numbers
+with Ctrl+/. Open Orbit by keyboard, choose Grid and switch languages.
+Check the note, disabled items, radio selection and visible files.
+Reset the workspace. Run
+`npm run verify:example-installs -- --run menubar_editor menubar_submenu`
+and repeat with `--copy`.
+
+In Context Menu, duplicate and star the file, change the light
+and zoom the landscape. Switch languages and delete the copy.
+Check keyboard and button activation, a second press, the right
+mouse button, nested focus and text wrapping at 200%. Repeat the
+press near the bottom edge by mouse in Chromium and touch in WebKit.
+Verify the menu stays closed and the file has no copy. Run
+`npm run verify:example-installs -- --run context_menu_basic context_menu_submenu`
+and repeat with `--copy`.
+
+For month grids, run `npm run verify:site -- --webkit-search`.
+At 320 px, check both Calendar examples and open all three date
+dialogs in both languages. At 100% show the entire week and keep
+Touch triggers at least 44 px tall. At 200% fit seven days inside
+each dialog, let the meeting time wrap on its trigger and
+check text ranges for collisions, align weekdays with dates and
+keep the entire focused button visible on entry, End, three Left
+presses and Home. Close each popup with Escape and verify focus
+returns to its opener. Sample the document width on animation
+frames from opening until focus enters the dialog, including
+the frame before the anchor coordinates arrive.
+
+For CalendarWheel, DateTimeWheel and TimePicker, run
+`npm run verify:site -- --navigation --webkit-search`. Measure the
+selected row against its highlight in all eleven columns at normal
+and double text size, then with custom spacing and column height.
+Repeat with Home, End and ArrowDown and check both motion opt-outs.
+At 320 px measure the selected digits inside each column at 100%,
+150% and 200% in both languages. Confirm each date stays on one
+line, each time stays on one line and the page fits. Center the
+year wheel at double text and press ArrowDown in Default and Touch.
+Check that replacing the month keeps the wheel under the pointer.
+Test release after dragging, the last day in a month and leap day
+changes. Run
+`npm run verify:example-installs -- --run calendar_month calendar_wheel date_picker_basic date_picker_input date_time_picker_calendar date_time_picker_wheel`
+and repeat with `--copy`. The wheel examples check width, selected
+text and vertical alignment at double size.
+
+On Card, run `npm run verify:site -- --navigation --webkit-search`.
+At a 768 px viewport, test side cards with 201, 383, 384 and 548 px
+inside the border. Check both writing directions and body overflow.
+Test Primary and composite ImageFull over black and white with each
+theme. The ordinary page contrast scan cannot see a sibling scrim.
+Hover the filled actions in Autumn, Abyss and Winter. Verify that
+the label gains an underline and the background stays opaque.
+At 320 px and 200% text, use Tab to reach Save. Reject a blank
+name, trim a saved one and restore it after editing. Select a
+dashed card and save a print. Switch density and language before
+checking the draft, pressed states, count and Touch targets. Run
+`npm run verify:example-installs -- --run card_basic card_variants card_media`
+and repeat with `--copy`. Check the side media at 768 px and 200%
+text in the standalone app too.
+
+On Timeline, run `npm run verify:site -- --navigation --webkit-search`.
+Check the four list names and the 13 machine-readable dates and
+times across a language change. At 320 px with normal and double
+text, verify dates above descriptions, the marker axis and the ends
+of each line in both directions. At desktop width check both layouts.
+Make a date wrap in one horizontal item and compare marker heights.
+Run
+`npm run verify:example-installs -- --run timeline_release timeline_cards timeline_compact`
+and repeat with `--copy`. Check the event counts, months, widths
+and the extra `badge` feature only for the cards.
+
+On Scroll Area, run `npm run verify:site -- --navigation --webkit-search`.
+At 320 px, Tab into the version list with normal and double text.
+Check the focus indicator, then press Page Down and End. The last
+tag must be visible without moving the page. Switch languages and
+back. Check the heading, accessible name, scroll position and width.
+Return to the first row with Home. In Chromium check the outline
+with forced colors. Run
+`npm run verify:example-installs -- --run scroll_area_tags` and
+repeat with `--copy`. Each app should need only `scroll-area`.
+
+On Hover 3D, run `npm run verify:site -- --navigation --webkit-search`.
+Check the single card and the three presets at 320 px with normal
+and double text. Switch to Chinese and tap the card. Move the mouse
+to the upper left of each card. Check the angle, tilted bounds,
+matching corner radii and reset on exit. Return to desktop width
+and compare all three presets on one row. Run
+`npm run verify:example-installs -- --run hover_3d_card hover_3d_intensity`
+and repeat with `--copy` to check the standalone examples.
+See [Motion](#motion) for the nine zones and both motion preferences.
+
+On Tabs, run `npm run verify:site -- --navigation --webkit-search`.
+At 320 px, check that horizontal lists stay on one row at normal
+text size and wrap at double size. Check each button and list for
+overflow. Follow the indicator to Releases and the focus ring to
+Password. Tab into the panel and change languages. The name and
+password drafts must survive. Billing stays disabled and linked to
+its hidden panel. Check the corners of a short Touch label and the
+line breaks in a long word. Run
+`npm run verify:example-installs -- --run tabs_account tabs_vertical tabs_underline`
+and repeat with `--copy` to exercise the three standalone recipes.
+
+On Stat, run `npm run verify:site -- --navigation --webkit-search`.
+At 320 px check both languages and text sizes. Arrow through both
+horizontal groups, wait for each item to snap into view and check
+that the vertical group fits. Each value should stay on one line.
+Tab through the actions and back before using the pointer. Verify
+the focus ring fits inside the list. Check the three Touch targets
+and tap to simulate and undo a payout.
+Add credits, open Usage, simulate a payout and switch to Chinese
+before undoing it. Run
+`npm run verify:example-installs -- --run stat_revenue stat_vertical stat_actions`
+and repeat with `--copy`, adding `dashboard` to the copy run.
+
+On Color Picker and Number Input, run
+`npm run verify:site -- --navigation --webkit-search`. At 320 px,
+check row bounds and the full input value at normal and double
+text sizes. Tap presets and steppers. Keep the Chinese weight unit
+on one line. Compare short hex previews with applied colors, retain
+an invalid draft across a language change and commit valid input on
+blur. Check the four button names, composition, keyboard bounds,
+decimal steps and the cart total. Run
+`npm run verify:example-installs -- --run color_picker_swatches number_input_cart`
+and repeat with `--copy`. The published 0.11.0 picker still uses
+"Preset colors" for the group name in both languages.
+
+On Chart, run `npm run verify:site -- --navigation --webkit-search`.
+Check all three SVG names, months, units and the ten grouped values
+against the keyboard selection. Switch languages with May selected.
+At 320 px and both text sizes, tap a month and check that numbers
+stay on one line, the total clears the donut and no reading covers
+the bars. At double size, add 0.12em of letter spacing to the
+tables. Allow long names to wrap. Confirm the six months and dollar
+amounts in Dashboard.
+Run
+`npm run verify:example-installs -- --run chart_revenue chart_traffic chart_bar`
+and repeat with `--copy`, adding `dashboard` to the copy run.
+
+On Steps, run `npm run verify:site -- --webkit-search`. Check all
+three previews at 320 px with normal and double text, English and
+Chinese, LTR and RTL. Measure the numbers, stage names, hit areas
+and both preview and page widths. Use Enter and Space to reach
+each boundary. Check focus, completion text and the current step
+after changing languages. Run
+`npm run verify:example-installs -- --run steps_checkout steps_descriptions steps_clickable`
+and repeat with `--copy`. The published 0.11.0 component always
+uses English for its hidden completion text.
+
+On Skeleton, check that all 35 shapes stay visible and separate
+at 320 px, including at 200% text size and in RTL. Check a normal
+pulse and both the reduced motion and local motion opt-outs with
+`npm run verify:site -- --webkit-search`. Show the profile, switch
+languages and return to loading. Check status text, keyboard focus,
+the busy state and the height of the profile. Run
+`npm run verify:example-installs -- --run skeleton_card skeleton_list skeleton_table`
+and repeat with `--copy`. For 0.11.0, run the same clipboard samples
+with the published CLI and crate. Check both motion opt-outs again.
+On a muted background, check the fill at the faintest point of the
+pulse. See the [theme comparison](rfcs/0118-skeleton.md#muted-surfaces)
+for the full set of surfaces and the 0.11.0 class override.
+
+In Tree, expand all, select tree.rs with Space and switch languages.
+Check the selected file path and both bulk actions. Keep the file
+name together when it fits on the next line. Collapse all, reopen
+and check the selected Tab stop. Repeat the layout check at double
+text size. Run `npm run verify:example-installs -- --run tree_files`
+and repeat with `--copy`.
+
+In Rating, change both scores, switch density and language, then
+change just the service score. Verify translated radio names,
+the two rows of five at 320 px in Touch and the static average.
+Run `npm run verify:example-installs -- --run rating_review` and
+repeat with `--copy`.
+
+In Breadcrumb, check the six absolute destinations and three
+navigation names. Switch languages and check for a single current
+page per trail. Test the nine points of each 44 px hit area and
+check that each separator stays with a label at 200% text.
+Run `npm run verify:example-installs -- --run breadcrumb_basic breadcrumb_custom`
+and repeat with `--copy`.
+
+In Tooltip, read the copied guide URL, deny write permission,
+verify the read-only fallback and retry. Toggle the right border.
+Try B, I, U and M within the formatting group and B outside it.
+Check language changes, composition, repeat and modifiers.
+Run `npm run verify:example-installs -- --run tooltip_basic tooltip_sides tooltip_shortcut`
+and repeat with `--copy`.
+In Hover Card, compare the floating description with Project
+details. Keep the native disclosure open while switching languages.
+Check both touch targets and the link destination.
+In Popover, halve the column width and measure the guide. Try
+empty, fractional, nonnumeric and out-of-range input. Check both
+limits and the last valid width after Escape. Check every filter's
+Touch area and verify that only Apply changes the list. Switch
+languages with one row visible. Reset and Apply must show all three.
+Run `npm run verify:example-installs -- --run popover_basic popover_filter`
+and repeat with `--copy`.
 
 Add `--webkit-search` to `--navigation` to repeat search in Playwright
-WebKit. The default Chromium run covers Ctrl/Cmd+K, arrow keys, Escape
+WebKit. Both browsers open Select by click at 320 × 380 with 200% text
+and Touch. Check trigger focus, axe, disabled item skipping, Home,
+End, selection and reopening without moving the page.
+At the same size, open the grouped Combobox by click and by keyboard.
+Check focus, the last choice, prefix search and Space. Filter the
+frameworks to `y`, clear the text and verify that the highlighted
+option is the only element with its ID. Check composition keys,
+native text editing and alignment after filtering. Tab out, confirm
+that all five header controls fit and switch languages twice with
+200% text. Check the full page width in both languages.
+On Dropdown, open View at 320 × 380 in RTL with Touch and 200% text.
+Check the mark, label, shortcut and both ends of the list. Open Share
+with a long unbroken option. Check both panel edges and focus return
+after ArrowLeft and Escape.
+Hover Share before pressing ArrowRight and ArrowDown. Escape must
+return to Share. A second click on Actions closes the root menu.
+Check that Shift+Tab from the first item closes the menu on return
+to its trigger.
+On Menubar, check Touch targets at 320 × 380, text up to 200%,
+RTL check marks and a long submenu option. Disable the Tab stop,
+remove its replacement and restore both triggers. Verify a single
+enabled Tab stop and unchanged focus after composition keys.
+Scroll the workspace into view with the mouse parked over the future
+position of Reset or Layout. Open Project immediately with ArrowDown.
+Focus must stay on Open until the mouse moves. Check hover on both
+the menu item and the adjacent trigger.
+On Context Menu, try Shift+F10 during composition, with key code
+229 and with Ctrl held. Each must leave the event untouched. Open
+both panels with Shift+F10 in RTL at 320 × 380 with Touch and 200%
+text. Check the mark inset, a long submenu filename, ArrowLeft
+and focus return after each Escape.
+Open the file menu from the button and right-click the file at two
+points within the same focusable tab panel. Check both coordinates,
+retained focus, zero `hidden` changes and ordinary click dismissal.
+On Popover, focus a field, send composition and key code 229 events,
+then press Escape. Check trigger focus. Enlarge text to 200% with
+the panel open in RTL. Keep its edges visible and its last control
+reachable at 320 × 380. Moving to the density controls must dismiss
+the panel and leave focus on the new control.
+Use Space on Paused and click Reset. The panel must stay open with
+no checked statuses. Escape returns to the trigger. Repeat with
+Apply by mouse in Chromium and by touch in WebKit. Check all three
+rows. Focusing the surrounding tab panel directly or clicking the
+page background still closes the filter without refocusing its button.
+On Breadcrumb, replace a link and then the current page with an
+80-character word at 320 px. Both labels must fit the list and the
+document without horizontal scrolling.
+At 320 px and 200% root text size, check the entire Breadcrumb page
+and the heading of each component in English and Chinese.
+On Rating, check nine points on each Touch star at 320 px with normal
+and double text sizes. Tap the bottom end of the fifth service star
+and press ArrowDown. The sixth star must be checked and focused,
+with six stars filled and the quality score unchanged. Check the
+ring on six, move it to five with ArrowUp and blur the input.
+Neither label should still have a ring.
+On Tree, dispatch composing key events including key code 229.
+Check the enabled Tab stop, a disabled parent, prefix search, RTL
+branch keys and arrow orientation. Test nine points on Touch rows
+and chevrons at 320 px, open a branch by tapping the chevron corner
+and select a child with an 80-character name.
+On Tooltip, tap an unfocused border button. Its first tap must
+toggle the border and leave the tooltip closed. Then focus all
+four sides at 320 × 380 and 200% text.
+Check the reported side and the gap to the trigger. Replace each
+description with a long word, check the vertical fallback and try
+cancelled Escape, composition, normal Escape and immediate blur.
+Tab onto a scrolling tooltip or the next button, then use Escape.
+Focus must end on the corresponding trigger. Open File actions and
+dispatch an outside press before the first placement. Check that it
+closes and that a new right click still moves an open menu.
+The runtime fixture checks a custom ID and an existing description
+across hover, keyboard activation and dismissal.
+On Hover Card, move the mouse off a focused link and wait past the
+close delay. Check cancelled Escape and composition. At 320 × 380
+in RTL with 200% text, the long description must wrap inside the
+viewport while the link stays reachable. Escape keeps link focus.
+Both browsers check the menu, search, theme and language
+controls at 640 and 1024 px with 200% CSS zoom. The default Chromium
+run covers Ctrl/Cmd+K, arrow keys, Escape
 and focus return, editing, synthetic IME keys, a touch selection of a
 Chinese block and a component slug. It verifies that theme, language and
 install mode survive these transitions.
@@ -747,6 +1197,36 @@ the matching entry point and follows the reference links. It also checks
 an initial `#api` fragment and 200% CSS zoom at 640 px. The two
 `verify:example-installs -- --run` modes now select Touch for `dialog_form`
 and require the standalone trigger to respect the selected minimum height.
+Focus Save during the opening frame and press Enter after initial focus
+settles. Check that Save keeps focus until activation and focus returns
+to the trigger. The site exercises the same timing on Cancel in the
+Alert Dialog transfer form.
+
+The navigation check exercises all nine Dialog, AlertDialog, Drawer and
+Sheet demos. At 320 px it checks labels, focus, draft retention, action
+results, typed confirmation, goal cancellation and filter counts across
+language changes. The rename form also closes before the first focus
+frame. Verify that focus returns to the opener unless it was explicitly
+moved outside the panel. Both standalone installation modes repeat the
+early close and check that no scroll lock remains.
+
+On DataTable it checks sort, selection, a filter with no results, page
+boundaries, hidden columns and view changes. The Table check verifies
+localized captions, distinct member buttons and access to the last
+column. It checks the release, invoice and member tables at 320 px
+before any manual scroll. The Empty check exercises all three actions
+and verifies focus after each reset. To check the isolated installs, run
+
+```bash
+demos=(
+  dialog_form dialog_scrollable dialog_share alert_dialog_confirm alert_dialog_input
+  drawer_basic drawer_actions sheet_side sheet_filter
+  data_table_users data_table_states table_invoices table_striped table_status
+  empty_projects empty_search empty_permission
+)
+npm run verify:example-installs -- --clipboard "${demos[@]}"
+npm run verify:example-installs -- --copy --clipboard "${demos[@]}"
+```
 
 Run `npm run verify:site-pages -- "$SITE_DIR"` on the actual Pages
 directory after `npm run site:pages -- "$SITE_DIR"`. Use the output path
@@ -930,9 +1410,11 @@ npm run verify:site -- --pr
 The site check needs `dx` 0.7.12, the `wasm32-unknown-unknown` target and
 Playwright Chromium (`npx playwright install --with-deps chromium` on
 Linux). It runs the strict CSP and clipboard checks, search, home, Dialog
-and both languages at 320 and 375 px across the catalog. For the more
-expensive light and dark audits, example tabs and reference checks, the
-PR sample covers home, Dialog, Data Table and the Dashboard block.
+and both languages at 320 and 375 px across the catalog. It also checks
+the [gallery](rfcs/0092-site-showcase.md), draft retention across theme
+changes, one shared install choice and the Dialog trigger at 320 × 568.
+The PR sample runs the more expensive light and dark audits, example tabs
+and reference checks on home, Dialog, Data Table and the Dashboard block.
 
 On pushes to `main`, `.github/workflows/ci.yml` runs the full local
 release aggregate.

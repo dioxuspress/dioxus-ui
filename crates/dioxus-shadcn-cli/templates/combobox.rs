@@ -7,19 +7,28 @@ use super::element_id::next_element_id;
 use super::listbox::{ListboxMode, use_listbox};
 pub use super::overlay::{DismissBehavior, OverlayAlign, OverlaySide, PopoverPrimitiveConfig};
 use super::root_state::{Controllable, use_controllable, use_root_context};
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
 
-const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
-const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 max-h-96 min-w-[max(8rem,var(--dxui-anchor-width,0px))] overflow-hidden rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md";
-const COMBOBOX_LIST_BASE_CLASS: &str = "max-h-80 overflow-y-auto overflow-x-hidden";
-const COMBOBOX_EMPTY_BASE_CLASS: &str = "py-6 text-center text-sm text-muted-foreground";
+const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,transparent)] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 flex max-h-[min(24rem,calc(100dvh-16px),var(--dxui-available-height,100dvh))] min-w-[min(calc(100vw-16px),max(8rem,var(--dxui-anchor-width,0px)))] max-w-[calc(100vw-16px)] flex-col overflow-hidden wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
+const COMBOBOX_LIST_BASE_CLASS: &str = "max-h-80 overflow-y-auto overflow-x-hidden overscroll-contain";
+const COMBOBOX_EMPTY_BASE_CLASS: &str = "overflow-y-auto py-6 text-center text-sm text-muted-foreground";
 const COMBOBOX_STATUS_BASE_CLASS: &str = "sr-only";
 const COMBOBOX_GROUP_BASE_CLASS: &str = "overflow-hidden p-1 text-foreground";
 const COMBOBOX_VALUE_BASE_CLASS: &str = "truncate";
 const COMBOBOX_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none data-[active=true]:bg-accent data-[active=true]:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 pe-8 after:absolute after:end-2 after:size-4 after:bg-current after:[mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%208.5l3%203%206-7%27/%3E%3C/svg%3E)_center/contain_no-repeat]";
+
+fn combobox_density(density: UiDensity) -> &'static str {
+  match density {
+    UiDensity::Compact => {
+      "h-[var(--dxui-compact-height,calc(var(--spacing)*10))] py-[var(--dxui-compact-inset,calc(var(--spacing)*2))]"
+    }
+    other => density_control_class(other),
+  }
+}
 
 /// Classes for the trigger: base classes, a destructive border and ring when
 /// `invalid`, then `class` merged over them.
@@ -27,7 +36,7 @@ pub fn combobox_trigger_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
   };
 
   merge_classes(classes([Some(COMBOBOX_TRIGGER_BASE_CLASS), Some(invalid_class)]), class)
@@ -147,7 +156,7 @@ pub fn Combobox(
   rsx! { {children} }
 }
 
-/// A button that toggles the list. Without a `ComboboxInput` it is the
+/// A button that toggles the list. Up and Down open it. Without a `ComboboxInput` it is the
 /// combobox element and takes the root's `id`.
 #[component]
 pub fn ComboboxTrigger(
@@ -159,7 +168,7 @@ pub fn ComboboxTrigger(
   children: Element,
 ) -> Element {
   let context = use_combobox("ComboboxTrigger");
-  let class = combobox_trigger_class(invalid, &with_density(density_control_class(use_density()), &class));
+  let class = combobox_trigger_class(invalid, &with_density(combobox_density(use_density()), &class));
   let open = context.open.get();
   let set_open = context.set_open;
   // A trigger may sit in a combobox without a list, so it names the list
@@ -179,6 +188,12 @@ pub fn ComboboxTrigger(
       "aria-expanded": open.to_string(),
       "aria-invalid": invalid.to_string(),
       "data-state": if open { "open" } else { "closed" },
+      onkeydown: move |event| {
+        if !open && !event.is_composing() && matches!(event.key(), Key::ArrowDown | Key::ArrowUp) {
+          event.prevent_default();
+          set_open.call(true);
+        }
+      },
       onclick: move |event| {
         set_open.call(!open);
         if let Some(handler) = onclick {
@@ -210,7 +225,7 @@ pub fn ComboboxInput(
   #[props(extends = GlobalAttributes, extends = input)] attributes: Vec<Attribute>,
 ) -> Element {
   let context = use_combobox("ComboboxInput");
-  let class = combobox_input_class(&with_density(density_control_class(use_density()), &class));
+  let class = combobox_input_class(&with_density(combobox_density(use_density()), &class));
   let open = context.open.get();
   let set_open = context.set_open;
   let choose = context.choice.choose;
@@ -243,10 +258,10 @@ pub fn ComboboxInput(
         }
       },
       onkeydown: move |event: KeyboardEvent| {
-        if !open && event.key() == Key::ArrowDown {
+        if !open && !event.is_composing() && event.key() == Key::ArrowDown {
           event.prevent_default();
           set_open.call(true);
-        } else if !open && allow_custom && event.key() == Key::Enter {
+        } else if !open && !event.is_composing() && allow_custom && event.key() == Key::Enter {
           let trimmed = current_value.trim();
           if !trimmed.is_empty() {
             event.prevent_default();
@@ -311,6 +326,7 @@ pub fn ComboboxContent(
       class,
       hidden: !open,
       "data-state": if open { "open" } else { "closed" },
+      "data-dxui-combobox": "",
       "data-dxui-anchored": anchored,
       "data-dxui-listbox": listbox,
       {children}
@@ -327,6 +343,8 @@ pub fn ComboboxList(#[props(default)] class: String, children: Element) -> Eleme
   rsx! {
     div {
       role: "listbox",
+      // A scrollable list can otherwise become a second Tab stop.
+      tabindex: "-1",
       id: context.list_id(),
       class,
       "aria-labelledby": context.input_id,
@@ -336,12 +354,15 @@ pub fn ComboboxList(#[props(default)] class: String, children: Element) -> Eleme
   }
 }
 
+/// Render next to `ComboboxList` inside `ComboboxContent` so only options and
+/// groups appear in the listbox.
 #[component]
 pub fn ComboboxEmpty(#[props(default)] class: String, children: Element) -> Element {
   let class = combobox_empty_class(&class);
 
   rsx! {
     div {
+      tabindex: "-1",
       class,
       {children}
     }

@@ -76,8 +76,8 @@ them, or `default_value` (`default_values`) and `default_open` to start them;
   a closed input opens it, and a click on the trigger toggles it.
 - Content is placed on `side` (default `Bottom`) with `align` (default
   `Start`) and `side_offset` (default `4`), flipping and shifting like
-  Popover. The list is at least as wide as its input, and at least 8rem (see
-  [RFC 0046](../rfcs/0046-listbox-width-follows-trigger.md)).
+  Popover. The list takes at least the larger of its anchor width and
+  8rem when space allows (see [RFC 0046](../rfcs/0046-listbox-width-follows-trigger.md)).
 - Focus stays in the input. No option is highlighted until ArrowDown or
   ArrowUp; the highlighted option gets `data-highlighted` and the input's
   `aria-activedescendant`. Arrows skip disabled options without wrapping, and
@@ -87,6 +87,17 @@ them, or `default_value` (`default_values`) and `default_open` to start them;
   the list.
 - Escape and outside interactions close it per `dismiss` (default
   `DismissBehavior::popover_default()`).
+
+In development builds, ArrowDown and ArrowUp also open a closed
+`ComboboxTrigger`. With the list open, the button supports Home, End,
+prefix search and Space to choose a highlighted option. The text input
+keeps its native editing keys. The popup scrolls above or below the
+field and resizes as results change. Source copies need the matching
+`combobox.rs`, `anchored_overlay.rs` and `listbox.rs` and rebuilt CSS.
+
+Render `ComboboxEmpty` beside `ComboboxList` inside `ComboboxContent`.
+Keep the list mounted for `aria-controls` and reserve its children for
+options and groups.
 
 To announce how many options match, render `ComboboxStatus` next to the
 input, outside `ComboboxContent`, which is hidden while closed. Keep it
@@ -120,6 +131,16 @@ Only the Web renderer is covered by `npm run verify:runtime-interactions`.
 the list open, and sets `aria-multiselectable="true"` on `ComboboxList`, as
 with Select; the app decides whether to clear the query. Selected options
 show a check mark (see [RFC 0062](../rfcs/0062-multi-select.md)).
+
+## Raised fields
+
+With the development components and stylesheet, put
+`data-dxui-surface="raised"` on a wrapper.
+ComboboxTrigger and ComboboxInput match Input at 32 px under
+`UiDensity::Compact`. The search input stays borderless by default.
+Omit explicit rounding classes to inherit the local radius.
+
+`ComboboxContent` uses the control radius and a deeper shadow.
 
 ## Accessibility Notes
 
