@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M280).
-- Next: M280.2
+- Active plan: 2 of 2 tasks complete (M280).
+- Next: No active tasks remain in M280. See the
+  [M281 candidate](docs/roadmap.md#next-candidate-for-m281).
 - Previous plan: 2 of 2 tasks complete (M279).
 - Previous plan: 2 of 2 tasks complete (M278).
 - Previous plan: 2 of 2 tasks complete (M277).
@@ -79,8 +80,14 @@ Follow [RFC 0135](docs/rfcs/0135-switch.md) from
     All 728 workspace tests, registry, parity, Clippy, generated
     fixtures, scoped CSS and class merge checks passed. RFC 0135
     records the 1,632 byte increment with Button already present.
-- TODO M280.2 Fit both bilingual Switch examples at double text.
+- DONE M280.2 Fit both bilingual Switch examples at double text.
   - Check Touch, names, descriptions, installs, published 0.11.0, scoped CSS and Pages.
+  - DONE (`a7e077f1`). Chrome and WebKit each passed 1,380 layouts
+    and 576 taps, including the edge of the disabled switch. Both
+    examples fit at 320 px with double text. Crate and copy installs,
+    eight published 0.11.0 apps and scoped CSS passed. See RFC 0135.
+    `npm run verify`, hydration, 59 CSP fixtures and optimized Pages
+    passed for 117 routes, 182 examples and 33 presets on six pages.
 
 ### M279 Separator
 
