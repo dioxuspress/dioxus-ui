@@ -4173,6 +4173,19 @@
     .forced-colors\:\[background-color\:CanvasText\] {
       background-color: CanvasText;
     }
+    .forced-colors\:\[background-color\:Highlight\] {
+      background-color: Highlight;
+    }
+    .forced-colors\:outline {
+      outline-style: var(--tw-outline-style);
+      outline-width: 1px;
+    }
+    .forced-colors\:-outline-offset-1 {
+      outline-offset: calc(1px * -1);
+    }
+    .forced-colors\:outline-\[CanvasText\] {
+      outline-color: CanvasText;
+    }
     @media (hover: hover) {
       .forced-colors\:not-disabled\:not-focus-visible\:hover\:outline-1:not(:disabled):not(:focus-visible):hover {
         outline-style: var(--tw-outline-style);

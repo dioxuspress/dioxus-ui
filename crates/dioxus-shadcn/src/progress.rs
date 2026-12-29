@@ -58,14 +58,12 @@ impl ProgressSize {
   }
 }
 
-const PROGRESS_BASE_CLASS: &str = "relative h-4 w-full overflow-hidden rounded-full bg-muted";
-const PROGRESS_CORE_CLASS: &str = "relative w-full overflow-hidden rounded-full bg-muted";
-const PROGRESS_INDICATOR_BASE_CLASS: &str = "h-full w-full flex-1 bg-primary transition-transform";
-const PROGRESS_INDICATOR_CORE_CLASS: &str = "h-full w-full flex-1 transition-transform";
+const PROGRESS_CORE_CLASS: &str = "relative w-full overflow-hidden rounded-full bg-muted forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText]";
+const PROGRESS_INDICATOR_CORE_CLASS: &str = "h-full transition-[width] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none forced-colors:[background-color:Highlight]";
 
 /// Classes for the track: base classes with `class` merged over them.
 pub fn progress_class(class: &str) -> String {
-  merge_classes(classes([Some(PROGRESS_BASE_CLASS)]), class)
+  progress_sized_class(ProgressSize::Md, class)
 }
 
 /// Classes for the track with an explicit [`ProgressSize`].
@@ -76,7 +74,7 @@ pub fn progress_sized_class(size: ProgressSize, class: &str) -> String {
 /// Classes for the filled indicator inside the track: base classes with `class`
 /// merged over them.
 pub fn progress_indicator_class(class: &str) -> String {
-  merge_classes(classes([Some(PROGRESS_INDICATOR_BASE_CLASS)]), class)
+  progress_indicator_variant_class(ProgressVariant::Default, class)
 }
 
 /// Classes for the filled indicator with an explicit [`ProgressVariant`].
@@ -84,15 +82,8 @@ pub fn progress_indicator_variant_class(variant: ProgressVariant, class: &str) -
   merge_classes(classes([Some(PROGRESS_INDICATOR_CORE_CLASS), Some(variant.class())]), class)
 }
 
-fn progress_percent(value: f32, max: f32) -> f32 {
-  if max <= 0.0 {
-    return 0.0;
-  }
-
-  (value / max * 100.0).clamp(0.0, 100.0)
-}
-
 /// Horizontal progress bar with semantic tone and track size options.
+/// An invalid maximum renders an empty default range. NaN counts as zero.
 #[component]
 pub fn Progress(
   #[props(default)] value: f32,
@@ -103,18 +94,12 @@ pub fn Progress(
   #[props(default)] indicator_class: String,
   #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
 ) -> Element {
-  let class = if size == ProgressSize::Md {
-    progress_class(&class)
-  } else {
-    progress_sized_class(size, &class)
-  };
-  let indicator_class = if variant == ProgressVariant::Default {
-    progress_indicator_class(&indicator_class)
-  } else {
-    progress_indicator_variant_class(variant, &indicator_class)
-  };
-  let percent = progress_percent(value, max);
-  let transform = format!("translateX(-{}%)", 100.0 - percent);
+  let class = progress_sized_class(size, &class);
+  let indicator_class = progress_indicator_variant_class(variant, &indicator_class);
+  let (value, max) =
+    if max.is_finite() && max > 0.0 { (value.max(0.0).min(max), max) } else { (0.0, 100.0) };
+  // Widen before scaling so even f32::MAX is safe and 3 of 5 yields exactly 60%.
+  let percent = (f64::from(value) * 100.0 / f64::from(max)) as f32;
 
   rsx! {
     div {
@@ -122,11 +107,11 @@ pub fn Progress(
       class,
       "aria-valuemin": "0",
       "aria-valuemax": max.to_string(),
-      "aria-valuenow": value.clamp(0.0, max).to_string(),
+      "aria-valuenow": value.to_string(),
       ..attributes,
       div {
         class: indicator_class,
-        style: "transform: {transform};",
+        style: "width: {percent}%;",
       }
     }
   }
@@ -140,16 +125,40 @@ mod tests {
   fn progress_class_appends_user_class() {
     let actual = progress_class("h-2");
 
-    assert_eq!(actual, "relative w-full overflow-hidden rounded-full bg-muted h-2");
+    assert!(!actual.contains("h-4"));
+    assert!(actual.contains("bg-muted"));
     assert!(actual.ends_with("h-2"));
   }
 
+  fn check_bar(value: f32, max: f32, now: f32, upper: f32, percent: u8) {
+    let html = dioxus_ssr::render_element(rsx! { Progress { value, max, "aria-label": "Files" } });
+    for expected in [
+      format!(r#"aria-valuenow="{now}""#),
+      format!(r#"aria-valuemax="{upper}""#),
+      format!("width: {percent}%;"),
+    ] {
+      assert!(html.contains(&expected), "missing {expected} in {html}");
+    }
+  }
+
   #[test]
-  fn progress_percent_clamps_values() {
-    assert_eq!(progress_percent(25.0, 100.0), 25.0);
-    assert_eq!(progress_percent(150.0, 100.0), 100.0);
-    assert_eq!(progress_percent(-10.0, 100.0), 0.0);
-    assert_eq!(progress_percent(10.0, 0.0), 0.0);
+  fn invalid_maxima_render_an_empty_default_range() {
+    for max in [-1.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 0.0] {
+      check_bar(10.0, max, 0.0, 100.0, 0);
+    }
+  }
+
+  #[test]
+  fn progress_uses_the_same_clamped_range_for_aria_and_fill() {
+    check_bar(3.0, 5.0, 3.0, 5.0, 60);
+    check_bar(0.5, 2.0, 0.5, 2.0, 25);
+    check_bar(f32::MAX, f32::MAX, f32::MAX, f32::MAX, 100);
+    for value in [150.0, f32::INFINITY] {
+      check_bar(value, 100.0, 100.0, 100.0, 100);
+    }
+    for value in [-10.0, f32::NEG_INFINITY, f32::NAN] {
+      check_bar(value, 100.0, 0.0, 100.0, 0);
+    }
   }
 
   #[test]

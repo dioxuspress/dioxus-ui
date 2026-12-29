@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Progress handles invalid maxima and NaN, fills from the inline start
+  and respects forced colors and motion settings. The indicator sets
+  width directly. Check custom transforms and class helper expectations,
+  refresh `progress.rs` in source copies and rebuild Tailwind.
 - Mask mirrors half fills in RTL. Place the fill on a child to keep
   the full background visible underneath. Half masks now wrap the
   artwork in an extra span. Check any direct child selectors, refresh

@@ -24,6 +24,18 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["progr
 - `progress_indicator_class`
 - `progress_indicator_variant_class`
 
+Use the task's own units. For three files out of five, pass `value: 3.0`
+and `max: 5.0`. Supply the file count as `aria-valuetext` if it helps
+readers interpret the percentage.
+
+In the working tree, a zero, negative or nonfinite maximum renders
+an empty bar with a maximum of 100. Values clamp to the range and NaN
+counts as zero. The fill uses width from the inline start edge,
+respects reduced motion and `data-dxui-motion="off"` and uses system
+colors in forced colors mode. Refresh `progress.rs` and rebuild Tailwind
+for source copies. On 0.11.0, validate the range before rendering.
+That release translates the fill from the left in both directions.
+
 ## Accessibility Notes
 
 Progress uses `role="progressbar"` with value attributes. Provide surrounding

@@ -57,14 +57,12 @@ impl ProgressSize {
   }
 }
 
-const PROGRESS_BASE_CLASS: &str = "relative h-4 w-full overflow-hidden rounded-full bg-muted";
-const PROGRESS_CORE_CLASS: &str = "relative w-full overflow-hidden rounded-full bg-muted";
-const PROGRESS_INDICATOR_BASE_CLASS: &str = "h-full w-full flex-1 bg-primary transition-transform";
-const PROGRESS_INDICATOR_CORE_CLASS: &str = "h-full w-full flex-1 transition-transform";
+const PROGRESS_CORE_CLASS: &str = "relative w-full overflow-hidden rounded-full bg-muted forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText]";
+const PROGRESS_INDICATOR_CORE_CLASS: &str = "h-full transition-[width] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none forced-colors:[background-color:Highlight]";
 
 /// Classes for the track: base classes with `class` merged over them.
 pub fn progress_class(class: &str) -> String {
-  merge_classes(classes([Some(PROGRESS_BASE_CLASS)]), class)
+  progress_sized_class(ProgressSize::Md, class)
 }
 
 /// Classes for the track with an explicit [`ProgressSize`].
@@ -75,7 +73,7 @@ pub fn progress_sized_class(size: ProgressSize, class: &str) -> String {
 /// Classes for the filled indicator inside the track: base classes with `class`
 /// merged over them.
 pub fn progress_indicator_class(class: &str) -> String {
-  merge_classes(classes([Some(PROGRESS_INDICATOR_BASE_CLASS)]), class)
+  progress_indicator_variant_class(ProgressVariant::Default, class)
 }
 
 /// Classes for the filled indicator with an explicit [`ProgressVariant`].
@@ -83,15 +81,8 @@ pub fn progress_indicator_variant_class(variant: ProgressVariant, class: &str) -
   merge_classes(classes([Some(PROGRESS_INDICATOR_CORE_CLASS), Some(variant.class())]), class)
 }
 
-fn progress_percent(value: f32, max: f32) -> f32 {
-  if max <= 0.0 {
-    return 0.0;
-  }
-
-  (value / max * 100.0).clamp(0.0, 100.0)
-}
-
 /// Horizontal progress bar with semantic tone and track size options.
+/// An invalid maximum renders an empty default range. NaN counts as zero.
 #[component]
 pub fn Progress(
   #[props(default)] value: f32,
@@ -102,18 +93,15 @@ pub fn Progress(
   #[props(default)] indicator_class: String,
   #[props(extends = GlobalAttributes, extends = div)] attributes: Vec<Attribute>,
 ) -> Element {
-  let class = if size == ProgressSize::Md {
-    progress_class(&class)
+  let class = progress_sized_class(size, &class);
+  let indicator_class = progress_indicator_variant_class(variant, &indicator_class);
+  let (value, max) = if max.is_finite() && max > 0.0 {
+    (value.max(0.0).min(max), max)
   } else {
-    progress_sized_class(size, &class)
+    (0.0, 100.0)
   };
-  let indicator_class = if variant == ProgressVariant::Default {
-    progress_indicator_class(&indicator_class)
-  } else {
-    progress_indicator_variant_class(variant, &indicator_class)
-  };
-  let percent = progress_percent(value, max);
-  let transform = format!("translateX(-{}%)", 100.0 - percent);
+  // Widen before scaling so even f32::MAX is safe and 3 of 5 yields exactly 60%.
+  let percent = (f64::from(value) * 100.0 / f64::from(max)) as f32;
 
   rsx! {
     div {
@@ -121,11 +109,11 @@ pub fn Progress(
       class,
       "aria-valuemin": "0",
       "aria-valuemax": max.to_string(),
-      "aria-valuenow": value.clamp(0.0, max).to_string(),
+      "aria-valuenow": value.to_string(),
       ..attributes,
       div {
         class: indicator_class,
-        style: "transform: {transform};",
+        style: "width: {percent}%;",
       }
     }
   }
