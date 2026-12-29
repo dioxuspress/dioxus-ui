@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M279).
-- Next: M279.1
+- Active plan: 1 of 2 tasks complete (M279).
+- Next: M279.2
 - Previous plan: 2 of 2 tasks complete (M278).
 - Previous plan: 2 of 2 tasks complete (M277).
 - Previous plan: 2 of 2 tasks complete (M276).
@@ -71,8 +71,13 @@
 Follow [RFC 0134](docs/rfcs/0134-separator.md) from
 `6169cfaa` and the [completion criteria](#completion-criteria).
 
-- TODO M279.1 Keep both separator orientations visible in forced colors.
+- DONE M279.1 Keep both separator orientations visible in forced colors.
   - Verify semantic and decorative markup, style overrides and source parity.
+  - DONE (`ffcde994`). The crate and copy keep both lines one
+    pixel thick on black and white canvases in Chromium forced colors.
+    SSR, caller overrides, 727 workspace tests, registry, template parity,
+    Clippy, generated fixtures and class merge checks passed. See RFC 0134
+    for first use and the 909 byte incremental cost with Button.
 - TODO M279.2 Fit the bilingual schedule and keep its labels together.
   - Check both directions, 200% text, installs, published 0.11.0, scoped CSS and Pages.
 
