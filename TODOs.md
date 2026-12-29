@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M296).
-- Next: M296.1
+- Active plan: 1 of 2 tasks complete (M296).
+- Next: M296.2
 - Previous plan: 3 of 3 tasks complete (M295).
 - Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
@@ -88,8 +88,11 @@
 Follow [RFC 0151](docs/rfcs/0151-sidebar-preview-reflow.md) from
 `07433995` and the [completion criteria](#completion-criteria).
 
-- TODO M296.1 Restore off-canvas Sidebar focus and handle Escape during opening.
+- DONE M296.1 Restore off-canvas Sidebar focus and handle Escape during opening.
   - Verify keyboard, pointer, composition, nested overlays, CSP and template parity.
+  - DONE (`552c23a4`). All 757 workspace tests, 59 strict CSP fixtures,
+    template parity, generated copies, hydration and `npm run verify`
+    passed. Both engines passed all seven focus cases in RFC 0151.
 - TODO M296.2 Fit both Sidebar examples and preserve their state across languages.
   - Verify labels, rail bounds, shortcuts, keyboard paths, Pages and 0.11.0 installs.
 
