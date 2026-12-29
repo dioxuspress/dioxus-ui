@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Item wraps its slots, aligns actions to the logical end and respects
+  motion settings. Use `flex-nowrap` on the row and `basis-0` on its
+  content for the old single line. Kbd wraps long key names and scales
+  the small size with root text. Check class overrides and row heights,
+  refresh `item.rs` and `kbd.rs` in source copies and rebuild Tailwind.
 - Navigation Menu wraps in narrow containers. ArrowDown enters nested
   triggers and hovering a nested link keeps the outer panel open. The
   root uses the available width and wide panels center under it.

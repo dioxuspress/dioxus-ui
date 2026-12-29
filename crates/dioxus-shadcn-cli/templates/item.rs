@@ -3,14 +3,14 @@
 use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
-const ITEM_BASE_CLASS: &str = "flex items-start gap-3 rounded-md p-3 text-sm transition-colors data-[disabled=true]:opacity-50 data-[selected=true]:bg-accent";
-const ITEM_SELECTED_CLASS: &str = "bg-accent";
+const ITEM_BASE_CLASS: &str = "flex min-w-0 flex-wrap items-start gap-3 rounded-md p-3 text-sm wrap-anywhere transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-accent";
+const ITEM_SELECTED_CLASS: &str = "bg-accent forced-colors:outline forced-colors:-outline-offset-1 forced-colors:outline-[Highlight]";
 const ITEM_DISABLED_CLASS: &str = "pointer-events-none opacity-50";
-const ITEM_MEDIA_BASE_CLASS: &str = "flex shrink-0 items-center justify-center";
-const ITEM_CONTENT_BASE_CLASS: &str = "grid min-w-0 flex-1 gap-1";
+const ITEM_MEDIA_BASE_CLASS: &str = "flex max-w-full shrink-0 items-center justify-center";
+const ITEM_CONTENT_BASE_CLASS: &str = "grid min-w-0 grow basis-36 grid-cols-1 gap-1";
 const ITEM_TITLE_BASE_CLASS: &str = "truncate font-medium text-foreground";
 const ITEM_DESCRIPTION_BASE_CLASS: &str = "line-clamp-2 text-sm text-muted-foreground";
-const ITEM_ACTIONS_BASE_CLASS: &str = "ml-auto flex shrink-0 items-center gap-2";
+const ITEM_ACTIONS_BASE_CLASS: &str = "ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2";
 
 /// Classes for the row: base classes, the selected background, the disabled dimming,
 /// then `class` merged over them.

@@ -19,14 +19,14 @@ impl KbdSize {
   /// The height, padding, and text size for this size.
   pub const fn class(self) -> &'static str {
     match self {
-      Self::Sm => "min-h-5 px-1 text-[11px]",
+      Self::Sm => "min-h-5 px-1 text-[0.6875rem]",
       Self::Md => "min-h-6 px-1.5 text-xs",
       Self::Lg => "min-h-7 px-2 text-sm",
     }
   }
 }
 
-const KBD_BASE_CLASS: &str = "inline-flex items-center justify-center rounded border border-border bg-muted font-mono font-medium text-muted-foreground shadow-sm";
+const KBD_BASE_CLASS: &str = "inline-flex max-w-full items-center justify-center rounded border border-border bg-muted text-center font-mono font-medium wrap-anywhere text-muted-foreground shadow-sm";
 
 /// Classes for the key: base classes, the size's, then `class` merged over them.
 pub fn kbd_class(size: KbdSize, class: &str) -> String {
@@ -52,6 +52,17 @@ pub fn Kbd(
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn long_keys_fit_at_each_size_and_allow_custom_wrapping() {
+    for size in [KbdSize::Sm, KbdSize::Md, KbdSize::Lg] {
+      let key = kbd_class(size, "");
+      assert!(key.contains("max-w-full") && key.contains("wrap-anywhere"), "{key}");
+      assert!(!size.class().contains("px]"));
+      let custom = kbd_class(size, "max-w-none wrap-normal");
+      assert!(!custom.contains("max-w-full") && !custom.contains("wrap-anywhere"));
+    }
+  }
 
   #[test]
   fn kbd_class_reflects_size() {

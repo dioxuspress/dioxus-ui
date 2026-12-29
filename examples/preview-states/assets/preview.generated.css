@@ -1174,6 +1174,9 @@
   .basis-1\/2 {
     flex-basis: calc(1 / 2 * 100%);
   }
+  .basis-36 {
+    flex-basis: calc(var(--spacing) * 36);
+  }
   .basis-full {
     flex-basis: 100%;
   }
@@ -2460,11 +2463,11 @@
     font-size: var(--text-xs);
     line-height: var(--tw-leading, var(--text-xs--line-height));
   }
+  .text-\[0\.6875rem\] {
+    font-size: 0.6875rem;
+  }
   .text-\[10px\] {
     font-size: 10px;
-  }
-  .text-\[11px\] {
-    font-size: 11px;
   }
   .leading-6 {
     --tw-leading: calc(var(--spacing) * 6);
@@ -4197,6 +4200,9 @@
     }
     .forced-colors\:outline-\[CanvasText\] {
       outline-color: CanvasText;
+    }
+    .forced-colors\:outline-\[Highlight\] {
+      outline-color: Highlight;
     }
     @media (hover: hover) {
       .forced-colors\:not-disabled\:not-focus-visible\:hover\:outline-1:not(:disabled):not(:focus-visible):hover {

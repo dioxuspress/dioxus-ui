@@ -34,3 +34,37 @@ and allow a whole combination to move below its description.
 Check both languages, RTL, Touch, keyboard, text spacing, scoped CSS,
 strict CSP, both local and published installs and optimized Pages.
 Repeat the [width survey](../roadmap.md#recheck-at-double-text-size).
+
+## Component checks
+
+Run `cargo test -p dioxus-shadcn --all-features --lib -- item::tests kbd::tests`.
+The original classes failed the two new cases and passed three controls.
+All five pass with the new defaults. At 320 px and double text, the
+original People example now gives content 158 px in Chrome and WebKit.
+Cloning the selected badge wraps the actions inside the same 158 px
+in both directions. The title still truncates at this point. The
+contact example needs its explicit multiline override.
+
+Both motion opt-outs removed the transition. Chrome forced colors
+outlined only the selected row. Replace all three size samples with
+`PrintScreen`, set line height to 1.5 and letter spacing to 0.12 em.
+After wrapping the size row, all three keys fit 206 px in both engines
+with computed font sizes of 22, 24 and 28 px.
+
+## Selective delivery
+
+Build a release Web app with default features off. Render `Kbd` with
+Enter or a selected `Item` with all five slots, initials GH, Grace Hopper,
+grace@example.com and Open. Use opt-level z, LTO, one codegen unit,
+wasm-bindgen 0.2.129, wasm-opt 134 `-Oz` and esbuild 0.25.9. Sum the
+gzip level 9 bytes of Wasm and bundled JS. Each pair of fresh links
+matched. These numbers exclude CSS and the site.
+
+| Rendered | Only required features | Both features enabled |
+| --- | ---: | ---: |
+| Kbd | 183,043 | 183,024 |
+| Item | 184,853 | 184,860 |
+| Both | 185,455 | 185,455 |
+
+All five JS bundles were 9,493 bytes. With both features on, rendering
+the key added 595 bytes and rendering the row added 2,431 bytes.
