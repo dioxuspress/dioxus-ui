@@ -178,8 +178,8 @@ examples! {
   tooltip_shortcut => TooltipShortcutDemo(zh), "tooltip", "With keyboard shortcut", ["button", "kbd"];
   breadcrumb_basic => BreadcrumbBasicDemo(zh), "breadcrumb", "Collapsed path";
   breadcrumb_custom => BreadcrumbCustomDemo(zh), "breadcrumb", "Icons and custom separators", ["badge"];
-  navigation_menu_basic => NavigationMenuBasicDemo, "navigation-menu", "Product menu";
-  navigation_menu_mega => NavigationMenuMegaDemo, "navigation-menu", "Mega menu";
+  navigation_menu_basic => NavigationMenuBasicDemo(zh), "navigation-menu", "Product menu";
+  navigation_menu_mega => NavigationMenuMegaDemo(zh), "navigation-menu", "Mega menu";
   pagination_basic => PaginationBasicDemo(zh), "pagination", "Pages";
   pagination_summary => PaginationSummaryDemo(zh), "pagination", "Item range and page size", ["button"];
   sidebar_collapsible => SidebarCollapsibleDemo, "sidebar", "Collapsible";
@@ -250,9 +250,9 @@ examples! {
   empty_projects => EmptyProjectsDemo(zh), "empty", "No projects", ["button"];
   empty_search => EmptySearchDemo(zh), "empty", "No search results", ["badge", "button"];
   empty_permission => EmptyPermissionDemo(zh), "empty", "Access restricted", ["button"];
-  progress_upload => ProgressUploadDemo, "progress", "Upload", ["button", "label"];
-  progress_tones => ProgressTonesDemo, "progress", "Semantic tones and sizes";
-  progress_steps => ProgressStepsDemo, "progress", "Multi-metric storage quota", ["badge"];
+  progress_upload => ProgressUploadDemo(zh), "progress", "Upload", ["button", "label"];
+  progress_tones => ProgressTonesDemo(zh), "progress", "Semantic tones and sizes";
+  progress_steps => ProgressStepsDemo(zh), "progress", "Multi-metric storage quota", ["badge"];
   table_invoices => TableInvoicesDemo(zh), "table", "Invoices";
   table_striped => TableStripedDemo(zh), "table", "Striped and compact";
   table_status => TableStatusDemo(zh), "table", "Users with avatars and actions", ["avatar", "badge", "button"];

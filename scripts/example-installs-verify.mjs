@@ -856,6 +856,47 @@ async function runApp(cwd, module, features, recipe) {
         await expect(controls.last()).toHaveAccessibleDescription(/必选.*登录异常/);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "navigation_menu_basic" || module === "navigation_menu_mega") {
+      await page.setViewportSize({ width: 320, height: 760 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      const basic = module === "navigation_menu_basic";
+      const top = page.getByRole("button", { name: basic ? "文档" : "区块", exact: true });
+      if (basic) await top.press("Enter");
+      await expect(top).toHaveAttribute("aria-expanded", "true");
+      if (basic) {
+        await top.press("ArrowDown");
+        await expect(page.getByRole("link", { name: "安装指南" })).toBeFocused();
+        await expect(page.locator("a[aria-disabled=true]")).not.toHaveAttribute("href");
+      } else {
+        await page.getByRole("button", { name: "销售" }).press("ArrowRight");
+        await expect(page.locator('a[href*="/blocks/landing"]')).toBeFocused();
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      await page.keyboard.press("Escape");
+      await expect(top).toBeFocused();
+      await expect(top).toHaveAttribute("aria-expanded", "false");
+    } else if (module === "progress_upload" || module === "progress_steps" || module === "progress_tones") {
+      await page.setViewportSize({ width: 320, height: 760 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      const bars = page.getByRole("progressbar");
+      if (module === "progress_upload") {
+        await expect(bars).toHaveAccessibleName("文件上传");
+        await expect(bars).toHaveAttribute("aria-valuemax", "5");
+        const remove = page.getByRole("button", { name: "减少" });
+        for (let i = 3; i > 0; i--) {
+          await expect(bars).toHaveAttribute("aria-valuenow", String(i));
+          await remove.press("Enter");
+        }
+        await expect(remove).toBeDisabled();
+        await page.getByRole("button", { name: "增加" }).press("Space");
+        await expect(bars).toHaveAttribute("aria-valuenow", "1");
+      } else {
+        const storage = module === "progress_steps";
+        await expect(bars).toHaveCount(storage ? 4 : 5);
+        await expect(bars.first()).toHaveAccessibleName(storage ? "工作区存储" : "默认");
+        await expect(bars.last()).toHaveAttribute("aria-valuenow", storage ? "11" : "58");
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "avatar_basic" || module === "avatar_sizes" || module === "avatar_group" ||
         module === "mask_shapes" || module === "mask_shapes_gallery") {
       await page.setViewportSize({ width: 320, height: 720 });

@@ -62,3 +62,92 @@ zero width in both engines. An intrinsic size of 28 rem supplies 448 px
 at the default font size and still lets a narrower parent constrain it.
 The class merge check rejected the named container utility. The explicit
 CSS shorthand also used by Timeline passed `npm run verify:class-merge`.
+
+## Site checks
+
+The [navigation check](../quality-gates.md#ci-plan) covers all five
+previews. Resolve the example links against the optimized build by
+replacing only the origin. Both engines opened all 15 destinations
+in each language, including `#catalog`. In Touch, the old example
+height overrode the minimum on the buttons. Probe the center and
+offsets of ±21 px along each axis. The new targets passed all nine
+points, including the short Chinese catalog link.
+
+For each language and direction, check the two regular panels, the
+three categories and the Progress page at 100%, 125%, 150%, 175% and
+200% root font size. Use widths 320, 330, 360, 375, 390, 412, 440, 480,
+568, 639, 640, 641, 740, 767, 768, 820, 960, 1023, 1024, 1110, 1200,
+1280 and 1440 px. Each engine passed 2,760 layouts. Check the bounding
+rectangles against both preview edges to catch RTL overflow. Also check
+reading order. The file count and storage amounts use `dir="auto"`
+to keep English numbers and units together inside an RTL parent.
+
+## Delivery
+
+Compile the Chinese clipboard examples with Tailwind and measure the
+unminified stylesheet in bytes at gzip level 9. Compare the styles and
+geometry of the same markup in 206 and 700 px containers, both directions
+and normal and forced colors. Open the panels before capturing markup.
+All three modes agree. Remove the component file from the scoped scan
+and recompile. Each example now has a style or geometry difference.
+
+| Example | Broad | Scoped | Source copy |
+| --- | ---: | ---: | ---: |
+| Product menu | 19,097 | 4,792 | 4,804 |
+| Mega menu | 19,157 | 4,968 | 4,978 |
+| File upload | 19,026 | 5,540 | 5,447 |
+| Tones | 19,017 | 3,704 | 3,479 |
+| Storage | 19,052 | 4,492 | 4,258 |
+
+Both menu recipes require only `navigation-menu`. The tones example uses
+only `progress`. Upload adds `button` and `label`. Storage adds `badge`.
+The three optimized site assets together grew from 1,698,226 to 1,703,100
+gzip bytes, including the copied example source and both translations.
+These are whole-site sizes.
+
+### Linked Web code
+
+Use a fresh Web app with `default-features = false` for the component
+crate. Render a named Progress at 3 of 5, a named NavigationMenu with
+one Docs trigger and one Install link, or both as siblings. Enable the
+other feature without rendering it as a control. Build each twice,
+touching the entry source between runs to force another link. Use
+Rust 1.101.0, `opt-level = "z"`, LTO and one codegen unit, then
+wasm-bindgen 0.2.129 for Web, wasm-opt 134 with `-Oz` and esbuild
+0.25.9 to bundle and minify reachable JS. Both links gave the same
+gzip level 9 sizes for each case. CSS is measured separately above.
+
+| Rendered | Enabled | Wasm bytes | JS bytes | Sum |
+| --- | --- | ---: | ---: | ---: |
+| Progress | Progress | 175,343 | 9,493 | 184,836 |
+| Progress | Both | 175,302 | 9,493 | 184,795 |
+| Navigation Menu | Navigation Menu | 199,316 | 11,328 | 210,644 |
+| Navigation Menu | Both | 199,307 | 11,328 | 210,635 |
+| Both | Both | 201,479 | 11,328 | 212,807 |
+
+Enabling the unused feature changed the Wasm size by at most 41 bytes
+and left the JS size unchanged. With both features enabled, adding
+the menu cost 28,012 bytes and adding Progress cost 2,172 bytes.
+These deltas depend on what the app already uses. A Progress-only
+Cargo check still warns about the shared primitives dependency.
+The linked sizes do not measure dependency compilation costs.
+
+### Existing installations
+
+In a published 0.11.0 Web app at 320 px with double text, entering Sales
+needed 430 px. Setting `min-w-0` on the outer list reduced this to 320 px.
+Changing only the inner list left it at 430 px. Keep the outer class in
+the example while supporting that version. See the [menu](../components/navigation-menu.md#behavior)
+and [progress](../components/progress.md#api-surface) guides for the
+interaction and range fixes that require updated component code.
+
+## Verification boundary
+
+Run `npm run verify:site -- --artifact <pages-dir> --webkit-search`.
+The optimized build passed 117 routes and 182 examples, with 33 presets
+on six representative pages. Both changed pages also passed the 33
+preset checks separately in English and Chinese. The focused browser
+checks used Chrome 159 and WebKit 26.5. Touch and forced colors were
+emulated. This pass did not cover Firefox, physical phones, native
+WebViews or a screen reader. The local dx 0.7.12 tool reports a version
+mismatch with Dioxus 0.7.10 and completed the builds.

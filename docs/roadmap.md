@@ -778,17 +778,38 @@ their track color. Also render the component with a negative or
 NaN maximum. The current `aria-valuenow` expression calls
 `value.clamp(0.0, max)`, which panics for either input.
 
+[M283](rfcs/0138-navigation-menu-and-progress.md) brings both pages
+back to 320 px, including the open nested menu. The 15 links lead to
+the catalog, guides, components and blocks in the selected language.
+Upload now reports files out of five and keeps the count when the
+reader switches languages.
+
+### Next candidate for M284
+
+At 320 px with double text, Item takes 355 px in Chrome 159 and
+WebKit 26.5. The selected row leaves zero width for Grace Hopper
+and her email address. Wrapping the row fits the page but gives the
+content only 62 px. A 9 rem flex basis and wrapping the name and
+address give it 158 px on its own line. At normal size, the address
+already needs 135 px in 108 px. Check the actual text as well as the
+page width. Preserve explicit truncation when requested.
+
+On Kbd, the size row takes 286 px in Chrome and 291 px in WebKit.
+Wrapping the row fits the 206 px preview in both browsers. Try long
+key names and localized shortcut instructions. Check the displayed
+command against the site's shortcut before changing the key primitive.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, seven component pages
+after each group. At 320 px and 200% root text, five component pages
 still exceed the viewport in both languages. Two more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Kbd at 348 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 327–375 px | Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
+| Both | 327–355 px | Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–338 px | Data Table, Checkbox |
 
 ## Fields and themes

@@ -4,72 +4,90 @@ use dioxus_shadcn::{
   NavigationMenuList, NavigationMenuOrientation, NavigationMenuTrigger,
 };
 
-struct Area {
-  value: &'static str,
-  label: &'static str,
-  links: [(&'static str, &'static str); 3],
-}
-
-const AREAS: [Area; 3] = [
-  Area {
-    value: "web",
-    label: "Web",
-    links: [("Dashboards", "Admin panels and analytics"), ("Stores", "Catalogs and checkout"), ("Docs", "Sites with search")],
-  },
-  Area {
-    value: "mobile",
-    label: "Mobile",
-    links: [("iOS", "Native WKWebView apps"), ("Android", "WebView apps"), ("Offline", "Local-first data")],
-  },
-  Area {
-    value: "desktop",
-    label: "Desktop",
-    links: [("macOS", "Menu bar and windows"), ("Windows", "WebView2 apps"), ("Linux", "WebKitGTK apps")],
-  },
-];
-
 #[component]
-pub fn NavigationMenuMegaDemo() -> Element {
-  let mut area = use_signal(|| "web".to_string());
+pub fn NavigationMenuMegaDemo(#[props(default)] zh: bool) -> Element {
+  let mut area = use_signal(|| "work".to_string());
+  let lang = if zh { "zh" } else { "en" };
+  let site = "https://ui.dioxuspress.dev/blocks";
+  let areas = [
+    (
+      "work",
+      "Work",
+      "办公",
+      [
+        ("inbox", "Inbox", "收件箱", "Triage messages", "整理消息"),
+        ("files", "Files", "文件", "Browse shared files", "浏览共享文件"),
+        ("schedule", "Schedule", "日程", "Plan the week", "安排一周行程"),
+      ],
+    ),
+    (
+      "sales",
+      "Sales",
+      "销售",
+      [
+        ("landing", "Landing page", "落地页", "Introduce a product", "介绍产品"),
+        ("pricing", "Pricing", "定价", "Compare plans", "比较套餐"),
+        ("checkout", "Checkout", "结账", "Review an order", "核对订单"),
+      ],
+    ),
+    (
+      "account",
+      "Account",
+      "账户",
+      [
+        ("login", "Sign in", "登录", "Access your account", "进入账户"),
+        ("signup", "Sign up", "注册", "Create an account", "创建账户"),
+        ("settings", "Settings", "设置", "Edit preferences", "修改偏好"),
+      ],
+    ),
+  ];
 
   rsx! {
-    div { class: "min-h-72",
-      NavigationMenu {
-        "aria-label": "Solutions",
-        // Each opening starts on the first area.
-        on_value_change: move |value: String| {
-          if !value.is_empty() {
-            area.set("web".to_string());
-          }
-        },
-        NavigationMenuList {
-          NavigationMenuItem { value: "solutions",
-            NavigationMenuTrigger { "Solutions" }
-            NavigationMenuContent {
-              NavigationMenu {
-                orientation: NavigationMenuOrientation::Vertical,
-                "aria-label": "Solution areas",
-                // An area stays open until another opens.
-                value: area(),
-                on_value_change: move |value: String| {
-                  if !value.is_empty() {
-                    area.set(value);
-                  }
-                },
-                NavigationMenuList { class: "w-32",
-                  for Area { value, label, .. } in AREAS {
-                    NavigationMenuItem { key: "{value}", value,
-                      NavigationMenuTrigger { "{label}" }
+    div { lang, class: "@container wrap-anywhere",
+      div { class: "@md:has-[li>div[data-state=open]]:min-h-72",
+        NavigationMenu {
+          class: "max-w-full",
+          "aria-label": if zh { "页面区块" } else { "Page blocks" },
+          default_value: "blocks",
+          on_value_change: move |value: String| {
+            if !value.is_empty() {
+              area.set("work".to_string());
+            }
+          },
+          // The list also needs to shrink in published 0.11.0.
+          NavigationMenuList { class: "min-w-0 flex-wrap",
+            NavigationMenuItem { value: "blocks", class: "max-w-full",
+              NavigationMenuTrigger {
+                class: "h-auto py-2.5 gap-2 px-2 after:size-1.5 after:rotate-45 after:border-r after:border-b aria-expanded:after:rotate-225",
+                if zh { "区块" } else { "Blocks" }
+              }
+              NavigationMenuContent { class: "max-w-full p-[min(4cqi,1rem)]",
+                NavigationMenu {
+                  orientation: NavigationMenuOrientation::Vertical,
+                  class: "max-w-full flex-wrap",
+                  "aria-label": if zh { "区块分类" } else { "Block categories" },
+                  value: area(),
+                  // Keep one category visible until another is selected.
+                  on_value_change: move |value: String| {
+                    if !value.is_empty() {
+                      area.set(value);
+                    }
+                  },
+                  NavigationMenuList { class: "w-28 max-w-full",
+                    for (value, en, cn, _) in areas {
+                      NavigationMenuItem { key: "{value}", value,
+                        NavigationMenuTrigger { class: "h-auto py-2.5 px-2", if zh { "{cn}" } else { "{en}" } }
+                      }
                     }
                   }
-                }
-                for Area { value, links, .. } in AREAS {
-                  NavigationMenuContent { key: "{value}", value,
-                    div { class: "grid w-64 gap-1",
-                      for (title, description) in links {
-                        NavigationMenuLink { key: "{title}", href: "#",
-                          p { class: "font-medium", "{title}" }
-                          p { class: "mt-1 text-muted-foreground", "{description}" }
+                  for (value, _, _, links) in areas {
+                    NavigationMenuContent { key: "{value}", value, class: "min-w-0 max-w-full",
+                      div { class: "grid w-64 max-w-full grid-cols-1 gap-1",
+                        for (slug, en, cn, hint, detail) in links {
+                          NavigationMenuLink { key: "{slug}", href: "{site}/{slug}?lang={lang}", class: "p-2 leading-snug",
+                            p { class: "font-medium", if zh { "{cn}" } else { "{en}" } }
+                            p { class: "text-xs text-muted-foreground", if zh { "{detail}" } else { "{hint}" } }
+                          }
                         }
                       }
                     }
@@ -77,8 +95,10 @@ pub fn NavigationMenuMegaDemo() -> Element {
                 }
               }
             }
+            NavigationMenuItem {
+              NavigationMenuLink { href: "{site}?lang={lang}", if zh { "全部区块" } else { "All blocks" } }
+            }
           }
-          NavigationMenuItem { NavigationMenuLink { href: "#", "Pricing" } }
         }
       }
     }

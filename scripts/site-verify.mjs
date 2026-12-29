@@ -2057,6 +2057,7 @@ async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
   await checkHeaderLinks(page);
+  await checkNavigationAndProgress(page);
   await checkAvatarAndMaskLanguage(page);
   await checkAuraLanguage(page);
   await checkJoinLanguage(page);
@@ -4822,6 +4823,102 @@ async function checkButtonGroupLanguage(page) {
   await expect(pressed).toHaveText("Center");
   await expect(sample).toHaveCSS("text-align", "center");
   for (const name of ["Undo", "Redo", "Clear history"]) await expect(button(name)).toBeDisabled();
+  await page.setViewportSize(viewport);
+}
+
+async function checkNavigationAndProgress(page) {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const slug of ["navigation-menu", "progress"]) {
+    const article = await visit(page, "/components/" + slug + "?lang=en");
+    const views = article.locator("[data-site-example-preview]");
+    const navigation = slug === "navigation-menu";
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    for (const zh of [false, true]) {
+      const lang = zh ? "zh" : "en";
+      if (zh) await page.locator("[data-site-lang-toggle]").click();
+      await expect(views.locator(":scope > [lang=" + lang + "]")).toHaveCount(navigation ? 2 : 3);
+      for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
+        if (await button.getAttribute("aria-pressed") !== "true") await button.click();
+      }
+      const fit = async () => {
+        assert.ok(await views.evaluateAll((nodes) =>
+          document.documentElement.scrollWidth <= innerWidth && nodes.every((n) => n.scrollWidth <= n.clientWidth)
+        ), slug + " must fit at double text");
+      };
+      await fit();
+      if (navigation) {
+        const docs = views.first().getByRole("button", { name: zh ? "文档" : "Docs" });
+        await docs.press("ArrowDown");
+        await expect(views.getByRole("link", { name: zh ? "安装指南" : "Install" })).toBeFocused();
+        await page.keyboard.press("End");
+        await expect(views.getByRole("link", { name: zh ? "主题" : "Themes" })).toBeFocused();
+        await expect(views.locator("a[aria-disabled=true]")).not.toHaveAttribute("href");
+        await fit();
+        await page.keyboard.press("Escape");
+        await expect(docs).toBeFocused();
+        const mega = views.last();
+        const blocks = mega.getByRole("button", { name: zh ? "区块" : "Blocks", exact: true });
+        await mega.evaluate((n, rtl) => n.dir = rtl ? "rtl" : "ltr", zh);
+        await blocks.press("ArrowDown");
+        await expect(mega.getByRole("button", { name: zh ? "办公" : "Work" })).toBeFocused();
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press(zh ? "ArrowLeft" : "ArrowRight");
+        await expect(mega.locator('a[href*="/blocks/landing"]')).toBeFocused();
+        await fit();
+        await page.keyboard.press("Escape");
+        await expect(blocks).toBeFocused();
+        const links = await views.locator("a[href]").evaluateAll((nodes) => nodes.map((n) => n.href));
+        assert.equal(new Set(links).size, 15);
+        for (const href of links) {
+          const target = new URL(href);
+          assert.equal(target.origin, "https://ui.dioxuspress.dev");
+          assert.ok(routes.some(({ path }) => path === target.pathname), href);
+          assert.equal(target.hash, target.pathname === "/" ? "#catalog" : "");
+          assert.equal(target.searchParams.get("lang"), lang);
+        }
+      } else {
+        const upload = views.first();
+        await views.evaluateAll((nodes) => nodes.forEach((n) => n.dir = "rtl"));
+        await expect(upload.getByRole("status")).toHaveCSS("direction", "ltr");
+        await expect(views.last().getByText("4.6 GB", { exact: true })).toHaveCSS("direction", "ltr");
+        const bar = upload.getByRole("progressbar");
+        await expect(bar).toHaveAccessibleName(zh ? "文件上传" : "File upload");
+        await expect(bar).toHaveAttribute("aria-valuemax", "5");
+        await expect(bar).toHaveAttribute("aria-valuenow", zh ? "4" : "3");
+        await upload.getByRole("button", { name: zh ? "增加" : "Add" }).press("Enter");
+        await expect(bar).toHaveAttribute("aria-valuetext", zh ? "已上传 5 个，共 5 个" : "4 of 5 files");
+        if (zh) await expect(upload.getByRole("button", { name: "增加" })).toBeDisabled();
+        const bars = views.getByRole("progressbar");
+        await expect(bars).toHaveCount(10);
+        await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+        assert.ok(await bars.evaluateAll((nodes) => nodes.every((n) => {
+          const fill = n.firstElementChild;
+          const track = n.getBoundingClientRect();
+          const rect = fill.getBoundingClientRect();
+          const ratio = Number(n.getAttribute("aria-valuenow")) / Number(n.getAttribute("aria-valuemax"));
+          return Math.abs(rect.width - track.width * ratio) < 1 && Math.abs(rect.right - track.right) < 1 &&
+            getComputedStyle(fill).transitionProperty === "none" &&
+            getComputedStyle(fill).backgroundColor !== getComputedStyle(n).backgroundColor;
+        })));
+        await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
+        if (zh) {
+          await upload.getByRole("button", { name: "减少" }).press("Enter");
+          await expect(upload.getByRole("button", { name: "增加" })).toBeEnabled();
+        }
+        await fit();
+      }
+    }
+    await page.evaluate(() => document.documentElement.style.fontSize = "");
+    for (const view of await views.all()) {
+      if (navigation) await view.getByRole("button").first().press("ArrowDown");
+      for (const control of await view.locator("button:visible, a[href]:visible").all()) {
+        assert.deepEqual((await control.evaluate(hitGrid)).misses, []);
+      }
+      if (navigation) await page.keyboard.press("Escape");
+    }
+  }
+  await page.emulateMedia({ reducedMotion: null, forcedColors: null });
   await page.setViewportSize(viewport);
 }
 

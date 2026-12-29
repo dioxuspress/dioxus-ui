@@ -787,6 +787,16 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Navigation Menu and Progress, switch languages at 320 px with
+double text. Open both menus, enter a category by keyboard, return
+with Escape and verify the 15 enabled destinations against the site
+routes. Increase the file count before switching languages. Compare
+the ten RTL fill widths to their numeric ranges under reduced motion
+and forced colors. Keep the file count and storage units in reading
+order when the parent uses RTL. Check Touch at normal size. Run
+`npm run verify:example-installs -- --run navigation_menu_basic navigation_menu_mega progress_upload progress_tones progress_steps`
+and repeat with `--copy` for the five standalone recipes.
+
 On Avatar and Mask check all five previews at 320 px with double
 text in both languages and directions. Break the photo, check the
 initials and restore it by keyboard. Match each presence label to

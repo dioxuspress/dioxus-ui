@@ -1000,9 +1000,6 @@
   .min-h-64 {
     min-height: calc(var(--spacing) * 64);
   }
-  .min-h-72 {
-    min-height: calc(var(--spacing) * 72);
-  }
   .min-h-80 {
     min-height: calc(var(--spacing) * 80);
   }
@@ -1326,6 +1323,9 @@
   }
   .flex-auto {
     flex: auto;
+  }
+  .shrink {
+    flex-shrink: 1;
   }
   .shrink-0 {
     flex-shrink: 0;
@@ -1689,9 +1689,6 @@
   }
   .gap-2 {
     gap: calc(var(--spacing) * 2);
-  }
-  .gap-2\.5 {
-    gap: calc(var(--spacing) * 2.5);
   }
   .gap-3 {
     gap: calc(var(--spacing) * 3);
@@ -2680,6 +2677,9 @@
   }
   .p-\[min\(5cqi\,0\.75rem\)\] {
     padding: min(5cqi, 0.75rem);
+  }
+  .p-\[min\(5cqi\,1rem\)\] {
+    padding: min(5cqi, 1rem);
   }
   .p-px {
     padding: 1px;
@@ -3808,6 +3808,11 @@
     content: var(--tw-content);
     margin-inline-start: auto;
   }
+  .after\:size-1\.5::after {
+    content: var(--tw-content);
+    width: calc(var(--spacing) * 1.5);
+    height: calc(var(--spacing) * 1.5);
+  }
   .after\:size-4::after {
     content: var(--tw-content);
     width: calc(var(--spacing) * 4);
@@ -3860,9 +3865,23 @@
     --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
+  .after\:rotate-45::after {
+    content: var(--tw-content);
+    rotate: 45deg;
+  }
   .after\:rounded-full::after {
     content: var(--tw-content);
     border-radius: calc(infinity * 1px);
+  }
+  .after\:border-r::after {
+    content: var(--tw-content);
+    border-right-style: var(--tw-border-style);
+    border-right-width: 1px;
+  }
+  .after\:border-b::after {
+    content: var(--tw-content);
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
   }
   .after\:bg-border::after {
     content: var(--tw-content);
@@ -4306,6 +4325,10 @@
   }
   .aria-expanded\:pointer-events-none[aria-expanded="true"] {
     pointer-events: none;
+  }
+  .aria-expanded\:after\:rotate-225[aria-expanded="true"]::after {
+    content: var(--tw-content);
+    rotate: 225deg;
   }
   .aria-pressed\:bg-background[aria-pressed="true"] {
     background-color: var(--background);
@@ -5359,6 +5382,11 @@
   @container nav (width >= 28rem) {
     .\@md\/nav\:absolute {
       position: absolute;
+    }
+  }
+  @container (width >= 28rem) {
+    .\@md\:has-\[li\>div\[data-state\=open\]\]\:min-h-72:has(:is(li > div[data-state=open])) {
+      min-height: calc(var(--spacing) * 72);
     }
   }
   @container appearance (width >= 30rem) {
