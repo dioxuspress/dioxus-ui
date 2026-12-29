@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M286).
-- Next: M286.2
+- Active plan: 2 of 2 tasks complete (M286).
+- Next: No active tasks remain in M286. See the
+  [M287 candidate](docs/roadmap.md#next-candidate-for-m287).
 - Previous plan: 2 of 2 tasks complete (M285).
 - Previous plan: 2 of 2 tasks complete (M284).
 - Previous plan: 3 of 3 tasks complete (M283).
@@ -83,8 +84,13 @@ Follow [RFC 0141](docs/rfcs/0141-accordion-and-example-reflow.md) from
   - DONE (`f4c7dc74`). All 737 workspace tests, generated copies,
     motion, controls, hydration, strict CSP, scoped CSS and `npm run verify`
     passed. RFC 0141 records the browser and delivery measurements.
-- TODO M286.2 Localize Accordion and fit the three remaining narrow previews.
+- DONE M286.2 Localize Accordion and fit the three remaining narrow previews.
   - Check actions, tables, add-on cards, both installs and optimized Pages.
+  - DONE (`dbda5387`). All 102 component pages fit at 320 px and 200%
+    root text in both languages in Chrome and WebKit. `npm run verify`,
+    `npm run verify:site` on optimized Pages, both `--run` modes and
+    24 published 0.11.0 apps passed. See RFC 0141 for the nine pages
+    changed, remaining preview widths and device coverage.
 
 ### M285 Swap and Text Rotate
 
