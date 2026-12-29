@@ -838,6 +838,13 @@ per page. See [RFC 0133](rfcs/0133-pagination.md).
 Run `npm run verify:example-installs -- --run pagination_basic pagination_summary`
 and repeat with `--copy` for both standalone recipes.
 
+On Separator, check the horizontal rule and two decorative vertical
+lines in Chromium forced colors. At 320 px double the text, switch to
+Chinese, increase letter spacing and check alignment in RTL. See
+[RFC 0134](rfcs/0134-separator.md). Run
+`npm run verify:example-installs -- --run separator_basic` and repeat
+with `--copy` for the standalone bilingual recipe.
+
 On Toggle, compare visible and accessible names, activate Bold and
 Italic independently and clear all three sizes across language changes.
 Run `npm run verify:example-installs -- --run toggle_basic toggle_sizes`

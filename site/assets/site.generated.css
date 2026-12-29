@@ -519,6 +519,9 @@
   .my-1 {
     margin-block: var(--spacing);
   }
+  .my-3 {
+    margin-block: calc(var(--spacing) * 3);
+  }
   .my-4 {
     margin-block: calc(var(--spacing) * 4);
   }
@@ -859,6 +862,9 @@
   }
   .h-96 {
     height: calc(var(--spacing) * 96);
+  }
+  .h-\[1em\] {
+    height: 1em;
   }
   .h-\[44rem\] {
     height: 44rem;

@@ -836,6 +836,16 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toContainText("150%");
       await bar.getByRole("button", { name: "重做" }).press("Space");
       await expect(page.getByRole("status")).toContainText("100%");
+    } else if (module === "separator_basic") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await expect(page.getByText("Dioxus 工作坊", { exact: true })).toBeVisible();
+      await expect(page.getByRole("separator")).toHaveCSS("height", "1px");
+      const lines = page.locator('[role="presentation"][aria-hidden="true"]');
+      await expect(lines).toHaveCount(2);
+      await expect(lines.first()).toHaveCSS("width", "1px");
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      await expect(page.locator("span")).toHaveText(["周五", "14:00", "UTC"]);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "pagination_basic" || module === "pagination_summary") {
       const basic = module === "pagination_basic";
       const nav = page.getByRole("navigation", { name: basic ? "文章分页" : "结果分页" });

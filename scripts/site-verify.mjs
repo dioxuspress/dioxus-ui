@@ -4784,6 +4784,57 @@ async function checkButtonGroupLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkSeparatorLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 680 });
+  const article = await visit(page, "/components/separator?lang=en");
+  const view = article.locator("[data-site-example-preview]");
+  const line = view.getByRole("separator");
+  const dividers = view.locator('[role="presentation"][aria-hidden="true"]');
+  const fits = () => view.evaluate((root) => {
+    const labels = [...root.querySelectorAll("span")];
+    const items = [...root.querySelectorAll('span, [role="presentation"]')];
+    const centers = items.map((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    });
+    return document.documentElement.scrollWidth <= innerWidth && root.scrollWidth <= root.clientWidth &&
+      Math.max(...centers) - Math.min(...centers) < 1 &&
+      labels.every((label) => label.offsetHeight <= parseFloat(getComputedStyle(label).lineHeight) + 1);
+  });
+  await expect(view.locator("span")).toHaveText(["Fri", "14:00", "UTC"]);
+  await expect(line).toHaveAttribute("aria-orientation", "horizontal");
+  await expect(line).toHaveCSS("height", "1px");
+  await expect(dividers).toHaveCount(2);
+  for (const divider of await dividers.all()) {
+    await expect(divider).not.toHaveAttribute("aria-orientation");
+    await expect(divider).toHaveCSS("width", "1px");
+  }
+  if (page.context().browser().browserType().name() === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    assert.ok(await line.or(dividers).evaluateAll((nodes) => nodes.every((node) =>
+      getComputedStyle(node).backgroundColor === getComputedStyle(node).color)));
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  assert.ok(await fits(), "Keep the English schedule on one line at 200%");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(view.locator("span")).toHaveText(["周五", "14:00", "UTC"]);
+  await expect(view).toContainText("用 Rust 做工具栏");
+  await view.evaluate((root) => {
+    root.dir = "rtl";
+    root.querySelectorAll("span").forEach((label) => label.style.letterSpacing = "0.12em");
+  });
+  assert.ok(await fits(), "Keep the Chinese schedule on one line in RTL");
+  await view.evaluate((root) => {
+    root.removeAttribute("dir");
+    root.querySelectorAll("span").forEach((label) => label.style.letterSpacing = "");
+  });
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(view).toContainText("Build a toolbar in Rust.");
+  await page.setViewportSize(viewport);
+}
+
 async function checkPaginationLanguage(page) {
   await page.setViewportSize({ width: 320, height: 780 });
   const article = await visit(page, "/components/pagination?lang=en");
@@ -5580,6 +5631,7 @@ async function run() {
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkPaginationLanguage(navigation);
+      await checkSeparatorLanguage(navigation);
       await checkTagsInputLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);

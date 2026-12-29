@@ -661,7 +661,7 @@ At narrow widths, the actions use arrows and the three page sizes
 line up with the columns of page numbers. The full names remain
 available to assistive technology.
 
-### Next candidate for M279
+### M279 baseline
 
 Open Separator at 320 px. At double text the single preview needs
 332 px inside 206 px, taking the document to 389 px in both languages
@@ -678,17 +678,42 @@ divider look like two rules. Try a single line in each orientation
 and check both decorative and semantic uses. Include an existing
 0.11.0 copy in the comparison.
 
+[M279](rfcs/0134-separator.md) uses system text color in forced
+colors. The bilingual schedule fits 206 px at double text. Only the
+horizontal rule separates sections. The verticals are decorative.
+
+### Next candidate for M280
+
+On Switch at 320 px, set the root font size to 200%. In Chrome 159
+and WebKit 26.5, the English settings example needs 331 px inside
+206 px, taking the page to 388 px. In Chinese the page stays at
+320 px but the example still needs 240–241 px. Allow the labels to
+break long words and let the settings rows wrap. Both examples fit,
+but the first Touch label in English occupies five lines and splits
+two words. Trial a single column with a 0.15 rem gap under each
+switch. The label takes three lines with both words intact. Stacking
+the settings rows with 0.375 rem padding and gap reduces that preview
+from 1,934 to 1,530 px high. Check that each switch stays with its
+label and the required setting retains its description.
+
+In Chromium forced colors, Tab to Wi-Fi. The track and thumb both
+compute to white with no shadow or focus outline. Try `ButtonText`
+on the thumb. Its position becomes visible again. Recheck focus,
+checked and disabled states, RTL travel, reduced motion and the
+raised finish. Preserve the six enabled controls' Touch targets.
+With normal text, nine points per control already hit in both engines.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 11 component pages
+after each group. At 320 px and 200% root text, 10 component pages
 still exceed the viewport in both languages. Three more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Kbd at 348 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 327–389 px | Separator, Aura, Avatar, Mask, Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
+| Both | 327–387 px | Aura, Avatar, Mask, Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–388 px | Switch, Data Table, Checkbox |
 
 ## Fields and themes

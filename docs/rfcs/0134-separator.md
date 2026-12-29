@@ -5,7 +5,7 @@
 
 ## Evidence and scope
 
-The [baseline](../roadmap.md#next-candidate-for-m279) reproduces on
+The [baseline](../roadmap.md#m279-baseline) reproduces on
 Chrome 159 and WebKit 26.5. At double text the row needs 332 px of
 the available 206 px. Wrapping the row leaves a divider and Source
 outside it. Three equal tracks break Source across lines. The Chinese
@@ -92,3 +92,53 @@ Switching to Separator added 909 compressed Wasm bytes and left
 the JavaScript size unchanged. A project using just a horizontal
 thematic break can use a native `hr`. The smaller marginal cost
 applies to this Button fixture.
+
+## Site results
+
+At 320 px with double text, the schedule, both vertical dividers
+and the full-width horizontal rule fit 206 px. With 0.12 em of
+extra letter spacing, the Chinese row wrapped at `text-sm`. Use
+`text-xs` for the three pieces of metadata and `text-balance` for the
+description. In the first Chromium build the last character in
+工具栏 landed on a line of its own. In both browsers a text range
+over 工具栏 or “in Rust.” now occupies one line.
+
+Check the preview at 23 widths from 320 through 1440 px, five
+root text sizes from 100% through 200%, two languages and both
+directions. Chrome 159 and WebKit 26.5 each passed 460 layouts
+with the dividers between their neighbors, a common center line
+and no page overflow. In Chromium, both languages passed axe and
+text contrast checks in all 33 presets and at double text in light
+and dark. Forced colors were emulated. Physical devices, native
+WebViews, Firefox and screen readers remain untested.
+
+At 320 px and double text, add 0.12 em letter spacing, 0.16 em
+word spacing and 1.5 line height. Both engines kept at least 3 px
+on either side of each divider in English and Chinese, LTR and RTL.
+The accessibility snapshots show two paragraphs, one separator and
+the schedule text. In the 102-component survey, only Separator changed
+document width, from 389 to 320 px in both languages.
+
+The optimized CSS, JavaScript and Wasm total 1,688,621 bytes at
+gzip level 9, up 933 from M278.
+
+## Install checks
+
+Run `npm run verify:example-installs -- --run separator_basic` and
+repeat with `--copy`. Both modes passed the clipboard comparison in
+English and Chinese and ran the Chinese entry under strict CSP.
+Copying from the optimized site into four Web apps with the published
+0.11.0 CLI and crate also passed in both languages and both modes.
+Each app showed all three lines in Chromium forced colors. The example
+supplies the system fill for older builds. Existing copies need that
+class or a refreshed `separator.rs` and a Tailwind rebuild.
+
+For the Chinese recipe, generate CSS with the local CLI using the
+crate's full scan, `--crate --scoped` and `--copy`. At gzip level 9
+these gave 18,820, 3,466 and 3,226 bytes respectively. Only the
+`separator` component was requested. Both the scoped and copied
+projects passed `dxui doctor`. Compare the ten rendered elements
+at 206 px with double text and 700 px with normal text in Chromium.
+Geometry and sampled styles matched in both directions with forced
+colors on and off. Removing `separator.rs` from the scoped scan
+collapsed the horizontal rule and both verticals to zero thickness.
