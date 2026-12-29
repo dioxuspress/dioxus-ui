@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M287).
-- Next: M287.3
+- Active plan: 3 of 3 tasks complete (M287).
+- Next: No active tasks remain in M287. See the
+  [M288 candidate](docs/roadmap.md#next-candidate-for-m288).
 - Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
 - Previous plan: 2 of 2 tasks complete (M284).
@@ -91,8 +92,13 @@ Follow [RFC 0142](docs/rfcs/0142-data-table-source-copies.md) from
     Wasm and doctor checks. `npm run verify`, release size controls,
     optimized Pages and eight published apps passed. The separate
     Landing Web failure is tracked in M287.3.
-- TODO M287.3 Restore edition 2021 Web builds for Avatar and Landing.
+- DONE M287.3 Restore edition 2021 Web builds for Avatar and Landing.
   - Exercise Dioxus Web in focused copies and the generated fixture, then check hydration.
+  - DONE (`026c046a`). All 738 tests and the generated fixture passed.
+    The Web feature reproduced the broken copy before the fix. Avatar
+    passed in both modes, Landing and Dashboard ran independently, and
+    hydration, 59 strict CSP fixtures, `npm run verify` and the optimized
+    Pages PR checks passed.
 
 ### M286 Accordion and example reflow
 
