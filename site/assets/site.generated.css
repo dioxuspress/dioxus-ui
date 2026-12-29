@@ -1240,9 +1240,6 @@
   .max-w-lg {
     max-width: var(--container-lg);
   }
-  .max-w-max {
-    max-width: max-content;
-  }
   .max-w-md {
     max-width: var(--container-md);
   }
@@ -2741,6 +2738,9 @@
   .px-\[min\(5cqi\,0\.75rem\)\] {
     padding-inline: min(5cqi, 0.75rem);
   }
+  .px-\[min\(5cqi\,1rem\)\] {
+    padding-inline: min(5cqi, 1rem);
+  }
   .px-\[min\(6\%\,0\.875rem\)\] {
     padding-inline: min(6%, 0.875rem);
   }
@@ -4230,6 +4230,9 @@
   .focus-visible\:outline-offset-4:focus-visible {
     outline-offset: 4px;
   }
+  .focus-visible\:outline-foreground:focus-visible {
+    outline-color: var(--foreground);
+  }
   .focus-visible\:outline-ring:focus-visible {
     outline-color: var(--ring);
   }
@@ -4387,6 +4390,9 @@
   .data-\[orientation\=horizontal\]\:pl-4[data-orientation="horizontal"] {
     padding-left: calc(var(--spacing) * 4);
   }
+  .data-\[orientation\=horizontal\]\:\[container\:nav\/inline-size\][data-orientation="horizontal"] {
+    container: nav/inline-size;
+  }
   .data-\[orientation\=vertical\]\:-mt-4[data-orientation="vertical"] {
     margin-top: calc(var(--spacing) * -4);
   }
@@ -4407,9 +4413,6 @@
   }
   .data-\[orientation\=vertical\]\:w-full[data-orientation="vertical"] {
     width: 100%;
-  }
-  .data-\[orientation\=vertical\]\:max-w-none[data-orientation="vertical"] {
-    max-width: none;
   }
   .data-\[orientation\=vertical\]\:cursor-row-resize[data-orientation="vertical"] {
     cursor: row-resize;
@@ -4729,9 +4732,6 @@
     }
   }
   @media (width >= 48rem) {
-    .md\:absolute {
-      position: absolute;
-    }
     .md\:block {
       display: block;
     }
@@ -4743,9 +4743,6 @@
     }
     .md\:w-\[var\(--navigation-menu-viewport-width\)\] {
       width: var(--navigation-menu-viewport-width);
-    }
-    .md\:w-auto {
-      width: auto;
     }
     .md\:w-full {
       width: 100%;
@@ -5357,6 +5354,11 @@
     }
     .\@sm\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container nav (width >= 28rem) {
+    .\@md\/nav\:absolute {
+      position: absolute;
     }
   }
   @container appearance (width >= 30rem) {

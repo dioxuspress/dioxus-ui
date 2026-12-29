@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Navigation Menu wraps in narrow containers. ArrowDown enters nested
+  triggers and hovering a nested link keeps the outer panel open. The
+  root uses the available width and wide panels center under it.
+  Refresh `navigation_menu.rs` and rebuild Tailwind for source copies.
 - Progress handles invalid maxima and NaN, fills from the inline start
   and respects forced colors and motion settings. The indicator sets
   width directly. Check custom transforms and class helper expectations,

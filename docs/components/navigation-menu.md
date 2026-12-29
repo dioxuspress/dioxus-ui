@@ -81,8 +81,18 @@ rsx! {
   to its trigger. A pointer press outside the menu, focus moving outside it,
   or a click on a content link closes it.
 
-Content is laid out with CSS, not anchored. `NavigationMenuViewport` and
+In the working tree the horizontal root takes the available width.
+Below 28 rem of menu width, panels expand in the row. With more room
+they float below the menu, centered within its bounds. Give fixed-width
+children `max-w-full` so they can shrink. Vertical lists and panels
+wrap onto separate lines as needed. `NavigationMenuViewport` and
 `NavigationMenuIndicator` show while any item is open.
+
+ArrowDown also enters a nested trigger list. A pointer over a nested
+link keeps the parent open. Composition keys leave the menu alone.
+Source copies need the updated `navigation_menu.rs` and rebuilt Tailwind.
+On 0.11.0, use Tab to reach the nested triggers. The older hover timer
+can close the outer panel while the pointer is over an inner link.
 
 Content opens from the app's state, so in a server-rendered page it opens
 only after hydration; until then top-level `NavigationMenuLink`s work as

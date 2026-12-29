@@ -1024,8 +1024,16 @@ async function runBrowserAssertions() {
     await page.waitForTimeout(400);
     await expect(navigationContent("docs")).toBeHidden();
     await navigationTrigger("Docs").focus();
+    await navigationTrigger("Docs").press("ArrowDown");
+    await expect(navigationLink("Install")).toBeFocused();
+    await navigationLink("Install").dispatchEvent("keydown", { key: "Escape", isComposing: true });
+    await expect(navigationContent("docs")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(navigationContent("docs")).toBeHidden();
+    await navigationTrigger("Docs").dispatchEvent("keydown", { key: "ArrowDown", isComposing: true });
     await page.keyboard.press("ArrowRight");
     await expect(navigationLink("Blog")).toBeFocused();
+    await expect(navigationContent("docs")).toBeHidden();
     await page.keyboard.press("ArrowRight");
     await expect(navigationTrigger("Examples")).toBeFocused();
     await page.keyboard.press("ArrowRight");
@@ -1071,6 +1079,10 @@ async function runBrowserAssertions() {
     await navigationLink("Install").click();
     await expect(navigationContent("docs")).toBeHidden();
     await page.mouse.move(5, 5);
+    await navigationTrigger("Docs").hover();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    await expect(navigationContent("docs")).toBeHidden();
     await navigationTrigger("Examples").hover();
     // Hover opens after a delay.
     await expect(navigationContent("examples")).toBeHidden();
@@ -1710,9 +1722,28 @@ async function runBrowserAssertions() {
     const solutions = megaFixture.getByRole("button", { name: "Solutions", exact: true });
     const web = megaFixture.getByRole("button", { name: "Web", exact: true });
     const mobile = megaFixture.getByRole("button", { name: "Mobile", exact: true });
+    // Inline flex parents must still get a usable intrinsic width from the menu.
+    const intrinsicWidth = await solutions.evaluate((button) => {
+      const menu = button.closest("nav");
+      const row = document.createElement("div");
+      row.style.display = "inline-flex";
+      row.append(menu.cloneNode(true));
+      menu.after(row);
+      const width = row.offsetWidth;
+      row.remove();
+      return width;
+    });
+    expect(intrinsicWidth).toBeGreaterThan(0);
     await solutions.click();
     await expect(megaFixture).toHaveAttribute("data-value", "solutions");
     await expect(megaFixture.getByRole("link", { name: "Dashboards", exact: true })).toBeVisible();
+    await megaFixture.getByRole("link", { name: "Dashboards", exact: true }).hover();
+    await page.waitForTimeout(400);
+    await expect(solutions).toHaveAttribute("aria-expanded", "true");
+    await solutions.press("Escape");
+    await expect(solutions).toHaveAttribute("aria-expanded", "false");
+    await solutions.press("ArrowDown");
+    await expect(web).toBeFocused();
     await mobile.click();
     await expect(megaFixture).toHaveAttribute("data-sub", "mobile");
     await expect(megaFixture).toHaveAttribute("data-value", "solutions");

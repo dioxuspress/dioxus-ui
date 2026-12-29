@@ -1084,9 +1084,6 @@
   .max-w-lg {
     max-width: var(--container-lg);
   }
-  .max-w-max {
-    max-width: max-content;
-  }
   .max-w-md {
     max-width: var(--container-md);
   }
@@ -2230,6 +2227,12 @@
   .p-\[min\(0\.75rem\,12px\)\] {
     padding: min(0.75rem, 12px);
   }
+  .p-\[min\(4cqi\,1rem\)\] {
+    padding: min(4cqi, 1rem);
+  }
+  .p-\[min\(5cqi\,0\.75rem\)\] {
+    padding: min(5cqi, 0.75rem);
+  }
   .p-px {
     padding: 1px;
   }
@@ -2280,6 +2283,9 @@
   }
   .px-\[min\(5\%\,0\.5rem\)\] {
     padding-inline: min(5%, 0.5rem);
+  }
+  .px-\[min\(5cqi\,1rem\)\] {
+    padding-inline: min(5cqi, 1rem);
   }
   .py-0 {
     padding-block: 0px;
@@ -3550,8 +3556,15 @@
       outline-offset: 2px;
     }
   }
+  .focus-visible\:outline-2:focus-visible {
+    outline-style: var(--tw-outline-style);
+    outline-width: 2px;
+  }
   .focus-visible\:-outline-offset-2:focus-visible {
     outline-offset: calc(2px * -1);
+  }
+  .focus-visible\:outline-foreground:focus-visible {
+    outline-color: var(--foreground);
   }
   .focus-visible\:transition-none:focus-visible {
     transition-property: none;
@@ -3659,6 +3672,9 @@
   .data-\[orientation\=horizontal\]\:pl-4[data-orientation="horizontal"] {
     padding-left: calc(var(--spacing) * 4);
   }
+  .data-\[orientation\=horizontal\]\:\[container\:nav\/inline-size\][data-orientation="horizontal"] {
+    container: nav/inline-size;
+  }
   .data-\[orientation\=vertical\]\:-mt-4[data-orientation="vertical"] {
     margin-top: calc(var(--spacing) * -4);
   }
@@ -3679,9 +3695,6 @@
   }
   .data-\[orientation\=vertical\]\:w-full[data-orientation="vertical"] {
     width: 100%;
-  }
-  .data-\[orientation\=vertical\]\:max-w-none[data-orientation="vertical"] {
-    max-width: none;
   }
   .data-\[orientation\=vertical\]\:cursor-row-resize[data-orientation="vertical"] {
     cursor: row-resize;
@@ -3903,9 +3916,6 @@
     }
   }
   @media (width >= 48rem) {
-    .md\:absolute {
-      position: absolute;
-    }
     .md\:col-span-2 {
       grid-column: span 2 / span 2;
     }
@@ -3920,9 +3930,6 @@
     }
     .md\:w-\[var\(--navigation-menu-viewport-width\)\] {
       width: var(--navigation-menu-viewport-width);
-    }
-    .md\:w-auto {
-      width: auto;
     }
     .md\:w-full {
       width: 100%;
@@ -4126,6 +4133,11 @@
     }
     .\@sm\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container nav (width >= 28rem) {
+    .\@md\/nav\:absolute {
+      position: absolute;
     }
   }
   @container (width >= 42rem) {

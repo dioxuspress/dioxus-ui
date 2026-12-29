@@ -661,8 +661,9 @@ and focus return; and real Dropdown and Context Menu components: focus entry,
 wrapping navigation, typeahead, activation with focus return, and point
 placement; and a real Menubar: roving trigger focus, Left and Right and hover
 menu switching, and focus return to the open menu's trigger; and a real
-Navigation Menu: click toggling, top-level and content arrow movement, hover
-open and close timing, and Escape, outside, and focus-out dismissal; and real
+Navigation Menu covering click toggling, top-level and content arrows,
+composition, nested keyboard entry, hover over a nested link, opening
+and closing delays, Escape, outside presses and focus-out dismissal. Real
 Tabs, Radio Group, and Toggle Group components: one Tab stop, arrow movement
 past disabled items, selection following focus in Tabs and Radio Group, and
 Tabs trigger and panel id links; and a real Accordion: toggle reporting, Up

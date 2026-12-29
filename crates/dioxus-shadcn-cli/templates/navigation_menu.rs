@@ -53,16 +53,21 @@ export async function run(dioxus) {
     ownedIn(item, contentSelector)[0] ||
     ownedIn(root, contentSelector).find((content) => !ownItem(content) && content.dataset.value === item.dataset.value) ||
     null;
-  const linksOf = (content) => ownedIn(content, "a").filter(enabled);
+  const linksOf = (content) => ownedIn(content, "a[href]").filter(enabled);
   // Top-level items are triggers and links outside content.
   const topLevel = () =>
-    ownedIn(root, `${triggerSelector}, a`).filter((element) => enabled(element) && !ownContent(element));
+    ownedIn(root, `${triggerSelector}, a[href]`).filter((element) => enabled(element) && !ownContent(element));
   const openItem = () => {
     const content = ownedIn(root, contentSelector).find((element) => !element.hidden);
     return content ? itemOf(content) : null;
   };
   const open = (item) => dioxus.send(item.dataset.value || "");
-  const close = () => dioxus.send("");
+  const close = () => {
+    cancelOpen();
+    cancelClose();
+    pendingFocus = null;
+    dioxus.send("");
+  };
   const step = (list, current, key, nextKey, previousKey) => {
     const index = list.indexOf(current);
     if (index < 0) return null;
@@ -72,13 +77,11 @@ export async function run(dioxus) {
     if (key === "End") return list[list.length - 1];
     return null;
   };
-  // ArrowDown on a closed trigger opens it; its first link takes focus once
-  // the content is shown.
+  // Enter the first available control, including the start of a nested list.
   let pendingFocus = null;
-  const focusFirstLink = (item) => {
-    const content = contentOf(item);
-    const first = content ? linksOf(content)[0] : null;
-    if (first) first.focus();
+  const focusFirst = (item) => {
+    const controls = contentOf(item)?.querySelectorAll(`a[href], ${triggerSelector}`) ?? [];
+    Array.from(controls).find((el) => enabled(el) && !el.closest("[hidden]"))?.focus();
   };
   // In a right-to-left layout, ArrowLeft points at the next item.
   const visualKey = (key) => {
@@ -92,7 +95,9 @@ export async function run(dioxus) {
   // moves with Down and Up.
   const enterKey = vertical ? "ArrowRight" : "ArrowDown";
   const onKeyDown = (event) => {
-    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || !(event.target instanceof Element)) return;
+    cancelOpen();
+    cancelClose();
     const target = event.target;
     const key = visualKey(event.key);
     const content = ownContent(target);
@@ -108,7 +113,7 @@ export async function run(dioxus) {
       const item = itemOf(target);
       const itemContent = contentOf(item);
       if (itemContent && !itemContent.hidden) {
-        focusFirstLink(item);
+        focusFirst(item);
       } else {
         pendingFocus = item;
         open(item);
@@ -142,11 +147,13 @@ export async function run(dioxus) {
     const trigger = event.target.closest(triggerSelector);
     if (trigger && owned(trigger) && enabled(trigger)) {
       const item = itemOf(trigger);
-      cancelOpen();
       if (item === openItem()) {
         clickClosed = item;
         close();
       } else {
+        cancelOpen();
+        cancelClose();
+        pendingFocus = null;
         open(item);
       }
       return;
@@ -161,12 +168,13 @@ export async function run(dioxus) {
     const target = event.target instanceof Element && inside(event.target) ? event.target : null;
     const closestTrigger = target ? target.closest(triggerSelector) : null;
     const trigger = closestTrigger && owned(closestTrigger) ? closestTrigger : null;
-    const item = target ? itemOf(target) : null;
     const current = openItem();
     if (clickClosed && trigger !== triggerOf(clickClosed)) clickClosed = null;
     if (trigger && enabled(trigger)) {
+      const item = itemOf(trigger);
       cancelClose();
-      if (item === current || item === clickClosed || item === pendingOpen) return;
+      if (item === current || item === clickClosed) return cancelOpen();
+      if (item === pendingOpen) return;
       cancelOpen();
       pendingOpen = item;
       openTimer = setTimeout(() => {
@@ -176,7 +184,8 @@ export async function run(dioxus) {
       return;
     }
     cancelOpen();
-    if (current && item === current && ownContent(target)) return cancelClose();
+    // A link in a nested panel still lies inside the outer disclosure.
+    if (current && contentOf(current)?.contains(target)) return cancelClose();
     // A vertical menu keeps its panel; leaving it would leave an empty area.
     if (current && !closeTimer && !vertical) {
       closeTimer = setTimeout(() => {
@@ -186,14 +195,21 @@ export async function run(dioxus) {
     }
   };
   const onDocumentKeyDown = (event) => {
-    const item = event.key === "Escape" ? openItem() : null;
-    if (!item) return;
+    if (event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
+    const item = openItem();
+    if (!item) {
+      pendingFocus = null;
+      return cancelOpen();
+    }
     const focusInside = inside(document.activeElement);
     close();
     if (focusInside) triggerOf(item)?.focus();
   };
   const onOutside = (event) => {
-    if (!vertical && openItem() && !inside(event.target)) close();
+    if (pendingFocus && event.target !== triggerOf(pendingFocus)) pendingFocus = null;
+    if (inside(event.target)) return;
+    cancelOpen();
+    if (!vertical && openItem()) close();
   };
   let finish;
   const ended = new Promise((resolve) => {
@@ -205,7 +221,7 @@ export async function run(dioxus) {
     if (content && !content.hidden) {
       const item = pendingFocus;
       pendingFocus = null;
-      focusFirstLink(item);
+      focusFirst(item);
     }
   });
   observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
@@ -249,13 +265,13 @@ impl NavigationMenuOrientation {
 
 // The parts read a vertical menu's orientation through the
 // `navigation-menu` group.
-const NAVIGATION_MENU_BASE_CLASS: &str = "group/navigation-menu relative z-10 flex max-w-max flex-1 items-center justify-center data-[orientation=vertical]:max-w-none data-[orientation=vertical]:items-start data-[orientation=vertical]:justify-start data-[orientation=vertical]:gap-4";
-const NAVIGATION_MENU_LIST_BASE_CLASS: &str = "group flex flex-1 list-none items-center justify-center gap-1 group-data-[orientation=vertical]/navigation-menu:flex-none group-data-[orientation=vertical]/navigation-menu:flex-col group-data-[orientation=vertical]/navigation-menu:items-stretch";
-const NAVIGATION_MENU_ITEM_BASE_CLASS: &str = "relative";
-const NAVIGATION_MENU_TRIGGER_BASE_CLASS: &str = "inline-flex h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent focus:bg-accent focus:outline-none disabled:pointer-events-none disabled:opacity-50 group-data-[orientation=vertical]/navigation-menu:w-full group-data-[orientation=vertical]/navigation-menu:justify-start";
-const NAVIGATION_MENU_CONTENT_BASE_CLASS: &str = "left-0 top-full mt-1.5 w-full rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md md:absolute md:w-auto group-data-[orientation=vertical]/navigation-menu:static group-data-[orientation=vertical]/navigation-menu:mt-0 group-data-[orientation=vertical]/navigation-menu:border-0 group-data-[orientation=vertical]/navigation-menu:p-0 group-data-[orientation=vertical]/navigation-menu:shadow-none";
-const NAVIGATION_MENU_LINK_BASE_CLASS: &str = "block select-none rounded-md p-3 text-sm leading-none text-foreground no-underline outline-none transition-colors hover:bg-accent focus:bg-accent data-[active=true]:bg-accent data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
-const NAVIGATION_MENU_VIEWPORT_BASE_CLASS: &str = "absolute left-0 top-full flex h-[var(--navigation-menu-viewport-height)] w-full justify-center overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow md:w-[var(--navigation-menu-viewport-width)]";
+const NAVIGATION_MENU_BASE_CLASS: &str = "group/navigation-menu relative z-10 flex w-full min-w-0 max-w-full flex-1 flex-wrap items-center justify-center wrap-anywhere data-[orientation=horizontal]:[container:nav/inline-size] [contain-intrinsic-inline-size:28rem] data-[orientation=vertical]:items-start data-[orientation=vertical]:justify-start data-[orientation=vertical]:gap-4";
+const NAVIGATION_MENU_LIST_BASE_CLASS: &str = "group flex min-w-0 max-w-full flex-1 list-none flex-wrap items-start justify-center gap-1 group-data-[orientation=vertical]/navigation-menu:flex-none group-data-[orientation=vertical]/navigation-menu:flex-col group-data-[orientation=vertical]/navigation-menu:items-stretch";
+const NAVIGATION_MENU_ITEM_BASE_CLASS: &str = "min-w-0 max-w-full";
+const NAVIGATION_MENU_TRIGGER_BASE_CLASS: &str = "inline-flex min-h-10 max-w-full items-center justify-center rounded-md px-[min(5cqi,1rem)] py-2 text-sm font-medium text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-50 group-data-[orientation=vertical]/navigation-menu:w-full group-data-[orientation=vertical]/navigation-menu:justify-start";
+const NAVIGATION_MENU_CONTENT_BASE_CLASS: &str = "inset-x-0 top-full mx-auto mt-1.5 w-max min-w-0 max-w-full rounded-md border border-border bg-popover p-[min(4cqi,1rem)] text-popover-foreground shadow-md @md/nav:absolute group-data-[orientation=vertical]/navigation-menu:static group-data-[orientation=vertical]/navigation-menu:mt-0 group-data-[orientation=vertical]/navigation-menu:border-0 group-data-[orientation=vertical]/navigation-menu:p-0 group-data-[orientation=vertical]/navigation-menu:shadow-none";
+const NAVIGATION_MENU_LINK_BASE_CLASS: &str = "block max-w-full select-none rounded-md p-[min(5cqi,0.75rem)] text-sm leading-snug text-foreground no-underline transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground data-[active=true]:bg-accent data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
+const NAVIGATION_MENU_VIEWPORT_BASE_CLASS: &str = "absolute start-0 top-full flex h-[var(--navigation-menu-viewport-height)] w-full max-w-full justify-center overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow md:w-[var(--navigation-menu-viewport-width)]";
 const NAVIGATION_MENU_INDICATOR_BASE_CLASS: &str =
   "top-full z-10 flex h-2 items-end justify-center overflow-hidden";
 
