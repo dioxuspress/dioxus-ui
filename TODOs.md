@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M282).
-- Next: M282.3
+- Active plan: 3 of 3 tasks complete (M282).
+- Next: No active tasks remain in M282. See the
+  [M283 candidate](docs/roadmap.md#next-candidate-for-m283).
 - Previous plan: 2 of 2 tasks complete (M281).
 - Previous plan: 2 of 2 tasks complete (M280).
 - Previous plan: 2 of 2 tasks complete (M279).
@@ -84,8 +85,12 @@ Follow [RFC 0137](docs/rfcs/0137-avatar-and-mask.md) from
   - DONE (`a64a5fe7`). Nested RTL hit tests passed in Chrome and WebKit.
     Adding Mask beside Card fell from 6,340 to 2,198 gzip bytes.
     CLI parity, generated fixture smoke and `npm run verify` passed.
-- TODO M282.3 Fit all five bilingual previews at double text.
+- DONE M282.3 Fit all five bilingual previews at double text.
   - Check group counts, presence, painted halves, both install modes and Pages.
+  - DONE (`f765c4c3`). Chrome and WebKit passed 920 layouts each.
+    All five previews fit 206 px at double text. The optimized Pages
+    suite, 33 presets, ten local and 20 published installs passed.
+    See RFC 0137 for delivery costs, commands and platform limits.
 
 ### M281 Aura
 
