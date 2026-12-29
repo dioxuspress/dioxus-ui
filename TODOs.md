@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M295).
-- Next: M295.3
+- Active plan: 3 of 3 tasks complete (M295).
+- Next: No active tasks remain in M295. See the
+  [M296 candidate](docs/roadmap.md#next-candidate-for-m296).
 - Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
 - Previous plan: 2 of 2 tasks complete (M292).
@@ -99,9 +100,13 @@ Follow [RFC 0150](docs/rfcs/0150-button-label-reflow.md) from
     across 1,296 controls each. All ten local apps and twenty
     0.11.0 installs passed under strict CSP. See RFC 0150 for
     `npm run verify:site`, theme checks and scoped CSS sizes.
-- TODO M295.3 Pause Toast and Sonner when focus enters before timer setup.
+- DONE M295.3 Pause Toast and Sonner when focus enters before timer setup.
   - Reproduce on insertion and verify focus transfer, resume, timeout,
     strict CSP, template parity and generated copies.
+  - DONE (`45c316b6`). Both engines preserved focus across
+    mount and interaction. All 59 strict CSP fixtures, hydration,
+    template parity, generated copies, `npm run verify` and 757
+    workspace tests passed. See RFC 0150 for the 0.11.0 control.
 
 ### M294 Preview reflow
 
