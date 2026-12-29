@@ -95,15 +95,15 @@ fn initials(name: &str) -> String {
   name.split_whitespace().filter_map(|word| word.chars().next()).take(2).collect()
 }
 
-/// A chat screen: a conversation list, the open conversation's messages, and
-/// a composer that takes typed text and files picked or dropped on it. Enter
-/// sends and Shift+Enter starts a new line. `on_send` hears each message;
-/// replace `sample_conversations` with your data and upload the files there.
+/// A chat screen with conversations and a composer for text and files.
+/// Outside IME composition, Enter sends and Shift+Enter starts a new line.
+/// Replace `sample_conversations` with your data and use `on_send` for uploads.
 #[component]
 pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> Element {
   let mut conversations = use_signal(sample_conversations);
   let mut open = use_signal(|| 1_u32);
   let mut draft = use_signal(String::new);
+  let mut composing = use_signal(|| false);
   let mut pending = use_signal(Vec::<ChatFile>::new);
   let mut next_id = use_signal(|| 100_u32);
 
@@ -177,7 +177,8 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
               class: "flex h-full flex-col-reverse overflow-y-auto",
               role: "log",
               "aria-label": "Messages",
-              MessageScrollerContent { class: "grid gap-4 p-4",
+              // Shrinking to the viewport puts the last rows past the scroll origin.
+              MessageScrollerContent { class: "grid shrink-0 gap-4 p-4",
                 for message in conversation.messages {
                   Message {
                     key: "{message.id}",
@@ -195,16 +196,17 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
                           variant: if message.mine { BubbleVariant::Default } else { BubbleVariant::Muted },
                           align: if message.mine { BubbleAlign::End } else { BubbleAlign::Start },
                           BubbleContent {
+                            class: "whitespace-pre-wrap",
                             variant: if message.mine { BubbleVariant::Default } else { BubbleVariant::Muted },
                             "{message.text}"
                           }
                         }
                       }
                       for file in message.files {
-                        Attachment { key: "{file.name}", class: "w-64",
+                        Attachment { key: "{file.name}", class: "w-full max-w-64 flex-wrap",
                           AttachmentMedia { variant: AttachmentMediaVariant::Icon, FileIcon {} }
-                          AttachmentContent {
-                            AttachmentTitle { "{file.name}" }
+                          AttachmentContent { class: "flex-[1_1_6rem]",
+                            AttachmentTitle { class: "whitespace-normal", "{file.name}" }
                             AttachmentDescription { "{format_size(file.size)}" }
                           }
                         }
@@ -222,7 +224,7 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
               add_files(files.iter().map(|file| ChatFile { name: file.name(), size: file.size() }).collect())
             },
           form {
-            class: "grid gap-2",
+            class: "grid grid-cols-1 gap-2",
             "aria-label": "Message composer",
             onsubmit: move |event| {
               event.prevent_default();
@@ -230,12 +232,12 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
             },
             if !pending().is_empty() {
               div { role: "group", "aria-label": "Files to send",
-              AttachmentGroup {
+              AttachmentGroup { class: "max-h-40 overflow-y-auto",
                 for (index, file) in pending().into_iter().enumerate() {
-                  Attachment { key: "{index}-{file.name}",
+                  Attachment { key: "{index}-{file.name}", class: "w-full max-w-64 shrink-0 flex-wrap wrap-anywhere",
                     AttachmentMedia { variant: AttachmentMediaVariant::Icon, FileIcon {} }
-                    AttachmentContent {
-                      AttachmentTitle { "{file.name}" }
+                    AttachmentContent { class: "flex-[1_1_6rem]",
+                      AttachmentTitle { class: "whitespace-normal", "{file.name}" }
                       AttachmentDescription { "{format_size(file.size)}" }
                     }
                     AttachmentActions {
@@ -256,7 +258,7 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
               }
               }
             }
-            div { class: "flex items-end gap-2",
+            div { class: "flex flex-wrap items-end gap-2",
               label {
                 class: "inline-flex h-10 cursor-pointer items-center rounded-md border border-input px-3 text-sm font-medium hover:bg-accent focus-within:ring-2 focus-within:ring-ring",
                 input {
@@ -271,25 +273,27 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
                 }
                 "Attach"
               }
-              // Textarea passes no handlers through, so Enter is read on its wrapper.
-              div {
-                class: "flex-1",
+              Textarea {
+                class: "min-h-10 min-w-0 flex-[1_1_6rem] resize-none",
+                rows: "1",
+                placeholder: "Write a message, or drop files here",
+                "aria-label": "Message",
+                value: draft(),
+                on_value_change: move |value| draft.set(value),
+                oncompositionstart: move |_| composing.set(true),
+                oncompositionend: move |_| composing.set(false),
+                onblur: move |_| composing.set(false),
                 onkeydown: move |event: KeyboardEvent| {
+                  if event.is_composing() || *composing.peek() {
+                    return;
+                  }
                   if event.key() == Key::Enter && !event.modifiers().shift() {
                     event.prevent_default();
                     send();
                   }
                 },
-                Textarea {
-                  class: "min-h-10 resize-none",
-                  rows: "1",
-                  placeholder: "Write a message, or drop files here",
-                  "aria-label": "Message",
-                  value: draft(),
-                  on_value_change: move |value| draft.set(value),
-                }
               }
-              Button { r#type: "submit", variant: ButtonVariant::Primary, "Send" }
+              Button { r#type: "submit", class: "ms-auto", variant: ButtonVariant::Primary, "Send" }
             }
           }
           }

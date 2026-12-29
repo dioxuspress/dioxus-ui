@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Chat leaves Enter to the IME during composition, preserves line
+  breaks and wraps the composer and attachments in narrow panels.
+  Refresh `blocks/chat.rs` and rebuild Tailwind in existing copies.
 - Message keeps the avatar at the sender's edge when the content
   wraps below it. Metadata and Bubble reactions wrap, and both
   components break long identifiers. Bubble fits its contents so

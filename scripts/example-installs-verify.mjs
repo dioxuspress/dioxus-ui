@@ -22,7 +22,7 @@ if (runWeb && !selected.size) {
   selected.add("dialog_form");
   selected.add("data_table_users");
 }
-const screens = { dashboard: "DashboardBlock", landing: "LandingBlock" };
+const screens = { chat: "ChatBlock", dashboard: "DashboardBlock", landing: "LandingBlock" };
 const standalone = roots.filter(({ module, block }) => {
   if (!sourceCopy || (selected.size && !selected.has(module))) return false;
   // Only runnable screens have a Web entry. Clipboard checks need a demo.
@@ -187,7 +187,7 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -216,7 +216,9 @@ async function runApp(cwd, module, features, recipe) {
     const page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
     const csp = await watchCspViolations(page);
     await page.goto(server.url);
-    if (Object.hasOwn(screens, module)) {
+    if (module === "chat") {
+      await checkChatComposer(page.locator("#main"));
+    } else if (Object.hasOwn(screens, module)) {
       await expect(page.locator("main")).toHaveCount(1);
       await expect(page.getByRole("main")).toHaveCount(1);
       await expect(page.locator("main")).toContainText(module === "dashboard" ? "Refund rate" : "Get early access");

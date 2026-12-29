@@ -191,3 +191,42 @@ track alone leaves the pending filename with zero width. Check
 the text and remove button as well as the scroll widths. Preserve
 the wide layout, the nine component dependencies and the app's
 `on_send` contract. Run the block via source copy and on Pages.
+
+Also stage a 72-character basename. With only horizontal fixes
+the pending group reached 562 px and squeezed the log down to
+zero at double text. Even without a file the last row ended
+932 px below the log. Prevent the transcript contents from
+shrinking inside the reversed column. Let the pending area
+scroll above 10 rem and verify that both ends of the log can
+be reached while a long name is pending.
+
+### Chat checks
+
+Run `npm run verify:example-installs -- --copy chat` for native,
+Wasm and `doctor`. Use `npm run verify:example-installs -- --copy --run chat`
+for the interactive test under strict CSP. The same check runs
+in the site keyboard suite. It failed on the intercepted Enter
+before the block change and on transcript reachability before
+the vertical fix. Both isolated commands now pass.
+
+The keyboard test covers `isComposing` and a separate keydown
+between composition start and end. Neither sends the draft or
+the pending file. Shift+Enter adds a newline, Enter sends both,
+and the Send button appends a 72-character message. The test
+checks the scroll endpoints and control bounds at 320 px with
+100% and 200% text.
+
+On optimized Pages in Chrome 159 and WebKit 26.5, the 320 px
+test with double text retained 222 px of transcript height with
+the long name pending and 558 px without it. The newest message
+ended 32 px inside the viewport. No horizontal overflow remained
+in the transcript or form in either writing direction. At 1366 px
+Attach, the input and Send stayed on one line at both text sizes.
+Both browsers removed a second file, sent the first on its own
+and passed the drop and message order checks. Chromium axe checks
+also passed on the Chinese page in light and dark modes.
+
+The complete 117-route and 182-example run preceded this block
+change. The final Pages build used the PR suite plus the focused
+Chat checks. CSS, JS and Wasm together measured 1,739,934 gzip
+bytes, including 44,800 bytes of CSS.

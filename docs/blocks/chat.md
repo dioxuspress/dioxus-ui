@@ -16,8 +16,13 @@ Message Scroller, Textarea.
 - `ChatBlock` takes `on_send`, called with a `ChatSend` (`conversation`,
   `text`, and `files`, each a `ChatFile` with `name` and `size`) for every
   message sent.
-- Enter sends and Shift+Enter starts a new line; Send does the same. A
-  message needs text or at least one file.
+- Enter sends a message. While composing text with an IME, Enter
+  confirms a candidate and keeps the draft and pending files.
+  Shift+Enter inserts a line break that stays visible after sending.
+  Send accepts text, files or both.
+- In narrow conversations the controls and attachment contents
+  wrap. Pending files scroll horizontally. Long names can scroll
+  vertically within the same area to keep the transcript visible.
 - Files come from Attach, a native file picker, or from a drop anywhere on
   the composer, a `FileDropzone` that marks itself while files are dragged
   over it. Each pending file has a remove button until the message is sent.

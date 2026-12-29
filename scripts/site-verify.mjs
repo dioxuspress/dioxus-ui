@@ -8,6 +8,7 @@ import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   checkButtonGroupEdges,
+  checkChatComposer,
   checkEarlyDialogClose,
   emptyOverflow,
   focusEarlyDialogAction,
@@ -2066,6 +2067,8 @@ async function checkSearch(browser) {
   await checkCarouselReflow(page);
   await checkEmptyLanguage(page);
   await checkMessageReflow(page);
+  await visit(page, "/blocks/chat?lang=en");
+  await checkChatComposer(page.locator("main [data-site-block-preview]"));
   await checkNavbarAndFooter(page);
   await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);

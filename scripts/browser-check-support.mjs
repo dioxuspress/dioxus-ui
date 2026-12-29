@@ -165,6 +165,80 @@ export function messageOverflow(root) {
   return problems;
 }
 
+export async function checkChatComposer(chat) {
+  const page = chat.page();
+  const viewport = page.viewportSize();
+  const fontSize = await page.evaluate(() => document.documentElement.style.fontSize);
+  const log = chat.getByRole("log", { name: "Messages" });
+  const form = chat.getByRole("form", { name: "Message composer" });
+  const input = form.getByRole("textbox", { name: "Message", exact: true });
+  const file = "x".repeat(72) + ".txt";
+  await input.fill("海报");
+  await form.evaluate((node, file) => {
+    const data = new DataTransfer();
+    data.items.add(new File(["hello"], file, { type: "text/plain" }));
+    node.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: data }));
+    node.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: data }));
+  }, file);
+  const pending = form.getByRole("group", { name: "Files to send" });
+  await expect(pending).toContainText(file);
+  // Some engines only expose the composition events around the keydown.
+  for (const flag of [true, false]) {
+    const accepted = await input.evaluate((el, isComposing) => {
+      if (!isComposing) el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+      const accepted = el.dispatchEvent(new KeyboardEvent("keydown", {
+        key: "Enter", code: "Enter", bubbles: true, cancelable: true, isComposing,
+      }));
+      if (!isComposing) el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+      return accepted;
+    }, flag);
+    expect(accepted, "Enter must reach the IME").toBe(true);
+    await expect(input).toHaveValue("海报");
+    await expect(pending).toContainText(file);
+    await expect(log).not.toContainText("海报");
+  }
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const size of ["100%", "200%"]) {
+    await page.evaluate((s) => document.documentElement.style.fontSize = s, size);
+    for (const box of [log, form, pending.getByText(file), log.getByText("auth-trace.log")]) {
+      expect(await box.evaluate((el) => el.clientWidth > 0 && el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    await expect(pending.getByRole("button", { name: "Remove " + file })).toBeVisible();
+    // Reversed flex columns scroll from zero toward negative offsets.
+    expect(await log.evaluate((el) => {
+      const content = el.firstElementChild;
+      const bounds = el.getBoundingClientRect();
+      el.scrollTop = -el.scrollHeight;
+      const first = content.firstElementChild.getBoundingClientRect().top;
+      el.scrollTop = 0;
+      const last = content.lastElementChild.getBoundingClientRect().bottom;
+      return bounds.height > 0 && first >= bounds.top - 1 && last <= bounds.bottom + 1;
+    }), "Both ends of the transcript must be reachable with a pending file").toBe(true);
+    for (const control of await form.locator("button, label, textarea").all()) {
+      expect(await control.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const bounds = el.closest("form").getBoundingClientRect();
+        return box.width > 0 && box.left >= bounds.left - 1 && box.right <= bounds.right + 1;
+      }), "Reachable composer control").toBe(true);
+    }
+  }
+  await input.press("End");
+  await input.press("Shift+Enter");
+  await expect(input).toHaveValue("海报\n");
+  await input.pressSequentially("OK");
+  await input.press("Enter");
+  await expect(input).toHaveValue("");
+  await expect(pending).toHaveCount(0);
+  await expect(log).toContainText(file);
+  await expect(log.getByText("海报 OK")).toHaveCSS("white-space", "pre-wrap");
+  await input.fill("x".repeat(72));
+  await form.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(log).toContainText("x".repeat(72));
+  expect(await log.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.evaluate((s) => document.documentElement.style.fontSize = s, fontSize);
+  await page.setViewportSize(viewport);
+}
+
 // Check the area a user can actually reach, including rounded or clipped edges.
 export function hitGrid(control) {
   control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });

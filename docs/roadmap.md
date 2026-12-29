@@ -1066,6 +1066,9 @@ multi-line buttons.
 line wrapping in standalone bubbles and the bilingual poster
 review examples. The thread uses two features. Apps can still
 use `message` alone for a custom surface or `bubble` for reactions.
+The [Chat block](blocks/chat.md) keeps the draft and pending
+files during IME input. Its source-copy test also checks the
+first and last messages with a long filename in the composer.
 
 ### Next candidate for M294
 
