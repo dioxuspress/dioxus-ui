@@ -11,8 +11,9 @@ use std::rc::Rc;
 use crate::default_attribute::default_attribute;
 use crate::density::{density_control_class, use_density, with_density};
 use crate::element_id::next_element_id;
+use crate::layer::use_layer;
 use crate::media_query::use_media_query;
-use crate::modal_focus::use_modal_focus_scope;
+use crate::modal_focus::use_modal_focus_scope_with_escape;
 use crate::root_state::{Controllable, use_controllable, use_root_context};
 use crate::safe_url::safe_href;
 use crate::script::{Script, component_script};
@@ -35,7 +36,7 @@ export async function run(dioxus) {
   const onKeyDown = (event) => {
     if (event.key.toLowerCase() !== key || event.altKey || event.shiftKey) return;
     if (!event.ctrlKey && !event.metaKey) return;
-    if (event.defaultPrevented || editing(event.target)) return;
+    if (event.isComposing || event.defaultPrevented || editing(event.target)) return;
     event.preventDefault();
     dioxus.send(null);
   };
@@ -246,7 +247,15 @@ pub fn Sidebar(
   let mobile_open = sidebar.mobile_open.get();
   let (mobile, media_scope) = use_media_query(SIDEBAR_MOBILE_QUERY, sidebar.off_canvas);
   let modal = mobile && sidebar.off_canvas;
-  let focus_scope = use_modal_focus_scope(modal && mobile_open, true);
+  let open = modal && mobile_open;
+  let layer = use_layer(open);
+  let escape_layer = layer.clone();
+  let on_escape = use_callback(move |()| {
+    if escape_layer.is_top() && sidebar.mobile_open.get() {
+      sidebar.mobile_open.set(false);
+    }
+  });
+  let focus_scope = use_modal_focus_scope_with_escape(open, true, Some(on_escape));
   let scope_id = use_hook(|| format!("dxui-sidebar-scope-{}", next_element_id()));
   // The shortcut handler outlives this render, so it reads the latest mode.
   let latest_modal = use_hook(|| Rc::new(Cell::new(false)));
@@ -312,7 +321,7 @@ pub fn Sidebar(
       hidden: modal && !mobile_open,
       "data-dxui-focus-scope": focus_scope,
       onkeydown: move |event: KeyboardEvent| {
-        if modal && event.key() == Key::Escape {
+        if open && event.key() == Key::Escape && !event.is_composing() && layer.is_top() {
           event.prevent_default();
           close(());
         }
@@ -329,7 +338,7 @@ pub fn Sidebar(
         {children}
       }
     }
-    if modal && mobile_open {
+    if open {
       div {
         class: sidebar_overlay_class(""),
         "aria-hidden": "true",
@@ -523,6 +532,7 @@ pub fn SidebarTrigger(
   let collapsed = sidebar.collapsed.get();
   let expanded = if modal { sidebar.mobile_open.get() } else { !collapsed };
   let controls = default_attribute(&attributes, "aria-controls", sidebar.panel_id());
+  let mut trigger = use_signal(|| None::<Rc<MountedData>>);
 
   rsx! {
     button {
@@ -533,10 +543,17 @@ pub fn SidebarTrigger(
       "aria-controls": controls,
       "data-collapsed": collapsed.to_string(),
       "data-dxui-media": media_scope,
-      onclick: move |_| {
-        if !disabled {
-          sidebar.toggle(modal);
+      onmounted: move |event| trigger.set(Some(event.data())),
+      onclick: move |_| async move {
+        if disabled {
+          return;
         }
+        // WebKit can activate a button without focusing it. Give the modal
+        // scope the actual opener to restore, even with several triggers.
+        if let Some(button) = trigger().filter(|_| modal && !expanded) {
+          let _ = button.set_focus(true).await;
+        }
+        sidebar.toggle(modal);
       },
       ..attributes,
       {children}

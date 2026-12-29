@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Off-canvas Sidebar returns focus to the activating trigger on
+  pointer use in WebKit. Escape works during opening, closes the
+  top layer first and respects text composition. Refresh `sidebar.rs`,
+  `modal_focus.rs` and the `layer` helper in existing source copies.
 - Toast and Sonner pause the countdown when an action already has
   focus at startup. Refresh `dismiss_timer.rs` in source copies.
 - Sonner wraps long messages and actions and scrolls tall stacks.

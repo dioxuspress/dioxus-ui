@@ -285,6 +285,7 @@ mod hover_open;
   feature = "popover",
   feature = "select",
   feature = "sheet",
+  feature = "sidebar",
   feature = "tooltip"
 ))]
 mod layer;

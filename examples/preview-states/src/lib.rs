@@ -2667,6 +2667,13 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
                 SidebarContent {
                   SidebarItem { onclick: move |_| shell_mobile_open.set(false), "Projects" }
                   SidebarItem { onclick: move |_| shell_mobile_open.set(false), "Reports" }
+                  Popover {
+                    PopoverTrigger { class: "{secondary_button_class}", "Filter projects" }
+                    PopoverContent {
+                      PopoverTitle { "Project filters" }
+                      button { r#type: "button", "Only favorites" }
+                    }
+                  }
                 }
               }
             }

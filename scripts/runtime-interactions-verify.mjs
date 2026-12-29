@@ -2204,6 +2204,7 @@ async function runBrowserAssertions() {
     await expect(shell).toHaveAttribute("data-collapsed", "false");
     await expect(shell).toHaveAttribute("data-mobile-open", "false");
     // Ctrl+B in a text field stays with the field, as bold in an editor.
+    await shellTrigger.dispatchEvent("keydown", { key: "b", ctrlKey: true, isComposing: true });
     await page.getByRole("textbox", { name: "Contact email", exact: true }).focus();
     await page.keyboard.press("Control+b");
     await page.waitForTimeout(300);
@@ -2223,15 +2224,42 @@ async function runBrowserAssertions() {
     const panelBox = await shellDialog.boundingBox();
     expect(panelBox.x).toBe(0);
     await expectAccessibleOpen(page, "open off-canvas sidebar");
+    const filter = shellPanel.getByRole("button", { name: "Filter projects" });
+    await filter.press("Enter");
+    await expectAnchoredReady(shellPanel);
+    const favorites = shellPanel.getByRole("button", { name: "Only favorites" });
+    await favorites.press("Escape");
+    await expect(filter).toBeFocused();
+    await expect(favorites).toBeHidden();
+    await filter.dispatchEvent("keydown", { key: "Escape", isComposing: true });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await expect(filter).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(shellPanel).toBeHidden();
     await expect(shell).toHaveAttribute("data-mobile-open", "false");
     await expect(shellTrigger).toBeFocused();
     await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
-    await shellTrigger.click();
+    // Escape can arrive before the panel takes focus on the next frame.
+    await shellTrigger.evaluate(async (trigger) => {
+      trigger.click();
+      await new Promise(requestAnimationFrame);
+      if (trigger.getAttribute("aria-expanded") !== "true" || !trigger.matches(":focus")) {
+        throw new Error("Missed the Sidebar opening frame");
+      }
+      trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    await expect(shellPanel).toBeHidden();
+    await expect(shellTrigger).toBeFocused();
+    // Like a pointer click in WebKit, click() in the DOM need not take focus.
+    await shellTrigger.evaluate((trigger) => {
+      trigger.blur();
+      trigger.click();
+    });
     await expect(shellPanel).toBeVisible();
+    await expect(shellPanel.getByRole("button", { name: "Projects", exact: true })).toBeFocused();
     await shellOverlay.click({ position: { x: 360, y: 400 } });
     await expect(shellPanel).toBeHidden();
+    await expect(shellTrigger).toBeFocused();
     // Ctrl+B opens and closes the off-canvas panel, not the collapse.
     await page.keyboard.press("Control+b");
     await expect(shellPanel).toBeVisible();

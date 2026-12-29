@@ -49,3 +49,33 @@ both `npm run verify:example-installs` modes. Repeat with the
 published 0.11.0 CLI and crate. Record any interaction differences.
 Revisit shared sizing if the same bounds checks still fail after
 the examples supply fitting content and a rail containing block.
+
+## Focus and dismissal results
+
+In the preview fixture at 375 by 680 px, open Navigation, then
+Filter projects, then press Escape on Only favorites. Chromium
+closed both panels. Reuse the overlay order in `layer.rs` for
+Sidebar and request that helper only for features that use it.
+The modal scope handles Escape from outside the panel, including
+the opening frame. The trigger takes focus before opening, so
+the scope can restore the actual opener without assuming one
+trigger per provider.
+
+Run `npm run verify:csp`. Repeat the fixture with a tap, a click,
+Ctrl+B from another button, Escape before autofocus, Escape
+during composition and Escape inside the popover. Chrome 159
+and WebKit 26.5 passed all six cases under strict CSP. The
+shortcut returned focus to the other button. The first nested
+Escape returned focus to Filter projects and left Navigation
+open. The second returned focus to Toggle navigation. In a
+seventh case, explicitly focusing another button before Escape
+kept focus on that button in both engines.
+
+`npm run verify:example-installs -- --copy sidebar` and
+`./scripts/generated-fixture-smoke.sh` rejected the initial
+Rust 2024 let chain under edition 2021. Filtering the mounted
+button before focusing it also builds in a standalone 2021
+copy on host and Wasm. `npm run verify:delivery` measured
+the same 54 extra gzip bytes as M295 for a Button-only app
+with all features enabled. The new helper adds no dependency
+on another component.

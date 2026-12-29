@@ -107,8 +107,13 @@ rsx! {
 - Below the breakpoint the sidebar is a modal `dialog` panel at its side,
   hidden until opened, named by the sidebar's `aria-label`. It traps
   focus, locks page scroll, and asks to close on Escape or a press on the
-  overlay; closing returns focus to the trigger. To close it from items
-  too, since choosing a page usually should, control `mobile_open` as above.
+  overlay. Control `mobile_open` as above to close it on selection.
+- Closing restores focus to the opener unless the app has moved
+  focus elsewhere. A shortcut preserves the previously focused control.
+  Escape closes the top layer first, including a nested Popover.
+  During text composition the input method keeps Escape and the shortcut.
+  For these fixes in an older source copy, refresh `sidebar.rs`,
+  `modal_focus.rs` and the `layer` helper.
 - The trigger toggles the panel below the breakpoint and the collapsed state
   above it; `aria-expanded` follows whichever it toggles. `shortcut` does
   the same.
