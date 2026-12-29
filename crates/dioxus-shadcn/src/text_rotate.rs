@@ -41,7 +41,8 @@ export async function run(dioxus) {
 "#
 );
 
-const TEXT_ROTATE_BASE_CLASS: &str = "inline-grid overflow-hidden align-bottom";
+const TEXT_ROTATE_BASE_CLASS: &str =
+  "inline-grid max-w-full overflow-hidden align-bottom wrap-anywhere";
 
 /// Classes for the `TextRotate` container.
 pub fn text_rotate_class(class: &str) -> String {
@@ -135,6 +136,15 @@ pub fn TextRotate(
 mod tests {
   use super::*;
   use dioxus_ssr::render_element;
+
+  #[test]
+  fn long_phrases_wrap_inside_the_animation_clip_unless_overridden() {
+    let base = text_rotate_class("");
+    assert!(base.contains("overflow-hidden"));
+    assert!(base.contains("max-w-full") && base.contains("wrap-anywhere"), "{base}");
+    let custom = text_rotate_class("max-w-none wrap-normal");
+    assert!(!custom.contains("max-w-full") && !custom.contains("wrap-anywhere"));
+  }
 
   #[test]
   fn text_rotate_renders_items_and_active_index() {

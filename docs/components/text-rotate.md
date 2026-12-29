@@ -34,6 +34,10 @@ rsx! {
 
 ## Accessibility Notes
 
+In the development version all phrases wrap within the available
+width and share the height of the tallest phrase. Allow the heading
+to grow when readers enlarge text.
+
 Inactive phrases use `aria-hidden="true"`. Set `index: Some(...)` to control
 the active phrase. Use a button to set `interval_ms` to `0` to pause without
 losing the current position. Previously zero fell back to 2500 ms.

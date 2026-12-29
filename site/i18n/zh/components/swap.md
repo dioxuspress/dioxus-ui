@@ -26,4 +26,6 @@ rsx! {
 
 开发版支持在祖先元素设置 `data-dxui-motion="off"`，三种效果都会立即切换图层。
 
-`Swap` 是带有 `aria-pressed` 的原生按钮，因此辅助技术会将其播报为切换按钮。隐藏层带有 `aria-hidden`；当两个图层均为图标时，请使用 `aria-label` 为按钮命名。在开启 `prefers-reduced-motion` 时过渡动画会自动停用（参见 [RFC 0060](../../../../docs/rfcs/0060-input-components.md)）。
+`Swap` 用原生按钮的 `aria-pressed` 表示开关状态，隐藏层带有 `aria-hidden`。可用 `aria-label` 给按钮一个固定名称，例如“声音”，让辅助技术通过按下状态区分开关。开启 `prefers-reduced-motion` 时会停用过渡动画（参见 [RFC 0060](../../../../docs/rfcs/0060-input-components.md)）。
+
+开发版的圆角按钮在触控模式下保留方形点击区域，在强制颜色模式下显示键盘焦点轮廓。长标签可换行，建议用最小高度给两个图层留出空间。

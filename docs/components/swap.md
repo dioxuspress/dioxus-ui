@@ -44,8 +44,13 @@ rsx! {
 ## Accessibility Notes
 
 Swap is a native button with `aria-pressed`, so assistive technology
-announces it as a toggle. The hidden layer is `aria-hidden`; when the layers
-are icons, name the button with `aria-label`. Motion stops under
+announces it as a toggle. The hidden layer is `aria-hidden`. Give the
+button a stable name such as `Sound` with `aria-label`. The pressed
+state tells listeners whether sound is on. Motion stops under
 `prefers-reduced-motion` (see [RFC 0060](../rfcs/0060-input-components.md)).
 In the development version an ancestor with `data-dxui-motion="off"` also
 switches the two layers immediately, including Rotate and Flip.
+
+The development version keeps a square Touch target inside rounded
+buttons and a visible keyboard outline in forced colors. Long labels
+can wrap. Use a minimum height to leave room for both layers.

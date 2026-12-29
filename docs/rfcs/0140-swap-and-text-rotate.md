@@ -31,3 +31,34 @@ both installation modes and strict CSP. Test against published 0.11.0
 as well. That version treats an interval of zero as 2,500 ms. Check
 pause behavior with an actual timer. Repeat the [width survey](../roadmap.md#recheck-at-double-text-size)
 on optimized Pages.
+
+## Component results
+
+Run `cargo test -p dioxus-shadcn --all-features --lib -- swap::tests text_rotate::tests`.
+Both new cases failed on the previous implementation. All five passed
+after the changes. Repeat the nine taps per control in both directions
+in Chrome 159 and WebKit 26.5. All 54 taps per browser reached their
+buttons, including the corners of both 44 px icons. Chrome showed a
+solid 2 px focus outline in forced colors. At double text, replacing
+all phrases with `UninterruptedWordTest` kept the 142 px grid and all
+four 126 px layers free of horizontal clipping. With height set to
+auto both sound labels fit the 156 px content area.
+
+## Selective delivery
+
+Repeat the [paired release builds](0139-item-and-kbd.md#selective-delivery)
+using a Flip button with Sound on and Muted, and a rotating list of
+faster, accessible and safer. Both fresh links matched for each case.
+Numbers are the sum of gzip level 9 Wasm and bundled JS bytes.
+
+| Rendered | Only required features | Both features enabled |
+| --- | ---: | ---: |
+| Swap | 211,647 | 211,707 |
+| Text Rotate | 222,513 | 222,485 |
+| Both | 226,576 | 226,576 |
+
+With both features enabled, adding the rotating phrases to Swap cost
+14,869 bytes. When only Swap rendered, wasm-bindgen emitted the unused
+Text Rotate snippet on disk but the JS bundles were byte-identical.
+Search the esbuild output for `data-dxui-rotate`. It occurs only in
+the bundles that render the component.

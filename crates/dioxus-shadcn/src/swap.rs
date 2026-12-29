@@ -1,6 +1,6 @@
 //! Swap: a toggle button that switches between two elements, such as a menu icon
 //! that becomes a close icon.
-use crate::density::{density_control_class, use_density, with_density};
+use crate::density::{density_control_class, density_hit_area_class, use_density};
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
@@ -30,7 +30,7 @@ impl SwapEffect {
   }
 }
 
-const SWAP_BASE_CLASS: &str = "relative inline-grid cursor-pointer place-items-center rounded-md [perspective:600px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const SWAP_BASE_CLASS: &str = "relative inline-grid max-w-full cursor-pointer place-items-center rounded-md wrap-anywhere [perspective:600px] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] focus-visible:ring-offset-[length:var(--dxui-offset,2px)] focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50";
 const SWAP_LAYER_BASE_CLASS: &str = "col-start-1 row-start-1 transition-[opacity,rotate,transform] duration-300 [backface-visibility:hidden] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 
 /// Classes for the button that stacks both layers in one cell, with `class` merged over them.
@@ -57,7 +57,11 @@ pub fn Swap(
   #[props(default)] on_active_change: Option<EventHandler<bool>>,
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
 ) -> Element {
-  let class = swap_class(&with_density(density_control_class(use_density()), &class));
+  // Keep the rounded corners inside the square Touch target.
+  let density = use_density();
+  let target =
+    classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = swap_class(&merge_classes(target, &class));
 
   rsx! {
     button {
@@ -94,6 +98,25 @@ mod tests {
     let mut dom = VirtualDom::new(app);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
+  }
+
+  #[test]
+  fn touch_keeps_a_square_hit_area_inside_the_rounded_button() {
+    fn app() -> Element {
+      rsx! {
+        crate::density::DensityProvider { density: dioxus_shadcn_core::UiDensity::Touch,
+          Swap { on: rsx! { "On" }, off: rsx! { "Off" } }
+        }
+      }
+    }
+    let html = render(app);
+    assert!(html.contains("after:size-11"), "{html}");
+    assert!(html.contains("focus-visible:outline-hidden"));
+    let base = swap_class("");
+    assert!(!base.contains("after:size-11"));
+    assert!(base.contains("max-w-full") && base.contains("wrap-anywhere"));
+    let custom = swap_class("max-w-none wrap-normal");
+    assert!(!custom.contains("max-w-full") && !custom.contains("wrap-anywhere"));
   }
 
   #[test]

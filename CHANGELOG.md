@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Swap keeps a square Touch target and shows keyboard focus in forced
+  colors. Swap and Text Rotate wrap long labels within the available
+  width. Review fixed heights and use `max-w-none wrap-normal` for the
+  old sizing. Refresh `swap.rs` and `text_rotate.rs` in source copies
+  and rebuild Tailwind.
 - Item wraps its slots, aligns actions to the logical end and respects
   motion settings. Use `flex-nowrap` on the row and `basis-0` on its
   content for the old single line. Kbd wraps long key names and scales
