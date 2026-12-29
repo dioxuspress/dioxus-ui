@@ -15,7 +15,7 @@ on crates.io as [`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) and
 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli). For
 commercial Arc-grade OKLCH skins, SaaS blocks, and complete Web + Desktop
 application screens layered directly on top of unmodified `dioxus-shadcn`, see
-[Dioxus UI Pro](https://pro.dioxuspress.dev/).
+[DxCraft](https://dxcraft.dev/).
 
 ## Product Direction
 

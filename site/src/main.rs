@@ -230,7 +230,7 @@ fn Shell() -> Element {
             span { class: "@max-[380px]/site:sr-only", "dioxus-shadcn" }
             span { class: "@[380px]/site:hidden", "aria-hidden": "true", "dx/ui" }
           }
-          nav { class: "hidden items-center gap-4 text-sm text-muted-foreground @[48rem]/site:flex",
+          nav { class: "hidden items-center gap-3 text-sm text-muted-foreground @[48rem]/site:flex @[64rem]/site:gap-4",
             Link {
               class: "hover:text-foreground",
               to: Route::GettingStarted {},
@@ -256,17 +256,17 @@ fn Shell() -> Element {
               if zh { "主题" } else { "Theming" }
             }
             a {
-              class: "inline-flex items-center gap-0.5 font-medium text-foreground transition-colors hover:text-primary",
-              href: "https://pro.dioxuspress.dev/",
+              class: "hidden items-center gap-0.5 whitespace-nowrap font-medium text-foreground transition-colors hover:text-primary @[56rem]/site:inline-flex",
+              href: "https://dxcraft.dev/",
               target: "_blank",
               rel: "noopener noreferrer",
-              if zh { "Pro 模板 ↗" } else { "Pro ↗" }
+              if zh { "DxCraft 模板 ↗" } else { "DxCraft ↗" }
             }
           }
           div { class: "ml-auto flex items-center gap-1.5 @[40rem]/site:gap-2",
             search::Search {}
             label {
-              class: "hidden items-center gap-1.5 text-xs font-medium text-muted-foreground @[64rem]/site:inline-flex",
+              class: "hidden items-center gap-1.5 text-xs font-medium text-muted-foreground @[72rem]/site:inline-flex",
               r#for: "site-theme",
               svg {
                 class: "h-3.5 w-3.5 shrink-0",
@@ -410,10 +410,10 @@ fn SiteNav() -> Element {
         }
         a {
           class: link,
-          href: "https://pro.dioxuspress.dev/",
+          href: "https://dxcraft.dev/",
           target: "_blank",
           rel: "noopener noreferrer",
-          if zh { "Dioxus UI Pro 商业模板 ↗" } else { "Dioxus UI Pro Templates ↗" }
+          if zh { "DxCraft 商业模板 ↗" } else { "DxCraft Templates ↗" }
         }
         a { class: "{link} @[40rem]/site:hidden", href: "https://github.com/dioxuspress/dioxus-ui",
           if zh { "GitHub 源码仓库" } else { "GitHub repository" }
