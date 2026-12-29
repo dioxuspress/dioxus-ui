@@ -64,3 +64,84 @@ both panels open. Two further Escape presses returned focus to the
 inner and outer buttons in turn. Both motion opt-outs disabled the
 transition. Chrome showed a 2 px solid outline in forced colors.
 Native WebViews were not exercised.
+
+## Example results
+
+Run `npm run verify:site -- --artifact <pages-dir> --webkit-search`.
+The baseline failed the expanded panel reference check. In Chrome
+159 and WebKit 26.5, the updated desktop preview has three columns.
+At 320 px with 200% root text it has one column. Opening the panel
+keeps both the preview and the document at 206 and 320 px respectively.
+Escape returns focus from the links in both languages. Changing the
+language while open preserves the panel ID and updates all eight
+links. The example uses normal flow so Tab after the final link
+lands on the visible installation summary.
+
+With the closed preview vertically centered, opening it moved the
+button up 29 px on desktop. A second click at the original center
+missed. Aligning this preview to the start of the grid kept the
+button stationary at both 1280 and 320 px in both languages. This
+rule applies only in the documentation site.
+
+Inspect the actual lines at 200% text. With proportional padding
+the last letters of “components” and “Megamenu” each occupied a line
+alone. Limiting horizontal padding to 8 px on the button and 12 px
+on the panel gives the button two lines and each link one. The
+button and links keep a minimum height of 44 px at default text.
+All text ranges stayed inside the preview across 70 widths from 206
+to 620 px in 6 px steps, in LTR and RTL at both text sizes with
+0.12 em letter spacing and 0.16 em word spacing.
+
+The open example passed the site's contrast and axe checks for all
+33 presets in Chromium at 1366 px in English and 320 px in Chinese.
+The optimized site's combined CSS, JS and Wasm grew by 2,610 bytes
+at gzip level 9, from 1,717,654 to 1,720,264.
+
+## Installation cost
+
+Use `npm run verify:example-installs -- --run megamenu_columns`
+and repeat with `--copy`. The example requests only `megamenu`.
+Copy the source, entry point, manifest and install commands from
+optimized Pages in both languages. With edition 2024, the published
+0.11.0 CLI and registry crate produced four running apps under
+strict CSP in Chromium and WebKit. All eight destinations include
+the selected language. The published components still need the new
+source for Escape focus restoration.
+
+Compare the local Chinese recipe at 206 and 700 px with the panel
+open, in LTR and RTL, with and without forced colors. The 18 elements
+matched in layout and computed styles in Chromium. Removing
+`megamenu.rs` from the scoped scan changed the layout.
+
+| Tailwind scan | CSS bytes at gzip level 9 |
+| --- | ---: |
+| Full crate | 19,245 |
+| Scoped crate | 4,733 |
+| Source copy | 4,553 |
+
+Run `npm run verify:delivery` separately. For the app rendering just
+Button, enabling all 102 features added 54 gzip bytes across JS
+and Wasm in both builds. This measures unused component code.
+Tailwind still needs a scoped scan to limit CSS.
+
+## Preview survey
+
+Repeat the [M288 survey](0143-countdown-and-collapsible.md#preview-survey)
+at 320 px with 200% root text. All 102 component pages stayed at
+320 px in both languages in Chrome and WebKit. The number of initial
+previews with local horizontal overflow dropped from six to five
+in English and seven to six in Chinese. The remaining widths were
+unchanged.
+
+| Preview | Chrome excess in px | WebKit excess in px |
+| --- | ---: | ---: |
+| Carousel vertical | 25 | 25 |
+| Empty search, Chinese only | 11 | 9 |
+| Message thread | 7 | 7 |
+| Mockup frames | 9 | 9 |
+| Radial Progress | 18 | 18 |
+| Typography article | 11 | 16 |
+
+The width check alone misses clipped lines. See the [vertical
+Carousel follow-up](../roadmap.md#next-candidate-for-m290) for the
+text range measurements.

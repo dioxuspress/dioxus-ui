@@ -2059,6 +2059,7 @@ async function checkSearch(browser) {
   await checkHeaderLinks(page);
   await checkAccordionLanguage(page);
   await checkCountdownAndCollapsible(page);
+  await checkMegamenu(page);
   await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);
   await checkNavigationAndProgress(page);
@@ -2438,6 +2439,69 @@ async function checkCountdownAndCollapsible(page) {
   await expect(trigger).toHaveAccessibleName("展开另 2 个");
   await expect(trigger).toBeFocused();
   await expect(trigger).not.toHaveAttribute("aria-controls");
+  await page.setViewportSize(viewport);
+}
+
+async function checkMegamenu(page) {
+  await page.setViewportSize(viewport);
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  const article = await visit(page, "/components/megamenu?lang=en");
+  const preview = article.locator("[data-site-example-preview]");
+  const trigger = preview.getByRole("button");
+  const links = preview.getByRole("link");
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const { x, y, width, height } = await trigger.boundingBox();
+  for (const state of ["true", "false"]) {
+    await page.mouse.click(x + width / 2, y + height / 2);
+    await expect(trigger).toHaveAttribute("aria-expanded", state);
+  }
+  await trigger.press("Enter");
+  await expect(links).toHaveCount(8);
+  const panel = await trigger.getAttribute("aria-controls");
+  assert.ok(panel);
+  const columns = preview.locator("#" + panel + " > div");
+  assert.equal(await columns.evaluateAll((els) =>
+    new Set(els.map((el) => el.getBoundingClientRect().left)).size), 3);
+  await page.setViewportSize({ width: 320, height: 760 });
+  for (const zh of [false, true]) {
+    if (zh) await page.locator("[data-site-lang-toggle]").click();
+    await expect(trigger).toHaveAccessibleName(zh ? "浏览组件" : "Explore components");
+    await expect(trigger).toHaveAttribute("aria-controls", panel);
+    await expect(links).toHaveText(zh
+      ? ["导航栏", "超级菜单", "链接", "巨幕横幅", "页脚", "组合拼接", "筛选栏", "表单校验"]
+      : ["Navbar", "Megamenu", "Link", "Hero", "Footer", "Join", "Filter", "Validator"]);
+    for (const size of [100, 200]) {
+      await page.evaluate((zoom) => document.documentElement.style.fontSize = zoom + "%", size);
+      for (const dir of ["ltr", "rtl"]) {
+        await preview.evaluate((node, dir) => node.dir = dir, dir);
+        assert.ok(await preview.evaluate((node) => {
+          const html = document.documentElement;
+          const box = node.getBoundingClientRect();
+          return html.scrollWidth === html.clientWidth &&
+            [...node.querySelectorAll("div,button,a")].every((el) => {
+              const r = el.getBoundingClientRect();
+              return r.left >= box.left - 1 && r.right <= box.right + 1 &&
+                el.scrollWidth <= el.clientWidth + 1 && (!el.matches("button,a") || r.height >= 44);
+            });
+        }), "Megamenu bounds at " + size + "% " + dir);
+      }
+    }
+    await trigger.focus();
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+      await expect(links.nth(i)).toBeFocused();
+    }
+    await links.last().dispatchEvent("keydown", { key: "Escape", isComposing: true });
+    await expect(links.last()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).not.toHaveAttribute("aria-controls");
+    await expect(links).toHaveCount(0);
+    await trigger.press("Space");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  }
+  await trigger.tap();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await page.setViewportSize(viewport);
 }
 
@@ -6047,7 +6111,7 @@ async function checkNavigation(page) {
             if (reference && reference.scrollWidth > reference.clientWidth + 1) {
               failures.push([path, "Reference at 200%", reference.scrollWidth, reference.clientWidth]);
             }
-            if (["accordion", "alert", "checkbox", "collapsible", "countdown", "data-table", "input", "label", "radio-group", "slider", "stack"].includes(slug)) {
+            if (["accordion", "alert", "checkbox", "collapsible", "countdown", "data-table", "input", "label", "megamenu", "radio-group", "slider", "stack"].includes(slug)) {
               for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
                 if (preview.scrollWidth > preview.clientWidth + 1) {
                   failures.push([path, preview.closest("[data-example-module]").dataset.exampleModule,

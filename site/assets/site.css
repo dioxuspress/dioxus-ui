@@ -61,6 +61,11 @@
   justify-self: center;
 }
 
+/* Centering the closed menu moves the trigger out from under the pointer on open. */
+[data-example-module="megamenu_columns"] [data-site-example-preview] {
+  align-self: start;
+}
+
 /* Chromium can leave transition.finished pending inside a closed details
    element when switching themes twice. Keep feedback on visible buttons. */
 [data-example-cargo]:not([open]) [data-site-copy] {

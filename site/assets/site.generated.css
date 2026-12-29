@@ -372,6 +372,9 @@
   .top-\[12dvh\] {
     top: 12dvh;
   }
+  .top-auto {
+    top: auto;
+  }
   .top-full {
     top: 100%;
   }
@@ -2744,6 +2747,9 @@
   .px-\[4cqi\] {
     padding-inline: 4cqi;
   }
+  .px-\[8px\] {
+    padding-inline: 8px;
+  }
   .px-\[min\(1\.5rem\,4\%\)\] {
     padding-inline: min(1.5rem, 4%);
   }
@@ -4372,6 +4378,9 @@
   .aria-expanded\:pointer-events-none[aria-expanded="true"] {
     pointer-events: none;
   }
+  .aria-expanded\:bg-muted[aria-expanded="true"] {
+    background-color: var(--muted);
+  }
   .aria-expanded\:after\:rotate-225[aria-expanded="true"]::after {
     content: var(--tw-content);
     rotate: 225deg;
@@ -4830,6 +4839,9 @@
     }
     .md\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .md\:grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,9rem\)\,1fr\)\)\] {
+      grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr));
     }
     .md\:flex-col {
       flex-direction: column;
@@ -7651,6 +7663,9 @@
 }
 [data-component="dialog"] [data-site-example-preview] {
   justify-self: center;
+}
+[data-example-module="megamenu_columns"] [data-site-example-preview] {
+  align-self: start;
 }
 [data-example-cargo]:not([open]) [data-site-copy] {
   transition-property: none;

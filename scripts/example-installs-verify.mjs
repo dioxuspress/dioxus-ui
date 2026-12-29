@@ -1165,6 +1165,17 @@ async function runApp(cwd, module, features, recipe) {
       await expect(field).toHaveAccessibleDescription(/完整域名/);
       await field.clear();
       await expect(field).toHaveAccessibleDescription(/选填/);
+    } else if (module === "megamenu_columns") {
+      const trigger = page.getByRole("button", { name: "浏览组件" });
+      await trigger.press("Enter");
+      const links = page.getByRole("link");
+      await expect(links).toHaveCount(8);
+      const paths = ["navbar", "megamenu", "link", "hero", "footer", "join", "filter", "validator"];
+      assert.deepEqual(await links.evaluateAll((els) => els.map((el) => el.href)),
+        paths.map((slug) => "https://ui.dioxuspress.dev/components/" + slug + "?lang=zh"));
+      await links.first().press("Escape");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(links).toHaveCount(0);
     } else if (module === "countdown_sale") {
       const clock = page.locator('span[role="timer"]');
       await expect(clock).toHaveAccessibleName("距活动结束");

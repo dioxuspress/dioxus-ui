@@ -939,6 +939,30 @@ long translations. Keep the example usable with the published
 CLI and crate. Recheck the closed and open states separately
 before moving on to the other [preview findings](rfcs/0143-countdown-and-collapsible.md#preview-survey).
 
+### M289 results
+
+[RFC 0144](rfcs/0144-megamenu-navigation.md) records the disclosure
+semantics, Escape behavior and bilingual example. Opening Megamenu
+keeps the page at 320 px with both text sizes. All eight links fit
+and the installation instructions follow the open panel in Tab order.
+
+### Next candidate for M290
+
+Check the vertical example at `/components/carousel` in Chrome 159
+and WebKit 26.5 with reduced motion and a 320 × 760 viewport. Select
+each dot with Enter. At 100% root text all three tips fit in both
+languages. At 200%, the controls need 231 px in a 206 px preview.
+Compare each selected paragraph's text ranges with the clipping
+viewport. The first two English tips end 45 px below it. The last
+starts 154 px above it. The Chinese tips still fit vertically.
+
+Keep the slide stride uniform as text wraps, and test both the
+horizontal and vertical examples at Default and Touch. Verify keyboard
+looping after a language change. Dispatch ArrowDown with `isComposing`
+on the vertical Next button. Both browsers advance to slide two.
+Check that handling composition preserves ordinary arrow keys and
+the existing reduced motion behavior. Repeat the [preview survey](rfcs/0144-megamenu-navigation.md#preview-survey).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
