@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M283).
-- Next: M283.1
+- Active plan: 1 of 3 tasks complete (M283).
+- Next: M283.2
 - Previous plan: 3 of 3 tasks complete (M282).
 - Previous plan: 2 of 2 tasks complete (M281).
 - Previous plan: 2 of 2 tasks complete (M280).
@@ -75,8 +75,11 @@
 Follow [RFC 0138](docs/rfcs/0138-navigation-menu-and-progress.md) from
 `25ff8306` and the [completion criteria](#completion-criteria).
 
-- TODO M283.1 Keep Progress ranges, fill and accessible values consistent.
+- DONE M283.1 Keep Progress ranges, fill and accessible values consistent.
   - Test SSR, logical direction, forced colors, motion settings and copies.
+  - DONE (`e48dfaf2`). SSR, template parity, single-feature build,
+    class merging and ten bars in both engines passed, including RTL,
+    forced colors and both motion settings.
 - TODO M283.2 Keep nested navigation open and accessible on narrow screens.
   - Check hover, keyboard entry and dismissal, disabled links, RTL and Touch.
 - TODO M283.3 Fit five bilingual navigation and progress examples.
