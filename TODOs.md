@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M290).
-- Next: No active tasks remain in M290. See the
-  [M291 candidate](docs/roadmap.md#next-candidate-for-m291).
+- Active plan: 0 of 2 tasks complete (M291).
+- Next: M291.1
+- Previous plan: 2 of 2 tasks complete (M290).
 - Previous plan: 2 of 2 tasks complete (M289).
 - Previous plan: 2 of 2 tasks complete (M288).
 - Previous plan: 3 of 3 tasks complete (M287).
@@ -77,6 +77,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M291 Empty reflow
+
+Follow [RFC 0146](docs/rfcs/0146-empty-reflow.md) from
+`27238f69` and the [completion criteria](#completion-criteria).
+
+- TODO M291.1 Fit Empty to narrow hosts and wrap long identifiers.
+  - Check class overrides, isolated installs, source parity and wide layouts.
+- TODO M291.2 Keep bilingual Empty actions and filters readable at 200% text.
+  - Check both states, language switches, keyboard focus, Touch, both installs and preview widths.
 
 ### M290 Carousel reflow
 
