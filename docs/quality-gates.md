@@ -226,19 +226,23 @@ Use `npm run verify:example-installs -- --copy` for the source path.
 It builds the local CLI and runs `dxui init` and `dxui add` in a separate
 directory per example without any shadcn crate dependency. An unfiltered
 run also checks each component and block on its own under Rust 2021.
-The aggregate generated fixture checks that edition on the host and Web
-and a Rust 2024 binary. These are edition checks with the workspace
+The aggregate fixture checks an edition 2024 binary and an edition
+2021 library. It checks the library on the host and on Wasm with and
+without `--features dioxus/web`. The renderer feature expands `web!`
+bodies such as the Avatar mount handler. These checks use the workspace
 toolchain. Add `--clipboard` to the copy command for the bilingual
 Dialog and DataTable clipboard check, including the exact CLI arguments.
 
 For a focused source check, pass component or block slugs and demo
 module names together. Each builds in a separate package on the host
-and Wasm. The check then runs `dxui doctor` on each package. Use the
-local manifest for this check. The clipboard recipe also supports
-CLI 0.11.0 and can include extra dependencies.
+and on Wasm with `dioxus/web` enabled. The check then runs `dxui doctor`
+on each package. This uses the local registry to generate the manifest.
+The clipboard recipe also supports CLI 0.11.0 and can include extra
+dependencies.
 
 ```bash
 npm run verify:example-installs -- --copy data-table dashboard files data_table_users data_table_states
+npm run verify:example-installs -- --copy avatar landing
 ```
 
 Run `npm run verify:example-installs -- --run` and

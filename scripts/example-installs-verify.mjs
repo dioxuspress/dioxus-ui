@@ -1267,7 +1267,10 @@ ${runWeb ? recipe.web : ""}
     const checkDemo = demo ? `\nconst _: fn() -> dioxus::prelude::Element = ${render};\n` : "";
     writeFileSync(join(cwd, "src/lib.rs"), source + checkDemo);
     const targets = [[]];
-    if (focusedCopy || (demo && (script || example.web.length || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source)))) {
+    if (focusedCopy) {
+      // The Wasm target alone leaves Dioxus web! bodies out of the build.
+      targets.push(["--target", "wasm32-unknown-unknown", "--features", "dioxus/web"]);
+    } else if (demo && (script || example.web.length || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source))) {
       targets.push(["--target", "wasm32-unknown-unknown"]);
     }
     for (const target of targets) {

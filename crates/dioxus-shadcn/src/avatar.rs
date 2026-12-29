@@ -147,10 +147,11 @@ pub fn AvatarImage(
       onmounted: move |_event| {
         web! {
           use dioxus::web::WebEventExt;
-          if let Some(img) = _event.data().try_as_web_event()
-            && img.has_attribute("data-node-hydration")
-            && let Some(url) = img.get_attribute("src")
-          {
+          let Some(img) = _event.data().try_as_web_event() else { return };
+          if !img.has_attribute("data-node-hydration") {
+            return;
+          }
+          if let Some(url) = img.get_attribute("src") {
             let _ = img.set_attribute("src", &url);
           }
         }

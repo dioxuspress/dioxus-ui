@@ -140,6 +140,8 @@ mv "${ui_mod}.strict" "${ui_mod}"
 cargo check --manifest-path "${fixture_root}/Cargo.toml"
 # The web build runs the page scripts as wasm-bindgen snippets.
 cargo check --manifest-path "${fixture_root}/Cargo.toml" --target wasm32-unknown-unknown
+# Dioxus also gates web! bodies on its renderer feature, including Avatar's mount handler.
+cargo check --manifest-path "${fixture_root}/Cargo.toml" --target wasm32-unknown-unknown --features dioxus/web
 
 # An app is a binary that uses a few components and leaves the rest of their
 # API unused; with the generated header it still builds without warnings.

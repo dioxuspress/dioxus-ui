@@ -886,6 +886,32 @@ The same app compiles with only Dioxus after narrowing its module
 list to Data Table, Button and their required helpers. Both lists
 compile with the current site manifest.
 
+### M287 results
+
+[RFC 0142](rfcs/0142-data-table-source-copies.md) records the change
+from 16 to five files. Both Data Table examples generate smaller
+stylesheets, with a four-byte difference in the Releases example's
+compressed Web code when keeping the same manifest. The site still
+supports CLI 0.11.0. Named source checks now build independent Web
+consumers, including code guarded by `web!`.
+
+### Next candidate for M288
+
+Check Countdown and Collapsible at 320 px in English and Chinese.
+Use 100% root text as the control. In Chrome 159 and WebKit 26.5,
+the 262 px previews fit. At 200%, both have 206 px. In Countdown,
+the seconds value reaches 39 px past the preview edge. In Collapsible
+the closed trigger extends 15 px past it. Press Enter and compare
+text ranges with the preview bounds. The last repository name
+extends 12 px past the edge in Chrome and 17 px in WebKit.
+
+Try two columns for narrow timer cards and allow the disclosure
+header to wrap. Keep timer digits stable and preserve keyboard
+focus. Localize both examples and check the timer after navigation
+and the open panel across language changes. Recheck the [remaining
+preview list](rfcs/0141-accordion-and-example-reflow.md#preview-follow-up)
+separately from page width.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

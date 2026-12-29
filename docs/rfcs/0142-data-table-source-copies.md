@@ -162,3 +162,20 @@ Wasm build and exercise the enabled Web code as well. Replace the
 chain with early exits in the styled crate and template. Keep the
 hydration marker and source checks. Exercise failed images, recovery,
 the Landing screen and SSR hydration.
+
+## Web feature results
+
+With the old Avatar template, the edition 2021 fixture passed its
+plain Wasm check and failed with two let chain errors when Web was
+enabled. The focused `--copy avatar landing` check exposed the same
+failure. The updated handler keeps the image mounted, returning early
+when there is no Web element or hydration marker. It still reselects
+an existing source once on hydration.
+
+The aggregate fixture now passes host, plain Wasm and Web checks.
+Both focused commands in the [installation checks](../quality-gates.md#isolated-site-examples)
+passed, including the five Data Table consumers. The Landing,
+Dashboard and Avatar copies also ran under strict CSP. The fullstack
+fixture exercised an error before hydration, a good replacement and
+another failure. All 59 strict CSP fixtures passed. These checks
+cover Web and native compilation. They do not exercise a device WebView.
