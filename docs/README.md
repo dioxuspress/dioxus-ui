@@ -185,6 +185,7 @@ Read in this order:
 178. [RFC 0144: Megamenu navigation](rfcs/0144-megamenu-navigation.md)
 179. [RFC 0145: Carousel reflow](rfcs/0145-carousel-reflow.md)
 180. [RFC 0146: Empty reflow](rfcs/0146-empty-reflow.md)
+181. [RFC 0147: Navbar and Footer reflow](rfcs/0147-navigation-reflow.md)
 176. [TODO Plan](../TODOs.md)
 
 ## Project Principles

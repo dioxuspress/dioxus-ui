@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M291).
-- Next: No active tasks remain in M291. See the
-  [M292 candidate](docs/roadmap.md#next-candidate-for-m292).
+- Active plan: 0 of 2 tasks complete (M292).
+- Next: M292.1
+- Previous plan: 2 of 2 tasks complete (M291).
 - Previous plan: 2 of 2 tasks complete (M290).
 - Previous plan: 2 of 2 tasks complete (M289).
 - Previous plan: 2 of 2 tasks complete (M288).
@@ -78,6 +78,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M292 Navbar and Footer reflow
+
+Follow [RFC 0147](docs/rfcs/0147-navigation-reflow.md) from
+`6695810d` and the [completion criteria](#completion-criteria).
+
+- TODO M292.1 Wrap Navbar slots and fit Footer columns to their container.
+  - Check class overrides, isolated installs, wide alignment, RTL and source parity.
+- TODO M292.2 Make six bilingual examples usable at narrow widths and repair destinations.
+  - Check links and fragments, local actions, validation, focus, Touch, both installs and preview widths.
 
 ### M291 Empty reflow
 

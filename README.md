@@ -572,6 +572,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0144: Megamenu navigation](docs/rfcs/0144-megamenu-navigation.md)
 - [RFC 0145: Carousel reflow](docs/rfcs/0145-carousel-reflow.md)
 - [RFC 0146: Empty reflow](docs/rfcs/0146-empty-reflow.md)
+- [RFC 0147: Navbar and Footer reflow](docs/rfcs/0147-navigation-reflow.md)
 
 ## Verification Shortcuts
 
