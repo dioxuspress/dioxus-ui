@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M299).
-- Next: M299.2
+- Active plan: 2 of 2 tasks complete (M299).
+- Next: No active tasks remain in M299. See the
+  [M300 candidate](docs/roadmap.md#next-candidate-for-m300).
 - Previous plan: 3 of 3 tasks complete (M298).
 - Previous plan: 2 of 2 tasks complete (M297).
 - Previous plan: 3 of 3 tasks complete (M296).
@@ -98,8 +99,14 @@ Follow [RFC 0154](docs/rfcs/0154-chat-attachment-focus.md) from
     `verify:example-installs -- --copy chat` commands passed, including
     `--run` under strict CSP. The installed app also passed in WebKit.
     See RFC 0154 for same-name and IME checks.
-- TODO M299.2 Keep focused Chat controls reachable with short and long pending filenames.
+- DONE M299.2 Keep focused Chat controls reachable with short and long pending filenames.
   - Check hit targets, Tab, touch, both directions and text sizes on Pages and source copy.
+  - DONE (`340a0792`). The hit and filename checks failed before the fix.
+    Both browsers passed 160 focus checks, 96 taps and 864 hit probes
+    per app on Pages and the local source install. `verify:site` with
+    `--navigation --webkit-search`, both `verify:example-installs` modes
+    for `--copy chat`, generated fixture smoke, 759 workspace tests
+    and `npm run verify` passed. See RFC 0154 for the size changes.
 
 ### M298 Attachment preview reflow and focus
 
