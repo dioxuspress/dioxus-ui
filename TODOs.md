@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M284).
-- Next: M284.2
+- Active plan: 2 of 2 tasks complete (M284).
+- Next: No active tasks remain in M284. See the
+  [M285 candidate](docs/roadmap.md#next-candidate-for-m285).
 - Previous plan: 3 of 3 tasks complete (M283).
 - Previous plan: 3 of 3 tasks complete (M282).
 - Previous plan: 2 of 2 tasks complete (M281).
@@ -82,8 +83,12 @@ Follow [RFC 0139](docs/rfcs/0139-item-and-kbd.md) from
     Long key labels fit all three sizes. Workspace tests, template parity,
     generated fixtures, `npm run verify`, hydration and strict CSP passed.
     See RFC 0139 for per-feature delivery measurements.
-- TODO M284.2 Fit the bilingual contacts and keyboard reference at double text.
+- DONE M284.2 Fit the bilingual contacts and keyboard reference at double text.
   - Verify favorites, shortcut wording, both installs and optimized Pages.
+  - DONE (`550a089d`). Chrome and WebKit each passed 2,208 layouts.
+    Four local and eight published 0.11.0 installs passed under strict
+    CSP. Optimized Pages passed 117 routes, 182 examples and 33 themes
+    on seven pages. See RFC 0139 for scoped CSS and remaining limits.
 
 ### M283 Navigation Menu and Progress
 
