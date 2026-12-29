@@ -682,7 +682,7 @@ and check both decorative and semantic uses. Include an existing
 colors. The bilingual schedule fits 206 px at double text. Only the
 horizontal rule separates sections. The verticals are decorative.
 
-### Next candidate for M280
+### M280 baseline
 
 On Switch at 320 px, set the root font size to 200%. In Chrome 159
 and WebKit 26.5, the English settings example needs 331 px inside
@@ -703,18 +703,40 @@ checked and disabled states, RTL travel, reduced motion and the
 raised finish. Preserve the six enabled controls' Touch targets.
 With normal text, nine points per control already hit in both engines.
 
+[M280](rfcs/0135-switch.md) keeps the thumb distinct across the
+presets and in forced colors. At double text the track inset is
+4 px on either end. Both examples switch to a single column and
+keep the controls inside the 206 px preview.
+
+### Next candidate for M281
+
+Open Aura at 320 px in either language and set the root font size
+to 200%. Chrome 159 and WebKit 26.5 both measure 387 px of document
+width. The two previews take 222 and 330 px inside 206 px. Both
+still show English content on the Chinese route.
+
+Try `overflow-wrap: anywhere` and one shrinkable grid column. The
+page fits but the Spotlight descriptions have just 12 px of text
+width and each takes 25 lines. Reducing wrapper padding to 0.375 rem
+and card body padding to 0.5 rem leaves 148 px for each paragraph.
+The two previews still need 258 and 226 px with the original glow
+layers. Limiting the negative insets to the wrapper padding brings
+both down to 206 px. Compare the glow on light and dark cards and
+retain the different spreads on wider layouts. Check that decorative
+layers ignore taps and stay out of the accessibility tree.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
 after each group. At 320 px and 200% root text, 10 component pages
-still exceed the viewport in both languages. Three more do so in
+still exceed the viewport in both languages. Two more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Kbd at 348 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
 | Both | 327–387 px | Aura, Avatar, Mask, Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
-| English only | 321–388 px | Switch, Data Table, Checkbox |
+| English only | 321–338 px | Data Table, Checkbox |
 
 ## Fields and themes
 

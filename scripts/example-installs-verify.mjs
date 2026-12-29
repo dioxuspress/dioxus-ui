@@ -76,7 +76,7 @@ async function copiedExamples() {
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "card", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
-            "tabs", "tags-input", "theme-controller", "toolbar", "tree",
+            "switch", "tabs", "tags-input", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -836,6 +836,26 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toContainText("150%");
       await bar.getByRole("button", { name: "重做" }).press("Space");
       await expect(page.getByRole("status")).toContainText("100%");
+    } else if (module === "switch_basic" || module === "switch_settings") {
+      await page.setViewportSize({ width: 320, height: 720 });
+      const controls = page.getByRole("switch");
+      await expect(controls).toHaveCount(4);
+      for (const control of await controls.all()) {
+        assert.deepEqual((await control.evaluate(hitGrid)).misses, []);
+      }
+      await expect(controls.last()).toBeDisabled();
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      if (module === "switch_basic") {
+        const wifi = page.getByRole("switch", { name: "无线网络（中号）" });
+        await wifi.press("Space");
+        await expect(wifi).not.toBeChecked();
+        await expect(controls.first()).toBeChecked();
+      } else {
+        await page.getByText("版本更新", { exact: true }).click();
+        await expect(page.getByRole("status")).toHaveText("已开启 1 项可选通知");
+        await expect(controls.last()).toHaveAccessibleDescription(/必选.*登录异常/);
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "separator_basic") {
       await page.setViewportSize({ width: 320, height: 640 });
       await expect(page.getByText("Dioxus 工作坊", { exact: true })).toBeVisible();

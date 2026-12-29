@@ -3329,12 +3329,19 @@ async function checkSwitchLanguage(page) {
   const security = settings.locator("#switch-settings-security");
   const count = settings.getByRole("status");
   await checkTouchTargets(article, 8);
+  const airplane = article.locator("#switch-basic-airplane");
+  await expect(airplane).toBeDisabled();
+  if (page.context().browser().browserType() === webkit) {
+    // WebKit can send the click to a nearby enabled switch even when hit testing passes.
+    const { points } = await airplane.evaluate(hitGrid);
+    await page.touchscreen.tap(...points[3]);
+    await expect(focus).not.toBeChecked();
+  }
   await clickLowerEdge(page, compact);
   await expect(compact).not.toBeChecked();
   await expect(wifi).toBeChecked();
   await clickLowerEdge(page, focus);
   await expect(focus).toBeChecked();
-  await expect(article.locator("#switch-basic-airplane")).toBeDisabled();
   await expect(count).toHaveText("2 optional channels active");
   await settings.getByText("Release notes", { exact: true }).click();
   await expect(count).toHaveText("1 optional channel active");
@@ -3349,6 +3356,11 @@ async function checkSwitchLanguage(page) {
   await expect(count).toHaveText("已开启 0 项可选通知");
   await expect(security).toHaveAccessibleName("安全提醒");
   await expect(security).toHaveAccessibleDescription(/必选.*登录异常/);
+  const descriptions = settings.locator('p[id$="-description"]');
+  await expect(descriptions).toHaveCount(4);
+  const singleLine = await descriptions.evaluateAll((items) => items.every((item) =>
+    item.offsetHeight <= parseFloat(getComputedStyle(item).lineHeight) + 1));
+  assert.ok(singleLine, "Keep short Chinese descriptions on one line at 320 px");
   await expect(security).toBeDisabled();
   await clickLowerEdge(page, security);
   await expect(security).toBeChecked();
@@ -3357,6 +3369,28 @@ async function checkSwitchLanguage(page) {
   await expect(count).toHaveText("1 optional channel active");
   await expect(security).toHaveAccessibleDescription(/Required.*sign-in/);
   await expect(settings.getByLabel("Weekly digest")).toBeChecked();
+  const previews = article.locator("[data-site-example-preview]");
+  for (const zh of [false, true]) {
+    if (zh) await toggle.click();
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    await expect(compact).toHaveAccessibleName(zh ? "精简通知（小号）" : "Compact notifications (Sm)");
+    for (const dir of ["ltr", "rtl"]) {
+      const fits = await previews.evaluateAll((nodes, dir) => nodes.every((preview) => {
+        preview.dir = dir;
+        const controls = preview.querySelectorAll("[role=switch]");
+        return preview.scrollWidth === preview.clientWidth && [...controls].every((control) => {
+          const label = control.labels[0].getBoundingClientRect();
+          const box = control.getBoundingClientRect();
+          return label.bottom <= box.top || box.bottom <= label.top;
+        });
+      }), dir);
+      assert.ok(fits, `Switch labels and controls at double text in ${dir}`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+      await checkTouchTargets(article, 8);
+    }
+    await page.evaluate(() => document.documentElement.style.fontSize = "");
+  }
+  await toggle.click();
   await page.setViewportSize(viewport);
 }
 
@@ -5582,6 +5616,7 @@ async function run() {
         const safari = await webkit.launch();
         try {
           await checkSearch(safari);
+          await checkSwitchLanguage(await safari.newPage({ hasTouch: true }));
         } finally {
           await safari.close();
         }

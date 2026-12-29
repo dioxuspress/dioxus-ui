@@ -785,7 +785,13 @@ Touch at 320 px. It probes nine points on every target in both languages,
 including disabled controls, and checks that each target fits inside
 the example without relying on the site's padding. It clicks the lower
 edge of adjacent rows and verifies mixed state, selection, keyboard
-focus and settings counts across language changes.
+focus and settings counts across language changes. For Switch, repeat
+the hit checks at double text in both directions and check that labels
+and descriptions fit. With `--webkit-search`, tap the upper edge
+of the disabled Airplane mode switch in WebKit. Focus mode must
+remain off. Run
+`npm run verify:example-installs -- --run switch_basic switch_settings`
+and repeat with `--copy`.
 
 On Carousel, the same check probes all seven indicator targets and
 clicks their centers. It follows both arrow axes, checks the visible

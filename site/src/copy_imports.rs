@@ -53,7 +53,7 @@ macro_rules! copy_setup {
   (select_multiple) => { CopySetup { imports: "use crate::components::ui::select::{Select, SelectContent, SelectItem, SelectTrigger};", script: true } };
   (slider_basic) => { CopySetup { imports: "use crate::components::ui::label::Label;\nuse crate::components::ui::slider::{Slider, SliderOrientation};", script: true } };
   (slider_range) => { CopySetup { imports: "use crate::components::ui::label::Label;\nuse crate::components::ui::slider::RangeSlider;", script: true } };
-  (switch_basic) => { CopySetup { imports: "use crate::components::ui::label::Label;\nuse crate::components::ui::switch::{Switch, SwitchSize};\nuse crate::components::ui::utils::UiDensity;\nuse crate::components::ui::density::use_density;", script: false } };
+  (switch_basic) => { CopySetup { imports: "use crate::components::ui::label::Label;\nuse crate::components::ui::switch::{Switch, SwitchSize};", script: false } };
   (switch_settings) => { CopySetup { imports: "use crate::components::ui::badge::{Badge, BadgeSize, BadgeStyle, BadgeVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::switch::Switch;", script: false } };
   (textarea_basic) => { CopySetup { imports: "use crate::components::ui::label::Label;\nuse crate::components::ui::textarea::{Textarea, TextareaSize, TextareaVariant};", script: false } };
   (textarea_form) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonSize, ButtonVariant};\nuse crate::components::ui::label::Label;\nuse crate::components::ui::textarea::Textarea;", script: false } };
