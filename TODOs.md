@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M298).
-- Next: No active tasks remain in M298. See the
-  [M299 candidate](docs/roadmap.md#next-candidate-for-m299).
+- Active plan: 0 of 2 tasks complete (M299).
+- Next: M299.1
+- Previous plan: 3 of 3 tasks complete (M298).
 - Previous plan: 2 of 2 tasks complete (M297).
 - Previous plan: 3 of 3 tasks complete (M296).
 - Previous plan: 3 of 3 tasks complete (M295).
@@ -85,6 +85,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M299 Chat attachment focus
+
+Follow [RFC 0154](docs/rfcs/0154-chat-attachment-focus.md) from
+`38749374` and the [completion criteria](#completion-criteria).
+
+- TODO M299.1 Restore focus after file removal and distinguish duplicate files in Chat.
+  - Check drops, picker, draft and IME, sent order, fresh queues and conversation changes.
+- TODO M299.2 Keep focused Chat controls reachable with short and long pending filenames.
+  - Check hit targets, Tab, touch, both directions and text sizes on Pages and source copy.
 
 ### M298 Attachment preview reflow and focus
 

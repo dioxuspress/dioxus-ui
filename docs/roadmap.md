@@ -1194,6 +1194,12 @@ on the next file, previous file and empty composer, duplicate
 names, pending text, IME composition and sending. Keep this in
 the block so apps can choose their own empty-list action.
 
+[M299](../TODOs.md#m299-chat-attachment-focus) follows
+[RFC 0154](rfcs/0154-chat-attachment-focus.md) for queue identity,
+focus after removal and reachable actions in the scrolling area.
+
+### Next candidate for M300
+
 The Marker and Indicator examples from the
 [M297 survey](rfcs/0152-hero-dock-preview-reflow.md#follow-up-survey)
 also need a narrow text check. At 320 px and double text, the

@@ -192,6 +192,7 @@ Read in this order:
 185. [RFC 0151: Sidebar preview reflow](rfcs/0151-sidebar-preview-reflow.md)
 186. [RFC 0152: Hero and Dock preview reflow](rfcs/0152-hero-dock-preview-reflow.md)
 187. [RFC 0153: Attachment preview reflow and focus](rfcs/0153-attachment-preview-reflow.md)
+188. [RFC 0154: Chat attachment focus](rfcs/0154-chat-attachment-focus.md)
 176. [TODO Plan](../TODOs.md)
 
 ## Project Principles
