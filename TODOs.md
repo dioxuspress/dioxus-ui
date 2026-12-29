@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M287).
-- Next: No active tasks remain in M287. See the
-  [M288 candidate](docs/roadmap.md#next-candidate-for-m288).
+- Active plan: 0 of 2 tasks complete (M288).
+- Next: M288.1
+- Previous plan: 3 of 3 tasks complete (M287).
 - Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
 - Previous plan: 2 of 2 tasks complete (M284).
@@ -74,6 +74,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M288 Countdown and Collapsible
+
+Follow [RFC 0143](docs/rfcs/0143-countdown-and-collapsible.md) from
+`ac3ad919` and the [completion criteria](#completion-criteria).
+
+- TODO M288.1 Keep timer fields in order and disclosure controls usable.
+  - Check RTL, disabled updates, focus, motion preferences, SSR and source copies.
+- TODO M288.2 Fit and localize both examples in the site and installed apps.
+  - Check zoom, language changes, keyboard, cleanup and the other component previews.
 
 ### M287 Data Table source copies
 
