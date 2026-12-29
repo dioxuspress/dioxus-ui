@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M288).
-- Next: M288.2
+- Active plan: 2 of 2 tasks complete (M288).
+- Next: No active tasks remain in M288. See the
+  [M289 candidate](docs/roadmap.md#next-candidate-for-m289).
 - Previous plan: 3 of 3 tasks complete (M287).
 - Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
@@ -86,8 +87,12 @@ Follow [RFC 0143](docs/rfcs/0143-countdown-and-collapsible.md) from
     the generated fixture, `npm run verify`, strict CSP, motion and
     hydration passed. RFC 0143 records both isolated installs and the
     disabled button, focus and RTL checks in Chrome and WebKit.
-- TODO M288.2 Fit and localize both examples in the site and installed apps.
+- DONE M288.2 Fit and localize both examples in the site and installed apps.
   - Check zoom, language changes, keyboard, cleanup and the other component previews.
+  - DONE (`d3e5c405`). Both local install modes, eight 0.11.0 apps,
+    `npm run verify` and optimized Pages passed. All 33 presets
+    also passed on both examples. RFC 0143 records the 320 px checks
+    and the six English and seven Chinese previews still over width.
 
 ### M287 Data Table source copies
 
