@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M283).
-- Next: M283.2
+- Active plan: 2 of 3 tasks complete (M283).
+- Next: M283.3
 - Previous plan: 3 of 3 tasks complete (M282).
 - Previous plan: 2 of 2 tasks complete (M281).
 - Previous plan: 2 of 2 tasks complete (M280).
@@ -80,8 +80,12 @@ Follow [RFC 0138](docs/rfcs/0138-navigation-menu-and-progress.md) from
   - DONE (`e48dfaf2`). SSR, template parity, single-feature build,
     class merging and ten bars in both engines passed, including RTL,
     forced colors and both motion settings.
-- TODO M283.2 Keep nested navigation open and accessible on narrow screens.
+- DONE M283.2 Keep nested navigation open and accessible on narrow screens.
   - Check hover, keyboard entry and dismissal, disabled links, RTL and Touch.
+  - DONE (`ec63fcf6`). Both engines passed nested hover, IME,
+    touch, RTL and inline flex checks. Workspace tests, registry,
+    template parity, generated fixtures, hydration and `npm run verify`
+    passed. See RFC 0138 for the container and keyboard checks.
 - TODO M283.3 Fit five bilingual navigation and progress examples.
   - Check destinations, counts, both installs, scoped CSS and optimized Pages.
 
