@@ -257,10 +257,10 @@ fn Shell() -> Element {
             }
             a {
               class: "inline-flex items-center gap-0.5 font-medium text-foreground transition-colors hover:text-primary",
-              href: "https://pro.dioxuspress.dev/",
+              href: "https://dxcraft.dev/",
               target: "_blank",
               rel: "noopener noreferrer",
-              if zh { "Pro 模板 ↗" } else { "Pro ↗" }
+              if zh { "DxCraft 模板 ↗" } else { "DxCraft ↗" }
             }
           }
           div { class: "ml-auto flex items-center gap-1.5 @[40rem]/site:gap-2",
@@ -410,10 +410,10 @@ fn SiteNav() -> Element {
         }
         a {
           class: link,
-          href: "https://pro.dioxuspress.dev/",
+          href: "https://dxcraft.dev/",
           target: "_blank",
           rel: "noopener noreferrer",
-          if zh { "Dioxus UI Pro 商业模板 ↗" } else { "Dioxus UI Pro Templates ↗" }
+          if zh { "DxCraft 商业模板 ↗" } else { "DxCraft Templates ↗" }
         }
         a { class: "{link} @[40rem]/site:hidden", href: "https://github.com/dioxuspress/dioxus-ui",
           if zh { "GitHub 源码仓库" } else { "GitHub repository" }
