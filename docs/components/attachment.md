@@ -42,6 +42,10 @@ text in `AttachmentDescription`; color alone is not enough.
 `AttachmentGroup` is visual grouping only. Apps own group labels when the group
 is focusable or scrollable.
 
+When the extension or status matters, use `class: "whitespace-normal"` on
+`AttachmentTitle` and `class: "line-clamp-none"` on `AttachmentDescription`.
+Add `wrap-anywhere` to their container so long names can wrap in narrow cards.
+
 ## Ownership Boundaries
 
 Attachment does not own file upload transport, object URL lifecycle,

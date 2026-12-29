@@ -52,3 +52,32 @@ published 0.11.0. Inspect inner text bounds at normal and double
 text in narrow and desktop layouts. Check keyboard and touch,
 the state after switching languages, and focus after partial
 and complete removal and restoration in both browsers.
+
+## Gallery results
+
+On the old Pages build `checkAttachmentGallery` found two copies
+of each image filename at normal text. With double text it
+reported clipped names and descriptions in both directions.
+The updated gallery uses a landscape and theme swatches for
+the media slots. A screenshot of the first revision showed
+the unit in `42 KB` alone on the next line. Each file size
+now wraps as a unit. The check measures its text rectangles.
+
+At 320, 375, 480, 640, 767, 768, 1024 and 1366 px, Chrome 159
+and WebKit 26.5 each passed 192 combinations of language, text
+size, density setting and writing direction. At normal text the
+cards stack at 320 px and share a row at 1366 px. The two small
+rows keep the extensions visible at 320 px and double text.
+
+In the Chinese example, the full scan, scoped scan and source
+copy yielded the same computed styles in 206 and 700 px columns
+in both directions with forced colors on and off. CSS sizes
+at gzip level 9 were 19,424, 4,574 and 4,534 bytes respectively.
+Dropping `attachment.rs` from the scoped scan changed the layout.
+The source install included only Attachment and its support files.
+
+Run `npm run verify:example-installs -- --run attachment_gallery`
+and repeat with `--copy`. Both verified the English and Chinese
+clipboard recipes. The two local Chinese apps and all four
+published 0.11.0 apps passed in Chromium 149 and WebKit 26.5
+under strict CSP.

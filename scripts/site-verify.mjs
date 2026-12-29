@@ -8,6 +8,7 @@ import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   buttonLabelOverflow,
+  checkAttachmentGallery,
   checkButtonGroupEdges,
   checkChatComposer,
   checkEarlyDialogClose,
@@ -6346,6 +6347,23 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
+async function checkAttachmentLanguage(page) {
+  const article = await visit(page, "/components/attachment?lang=en");
+  const gallery = article.locator('[data-example-module="attachment_gallery"] [data-site-example-preview]');
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").click();
+    for (const width of [320, viewport.width]) {
+      await page.setViewportSize({ width, height: 560 });
+      for (const size of ["100%", "200%"]) {
+        await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+        await checkAttachmentGallery(gallery, lang);
+      }
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkHeroLanguage(page) {
   await page.setViewportSize({ width: 320, height: 560 });
   const article = await visit(page, "/components/hero?lang=en");
@@ -6680,6 +6698,7 @@ async function run() {
       await checkSidebarLanguage(navigation);
       await checkDockLanguage(navigation);
       await checkHeroLanguage(navigation);
+      await checkAttachmentLanguage(navigation);
       await checkPaginationLanguage(navigation);
       await checkSeparatorLanguage(navigation);
       await checkTagsInputLanguage(navigation);

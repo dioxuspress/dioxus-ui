@@ -159,6 +159,26 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkAttachmentGallery(root, lang) {
+  const rows = root.locator("[data-orientation]");
+  await expect(rows).toHaveCount(4);
+  expect(await root.evaluate(previewTextOverflow), "Attachment gallery").toEqual([]);
+  const names = ["CHANGELOG.md", "components.rs", "hero-preview.png", "theme-tokens.svg"];
+  for (const [i, name] of names.entries()) {
+    await expect(rows.nth(i).getByText(name, { exact: true })).toHaveCount(1);
+  }
+  await expect(rows.nth(1)).toContainText(lang === "zh" ? "已完成" : "Complete");
+  for (const size of ["18 KB", "42 KB"]) {
+    const value = root.getByText(size, { exact: true });
+    expect(await value.evaluate((node) => {
+      const range = new Range();
+      range.selectNodeContents(node);
+      return range.getClientRects().length;
+    }), size).toBe(1);
+  }
+  await expect(rows.last()).toContainText(lang === "zh" ? "已验证" : "Verified");
+}
+
 export async function checkHero(root, module, lang) {
   const zh = lang === "zh";
   expect(await root.evaluate(navigationOverflow), module).toEqual([]);
