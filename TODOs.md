@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M297).
-- Next: M297.2
+- Active plan: 2 of 2 tasks complete (M297).
+- Next: No active tasks remain in M297. See the
+  [M298 candidate](docs/roadmap.md#next-candidate-for-m298).
 - Previous plan: 3 of 3 tasks complete (M296).
 - Previous plan: 3 of 3 tasks complete (M295).
 - Previous plan: 2 of 2 tasks complete (M294).
@@ -94,8 +95,13 @@ Follow [RFC 0152](docs/rfcs/0152-hero-dock-preview-reflow.md) from
   - DONE (`3283fc0d`). Both engines passed 48 layouts, 1,728 hit
     probes and 192 taps each. Both `verify:example-installs` modes,
     0.11.0 apps, Pages, 33 presets and `npm run verify` passed.
-- TODO M297.2 Reflow the three Hero examples and localize navigation and sign-in.
+- DONE M297.2 Reflow the three Hero examples and localize navigation and sign-in.
   - Verify text and control bounds, links, form behavior, Pages and both installs.
+  - DONE (`e02fc9eb`). Both engines passed 216 layouts and 1,512
+    hit probes each. WebKit passed all 192 focus checks. Both
+    `verify:example-installs` modes, 0.11.0 apps, 33 presets, 757
+    workspace tests, `npm run verify` and Pages navigation passed.
+    See RFC 0152 for the full site run and the follow-up survey.
 
 ### M296 Sidebar preview reflow
 
