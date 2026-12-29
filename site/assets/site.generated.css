@@ -534,9 +534,6 @@
   .ms-1 {
     margin-inline-start: var(--spacing);
   }
-  .ms-2 {
-    margin-inline-start: calc(var(--spacing) * 2);
-  }
   .ms-3 {
     margin-inline-start: calc(var(--spacing) * 3);
   }
@@ -2714,9 +2711,6 @@
   .p-2 {
     padding: calc(var(--spacing) * 2);
   }
-  .p-2\.5 {
-    padding: calc(var(--spacing) * 2.5);
-  }
   .p-3 {
     padding: calc(var(--spacing) * 3);
   }
@@ -2770,6 +2764,9 @@
   }
   .p-\[min\(5\%\,1rem\)\] {
     padding: min(5%, 1rem);
+  }
+  .p-\[min\(5\%\,2rem\)\] {
+    padding: min(5%, 2rem);
   }
   .p-\[min\(5cqi\,0\.75rem\)\] {
     padding: min(5cqi, 0.75rem);
@@ -2839,6 +2836,9 @@
   }
   .px-\[min\(5\%\,0\.75rem\)\] {
     padding-inline: min(5%, 0.75rem);
+  }
+  .px-\[min\(5\%\,1\.5rem\)\] {
+    padding-inline: min(5%, 1.5rem);
   }
   .px-\[min\(5\%\,1rem\)\] {
     padding-inline: min(5%, 1rem);
@@ -3613,6 +3613,9 @@
   }
   .\[unicode-bidi\:plaintext\] {
     unicode-bidi: plaintext;
+  }
+  .not-empty\:mt-4:not(:empty) {
+    margin-top: calc(var(--spacing) * 4);
   }
   .group-last\/item\:pb-0:is(:where(.group\/item):last-child *) {
     padding-bottom: 0px;
@@ -4965,9 +4968,6 @@
     .md\:flex-row {
       flex-direction: row;
     }
-    .md\:justify-start {
-      justify-content: flex-start;
-    }
     .md\:border-e {
       border-inline-end-style: var(--tw-border-style);
       border-inline-end-width: 1px;
@@ -4984,6 +4984,9 @@
     }
     .md\:ps-72 {
       padding-inline-start: calc(var(--spacing) * 72);
+    }
+    .md\:text-center {
+      text-align: center;
     }
     .md\:text-left {
       text-align: left;
@@ -5380,6 +5383,9 @@
     .\@\[14em\]\:hidden {
       display: none;
     }
+    .\@\[14em\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .\@\[14em\]\:grid-cols-\[1fr_auto\] {
       grid-template-columns: 1fr auto;
     }
@@ -5455,6 +5461,10 @@
     }
     .\@\[24em\]\:items-center {
       align-items: center;
+    }
+    .\@\[24em\]\:text-3xl {
+      font-size: var(--text-3xl);
+      line-height: var(--tw-leading, var(--text-3xl--line-height));
     }
   }
   @container timeline (width >= 24em) {
@@ -5551,6 +5561,11 @@
     }
     .\@\[32em\]\:gap-12 {
       gap: calc(var(--spacing) * 12);
+    }
+  }
+  @container (width >= 36em) {
+    .\@\[36em\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @container (width >= 38em) {

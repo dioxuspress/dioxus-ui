@@ -81,6 +81,19 @@ export function focusSection(id) {
     section?.scrollIntoView({ block: "start" });
   });
 }
+export function revealPreviewField() {
+  const field = document.activeElement;
+  if (!field?.matches("form :is(input, textarea, select, button)")) return;
+  // WebKit can finish native validation or Tab scrolling under the sticky header.
+  requestAnimationFrame(() => {
+    if (field !== document.activeElement) return;
+    const header = document.querySelector("[data-site-root] > header");
+    const box = field.getBoundingClientRect();
+    if (!header || box.bottom <= 0 || box.top >= header.getBoundingClientRect().bottom) return;
+    const hit = document.elementFromPoint(box.left + box.width / 2, Math.max(0, box.top));
+    if (header.contains(hit)) window.scrollBy(0, box.top - header.getBoundingClientRect().bottom - 4);
+  });
+}
 export function jumpTo(id) {
   history.replaceState(history.state, "", '#' + id);
   focusSection(id);
@@ -135,6 +148,8 @@ export function revealCurrentLink() {
 extern "C" {
   #[wasm_bindgen::prelude::wasm_bindgen(js_name = focusSection)]
   fn focus_section(id: &str);
+  #[wasm_bindgen::prelude::wasm_bindgen(js_name = revealPreviewField)]
+  fn reveal_preview_field();
   #[wasm_bindgen::prelude::wasm_bindgen(js_name = jumpTo)]
   fn jump_to(id: &str);
   #[wasm_bindgen::prelude::wasm_bindgen(js_name = syncPage)]

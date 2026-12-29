@@ -77,7 +77,7 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = slug === "sidebar" || narrowActions.includes(module) || [
+          const touch = slug === "sidebar" || slug === "hero" || narrowActions.includes(module) || [
             "chart_bar", "dialog_form", "footer_newsletter", "skeleton_card", "stat_actions",
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
@@ -241,16 +241,18 @@ async function runApp(cwd, module, features, recipe) {
         const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
-    } else if (module === "dock_phone") {
-      const { checkPhoneDock } = await import("./browser-check-support.mjs");
+    } else if (module === "dock_phone" || module.startsWith("hero_")) {
+      const { checkHero, checkPhoneDock } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
-      await expect(root.locator("nav")).toHaveCSS("position", "relative");
+      if (module === "dock_phone") await expect(root.locator("nav")).toHaveCSS("position", "relative");
+      else await expect(root.locator("section")).toHaveCSS("display", "grid");
       await page.setViewportSize({ width: 320, height: 560 });
       await root.evaluate((el) => {
         el.style.width = "206px";
         document.documentElement.style.fontSize = "200%";
       });
-      await checkPhoneDock(root, "zh");
+      if (module === "dock_phone") await checkPhoneDock(root, "zh");
+      else await checkHero(root, module, "zh");
     } else if (module === "sidebar_collapsible" || module === "sidebar_right_rail") {
       const { checkSidebar } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");

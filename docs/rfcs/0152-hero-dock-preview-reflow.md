@@ -78,3 +78,103 @@ component.
 
 With the published 0.11.0 CLI and crate, all four combinations
 of language and installation mode also passed in both browsers.
+
+## Focus in the sign-in preview
+
+On the first reflow build, set Touch and 200% text. At 320 by
+560 px in WebKit, focus Continue and press Shift+Option+Tab
+twice. Email has focus but its center is under the header.
+Clicking Continue with an invalid address also triggers this
+failure. Native focus sees a field inside the viewport.
+
+Wait two frames after each focus move. Compare 320 and 768 px
+widths at heights of 480, 560, 600, 680, 760 and 900 px.
+Start from each end, from the centered button and from a
+failed submission. WebKit missed the center 15 times in
+192 checks. A smaller form gap and larger scroll margin
+still failed in short windows. Disabling the sticky header on
+form focus passed but removed access to navigation while
+editing. Moving only the obscured field below the header
+after native focus also passed. Use that correction in site
+previews only and verify the header still sticks. Leave the
+standalone recipes free of site scripting.
+
+On the optimized site, the correction reads the field position
+after native focus settles. It scrolls only if the header covers
+the top of the field, leaving 4 px for its focus ring. All 192
+WebKit checks passed with the header still sticky. The site
+navigation gate repeats reverse Tab and the invalid submission.
+The three examples retain the same feature lists in both modes.
+
+## Hero results
+
+At 320, 375, 767, 768, 1024 and 1366 px with both text sizes,
+both languages and all three densities, Chrome 159 and WebKit
+26.5 each passed 216 layouts. In Touch mode each passed
+1,512 hit probes and 192 Tab or reverse Tab moves. The English
+Hero page passed the 33 preset contrast and axe checks in
+Chromium. At 320 px with double text, the Chinese card title
+originally left its fourth character alone on a line. The
+smaller title fits on one line in both engines.
+
+Open each localized destination on the Pages build. Browse
+components lands on the focused catalog heading in both
+languages. The other actions open installation and theming.
+Submit an invalid email or leave the password empty. Native
+validation returns focus to the invalid field. Try a long valid
+address and a made-up password. A tap or Enter updates the
+status without sending a request. Editing either field clears
+the message. Changing languages keeps the submitted email and
+translates the status. Keep the live region mounted even when
+empty so it exists before the first update.
+
+Run `npm run verify:example-installs -- --run hero_showcase hero_split hero_auth`
+and repeat with `--copy`. The showcase and split recipes use
+`button_class` for navigation. Neither adds a router or a link
+component. Compare the Chinese examples at 206 and 700 px in
+both directions, with forced colors on and off. The three scans
+produce matching computed styles. Dropping `hero.rs` from the
+scoped scan changes the layout in every example. The table
+shows CSS bytes at gzip level 9.
+
+| Example | Full scan | Scoped | Source copy |
+| --- | ---: | ---: | ---: |
+| Showcase | 19,405 | 5,836 | 5,785 |
+| Split | 19,472 | 6,619 | 6,540 |
+| Sign-in | 19,433 | 6,899 | 6,761 |
+
+For the entire Pages build, the JS, Wasm and CSS referenced
+by `index.html` grew from 1,752,331 to 1,756,000 bytes at gzip
+level 9. The 3,669 bytes include both languages and embedded
+source. No changes were needed to the shared crate or templates.
+
+Both local modes checked both clipboard languages. The six
+Chinese apps and all 12 published 0.11.0 apps (three examples,
+two languages and two modes) passed in Chromium 149 and WebKit
+26.5 under strict CSP. When repeating a release check with a
+shared Cargo target, use unique package names. Two temporary
+roots with the same name produced Wasm with the previous
+sign-in example even though the copied source had changed.
+Check the initial email and title size in the rendered app.
+
+`npm run verify:site` covered 117 routes, 182 examples and
+33 presets on seven pages before the focus correction, catalog
+link and title adjustment. The final Pages build passed
+`verify:site-pages`, `verify:site -- --navigation --webkit-search`,
+the two component preset checks and the layout and focus tests
+above. Native WebViews and screen readers were not exercised.
+
+## Follow-up survey
+
+At 320 px and double text, inspect 364 previews on 102 component
+pages across both languages. In Chrome 159 and WebKit 26.5,
+1,804 visible links, enabled controls and other elements with
+`tabindex="0"` were measured per engine. No Hero or Dock control
+extended outside the preview. Calendar, Code Tabs, Stat and
+table content use horizontal scrolling. Carousel clips other
+slides while keeping the controls in bounds.
+
+The Attachment list also scrolls, but removing the focused
+item leaves focus on `body`. Its gallery and the Marker examples
+clip long text within individual elements. Check the behavior
+of the actions and names before changing those defaults.

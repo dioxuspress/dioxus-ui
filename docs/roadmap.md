@@ -1150,6 +1150,26 @@ See [RFC 0152](rfcs/0152-hero-dock-preview-reflow.md) for the
 layout experiments and [M297](../TODOs.md#m297-hero-and-dock-preview-reflow)
 for the two example changes.
 
+### M297 results
+
+The phone Dock keeps its four labels and the selected page.
+Hero links to the guides and catalog. The sign-in card checks
+the form locally and keeps focus clear of the sticky header.
+See [RFC 0152](rfcs/0152-hero-dock-preview-reflow.md) for the
+browser checks and installation sizes.
+
+### Next candidate for M298
+
+At 320 px and double text, open `/components/attachment?lang=en`.
+Focus the first Remove action and press Enter. Both Chrome and
+WebKit leave focus on `body`. The row needs 271 px inside 206 px,
+and the gallery gives `CHANGELOG.md` 52 px for 186 px of text.
+Check removal of the first, middle and last files and restoring
+the list. Verify filenames, localized actions, keyboard focus,
+touch access and both installation paths. Distinguish intentional
+scrolling from lost content using the
+[M297 survey](rfcs/0152-hero-dock-preview-reflow.md#follow-up-survey).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -11,6 +11,7 @@ import {
   checkButtonGroupEdges,
   checkChatComposer,
   checkEarlyDialogClose,
+  checkHero,
   checkNarrowAction,
   checkPhoneDock,
   checkSidebar,
@@ -6345,6 +6346,55 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
+async function checkHeroLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 560 });
+  const article = await visit(page, "/components/hero?lang=en");
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") {
+      await page.locator("[data-site-lang-toggle]").click();
+      const auth = article.locator('[data-example-module="hero_auth"] [data-site-example-preview]');
+      await expect(auth.getByRole("status")).toContainText("演示");
+      await expect(auth.getByLabel("邮箱", { exact: true })).toHaveValue("second@example.org");
+    }
+    for (const module of ["hero_showcase", "hero_split", "hero_auth"]) {
+      const card = article.locator(`[data-example-module="${module}"]`);
+      const view = card.locator("[data-site-example-preview]");
+      for (const density of await card.locator("[data-site-density-controls] button").all()) {
+        await density.click();
+        for (const size of ["100%", "200%"]) {
+          await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+          assert.deepEqual(await view.evaluate(previewTextOverflow), [], module);
+        }
+      }
+      if (module === "hero_auth") {
+        const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+        const email = view.locator('input[type="email"]');
+        const submit = view.getByRole("button");
+        const visibleEmail = async () => {
+          await expect(email).toBeFocused();
+          await expect.poll(() => email.evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            const header = document.querySelector("[data-site-root] > header").getBoundingClientRect();
+            return header.top === 0 && box.top >= header.bottom &&
+              document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
+          })).toBe(true);
+        };
+        await submit.evaluate(hitGrid);
+        await submit.focus();
+        for (let i = 0; i < 2; i++) await page.keyboard.press(macWebKit ? "Shift+Alt+Tab" : "Shift+Tab");
+        await visibleEmail();
+        await email.fill("invalid");
+        await submit.evaluate(hitGrid);
+        await submit.click();
+        await visibleEmail();
+      }
+      await checkHero(view, module, lang);
+      await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    }
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkDockLanguage(page) {
   await page.setViewportSize({ width: 320, height: 560 });
   const article = await visit(page, "/components/dock?lang=en");
@@ -6629,6 +6679,7 @@ async function run() {
       await checkButtonGroupLanguage(navigation);
       await checkSidebarLanguage(navigation);
       await checkDockLanguage(navigation);
+      await checkHeroLanguage(navigation);
       await checkPaginationLanguage(navigation);
       await checkSeparatorLanguage(navigation);
       await checkTagsInputLanguage(navigation);

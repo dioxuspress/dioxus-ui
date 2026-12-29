@@ -1004,6 +1004,10 @@ fn ExampleCard(index: usize) -> Element {
           value: "preview",
           class: "grid min-h-32 grid-cols-1 items-center rounded-xl border border-border px-3 py-6 sm:min-h-40 sm:p-7",
           div { "data-site-example-preview": "",
+            onfocusin: move |_| {
+              #[cfg(target_arch = "wasm32")]
+              crate::reveal_preview_field();
+            },
             DensityProvider { density: density(), ExampleRender { index, zh: demo_zh } }
           }
         }

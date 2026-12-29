@@ -283,9 +283,9 @@ examples! {
   navbar_slots => NavbarSlotsDemo(zh), "navbar", "Navbar slots", ["button"];
   navbar_search => NavbarSearchDemo(zh), "navbar", "Search and avatar", ["avatar", "badge", "input"];
   navbar_surface => NavbarSurfaceDemo(zh), "navbar", "Primary and subtle surfaces", ["button"];
-  hero_showcase => HeroShowcaseDemo, "hero", "Hero showcase", ["button"];
-  hero_split => HeroSplitDemo, "hero", "Split with visual", ["badge", "button"];
-  hero_auth => HeroAuthDemo, "hero", "Hero with sign-in card", ["button", "card", "input", "label"];
+  hero_showcase => HeroShowcaseDemo(zh), "hero", "Hero showcase", ["button"];
+  hero_split => HeroSplitDemo(zh), "hero", "Split with visual", ["badge", "button"];
+  hero_auth => HeroAuthDemo(zh), "hero", "Hero with sign-in card", ["button", "card", "input", "label"];
   footer_columns => FooterColumnsDemo(zh), "footer", "Footer columns";
   footer_centered => FooterCenteredDemo(zh), "footer", "Centered social footer";
   footer_newsletter => FooterNewsletterDemo(zh), "footer", "Newsletter subscription", ["button", "input", "label"];

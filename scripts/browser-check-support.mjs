@@ -159,6 +159,53 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkHero(root, module, lang) {
+  const zh = lang === "zh";
+  expect(await root.evaluate(navigationOverflow), module).toEqual([]);
+  expect(await root.evaluate(previewTextOverflow), module).toEqual([]);
+  for (const control of await root.locator("a, input, button").all()) {
+    expect((await control.evaluate(hitGrid)).misses, module).toEqual([]);
+  }
+  if (module !== "hero_auth") {
+    const showcase = module === "hero_showcase";
+    const names = showcase
+      ? (zh ? ["快速开始", "浏览组件"] : ["Get started", "Browse components"])
+      : (zh ? ["开始构建", "主题指南"] : ["Start building", "Theme guide"]);
+    const paths = [`/docs/getting-started?lang=${lang}`,
+      showcase ? `/?lang=${lang}#catalog` : `/docs/theming?lang=${lang}`];
+    for (const [i, name] of names.entries()) {
+      const link = root.getByRole("link", { name, exact: true });
+      await expect(link).toHaveAttribute("href", `https://ui.dioxuspress.dev${paths[i]}`);
+    }
+    return;
+  }
+  const email = root.getByLabel(zh ? "邮箱" : "Email", { exact: true });
+  const password = root.getByLabel(zh ? "密码" : "Password", { exact: true });
+  const submit = root.getByRole("button", { name: zh ? "继续" : "Continue" });
+  const status = root.getByRole("status");
+  await expect(password).toHaveAttribute("type", "password");
+  await email.fill("invalid");
+  await password.fill("example-only");
+  await submit.press("Enter");
+  await expect(status).toBeEmpty();
+  await expect(email).toBeFocused();
+  const address = "test.account.with.a.long.name@example.org";
+  await email.fill(address);
+  await password.clear();
+  await submit.press("Enter");
+  await expect(status).toBeEmpty();
+  await expect(password).toBeFocused();
+  await password.fill("example-only");
+  await password.press("Enter");
+  await expect(status).toContainText(address);
+  await expect(status).not.toContainText("example-only");
+  expect(await root.evaluate(previewTextOverflow), module).toEqual([]);
+  await email.fill("second@example.org");
+  await expect(status).toBeEmpty();
+  await submit.click();
+  await expect(status).toContainText("second@example.org");
+}
+
 export async function checkPhoneDock(root, lang) {
   const page = root.page();
   const items = root.getByRole("button");
