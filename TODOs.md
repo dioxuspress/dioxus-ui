@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M291).
-- Next: M291.2
+- Active plan: 2 of 2 tasks complete (M291).
+- Next: No active tasks remain in M291. See the
+  [M292 candidate](docs/roadmap.md#next-candidate-for-m292).
 - Previous plan: 2 of 2 tasks complete (M290).
 - Previous plan: 2 of 2 tasks complete (M289).
 - Previous plan: 2 of 2 tasks complete (M288).
@@ -89,8 +90,13 @@ Follow [RFC 0146](docs/rfcs/0146-empty-reflow.md) from
     isolated copy, generated fixture, `npm run verify`, class merge,
     scoped CSS, strict CSP, motion and hydration passed. RFC 0146
     records the two browsers and four widths.
-- TODO M291.2 Keep bilingual Empty actions and filters readable at 200% text.
+- DONE M291.2 Keep bilingual Empty actions and filters readable at 200% text.
   - Check both states, language switches, keyboard focus, Touch, both installs and preview widths.
+  - DONE (`54fbf63b`). Both local modes, 12 published 0.11.0 apps,
+    `npm run verify` and optimized Pages passed. After the short-screen
+    badge fix, repeated `--pr --webkit-search`, both Search installs,
+    all 33 presets on Empty and the 102-page survey. RFC 0146 records
+    the remaining preview issues and the next navigation checks.
 
 ### M290 Carousel reflow
 
