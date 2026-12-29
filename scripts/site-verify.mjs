@@ -2057,6 +2057,7 @@ async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
   await checkHeaderLinks(page);
+  await checkAuraLanguage(page);
   await checkJoinLanguage(page);
   await checkSelectPanel(page);
   await checkComboboxPanel(page);
@@ -4820,6 +4821,37 @@ async function checkButtonGroupLanguage(page) {
   await expect(pressed).toHaveText("Center");
   await expect(sample).toHaveCSS("text-align", "center");
   for (const name of ["Undo", "Redo", "Clear history"]) await expect(button(name)).toBeDisabled();
+  await page.setViewportSize(viewport);
+}
+
+async function checkAuraLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 760 });
+  const article = await visit(page, "/components/aura?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const panels = previews.locator("[data-aura-tone]");
+  await expect(panels).toHaveCount(4);
+  assert.deepEqual(await panels.evaluateAll((nodes) => nodes.map((node) => node.dataset.auraTone)),
+    ["primary", "accent", "secondary", "destructive"]);
+  // A separate stacking context on each Aura lets the second glow tint the first card.
+  assert.ok(await panels.evaluateAll((nodes) => nodes.every((node) =>
+    getComputedStyle(node).isolation === "auto" && getComputedStyle(node.parentElement).isolation === "isolate")));
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  for (const zh of [false, true]) {
+    if (zh) await page.locator("[data-site-lang-toggle]").click();
+    await expect(panels.locator("time")).toHaveText(["06:24", "19:08"]);
+    const names = zh ? ["日出", "日落", "东码头", "西码头"] : ["Sunrise", "Sunset", "East pier", "West pier"];
+    for (const [i, name] of names.entries()) await expect(panels.nth(i)).toContainText(name);
+    await expect(panels.locator("p")).toHaveText(zh ? ["开放", "关闭"] : ["Open", "Closed"]);
+    for (const dir of ["ltr", "rtl"]) {
+      assert.ok(await previews.evaluateAll((views, dir) => {
+        for (const view of views) view.dir = dir;
+        return document.documentElement.scrollWidth <= innerWidth && views.every((view) =>
+          view.scrollWidth <= view.clientWidth && [...view.querySelectorAll("time, p")].every((label) =>
+            label.offsetHeight <= parseFloat(getComputedStyle(label).lineHeight) + 1));
+      }, dir), `Keep both Aura examples readable at 200% in ${dir}`);
+    }
+  }
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
   await page.setViewportSize(viewport);
 }
 

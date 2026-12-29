@@ -2278,12 +2278,6 @@
   .bg-card {
     background-color: var(--card);
   }
-  .bg-card\/90 {
-    background-color: var(--card);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--card) 90%, transparent);
-    }
-  }
   .bg-chart-1 {
     background-color: var(--chart-1);
   }
@@ -2539,6 +2533,9 @@
   .fill-foreground {
     fill: var(--foreground);
   }
+  .fill-info {
+    fill: var(--info);
+  }
   .fill-muted {
     fill: var(--muted);
   }
@@ -2550,6 +2547,9 @@
   }
   .fill-primary-foreground {
     fill: var(--primary-foreground);
+  }
+  .fill-warning {
+    fill: var(--warning);
   }
   .stroke-background {
     stroke: var(--background);
@@ -2709,6 +2709,9 @@
   }
   .px-\[min\(6\%\,2rem\)\] {
     padding-inline: min(6%, 2rem);
+  }
+  .px-\[min\(8\%\,1\.5rem\)\] {
+    padding-inline: min(8%, 1.5rem);
   }
   .py-0 {
     padding-block: 0px;
@@ -3296,11 +3299,6 @@
   .filter {
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
   }
-  .backdrop-blur {
-    --tw-backdrop-blur: blur(8px);
-    -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
-    backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
-  }
   .backdrop-blur-xs {
     --tw-backdrop-blur: blur(var(--blur-xs));
     -webkit-backdrop-filter: var(--tw-backdrop-blur,) var(--tw-backdrop-brightness,) var(--tw-backdrop-contrast,) var(--tw-backdrop-grayscale,) var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,) var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,) var(--tw-backdrop-sepia,);
@@ -3408,6 +3406,18 @@
   .select-none {
     -webkit-user-select: none;
     user-select: none;
+  }
+  .\[--accent\:var\(--chart-1\)\] {
+    --accent: var(--chart-1);
+  }
+  .\[--accent\:var\(--info\)\] {
+    --accent: var(--info);
+  }
+  .\[--primary\:var\(--chart-3\)\] {
+    --primary: var(--chart-3);
+  }
+  .\[--primary\:var\(--warning\)\] {
+    --primary: var(--warning);
   }
   .\[animation-delay\:-0\.3s\] {
     animation-delay: -0.3s;
@@ -5032,6 +5042,10 @@
     .\@\[12em\]\:pe-3 {
       padding-inline-end: calc(var(--spacing) * 3);
     }
+    .\@\[12em\]\:text-3xl {
+      font-size: var(--text-3xl);
+      line-height: var(--tw-leading, var(--text-3xl--line-height));
+    }
   }
   @container (width >= 13em) {
     .\@\[13em\]\:block {
@@ -5206,8 +5220,14 @@
     .\@\[32em\]\:hidden {
       display: none;
     }
+    .\@\[32em\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .\@min-\[32em\]\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .\@\[32em\]\:gap-12 {
+      gap: calc(var(--spacing) * 12);
     }
   }
   @container (width >= 38em) {
@@ -5691,6 +5711,9 @@
   .\[\&_ul\]\:ps-6 ul {
     padding-inline-start: calc(var(--spacing) * 6);
   }
+  .\[\&\>\*\]\:isolation-auto > * {
+    isolation: auto;
+  }
   .\[\&\>\*\]\:col-start-1 > * {
     grid-column-start: 1;
   }
@@ -5810,6 +5833,9 @@
   }
   .\[\&\>\*\:nth-child\(n\+4\)\]\:opacity-0 > :nth-child(n+4) {
     opacity: 0%;
+  }
+  .\[\&\>\*\>\[aria-hidden\]\]\:inset-0 > * > [aria-hidden] {
+    inset: 0px;
   }
   .\[\&\>button\]\:justify-self-center > button {
     justify-self: center;

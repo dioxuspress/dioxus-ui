@@ -725,17 +725,45 @@ both down to 206 px. Compare the glow on light and dark cards and
 retain the different spreads on wider layouts. Check that decorative
 layers ignore taps and stay out of the accessibility tree.
 
+[M281](rfcs/0136-aura.md) keeps the glow behind adjacent cards and
+uses blur for the spread. At double text both previews fit within
+206 px in both languages. The sunrise and sunset times stay on a
+single line. The pier examples name the open and closed states.
+
+### Next candidate for M282
+
+At 320 px with double text, Avatar and Mask both need 377 px in
+Chrome 159 and WebKit 26.5. Test both languages and directions.
+On Avatar, wrapping the rows reduces the group preview from
+304 to 208 px. Four overlapping 64 px avatars still need 208 px.
+Try a smaller size or fewer visible members. With 60 px avatars
+the stack takes 192 px. Check the count and status announcements.
+
+On the first Avatar at normal text size, replace the image source
+with `data:image/png;base64,AA==` and wait for an error. In both
+browsers the initials start 40 px into a clipped 40 px frame.
+Hiding the failed image gives the initials the whole frame. Test
+failure, recovery with a new source and the accessible name.
+
+On Mask, wrapping the gallery rows reduces its preview from 320 to
+206 px. Inspect all three half stars. The example colors the outer
+shape and clips a transparent child. Removing the inner clip leaves
+each screenshot unchanged in both browsers. Move the fill to the
+child and repeat. All three images now change. Test which half is
+visible in RTL and compare the cost of emitting `data-mask-shape`
+with the [Aura measurements](rfcs/0136-aura.md#delivery-experiment).
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 10 component pages
+after each group. At 320 px and 200% root text, nine component pages
 still exceed the viewport in both languages. Two more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Kbd at 348 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 327–387 px | Aura, Avatar, Mask, Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
+| Both | 327–377 px | Avatar, Mask, Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–338 px | Data Table, Checkbox |
 
 ## Fields and themes

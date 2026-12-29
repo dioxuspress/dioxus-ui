@@ -784,6 +784,13 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Aura, keep the four tones behind both cards in each example.
+At 320 px with double text check the two times and both pier states
+in English and Chinese, in both directions. Run the same recipes via
+`npm run verify:example-installs -- --run aura_spotlight aura_tones`
+and repeat with `--copy`. Check the decorative layers, blur and
+scroll bounds inside each installed app.
+
 On Checkbox, RadioGroup and Switch pages the navigation check selects
 Touch at 320 px. It probes nine points on every target in both languages,
 including disabled controls, and checks that each target fits inside

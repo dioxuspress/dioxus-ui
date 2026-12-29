@@ -227,8 +227,8 @@ examples! {
   hover_3d_card => Hover3dCardDemo(zh), "hover-3d", "3D tilt card", ["card"];
   hover_3d_intensity => Hover3dIntensityDemo(zh), "hover-3d", "Tilt intensity comparison", ["card"];
   text_rotate_headline => TextRotateHeadlineDemo, "text-rotate", "Rotating headline";
-  aura_spotlight => AuraSpotlightDemo, "aura", "Ambient spotlight", ["card"];
-  aura_tones => AuraTonesDemo, "aura", "All semantic tones", ["card"];
+  aura_spotlight => AuraSpotlightDemo(zh), "aura", "Sunrise and sunset", ["card"];
+  aura_tones => AuraTonesDemo(zh), "aura", "Pier status", ["card"];
   status_presence => StatusPresenceDemo, "status", "Service health";
   status_sizes => StatusSizesDemo, "status", "Sizes and accessible labels";
   radial_progress_usage => RadialProgressUsageDemo, "radial-progress", "Sizes and labels", ["button"];

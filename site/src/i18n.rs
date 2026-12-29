@@ -349,7 +349,9 @@ fn zh_component_meta(slug: &str) -> Option<(&'static str, &'static str)> {
       ("Mask 几何遮罩", "使用 CSS clip-path 将图片或容器裁剪为心形、星形、六边形等几何形状。")
     }
     "stack" => ("Stack 卡片堆叠", "将多个子卡片按层级深度、缩放与偏移叠放展示的布局容器。"),
-    "aura" => ("Aura 光晕背景", "使用主题语义化令牌渲染柔和渐变光晕的背景容器组件。"),
+    "aura" => {
+      ("Aura 光晕背景", "在卡片或面板后加一层柔和的光晕。切换主题，比较四种配色和三种扩散范围。")
+    }
     "item" => ("Item 列表项", "用于构建列表行、设置项与联系人条目的通用列表项组合部件。"),
     "mockup" => ("Mockup 样机外框", "提供浏览器、窗口、代码终端与手机外框的内容展示样机容器。"),
     "resizable" => ("Resizable 可调分栏", "支持鼠标与键盘拖拽调整分栏比例的可调尺寸面板组部件。"),
@@ -578,7 +580,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Product angles" => "商品多角度预览",
     "3D tilt card" => "3D 透视倾斜卡片",
     "Rotating headline" => "动态轮播标题",
-    "Ambient spotlight" => "氛围光晕聚焦",
+    "Sunrise and sunset" => "日出与日落",
     "Filter pills" => "筛选胶囊组",
     "Link variants" => "链接样式变体",
     "Loading variants" => "加载动画变体",
@@ -652,7 +654,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Vertical looping slides" => "纵向循环轮播",
     "Typed confirmation" => "输入校验确认弹窗",
     "Shape gallery and halves" => "完整几何遮罩与半遮罩",
-    "All semantic tones" => "全部语义色调与尺寸",
+    "Pier status" => "码头开放状态",
     "Sizes and accessible labels" => "尺寸阶梯与无障碍标签",
     "Tilt intensity comparison" => "3D 倾斜强度对比",
     "Swatches and hex input" => "预设色块与十六进制输入",

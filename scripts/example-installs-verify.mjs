@@ -856,6 +856,24 @@ async function runApp(cwd, module, features, recipe) {
         await expect(controls.last()).toHaveAccessibleDescription(/必选.*登录异常/);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "aura_spotlight" || module === "aura_tones") {
+      await page.setViewportSize({ width: 320, height: 720 });
+      const panels = page.locator("[data-aura-tone]");
+      await expect(panels).toHaveCount(2);
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      if (module === "aura_spotlight") {
+        await expect(panels.first()).toContainText("日出");
+        await expect(panels.locator("time")).toHaveText(["06:24", "19:08"]);
+      } else {
+        await expect(panels.locator("p")).toHaveText(["开放", "关闭"]);
+      }
+      for (const panel of await panels.all()) {
+        const layer = panel.locator(':scope > [aria-hidden="true"]');
+        await expect(layer).toHaveCSS("filter", /blur\(/);
+        await expect(layer).toHaveCSS("pointer-events", "none");
+        assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth));
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "separator_basic") {
       await page.setViewportSize({ width: 320, height: 640 });
       await expect(page.getByText("Dioxus 工作坊", { exact: true })).toBeVisible();
