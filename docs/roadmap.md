@@ -804,7 +804,7 @@ The contact list gives names and addresses 150 px at normal text
 and 174 px at double text. Stars toggle independently. The keyboard
 reference pairs each action with its keys, including Shift + Tab.
 
-### Next candidate for M285
+### M285 baseline
 
 At 320 px with double text both browsers give Swap a 276 px row
 inside a 206 px preview. The icon buttons shrink to 42 px wide

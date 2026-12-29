@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M284).
-- Next: No active tasks remain in M284. See the
-  [M285 candidate](docs/roadmap.md#next-candidate-for-m285).
+- Active plan: 0 of 2 tasks complete (M285).
+- Next: M285.1
+- Previous plan: 2 of 2 tasks complete (M284).
 - Previous plan: 3 of 3 tasks complete (M283).
 - Previous plan: 3 of 3 tasks complete (M282).
 - Previous plan: 2 of 2 tasks complete (M281).
@@ -71,6 +71,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M285 Swap and Text Rotate
+
+Follow [RFC 0140](docs/rfcs/0140-swap-and-text-rotate.md) from
+`7db7f969` and the [completion criteria](#completion-criteria).
+
+- TODO M285.1 Fit long layers and restore Swap focus and Touch targets.
+  - Check corner taps, forced colors, motion preferences and CLI copies.
+- TODO M285.2 Make both motion examples usable in English and Chinese.
+  - Check state, motion controls, scoped CSS, both installs and optimized Pages.
 
 ### M284 Item and Kbd
 

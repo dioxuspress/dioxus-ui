@@ -178,7 +178,8 @@ Read in this order:
 171. [RFC 0137: Avatar fallback and Mask halves](rfcs/0137-avatar-and-mask.md)
 172. [RFC 0138: Navigation Menu and Progress](rfcs/0138-navigation-menu-and-progress.md)
 173. [RFC 0139: Item and Kbd reflow](rfcs/0139-item-and-kbd.md)
-174. [TODO Plan](../TODOs.md)
+174. [RFC 0140: Swap and Text Rotate](rfcs/0140-swap-and-text-rotate.md)
+175. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
