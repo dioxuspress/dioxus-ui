@@ -912,6 +912,33 @@ and the open panel across language changes. Recheck the [remaining
 preview list](rfcs/0141-accordion-and-example-reflow.md#preview-follow-up)
 separately from page width.
 
+### M288 results
+
+[RFC 0143](rfcs/0143-countdown-and-collapsible.md) records the
+timer direction, disclosure state and bilingual layouts. Both
+examples fit the 206 px preview. The survey now flags six English
+previews and seven Chinese previews at 200% root text. Neither
+browser observed page overflow in the initial state of the 102
+component pages. Opening a panel can change that result.
+
+### Next candidate for M289
+
+Open `/components/megamenu` at 320 × 760 in English and Chinese.
+Press Enter on the trigger. In Chrome 159 and WebKit 26.5, at
+100% root text the page stays at 320 px and the 262 px preview
+fits the open panel. At 200%, the closed trigger extends 36 px
+past the preview. Opening it grows the page to 426 px. The panel
+has 254 px inside the border and its column alone needs 288 px.
+The last link reaches 106 px past the viewport.
+
+Compare Escape on the trigger with Escape on the first link.
+Both close the panel. Only the first leaves the trigger focused.
+Check the navigation disclosure's semantics, keyboard focus, RTL
+placement and available space with all eight links, including
+long translations. Keep the example usable with the published
+CLI and crate. Recheck the closed and open states separately
+before moving on to the other [preview findings](rfcs/0143-countdown-and-collapsible.md#preview-survey).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

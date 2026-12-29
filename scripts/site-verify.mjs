@@ -2058,6 +2058,7 @@ async function checkSearch(browser) {
   const errors = await watchSite(page);
   await checkHeaderLinks(page);
   await checkAccordionLanguage(page);
+  await checkCountdownAndCollapsible(page);
   await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);
   await checkNavigationAndProgress(page);
@@ -2372,6 +2373,72 @@ async function checkThemePreview(page) {
   }
   await page.setViewportSize(viewport);
   console.log("Local theme preview passed for all presets, EN/ZH forms and keyboard controls");
+}
+
+async function checkCountdownAndCollapsible(page) {
+  await page.setViewportSize({ width: 320, height: 760 });
+  const toggle = page.locator("[data-site-lang-toggle]");
+  const preview = page.locator("[data-site-example-preview]");
+  await visit(page, "/components/countdown?lang=en");
+  const clock = preview.locator('span[role="timer"]');
+  const units = preview.locator('div[role="timer"] > div');
+  const initial = await clock.textContent();
+  await expect(clock).not.toHaveText(initial);
+  for (const zh of [false, true]) {
+    if (zh) await toggle.click();
+    const label = zh ? "距活动结束" : "Sale ends in";
+    await expect(preview.getByRole("timer", { name: label })).toHaveCount(2);
+    await expect(units.locator(":scope > :last-child")).toHaveText(
+      zh ? ["天", "时", "分", "秒"] : ["days", "hours", "min", "sec"],
+    );
+    assert.ok((await clock.textContent()) < initial, "Switching languages must keep elapsed time");
+    for (const zoom of [100, 200]) {
+      await page.evaluate((size) => document.documentElement.style.fontSize = size + "%", zoom);
+      const rows = await units.evaluateAll((cells) =>
+        cells.map((cell) => Math.round(cell.getBoundingClientRect().top)));
+      assert.equal(new Set(rows).size, zoom === 100 ? 1 : 2);
+      assert.equal(rows[0], rows[1]);
+      assert.equal(rows[2], rows[3]);
+      assert.ok(await preview.evaluate((node) => {
+        node.style.letterSpacing = "0.12em";
+        node.style.wordSpacing = "0.16em";
+        const fits = node.scrollWidth <= node.clientWidth + 1;
+        node.style.removeProperty("letter-spacing");
+        node.style.removeProperty("word-spacing");
+        return fits;
+      }), "Timer must fit with extra text spacing");
+    }
+  }
+
+  const article = await visit(page, "/components/collapsible?lang=en");
+  await checkTouchTargets(article, 1, "button");
+  const trigger = preview.getByRole("button");
+  await expect(trigger).toHaveAccessibleName("Show 2 more");
+  const before = await trigger.boundingBox();
+  await trigger.press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  assert.equal((await trigger.boundingBox()).width, before.width, "Keep the trigger stable on toggle");
+  for (const zh of [false, true]) {
+    if (zh) await toggle.click();
+    await expect(trigger).toHaveAccessibleName(zh ? "收起" : "Show less");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const last = preview.getByText("tailwindcss", { exact: true });
+    await expect(last).toBeVisible();
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    // The panel can clip a long word even when the page has no horizontal scroll.
+    assert.ok(await last.evaluate((node) => {
+      const panel = node.closest("[data-state=open]").getBoundingClientRect();
+      const text = new Range();
+      text.selectNodeContents(node);
+      return [...text.getClientRects()].every((r) => r.left >= panel.left - 1 && r.right <= panel.right + 1);
+    }));
+  }
+  await trigger.press("Space");
+  await expect(trigger).toHaveAccessibleName("展开另 2 个");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).not.toHaveAttribute("aria-controls");
+  await page.setViewportSize(viewport);
 }
 
 async function checkAccordionLanguage(page) {
@@ -5980,7 +6047,7 @@ async function checkNavigation(page) {
             if (reference && reference.scrollWidth > reference.clientWidth + 1) {
               failures.push([path, "Reference at 200%", reference.scrollWidth, reference.clientWidth]);
             }
-            if (["accordion", "alert", "checkbox", "data-table", "input", "label", "radio-group", "slider", "stack"].includes(slug)) {
+            if (["accordion", "alert", "checkbox", "collapsible", "countdown", "data-table", "input", "label", "radio-group", "slider", "stack"].includes(slug)) {
               for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
                 if (preview.scrollWidth > preview.clientWidth + 1) {
                   failures.push([path, preview.closest("[data-example-module]").dataset.exampleModule,

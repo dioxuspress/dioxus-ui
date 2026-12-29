@@ -198,7 +198,7 @@ examples! {
   card_media => CardMediaDemo(zh), "card", "Media, side, and overlay", ["button"];
   carousel_basic => CarouselBasicDemo(zh), "carousel", "Slides";
   carousel_vertical => CarouselVerticalDemo(zh), "carousel", "Vertical looping slides";
-  collapsible_basic => CollapsibleBasicDemo, "collapsible", "Show more";
+  collapsible_basic => CollapsibleBasicDemo(zh), "collapsible", "Show more";
   direction_rtl => DirectionRtlDemo, "direction", "Right to left", ["toggle"];
   item_list => ItemListDemo(zh), "item", "People", ["button"];
   resizable_panels => ResizablePanelsDemo, "resizable", "Two panels";
@@ -232,7 +232,7 @@ examples! {
   status_presence => StatusPresenceDemo, "status", "Service health";
   status_sizes => StatusSizesDemo, "status", "Sizes and accessible labels";
   radial_progress_usage => RadialProgressUsageDemo, "radial-progress", "Sizes and labels", ["button"];
-  countdown_sale => CountdownSaleDemo, "countdown", "Sale timer", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
+  countdown_sale => CountdownSaleDemo(zh), "countdown", "Sale timer", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
   diff_compare => DiffCompareDemo, "diff", "Design comparison";
   rating_review => RatingReviewDemo(zh), "rating", "Review";
   number_input_cart => NumberInputCartDemo(zh), "number-input", "Quantity and weight", ["label"];

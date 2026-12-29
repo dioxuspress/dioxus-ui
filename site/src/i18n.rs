@@ -363,7 +363,7 @@ fn zh_component_meta(slug: &str) -> Option<(&'static str, &'static str)> {
     "avatar" => ("Avatar 头像", "支持头像图片加载与首字母回退占位的用户头像组件。"),
     "badge" => ("Badge 徽标", "提供多种静态语义状态变体的轻量徽标与标签胶囊组件。"),
     "chart" => ("Chart 图表", "对源码拷贝友好、零重型运行时依赖的 SVG 图表组合部件。"),
-    "countdown" => ("Countdown 倒计时", "展示应用层剩余秒数并支持无障碍播报的倒计时组件。"),
+    "countdown" => ("Countdown 倒计时", "按天、时、分、秒显示剩余时间，由应用更新秒数。"),
     "data-table" => {
       ("Data Table 数据表格", "提供受控筛选、列排序与行多选状态辅助函数的数据表格部件。")
     }

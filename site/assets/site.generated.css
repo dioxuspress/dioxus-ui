@@ -256,6 +256,9 @@
   .collapse {
     visibility: collapse;
   }
+  .invisible {
+    visibility: hidden;
+  }
   .visible {
     visibility: visible;
   }
@@ -5448,6 +5451,17 @@
       line-height: var(--tw-leading, var(--text-2xl--line-height));
     }
   }
+  @container (width >= 15rem) {
+    .\@\[15rem\]\:grid-cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @container (width >= 18rem) {
+    .\@\[18rem\]\:text-3xl {
+      font-size: var(--text-3xl);
+      line-height: var(--tw-leading, var(--text-3xl--line-height));
+    }
+  }
   @container (width >= 22rem) {
     .\@\[22rem\]\:col-start-3 {
       grid-column-start: 3;
@@ -6152,6 +6166,11 @@
   }
   .\[\&\>span\]\:text-\[0\.625rem\] > span {
     font-size: 0.625rem;
+  }
+  @container (width < 8rem) {
+    .\@max-\[8rem\]\:\[\&\>span\]\:px-0 > span {
+      padding-inline: 0px;
+    }
   }
   @media (forced-colors: active) {
     .forced-colors\:\[\&\>span\]\:\[background-color\:ButtonText\] > span {

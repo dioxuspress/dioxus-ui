@@ -77,7 +77,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
-            "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "color-picker", "combobox", "command", "context-menu", "date-picker",
+            "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "item", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
             "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toolbar", "tree",
           ].includes(slug);
@@ -1167,7 +1167,19 @@ async function runApp(cwd, module, features, recipe) {
       await expect(field).toHaveAccessibleDescription(/选填/);
     } else if (module === "countdown_sale") {
       const clock = page.locator('span[role="timer"]');
+      await expect(clock).toHaveAccessibleName("距活动结束");
+      await expect(page.locator('div[role="timer"] > div > :last-child')).toHaveText(["天", "时", "分", "秒"]);
       await expect(clock).not.toHaveText(await clock.textContent());
+    } else if (module === "collapsible_basic") {
+      const trigger = page.getByRole("button");
+      await expect(trigger).toHaveAccessibleName("展开另 2 个");
+      await trigger.press("Enter");
+      await expect(trigger).toHaveAccessibleName("收起");
+      await expect(page.getByText("tailwindcss", { exact: true })).toBeVisible();
+      await trigger.press("Space");
+      await expect(trigger).toBeFocused();
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(page.getByText("tailwindcss", { exact: true })).toHaveCount(0);
     } else if (module === "dialog_share") {
       await page.evaluate(() => navigator.clipboard.writeText("pending"));
       await page.getByRole("button", { name: "分享预览" }).click();
