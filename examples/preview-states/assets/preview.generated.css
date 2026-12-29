@@ -911,6 +911,9 @@
   .min-h-\[32rem\] {
     min-height: 32rem;
   }
+  .min-h-\[48px\] {
+    min-height: 48px;
+  }
   .min-h-full {
     min-height: 100%;
   }
@@ -1138,6 +1141,12 @@
   }
   .min-w-\[44px\] {
     min-width: 44px;
+  }
+  .min-w-\[48px\] {
+    min-width: 48px;
+  }
+  .min-w-\[min\(6rem\,100\%\)\] {
+    min-width: min(6rem, 100%);
   }
   .min-w-\[min\(calc\(100vw-16px\)\,max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\)\] {
     min-width: min(calc(100vw - 16px), max(8rem, var(--dxui-anchor-width,0px)));
@@ -1582,6 +1591,9 @@
   }
   .rounded-\[inherit\] {
     border-radius: inherit;
+  }
+  .rounded-\[min\(var\(--radius-sm\)\,4px\)\] {
+    border-radius: min(var(--radius-sm), 4px);
   }
   .rounded-\[var\(--dxui-radius-control\,calc\(var\(--radius\)_-_2px\)\)\] {
     border-radius: var(--dxui-radius-control,calc(var(--radius) - 2px));
@@ -2713,6 +2725,14 @@
   .ring-ring {
     --tw-ring-color: var(--ring);
   }
+  .outline-hidden {
+    --tw-outline-style: none;
+    outline-style: none;
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
   .outline {
     outline-style: var(--tw-outline-style);
     outline-width: 1px;
@@ -3495,6 +3515,9 @@
   }
   .focus-visible\:ring-ring:focus-visible {
     --tw-ring-color: var(--ring);
+  }
+  .focus-visible\:ring-secondary-foreground:focus-visible {
+    --tw-ring-color: var(--secondary-foreground);
   }
   .focus-visible\:ring-sidebar-ring:focus-visible {
     --tw-ring-color: var(--sidebar-ring);

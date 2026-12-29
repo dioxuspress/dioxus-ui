@@ -33,8 +33,9 @@ rsx! {
 }
 ```
 
-Enter or a comma adds the trimmed draft unless it is empty or already
-present; pasted text with commas adds every complete segment. Backspace in an
+Enter or an ASCII comma adds the trimmed draft unless it is empty or already
+present. Pasting `rust, web, wai` adds the first two topics and leaves
+`wai` in the input. Backspace in an
 empty input removes the last tag, and each chip has a remove button. Changes
 call `on_tags_change` with the new list. `remove_label` prefixes the remove
 buttons' names, "Remove" by default. Other attributes go to the text input.
@@ -45,3 +46,12 @@ The tags are a `ul`, so assistive technology hears how many there are, and
 each remove button is named "Remove {tag}". Name the text input with a
 `Label` or `aria-label`. Enter adds a tag instead of submitting a form (see
 [RFC 0060](../rfcs/0060-input-components.md)).
+
+During composition, use Enter to accept a candidate. Press Enter again
+to add the tag. In Touch each remove button has a separate 48 px target.
+Long tags wrap and the input can move to its own line.
+
+These changes require the development version. In 0.11.0 a composing
+Enter can commit the draft and adjacent Touch targets can overlap.
+Update `tags_input.rs` in existing source copies and rebuild Tailwind.
+See [RFC 0132](../rfcs/0132-tags-input.md) for the checks.

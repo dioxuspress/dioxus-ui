@@ -1581,6 +1581,42 @@ async function runBrowserAssertions() {
     await tagsFixture.getByRole("button", { name: "Remove rust", exact: true }).click();
     await expect(tagsFixture).toHaveAttribute("data-tags", "ui");
     await expect(tagsFixture.getByRole("listitem")).toHaveCount(1);
+    const composingKey = (key, isComposing = true) => topicsInput.evaluate((input, { key, isComposing }) =>
+      input.dispatchEvent(new KeyboardEvent("keydown", {
+        key, isComposing, bubbles: true, cancelable: true,
+      })), { key, isComposing });
+    const compose = (type, data = "") => topicsInput.evaluate((el, { type, data }) =>
+      el.dispatchEvent(new CompositionEvent(type, { bubbles: true, data })), { type, data });
+    expect(await composingKey("Backspace")).toBe(true);
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui");
+    await compose("compositionstart");
+    await topicsInput.fill("pin,yin");
+    expect(await composingKey("Enter", false)).toBe(true);
+    await expect(topicsInput).toHaveValue("pin,yin");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui");
+    await topicsInput.fill("拼音");
+    await compose("compositionend", "拼音");
+    expect(await composingKey("Enter")).toBe(true);
+    await expect(topicsInput).toHaveValue("拼音");
+    await topicsInput.press("Enter");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音");
+    await compose("compositionstart");
+    await topicsInput.fill("草,稿");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音");
+    await compose("compositionend", "草,稿");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音|草");
+    await expect(topicsInput).toHaveValue("稿");
+    await topicsInput.fill("  ui  ");
+    expect(await composingKey("Enter", false)).toBe(false);
+    await expect(topicsInput).toHaveValue("");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音|草");
+    await compose("compositionstart");
+    await topicsInput.fill("an,li");
+    await compose("compositionend", "案例,文档");
+    await topicsInput.fill("案例,文档");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音|草|案例");
+    await expect(topicsInput).toHaveValue("文档");
+    await topicsInput.fill("");
     // File Input passes the change event, whose files the app reads
     // (RFC 0060).
     const fileFixture = page.locator('[data-interaction-target="file-input"]');

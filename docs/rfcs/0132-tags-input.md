@@ -53,3 +53,28 @@ Check focus, long tags, multiple short rows, RTL, Touch and 200%
 text at 320 px in both languages. Exercise the preview under strict
 CSP, compare local and published recipes, run workspace and template
 checks and measure the optimized Pages build against M276.
+
+## Component results
+
+Before the fix the composing Backspace test removed the last tag
+and the Touch SSR test failed. Run `npm run verify:csp` for the
+keyboard bit alone, composition events without that bit, provisional
+commas and the final input before and after composition end.
+The draft stays editable until the IME confirms it. Splitting a
+paste now copies the list once. The remove callbacks share the
+rendered list and ordinary draft edits skip the split.
+
+In Chromium, start a CDP session on the focused input. Send
+`Input.imeSetComposition` for `pin` and `pinyin` and press Enter.
+The trusted composing keydown kept both tags and the draft.
+`Input.insertText` with `拼音` produced the final input followed by
+composition end. The next Enter added one tag. In both browsers,
+associate the input with a form. Enter with a new, empty or duplicate
+draft caused no submit events. Calling `requestSubmit()` did.
+
+Append `dioxuspress-component-library` to the eleven-tag test.
+Center each button in the viewport before sampling nine points at
+100% and 200% root text. Reserving 48 px stopped overlap but the
+12 px corner radius still missed points at double text. Capping it
+at 4 px passed all 216 points per browser in Chrome 159 and WebKit
+26.5 on the component before any example overrides.

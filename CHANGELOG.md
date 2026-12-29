@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- TagsInput leaves editing keys and provisional commas to the input
+  method. Long tags wrap, Touch remove buttons reserve separate space
+  and the draft fits narrow fields. Update `tags_input.rs` in source
+  copies and rebuild Tailwind.
+
 - ButtonGroupItem keeps keyboard focus above adjacent items and
   shows an outline in forced colors. Update `button_group.rs` in
   source copies and rebuild Tailwind.
