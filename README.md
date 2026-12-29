@@ -556,6 +556,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0133: Pagination ranges and narrow layouts](docs/rfcs/0133-pagination.md)
 - [RFC 0134: Separator visibility and narrow layouts](docs/rfcs/0134-separator.md)
 - [RFC 0135: Switch visibility and narrow layouts](docs/rfcs/0135-switch.md)
+- [RFC 0136: Aura spread and bilingual examples](docs/rfcs/0136-aura.md)
 
 ## Verification Shortcuts
 

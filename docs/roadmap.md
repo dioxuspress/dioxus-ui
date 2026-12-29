@@ -708,7 +708,7 @@ presets and in forced colors. At double text the track inset is
 4 px on either end. Both examples switch to a single column and
 keep the controls inside the 206 px preview.
 
-### Next candidate for M281
+### M281 baseline
 
 Open Aura at 320 px in either language and set the root font size
 to 200%. Chrome 159 and WebKit 26.5 both measure 387 px of document

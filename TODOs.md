@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M280).
-- Next: No active tasks remain in M280. See the
-  [M281 candidate](docs/roadmap.md#next-candidate-for-m281).
+- Active plan: 0 of 2 tasks complete (M281).
+- Next: M281.1
+- Previous plan: 2 of 2 tasks complete (M280).
 - Previous plan: 2 of 2 tasks complete (M279).
 - Previous plan: 2 of 2 tasks complete (M278).
 - Previous plan: 2 of 2 tasks complete (M277).
@@ -67,6 +67,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M281 Aura
+
+Follow [RFC 0136](docs/rfcs/0136-aura.md) from
+`3c10815b` and the [completion criteria](#completion-criteria).
+
+- TODO M281.1 Keep Aura glow visible without expanding the scroll area.
+  - Check sizes, tones, focus, motion, the source template and incremental cost.
+- TODO M281.2 Fit both bilingual Aura examples at double text.
+  - Check palettes, RTL, local and published 0.11.0 installs, scoped CSS and Pages.
 
 ### M280 Switch
 
