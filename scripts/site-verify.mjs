@@ -2057,6 +2057,7 @@ async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
   await checkHeaderLinks(page);
+  await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);
   await checkNavigationAndProgress(page);
   await checkAvatarAndMaskLanguage(page);
@@ -2914,7 +2915,14 @@ async function checkScrollAreaExample(page) {
     await view.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
     const top = await page.evaluate(() => scrollY);
     await page.keyboard.press("PageDown");
-    await expect.poll(() => view.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    // End can be lost in the last frame of a native PageDown scroll.
+    let previous = 0;
+    await expect.poll(async () => {
+      const offset = await view.evaluate((el) => el.scrollTop);
+      const settled = offset > 0 && offset === previous;
+      previous = offset;
+      return settled;
+    }).toBe(true);
     await page.keyboard.press("End");
     await expect(rows.last()).toBeInViewport({ ratio: 1 });
     assert.equal(await page.evaluate(() => scrollY), top);
@@ -4824,6 +4832,69 @@ async function checkButtonGroupLanguage(page) {
   await expect(pressed).toHaveText("Center");
   await expect(sample).toHaveCSS("text-align", "center");
   for (const name of ["Undo", "Redo", "Clear history"]) await expect(button(name)).toBeDisabled();
+  await page.setViewportSize(viewport);
+}
+
+async function checkSwapAndTextRotateLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const slug of ["swap", "text-rotate"]) {
+    const article = await visit(page, "/components/" + slug + "?lang=en");
+    const preview = article.locator("[data-site-example-preview]");
+    const buttons = preview.getByRole("button");
+    const swap = slug === "swap";
+    await checkTouchTargets(article, swap ? 3 : 4, "button");
+    if (swap && page.context().browser().browserType().name() === "chromium") {
+      await page.emulateMedia({ forcedColors: "active" });
+      await buttons.first().press("Tab");
+      await expect(buttons.nth(1)).toBeFocused();
+      await expect(buttons.nth(1)).toHaveCSS("outline-style", "solid");
+      await page.emulateMedia({ forcedColors: "none" });
+    }
+    for (const zh of [false, true]) {
+      if (zh) await page.locator("[data-site-lang-toggle]").click();
+      await expect(preview.locator(":scope > [lang]")).toHaveAttribute("lang", zh ? "zh" : "en");
+      if (swap) {
+        const names = zh ? ["菜单", "喜欢", "声音"] : ["Menu", "Like", "Sound"];
+        for (const [i, name] of names.entries()) {
+          const button = buttons.nth(i);
+          const pressed = i === 2 ? !zh : zh;
+          await expect(button).toHaveAccessibleName(name);
+          await expect(button).toHaveAttribute("aria-pressed", String(pressed));
+          await button.press(zh ? "Space" : "Enter");
+          await expect(button).toHaveAttribute("aria-pressed", String(!pressed));
+          await expect(button).toHaveAccessibleName(name);
+          const layers = button.locator(":scope > span");
+          await expect(layers.nth(pressed ? 0 : 1)).toHaveAttribute("aria-hidden", "true");
+          await expect(layers.nth(pressed ? 1 : 0)).not.toHaveAttribute("aria-hidden", "true");
+        }
+      } else {
+        const headline = preview.locator("[data-active-index]");
+        const words = zh ? ["网页开发", "桌面开发", "移动开发"] : ["the web", "desktop", "mobile"];
+        await expect(headline).toHaveAttribute("data-active-index", zh ? "2" : "0");
+        await expect(buttons.nth(zh ? 3 : 0)).toHaveAttribute("aria-pressed", "true");
+        for (const [i, word] of words.entries()) {
+          await buttons.nth(i + 1).press("Space");
+          await expect(headline.locator('[aria-hidden="false"]')).toHaveText(word);
+          await expect(preview.locator('[aria-pressed="true"]')).toHaveCount(1);
+          await expect(buttons.nth(i + 1)).toHaveAttribute("aria-pressed", "true");
+        }
+      }
+      for (const dir of ["ltr", "rtl"]) {
+        assert.ok(await preview.evaluate((p, dir) => {
+          p.dir = dir;
+          const html = document.documentElement;
+          html.style.fontSize = "200%";
+          const cells = p.querySelectorAll("button, button > span, h2, [data-active-index], [data-active-index] > span");
+          return html.scrollWidth <= innerWidth && p.scrollWidth <= p.clientWidth &&
+            [...cells].every((el) => el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1 &&
+              (getComputedStyle(el).transitionProperty === "none" || getComputedStyle(el).transitionDuration === "0s"));
+        }, dir), slug + " must fit with reduced motion at double text in " + dir);
+      }
+    }
+  }
+  await page.emulateMedia({ reducedMotion: null });
   await page.setViewportSize(viewport);
 }
 

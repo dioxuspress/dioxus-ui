@@ -787,6 +787,15 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Swap and Text Rotate at 320 px check all seven Touch targets.
+In Chromium, Tab to Like in forced colors and check its outline.
+Switch languages after pressing each toggle and pinning Mobile.
+Verify the stable names, visible layers and each phrase by keyboard.
+Check all layers at 200% text in both directions with reduced motion.
+Run `npm run verify:example-installs -- --run swap_icons text_rotate_headline`
+and repeat with `--copy`. Pin Mobile, hover over the phrase and verify
+that Auto advances again.
+
 At 320 px, test the three Item favorites in Touch. Change one by
 keyboard, switch languages and undo it with Space. Check the names
 and email addresses for clipping in both directions at double text.
@@ -1019,8 +1028,11 @@ and the extra `badge` feature only for the cards.
 
 On Scroll Area, run `npm run verify:site -- --navigation --webkit-search`.
 At 320 px, Tab into the version list with normal and double text.
-Check the focus indicator, then press Page Down and End. The last
-tag must be visible without moving the page. Switch languages and
+Check the focus indicator, press Page Down and wait for a stable
+positive scroll offset before pressing End. In Chrome 159 sending
+End 125 to 195 ms after Page Down left the list on the first page
+in 7 of 30 runs. Waiting for the offset to settle passed all 30.
+The last tag must be visible without moving the page. Switch languages and
 back. Check the heading, accessible name, scroll position and width.
 Return to the first row with Home. In Chromium check the outline
 with forced colors. Run

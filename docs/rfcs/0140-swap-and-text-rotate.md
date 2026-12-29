@@ -62,3 +62,74 @@ With both features enabled, adding the rotating phrases to Swap cost
 Text Rotate snippet on disk but the JS bundles were byte-identical.
 Search the esbuild output for `data-dxui-rotate`. It occurs only in
 the bundles that render the component.
+
+## Site results
+
+Run the [site checks](../quality-gates.md#ci-plan). The previous build
+failed the corner probe. With only the component fix applied, it failed
+the language check. The first new layout gave Sound a 40 px height
+alongside two 48 px Touch icons. Matching the three heights and reducing
+the gap from 8 to 6 px keeps the two icons together at double text
+inside 206 px. Menu, Like and Sound each retain their pressed state
+through a language change. The Sound name stays fixed while the
+speaker changes. Decorative icons are hidden from assistive technology.
+
+The headline uses the existing controlled index. Select any platform
+to hold a phrase even on published 0.11.0. Auto clears that choice.
+The development build resumes at the last automatic position. In both
+browsers, system and local motion settings each kept the index at zero
+for 2,800 ms. Mobile stayed at two with motion enabled. Auto advanced
+from zero to one. When checking reduced motion, inspect the transition
+property as well as the duration. Tailwind can set the property to
+`none` and leave the declared 300 ms duration intact.
+
+Chrome 159 and WebKit 26.5 each passed 3,312 layouts across both pages.
+Repeat the [M284 matrix](0139-item-and-kbd.md#site-results) with all
+three densities for both pages. The [width survey](../roadmap.md#recheck-at-double-text-size)
+changed only Swap and Text Rotate in both languages. Both pages passed
+the 33 preset contrast and axe checks in English and Chinese. Pages
+CSS, Wasm and JS grew from 1,707,471 to 1,710,823 bytes at gzip level 9.
+
+## Example CSS
+
+Repeat the [standalone scan comparison](0139-item-and-kbd.md#example-css)
+with the Chinese Touch previews. All three scans produced the same
+styles and geometry across 24 elements for Swap and 11 for the
+headline. Removing each component file from its scoped input changed
+the layout. Sizes are gzip level 9 bytes.
+
+| Example | Features | Default scan | Scoped | Copy |
+| --- | --- | ---: | ---: | ---: |
+| Icons and text | swap | 19,054 | 4,192 | 4,171 |
+| Rotating headline | text-rotate, button | 19,122 | 5,424 | 5,356 |
+
+Only the headline example adds Button. Text Rotate itself still works
+on its own. The two isolated Cargo checks pass with the [known unused
+primitives warning](0117-tree.md#tree-build-cost).
+
+## Compatibility
+
+Pin Mobile, move the pointer across the phrase, leave it and click
+Auto. With the original hover behavior on 0.11.0, Chrome and WebKit
+both showed index zero three seconds after returning to Auto. Without
+hover, Chrome advanced from one to two. The old effect stops the
+timer in controlled mode and does not observe the change back to Auto.
+The development build observes the mode and period directly.
+
+The example sets `pause_on_hover: false` so the platform buttons
+control the visible phrase. The component still pauses on hover by
+default. The standalone check waits for another tick after leaving
+Mobile. Checking only the first change would count a frozen first
+phrase as a working timer. Published 0.11.0 still lacks the visibility
+and reduced motion checks. A pinned index holds the displayed text on
+that version even if its internal timer continues running.
+
+Use `npm run verify:example-installs -- --run swap_icons text_rotate_headline`
+and repeat with `--copy`. The four local apps passed under strict CSP.
+Copy the two Web entries from optimized Pages in English and Chinese
+and build with the published 0.11.0 CLI in both modes. Check the
+registry source and version in Cargo.lock for crate installs. Source
+copies need no dependency on the styled crate. All eight apps passed
+in Chromium and WebKit. The revised hover sequence passed with the
+published crate and copied sources in both languages. Physical touch
+devices, native WebViews, Firefox and screen readers remain untested.

@@ -823,17 +823,42 @@ Keep the timer behavior. With reduced motion the index stayed at zero
 for 2,850 ms. With motion enabled it advanced to one and stayed there
 after Pause. Check each word and both languages.
 
+[M285](rfcs/0140-swap-and-text-rotate.md) keeps both pages inside
+320 px. Swap covers the corners of its Touch area and has a visible
+focus outline in forced colors. Text Rotate lets readers pin each
+platform or resume automatic rotation. The controls stay usable when
+the system disables motion.
+
+### Next candidate for M286
+
+At 320 px and double text, applying `overflow-wrap: anywhere` to
+every preview hides three different issues. The documents fit but
+the second Accordion example squeezes Collapse all into 56 px of
+height for 76 px of content in Chrome. The Data Table Next button
+needs 91 px in 62 px. Let each action group wrap instead. Accordion
+also needs its headings and region content to break long words.
+With those changes the controls and previews fit in both browsers.
+Test all three Accordion examples in both languages and check
+keyboard focus after switching panels.
+
+The Checkbox add-on cards need 264 px in English and 257 px in
+Chinese inside a 206 px preview. The Chinese page still passes the
+document width check. Breaking words leaves 84 px for descriptions.
+Reducing card padding and column gap to 0.375 rem in the narrow
+preview gives them 136 px. Verify the checkbox targets, prices
+and text spacing before choosing a layout.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, three component pages
-still exceed the viewport in both languages. Two more do so in
+after each group. At 320 px and 200% root text, one component page
+still exceeds the viewport in both languages. Two more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages and widths.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 327–333 px | Swap, Text Rotate, Accordion |
+| Both | 327 px | Accordion |
 | English only | 321–338 px | Data Table, Checkbox |
 
 ## Fields and themes

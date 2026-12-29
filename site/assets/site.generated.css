@@ -1766,6 +1766,9 @@
   .gap-x-1 {
     column-gap: var(--spacing);
   }
+  .gap-x-1\.5 {
+    column-gap: calc(var(--spacing) * 1.5);
+  }
   .gap-x-2 {
     column-gap: calc(var(--spacing) * 2);
   }
@@ -4344,6 +4347,9 @@
     content: var(--tw-content);
     rotate: 225deg;
   }
+  .aria-pressed\:bg-accent[aria-pressed="true"] {
+    background-color: var(--accent);
+  }
   .aria-pressed\:bg-background[aria-pressed="true"] {
     background-color: var(--background);
   }
@@ -5385,6 +5391,12 @@
       display: inline-flex;
     }
   }
+  @container (width >= 12rem) {
+    .\@\[12rem\]\:text-2xl {
+      font-size: var(--text-2xl);
+      line-height: var(--tw-leading, var(--text-2xl--line-height));
+    }
+  }
   @container card (width >= 24rem) {
     .\@\[24rem\]\/card\:w-32 {
       width: calc(var(--spacing) * 32);
@@ -5563,6 +5575,9 @@
         outline-style: var(--tw-outline-style);
         outline-width: 1px;
       }
+    }
+    .forced-colors\:aria-pressed\:underline[aria-pressed="true"] {
+      text-decoration-line: underline;
     }
   }
   @media (width < 40rem) {

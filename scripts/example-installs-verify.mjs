@@ -76,7 +76,7 @@ async function copiedExamples() {
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "card", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "item", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
-            "switch", "tabs", "tags-input", "theme-controller", "toolbar", "tree",
+            "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -854,6 +854,27 @@ async function runApp(cwd, module, features, recipe) {
         await page.getByText("版本更新", { exact: true }).click();
         await expect(page.getByRole("status")).toHaveText("已开启 1 项可选通知");
         await expect(controls.last()).toHaveAccessibleDescription(/必选.*登录异常/);
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "swap_icons" || module === "text_rotate_headline") {
+      await page.setViewportSize({ width: 320, height: 760 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      if (module === "swap_icons") {
+        for (const name of ["菜单", "喜欢", "声音"]) {
+          const toggle = page.getByRole("button", { name, exact: true });
+          await expect(toggle).toHaveAttribute("aria-pressed", String(name === "声音"));
+          await toggle.press("Space");
+          await expect(toggle).toHaveAttribute("aria-pressed", String(name !== "声音"));
+        }
+      } else {
+        const title = page.locator("[data-active-index]");
+        await page.getByRole("button", { name: "移动端" }).press("Enter");
+        await expect(title.locator('[aria-hidden="false"]')).toHaveText("移动开发");
+        await title.hover();
+        await page.getByRole("button", { name: "自动" }).click();
+        await expect(title).not.toHaveAttribute("data-active-index", "2", { timeout: 6500 });
+        const active = await title.getAttribute("data-active-index");
+        await expect(title).not.toHaveAttribute("data-active-index", active, { timeout: 6500 });
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "item_list" || module === "kbd_shortcuts") {

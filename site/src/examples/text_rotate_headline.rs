@@ -1,30 +1,50 @@
 use dioxus::prelude::*;
-use dioxus_shadcn::TextRotate;
+use dioxus_shadcn::{Button, ButtonVariant, TextRotate};
 
 #[component]
-pub fn TextRotateHeadlineDemo() -> Element {
-  let mut paused = use_signal(|| false);
+pub fn TextRotateHeadlineDemo(#[props(default)] zh: bool) -> Element {
+  let mut pinned = use_signal(|| None::<usize>);
+  let words = if zh {
+    ["网页开发", "桌面开发", "移动开发"]
+  } else {
+    ["the web", "desktop", "mobile"]
+  };
+  let choices = [
+    (None, "Auto", "自动"),
+    (Some(0), "Web", "网页端"),
+    (Some(1), "Desktop", "桌面端"),
+    (Some(2), "Mobile", "移动端"),
+  ];
+
   rsx! {
-    div { class: "p-4",
-      h2 { class: "text-2xl font-bold tracking-tight text-foreground",
-        "Build "
+    div {
+      lang: if zh { "zh" } else { "en" },
+      class: "@container grid w-full grid-cols-1 justify-items-center gap-4 text-center wrap-anywhere",
+      h2 { class: "flex max-w-full flex-wrap justify-center gap-x-1.5 text-xl font-bold tracking-tight @[12rem]:text-2xl",
+        if zh { "Dioxus" } else { "Dioxus for " }
         TextRotate {
-          interval_ms: if paused() { 0 } else { 2500 },
-          class: "text-primary px-1",
-          items: vec![
-            "faster".to_string(),
-            "type-safe".to_string(),
-            "accessible".to_string(),
-            "full-stack".to_string(),
-          ],
+          index: pinned(),
+          // Let the buttons own pausing. Hover while pinned can stall Auto on 0.11.0.
+          pause_on_hover: false,
+          class: "max-w-full wrap-anywhere",
+          items: words.into_iter().map(String::from).collect::<Vec<_>>(),
         }
-        " Dioxus apps"
       }
-      button {
-        r#type: "button",
-        class: "mt-2 min-h-11 px-2 text-sm underline",
-        onclick: move |_| paused.toggle(),
-        if paused() { "Resume rotation" } else { "Pause rotation" }
+      div {
+        role: "group",
+        "aria-label": if zh { "轮播或固定平台" } else { "Rotate or pin a platform" },
+        class: "flex flex-wrap justify-center gap-1",
+        for (index, en, cn) in choices {
+          Button {
+            key: "{en}",
+            r#type: "button",
+            variant: if pinned() == index { ButtonVariant::Primary } else { ButtonVariant::Ghost },
+            class: "min-w-[48px] max-w-full px-1.5 focus-visible:outline-hidden forced-colors:aria-pressed:underline",
+            "aria-pressed": (pinned() == index).to_string(),
+            onclick: move |_| pinned.set(index),
+            if zh { "{cn}" } else { "{en}" }
+          }
+        }
       }
     }
   }

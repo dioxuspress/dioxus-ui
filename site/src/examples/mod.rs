@@ -226,7 +226,7 @@ examples! {
   hover_gallery_product => HoverGalleryProductDemo, "hover-gallery", "Product angles";
   hover_3d_card => Hover3dCardDemo(zh), "hover-3d", "3D tilt card", ["card"];
   hover_3d_intensity => Hover3dIntensityDemo(zh), "hover-3d", "Tilt intensity comparison", ["card"];
-  text_rotate_headline => TextRotateHeadlineDemo, "text-rotate", "Rotating headline";
+  text_rotate_headline => TextRotateHeadlineDemo(zh), "text-rotate", "Rotating headline", ["button"];
   aura_spotlight => AuraSpotlightDemo(zh), "aura", "Sunrise and sunset", ["card"];
   aura_tones => AuraTonesDemo(zh), "aura", "Pier status", ["card"];
   status_presence => StatusPresenceDemo, "status", "Service health";
@@ -239,7 +239,7 @@ examples! {
   tags_input_topics => TagsInputTopicsDemo(zh), "tags-input", "Topics", ["label"];
   file_input_upload => FileInputUploadDemo, "file-input", "Documents", ["label"];
   file_input_dropzone => FileInputDropzoneDemo, "file-input", "Drag-and-drop dropzone", ["badge", "button", "label"];
-  swap_icons => SwapIconsDemo, "swap", "Icons and text";
+  swap_icons => SwapIconsDemo(zh), "swap", "Icons and text";
   dock_phone => DockPhoneDemo, "dock", "Phone tabs";
   fab_speed_dial => FabSpeedDialDemo, "fab", "Speed dial";
   chart_revenue => ChartRevenueDemo(zh), "chart", "Area and line";
