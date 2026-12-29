@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M278).
-- Next: M278.1
+- Active plan: 1 of 2 tasks complete (M278).
+- Next: M278.2
 - Previous plan: 2 of 2 tasks complete (M277).
 - Previous plan: 2 of 2 tasks complete (M276).
 - Previous plan: 2 of 2 tasks complete (M275).
@@ -70,8 +70,13 @@
 Follow [RFC 0133](docs/rfcs/0133-pagination.md) from
 `1fa57b1e` and the [completion criteria](#completion-criteria).
 
-- TODO M278.1 Keep the last page at the integer limit and improve control targets.
+- DONE M278.1 Keep the last page at the integer limit and improve control targets.
   - Check range boundaries, Touch, focus, disabled links, overrides and CLI parity.
+  - DONE (`04c2fc1a`). The largest total now keeps all seven
+    entries in debug and optimized builds. Both browsers passed 270
+    Touch points each. All 725 workspace tests, registry and template
+    parity, generated fixtures, Clippy, `npm run verify`, hydration,
+    strict CSP and scoped styles passed. See the RFC for feature costs.
 - TODO M278.2 Localize both pagination examples and fit narrow result summaries.
   - Check page and size changes, both languages, keyboard, Touch, both installs, 0.11.0 and Pages.
 
