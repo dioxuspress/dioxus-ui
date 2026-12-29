@@ -176,7 +176,8 @@ Read in this order:
 169. [RFC 0135: Switch visibility and narrow layouts](rfcs/0135-switch.md)
 170. [RFC 0136: Aura spread and bilingual examples](rfcs/0136-aura.md)
 171. [RFC 0137: Avatar fallback and Mask halves](rfcs/0137-avatar-and-mask.md)
-172. [TODO Plan](../TODOs.md)
+172. [RFC 0138: Navigation Menu and Progress](rfcs/0138-navigation-menu-and-progress.md)
+173. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

@@ -758,7 +758,7 @@ Four 56 px avatars now overlap by 8 px each, taking 200 px in
 total. A new photo can replace a failed one. The three stars
 show their partial fills in both directions.
 
-### Next candidate for M283
+### M283 baseline
 
 At 320 px with double text, Navigation Menu needs 375 px in
 Chrome 159 and WebKit 26.5. Press Enter on Solutions. Document

@@ -558,6 +558,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0135: Switch visibility and narrow layouts](docs/rfcs/0135-switch.md)
 - [RFC 0136: Aura spread and bilingual examples](docs/rfcs/0136-aura.md)
 - [RFC 0137: Avatar fallback and Mask halves](docs/rfcs/0137-avatar-and-mask.md)
+- [RFC 0138: Navigation Menu and Progress](docs/rfcs/0138-navigation-menu-and-progress.md)
 
 ## Verification Shortcuts
 

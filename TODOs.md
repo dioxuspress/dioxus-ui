@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M282).
-- Next: No active tasks remain in M282. See the
-  [M283 candidate](docs/roadmap.md#next-candidate-for-m283).
+- Active plan: 0 of 3 tasks complete (M283).
+- Next: M283.1
+- Previous plan: 3 of 3 tasks complete (M282).
 - Previous plan: 2 of 2 tasks complete (M281).
 - Previous plan: 2 of 2 tasks complete (M280).
 - Previous plan: 2 of 2 tasks complete (M279).
@@ -69,6 +69,18 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M283 Navigation Menu and Progress
+
+Follow [RFC 0138](docs/rfcs/0138-navigation-menu-and-progress.md) from
+`25ff8306` and the [completion criteria](#completion-criteria).
+
+- TODO M283.1 Keep Progress ranges, fill and accessible values consistent.
+  - Test SSR, logical direction, forced colors, motion settings and copies.
+- TODO M283.2 Keep nested navigation open and accessible on narrow screens.
+  - Check hover, keyboard entry and dismissal, disabled links, RTL and Touch.
+- TODO M283.3 Fit five bilingual navigation and progress examples.
+  - Check destinations, counts, both installs, scoped CSS and optimized Pages.
 
 ### M282 Avatar and Mask
 
