@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M277).
-- Next: M277.1
+- Active plan: 1 of 2 tasks complete (M277).
+- Next: M277.2
 - Previous plan: 2 of 2 tasks complete (M276).
 - Previous plan: 2 of 2 tasks complete (M275).
 - Previous plan: 3 of 3 tasks complete (M274).
@@ -69,8 +69,14 @@
 Follow [RFC 0132](docs/rfcs/0132-tags-input.md) from
 `8fd72ac4` and the [completion criteria](#completion-criteria).
 
-- TODO M277.1 Preserve composition and separate wrapped Touch targets.
+- DONE M277.1 Preserve composition and separate wrapped Touch targets.
   - Check Enter, Backspace, paste, form behavior, reflow, focus and CLI parity.
+  - DONE (`a7aa3c6e`). Chrome and WebKit each passed 216
+    [target checks](docs/rfcs/0132-tags-input.md#component-results) and
+    434 simulated taps. Chromium kept the composing draft. Workspace
+    check, Clippy, 723 tests, registry, template parity, generated
+    fixtures, npm run verify, scoped CSS, hydration and all 59 strict
+    CSP fixtures passed.
 - TODO M277.2 Localize the Topics example and verify delivery.
   - Check both languages, narrow layouts, Touch, both install modes, 0.11.0 and Pages.
 
