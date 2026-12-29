@@ -1,19 +1,24 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Button, ButtonSize, ButtonVariant, Dialog, DialogClose, DialogContent, DialogDescription,
-  DialogOverlay, DialogTitle, DialogTrigger, button_class, use_density,
+  DialogOverlay, DialogTitle, DialogTrigger, UiDensity, button_class, use_density,
 };
 
 #[component]
 pub fn DialogScrollableDemo(#[props(default)] zh: bool) -> Element {
   let mut open = use_signal(|| false);
   let mut accepted = use_signal(|| false);
+  let density = use_density();
+  let trigger = match density {
+    UiDensity::Compact => "h-auto min-h-[var(--dxui-compact-height,2.5rem)] py-1 wrap-anywhere",
+    _ => "h-auto py-[calc(0.625rem-1px)] wrap-anywhere",
+  };
 
   rsx! {
     Dialog { open: open(), on_open_change: move |next| open.set(next),
       div { class: "flex flex-wrap items-center gap-3",
         DialogTrigger {
-          class: button_class(ButtonVariant::Outline, ButtonSize::Md, use_density(), ""),
+          class: button_class(ButtonVariant::Outline, ButtonSize::Md, density, trigger),
           if zh { "查看发布条款" } else { "Review release terms" }
         }
         if accepted() {
@@ -21,13 +26,19 @@ pub fn DialogScrollableDemo(#[props(default)] zh: bool) -> Element {
         }
       }
       DialogOverlay {}
-      DialogContent { class: "max-w-lg",
-        DialogTitle { if zh { "发布清单与条款" } else { "Release checklist & terms" } }
+      DialogContent { class: "max-h-[95dvh] auto-rows-max grid-cols-1 overflow-y-auto overscroll-contain p-[min(5%,1.5rem)] wrap-anywhere",
+        div { class: "flex items-start justify-between gap-2",
+          DialogTitle { class: "leading-tight", if zh { "发布清单与条款" } else { "Release checklist & terms" } }
+          DialogClose { class: "static size-9 shrink-0",
+            span { class: "sr-only", if zh { "关闭" } else { "Close" } }
+            span { "aria-hidden": "true", "×" }
+          }
+        }
         DialogDescription {
           if zh { "请向下滚动阅读条款，再确认发布。" } else { "Scroll the summary before confirming publication." }
         }
         div {
-          class: "max-h-56 space-y-3 overflow-y-auto rounded-md border border-border bg-muted/30 p-3 text-sm leading-6 text-foreground",
+          class: "max-h-[min(14rem,45dvh)] space-y-3 overflow-y-auto rounded-md border border-border bg-muted/30 p-[min(4%,0.75rem)] text-sm leading-6 text-foreground",
           tabindex: "0",
           if zh {
             p { "1. 语义化版本。在同一主版本内，公开的辅助函数签名保持向后兼容。" }
@@ -43,19 +54,16 @@ pub fn DialogScrollableDemo(#[props(default)] zh: bool) -> Element {
             p { "5. Compare CLI source templates with the packaged crate modules line by line." }
           }
         }
-        div { class: "flex justify-end gap-2",
+        div { class: "flex flex-wrap justify-end gap-2",
           Button { variant: ButtonVariant::Outline, onclick: move |_| open.set(false), if zh { "取消" } else { "Cancel" } }
           Button {
+            class: "h-auto py-2.5",
             onclick: move |_| {
               accepted.set(true);
               open.set(false);
             },
             if zh { "同意并发布" } else { "Accept & publish" }
           }
-        }
-        DialogClose {
-          span { class: "sr-only", if zh { "关闭" } else { "Close" } }
-          span { "aria-hidden": "true", "×" }
         }
       }
     }

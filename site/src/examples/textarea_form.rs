@@ -67,6 +67,7 @@ pub fn TextareaFormDemo(#[props(default)] zh: bool) -> Element {
       div { class: "flex flex-wrap items-center gap-2",
         Button {
           size: ButtonSize::Sm,
+          class: "h-auto py-1.5 wrap-anywhere",
           onclick: move |_| {
             if is_short() {
               attempted.set(true);

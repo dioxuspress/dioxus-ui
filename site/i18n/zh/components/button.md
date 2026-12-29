@@ -22,6 +22,11 @@ Secondary 和 Destructive 保留下划线，将背景类分别换成 `hover:bg-s
 给 `Md` 传入 `class: "h-auto py-2.5 wrap-anywhere"`。按钮随文字增高，
 同时保留触控模式的最小高度。可在 [Empty 页面](empty.md) 试用清除和恢复筛选的操作。
 
+带描边的小号按钮可以使用 `h-auto py-[calc(0.375rem-1px)] wrap-anywhere`。
+上下内边距各减去 1 像素的边框厚度，默认字号下的单行按钮仍高 32 像素。
+浮层触发器可将这些样式传给 `button_class` 的最后一个参数。
+参见 [Drawer 示例](drawer.md)和[按钮尺寸测试](../../../../docs/rfcs/0150-button-label-reflow.md#button-height)。
+
 ## 事件处理
 
 ```rust

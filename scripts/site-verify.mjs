@@ -7,9 +7,11 @@ import { expect, webkit } from "@playwright/test";
 import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
+  buttonLabelOverflow,
   checkButtonGroupEdges,
   checkChatComposer,
   checkEarlyDialogClose,
+  checkNarrowAction,
   emptyOverflow,
   focusEarlyDialogAction,
   hitGrid,
@@ -6341,8 +6343,42 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
+async function checkActionLabels(page) {
+  await page.setViewportSize({ width: 320, height: 560 });
+  for (const module of ["dialog_scrollable", "drawer_actions", "textarea_form", "sonner_async", "sonner_variants"]) {
+    const slug = module.split("_")[0];
+    const article = await visit(page, "/components/" + slug + "?lang=en");
+    const card = article.locator('[data-example-module="' + module + '"]');
+    const view = card.locator("[data-site-example-preview]");
+    const toggle = page.locator("[data-site-lang-toggle]");
+    for (const lang of ["en", "zh"]) {
+      if (lang === "zh") await toggle.click();
+      for (const density of await card.locator("[data-site-density-controls] button").all()) {
+        await density.click();
+        await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+        assert.deepEqual(await view.evaluate(buttonLabelOverflow), [], module + " " + lang);
+      }
+      await checkNarrowAction(view, module, lang);
+      await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    }
+    if (module === "sonner_async") {
+      await view.getByRole("button", { name: "开始部署" }).press("Enter");
+      await view.getByRole("button", { name: "模拟失败" }).press("Enter");
+      await toggle.click();
+      const error = view.getByRole("region", { name: "Deployment notifications" }).getByRole("status");
+      await expect(error).toHaveAttribute("aria-live", "assertive");
+      await expect(error).toContainText("Deploy failed");
+      await error.getByRole("button", { name: "Retry" }).press("Enter");
+      await toggle.click();
+      await expect(view.getByRole("status")).toContainText("正在部署");
+      await view.getByRole("button", { name: "关闭通知" }).press("Enter");
+    }
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkNavigation(page) {
-  await visit(page, "/components/dialog");
+  await visit(page, "/components/dialog?lang=en");
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
@@ -6544,6 +6580,7 @@ async function run() {
       await checkDatePickerLanguage(navigation);
       await checkDateTimeLanguage(navigation);
       await checkExampleLayout(navigation);
+      await checkActionLabels(navigation);
       await checkNavigation(navigation);
       assert.deepEqual(navErrors, []);
       await navigation.close();

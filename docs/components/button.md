@@ -43,6 +43,12 @@ on `Sm` or `class: "h-auto py-2.5 wrap-anywhere"` on `Md`. This keeps
 the Touch minimum and lets text set the height. See the
 [Empty actions](empty.md).
 
+For a small outlined button, `h-auto py-[calc(0.375rem-1px)] wrap-anywhere`
+allows for the 1 px border and keeps a short label at 32 px with
+the default text size. The same classes work in the last argument
+of `button_class` on a trigger. Check the [Drawer example](drawer.md)
+and [button measurements](../rfcs/0150-button-label-reflow.md#button-height).
+
 ## Events
 
 ```rust

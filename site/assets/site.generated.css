@@ -435,6 +435,9 @@
   .z-50 {
     z-index: 50;
   }
+  .z-auto {
+    z-index: auto;
+  }
   .order-first {
     order: -9999;
   }
@@ -915,9 +918,6 @@
   .max-h-48 {
     max-height: calc(var(--spacing) * 48);
   }
-  .max-h-56 {
-    max-height: calc(var(--spacing) * 56);
-  }
   .max-h-64 {
     max-height: calc(var(--spacing) * 64);
   }
@@ -930,8 +930,14 @@
   .max-h-\[60dvh\] {
     max-height: 60dvh;
   }
+  .max-h-\[70dvh\] {
+    max-height: 70dvh;
+  }
   .max-h-\[70vh\] {
     max-height: 70vh;
+  }
+  .max-h-\[85dvh\] {
+    max-height: 85dvh;
   }
   .max-h-\[85vh\] {
     max-height: 85vh;
@@ -939,8 +945,14 @@
   .max-h-\[90dvh\] {
     max-height: 90dvh;
   }
+  .max-h-\[95dvh\] {
+    max-height: 95dvh;
+  }
   .max-h-\[calc\(100dvh-16px\)\] {
     max-height: calc(100dvh - 16px);
+  }
+  .max-h-\[min\(14rem\,45dvh\)\] {
+    max-height: min(14rem, 45dvh);
   }
   .max-h-\[min\(22rem\,calc\(90dvh-3rem-16px\)\)\] {
     max-height: min(22rem, calc(90dvh - 3rem - 16px));
@@ -1034,6 +1046,9 @@
   }
   .min-h-\[min\(9rem\,60cqi\)\] {
     min-height: min(9rem, 60cqi);
+  }
+  .min-h-\[var\(--dxui-compact-height\,2\.5rem\)\] {
+    min-height: var(--dxui-compact-height,2.5rem);
   }
   .min-h-full {
     min-height: 100%;
@@ -1583,6 +1598,9 @@
   }
   .auto-rows-\[minmax\(2rem\,auto\)\] {
     grid-auto-rows: minmax(2rem,auto);
+  }
+  .auto-rows-max {
+    grid-auto-rows: max-content;
   }
   .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -2728,6 +2746,9 @@
   .p-\[min\(0\.75rem\,12px\)\] {
     padding: min(0.75rem, 12px);
   }
+  .p-\[min\(4\%\,0\.75rem\)\] {
+    padding: min(4%, 0.75rem);
+  }
   .p-\[min\(4cqi\,1rem\)\] {
     padding: min(4cqi, 1rem);
   }
@@ -2806,6 +2827,9 @@
   .px-\[min\(5\%\,0\.75rem\)\] {
     padding-inline: min(5%, 0.75rem);
   }
+  .px-\[min\(5\%\,1rem\)\] {
+    padding-inline: min(5%, 1rem);
+  }
   .px-\[min\(5cqi\,0\.75rem\)\] {
     padding-inline: min(5cqi, 0.75rem);
   }
@@ -2874,6 +2898,9 @@
   }
   .py-\[calc\(0\.375rem-1px\)\] {
     padding-block: calc(0.375rem - 1px);
+  }
+  .py-\[calc\(0\.625rem-1px\)\] {
+    padding-block: calc(0.625rem - 1px);
   }
   .py-\[min\(3cqi\,0\.875rem\)\] {
     padding-block: min(3cqi, 0.875rem);
@@ -4760,6 +4787,9 @@
     }
     .sm\:max-w-lg {
       max-width: var(--container-lg);
+    }
+    .sm\:max-w-none {
+      max-width: none;
     }
     .sm\:max-w-sm {
       max-width: var(--container-sm);

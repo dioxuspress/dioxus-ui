@@ -103,3 +103,97 @@ let the existing merge table remove both. The check now reports
 zero false removals and zero avoidable losses. The same 96 states
 per browser pass with the final content and action utilities.
 All 59 interaction fixtures passed under strict CSP.
+
+## Example results
+
+Run `npm run verify:site -- --artifact <pages> --webkit-search`.
+On the original build the first failing range was Review release
+terms. The new tests select each density, check the text inside
+the buttons and open the two panels at 320 by 560 px with 200%
+text. They verify the last action and focus return on Escape,
+submit a preset and retry a failed deployment. Switching languages
+while an error is visible preserves the failure. After retry,
+switching back preserves the running state. The navigation test
+now sets its starting language because these checks end in Chinese.
+
+Repeat the RFC 0149 survey on the optimized build. In each of
+Chrome 159 and WebKit 26.5, zero of 1,296 buttons overhung their
+edges. Of the desktop controls at normal text size, only the 18
+measurements of the three translated Sonner controls changed
+dimensions. The separate scan across 102 pages in both languages
+counted 1,483 visible text buttons in each engine. Only Inspector
+in the right Sidebar example exceeded its edges, once per language.
+
+Use Tab in Chrome. On macOS WebKit a control page with two
+native buttons after a focusable div skipped both on Tab and
+reached both on Option+Tab. Use the latter in that environment.
+At double text, tab to each control in both panels in LTR and
+RTL. Press End in the terms, accept, reopen and press Escape.
+In the drawer, go back from Cancel, archive, reopen and press
+Escape. All focused controls fit within the scrollable panels
+and focus returned to each trigger. The bottom of the English
+action sheet was 570 px below the initial scroll position.
+
+## CSS delivery
+
+Use the five Chinese copies with the local CLI. Compare the
+rendered markup with the panels open and with the warning and
+failure notifications visible. In a 206 px column with double
+text and a 700 px column with regular text, the three scans
+matched in both directions with forced colors on and off.
+Dropping the component from each scoped scan changed its layout
+or styles. The table reports CSS bytes at gzip level 9.
+
+| Example | Full scan | Scoped | Source copy |
+| --- | ---: | ---: | ---: |
+| Dialog terms | 19,413 | 6,015 | 6,011 |
+| Drawer actions | 19,323 | 5,838 | 5,842 |
+| Sonner variants | 19,314 | 5,799 | 5,733 |
+| Sonner deployment | 19,331 | 5,870 | 5,813 |
+| Textarea feedback | 19,306 | 5,428 | 5,325 |
+
+With `npm run verify:delivery`, enabling all 102 features in
+the one-Button app added 54 gzip bytes of JS and Wasm in both
+runs. The measurement covers a single rendered control.
+
+## Installation checks
+
+Run `npm run verify:example-installs -- --run dialog_scrollable drawer_actions sonner_variants sonner_async textarea_form`.
+Repeat with `--copy`. Each run checked the English and Chinese
+clipboard text, built five Chinese apps and ran them under strict
+CSP. Compare the two modes with the 0.11.0 crate from the registry
+and the 0.11.0 CLI in a fresh workspace per language and example.
+Select Touch, set the root width to 206 px and double the text.
+All 20 installs passed `checkNarrowAction` under strict CSP in
+Chromium 149 and WebKit 26.5. All 20 sources,
+entry points and manifests match the copies from the final Pages
+build. The explicit Sonner classes keep these examples usable on
+0.11.0. Existing consumers need the new component or equivalent
+overrides to get the layout changes.
+
+The English desktop and Chinese phone checks passed text contrast
+and automated accessibility checks for 33 themes on each of the
+four component pages. The optimized Pages assets grew from
+1,744,857 to 1,747,430 bytes at gzip level 9, including a 122 byte
+increase in CSS. The local dx 0.7.12 reported a version mismatch
+with Dioxus 0.7.10 but produced a working build. These are browser
+checks. Native WebViews and screen readers remain untested.
+
+## Focus when a notification opens
+
+At 320 by 640 px with double text and Touch, tap Start deploy,
+Simulate failure, Retry and Mark succeeded. Focus Dismiss as
+soon as the success message appears. Chrome recorded focus 14 ms
+before the countdown attached its listeners. The message then
+vanished after five seconds with focus still inside. Waiting for
+`data-timer` before focusing prevented the failure. WebKit also
+delivered a pointer entry that paused the timer in this example.
+
+Use a mutation observer to focus the action on insertion to make
+the ordering deterministic. The 0.11.0 crate and source installs
+both lost the focused action in Chrome. For the shared Toast and
+Sonner timer, check for focus already inside when the countdown
+starts. Preserve the remaining time when moving between actions
+and resume when focus leaves and the pointer is outside. Keep
+the existing timeout, hover, action and close controls and test
+the template under strict CSP.

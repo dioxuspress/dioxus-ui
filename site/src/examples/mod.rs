@@ -263,8 +263,8 @@ examples! {
   skeleton_card => SkeletonCardDemo(zh), "skeleton", "Loading profile", ["button"];
   skeleton_list => SkeletonListDemo(zh), "skeleton", "Feed and list placeholders";
   skeleton_table => SkeletonTableDemo(zh), "skeleton", "Table placeholder";
-  sonner_variants => SonnerVariantsDemo, "sonner", "Variants", ["button"];
-  sonner_async => SonnerAsyncDemo, "sonner", "Loading and status updates", ["button"];
+  sonner_variants => SonnerVariantsDemo(zh), "sonner", "Variants", ["button"];
+  sonner_async => SonnerAsyncDemo(zh), "sonner", "Loading and status updates", ["button"];
   spinner_sizes => SpinnerSizesDemo, "spinner", "Sizes";
   toast_undo => ToastUndoDemo, "toast", "Undo action", ["button"];
   toast_variants => ToastVariantsDemo, "toast", "Severity and placement", ["button"];

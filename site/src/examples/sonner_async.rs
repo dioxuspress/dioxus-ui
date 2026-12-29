@@ -1,6 +1,6 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Button, ButtonSize, ButtonVariant, SonnerAction, SonnerClose, SonnerContent, SonnerDescription,
+  Button, ButtonSize, ButtonVariant, SonnerAction, SonnerContent, SonnerDescription,
   SonnerIcon, SonnerTitle, SonnerToast, SonnerVariant, SonnerViewport,
 };
 
@@ -13,105 +13,87 @@ enum DeployPhase {
 }
 
 #[component]
-pub fn SonnerAsyncDemo() -> Element {
+pub fn SonnerAsyncDemo(#[props(default)] zh: bool) -> Element {
   let mut phase = use_signal(|| DeployPhase::Idle);
-  let phase_key = match phase() {
-    DeployPhase::Idle => "idle",
-    DeployPhase::Running => "running",
-    DeployPhase::Succeeded => "succeeded",
-    DeployPhase::Failed => "failed",
+  let running = phase() == DeployPhase::Running;
+  let message = match phase() {
+    DeployPhase::Idle => None,
+    DeployPhase::Running => Some((
+      SonnerVariant::Loading,
+      if zh { "正在部署" } else { "Deploying release" },
+      if zh { "正在上传站点文件。" } else { "Uploading site files." },
+    )),
+    DeployPhase::Succeeded => Some((
+      SonnerVariant::Success,
+      if zh { "部署成功" } else { "Release live" },
+      if zh { "站点已更新，用时 14 秒。" } else { "Site updated in 14 seconds." },
+    )),
+    DeployPhase::Failed => Some((
+      SonnerVariant::Error,
+      if zh { "部署失败" } else { "Deploy failed" },
+      if zh { "服务器在 30 秒内未响应。" } else { "No response after 30 seconds." },
+    )),
   };
 
   rsx! {
-    div { class: "grid gap-3",
-      div { class: "flex flex-wrap gap-2",
-        Button {
-          size: ButtonSize::Sm,
-          onclick: move |_| phase.set(DeployPhase::Running),
-          "Start deploy"
-        }
-        Button {
-          variant: ButtonVariant::Outline,
-          size: ButtonSize::Sm,
-          disabled: phase() != DeployPhase::Running,
-          onclick: move |_| phase.set(DeployPhase::Succeeded),
-          "Mark succeeded"
-        }
-        Button {
-          variant: ButtonVariant::Outline,
-          size: ButtonSize::Sm,
-          disabled: phase() != DeployPhase::Running,
-          onclick: move |_| phase.set(DeployPhase::Failed),
-          "Simulate failure"
-        }
-      }
+    div { class: "grid grid-cols-1 gap-3 wrap-anywhere",
       p { class: "text-sm text-muted-foreground",
-        match phase() {
-          DeployPhase::Idle => "Start a deployment to open a persistent loading toast.",
-          DeployPhase::Running => "Loading toast uses duration_ms: 0 until resolved.",
-          DeployPhase::Succeeded => "Updated in place to Success with auto-dismiss.",
-          DeployPhase::Failed => "Updated in place to Error with an inline Retry action.",
+        if zh { "开始模拟部署，然后选择结果。失败后可以重试。" } else { "Start a test deployment, then choose the outcome. You can retry a failed deploy." }
+      }
+      div { class: "flex flex-wrap items-center gap-2",
+        Button {
+          size: ButtonSize::Sm,
+          class: "h-auto py-1.5",
+          disabled: running,
+          onclick: move |_| phase.set(DeployPhase::Running),
+          if zh { "开始部署" } else { "Start deploy" }
+        }
+        Button {
+          variant: ButtonVariant::Outline,
+          size: ButtonSize::Sm,
+          class: "h-auto py-[calc(0.375rem-1px)]",
+          disabled: !running,
+          onclick: move |_| phase.set(DeployPhase::Succeeded),
+          if zh { "标记成功" } else { "Mark succeeded" }
+        }
+        Button {
+          variant: ButtonVariant::Outline,
+          size: ButtonSize::Sm,
+          class: "h-auto py-[calc(0.375rem-1px)]",
+          disabled: !running,
+          onclick: move |_| phase.set(DeployPhase::Failed),
+          if zh { "模拟失败" } else { "Simulate failure" }
         }
       }
-      SonnerViewport { "aria-label": "Deployment notifications",
-        match phase() {
-          DeployPhase::Idle => rsx! {},
-          DeployPhase::Running => rsx! {
-            SonnerToast {
-              key: "{phase_key}",
-              variant: SonnerVariant::Loading,
-              duration_ms: 0,
-              on_dismiss: move |_| phase.set(DeployPhase::Idle),
-              SonnerIcon { variant: SonnerVariant::Loading }
-              SonnerContent {
-                SonnerTitle { "Deploying release v0.7.0..." }
-                SonnerDescription {
-                  variant: SonnerVariant::Loading,
-                  "Building WebAssembly bundle and uploading assets."
-                }
-              }
-              SonnerClose { on_dismiss: move |_| phase.set(DeployPhase::Idle), "×" }
+      // Keep the controls usable while the persistent message is open.
+      SonnerViewport {
+        class: "static z-auto max-h-[70dvh] overflow-y-auto p-0 sm:max-w-none",
+        "aria-label": if zh { "部署通知" } else { "Deployment notifications" },
+        if let Some((variant, title, description)) = message {
+          SonnerToast {
+            key: "{variant:?}",
+            variant,
+            class: "flex shrink-0 flex-wrap gap-2 p-[min(5%,1rem)]",
+            duration_ms: if variant == SonnerVariant::Success { 5000 } else { 0 },
+            on_dismiss: move |_| phase.set(DeployPhase::Idle),
+            SonnerIcon { variant }
+            SonnerContent { class: "min-w-0 grow basis-[min(9rem,70%)] wrap-anywhere",
+              SonnerTitle { class: "leading-tight", "{title}" }
+              SonnerDescription { variant, "{description}" }
             }
-          },
-          DeployPhase::Succeeded => rsx! {
-            SonnerToast {
-              key: "{phase_key}",
-              variant: SonnerVariant::Success,
-              on_dismiss: move |_| phase.set(DeployPhase::Idle),
-              SonnerIcon { variant: SonnerVariant::Success }
-              SonnerContent {
-                SonnerTitle { "Release live" }
-                SonnerDescription {
-                  variant: SonnerVariant::Success,
-                  "Deployed to ui.dioxuspress.dev in 14s."
-                }
-              }
-              SonnerClose { on_dismiss: move |_| phase.set(DeployPhase::Idle), "×" }
-            }
-          },
-          DeployPhase::Failed => rsx! {
-            SonnerToast {
-              key: "{phase_key}",
-              variant: SonnerVariant::Error,
-              duration_ms: 0,
-              on_dismiss: move |_| phase.set(DeployPhase::Idle),
-              SonnerIcon { variant: SonnerVariant::Error }
-              SonnerContent {
-                SonnerTitle { "Deployment failed" }
-                SonnerDescription {
-                  variant: SonnerVariant::Error,
-                  "Edge health check timed out after 30s."
-                }
-              }
-              div { class: "flex items-center gap-1",
+            div { class: "flex flex-wrap gap-2",
+              if variant == SonnerVariant::Error {
                 SonnerAction {
                   onclick: move |_| phase.set(DeployPhase::Running),
-                  "Retry"
+                  if zh { "重试" } else { "Retry" }
                 }
-                SonnerClose { on_dismiss: move |_| phase.set(DeployPhase::Idle), "×" }
+              }
+              SonnerAction {
+                on_dismiss: move |_| phase.set(DeployPhase::Idle),
+                if zh { "关闭通知" } else { "Dismiss" }
               }
             }
-          },
+          }
         }
       }
     }

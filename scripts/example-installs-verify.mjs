@@ -15,6 +15,7 @@ const runWeb = selected.delete("--run");
 const customize = selected.delete("--customize");
 const clipboard = selected.delete("--clipboard") || runWeb;
 const sourceCopy = selected.delete("--copy");
+const narrowActions = ["dialog_scrollable", "drawer_actions", "textarea_form", "sonner_async", "sonner_variants"];
 if (customize && (!runWeb || [...selected].some((name) => !["dialog_form", "data_table_users"].includes(name)))) {
   throw new Error("--customize requires --run with the Dialog form or Data Table users");
 }
@@ -76,7 +77,10 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = ["chart_bar", "dialog_form", "footer_newsletter", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
+          const touch = narrowActions.includes(module) || [
+            "chart_bar", "dialog_form", "footer_newsletter", "skeleton_card", "stat_actions",
+            "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
+          ].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "empty", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
             "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toolbar", "tree",
@@ -237,6 +241,16 @@ async function runApp(cwd, module, features, recipe) {
         const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
+    } else if (narrowActions.includes(module)) {
+      const { checkNarrowAction } = await import("./browser-check-support.mjs");
+      const root = page.locator("#main");
+      await expect(root.locator("button").first()).toHaveCSS("min-height", "48px");
+      await page.setViewportSize({ width: 320, height: 560 });
+      await root.evaluate((el) => {
+        el.style.width = "206px";
+        document.documentElement.style.fontSize = "200%";
+      });
+      await checkNarrowAction(root, module, "zh");
     } else if (module === "dialog_form") {
       const trigger = page.getByRole("button", { name: "重命名项目" });
       await expect(trigger).toHaveCSS("min-height", "48px");

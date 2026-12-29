@@ -29,23 +29,23 @@ pub fn DrawerActionsDemo(#[props(default)] zh: bool) -> Element {
     div { class: "flex flex-wrap items-center gap-3",
       Drawer { open: open(), on_open_change: move |next| open.set(next),
         DrawerTrigger {
-          class: button_class(ButtonVariant::Outline, ButtonSize::Sm, use_density(), ""),
+          class: button_class(ButtonVariant::Outline, ButtonSize::Sm, use_density(), "h-auto py-[calc(0.375rem-1px)] wrap-anywhere"),
           if zh { "打开操作列表" } else { "Open action sheet" }
         }
         DrawerOverlay {}
-        DrawerContent {
+        DrawerContent { class: "max-h-[85dvh] auto-rows-max grid-cols-1 overflow-y-auto overscroll-contain p-[min(5%,1.5rem)] wrap-anywhere",
           DrawerHeader {
             DrawerTitle { if zh { "项目操作" } else { "Project actions" } }
             DrawerDescription {
               if zh { "此示例只记录你选择的操作。" } else { "This example only records your choice." }
             }
           }
-          div { class: "mx-auto grid w-full max-w-md gap-2",
+          div { class: "mx-auto grid w-full max-w-md grid-cols-1 gap-2",
             for (index, (title, hint)) in actions.into_iter().enumerate() {
               Button {
                 key: "{index}",
                 variant: ButtonVariant::Outline,
-                class: "h-auto justify-between px-4 py-3 text-left",
+                class: "h-auto justify-start px-[min(5%,1rem)] py-3 text-start",
                 onclick: move |_| {
                   last_action.set(Some(index));
                   open.set(false);
@@ -57,8 +57,11 @@ pub fn DrawerActionsDemo(#[props(default)] zh: bool) -> Element {
               }
             }
           }
-          DrawerFooter {
-            DrawerClose { if zh { "取消" } else { "Cancel" } }
+          DrawerFooter { class: "mx-auto w-full max-w-md",
+            DrawerClose {
+              class: button_class(ButtonVariant::Ghost, ButtonSize::Md, use_density(), "static opacity-100"),
+              if zh { "取消" } else { "Cancel" }
+            }
           }
         }
       }

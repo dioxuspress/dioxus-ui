@@ -71,6 +71,80 @@ export async function checkButtonGroupEdges(group) {
   }
 }
 
+// A page can fit while a multi-line label crosses the button border.
+export function buttonLabelOverflow(root) {
+  const problems = [];
+  for (const button of root.querySelectorAll("button")) {
+    if (!button.offsetWidth) continue;
+    const box = button.getBoundingClientRect();
+    const range = new Range();
+    const nodes = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    while (nodes.nextNode()) {
+      const node = nodes.currentNode;
+      if (!node.textContent.trim() || node.parentElement.closest("svg")) continue;
+      const parent = node.parentElement;
+      if (parent.clientWidth === 1 && getComputedStyle(parent).overflow === "hidden") continue;
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some((line) =>
+        line.left < box.left - 1 || line.right > box.right + 1 ||
+        line.top < box.top - 1 || line.bottom > box.bottom + 1)) problems.push(node.textContent);
+    }
+  }
+  return problems;
+}
+
+export async function checkNarrowAction(root, module, lang) {
+  const zh = lang === "zh";
+  const button = (en, cn) => root.getByRole("button", { name: zh ? cn : en, exact: true });
+  expect(await root.evaluate(buttonLabelOverflow), module).toEqual([]);
+  if (module === "textarea_form") {
+    await button("Preset 1", "示例 1").press("Enter");
+    await button("Submit feedback", "提交反馈").press("Enter");
+    await expect(root.getByRole("status")).toContainText(zh ? "已提交" : "Sent");
+  } else if (module === "dialog_scrollable" || module === "drawer_actions") {
+    const trigger = root.getByRole("button").first();
+    await trigger.press("Enter");
+    const panel = root.getByRole("dialog");
+    await expect(panel).toBeInViewport({ ratio: 0.99 });
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    expect(await panel.evaluate(buttonLabelOverflow)).toEqual([]);
+    // WebKit on macOS skips buttons on plain Tab, even in a native form.
+    const page = root.page();
+    const webkit = page.context().browser()?.browserType().name() === "webkit";
+    const tab = webkit && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+    const stops = panel.locator('button, [tabindex="0"]');
+    for (const [index, stop] of (await stops.all()).entries()) {
+      if (index) await page.keyboard.press(tab);
+      await expect(stop).toBeFocused();
+      await expect(stop).toBeInViewport({ ratio: 0.99 });
+    }
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  } else {
+    const toast = root.getByRole("status");
+    const check = async (variant) => {
+      await expect(toast).toHaveAttribute("data-variant", variant);
+      expect(await toast.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      expect(await toast.evaluate(buttonLabelOverflow)).toEqual([]);
+    };
+    if (module === "sonner_async") {
+      await button("Start deploy", "开始部署").press("Enter");
+      await check("loading");
+      await button("Simulate failure", "模拟失败").press("Enter");
+      await check("error");
+      await button("Retry", "重试").press("Enter");
+      await check("loading");
+      await button("Mark succeeded", "标记成功").press("Enter");
+      await check("success");
+    } else {
+      await button("Warning", "警告").press("Enter");
+      await check("warning");
+    }
+    await button("Dismiss", "关闭通知").press("Enter");
+    await expect(toast).toHaveCount(0);
+  }
+}
+
 // A fixed-height action can lose several lines while the page still fits.
 export function emptyOverflow(root) {
   const problems = [];

@@ -29,6 +29,18 @@
 
 Sonner 与 Toast 共用同一套倒计时脚本；目前仅 Web 渲染器纳入了 `npm run verify:runtime-interactions` 自动化验证。
 
+## 窄屏通知
+
+开发版的 `SonnerContent` 会折行显示长标识符。空间不足时，按钮会移到消息下方。
+多条通知超出屏幕高度时，可在通知区域内滚动。多个按钮可以放在带
+`class: "flex flex-wrap gap-1"` 的 `div` 中。通知容器已使用弹性布局。
+自定义了网格列的项目请给 `SonnerToast` 补上 `grid`。已复制源码的项目请更新
+`sonner.rs` 并重新构建 Tailwind。
+
+在 0.11.0 中，可给 `SonnerToast` 传入 `class: "grid-cols-1 wrap-anywhere shrink-0"`
+切换到单列布局，给 `SonnerViewport` 传入 `class: "overflow-y-auto"`
+以便滚动查看多条通知。
+
 ## 无障碍说明
 
 `SonnerViewport` 是一个持久化的 `role="region"` 容器，默认标签为 `Notifications`（支持通过 `aria-label` 属性覆盖）且带有 `aria-live="polite"`。请仅挂载一次并在其内部追加通知，以便辅助技术能够播报已跟踪区域内新增的内容。

@@ -1104,6 +1104,26 @@ overrides and the raised finish before changing shared sizing.
 Check the open panels and keyboard interaction as well as the
 initial previews. Keep the app's minimum touch target.
 
+### M295 results
+
+[RFC 0150](rfcs/0150-button-label-reflow.md) covers five long
+actions in Dialog, Drawer, Sonner and Textarea. Both browsers
+went from 35 overhangs to zero across 1,296 button instances.
+Applications keep their existing Button sizes and overrides.
+The two overlay examples scroll on short screens. Sonner stacks
+can scroll and the message and actions can wrap independently.
+Both notification examples have English and Chinese versions.
+
+### Next candidate for M296
+
+Repeat the [visible label survey](rfcs/0150-button-label-reflow.md#additional-label-survey)
+on both Sidebar examples. At 320 px with 200% text, the right
+panel starts beyond the edge of its clipped preview. Check the
+trigger, collapsed rail, active item and focus return at both
+edges. Verify off-canvas navigation, keyboard shortcuts, language
+changes and copies built with 0.11.0. Keep the icon-only alignment
+controls in Button Group as a passing control.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
