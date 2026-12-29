@@ -42,3 +42,22 @@ the second state. Inspect filter badges, status text, focus and
 Touch targets. Preserve the same spacing and wrapping when copying
 the examples into published 0.11.0 apps, including the query.
 Check both installation modes and repeat the preview survey.
+
+## Component results
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features empty --lib -- empty::`.
+The previous root failed the horizontal padding test. With
+`px-[min(6%,2rem)] py-8`, both tests pass. Explicit horizontal
+padding keeps the vertical space, `p-0` clears both and
+`wrap-normal` overrides the inherited `wrap-anywhere`.
+
+Clone the Search box into a plain block with the new root class,
+replace the title, description, content and actions with 110
+unbroken letters each and measure the text ranges. At 206, 320,
+720 and 1,200 px in Chrome and WebKit, the ranges fit between
+the two gutters at 100% and 200%. At 206 px each gutter takes
+12.36 px, leaving 179 px for text. At 1,200 px each takes 2 rem.
+
+Run `npm run verify:example-installs -- --copy empty` for the
+isolated native and Wasm copy. The template grew from 3,066 to
+3,099 bytes. It still needs only the shared class helpers.

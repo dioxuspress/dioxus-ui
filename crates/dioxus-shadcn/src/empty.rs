@@ -4,7 +4,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
-const EMPTY_BASE_CLASS: &str = "flex min-h-40 flex-col items-center justify-center gap-6 rounded-md border border-dashed border-border p-8 text-center";
+const EMPTY_BASE_CLASS: &str = "flex min-h-40 flex-col items-center justify-center gap-6 rounded-md border border-dashed border-border px-[min(6%,2rem)] py-8 text-center wrap-anywhere";
 const EMPTY_HEADER_BASE_CLASS: &str = "flex flex-col items-center gap-2";
 const EMPTY_TITLE_BASE_CLASS: &str = "text-lg font-semibold text-foreground";
 const EMPTY_DESCRIPTION_BASE_CLASS: &str = "max-w-sm text-sm text-muted-foreground";
@@ -118,14 +118,18 @@ mod tests {
   use super::*;
 
   #[test]
-  fn empty_class_appends_user_class() {
-    let actual = empty_class("min-h-64");
+  fn empty_spacing_and_wrapping_follow_the_container_unless_overridden() {
+    let base = empty_class("");
+    assert!(base.contains("px-[min(6%,2rem)]"), "{base}");
+    assert!(base.contains("py-8") && base.contains("wrap-anywhere"));
 
-    assert_eq!(
-      actual,
-      "flex flex-col items-center justify-center gap-6 rounded-md border border-dashed border-border p-8 text-center min-h-64"
+    let custom = empty_class("min-h-64 px-4 wrap-normal");
+    assert!(custom.contains("py-8") && custom.ends_with("min-h-64 px-4 wrap-normal"));
+    assert!(
+      !custom.contains("min-h-40") && !custom.contains("px-[") && !custom.contains("wrap-anywhere")
     );
-    assert!(actual.ends_with("min-h-64"));
+    let all = empty_class("p-0");
+    assert!(!all.contains("px-") && !all.contains("py-"));
   }
 
   #[test]

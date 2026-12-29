@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Empty scales its horizontal padding down in narrow containers and
+  wraps long identifiers. The output of `empty_class` changes. Refresh
+  `empty.rs` in existing copies and rebuild Tailwind.
 - Carousel leaves composing keys to the IME. On the Web, horizontal
   slides and arrow keys follow the inherited HTML direction. Indicators
   and keyboard focus stay visible in forced colors. Refresh `carousel.rs`

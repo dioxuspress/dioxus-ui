@@ -2293,6 +2293,9 @@
   .px-\[min\(5cqi\,1rem\)\] {
     padding-inline: min(5cqi, 1rem);
   }
+  .px-\[min\(6\%\,2rem\)\] {
+    padding-inline: min(6%, 2rem);
+  }
   .py-0 {
     padding-block: 0px;
   }

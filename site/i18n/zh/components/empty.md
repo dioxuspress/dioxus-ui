@@ -8,6 +8,13 @@
 - `EmptyActions`
 - 各组成部分的样式类辅助函数
 
+## 窄容器
+
+开发版上下各留 2 rem，左右各留容器宽度的 6%，最多 2 rem。长单词放不下时
+可以在词内换行。在 0.11.0 中给 `Empty` 传入
+`class: "px-[min(6%,2rem)] wrap-anywhere"` 即可使用相同布局。
+可用 `px-4` 固定水平内边距，或用 `wrap-normal` 恢复常规断词规则。
+
 ## 无障碍说明
 
 - Empty 不会隐式添加 `alert` 或 `status` 语义。

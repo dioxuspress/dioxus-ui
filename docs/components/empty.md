@@ -32,6 +32,15 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["empty
 - `EmptyActions`
 - class helpers for every part
 
+## Narrow containers
+
+The development version keeps 2 rem above and below the content.
+Each side uses 6% of the container width up to 2 rem. Long words
+wrap when necessary. On 0.11.0, pass
+`class: "px-[min(6%,2rem)] wrap-anywhere"` to `Empty` for the same
+layout. Use `px-4` for fixed horizontal padding or `wrap-normal`
+to keep normal word breaks.
+
 ## Accessibility Notes
 
 - Empty does not add implicit `alert` or `status` semantics.
