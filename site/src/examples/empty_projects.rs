@@ -6,7 +6,7 @@ pub fn EmptyProjectsDemo(#[props(default)] zh: bool) -> Element {
   let mut created = use_signal(|| false);
 
   rsx! {
-    Empty {
+    Empty { class: "px-[min(6%,2rem)] wrap-anywhere",
       EmptyHeader {
         EmptyTitle {
           if created() { "Atlas" } else if zh { "暂无项目" } else { "No projects yet" }
@@ -26,6 +26,7 @@ pub fn EmptyProjectsDemo(#[props(default)] zh: bool) -> Element {
       EmptyActions {
         Button {
           r#type: "button",
+          class: "h-auto py-2.5",
           onclick: move |_| created.toggle(),
           if created() {
             if zh { "重置示例" } else { "Reset example" }

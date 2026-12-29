@@ -9,6 +9,7 @@ import {
   accessibilityViolations,
   checkButtonGroupEdges,
   checkEarlyDialogClose,
+  emptyOverflow,
   focusEarlyDialogAction,
   hitGrid,
   launchBrowser,
@@ -2061,6 +2062,7 @@ async function checkSearch(browser) {
   await checkCountdownAndCollapsible(page);
   await checkMegamenu(page);
   await checkCarouselReflow(page);
+  await checkEmptyLanguage(page);
   await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);
   await checkNavigationAndProgress(page);
@@ -2692,17 +2694,33 @@ async function checkEmptyLanguage(page) {
   const search = preview("empty_search");
   const permission = preview("empty_permission");
   const button = (view, name) => view.getByRole("button", { name, exact: true });
+  const checkLayout = async () => {
+    for (const size of ["100%", "200%"]) {
+      await page.evaluate((value) => document.documentElement.style.fontSize = value, size);
+      for (const view of [projects, search, permission]) {
+        assert.deepEqual(await view.evaluate(emptyOverflow), [], `Empty at ${size}`);
+      }
+    }
+  };
+  await checkLayout();
   await button(projects, "Create project").press("Enter");
   await expect(projects.getByRole("status")).toContainText("Atlas");
   await button(search, "Clear filters").press("Enter");
   await expect(search.getByRole("status")).toHaveText("You can browse all components again.");
   await expect(search.getByText("Tag: forms")).toHaveCount(0);
+  await expect(search.getByText("All tags")).toBeVisible();
+  await expect(search.getByText("All statuses")).toBeVisible();
   await button(permission, "Request access").press("Enter");
   await expect(button(permission, "Cancel request")).toBeFocused();
+  await checkLayout();
   await toggle.click();
   await expect(projects.getByRole("status")).toContainText("已创建示例项目 Atlas");
+  await expect(search.getByRole("heading")).toHaveText("筛选已清除");
+  await expect(search.getByText("标签：全部")).toBeVisible();
+  await expect(search.getByText("状态：全部")).toBeVisible();
   await expect(search.getByRole("status")).toHaveText("可以重新浏览全部组件了。");
   await expect(permission.getByRole("status")).toContainText("已申请访问权限");
+  await checkLayout();
   for (const [view, reset, action] of [
     [projects, "重置示例", "创建项目"],
     [search, "恢复示例查询", "清除筛选"],
@@ -2710,15 +2728,39 @@ async function checkEmptyLanguage(page) {
   ]) {
     await button(view, reset).press("Enter");
     await expect(button(view, action)).toBeFocused();
-    assert.ok(await view.evaluate((node) => node.scrollWidth <= node.clientWidth));
   }
   await expect(search.getByText("标签：表单")).toBeVisible();
   await expect(search.getByText("状态：测试版")).toBeVisible();
   await expect(search.getByRole("status")).toContainText("date-range-v3");
+  await checkLayout();
+  const targets = article.locator("[data-site-density-controls] button:last-child");
+  await expect(targets).toHaveCount(3);
+  for (const touch of await targets.all()) {
+    await touch.click();
+    await expect(touch).toHaveAttribute("aria-pressed", "true");
+  }
+  for (const view of [projects, search, permission]) {
+    const action = view.getByRole("button");
+    const initial = await action.innerText();
+    for (let i = 0; i < 2; i++) {
+      assert.deepEqual((await action.evaluate(hitGrid)).misses, []);
+      await action.tap();
+      if (i === 0) await expect(action).not.toHaveText(initial);
+      else await expect(action).toHaveText(initial);
+      // Check before hitGrid scrolls again. The sticky header can cover a
+      // still-focused button when the filters above it disappear.
+      assert.ok(await action.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      }), `${initial} moved out of reach`);
+      assert.deepEqual(await view.evaluate(emptyOverflow), []);
+    }
+  }
   await toggle.click();
   await expect(projects.getByText("No projects yet")).toBeVisible();
-  await expect(search.getByText("No matching components")).toBeVisible();
+  await expect(search.getByText("No matches", { exact: true })).toBeVisible();
   await expect(button(permission, "Request access")).toBeEnabled();
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
   await page.setViewportSize(viewport);
 }
 
@@ -6168,7 +6210,7 @@ async function checkNavigation(page) {
             if (reference && reference.scrollWidth > reference.clientWidth + 1) {
               failures.push([path, "Reference at 200%", reference.scrollWidth, reference.clientWidth]);
             }
-            if (["accordion", "alert", "carousel", "checkbox", "collapsible", "countdown", "data-table", "input", "label", "megamenu", "radio-group", "slider", "stack"].includes(slug)) {
+            if (["accordion", "alert", "carousel", "checkbox", "collapsible", "countdown", "data-table", "empty", "input", "label", "megamenu", "radio-group", "slider", "stack"].includes(slug)) {
               for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
                 if (preview.scrollWidth > preview.clientWidth + 1) {
                   failures.push([path, preview.closest("[data-example-module]").dataset.exampleModule,
@@ -6231,7 +6273,6 @@ async function run() {
       await checkPanelLanguage(navigation);
       await checkDataTableLanguage(navigation);
       await checkTableLanguage(navigation);
-      await checkEmptyLanguage(navigation);
       await checkTextareaLanguage(navigation);
       await checkInputLanguage(navigation);
       await checkFieldLanguage(navigation);

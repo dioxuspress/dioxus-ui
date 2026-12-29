@@ -8,7 +8,7 @@ pub fn EmptyPermissionDemo(#[props(default)] zh: bool) -> Element {
   let mut requested = use_signal(|| false);
 
   rsx! {
-    Empty {
+    Empty { class: "px-[min(6%,2rem)] wrap-anywhere",
       EmptyHeader {
         div { class: "flex h-12 w-12 items-center justify-center rounded-full bg-muted text-foreground",
           svg {
@@ -40,6 +40,7 @@ pub fn EmptyPermissionDemo(#[props(default)] zh: bool) -> Element {
         Button {
           r#type: "button",
           size: ButtonSize::Sm,
+          class: "h-auto py-1.5",
           variant: if requested() { ButtonVariant::Outline } else { ButtonVariant::Primary },
           onclick: move |_| requested.toggle(),
           if requested() {

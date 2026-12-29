@@ -78,7 +78,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "item", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "empty", "item", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
             "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
@@ -187,7 +187,7 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, focusEarlyDialogAction, hitGrid, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -1130,6 +1130,21 @@ async function runApp(cwd, module, features, recipe) {
       await expect(input).toHaveValue("2029-02-28 18:07");
       await page.getByRole("listbox", { name: "秒", exact: true }).press("ArrowDown");
       await expect(page.getByRole("status").last()).toHaveText("时间：09:15:01");
+    } else if (module.startsWith("empty_")) {
+      const action = page.getByRole("button");
+      await expect(action).toHaveCSS("min-height", "48px");
+      const main = page.locator("#main");
+      await main.evaluate((el) => el.style.width = "206px");
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      const status = page.getByRole("status");
+      const before = await status.innerText();
+      assert.deepEqual(await main.evaluate(emptyOverflow), []);
+      await action.press("Enter");
+      await expect(status).not.toHaveText(before);
+      await expect(action).toBeFocused();
+      assert.deepEqual(await main.evaluate(emptyOverflow), []);
+      await action.press("Space");
+      await expect(status).toHaveText(before);
     } else if (module === "carousel_basic" || module === "carousel_vertical") {
       await page.setViewportSize({ width: 320, height: 568 });
       const dots = page.locator("button[aria-current]");

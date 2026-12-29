@@ -71,6 +71,24 @@ export async function checkButtonGroupEdges(group) {
   }
 }
 
+// A fixed-height action can lose several lines while the page still fits.
+export function emptyOverflow(root) {
+  const problems = [];
+  if (root.scrollWidth > root.clientWidth) problems.push("preview width");
+  const frame = root.getBoundingClientRect();
+  for (const node of root.querySelectorAll("h3, p, button, span")) {
+    if (node.tagName === "SPAN" && getComputedStyle(node).display === "inline") continue;
+    const box = node.getBoundingClientRect();
+    const text = new Range();
+    text.selectNodeContents(node);
+    const lines = [...text.getClientRects()];
+    if (!lines.length || lines.some((r) =>
+      r.left < Math.max(frame.left, box.left) - 1 || r.right > Math.min(frame.right, box.right) + 1 ||
+      r.top < box.top - 1 || r.bottom > box.bottom + 1)) problems.push(node.innerText);
+  }
+  return problems;
+}
+
 // Check the area a user can actually reach, including rounded or clipped edges.
 export function hitGrid(control) {
   control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });

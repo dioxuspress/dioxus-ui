@@ -18,6 +18,10 @@
 Secondary 和 Destructive 保留下划线，将背景类分别换成 `hover:bg-secondary` 和
 `hover:bg-destructive`。Soft 使用 `class: "hover:bg-primary/12"`。
 
+需要多行文案时，给 `Sm` 传入 `class: "h-auto py-1.5 wrap-anywhere"`，
+给 `Md` 传入 `class: "h-auto py-2.5 wrap-anywhere"`。按钮随文字增高，
+同时保留触控模式的最小高度。可在 [Empty 页面](empty.md) 试用清除和恢复筛选的操作。
+
 ## 事件处理
 
 ```rust

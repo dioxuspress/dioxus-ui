@@ -38,6 +38,11 @@ On 0.11.0, pass `class: "hover:bg-primary hover:underline"` to Primary.
 Use `hover:bg-secondary` or `hover:bg-destructive` with the same underline
 for the other fills. For Soft use `class: "hover:bg-primary/12"`.
 
+For a label that can wrap, try `class: "h-auto py-1.5 wrap-anywhere"`
+on `Sm` or `class: "h-auto py-2.5 wrap-anywhere"` on `Md`. This keeps
+the Touch minimum and lets text set the height. See the
+[Empty actions](empty.md).
+
 ## Events
 
 ```rust

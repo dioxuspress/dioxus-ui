@@ -994,6 +994,48 @@ shared sizing. Check the filter badges, keyboard activation and
 Touch in both install modes before repeating the
 [survey](rfcs/0145-carousel-reflow.md#preview-survey).
 
+### M291 results
+
+[RFC 0146](rfcs/0146-empty-reflow.md) covers the narrow Empty
+layout, reversible actions and per-example installation costs.
+The [survey](rfcs/0146-empty-reflow.md#preview-survey) now checks
+button labels separately from preview width.
+
+### Next candidate for M292
+
+Start with Navbar and Footer. Open `/components/navbar` at
+320 × 760 with 100% root text in Chrome 159 and WebKit 26.5.
+The first preview reports a matching client and scroll width
+of 262 px. Compare each link and button rectangle to the preview
+before focusing anything. The Docs link ends 50 px beyond it,
+and Sign in ends 121 px beyond it. The wrapper clips the row.
+At 200%, Sign in ends 527 px beyond the preview. Repeat on the
+surface example and the search field. Check both input text and
+focus after switching languages.
+
+Open `/components/footer` with the same settings. At 200% the
+columns, centered links and newsletter extend past their frames.
+In both components check all six examples at 320 and 1366 px,
+including keyboard access, working actions and the copied apps.
+Visit the local destinations in the optimized Pages build.
+`/components`, `/themes`, `/docs` and `/icons` returned 404 in
+both browsers. The getting started and theming guides, blocks
+and actual component routes returned 200.
+
+In each language, seven of the 25 same-origin links in the
+102 pages' initial previews point to those four missing paths.
+Scan `[data-site-example-preview] a[href]` in the built site.
+Also check `[data-site-reference] a[href]`. The English Date
+Picker reference links to `/components/calendar#keyboard-behavior`.
+The target page exists but the site assigns `id="keyboard"`.
+Check the fragment after mounting and the Markdown destination
+separately.
+
+Follow with the [remaining preview and action checks](rfcs/0146-empty-reflow.md#preview-survey).
+Include the Message and Bubble layout with bilingual content
+and long words. The current sample still says 67 routes.
+Use a stable conversation independent of the catalog size.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

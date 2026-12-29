@@ -41,6 +41,11 @@ wrap when necessary. On 0.11.0, pass
 layout. Use `px-4` for fixed horizontal padding or `wrap-normal`
 to keep normal word breaks.
 
+For a small action with a long label, use `class: "h-auto py-1.5"`
+on `Button`. Use `py-2.5` for medium buttons. The label can then
+grow to several lines while Touch keeps its minimum height. Let the
+query wrap too, especially when showing the active filters.
+
 ## Accessibility Notes
 
 - Empty does not add implicit `alert` or `status` semantics.
