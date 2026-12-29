@@ -1146,6 +1146,10 @@ access to the last item. Exercise the sign-in fields, localized
 actions and both installation paths. Keep Carousel's hidden
 slides as a passing control.
 
+See [RFC 0152](rfcs/0152-hero-dock-preview-reflow.md) for the
+layout experiments and [M297](../TODOs.md#m297-hero-and-dock-preview-reflow)
+for the two example changes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

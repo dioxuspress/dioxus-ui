@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M296).
-- Next: No active tasks remain in M296. See the
-  [M297 candidate](docs/roadmap.md#next-candidate-for-m297).
+- Active plan: 0 of 2 tasks complete (M297).
+- Next: M297.1
+- Previous plan: 3 of 3 tasks complete (M296).
 - Previous plan: 3 of 3 tasks complete (M295).
 - Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
@@ -83,6 +83,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M297 Hero and Dock preview reflow
+
+Follow [RFC 0152](docs/rfcs/0152-hero-dock-preview-reflow.md) from
+`9eee64ad` and the [completion criteria](#completion-criteria).
+
+- TODO M297.1 Fit the phone Dock and keep the selected destination across languages.
+  - Verify visible labels, keyboard and touch access, current page and both installs.
+- TODO M297.2 Reflow the three Hero examples and localize navigation and sign-in.
+  - Verify text and control bounds, links, form behavior, Pages and both installs.
 
 ### M296 Sidebar preview reflow
 
