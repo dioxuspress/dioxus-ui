@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M291).
-- Next: M291.1
+- Active plan: 1 of 2 tasks complete (M291).
+- Next: M291.2
 - Previous plan: 2 of 2 tasks complete (M290).
 - Previous plan: 2 of 2 tasks complete (M289).
 - Previous plan: 2 of 2 tasks complete (M288).
@@ -83,8 +83,12 @@
 Follow [RFC 0146](docs/rfcs/0146-empty-reflow.md) from
 `27238f69` and the [completion criteria](#completion-criteria).
 
-- TODO M291.1 Fit Empty to narrow hosts and wrap long identifiers.
+- DONE M291.1 Fit Empty to narrow hosts and wrap long identifiers.
   - Check class overrides, isolated installs, source parity and wide layouts.
+  - DONE (`b3e3568c`). All 747 workspace tests, template parity,
+    isolated copy, generated fixture, `npm run verify`, class merge,
+    scoped CSS, strict CSP, motion and hydration passed. RFC 0146
+    records the two browsers and four widths.
 - TODO M291.2 Keep bilingual Empty actions and filters readable at 200% text.
   - Check both states, language switches, keyboard focus, Touch, both installs and preview widths.
 
