@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M297).
-- Next: No active tasks remain in M297. See the
-  [M298 candidate](docs/roadmap.md#next-candidate-for-m298).
+- Active plan: 0 of 2 tasks complete (M298).
+- Next: M298.1
+- Previous plan: 2 of 2 tasks complete (M297).
 - Previous plan: 3 of 3 tasks complete (M296).
 - Previous plan: 3 of 3 tasks complete (M295).
 - Previous plan: 2 of 2 tasks complete (M294).
@@ -84,6 +84,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M298 Attachment preview reflow and focus
+
+Follow [RFC 0153](docs/rfcs/0153-attachment-preview-reflow.md) from
+`3969c4df` and the [completion criteria](#completion-criteria).
+
+- TODO M298.1 Show full names and localized details in the Attachment gallery.
+  - Check both sizes and card layouts at narrow and wide widths in both installs.
+- TODO M298.2 Keep upload actions visible and move focus on removal and restore.
+  - Check localized status, remaining files, keyboard and touch, Pages and both installs.
 
 ### M297 Hero and Dock preview reflow
 

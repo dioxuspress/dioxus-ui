@@ -1170,6 +1170,10 @@ touch access and both installation paths. Distinguish intentional
 scrolling from lost content using the
 [M297 survey](rfcs/0152-hero-dock-preview-reflow.md#follow-up-survey).
 
+[RFC 0153](rfcs/0153-attachment-preview-reflow.md) records the
+layout experiment and [M298](../TODOs.md#m298-attachment-preview-reflow-and-focus)
+tracks both examples.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

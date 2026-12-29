@@ -191,6 +191,7 @@ Read in this order:
 184. [RFC 0150: Button label reflow](rfcs/0150-button-label-reflow.md)
 185. [RFC 0151: Sidebar preview reflow](rfcs/0151-sidebar-preview-reflow.md)
 186. [RFC 0152: Hero and Dock preview reflow](rfcs/0152-hero-dock-preview-reflow.md)
+187. [RFC 0153: Attachment preview reflow and focus](rfcs/0153-attachment-preview-reflow.md)
 176. [TODO Plan](../TODOs.md)
 
 ## Project Principles
