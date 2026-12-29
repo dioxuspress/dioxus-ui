@@ -187,7 +187,7 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, navigationOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -1130,6 +1130,15 @@ async function runApp(cwd, module, features, recipe) {
       await expect(input).toHaveValue("2029-02-28 18:07");
       await page.getByRole("listbox", { name: "秒", exact: true }).press("ArrowDown");
       await expect(page.getByRole("status").last()).toHaveText("时间：09:15:01");
+    } else if (module === "message_thread" || module.startsWith("bubble_")) {
+      const main = page.locator("#main");
+      await expect(main.locator('[lang="zh"]')).toHaveCount(1);
+      await expect(main).toContainText(module === "message_thread" ? "已读" :
+        module === "bubble_chat" ? "发送失败" : "小林已置顶");
+      await expect(main.locator("[data-variant] > [data-variant]").first()).toHaveCSS("overflow-wrap", "anywhere");
+      await main.evaluate((el) => el.style.width = "206px");
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      assert.deepEqual(await main.evaluate(messageOverflow), []);
     } else if (module.startsWith("navbar_") || module.startsWith("footer_")) {
       const main = page.locator("#main");
       if (module.startsWith("navbar_")) await expect(main.locator("header").first()).toHaveCSS("flex-wrap", "wrap");

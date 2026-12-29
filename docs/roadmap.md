@@ -1060,6 +1060,28 @@ surface. Check both installation modes and the preview survey.
 Then revisit Mockup, Radial Progress, Typography and the remaining
 multi-line buttons.
 
+### M293 results
+
+[RFC 0148](rfcs/0148-message-reflow.md) covers avatar alignment,
+line wrapping in standalone bubbles and the bilingual poster
+review examples. The thread uses two features. Apps can still
+use `message` alone for a custom surface or `bubble` for reactions.
+
+### Next candidate for M294
+
+Repeat the [preview survey](rfcs/0148-message-reflow.md#preview-survey).
+Start with the Mockup phone notch and the clipped text inside
+the browser and window. Keep long terminal lines reachable.
+Check the large Radial Progress ring and its two controls
+separately. Test Typography inline code in WebKit as well as
+Chrome. Keep ordinary inline code on the same line as its
+surrounding text when space allows. Retest the four examples
+in both languages and installation modes.
+
+Track the remaining multi-line actions separately. Measure
+text bounds inside the buttons in Dialog, Drawer, File Input,
+Sonner and Textarea before changing shared Button sizing.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

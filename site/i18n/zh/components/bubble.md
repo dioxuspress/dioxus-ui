@@ -16,8 +16,11 @@
 分别放在 `BubbleReactions` 的子元素里。`side` 控制回应显示在正文上方
 还是下方。编写标记时仍需保证朗读顺序合理。
 
-当前源码中的长标识符会在气泡内折行，多条回应放不下时会另起一行。
-使用 0.11.0 时，给 `BubbleContent` 加上 `wrap-anywhere`，
+当前源码按正文和回应中较宽的一项确定气泡宽度。需要让回应相对整行对齐时，
+给 `Bubble` 加上 `w-full`。长标识符会在气泡内折行，多条回应放不下时会另起一行。
+
+使用 0.11.0 时，给 `Bubble` 加上 `w-fit`，末端对齐时再加上 `ms-auto`。
+给 `BubbleContent` 加上 `wrap-anywhere`，
 给 `BubbleReactions` 加上 `flex-wrap wrap-anywhere`。
 已复制源码的项目可更新 `bubble.rs` 并重新构建 Tailwind。
 

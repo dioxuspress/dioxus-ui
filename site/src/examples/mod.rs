@@ -270,10 +270,10 @@ examples! {
   toast_variants => ToastVariantsDemo, "toast", "Severity and placement", ["button"];
   attachment_states => AttachmentStatesDemo, "attachment", "Upload states";
   attachment_gallery => AttachmentGalleryDemo, "attachment", "Sizes and vertical cards";
-  bubble_chat => BubbleChatDemo, "bubble", "Variants";
-  bubble_reactions => BubbleReactionsDemo, "bubble", "Variants and reactions";
+  bubble_chat => BubbleChatDemo(zh), "bubble", "Variants";
+  bubble_reactions => BubbleReactionsDemo(zh), "bubble", "Variants and reactions";
   marker_variants => MarkerVariantsDemo, "marker", "Variants";
-  message_thread => MessageThreadDemo, "message", "Thread", ["bubble"];
+  message_thread => MessageThreadDemo(zh), "message", "Thread", ["bubble"];
   message_scroller_chat => MessageScrollerChatDemo, "message-scroller", "Follow new messages", ["button"];
   filter_pills => FilterPillsDemo, "filter", "Filter pills";
   link_variants => LinkVariantsDemo, "link", "Link variants";

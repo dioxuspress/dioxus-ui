@@ -14,6 +14,7 @@ import {
   hitGrid,
   launchBrowser,
   lowContrastText,
+  messageOverflow,
   navigationOverflow,
   serveDioxusWebWithStrictCsp,
   serveSitePages,
@@ -2064,6 +2065,7 @@ async function checkSearch(browser) {
   await checkMegamenu(page);
   await checkCarouselReflow(page);
   await checkEmptyLanguage(page);
+  await checkMessageReflow(page);
   await checkNavbarAndFooter(page);
   await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);
@@ -2685,6 +2687,39 @@ async function checkTableLanguage(page) {
   await expect(members.getByRole("status")).toHaveText("Selected member: Margaret Hamilton");
   await page.setViewportSize(viewport);
   await expect(members.getByRole("cell", { name: "Compiler Lead", exact: true })).toBeVisible();
+}
+
+async function checkMessageReflow(page) {
+  for (const slug of ["message", "bubble"]) {
+    const article = await visit(page, `/components/${slug}?lang=en`);
+    const previews = article.locator("[data-site-example-preview]");
+    const toggle = page.locator("[data-site-lang-toggle]");
+    for (const lang of ["en", "zh"]) {
+      const zh = lang === "zh";
+      if (zh) await toggle.click();
+      await expect(previews.locator(`[lang="${lang}"]`)).toHaveCount(slug === "message" ? 1 : 2);
+      if (slug === "message") {
+        await expect(previews.locator("time")).toHaveText(["10:02", "10:04"]);
+        await expect(previews).toContainText(zh ? "已读" : "Read");
+      } else {
+        await expect(previews.first()).toContainText(zh ? "发送失败" : "Not sent");
+        await expect(previews.last().locator('[data-side="top"]')).toHaveText(zh ? "小林已置顶" : "Pinned by Lin");
+        await expect(previews.last().locator('[data-side="bottom"]')).toHaveCount(2);
+      }
+      for (const width of [1366, 320]) {
+        await page.setViewportSize({ width, height: 760 });
+        for (const size of ["100%", "200%"]) {
+          await page.evaluate((s) => document.documentElement.style.fontSize = s, size);
+          for (const view of await previews.all()) {
+            assert.deepEqual(await view.evaluate(messageOverflow), [], `${slug} ${lang} ${width} ${size}`);
+          }
+        }
+      }
+    }
+    await toggle.click();
+    await page.evaluate(() => document.documentElement.style.fontSize = "");
+  }
+  await page.setViewportSize(viewport);
 }
 
 async function checkNavbarAndFooter(page) {
@@ -6326,7 +6361,7 @@ async function checkNavigation(page) {
             if (reference && reference.scrollWidth > reference.clientWidth + 1) {
               failures.push([path, "Reference at 200%", reference.scrollWidth, reference.clientWidth]);
             }
-            if (["accordion", "alert", "carousel", "checkbox", "collapsible", "countdown", "data-table", "empty", "footer", "input", "label", "megamenu", "navbar", "radio-group", "slider", "stack"].includes(slug)) {
+            if (["accordion", "alert", "bubble", "carousel", "checkbox", "collapsible", "countdown", "data-table", "empty", "footer", "input", "label", "megamenu", "message", "navbar", "radio-group", "slider", "stack"].includes(slug)) {
               for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
                 if (preview.scrollWidth > preview.clientWidth + 1) {
                   failures.push([path, preview.closest("[data-example-module]").dataset.exampleModule,

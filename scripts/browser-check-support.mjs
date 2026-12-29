@@ -108,6 +108,63 @@ export function navigationOverflow(root) {
   return problems;
 }
 
+// Check inside the bubble too. A left-aligned word can escape its
+// background without widening the page, especially in RTL.
+export function messageOverflow(root) {
+  const problems = [];
+  const original = root.getAttribute("dir");
+  const body = "[data-align] > [data-align]:not([data-variant], [data-side])";
+  const labels = `[data-variant] > [data-variant], [data-side], ${body} > :not([data-variant])`;
+  for (const dir of ["ltr", "rtl"]) {
+    root.dir = dir;
+    for (const column of root.querySelectorAll(body)) {
+      if (!column.previousElementSibling) continue;
+      const row = column.parentElement;
+      const avatar = column.previousElementSibling.getBoundingClientRect();
+      const box = row.getBoundingClientRect();
+      const right = (row.dataset.align === "end") !== (dir === "rtl");
+      if (Math.abs(right ? box.right - avatar.right : box.left - avatar.left) > 1) {
+        problems.push(dir + " " + row.dataset.align + " avatar");
+      }
+    }
+    const frame = root.getBoundingClientRect();
+    if (root.scrollWidth > root.clientWidth) problems.push(dir + " preview width");
+    for (const el of root.querySelectorAll(labels)) {
+      const children = [...el.childNodes];
+      const check = () => {
+        const range = new Range();
+        range.selectNodeContents(el);
+        const box = el.getBoundingClientRect();
+        if (el.scrollWidth > el.clientWidth || [...range.getClientRects()].some((r) =>
+          r.left < Math.max(box.left, frame.left) - 1 || r.right > Math.min(box.right, frame.right) + 1)) {
+          problems.push(dir + " " + el.innerText);
+        }
+      };
+      check();
+      el.textContent = "x".repeat(72);
+      check();
+      el.replaceChildren(...children);
+      if (el.dataset.side) {
+        const surface = el.parentElement.querySelector("[data-variant]").getBoundingClientRect();
+        const reactions = el.getBoundingClientRect();
+        if (reactions.width <= surface.width) {
+          const anchor = (box) => {
+            if (el.dataset.align === "center") return (box.left + box.right) / 2;
+            return (el.dataset.align === "end") !== (dir === "rtl") ? box.right : box.left;
+          };
+          if (Math.abs(anchor(surface) - anchor(reactions)) > 1) problems.push(dir + " " + el.innerText);
+        }
+        if (el.dataset.side === "top" ? reactions.bottom > surface.top : reactions.top < surface.bottom) {
+          problems.push(dir + " " + el.dataset.side + " reactions");
+        }
+      }
+    }
+  }
+  if (original === null) root.removeAttribute("dir");
+  else root.dir = original;
+  return problems;
+}
+
 // Check the area a user can actually reach, including rounded or clipped edges.
 export function hitGrid(control) {
   control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });

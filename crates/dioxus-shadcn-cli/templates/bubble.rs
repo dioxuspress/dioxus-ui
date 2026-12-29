@@ -55,9 +55,9 @@ pub enum BubbleReactionAlign {
   End,
 }
 
-const BUBBLE_BASE_CLASS: &str = "group flex max-w-full flex-col gap-1";
+const BUBBLE_BASE_CLASS: &str = "group flex w-fit max-w-full flex-col gap-1";
 const BUBBLE_ALIGN_START_CLASS: &str = "items-start";
-const BUBBLE_ALIGN_END_CLASS: &str = "items-end";
+const BUBBLE_ALIGN_END_CLASS: &str = "items-end ms-auto";
 const BUBBLE_GROUP_BASE_CLASS: &str = "flex flex-col gap-2";
 const BUBBLE_CONTENT_BASE_CLASS: &str = "min-w-0 wrap-anywhere rounded-md px-3 py-2 text-sm leading-6";
 const BUBBLE_DEFAULT_CLASS: &str = "bg-primary text-primary-foreground";
