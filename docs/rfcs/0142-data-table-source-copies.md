@@ -119,3 +119,46 @@ Repeat the [earlier zoom sequence](0141-accordion-and-example-reflow.md#addition
 and inspect the elements past the viewport. The keyboard reference
 table extended into the margin. Allow breaks inside long words in
 component references and check their width separately at 200%.
+
+## Isolated results
+
+The focused command used to reject `data-table` as an unknown example.
+
+```bash
+npm run verify:example-installs -- --copy data-table dashboard files data_table_users data_table_states
+```
+
+It now checks five separate apps on native and Wasm, each with its
+own Cargo manifest and a doctor check. The same comparison of the
+previous and new copy sets includes both `src/blocks` and
+`src/components/ui` for each block.
+
+| Block | Previous files | New files | Previous Rust bytes | New Rust bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Dashboard | 26 | 21 | 280,869 | 232,531 |
+| Files | 29 | 25 | 270,067 | 239,232 |
+
+Both demo names passed `--run` in crate and copy modes. Users also
+passed `--copy --run --customize`. Run `--copy --run dashboard`
+for the independent Dashboard. The Files check covers compilation.
+The Web runner accepts Dashboard and Landing as block names.
+
+Using CLI and crate 0.11.0 with site clipboard content, all eight apps
+(two languages, two demos, two modes) ran under strict CSP in Chromium
+and WebKit. The optimized site suite passed 117 routes, 182 examples
+and 33 presets on seven pages. After the additional reflow changes,
+the guide and Data Table both measured 320 px in Chrome and WebKit.
+The 200% reference check passed in both languages after the zoom
+sequence in Chromium.
+
+## Web feature follow-up
+
+While checking the block runner, `--copy --run dashboard landing`
+passed Dashboard and stopped on two unsupported let chains in
+`avatar.rs`. The Wasm target alone does not activate the Dioxus
+`web!` macro body. Reproduce with `--features dioxus/web` on the
+edition 2021 fixture and in named source installs. Keep the normal
+Wasm build and exercise the enabled Web code as well. Replace the
+chain with early exits in the styled crate and template. Keep the
+hydration marker and source checks. Exercise failed images, recovery,
+the Landing screen and SSR hydration.

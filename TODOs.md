@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M287).
+- Active plan: 1 of 3 tasks complete (M287).
 - Next: M287.2
 - Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
@@ -87,6 +87,8 @@ Follow [RFC 0142](docs/rfcs/0142-data-table-source-copies.md) from
     separate Web and CSS sizes and narrow installation checks.
 - TODO M287.2 Verify selected component and block installs in isolation.
   - Check both targets, examples, published installs, scoped CSS and Pages.
+- TODO M287.3 Restore edition 2021 Web builds for Avatar and Landing.
+  - Exercise Dioxus Web in focused copies and the generated fixture, then check hydration.
 
 ### M286 Accordion and example reflow
 

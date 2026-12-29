@@ -231,6 +231,16 @@ and a Rust 2024 binary. These are edition checks with the workspace
 toolchain. Add `--clipboard` to the copy command for the bilingual
 Dialog and DataTable clipboard check, including the exact CLI arguments.
 
+For a focused source check, pass component or block slugs and demo
+module names together. Each builds in a separate package on the host
+and Wasm. The check then runs `dxui doctor` on each package. Use the
+local manifest for this check. The clipboard recipe also supports
+CLI 0.11.0 and can include extra dependencies.
+
+```bash
+npm run verify:example-installs -- --copy data-table dashboard files data_table_users data_table_states
+```
+
 Run `npm run verify:example-installs -- --run` and
 `npm run verify:example-installs -- --run --copy` to exercise the Dialog
 form and DataTable users in four fresh Web apps. Each uses the copied

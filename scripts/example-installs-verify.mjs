@@ -18,16 +18,19 @@ const sourceCopy = selected.delete("--copy");
 if (customize && (!runWeb || [...selected].some((name) => !["dialog_form", "data_table_users"].includes(name)))) {
   throw new Error("--customize requires --run with the Dialog form or Data Table users");
 }
-const screens = { dashboard: "DashboardBlock", landing: "LandingBlock" };
-const blocks = sourceCopy && runWeb
-  ? roots.filter(({ module, block }) => block && selected.has(module) && Object.hasOwn(screens, module))
-  : [];
 if (runWeb && !selected.size) {
   selected.add("dialog_form");
   selected.add("data_table_users");
 }
+const screens = { dashboard: "DashboardBlock", landing: "LandingBlock" };
+const standalone = roots.filter(({ module, block }) => {
+  if (!sourceCopy || (selected.size && !selected.has(module))) return false;
+  // Only runnable screens have a Web entry. Clipboard checks need a demo.
+  return runWeb ? block && Object.hasOwn(screens, module) : !clipboard;
+});
+const focusedCopy = sourceCopy && !clipboard && selected.size > 0;
 for (const name of selected) {
-  if (![...all, ...blocks].some((example) => example.module === name)) throw new Error(`Unknown example: ${name}`);
+  if (![...all, ...standalone].some((example) => example.module === name)) throw new Error(`Unknown example: ${name}`);
 }
 const examples = all.filter(({ module, slug }) =>
   selected.size ? selected.has(module) : !clipboard || ["dialog", "data-table"].includes(slug),
@@ -1219,7 +1222,6 @@ async function runApp(cwd, module, features, recipe) {
 
 const copied = clipboard && examples.length ? await copiedExamples() : null;
 const cli = (sourceCopy || runWeb) && buildCli();
-const standalone = sourceCopy && !clipboard && !selected.size ? roots : blocks;
 const mode = sourceCopy ? "copy" : "crate";
 const root = mkdtempSync(join(tmpdir(), "dxui-example-installs-"));
 const crate = join(process.cwd(), "crates/dioxus-shadcn");
@@ -1265,7 +1267,7 @@ ${runWeb ? recipe.web : ""}
     const checkDemo = demo ? `\nconst _: fn() -> dioxus::prelude::Element = ${render};\n` : "";
     writeFileSync(join(cwd, "src/lib.rs"), source + checkDemo);
     const targets = [[]];
-    if (demo && (script || example.web.length || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source))) {
+    if (focusedCopy || (demo && (script || example.web.length || /\b(document|wasm_bindgen|web_sys|js_sys)::/.test(source)))) {
       targets.push(["--target", "wasm32-unknown-unknown"]);
     }
     for (const target of targets) {
@@ -1283,6 +1285,7 @@ ${runWeb ? recipe.web : ""}
       }
       if (target.length) wasm++;
     }
+    if (focusedCopy && !failures.includes(module)) execFileSync(cli, ["doctor"], { cwd });
   }
   if (failures.length) throw new Error(`Isolated ${mode} installs failed: ${failures.join(", ")}`);
   console.log(`Isolated ${mode} installs passed (${examples.length}/${all.length} examples, ${wasm} WASM, ${standalone.length} roots${copied ? ", EN/ZH clipboard" : ""}${clipboard ? ", strict CSP" : ""})`);
