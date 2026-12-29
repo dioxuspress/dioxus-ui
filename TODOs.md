@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M290).
-- Next: M290.1
+- Active plan: 1 of 2 tasks complete (M290).
+- Next: M290.2
 - Previous plan: 2 of 2 tasks complete (M289).
 - Previous plan: 2 of 2 tasks complete (M288).
 - Previous plan: 3 of 3 tasks complete (M287).
@@ -82,8 +82,12 @@
 Follow [RFC 0145](docs/rfcs/0145-carousel-reflow.md) from
 `9c642b4d` and the [completion criteria](#completion-criteria).
 
-- TODO M290.1 Respect text direction, composition and focus on Carousel.
+- DONE M290.1 Respect text direction, composition and focus on Carousel.
   - Check both axes, keyboard, overrides, motion, SSR and source copies.
+  - DONE (`be494983`). All 747 workspace tests, template parity,
+    generated fixture, isolated copy, `npm run verify`, strict CSP,
+    controls, motion and hydration passed. RFC 0145 records the
+    keyboard, RTL and forced-color checks.
 - TODO M290.2 Keep both examples readable as text wraps.
   - Check tip and caption bounds, controls, language changes, Touch, both installs and page widths.
 
