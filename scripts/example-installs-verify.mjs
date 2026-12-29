@@ -248,6 +248,8 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toHaveCSS("min-height", "44px");
       assert.deepEqual((await trigger.evaluate(hitGrid)).misses, []);
       await root.evaluate((el) => {
+        // Match the focusable preview tab panel on the site.
+        el.tabIndex = -1;
         el.style.width = "206px";
         document.documentElement.style.fontSize = "200%";
       });

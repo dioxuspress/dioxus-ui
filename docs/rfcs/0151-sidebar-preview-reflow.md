@@ -154,6 +154,26 @@ taps per browser. Keep the click handler and the modal scope's
 respect for deliberate focus changes. Test this fix with a focusable
 ancestor in the shared fixture, the site and both install modes.
 
+On the optimized site, open Mail by click, tap, Enter or Ctrl+B
+from the inspector trigger. At `06947b8b` a backdrop press sent
+focus to the tab panel in all four cases in both engines. With
+the fix, the shortcut returned focus to the inspector trigger
+and the other three paths returned it to Mail. Each browser
+also passed 27 taps across the two triggers, including corners.
+The strict CSP fixture preserved an explicit move to a different
+control.
+
+Give `#main` a `tabindex` of `-1` in the standalone Chinese app.
+Open by click, tap or Enter and dismiss on the backdrop. With
+0.11.0, both the source copy and the crate left focus on `#main`
+in Chrome 159 and WebKit 26.5. Both local installs returned focus
+to the trigger in all 12 cases under strict CSP.
+
+For the whole site, gzip the JS, Wasm and CSS referenced by
+`index.html` at level 9. The sum went from 1,747,432 bytes in
+M295 to 1,752,331 bytes in M296 (+4,899). This includes both
+localized demos and their embedded source.
+
 ## Inner clipping survey
 
 Repeat the [label survey](0150-button-label-reflow.md#additional-label-survey)

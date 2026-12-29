@@ -1130,9 +1130,10 @@ for the implementation order.
 
 ### M296 results
 
-Sidebar restores focus after pointer activation and closes the
-top layer on Escape. Both examples fit the narrow preview and
-keep the selection on language changes. See [RFC 0151](rfcs/0151-sidebar-preview-reflow.md)
+Sidebar restores focus after pointer activation and backdrop
+clicks inside focusable containers. Escape closes the top layer.
+Both examples fit the narrow preview and keep the selection
+on language changes. See [RFC 0151](rfcs/0151-sidebar-preview-reflow.md)
 for keyboard results, 0.11.0 differences and scoped CSS measurements.
 
 ### Next candidate for M297

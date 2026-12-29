@@ -2651,6 +2651,8 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
           article {
             class: "rounded-md border border-border p-4",
             "data-interaction-target": "sidebar-mobile",
+            // Like a tab panel, this ancestor can receive focus on a backdrop press.
+            tabindex: "-1",
             "data-collapsed": "{shell_collapsed}",
             "data-mobile-open": "{shell_mobile_open}",
             h2 { class: "text-sm font-medium", "Off-canvas sidebar interaction" }

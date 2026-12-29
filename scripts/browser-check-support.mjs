@@ -139,6 +139,11 @@ export async function checkSidebar(root, module, lang) {
     await expect(dialog.getByRole("button").first()).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
+    await trigger.press("Enter");
+    await expect(dialog.getByRole("button").first()).toBeFocused();
+    await root.locator('.fixed[aria-hidden="true"]').click({ position: { x: 308, y: 250 } });
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
     await page.setViewportSize({ width: 768, height: 640 });
     await expect(panel).toHaveAttribute("data-mobile", "false");
   } else {

@@ -327,6 +327,9 @@ pub fn Sidebar(
       div {
         class: sidebar_overlay_class(""),
         "aria-hidden": "true",
+        // A focusable ancestor would otherwise take focus before the click
+        // and make the modal scope treat dismissal as an outside focus move.
+        onmousedown: move |event| event.prevent_default(),
         onclick: move |_| close(()),
       }
     }
