@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M295).
-- Next: No active tasks remain in M295. See the
-  [M296 candidate](docs/roadmap.md#next-candidate-for-m296).
+- Active plan: 0 of 2 tasks complete (M296).
+- Next: M296.1
+- Previous plan: 3 of 3 tasks complete (M295).
 - Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
 - Previous plan: 2 of 2 tasks complete (M292).
@@ -82,6 +82,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M296 Sidebar preview reflow
+
+Follow [RFC 0151](docs/rfcs/0151-sidebar-preview-reflow.md) from
+`07433995` and the [completion criteria](#completion-criteria).
+
+- TODO M296.1 Restore off-canvas Sidebar focus and handle Escape during opening.
+  - Verify keyboard, pointer, composition, nested overlays, CSP and template parity.
+- TODO M296.2 Fit both Sidebar examples and preserve their state across languages.
+  - Verify labels, rail bounds, shortcuts, keyboard paths, Pages and 0.11.0 installs.
 
 ### M295 Button label reflow
 

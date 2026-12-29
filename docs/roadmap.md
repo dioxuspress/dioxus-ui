@@ -1124,6 +1124,10 @@ edges. Verify off-canvas navigation, keyboard shortcuts, language
 changes and copies built with 0.11.0. Keep the icon-only alignment
 controls in Button Group as a passing control.
 
+See [RFC 0151](rfcs/0151-sidebar-preview-reflow.md) for the measured
+layout and focus failures and [M296](../TODOs.md#m296-sidebar-preview-reflow)
+for the implementation order.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

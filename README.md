@@ -576,6 +576,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0148: Message and Bubble reflow](docs/rfcs/0148-message-reflow.md)
 - [RFC 0149: Preview reflow](docs/rfcs/0149-preview-reflow.md)
 - [RFC 0150: Button label reflow](docs/rfcs/0150-button-label-reflow.md)
+- [RFC 0151: Sidebar preview reflow](docs/rfcs/0151-sidebar-preview-reflow.md)
 
 ## Verification Shortcuts
 
