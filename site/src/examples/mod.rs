@@ -204,9 +204,9 @@ examples! {
   resizable_panels => ResizablePanelsDemo, "resizable", "Two panels";
   scroll_area_tags => ScrollAreaTagsDemo(zh), "scroll-area", "Tags";
   separator_basic => SeparatorBasicDemo(zh), "separator", "Orientation";
-  avatar_basic => AvatarBasicDemo, "avatar", "Image and fallback";
-  avatar_sizes => AvatarSizesDemo, "avatar", "Sizes and shapes";
-  avatar_group => AvatarGroupDemo, "avatar", "Avatar group and status";
+  avatar_basic => AvatarBasicDemo(zh), "avatar", "Image and fallback";
+  avatar_sizes => AvatarSizesDemo(zh), "avatar", "Sizes and shapes";
+  avatar_group => AvatarGroupDemo(zh), "avatar", "Avatar group and status";
   badge_variants => BadgeVariantsDemo, "badge", "Variants";
   badge_status => BadgeStatusDemo, "badge", "Status";
   badge_composition => BadgeCompositionDemo, "badge", "Dots, counts, and removable", ["button"];
@@ -220,8 +220,8 @@ examples! {
   steps_descriptions => StepsDescriptionsDemo(zh), "steps", "Detailed milestones", ["badge"];
   steps_clickable => StepsClickableDemo(zh), "steps", "Clickable onboarding", ["button"];
   indicator_counts => IndicatorCountsDemo, "indicator", "Counts and presence", ["avatar", "badge", "button", "status"];
-  mask_shapes => MaskShapesDemo, "mask", "Geometric shapes";
-  mask_shapes_gallery => MaskShapesGalleryDemo, "mask", "Shape gallery and halves";
+  mask_shapes => MaskShapesDemo(zh), "mask", "Geometric shapes";
+  mask_shapes_gallery => MaskShapesGalleryDemo(zh), "mask", "Shape gallery and halves";
   stack_cards => StackCardsDemo, "stack", "Stacked cards", ["card"];
   hover_gallery_product => HoverGalleryProductDemo, "hover-gallery", "Product angles";
   hover_3d_card => Hover3dCardDemo(zh), "hover-3d", "3D tilt card", ["card"];

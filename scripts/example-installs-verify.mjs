@@ -856,6 +856,26 @@ async function runApp(cwd, module, features, recipe) {
         await expect(controls.last()).toHaveAccessibleDescription(/必选.*登录异常/);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "avatar_basic" || module === "avatar_sizes" || module === "avatar_group" ||
+        module === "mask_shapes" || module === "mask_shapes_gallery") {
+      await page.setViewportSize({ width: 320, height: 720 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      if (module === "avatar_basic") {
+        await page.getByRole("button", { name: "隐藏照片" }).press("Enter");
+        await expect(page.locator("img")).toHaveCount(0);
+        await expect(page.getByText("陈", { exact: true })).toBeVisible();
+        await page.getByRole("button", { name: "显示照片" }).click();
+        await page.locator("img").evaluate((img) => img.decode());
+      } else if (module === "avatar_sizes") {
+        await expect(page.locator("figcaption")).toHaveText(["特小", "小", "中", "大", "特大"]);
+      } else if (module === "avatar_group") {
+        await expect(page.getByRole("img")).toHaveAccessibleName(/另有 4 人/);
+        await expect(page.locator("li > span")).toHaveText(["在线", "离开", "离线"]);
+      } else {
+        await expect(page.locator("[data-mask-shape]")).toHaveCount(module === "mask_shapes" ? 5 : 12);
+        await expect(page.locator("figcaption").last()).toHaveText(module === "mask_shapes" ? "半星" : "后半");
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "aura_spotlight" || module === "aura_tones") {
       await page.setViewportSize({ width: 320, height: 720 });
       const panels = page.locator("[data-aura-tone]");

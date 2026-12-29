@@ -753,17 +753,42 @@ child and repeat. All three images now change. Test which half is
 visible in RTL and compare the cost of emitting `data-mask-shape`
 with the [Aura measurements](rfcs/0136-aura.md#delivery-experiment).
 
+[M282](rfcs/0137-avatar-and-mask.md) fits both pages in 320 px.
+Four 56 px avatars now overlap by 8 px each, taking 200 px in
+total. A new photo can replace a failed one. The three stars
+show their partial fills in both directions.
+
+### Next candidate for M283
+
+At 320 px with double text, Navigation Menu needs 375 px in
+Chrome 159 and WebKit 26.5. Press Enter on Solutions. Document
+width grows to 663 px. Wrapping the lists and navigation reduces
+that to 449 px. Allowing the tracks and links to shrink, wrap text
+and grow vertically gives 320 px. Check the open panel, keyboard
+order, nested menu and destinations. Blog points at an absent
+`#blog` and the solution links all point at `#`.
+
+On Progress, the three previews need 299, 206 and 277 px in a
+206 px track. Wrapping their flex rows brings the page from 356 to
+320 px. Check three of five files. The current demo announces
+`60.000004` as its numeric value and shifts the fill left by 40%
+in both directions. Both browsers keep a 150 ms transition under
+reduced motion. In Chromium forced colors, all ten fills match
+their track color. Also render the component with a negative or
+NaN maximum. The current `aria-valuenow` expression calls
+`value.clamp(0.0, max)`, which panics for either input.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, nine component pages
+after each group. At 320 px and 200% root text, seven component pages
 still exceed the viewport in both languages. Two more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Kbd at 348 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 327–377 px | Avatar, Mask, Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
+| Both | 327–375 px | Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–338 px | Data Table, Checkbox |
 
 ## Fields and themes

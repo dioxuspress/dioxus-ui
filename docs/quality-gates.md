@@ -786,6 +786,13 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Avatar and Mask check all five previews at 320 px with double
+text in both languages and directions. Break the photo, check the
+initials and restore it by keyboard. Match each presence label to
+its name. Probe both sides of each painted half star. Run
+`npm run verify:example-installs -- --run avatar_basic avatar_sizes avatar_group mask_shapes mask_shapes_gallery`
+and repeat with `--copy` to verify the standalone recipes.
+
 On Aura, keep the four tones behind both cards in each example.
 At 320 px with double text check the two times and both pier states
 in English and Chinese, in both directions. Run the same recipes via

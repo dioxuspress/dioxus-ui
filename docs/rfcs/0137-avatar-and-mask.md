@@ -91,3 +91,101 @@ contain the path. Enabling the unused feature produced byte-identical
 Wasm to the plain build. The measured increment with Card went from
 6,340 to 2,198 bytes. Apps that already use Unicode conversion can
 see a different saving.
+
+## Cost of photo recovery
+
+Repeat the same release measurements with an Avatar and initials
+MC. Use a native `img` with the same classes, active marker, path
+and alternative text as the control. Compare a page with no other
+events to one with a native button that toggles a signal. Each
+column uses the same Avatar and fallback.
+
+| Image inside Avatar | No other events | With a button |
+| --- | ---: | ---: |
+| Native image without listeners | 184,815 | 211,465 |
+| Native image with load and error listeners | 211,523 | 212,306 |
+| AvatarImage including hydration recovery | 212,846 | 213,768 |
+
+Relative to the static image the increase is 28,031 bytes in the
+first app and 2,303 in the interactive app. A native pair of
+listeners already adds 26,708 bytes to the first app. The
+interactive control shares the button signal with the native
+handlers. The numbers measure the entire app.
+
+For initials alone omit `AvatarImage`. That build is 184,645 bytes.
+With the picture, the source copy is 211,994 bytes. An unused
+`avatar` feature keeps the plain span and image at 152,249 bytes
+with identical Wasm. Both links of each case gave the same size.
+
+## Browser checks
+
+In the optimized Pages build, test 23 viewport widths from 320 to
+1,440 px at 100%, 125%, 150%, 175% and 200% root text. Both pages
+in both languages and directions passed all 920 layouts per engine.
+The five previews fit 206 px at the smallest width and largest text,
+including with extra word and letter spacing and 1.5 line height.
+Only Avatar and Mask changed document width in the 102-page survey.
+Both went from 377 to 320 px in both languages. Chromium passed
+axe and text contrast in 33 presets, plus light and dark at 200%.
+
+The two avatar rows share five size labels. Smaller avatars keep
+the group together at double text. Each presence label includes a
+name for assistive technology. Toggle the picture off and on using
+Enter and Space. An empty source and an invalid image also reveal
+the initials. In the profile example the name stays visible once.
+
+In each language all 15 Mask shapes have captions outside the clip.
+In Chrome 159 and WebKit 26.5, remove the crop on each of the three
+stars in both directions. Every screenshot changes. Restoring the
+crop reproduces the original pixels.
+
+Transparent paint still receives pointer hits. The browser test
+also rejects a transparent fill or one with the same color as its
+track. Forcing transparent paint failed on the first star.
+
+At gzip level 9 the optimized CSS, JavaScript and Wasm total
+1,698,226 bytes, up 5,830 bytes from M281. The site includes both
+languages, the demos and their source. The standalone Mask
+measurements above exclude the documentation site.
+
+## Stylesheet scope
+
+Take the five Chinese clipboard recipes and use local `dxui` with
+one feature per app. Measure the CSS in bytes at gzip level 9.
+
+| Example | Broad crate scan | Scoped crate scan | Source copy |
+| --- | ---: | ---: | ---: |
+| Photo and initials | 18,886 | 4,074 | 3,809 |
+| Sizes | 18,891 | 3,988 | 3,703 |
+| Group and presence | 18,887 | 4,171 | 3,895 |
+| Shapes | 18,932 | 3,631 | 3,401 |
+| Gallery | 19,030 | 3,436 | 3,078 |
+
+Chromium matched sampled styles and geometry in both directions at
+700 px with regular text and 206 px with double text, with forced
+colors on and off. Removing the relevant component file from the
+scoped scan changed all five layouts. After restoring it, `dxui doctor`
+passed for all ten scoped and copied projects.
+
+## Installation checks
+
+Run `npm run verify:example-installs -- --run avatar_basic avatar_sizes avatar_group mask_shapes mask_shapes_gallery`
+and repeat with `--copy`. The ten local projects passed clipboard
+comparison in English and Chinese and ran the Chinese examples
+under strict CSP. The site suite passed 117 routes, 182 examples
+and 33 presets on six routes. Repeat the width survey by loading
+each language directly and by using the header toggle. Both methods
+produced the same 204 widths in each browser.
+
+Copy the code, entry point and dependencies from optimized Pages.
+The 20 standalone projects using the published CLI and crate 0.11.0
+passed Web compilation and ran in Chromium and WebKit under strict
+CSP. WebKit also checked each app at 206 px with both directions
+and two text sizes. The photo toggle works by mounting or removing
+the picture. On 0.11.0 an unexpected image failure still needs
+application handling, and First and Second still mean left and right.
+Use the current source and rebuild Tailwind for automatic recovery
+and direction-aware cropping.
+
+These checks used browser automation. They did not cover physical
+devices, native WebViews, Firefox or screen readers.

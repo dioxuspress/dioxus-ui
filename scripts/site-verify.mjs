@@ -2057,6 +2057,7 @@ async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
   await checkHeaderLinks(page);
+  await checkAvatarAndMaskLanguage(page);
   await checkAuraLanguage(page);
   await checkJoinLanguage(page);
   await checkSelectPanel(page);
@@ -4821,6 +4822,69 @@ async function checkButtonGroupLanguage(page) {
   await expect(pressed).toHaveText("Center");
   await expect(sample).toHaveCSS("text-align", "center");
   for (const name of ["Undo", "Redo", "Clear history"]) await expect(button(name)).toBeDisabled();
+  await page.setViewportSize(viewport);
+}
+
+async function checkAvatarAndMaskLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 760 });
+  for (const slug of ["avatar", "mask"]) {
+    const article = await visit(page, "/components/" + slug + "?lang=en");
+    const views = article.locator("[data-site-example-preview]");
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    for (const zh of [false, true]) {
+      if (zh) await page.locator("[data-site-lang-toggle]").click();
+      await expect(views.locator(zh ? '[lang="zh"]' : '[lang="en"]')).toHaveCount(slug === "avatar" ? 3 : 2);
+      if (slug === "avatar") {
+        const profile = views.first();
+        const photo = profile.locator("img");
+        const fallback = profile.locator("[data-avatar-fallback]");
+        await photo.evaluate((img) => img.decode());
+        await expect(fallback).toBeHidden();
+        await photo.evaluate((img) => { img.src = "data:image/png;base64,AA=="; });
+        await expect(photo).toBeHidden();
+        await expect(fallback).toBeVisible();
+        assert.ok(await fallback.evaluate((n) => n.offsetWidth === n.parentElement.offsetWidth));
+        await profile.getByRole("button", { name: zh ? "隐藏照片" : "Hide photo" }).press("Enter");
+        await expect(photo).toHaveCount(0);
+        await profile.getByRole("button", { name: zh ? "显示照片" : "Show photo" }).press("Space");
+        await expect(photo).toBeVisible();
+        await expect(fallback).toBeHidden();
+        await expect(views.nth(1).locator("figcaption")).toHaveCount(5);
+        await expect(views.last().getByRole("img")).toHaveAccessibleName(zh ? /另有 4 人/ : /4 more/);
+        await expect(views.last().locator("li > p")).toHaveText(zh ? ["陈米拉", "林雨", "吴凯"] : ["Mira", "Lin", "Kai"]);
+        await expect(views.last().locator("li > span")).toHaveText(zh ? ["在线", "离开", "离线"] : ["Online", "Away", "Offline"]);
+      } else {
+        const shapes = views.locator("[data-mask-shape]");
+        assert.equal(await shapes.evaluateAll((nodes) => new Set(nodes.map((n) => n.dataset.maskShape)).size), 15);
+        await expect(views.first().locator("figcaption").last()).toHaveText(zh ? "半星" : "Half star");
+      }
+      for (const dir of ["ltr", "rtl"]) {
+        assert.ok(await views.evaluateAll((nodes, dir) => {
+          for (const n of nodes) n.dir = dir;
+          return document.documentElement.scrollWidth <= innerWidth && nodes.every((n) => n.scrollWidth <= n.clientWidth);
+        }, dir), slug + " should fit double text in " + dir);
+        if (slug === "avatar") continue;
+        // The fill must be inside the clip. A colored wrapper paints a full star.
+        const halves = views.locator("[data-mask-shape] > .overflow-clip");
+        await expect(halves).toHaveCount(3);
+        for (const [i, half] of (await halves.all()).entries()) {
+          const hit = await half.evaluate((clip) => {
+            const shape = clip.parentElement;
+            shape.scrollIntoView({ block: "center" });
+            const r = shape.getBoundingClientRect();
+            const paint = clip.firstElementChild.firstElementChild;
+            const fill = getComputedStyle(paint).backgroundColor;
+            if (fill === "rgba(0, 0, 0, 0)" || fill === getComputedStyle(shape).backgroundColor) return [];
+            if (Math.abs(paint.getBoundingClientRect().width - r.width) > 1) return [];
+            return [0.35, 0.65].map((x) => paint.contains(document.elementFromPoint(r.x + r.width * x, r.y + r.height * 0.48)));
+          });
+          const left = (dir === "ltr") === (i !== 2);
+          assert.deepEqual(hit, [left, !left], "Paint the correct half of star " + i + " in " + dir);
+        }
+      }
+    }
+    await page.evaluate(() => document.documentElement.style.fontSize = "");
+  }
   await page.setViewportSize(viewport);
 }
 
