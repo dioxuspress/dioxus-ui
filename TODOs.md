@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M286).
-- Next: M286.1
+- Active plan: 1 of 2 tasks complete (M286).
+- Next: M286.2
 - Previous plan: 2 of 2 tasks complete (M285).
 - Previous plan: 2 of 2 tasks complete (M284).
 - Previous plan: 3 of 3 tasks complete (M283).
@@ -78,8 +78,11 @@
 Follow [RFC 0141](docs/rfcs/0141-accordion-and-example-reflow.md) from
 `f63a6524` and the [completion criteria](#completion-criteria).
 
-- TODO M286.1 Fit Accordion text and preserve keyboard and input method focus.
+- DONE M286.1 Fit Accordion text and preserve keyboard and input method focus.
   - Check forced colors, motion preferences, shared navigation and CLI copies.
+  - DONE (`f4c7dc74`). All 737 workspace tests, generated copies,
+    motion, controls, hydration, strict CSP, scoped CSS and `npm run verify`
+    passed. RFC 0141 records the browser and delivery measurements.
 - TODO M286.2 Localize Accordion and fit the three remaining narrow previews.
   - Check actions, tables, add-on cards, both installs and optimized Pages.
 
