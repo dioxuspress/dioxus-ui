@@ -787,6 +787,14 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+At 320 px, test the three Item favorites in Touch. Change one by
+keyboard, switch languages and undo it with Space. Check the names
+and email addresses for clipping in both directions at double text.
+On Kbd, keep Shift and Tab on one line with 0.12 em letter spacing.
+Substitute PrintScreen for Enter and check the key and page widths.
+Run `npm run verify:example-installs -- --run item_list kbd_shortcuts`
+and repeat with `--copy` for the standalone examples.
+
 On Navigation Menu and Progress, switch languages at 320 px with
 double text. Open both menus, enter a category by keyboard, return
 with Escape and verify the 15 enabled destinations against the site
@@ -1285,7 +1293,8 @@ then repeat with `--copy` after `--`.
 
 For a focused theme regression run `npm run verify:site -- --contrast`.
 It visits Badge twice and checks the visible `9+` label with every preset.
-The full check covers all presets on six routes. Each preset gets up to
+The full check covers all presets on seven routes, including the
+selected contact on Item. Each preset gets up to
 three seconds for computed text and ancestor colors to settle. Two unchanged
 frames after the last transition are required. A timeout reports the path,
 theme, changed colors and pending transitions. A nested motion fixture

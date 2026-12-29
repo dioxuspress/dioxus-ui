@@ -624,6 +624,12 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
+  .line-clamp-none {
+    overflow: visible;
+    display: block;
+    -webkit-box-orient: horizontal;
+    -webkit-line-clamp: unset;
+  }
   .block {
     display: block;
   }
@@ -4062,6 +4068,14 @@
     .hover\:bg-primary:hover {
       background-color: var(--primary);
     }
+    .hover\:bg-primary\/10:hover {
+      background-color: var(--primary);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:bg-primary\/10:hover {
+        background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+      }
+    }
     .hover\:bg-primary\/90:hover {
       background-color: var(--primary);
     }
@@ -5080,6 +5094,14 @@
       max-width: 8.5rem;
     }
   }
+  @container (width < 16rem) {
+    .\@max-\[16rem\]\:order-last {
+      order: 9999;
+    }
+    .\@max-\[16rem\]\:basis-full {
+      flex-basis: 100%;
+    }
+  }
   @container (width >= 11em) {
     .\@\[11em\]\:absolute {
       position: absolute;
@@ -5437,6 +5459,9 @@
     .\@3xl\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+  }
+  .rtl\:ml-0:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+    margin-left: 0px;
   }
   .rtl\:-translate-x-1\/2:where(:dir(rtl), [dir="rtl"], [dir="rtl"] *) {
     --tw-translate-x: calc(calc(1 / 2 * 100%) * -1);

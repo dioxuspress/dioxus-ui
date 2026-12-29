@@ -68,3 +68,63 @@ matched. These numbers exclude CSS and the site.
 
 All five JS bundles were 9,493 bytes. With both features on, rendering
 the key added 595 bytes and rendering the row added 2,431 bytes.
+
+## Site results
+
+Run [the browser and installation checks](../quality-gates.md#ci-plan).
+The old site had no favorite buttons and neither preview had a language
+attribute. At 320 px the updated People example leaves 150 px for text
+alongside the avatar and button. Below 16 rem of available space the
+content moves below them. At double text it has 174 px. Change one
+favorite with Enter, switch languages and use Space to undo it.
+Tapping each star twice restored the original state in both directions.
+In Chat and Inbox at 1366 px, replace a sender and message with long
+strings. Titles stayed on one line and messages on two at both sizes.
+
+Doubling the root text and increasing letter spacing by 0.12 em split
+Shift and Tab with a 0.25 rem gap. A 0.125 rem gap kept the group
+together at 206 px. Control+K and Meta+K still opened site search.
+The first version of the selected initials measured 4.36:1 on
+Valentine. Using the primary token pair passed all 33 themes. Both
+languages on both pages passed the contrast and axe checks.
+
+Chrome 159 and WebKit 26.5 each passed 2,208 layouts. Check 23 widths
+from 320 to 1440 px, both directions, both languages and root text
+from 100% to 200% in 25% steps. Repeat 200% with increased letter
+and word spacing. Use three densities for Item and one for Kbd.
+The [survey](../roadmap.md#recheck-at-double-text-size) changed only
+these two pages. Pages CSS, Wasm and JS grew from 1,703,100 to
+1,707,471 bytes at gzip level 9.
+
+## Example CSS
+
+Use the copied Web example in a clean app. Compile the same Tailwind
+input with the default scan, `dxui init --crate --scoped` and source
+copy. Compare computed styles and geometry at 206 and 700 px, in
+LTR and RTL, with and without forced colors. The 37 contact elements
+and 18 keyboard elements matched. Removing the component file from
+each scoped scan changed the result. Sizes below are gzip level 9 bytes.
+
+| Example | Features | Default scan | Scoped | Copy |
+| --- | --- | ---: | ---: | ---: |
+| Contacts | item, button | 19,144 | 5,571 | 5,510 |
+| Keyboard reference | kbd | 19,039 | 3,712 | 3,484 |
+
+The scoped scan includes shared `density.rs`. Removing it from a
+temporary Kbd input saved 201 bytes. The crate also exports its
+helpers to apps. Removing that file from all scoped scans would
+[break Touch targets](0125-tabs.md). Keep the shared scan in 0.11.
+Single-feature Cargo checks passed with the [known unused primitives
+warning](0117-tree.md#tree-build-cost).
+
+## Installation checks
+
+Four local apps passed `npm run verify:example-installs` with `--run`
+in crate and copy modes. Repeat both modes with the published 0.11.0
+CLI and the English and Chinese clipboard entries. The eight Web
+apps passed under strict CSP in Chromium and WebKit. For the crate
+apps, verify the registry version in Cargo.lock. The copy apps have
+no dependency on the styled crate. The explicit classes in the
+examples support the older defaults. The component fixes require
+updated sources. Physical touch devices, native WebViews, Firefox
+and screen readers were outside this run.

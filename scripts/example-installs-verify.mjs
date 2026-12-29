@@ -75,7 +75,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "card", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "item", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
             "switch", "tabs", "tags-input", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
@@ -854,6 +854,19 @@ async function runApp(cwd, module, features, recipe) {
         await page.getByText("版本更新", { exact: true }).click();
         await expect(page.getByRole("status")).toHaveText("已开启 1 项可选通知");
         await expect(controls.last()).toHaveAccessibleDescription(/必选.*登录异常/);
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "item_list" || module === "kbd_shortcuts") {
+      await page.setViewportSize({ width: 320, height: 760 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      if (module === "item_list") {
+        const first = page.getByRole("button", { name: /收藏艾达/ });
+        await expect(first).toHaveAttribute("aria-pressed", "false");
+        await first.press("Space");
+        await expect(page.locator("[data-selected=true]")).toHaveCount(2);
+      } else {
+        await expect(page.locator("dt").nth(1)).toHaveText("上一个字段");
+        await expect(page.locator("kbd")).toHaveText(["Tab", "Shift", "Tab", "Space", "Enter"]);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "navigation_menu_basic" || module === "navigation_menu_mega") {

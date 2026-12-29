@@ -117,7 +117,7 @@ examples! {
   button_group_basic => ButtonGroupBasicDemo(zh), "button-group", "Orientation";
   command_palette => CommandPaletteDemo(zh), "command", "Command palette";
   command_dialog => CommandDialogDemo(zh), "command", "Dialog command palette", ["button", "dialog"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
-  kbd_shortcuts => KbdShortcutsDemo, "kbd", "Shortcuts";
+  kbd_shortcuts => KbdShortcutsDemo(zh), "kbd", "Shortcuts";
   menu_docs => MenuDocsDemo(zh), "menu", "Docs navigation";
   mockup_frames => MockupFramesDemo, "mockup", "Browser, code, and phone";
   mockup_window => MockupWindowDemo, "mockup", "Desktop window frame", ["badge"];
@@ -200,7 +200,7 @@ examples! {
   carousel_vertical => CarouselVerticalDemo(zh), "carousel", "Vertical looping slides";
   collapsible_basic => CollapsibleBasicDemo, "collapsible", "Show more";
   direction_rtl => DirectionRtlDemo, "direction", "Right to left", ["toggle"];
-  item_list => ItemListDemo, "item", "People", ["badge"];
+  item_list => ItemListDemo(zh), "item", "People", ["button"];
   resizable_panels => ResizablePanelsDemo, "resizable", "Two panels";
   scroll_area_tags => ScrollAreaTagsDemo(zh), "scroll-area", "Tags";
   separator_basic => SeparatorBasicDemo(zh), "separator", "Orientation";

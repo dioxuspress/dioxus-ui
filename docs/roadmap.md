@@ -799,17 +799,41 @@ Wrapping the row fits the 206 px preview in both browsers. Try long
 key names and localized shortcut instructions. Check the displayed
 command against the site's shortcut before changing the key primitive.
 
+[M284](rfcs/0139-item-and-kbd.md) keeps both pages within 320 px.
+The contact list gives names and addresses 150 px at normal text
+and 174 px at double text. Stars toggle independently. The keyboard
+reference pairs each action with its keys, including Shift + Tab.
+
+### Next candidate for M285
+
+At 320 px with double text both browsers give Swap a 276 px row
+inside a 206 px preview. The icon buttons shrink to 42 px wide
+and the sound label takes 80 px inside 78 px. Wrapping the row
+keeps the two icons square and moves sound to its own line. In Touch,
+probe the center and offsets of ±21 px on both axes. Both 44 px icons
+miss three corners in Chrome and WebKit. A temporary 48 px minimum
+passes all nine points. In Chrome forced colors, Tab to Like and check
+the outline. The button has focus with no outline or shadow. Give
+the sound toggle a stable accessible name across its two states.
+
+Text Rotate needs 241 px in a 142 px heading. Limiting its width
+alone brings the page back to 320 px while the words stay clipped.
+Allowing long words to break fits every layer in Chrome and WebKit.
+Keep the timer behavior. With reduced motion the index stayed at zero
+for 2,850 ms. With motion enabled it advanced to one and stayed there
+after Pause. Check each word and both languages.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, five component pages
+after each group. At 320 px and 200% root text, three component pages
 still exceed the viewport in both languages. Two more do so in
 English. The groups use English document width in Chrome 159.
-WebKit 26.5 has the same affected pages, with Kbd at 348 px.
+WebKit 26.5 has the same affected pages and widths.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 327–355 px | Item, Kbd, Swap, Text Rotate, Accordion |
+| Both | 327–333 px | Swap, Text Rotate, Accordion |
 | English only | 321–338 px | Data Table, Checkbox |
 
 ## Fields and themes

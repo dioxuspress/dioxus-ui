@@ -59,7 +59,7 @@ const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", impor
   .map((file) => file.replace(/\.css$/, ""))
   .sort();
 // Pages with the most token pairs: the variants, status colors, and muted text.
-const presetPages = ["/", "/components/button", "/components/alert", "/components/badge", "/components/tabs", "/blocks/dashboard"];
+const presetPages = ["/", "/components/button", "/components/alert", "/components/badge", "/components/item", "/components/tabs", "/blocks/dashboard"];
 // The examples each page should show, from the site's example list.
 const examples = siteExamples();
 
@@ -2057,6 +2057,7 @@ async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
   await checkHeaderLinks(page);
+  await checkItemAndKbdLanguage(page);
   await checkNavigationAndProgress(page);
   await checkAvatarAndMaskLanguage(page);
   await checkAuraLanguage(page);
@@ -4823,6 +4824,57 @@ async function checkButtonGroupLanguage(page) {
   await expect(pressed).toHaveText("Center");
   await expect(sample).toHaveCSS("text-align", "center");
   for (const name of ["Undo", "Redo", "Clear history"]) await expect(button(name)).toBeDisabled();
+  await page.setViewportSize(viewport);
+}
+
+async function checkItemAndKbdLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const slug of ["item", "kbd"]) {
+    const article = await visit(page, "/components/" + slug + "?lang=en");
+    const preview = article.locator("[data-site-example-preview]");
+    if (slug === "item") await checkTouchTargets(article, 3, "button");
+    for (const zh of [false, true]) {
+      if (zh) await page.locator("[data-site-lang-toggle]").click();
+      await expect(preview.locator(":scope > [lang]")).toHaveAttribute("lang", zh ? "zh" : "en");
+      if (slug === "item") {
+        const ada = preview.getByRole("button", { name: zh ? /收藏艾达/ : /Favorite Ada/ });
+        await expect(ada).toHaveAttribute("aria-pressed", String(zh));
+        await ada.press(zh ? "Space" : "Enter");
+        await expect(preview.locator("[data-selected=true]")).toHaveCount(zh ? 1 : 2);
+        await expect(preview.locator("[data-selected=true] button[aria-pressed=true]")).toHaveCount(zh ? 1 : 2);
+        await expect(preview.getByText("grace@example.com")).toBeVisible();
+      } else {
+        await expect(preview.locator("dt").nth(1)).toHaveText(zh ? "上一个字段" : "Previous field");
+        await expect(preview.locator("kbd")).toHaveText(["Tab", "Shift", "Tab", "Space", "Enter"]);
+        await expect(preview.locator("dd").nth(1)).toHaveAttribute("dir", "ltr");
+      }
+      for (const dir of ["ltr", "rtl"]) {
+        assert.ok(await preview.evaluate((p, dir) => {
+          p.dir = dir;
+          const html = document.documentElement;
+          html.style.fontSize = "200%";
+          const cells = p.querySelectorAll("[data-selected] > div > div, dt, dd, kbd");
+          return html.scrollWidth <= innerWidth && p.scrollWidth <= p.clientWidth &&
+            [...cells].every((el) => el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1);
+        }, dir), slug + " must show full labels at double text in " + dir);
+      }
+    }
+    if (slug === "kbd") {
+      const chord = preview.locator("dd").nth(1);
+      await chord.evaluate((n) => n.style.letterSpacing = "0.12em");
+      assert.ok(await chord.evaluate((n) => n.firstElementChild.offsetTop === n.lastElementChild.offsetTop),
+        "Shift and Tab should stay together at double text with increased letter spacing");
+      const key = preview.locator("kbd").last();
+      await key.evaluate((el) => {
+        el.textContent = "PrintScreen";
+        el.style.letterSpacing = "0.12em";
+      });
+      assert.ok(await key.evaluate((k) => k.scrollWidth <= k.clientWidth && document.documentElement.scrollWidth <= innerWidth));
+    }
+  }
+  await page.emulateMedia({ reducedMotion: null });
   await page.setViewportSize(viewport);
 }
 
