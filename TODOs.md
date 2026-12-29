@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M293).
-- Next: M293.3
+- Active plan: 3 of 3 tasks complete (M293).
+- Next: No active tasks remain in M293. See the
+  [M294 candidate](docs/roadmap.md#next-candidate-for-m294).
 - Previous plan: 2 of 2 tasks complete (M292).
 - Previous plan: 2 of 2 tasks complete (M291).
 - Previous plan: 2 of 2 tasks complete (M290).
@@ -96,8 +97,12 @@ Follow [RFC 0148](docs/rfcs/0148-message-reflow.md) from
   - DONE (`a25d064c`). Both local modes, 12 published 0.11.0 apps,
     the two browsers and 33 presets passed. RFC 0148 records CSS sizes,
     reaction anchors and the remaining three overflowing previews.
-- TODO M293.3 Keep Chat drafts and attachments intact during IME entry.
+- DONE M293.3 Keep Chat drafts and attachments intact during IME entry.
   - Follow the [block checks](docs/rfcs/0148-message-reflow.md#chat-block-follow-up) in both browsers and an isolated copy.
+  - DONE (`ea0353f6`). The isolated Chat app, generated fixture,
+    all 751 tests, `npm run verify` and optimized Pages PR suite passed.
+    Chrome and WebKit kept both ends of the log reachable with a long
+    pending filename and preserved the draft through IME confirmation.
 
 ### M292 Navbar and Footer reflow
 
