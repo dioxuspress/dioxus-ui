@@ -40,3 +40,27 @@ Tab, Escape and a language change while open. Preserve compatibility
 with 0.11.0 and separate published behavior from component fixes.
 Repeat the [preview survey](0143-countdown-and-collapsible.md#preview-survey)
 and check open panel bounds independently.
+
+## Component results
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features megamenu --lib -- megamenu::`.
+Three new cases failed on the baseline. A separate check caught
+a missing panel class during implementation. All five tests now
+pass, including custom IDs and an override of the panel position.
+Run `npm run verify:example-installs -- --copy megamenu` to build
+the isolated host and Wasm copies and check them with `dxui doctor`.
+
+After `dxui init` and `dxui add megamenu`, the eight Rust files total
+125,039 bytes. Against the M288 template, the component grows by
+1,254 bytes. The ID and attribute helpers add 1,127 bytes plus
+47 bytes of declarations when both are new to the app. No script
+or runtime dependency is required.
+
+In that copy, put a trigger, heading and link with long unbroken
+labels in a 176 px RTL host. Nest a second disclosure in the first
+panel. Chrome 159 and WebKit 26.5 kept each label within its box
+under strict CSP. On the nested link, Escape during composition kept
+both panels open. Two further Escape presses returned focus to the
+inner and outer buttons in turn. Both motion opt-outs disabled the
+transition. Chrome showed a 2 px solid outline in forced colors.
+Native WebViews were not exercised.

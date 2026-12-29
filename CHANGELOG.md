@@ -33,6 +33,12 @@ for commit messages.
 
 ### Fixed
 
+- Megamenu wraps labels and fits its columns to the space given to
+  the root. The root now fills up to 36 rem. Set its width in a shared
+  toolbar. Escape returns focus to the trigger and the expanded button
+  uses `aria-controls` in place of `aria-haspopup`. Refresh `megamenu.rs`,
+  `default_attribute.rs`, `element_id.rs` and module declarations with
+  the matching CLI. All six class helpers change. Rebuild Tailwind.
 - Countdown keeps digits in time order on RTL pages. An explicit
   `dir` still wins. Refresh `countdown.rs` with the matching CLI to
   include `default_attribute.rs` and its module declaration.

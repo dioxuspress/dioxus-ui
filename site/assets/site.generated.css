@@ -928,6 +928,9 @@
   .max-h-\[32rem\] {
     max-height: 32rem;
   }
+  .max-h-\[60dvh\] {
+    max-height: 60dvh;
+  }
   .max-h-\[70vh\] {
     max-height: 70vh;
   }
@@ -1231,11 +1234,11 @@
   .max-w-\[29\.75rem\] {
     max-width: 29.75rem;
   }
+  .max-w-\[36rem\] {
+    max-width: 36rem;
+  }
   .max-w-\[85vw\] {
     max-width: 85vw;
-  }
-  .max-w-\[calc\(100vw-2rem\)\] {
-    max-width: calc(100vw - 2rem);
   }
   .max-w-\[calc\(100vw-16px\)\] {
     max-width: calc(100vw - 16px);
@@ -1284,9 +1287,6 @@
   }
   .min-w-24 {
     min-width: calc(var(--spacing) * 24);
-  }
-  .min-w-36 {
-    min-width: calc(var(--spacing) * 36);
   }
   .min-w-\[2\.5rem\] {
     min-width: 2.5rem;
@@ -1608,6 +1608,9 @@
   }
   .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,7\.5rem\)\,1fr\)\)\] {
     grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr));
+  }
+  .grid-cols-\[repeat\(auto-fit\,minmax\(min\(100\%\,9rem\)\,1fr\)\)\] {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%, 9rem),1fr));
   }
   .grid-rows-\[1fr_1fr_auto\] {
     grid-template-rows: 1fr 1fr auto;

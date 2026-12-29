@@ -31,7 +31,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["megam
 
 ```rust
 rsx! {
-  Megamenu {
+  Megamenu { class: "max-w-sm",
     MegamenuTrigger { "Components" }
     MegamenuContent {
       MegamenuColumn {
@@ -46,4 +46,19 @@ rsx! {
 
 ## Accessibility Notes
 
-`MegamenuTrigger` exposes `aria-expanded` and `aria-haspopup="true"`. Pressing `Escape` inside the menu closes `MegamenuContent`, and `MegamenuLink` filters unsafe URL schemes via `safe_href`.
+Use one button and one panel per root. Enter or Space toggles the
+button's `aria-expanded` state. Tab and Shift+Tab move through ordinary
+links. `MegamenuLink` filters unsafe schemes with `safe_href`.
+
+In the current source, Escape closes the panel and returns focus to
+the button. While open, `aria-controls` points at the panel. To change
+its ID, pass matching `aria-controls` and `id` attributes. Version
+0.11.0 uses `aria-haspopup` and closes without restoring focus.
+
+## Layout
+
+The current root fills up to 36 rem. In a toolbar give it the space
+available for the open panel. Columns wrap as the root narrows. To
+keep following content below the open links, set
+`class: "relative top-auto"` on `MegamenuContent`. Refresh copied
+modules with the matching CLI and rebuild Tailwind.
