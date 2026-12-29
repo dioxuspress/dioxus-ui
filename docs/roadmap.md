@@ -1036,6 +1036,30 @@ Include the Message and Bubble layout with bilingual content
 and long words. The current sample still says 67 routes.
 Use a stable conversation independent of the catalog size.
 
+### M292 results
+
+[RFC 0147](rfcs/0147-navigation-reflow.md) covers the shared
+Navbar and Footer defaults and the six bilingual examples. The
+site now checks the paths and fragments in initial previews and
+reference links against the rendered pages in each language.
+
+### Next candidate for M293
+
+Open `/components/message` and `/components/bubble` at 320 px
+with 200% root text. Start with the
+[avatar alignment experiment](rfcs/0147-navigation-reflow.md#preview-survey).
+Make room for message text in narrow containers while keeping the
+sender's avatar at the correct edge. Include messages without an
+avatar, both directions, long unbroken text, metadata, reactions
+above and below the bubble, and the current wide layout.
+
+Localize the thread and both Bubble examples. Replace the old
+route count with a conversation that can stay current. Keep
+`message` independent of `bubble` for apps with their own message
+surface. Check both installation modes and the preview survey.
+Then revisit Mockup, Radial Progress, Typography and the remaining
+multi-line buttons.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

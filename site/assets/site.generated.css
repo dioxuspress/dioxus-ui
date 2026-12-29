@@ -4711,9 +4711,6 @@
     .sm\:w-40 {
       width: calc(var(--spacing) * 40);
     }
-    .sm\:w-52 {
-      width: calc(var(--spacing) * 52);
-    }
     .sm\:max-w-2xl {
       max-width: var(--container-2xl);
     }
@@ -4741,9 +4738,6 @@
     }
     .sm\:flex-row {
       flex-direction: row;
-    }
-    .sm\:flex-nowrap {
-      flex-wrap: nowrap;
     }
     .sm\:items-center {
       align-items: center;
@@ -4850,6 +4844,9 @@
     }
     .md\:grid-flow-col {
       grid-auto-flow: column;
+    }
+    .md\:grid-flow-row {
+      grid-auto-flow: row;
     }
     .md\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5149,8 +5146,23 @@
     .\@max-\[24rem\]\/card\:w-full\! {
       width: 100% !important;
     }
+  }
+  @container (width < 24rem) {
+    .\@max-sm\:w-full {
+      width: 100%;
+    }
+    .\@max-sm\:min-w-full {
+      min-width: 100%;
+    }
+  }
+  @container card (width < 24rem) {
     .\@max-\[24rem\]\/card\:basis-full {
       flex-basis: 100%;
+    }
+  }
+  @container (width < 24rem) {
+    .\@max-sm\:justify-center {
+      justify-content: center;
     }
   }
   @container (width < 17.25rem) {

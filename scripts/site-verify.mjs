@@ -14,6 +14,7 @@ import {
   hitGrid,
   launchBrowser,
   lowContrastText,
+  navigationOverflow,
   serveDioxusWebWithStrictCsp,
   serveSitePages,
   setDarkTheme,
@@ -2063,6 +2064,7 @@ async function checkSearch(browser) {
   await checkMegamenu(page);
   await checkCarouselReflow(page);
   await checkEmptyLanguage(page);
+  await checkNavbarAndFooter(page);
   await checkSwapAndTextRotateLanguage(page);
   await checkItemAndKbdLanguage(page);
   await checkNavigationAndProgress(page);
@@ -2683,6 +2685,109 @@ async function checkTableLanguage(page) {
   await expect(members.getByRole("status")).toHaveText("Selected member: Margaret Hamilton");
   await page.setViewportSize(viewport);
   await expect(members.getByRole("cell", { name: "Compiler Lead", exact: true })).toBeVisible();
+}
+
+async function checkNavbarAndFooter(page) {
+  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  for (const slug of ["navbar", "footer"]) {
+    const article = await visit(page, `/components/${slug}?lang=en`);
+    const previews = article.locator("[data-site-example-preview]");
+    await expect(previews).toHaveCount(3);
+    const [first, second, third] = await previews.all();
+    const toggle = page.locator("[data-site-lang-toggle]");
+    const input = previews.locator("input");
+    const check = async (lang) => {
+      for (const width of [1366, 320]) {
+        await page.setViewportSize({ width, height: 760 });
+        for (const size of ["100%", "200%"]) {
+          await page.evaluate((s) => document.documentElement.style.fontSize = s, size);
+          for (const view of [first, second, third]) {
+            assert.deepEqual(await view.evaluate(navigationOverflow), [], `${slug} ${lang} ${width} ${size}`);
+          }
+        }
+      }
+      for (const link of await previews.getByRole("link").all()) {
+        const url = new URL(await link.getAttribute("href"));
+        assert.equal(url.origin, "https://ui.dioxuspress.dev");
+        assert.equal(url.searchParams.get("lang"), lang);
+        assert.ok(routes.some(({ path }) => path === url.pathname), url.href);
+      }
+    };
+    await check("en");
+    if (slug === "navbar") {
+      await expect(first.getByRole("link")).toHaveText(["Install", "Themes", "Blocks"]);
+      await first.getByRole("link").first().focus();
+      for (const link of (await first.getByRole("link").all()).slice(1)) {
+        await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+        await expect(link).toBeFocused();
+      }
+      await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+      await expect(first.getByRole("button", { name: "Pin" })).toBeFocused();
+      await page.keyboard.press("Enter");
+      await third.getByRole("button", { name: "More" }).press("Enter");
+      await expect(third.getByRole("navigation").getByRole("link")).toHaveText(["Dialog", "Tabs"]);
+      await third.getByRole("button", { name: "Follow" }).press("Space");
+      await input.fill("xyz");
+      await expect(second.getByRole("status")).toHaveText("No matches");
+      await input.fill("CaRd");
+      await expect(second.getByRole("link")).toHaveText("Card");
+    } else {
+      await expect(first.getByRole("link")).toHaveCount(7);
+      await expect(second.getByRole("link")).toHaveCount(4);
+      await expect(third.getByRole("link")).toHaveCount(5);
+      await input.press("Enter");
+      await expect(input).toBeFocused();
+      await expect(third.getByRole("status")).toBeEmpty();
+      await input.fill("invalid");
+      await third.getByRole("button").press("Enter");
+      await expect(input).toBeFocused();
+      await expect(third.getByRole("status")).toBeEmpty();
+      await input.fill("ada@example.org");
+      await input.press("Enter");
+      await expect(third.getByRole("status")).toContainText("No email sent");
+    }
+    await check("en");
+    // Switch in place without first moving focus to the language button.
+    await toggle.evaluate((el) => el.click());
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(slug === "navbar" ? "CaRd" : "ada@example.org");
+    await check("zh");
+    if (slug === "navbar") {
+      await expect(first.getByRole("button")).toHaveText("取消固定");
+      await expect(second.getByRole("link")).toHaveText("卡片");
+      await expect(third.getByRole("button", { name: "收起" })).toHaveAttribute("aria-expanded", "true");
+      await expect(third.getByRole("button", { name: "取消关注" })).toBeVisible();
+      await input.fill("");
+      await expect(second.getByRole("link")).toHaveText(["按钮", "卡片", "输入框"]);
+    } else {
+      await expect(first.getByRole("link").first()).toHaveText("导航栏");
+      await expect(second.getByRole("link").last()).toHaveText("主题");
+      await expect(third.getByRole("status")).toContainText("未发送邮件");
+      await input.fill("new@example.org");
+      await expect(third.getByRole("status")).toBeEmpty();
+    }
+    for (const touch of await article.locator("[data-site-density-controls] button:last-child").all()) {
+      await touch.click();
+      await expect(touch).toHaveAttribute("aria-pressed", "true");
+    }
+    assert.deepEqual((await input.evaluate(hitGrid)).misses, []);
+    for (const action of await previews.getByRole("button").all()) {
+      assert.deepEqual((await action.evaluate(hitGrid)).misses, []);
+      await action.tap();
+    }
+    if (slug === "navbar") {
+      await expect(first.getByRole("button")).toHaveText("固定");
+      await expect(third.getByRole("button")).toHaveText(["更多", "关注"]);
+      await expect(third.getByRole("navigation")).toHaveCount(0);
+    } else {
+      await expect(third.getByRole("status")).toContainText("未发送邮件");
+    }
+    await check("zh");
+    await toggle.click();
+    await page.evaluate(() => document.documentElement.style.fontSize = "");
+  }
+  await page.setViewportSize(viewport);
 }
 
 async function checkEmptyLanguage(page) {
@@ -6186,6 +6291,8 @@ async function checkNavigation(page) {
       const failures = await page.evaluate(async (routes) => {
         const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
         const failures = [];
+        const destinations = new Set();
+        const linksToCheck = [];
         for (const { path, page, slug, block } of routes) {
           const links = [...document.querySelectorAll("aside a, header a")];
           const link = links.find((a) => a.origin === location.origin && a.pathname === path);
@@ -6202,6 +6309,15 @@ async function checkNavigation(page) {
           if (document.title !== expected) failures.push([path, document.title, expected]);
           const root = document.documentElement;
           if (root.scrollWidth > root.clientWidth) failures.push([path, root.scrollWidth]);
+          if (root.clientWidth === 320) {
+            destinations.add(path);
+            for (const el of document.querySelectorAll("main [id]")) destinations.add(path + "#" + el.id);
+            for (const a of document.querySelectorAll("[data-site-example-preview] a[href], [data-site-reference] a[href]")) {
+              if (a.origin === location.origin || a.origin === "https://ui.dioxuspress.dev") {
+                linksToCheck.push([path, a.pathname + a.hash]);
+              }
+            }
+          }
           if ((slug || page === "getting-started") && root.clientWidth === 320) {
             root.style.fontSize = "200%";
             if (heading.scrollWidth > heading.clientWidth) failures.push([path, "Title at 200%"]);
@@ -6210,7 +6326,7 @@ async function checkNavigation(page) {
             if (reference && reference.scrollWidth > reference.clientWidth + 1) {
               failures.push([path, "Reference at 200%", reference.scrollWidth, reference.clientWidth]);
             }
-            if (["accordion", "alert", "carousel", "checkbox", "collapsible", "countdown", "data-table", "empty", "input", "label", "megamenu", "radio-group", "slider", "stack"].includes(slug)) {
+            if (["accordion", "alert", "carousel", "checkbox", "collapsible", "countdown", "data-table", "empty", "footer", "input", "label", "megamenu", "navbar", "radio-group", "slider", "stack"].includes(slug)) {
               for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
                 if (preview.scrollWidth > preview.clientWidth + 1) {
                   failures.push([path, preview.closest("[data-example-module]").dataset.exampleModule,
@@ -6226,6 +6342,9 @@ async function checkNavigation(page) {
             const pre = button.parentElement.querySelector("pre")?.getBoundingClientRect();
             if (!pre || rect.bottom > pre.top || rect.right > root.clientWidth) failures.push([path, "Copy"]);
           }
+        }
+        for (const [from, to] of linksToCheck) {
+          if (!destinations.has(to)) failures.push([from, "Missing destination", to]);
         }
         return failures;
       }, routes);

@@ -76,9 +76,9 @@ async function copiedExamples() {
           const { module, features } = example;
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
-          const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
+          const touch = ["chart_bar", "dialog_form", "footer_newsletter", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "empty", "item", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "empty", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
             "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
@@ -187,7 +187,7 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkButtonGroupEdges, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, navigationOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -1130,6 +1130,40 @@ async function runApp(cwd, module, features, recipe) {
       await expect(input).toHaveValue("2029-02-28 18:07");
       await page.getByRole("listbox", { name: "秒", exact: true }).press("ArrowDown");
       await expect(page.getByRole("status").last()).toHaveText("时间：09:15:01");
+    } else if (module.startsWith("navbar_") || module.startsWith("footer_")) {
+      const main = page.locator("#main");
+      if (module.startsWith("navbar_")) await expect(main.locator("header").first()).toHaveCSS("flex-wrap", "wrap");
+      else await expect(main.locator("footer")).toHaveCSS("display", "grid");
+      await main.evaluate((el) => el.style.width = "206px");
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      assert.deepEqual(await main.evaluate(navigationOverflow), []);
+      for (const link of await main.getByRole("link").all()) {
+        await expect(link).toHaveAttribute("href", /^https:\/\/ui\.dioxuspress\.dev\/.+\?lang=zh$/);
+        assert.deepEqual((await link.evaluate(hitGrid)).misses, []);
+      }
+      for (const control of await main.locator("button, input").all()) {
+        assert.deepEqual((await control.evaluate(hitGrid)).misses, []);
+      }
+      if (module === "navbar_search") {
+        await page.getByRole("searchbox").fill("卡");
+        await expect(main.getByRole("link")).toHaveText("卡片");
+      } else if (module === "footer_newsletter") {
+        const email = page.getByLabel("邮箱地址");
+        await email.fill("invalid");
+        await email.press("Enter");
+        await expect(main.getByRole("status")).toBeEmpty();
+        await email.fill("demo@example.org");
+        await email.press("Enter");
+        await expect(main.getByRole("status")).toContainText("未发送邮件");
+      } else if (module.startsWith("navbar_")) {
+        for (const action of await main.getByRole("button").all()) {
+          const before = await action.innerText();
+          await action.press("Enter");
+          await expect(action).not.toHaveText(before);
+          await expect(action).toBeFocused();
+        }
+      }
+      assert.deepEqual(await main.evaluate(navigationOverflow), []);
     } else if (module.startsWith("empty_")) {
       const action = page.getByRole("button");
       await expect(action).toHaveCSS("min-height", "48px");

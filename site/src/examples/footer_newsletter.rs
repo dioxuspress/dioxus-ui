@@ -4,46 +4,66 @@ use dioxus_shadcn::{
 };
 
 #[component]
-pub fn FooterNewsletterDemo() -> Element {
+pub fn FooterNewsletterDemo(#[props(default)] zh: bool) -> Element {
+  let lang = if zh { "zh" } else { "en" };
+  let site = "https://ui.dioxuspress.dev";
   let mut email = use_signal(String::new);
-  let mut subscribed = use_signal(|| false);
+  let mut submitted = use_signal(|| false);
+  let link = "flex min-h-[44px] min-w-[44px] items-center underline-offset-4 hover:underline";
 
   rsx! {
-    div { class: "w-full overflow-hidden rounded-lg border border-border",
-      Footer { layout: FooterLayout::Columns,
-        FooterNav {
-          FooterTitle { "Product" }
-          a { href: "/components/card", class: "hover:underline", "Cards" }
-          a { href: "/blocks", class: "hover:underline", "Page blocks" }
-          a { href: "/docs/theming", class: "hover:underline", "Theme presets" }
+    Footer {
+      lang,
+      layout: FooterLayout::Columns,
+      class: "grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-5 rounded-lg border px-[min(6%,2rem)] py-6 wrap-anywhere md:grid-flow-row",
+      FooterNav { class: "gap-0",
+        FooterTitle { if zh { "产品" } else { "Product" } }
+        a { href: "{site}/components/card?lang={lang}", class: link,
+          if zh { "卡片" } else { "Cards" }
         }
-        FooterNav {
-          FooterTitle { "Resources" }
-          a { href: "/docs/getting-started", class: "hover:underline", "Installation" }
-          a { href: "/components/button", class: "hover:underline", "API reference" }
+        a { href: "{site}/blocks?lang={lang}", class: link,
+          if zh { "页面区块" } else { "Blocks" }
         }
-        FooterNav { class: "w-full max-w-xs",
-          FooterTitle { "Newsletter" }
-          Label { r#for: "footer-newsletter-email", class: "text-xs text-muted-foreground",
-            "Get release notes when new components ship."
-          }
-          div { class: "mt-1 flex flex-wrap gap-2 sm:flex-nowrap",
-            Input {
-              id: "footer-newsletter-email",
-              r#type: "email",
-              class: "h-8 min-w-0 flex-1",
-              placeholder: "you@example.com",
-              value: email(),
-              on_value_change: move |value| {
-                email.set(value);
-                subscribed.set(false);
-              },
-            }
-            Button {
-              size: ButtonSize::Sm,
-              onclick: move |_| subscribed.set(true),
-              if subscribed() { "Joined" } else { "Join" }
-            }
+        a { href: "{site}/docs/theming?lang={lang}", class: link,
+          if zh { "主题" } else { "Themes" }
+        }
+      }
+      FooterNav { class: "gap-0",
+        FooterTitle { if zh { "资源" } else { "Resources" } }
+        a { href: "{site}/docs/getting-started?lang={lang}", class: link,
+          if zh { "安装" } else { "Install" }
+        }
+        a { href: "{site}/components/button?lang={lang}", class: link,
+          if zh { "按钮 API" } else { "Button API" }
+        }
+      }
+      form {
+        class: "grid w-full min-w-0 grid-cols-1 gap-2",
+        onsubmit: move |event| {
+          event.prevent_default();
+          submitted.set(true);
+        },
+        FooterTitle { if zh { "订阅演示" } else { "Newsletter demo" } }
+        Label { r#for: "footer-newsletter-email", class: "leading-snug",
+          if zh { "邮箱地址" } else { "Email address" }
+        }
+        Input {
+          id: "footer-newsletter-email",
+          r#type: "email",
+          required: true,
+          class: "min-w-0 px-2",
+          value: email(),
+          on_value_change: move |value| {
+            email.set(value);
+            submitted.set(false);
+          },
+        }
+        Button { r#type: "submit", size: ButtonSize::Sm, class: "h-auto px-2 py-1.5",
+          if zh { "试订阅" } else { "Try it" }
+        }
+        p { role: "status", class: "text-xs text-muted-foreground",
+          if submitted() {
+            if zh { "格式正确，未发送邮件。" } else { "Valid address. No email sent." }
           }
         }
       }

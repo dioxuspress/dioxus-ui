@@ -202,6 +202,12 @@ fn rewrite_link(
     (dir == "docs/components" || dir == "site/i18n/zh/components") && !path.contains('/');
   if let Some(stem) = path.strip_suffix(".md").filter(|stem| in_components && slugs.contains(*stem))
   {
+    // GitHub derives this fragment from the heading. The site shares
+    // a shorter id across languages so focus survives a language switch.
+    let fragment = match fragment.as_str() {
+      "#keyboard-behavior" => "#keyboard",
+      other => other,
+    };
     return CowStr::from(format!("{SITE_BASE}/components/{stem}{fragment}"));
   }
   let mut resolved = PathBuf::from(dir);

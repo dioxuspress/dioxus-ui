@@ -89,6 +89,25 @@ export function emptyOverflow(root) {
   return problems;
 }
 
+// An overflow-hidden wrapper can report a perfect fit while whole links
+// are missing. Measure before focus has a chance to scroll the wrapper.
+export function navigationOverflow(root) {
+  const frame = root.getBoundingClientRect();
+  const problems = [];
+  for (const node of root.querySelectorAll("header, footer, a, input, button, label, p, span")) {
+    const box = node.getBoundingClientRect();
+    const name = node.innerText || node.placeholder || node.tagName;
+    if (box.left < frame.left - 1 || box.right > frame.right + 1) problems.push(name);
+    if (!node.matches("button, a, label, p, span") || node.childElementCount) continue;
+    const range = new Range();
+    range.selectNodeContents(node);
+    if ([...range.getClientRects()].some((r) =>
+      r.left < box.left - 1 || r.right > box.right + 1 ||
+      r.top < box.top - 1 || r.bottom > box.bottom + 1)) problems.push(name);
+  }
+  return problems;
+}
+
 // Check the area a user can actually reach, including rounded or clipped edges.
 export function hitGrid(control) {
   control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
