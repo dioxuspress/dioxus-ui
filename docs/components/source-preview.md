@@ -70,7 +70,7 @@ Source preview routes: 102
 | [Link](link.md) | /components/link/source | crates/dioxus-shadcn-cli/templates/link.rs | src/components/ui/link.rs | rust | 107 | 3260 |
 | [Loading](loading.md) | /components/loading/source | crates/dioxus-shadcn-cli/templates/loading.rs | src/components/ui/loading.rs | rust | 148 | 5280 |
 | [Marker](marker.md) | /components/marker/source | crates/dioxus-shadcn-cli/templates/marker.rs | src/components/ui/marker.rs | rust | 107 | 2890 |
-| [Mask](mask.md) | /components/mask/source | crates/dioxus-shadcn-cli/templates/mask.rs | src/components/ui/mask.rs | rust | 136 | 4239 |
+| [Mask](mask.md) | /components/mask/source | crates/dioxus-shadcn-cli/templates/mask.rs | src/components/ui/mask.rs | rust | 165 | 5138 |
 | [Megamenu](megamenu.md) | /components/megamenu/source | crates/dioxus-shadcn-cli/templates/megamenu.rs | src/components/ui/megamenu.rs | rust | 165 | 5085 |
 | [Menu](menu.md) | /components/menu/source | crates/dioxus-shadcn-cli/templates/menu.rs | src/components/ui/menu.rs | rust | 185 | 6597 |
 | [Menubar](menubar.md) | /components/menubar/source | crates/dioxus-shadcn-cli/templates/menubar.rs | src/components/ui/menubar.rs | rust | 620 | 22063 |

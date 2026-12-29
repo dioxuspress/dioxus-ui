@@ -518,6 +518,9 @@
   .my-5 {
     margin-block: calc(var(--spacing) * 5);
   }
+  .-ms-\[100\%\] {
+    margin-inline-start: calc(100% * -1);
+  }
   .ms-3 {
     margin-inline-start: calc(var(--spacing) * 3);
   }
@@ -1011,6 +1014,9 @@
   }
   .w-96 {
     width: calc(var(--spacing) * 96);
+  }
+  .w-\[200\%\] {
+    width: 200%;
   }
   .w-\[calc\(100\%-2rem\)\] {
     width: calc(100% - 2rem);
@@ -1542,6 +1548,9 @@
   }
   .overflow-auto {
     overflow: auto;
+  }
+  .overflow-clip {
+    overflow: clip;
   }
   .overflow-hidden {
     overflow: hidden;

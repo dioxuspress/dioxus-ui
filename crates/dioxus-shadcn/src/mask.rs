@@ -40,6 +40,26 @@ pub enum MaskShape {
 }
 
 impl MaskShape {
+  const fn name(self) -> &'static str {
+    match self {
+      Self::Squircle => "squircle",
+      Self::Circle => "circle",
+      Self::Square => "square",
+      Self::Diamond => "diamond",
+      Self::Triangle => "triangle",
+      Self::Triangle2 => "triangle2",
+      Self::Triangle3 => "triangle3",
+      Self::Triangle4 => "triangle4",
+      Self::Pentagon => "pentagon",
+      Self::Hexagon => "hexagon",
+      Self::Hexagon2 => "hexagon2",
+      Self::Decagon => "decagon",
+      Self::Star => "star",
+      Self::Star2 => "star2",
+      Self::Heart => "heart",
+    }
+  }
+
   /// CSS `clip-path` value for this shape in percentage coordinates.
   pub const fn clip_path(self) -> &'static str {
     match self {
@@ -78,14 +98,14 @@ pub enum MaskHalf {
   /// Show the full shape.
   #[default]
   None,
-  /// Keep only the inline-start (left) half.
+  /// Keep only the inline-start half.
   First,
-  /// Keep only the inline-end (right) half.
+  /// Keep only the inline-end half.
   Second,
 }
 
 impl MaskHalf {
-  /// Optional CSS `clip-path` inset for half cropping.
+  /// CSS `clip-path` inset in LTR. `Mask` mirrors it in RTL.
   pub const fn clip_path(self) -> Option<&'static str> {
     match self {
       Self::None => None,
@@ -123,12 +143,21 @@ pub fn Mask(
     span {
       class,
       style: outer_style,
-      "data-mask-shape": format!("{shape:?}").to_lowercase(),
+      "data-mask-shape": shape.name(),
       ..attributes,
-      if let Some(half_clip) = half.clip_path() {
-        span { class: "block size-full", style: "clip-path: {half_clip};", {children} }
-      } else {
+      if half == MaskHalf::None {
         {children}
+      } else {
+        // Keep the artwork full size. Logical margins select a half even in nested RTL.
+        span {
+          class: if half == MaskHalf::First { "block h-full w-1/2 overflow-clip me-auto" }
+            else { "block h-full w-1/2 overflow-clip ms-auto" },
+          span {
+            class: if half == MaskHalf::First { "block h-full w-[200%]" }
+              else { "block h-full w-[200%] -ms-[100%]" },
+            {children}
+          }
+        }
       }
     }
   }
@@ -145,6 +174,27 @@ mod tests {
   }
 
   #[test]
+  fn mask_preserves_shape_names_and_clips_the_inline_half() {
+    use MaskShape::*;
+    for shape in [
+      Squircle, Circle, Square, Diamond, Triangle, Triangle2, Triangle3, Triangle4, Pentagon,
+      Hexagon, Hexagon2, Decagon, Star, Star2, Heart,
+    ] {
+      let html = render_element(rsx! { Mask { shape, "art" } });
+      let name = format!("{shape:?}").to_ascii_lowercase();
+      assert!(html.contains(&format!("data-mask-shape=\"{name}\"")), "{html}");
+      assert!(!html.contains("overflow-clip"), "{html}");
+    }
+    for (half, margin) in [(MaskHalf::First, "me-auto"), (MaskHalf::Second, "ms-auto")] {
+      let html = render_element(rsx! { Mask { half, "aria-hidden": "true", "art" } });
+      assert!(html.contains("aria-hidden=\"true\""), "{html}");
+      assert!(html.contains("overflow-clip") && html.contains(margin), "{html}");
+      assert!(html.contains("w-[200%]"), "{html}");
+      assert_eq!(html.contains("-ms-[100%]"), half == MaskHalf::Second);
+    }
+  }
+
+  #[test]
   fn mask_renders_shape_clip_path_and_half() {
     let html = render_element(rsx! {
       Mask { shape: MaskShape::Heart, half: MaskHalf::First, class: "size-12 bg-primary",
@@ -153,6 +203,7 @@ mod tests {
     });
     assert!(html.contains("data-mask-shape=\"heart\""));
     assert!(html.contains("clip-path: polygon("));
-    assert!(html.contains("inset(0 50% 0 0)"));
+    assert_eq!(MaskHalf::First.clip_path(), Some("inset(0 50% 0 0)"));
+    assert_eq!(MaskHalf::Second.clip_path(), Some("inset(0 0 0 50%)"));
   }
 }

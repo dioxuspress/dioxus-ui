@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Mask mirrors half fills in RTL. Place the fill on a child to keep
+  the full background visible underneath. Half masks now wrap the
+  artwork in an extra span. Check any direct child selectors, refresh
+  `mask.rs` in source copies and rebuild Tailwind.
 - Avatar shows its fallback after an image error and restores a new
   photo on load. Put both parts directly inside the frame. A hydrated
   image reselects its source once to catch early errors. This can

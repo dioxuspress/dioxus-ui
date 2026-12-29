@@ -50,3 +50,44 @@ failed and recovered again in both directions. The visible part
 always occupied the same 40 px square. The accessibility snapshot
 contained only the image name or only the initials. Removing the
 fallback before another error kept the native image name available.
+
+## Mask results
+
+Sample the rendered star at 35% and 65% of its width, 48% down.
+On the baseline, both directions hit the left side for First.
+A raw `:dir(rtl)` rule passed, but the Dioxus CSS build rewrote
+the selector to a language list. English and Chinese pages still
+hit the left side after switching to RTL.
+
+Instead, clip a half-width window and keep the content twice as
+wide as the window. Logical margins position the window and its
+contents. Full masks keep their existing DOM. With the built CSS,
+both engines passed LTR, RTL and a return to LTR under an ancestor
+with the opposite direction. All three samples kept the original
+width. The SSR tests check all 15 stable attribute values and both
+legacy `MaskHalf::clip_path()` values.
+
+## Delivery experiment
+
+Use the [M279 toolchain](0134-separator.md#first-use-and-incremental-cost)
+and a full Star around the text Studio. The plain span has the same
+classes, polygon and shape attribute. The Card pair replaces the
+text with the same Card in both apps. Each number is the sum of
+separately compressed JavaScript and Wasm at gzip level 9, in bytes.
+Two links of each case gave the same size.
+
+| App | Baseline | Current |
+| --- | ---: | ---: |
+| Plain or unused Mask feature | 152,181 | 152,181 |
+| Mask | 188,587 | 184,436 |
+| Mask with all 102 features | 188,687 | 184,567 |
+| Mask source copy | 188,016 | 183,823 |
+| Plain with Card | 182,917 | 182,917 |
+| Mask with Card | 189,257 | 185,115 |
+
+The original Mask linked `core/src/unicode/unicode_data.rs`. After
+switching to literal attribute values none of the seven Wasm files
+contain the path. Enabling the unused feature produced byte-identical
+Wasm to the plain build. The measured increment with Card went from
+6,340 to 2,198 bytes. Apps that already use Unicode conversion can
+see a different saving.
