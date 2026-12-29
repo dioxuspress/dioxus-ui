@@ -13,18 +13,19 @@ pub enum MessageAlign {
   End,
 }
 
-const MESSAGE_BASE_CLASS: &str = "flex w-full min-w-0 gap-3 text-sm";
+const MESSAGE_BASE_CLASS: &str = "flex w-full min-w-0 flex-wrap gap-3 text-sm";
 const MESSAGE_ALIGN_START_CLASS: &str = "items-start justify-start";
-const MESSAGE_ALIGN_END_CLASS: &str = "items-start justify-end flex-row-reverse";
+// Reversing the main axis already puts a wrapped avatar at the logical end.
+const MESSAGE_ALIGN_END_CLASS: &str = "items-start justify-start flex-row-reverse";
 const MESSAGE_GROUP_BASE_CLASS: &str = "flex flex-col gap-4";
 const MESSAGE_AVATAR_BASE_CLASS: &str = "flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-medium text-foreground";
-const MESSAGE_CONTENT_BASE_CLASS: &str = "grid min-w-0 max-w-full flex-1 gap-1";
+const MESSAGE_CONTENT_BASE_CLASS: &str = "grid min-w-0 max-w-full flex-[1_1_10rem] wrap-anywhere gap-1";
 const MESSAGE_CONTENT_ALIGN_START_CLASS: &str = "justify-items-start";
 const MESSAGE_CONTENT_ALIGN_END_CLASS: &str = "justify-items-end";
 const MESSAGE_HEADER_BASE_CLASS: &str =
-  "flex min-w-0 items-center gap-2 text-xs text-muted-foreground";
+  "flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground";
 const MESSAGE_FOOTER_BASE_CLASS: &str =
-  "flex min-w-0 items-center gap-2 text-xs text-muted-foreground";
+  "flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground";
 
 impl MessageAlign {
   /// The row's justification and order for this side.

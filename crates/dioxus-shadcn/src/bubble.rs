@@ -60,7 +60,8 @@ const BUBBLE_BASE_CLASS: &str = "group flex max-w-full flex-col gap-1";
 const BUBBLE_ALIGN_START_CLASS: &str = "items-start";
 const BUBBLE_ALIGN_END_CLASS: &str = "items-end";
 const BUBBLE_GROUP_BASE_CLASS: &str = "flex flex-col gap-2";
-const BUBBLE_CONTENT_BASE_CLASS: &str = "min-w-0 rounded-md px-3 py-2 text-sm leading-6";
+const BUBBLE_CONTENT_BASE_CLASS: &str =
+  "min-w-0 wrap-anywhere rounded-md px-3 py-2 text-sm leading-6";
 const BUBBLE_DEFAULT_CLASS: &str = "bg-primary text-primary-foreground";
 const BUBBLE_SECONDARY_CLASS: &str = "bg-secondary text-secondary-foreground";
 const BUBBLE_MUTED_CLASS: &str = "bg-muted text-muted-foreground";
@@ -69,7 +70,8 @@ const BUBBLE_OUTLINE_CLASS: &str = "border border-border bg-background text-fore
 const BUBBLE_GHOST_CLASS: &str = "bg-transparent text-foreground";
 const BUBBLE_DESTRUCTIVE_CLASS: &str =
   "bg-destructive/10 text-foreground border border-destructive/30";
-const BUBBLE_REACTIONS_BASE_CLASS: &str = "flex items-center gap-1 text-xs text-muted-foreground";
+const BUBBLE_REACTIONS_BASE_CLASS: &str =
+  "flex flex-wrap items-center gap-1 wrap-anywhere text-xs text-muted-foreground";
 const BUBBLE_REACTIONS_TOP_CLASS: &str = "order-first mb-1";
 const BUBBLE_REACTIONS_BOTTOM_CLASS: &str = "order-last mt-1";
 const BUBBLE_REACTIONS_ALIGN_START_CLASS: &str = "self-start";
@@ -276,10 +278,22 @@ mod tests {
 
     assert_eq!(
       actual,
-      "min-w-0 px-3 py-2 text-sm leading-6 bg-destructive/10 text-foreground border border-destructive/30 rounded-lg"
+      "min-w-0 wrap-anywhere px-3 py-2 text-sm leading-6 bg-destructive/10 text-foreground border border-destructive/30 rounded-lg"
     );
     assert!(actual.contains(BUBBLE_DESTRUCTIVE_CLASS));
     assert!(actual.ends_with("rounded-lg"));
+  }
+
+  #[test]
+  fn standalone_bubbles_wrap_identifiers_and_reaction_items() {
+    let reactions =
+      |class| bubble_reactions_class(BubbleReactionSide::Bottom, BubbleReactionAlign::Start, class);
+    assert!(reactions("").contains("wrap-anywhere"));
+    assert!(reactions("").contains("flex-wrap"));
+    let override_class = reactions("wrap-normal flex-nowrap");
+    assert!(!override_class.contains("flex-wrap"));
+    assert!(!override_class.contains("wrap-anywhere"));
+    assert!(!bubble_content_class(BubbleVariant::Default, "wrap-normal").contains("wrap-anywhere"));
   }
 
   #[test]

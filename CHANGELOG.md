@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Message keeps the avatar at the sender's edge when the content
+  wraps below it. Metadata and Bubble reactions wrap, and both
+  components break long identifiers. Class helper output changes,
+  including `MessageAlign::End.class()`. Refresh `message.rs` and
+  `bubble.rs` as needed in source copies and rebuild Tailwind.
 - Navbar wraps slots and their contents. Footer fits columns to the
   available width and scales down horizontal padding. Their class
   helpers and `FooterLayout::Columns.class()` return new utilities.

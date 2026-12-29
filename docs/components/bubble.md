@@ -27,6 +27,19 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["bubbl
 - `BubbleReactionAlign`
 - class helpers for every part
 
+## Text and reactions
+
+Use `bubble` on its own for a short exchange. Place the text
+in `BubbleContent` and each reaction in a separate child of
+`BubbleReactions`. `side` controls visual order above or below
+the text. Keep a meaningful reading order in the markup.
+
+In the current source long identifiers break inside the surface
+and reactions wrap onto another line. With 0.11.0 add
+`wrap-anywhere` to `BubbleContent` and `flex-wrap wrap-anywhere`
+to `BubbleReactions`. Refresh `bubble.rs` and rebuild Tailwind
+to pick up the defaults in an existing copy.
+
 ## Accessibility Notes
 
 Bubble variants are visual only. Destructive, warning, or status meaning must
