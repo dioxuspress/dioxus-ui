@@ -680,7 +680,8 @@ Input OTP typing, filtering, and Backspace after a rejected character; and
 Tags Input comma paste, duplicate suppression, composing Backspace
 and Enter, provisional commas and both orders of the last input and
 composition end ([RFC 0132](rfcs/0132-tags-input.md)), plus
-Pagination page changes and disabled anchors; and Carousel slide changes and
+Pagination keyboard focus in normal and forced colors, page changes
+and disabled anchors ([RFC 0133](rfcs/0133-pagination.md)), Carousel slide changes and
 arrow keys; and Resizable handle keys and drags; and Sidebar toggles and
 items; and Radio Group, Progress, Select, and Combobox names; and dialog names
 and page-wide id references; and tab list, toggle group, menu bar, navigation,

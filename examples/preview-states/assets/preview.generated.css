@@ -914,6 +914,9 @@
   .min-h-\[48px\] {
     min-height: 48px;
   }
+  .min-h-\[max\(2\.5rem\,48px\)\] {
+    min-height: max(2.5rem, 48px);
+  }
   .min-h-full {
     min-height: 100%;
   }
@@ -1144,6 +1147,9 @@
   }
   .min-w-\[48px\] {
     min-width: 48px;
+  }
+  .min-w-\[max\(2\.5rem\,48px\)\] {
+    min-width: max(2.5rem, 48px);
   }
   .min-w-\[min\(6rem\,100\%\)\] {
     min-width: min(6rem, 100%);
@@ -1591,6 +1597,9 @@
   }
   .rounded-\[inherit\] {
     border-radius: inherit;
+  }
+  .rounded-\[min\(var\(--radius-md\)\,4px\)\] {
+    border-radius: min(var(--radius-md), 4px);
   }
   .rounded-\[min\(var\(--radius-sm\)\,4px\)\] {
     border-radius: min(var(--radius-sm), 4px);

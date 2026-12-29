@@ -52,3 +52,58 @@ clipboard installs, published 0.11.0 compatibility and optimized
 Pages. Keep the bare feature limited to `pagination`. Only the
 page size example adds `button`. Recheck the 102 component routes
 and record any remaining overflows.
+
+## Component results
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features pagination --lib pagination::tests`.
+Initially the largest range, Touch SSR and focus utility tests
+failed. All nine passed with the inclusive bounds and control changes.
+The final group with one sibling now ends in 4,294,967,295 in
+debug and optimized builds. For a wider check, extract the enum
+and function, then run with `rustc` and `rustc -O`. Use totals
+1–112 and the top five `u32` values. For each, concatenate current
+pages 0 through min(113, total), the last 101 pages including zero
+if needed, and `u32::MAX`. Try 0–24 siblings, plus `u32::MAX`
+siblings on the small totals. All 362,764 calls per build passed
+length, endpoints, current page, monotonicity and gap checks.
+
+Probe the enabled navigation buttons in both original examples
+at 320 px with Touch, then double the root text size. All 270
+points per browser hit the intended button in Chrome 159 and WebKit
+26.5. Replace the first number with `4294967295` at double text.
+It previously needed 222 px. The number now wraps in a 206 px
+navigation region. The second button has a ring on Tab and retains
+a solid outline in Chromium forced colors. Hover text passed the
+33 Chromium preset checks. Both engines removed the color transition
+with reduced motion and with `data-dxui-motion="off"`.
+
+In both browsers pressing Enter on page 5 from page 1 moved focus
+to page 6 in the original demos. The examples keyed each number
+by its slot. Use page numbers as keys and give gaps separate keys
+in the installable examples and the component guides.
+
+## Cost of the bare control
+
+Adapt the paired release build in `scripts/delivery-verify.mjs`.
+Use a signal initialized to 1, a named navigation region, list,
+five numbered buttons with `aria-current` and a click handler for
+each. Replace the native elements with `Pagination`, `PaginationContent`,
+`PaginationItem` and `PaginationLink`. Keep the same fixed page count.
+With Rust 1.101, wasm-bindgen 0.2.129, wasm-opt 134 `-Oz`, LTO,
+one codegen unit and esbuild 0.25.9, both links in each pair gave
+these whole-app JavaScript and Wasm sums at gzip level 9, excluding CSS.
+
+| Rendered | Styled crate features | Bytes |
+| --- | --- | ---: |
+| Native | No dependency | 179,044 |
+| Native | pagination | 179,044 |
+| Pagination | pagination | 214,983 |
+| Pagination | All 102 | 214,996 |
+| Copied Pagination | No dependency | 214,473 |
+
+The compressed sizes matched for the native builds, although the
+Wasm files differed. Only the last three contained the Pagination
+name and wrapping class. The 35,939 byte difference includes shared
+styling and class merging. The source install copied 128,279 Rust
+bytes, including 7,950 for `pagination.rs` and 104,355 for the
+shared class merge table.

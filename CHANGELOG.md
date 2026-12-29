@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Pagination includes the last group of pages at `u32::MAX`. Links
+  wrap long labels, mark the active page with a stronger border and
+  retain keyboard focus in forced colors. Touch reserves at least
+  48 px. Shorter custom heights need a matching minimum height.
+  Update `pagination.rs` in source copies and rebuild Tailwind.
 - TagsInput leaves editing keys and provisional commas to the input
   method. Long tags wrap, Touch remove buttons reserve separate space
   and the draft fits narrow fields. Update `tags_input.rs` in source

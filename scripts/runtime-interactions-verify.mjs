@@ -1932,7 +1932,13 @@ async function runBrowserAssertions() {
     await expect(pageButton("1")).toHaveAttribute("aria-current", "page");
     await expect(pageButton("1")).toHaveAttribute("title", "Results page 1");
     await expect(pageButton("Go to previous page")).toBeDisabled();
-    await pageButton("2").click();
+    await pageButton("1").press("Tab");
+    await expect(pageButton("2")).toBeFocused();
+    await expect(pageButton("2")).not.toHaveCSS("box-shadow", "none");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(pageButton("2")).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: "none" });
+    await page.keyboard.press("Enter");
     await expect(pagination).toHaveAttribute("data-page", "2");
     await expect(pageButton("2")).toHaveAttribute("aria-current", "page");
     await expect(pageButton("1")).toHaveAttribute("aria-current", "false");

@@ -57,6 +57,7 @@
     --leading-relaxed: 1.625;
     --radius-xs: 0.125rem;
     --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
     --radius-2xl: 1rem;
     --radius-3xl: 1.5rem;
     --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
@@ -1018,6 +1019,9 @@
   .min-h-\[48px\] {
     min-height: 48px;
   }
+  .min-h-\[max\(2\.5rem\,48px\)\] {
+    min-height: max(2.5rem, 48px);
+  }
   .min-h-\[min\(9rem\,60cqi\)\] {
     min-height: min(9rem, 60cqi);
   }
@@ -1290,6 +1294,9 @@
   }
   .min-w-\[48px\] {
     min-width: 48px;
+  }
+  .min-w-\[max\(2\.5rem\,48px\)\] {
+    min-width: max(2.5rem, 48px);
   }
   .min-w-\[max\(48px\,2\.75rem\)\] {
     min-width: max(48px, 2.75rem);
@@ -1879,6 +1886,9 @@
   }
   .rounded-\[inherit\] {
     border-radius: inherit;
+  }
+  .rounded-\[min\(var\(--radius-md\)\,4px\)\] {
+    border-radius: min(var(--radius-md), 4px);
   }
   .rounded-\[min\(var\(--radius-sm\)\,4px\)\] {
     border-radius: min(var(--radius-sm), 4px);

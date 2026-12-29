@@ -44,7 +44,9 @@ rsx! {
 
 ## 页码范围计算
 
-`pagination_range(current, total, siblings)` 返回总页数为 `total` 时第 `current` 页应渲染的页码条目列表（两者均从 1 开始计数）：当总页数不超过 `2 * siblings + 5` 时返回全部页码；否则返回首页与末页、`current` 左右两侧各 `siblings` 个相邻页码，并将跨度不少于两页的间隙折叠为 `PaginationRangeItem::Ellipsis`。长页码列表始终保持 `2 * siblings + 5` 个条目，从而在翻页过程中保持分页栏宽度稳定：
+`pagination_range(current, total, siblings)` 的页码从 1 开始。总页数为 0 时返回空列表。当前页超出范围时取最近的有效页。总页数不超过 `2 * siblings + 5` 时显示全部页码。页数较多时保留首页、末页和当前页左右各 `siblings` 个相邻页码，连续省略至少两页时显示 `PaginationRangeItem::Ellipsis`。此时条目数固定，宽度仍会随数字位数变化。每个条目都占用内存，数据量大时建议将 `siblings` 设为 1 或 2。
+
+开发版在总页数为 `u32::MAX` 时也能显示末页。0.11.0 在计算末尾一组页码时，调试构建会溢出，常规发布构建会漏掉这组页码。总页数可能达到上限的应用需要更新组件库或替换复制的 `pagination.rs`。
 
 ```rust
 for (index, entry) in pagination_range(page(), 10, 1).into_iter().enumerate() {
@@ -62,6 +64,8 @@ for (index, entry) in pagination_range(page(), 10, 1).into_iter().enumerate() {
 ## 窄容器自适应
 
 当单行空间不足时，`PaginationContent` 会将条目居中折行排列，确保在手机屏幕宽度下每个分页链接依然可点击。若希望始终保持单行显示，可配合 `PaginationEllipsis` 减少显示的页码数量。
+
+开发版允许长标签换行，控件改用最小高度。之前通过 `h-8` 等样式缩小按钮的项目还需覆盖 `min-h-10`。触控模式下宽高至少为 48 px。更新源码副本后请重新构建 Tailwind。
 
 ## 无障碍说明
 
