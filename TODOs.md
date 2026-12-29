@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M296).
-- Next: M296.2
+- Active plan: 2 of 3 tasks complete (M296).
+- Next: M296.3
 - Previous plan: 3 of 3 tasks complete (M295).
 - Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
@@ -93,8 +93,13 @@ Follow [RFC 0151](docs/rfcs/0151-sidebar-preview-reflow.md) from
   - DONE (`552c23a4`). All 757 workspace tests, 59 strict CSP fixtures,
     template parity, generated copies, hydration and `npm run verify`
     passed. Both engines passed all seven focus cases in RFC 0151.
-- TODO M296.2 Fit both Sidebar examples and preserve their state across languages.
+- DONE M296.2 Fit both Sidebar examples and preserve their state across languages.
   - Verify labels, rail bounds, shortcuts, keyboard paths, Pages and 0.11.0 installs.
+  - DONE (`78308834`). Chrome and WebKit passed 192 layouts and
+    1,584 hit probes each. Both install modes, Pages navigation and
+    `npm run verify` passed. See RFC 0151 for the backdrop finding.
+- TODO M296.3 Keep backdrop presses from focusing an ancestor of Sidebar.
+  - Verify Escape, overlay clicks and taps inside a focusable container, CSP and copies.
 
 ### M295 Button label reflow
 
