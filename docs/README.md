@@ -187,6 +187,7 @@ Read in this order:
 180. [RFC 0146: Empty reflow](rfcs/0146-empty-reflow.md)
 181. [RFC 0147: Navbar and Footer reflow](rfcs/0147-navigation-reflow.md)
 182. [RFC 0148: Message and Bubble reflow](rfcs/0148-message-reflow.md)
+183. [RFC 0149: Preview reflow](rfcs/0149-preview-reflow.md)
 176. [TODO Plan](../TODOs.md)
 
 ## Project Principles

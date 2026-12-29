@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M293).
-- Next: No active tasks remain in M293. See the
-  [M294 candidate](docs/roadmap.md#next-candidate-for-m294).
+- Active plan: 0 of 2 tasks complete (M294).
+- Next: M294.1
+- Previous plan: 3 of 3 tasks complete (M293).
 - Previous plan: 2 of 2 tasks complete (M292).
 - Previous plan: 2 of 2 tasks complete (M291).
 - Previous plan: 2 of 2 tasks complete (M290).
@@ -80,6 +80,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M294 Preview reflow
+
+Follow [RFC 0149](docs/rfcs/0149-preview-reflow.md) from
+`01696d71` and the [completion criteria](#completion-criteria).
+
+- TODO M294.1 Fit Mockup, Radial Progress and Typography to narrow containers.
+  - Verify frame content, terminal scrolling, ring sizes, inline text and template parity.
+- TODO M294.2 Localize the four examples and check all component preview widths.
+  - Verify both languages, isolated installs, 0.11.0 copies and optimized Pages.
 
 ### M293 Message and Bubble reflow
 
