@@ -1884,6 +1884,9 @@
   .rounded-\[2px\] {
     border-radius: 2px;
   }
+  .rounded-\[4px\] {
+    border-radius: 4px;
+  }
   .rounded-\[inherit\] {
     border-radius: inherit;
   }
@@ -4798,6 +4801,35 @@
       flex: 0 0 100%;
     }
   }
+  @container (width < 32em) {
+    .\@max-\[32em\]\:grid {
+      display: grid;
+    }
+    .\@max-\[32em\]\:hidden {
+      display: none;
+    }
+    .\@max-\[32em\]\:w-\[min\(3rem\,28cqi\)\] {
+      width: min(3rem, 28cqi);
+    }
+    .\@max-\[32em\]\:w-full {
+      width: 100%;
+    }
+    .\@max-\[32em\]\:max-w-56 {
+      max-width: calc(var(--spacing) * 56);
+    }
+    .\@max-\[32em\]\:min-w-0 {
+      min-width: 0px;
+    }
+    .\@max-\[32em\]\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .\@max-\[32em\]\:justify-items-center {
+      justify-items: center;
+    }
+    .\@max-\[32em\]\:px-0 {
+      padding-inline: 0px;
+    }
+  }
   @container timeline (width < 24em) {
     .\@max-\[24em\]\/timeline\:col-start-1 {
       grid-column-start: 1;
@@ -5155,6 +5187,9 @@
     }
   }
   @container (width >= 32em) {
+    .\@\[32em\]\:hidden {
+      display: none;
+    }
     .\@min-\[32em\]\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -5417,11 +5452,20 @@
   .\[\&_a\]\:underline-offset-4 a {
     text-underline-offset: 4px;
   }
+  .\[\&_button\]\:min-h-\[max\(2\.5rem\,48px\)\] button {
+    min-height: max(2.5rem, 48px);
+  }
+  .\[\&_button\]\:min-w-\[48px\] button {
+    min-width: 48px;
+  }
   .\[\&_button\]\:shrink-0 button {
     flex-shrink: 0;
   }
   .\[\&_button\]\:grow button {
     flex-grow: 1;
+  }
+  .\[\&_button\]\:rounded-\[4px\] button {
+    border-radius: 4px;
   }
   .\[\&_button\.relative\]\:size-\[48px\] button.relative {
     width: 48px;

@@ -49,17 +49,24 @@ rsx! {
 开发版在总页数为 `u32::MAX` 时也能显示末页。0.11.0 在计算末尾一组页码时，调试构建会溢出，常规发布构建会漏掉这组页码。总页数可能达到上限的应用需要更新组件库或替换复制的 `pagination.rs`。
 
 ```rust
-for (index, entry) in pagination_range(page(), 10, 1).into_iter().enumerate() {
-  PaginationItem { key: "{index}",
-    match entry {
-      PaginationRangeItem::Page(number) => rsx! {
-        PaginationLink { active: page() == number, onclick: move |_| page.set(number), "{number}" }
-      },
-      PaginationRangeItem::Ellipsis => rsx! { PaginationEllipsis {} },
+{pagination_range(page(), 10, 1).into_iter().enumerate().map(|(index, entry)| match entry {
+  PaginationRangeItem::Page(number) => rsx! {
+    PaginationItem { key: "page-{number}",
+      PaginationLink {
+        active: page() == number,
+        "aria-label": "第 {number} 页",
+        onclick: move |_| page.set(number),
+        "{number}"
+      }
     }
-  }
-}
+  },
+  PaginationRangeItem::Ellipsis => rsx! {
+    PaginationItem { key: "gap-{index}", PaginationEllipsis {} }
+  },
+})}
 ```
+
+请将上述表达式放进 `PaginationContent`。页码用页号作为键，省略号单独用位置作为键。从第 1 页按回车跳到第 5 页时，即使前面出现省略号，焦点也会留在第 5 页。
 
 ## 窄容器自适应
 
@@ -70,3 +77,5 @@ for (index, entry) in pagination_range(page(), 10, 1).into_iter().enumerate() {
 ## 无障碍说明
 
 `Pagination` 会渲染一个默认 `aria-label="pagination"` 的导航区域（`nav`），同页存在多个分页栏时可通过属性覆盖 `aria-label`。请使用 `active` 属性标记当前页，无论是按钮形式还是锚点形式都会自动设置 `aria-current="page"`。
+
+用 `PaginationLink` 包住“上一页”和“下一页”可以同时翻译可见文字和无障碍名称。示例在窄容器里按三列排列，箭头跟随阅读方向切换，按钮保留完整名称。结果摘要示例额外依赖 `button`，用 `aria-pressed` 表示每页条数。切换语言保留当前页和每页条数。只有更改条数才会回到首页。

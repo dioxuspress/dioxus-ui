@@ -829,6 +829,15 @@ and again in Chinese with RTL layout. Delete to an empty list.
 Run `npm run verify:example-installs -- --run tags_input_topics`
 and repeat with `--copy` to check both Touch recipes under strict CSP.
 
+On Pagination, press Enter on page 5 before the leading gap
+appears. The same number must keep focus. At 320 px, check three
+columns, nine points on each enabled Touch button, the pressed
+page size and the last partial result page. Repeat with double
+text and switch languages while on the second page of 25 results
+per page. See [RFC 0133](rfcs/0133-pagination.md).
+Run `npm run verify:example-installs -- --run pagination_basic pagination_summary`
+and repeat with `--copy` for both standalone recipes.
+
 On Toggle, compare visible and accessible names, activate Bold and
 Italic independently and clear all three sizes across language changes.
 Run `npm run verify:example-installs -- --run toggle_basic toggle_sizes`

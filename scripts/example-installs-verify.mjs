@@ -75,7 +75,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = ["chart_bar", "dialog_form", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "button", "button-group", "calendar", "card", "carousel", "color-picker", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "popover", "rating", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "join", "menu", "menubar", "native-select", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
             "tabs", "tags-input", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
@@ -836,6 +836,32 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toContainText("150%");
       await bar.getByRole("button", { name: "重做" }).press("Space");
       await expect(page.getByRole("status")).toContainText("100%");
+    } else if (module === "pagination_basic" || module === "pagination_summary") {
+      const basic = module === "pagination_basic";
+      const nav = page.getByRole("navigation", { name: basic ? "文章分页" : "结果分页" });
+      const button = (name) => nav.getByRole("button", { name, exact: true });
+      await page.setViewportSize({ width: 320, height: 720 });
+      await button("第 5 页").press("Enter");
+      await expect(button("第 5 页")).toBeFocused();
+      await expect(button("第 5 页")).toHaveAttribute("aria-current", "page");
+      for (const item of await page.locator("button:enabled").all()) {
+        assert.deepEqual((await item.evaluate(hitGrid)).misses, []);
+      }
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      if (basic) {
+        await button("第 10 页").press("Space");
+        await expect(button("下一页")).toBeDisabled();
+        await button("上一页").press("Enter");
+        await expect(page.getByRole("status")).toHaveText("第 9 页，共 10 页");
+      } else {
+        const size = page.getByRole("group", { name: "每页条数" }).getByRole("button", { name: "50" });
+        await size.press("Space");
+        await expect(size).toHaveAttribute("aria-pressed", "true");
+        await expect(button("上一页")).toBeDisabled();
+        await button("第 3 页").press("Enter");
+        await expect(page.getByRole("status")).toHaveText("第 101–128 条，共 128 条");
+      }
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "tags_input_topics") {
       await page.setViewportSize({ width: 320, height: 640 });
       const field = page.getByRole("textbox", { name: "话题" });

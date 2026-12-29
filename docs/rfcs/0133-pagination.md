@@ -5,7 +5,7 @@
 
 ## Evidence
 
-The [baseline](../roadmap.md#next-candidate-for-m278) reproduces a
+The [baseline](../roadmap.md#m278-baseline) reproduces a
 debug overflow and a missing last page in optimized builds. The
 range calculation is identical in 0.11.0 and the development tree.
 With Touch selected on the first demo at 320 px, probe the six
@@ -107,3 +107,73 @@ name and wrapping class. The 35,939 byte difference includes shared
 styling and class merging. The source install copied 128,279 Rust
 bytes, including 7,950 for `pagination.rs` and 104,355 for the
 shared class merge table.
+
+## Site results
+
+The page 5 regression failed on M277. Both demos now keep focus
+on the selected number when gaps appear or disappear. On the
+optimized site at 320 px and 200% root text, use Enter on odd
+numbers and Space on even ones. Move from 1 to 5, step to the last
+page, step back to 1 and jump to the last page and back. Check the
+focused number, current page and bounds after each activation.
+Both languages and directions passed 168 activations per browser.
+
+Wrapping alone left Next on a row of its own. Below 32 em of
+available width, use a three-column grid and mirror the action
+arrows in RTL. The summary shares its columns with the size
+choices. Selecting the current size preserves the page. Switching
+from 10 to 25 rows resets to page 1. On page 2 the localized
+status shows 26–50 of 128, and on page 6 it shows 126–128.
+
+With Touch selected in the original summary, the 320 px page
+grew to 430 px at double text. The preview needed 373 px.
+The updated example fits the available 206 px. Test page 5 at
+23 widths from 320 to 1440 px, three densities, 100%, 150% and
+200% root text, both directions and both languages. Chrome 159
+and WebKit 26.5 passed all 828 combinations each. In the full
+102-route scan with default density at double text, only Pagination
+changed document width, from 374 to 320 px in both languages.
+
+At 320 px, probe each enabled Touch control at nine points, once
+at normal size in LTR and again at double text in RTL. Intercept
+the clicks to check the target, then allow a corner tap on Next
+to advance from page 5 to 6. Across both languages and examples
+this gave 616 simulated taps per engine. Chromium passed contrast
+and axe checks in light, dark and all 33 presets. Physical devices,
+native WebViews, Firefox and screen readers remain untested.
+
+The optimized Pages CSS, JavaScript and Wasm total 1,687,688 bytes
+at gzip level 9, up 3,454 from M277.
+
+## Installing the examples
+
+Run `npm run verify:example-installs -- --run pagination_basic pagination_summary`
+and repeat with `--copy`. Both passed the EN/ZH clipboard checks
+and standalone Chinese Touch interaction tests under strict CSP.
+Using the optimized site's clipboard with the published 0.11.0
+CLI and registry package also passed in eight standalone Web
+apps covering both examples, both languages and both modes.
+The recipes use `PaginationLink` for localized actions and include
+Touch sizing for 0.11.0. Extracting the range function from the
+published CLI copy still reproduced the overflow. The updated
+copy returned all seven entries at the same limit.
+
+For the Chinese Touch entries, compare the local CLI's broad,
+`--crate --scoped` and `--copy` Tailwind builds. Each scoped
+and source project passed `dxui doctor`. The basic recipe needs
+only `pagination`. The summary also needs `button`. The table
+shows compiled CSS bytes at gzip level 9.
+
+| Example | Broad | Scoped | Copy |
+| --- | ---: | ---: | ---: |
+| Pages | 18,971 | 4,501 | 4,456 |
+| Item range and page size | 18,984 | 5,742 | 5,701 |
+
+At page 5, compare the same markup with each stylesheet in Chromium
+in both directions. Use a 206 px container with double text and
+700 px with normal text. The 26 and 33 elements respectively had
+matching geometry and sampled styles. All enabled target checks
+passed. Removing `pagination.rs` from the scoped scan changed the
+basic navigation height from 256 to 240 px at the smaller width
+and changed the summary's active page border color. Restoring it
+returned both examples to the broad build's appearance.

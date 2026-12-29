@@ -180,8 +180,8 @@ examples! {
   breadcrumb_custom => BreadcrumbCustomDemo(zh), "breadcrumb", "Icons and custom separators", ["badge"];
   navigation_menu_basic => NavigationMenuBasicDemo, "navigation-menu", "Product menu";
   navigation_menu_mega => NavigationMenuMegaDemo, "navigation-menu", "Mega menu";
-  pagination_basic => PaginationBasicDemo, "pagination", "Pages";
-  pagination_summary => PaginationSummaryDemo, "pagination", "Item range and page size", ["button"];
+  pagination_basic => PaginationBasicDemo(zh), "pagination", "Pages";
+  pagination_summary => PaginationSummaryDemo(zh), "pagination", "Item range and page size", ["button"];
   sidebar_collapsible => SidebarCollapsibleDemo, "sidebar", "Collapsible";
   sidebar_right_rail => SidebarRightRailDemo, "sidebar", "Right sidebar with rail";
   code_tabs_compare => CodeTabsCompareDemo, "code-tabs", "Three-way syntax comparison";

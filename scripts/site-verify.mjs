@@ -4784,6 +4784,85 @@ async function checkButtonGroupLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkPaginationLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 780 });
+  const article = await visit(page, "/components/pagination?lang=en");
+  const previews = article.locator("[data-site-example-preview]");
+  const basic = previews.first();
+  const summary = previews.last();
+  const nav = (view) => view.getByRole("navigation");
+  const button = (view, name) => view.getByRole("button", { name, exact: true });
+  const current = (view) => nav(view).locator('[aria-current="page"]');
+  const size = (name) => button(summary.getByRole("group"), name);
+  const checkLayout = async () => {
+    for (const view of [basic, summary]) {
+      assert.ok(await view.evaluate((root) => document.documentElement.scrollWidth <= innerWidth &&
+        [root, ...root.querySelectorAll("nav, ul, li, button, div, p")]
+          .every((el) => el.scrollWidth <= el.clientWidth + 1)), "Keep pagination inside the preview");
+      for (const item of await view.locator("button:enabled").all()) {
+        assert.deepEqual((await item.evaluate(hitGrid)).misses, []);
+      }
+    }
+  };
+  for (const control of await article.locator("[data-site-density-controls] button:last-child").all()) {
+    await control.click();
+  }
+  for (const view of [basic, summary]) {
+    // The leading ellipsis shifts page 5 one slot to the left.
+    await nav(view).locator("button").filter({ hasText: /^5$/ }).press("Enter");
+    await expect(current(view)).toHaveText("5");
+    await expect(current(view)).toBeFocused();
+    await expect(current(view)).toHaveAccessibleName("Page 5");
+    await expect(nav(view).getByText("...", { exact: true })).toHaveCount(2);
+    await expect(button(view, "Previous").locator('[aria-hidden="true"]')).toBeVisible();
+    const rows = await nav(view).locator("li").evaluateAll((items) =>
+      new Set(items.map((item) => {
+        const { top, height } = item.getBoundingClientRect();
+        return Math.round(top + height / 2);
+      })).size);
+    assert.equal(rows, 3);
+  }
+  await expect(basic.getByRole("status")).toHaveText("Page 5 of 10");
+  await expect(summary.getByRole("status")).toHaveText("41–50 of 128 results");
+  await expect(size("10")).toHaveAttribute("aria-pressed", "true");
+  await size("10").press("Enter");
+  await expect(current(summary)).toHaveText("5");
+  const centers = (items) => items.evaluateAll((nodes) => nodes.map((node) => {
+    const { left, width } = node.getBoundingClientRect();
+    return Math.round(left + width / 2);
+  }));
+  assert.deepEqual(await centers(summary.getByRole("group").getByRole("button")),
+    await centers(nav(summary).locator("li:nth-child(-n+3)")));
+  await checkLayout();
+  await size("25").press("Space");
+  await expect(current(summary)).toHaveText("1");
+  await expect(button(summary, "Previous")).toBeDisabled();
+  await button(summary, "Next").press("Enter");
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  await checkLayout();
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(nav(basic)).toHaveAccessibleName("文章分页");
+  await expect(nav(summary)).toHaveAccessibleName("结果分页");
+  await expect(current(basic)).toHaveAccessibleName("第 5 页");
+  await expect(basic.getByRole("status")).toHaveText("第 5 页，共 10 页");
+  await expect(summary.getByRole("group")).toHaveAccessibleName("每页条数");
+  await expect(size("25")).toHaveAttribute("aria-pressed", "true");
+  await expect(summary.getByRole("status")).toHaveText("第 26–50 条，共 128 条");
+  await previews.evaluateAll((views) => views.forEach((view) => view.dir = "rtl"));
+  await checkLayout();
+  await button(summary, "第 6 页").press("Space");
+  await expect(button(summary, "下一页")).toBeDisabled();
+  await expect(summary.getByRole("status")).toHaveText("第 126–128 条，共 128 条");
+  await button(basic, "上一页").press("Enter");
+  await expect(current(basic)).toHaveText("4");
+  await previews.evaluateAll((views) => views.forEach((view) => view.removeAttribute("dir")));
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(basic.getByRole("status")).toHaveText("Page 4 of 10");
+  await expect(summary.getByRole("status")).toHaveText("126–128 of 128 results");
+  await page.setViewportSize(viewport);
+}
+
 async function checkTagsInputLanguage(page) {
   await page.setViewportSize({ width: 320, height: 680 });
   const article = await visit(page, "/components/tags-input?lang=en");
@@ -5500,6 +5579,7 @@ async function run() {
       await checkSelectLanguage(navigation);
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
+      await checkPaginationLanguage(navigation);
       await checkTagsInputLanguage(navigation);
       await checkCalendarLanguage(navigation);
       await checkDatePickerLanguage(navigation);

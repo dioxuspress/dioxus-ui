@@ -84,17 +84,26 @@ builds and omits the group in typical release builds. Update the crate
 or replace the copied `pagination.rs` if the total can reach that limit.
 
 ```rust
-for (index, entry) in pagination_range(page(), 10, 1).into_iter().enumerate() {
-  PaginationItem { key: "{index}",
-    match entry {
-      PaginationRangeItem::Page(number) => rsx! {
-        PaginationLink { active: page() == number, onclick: move |_| page.set(number), "{number}" }
-      },
-      PaginationRangeItem::Ellipsis => rsx! { PaginationEllipsis {} },
+{pagination_range(page(), 10, 1).into_iter().enumerate().map(|(index, entry)| match entry {
+  PaginationRangeItem::Page(number) => rsx! {
+    PaginationItem { key: "page-{number}",
+      PaginationLink {
+        active: page() == number,
+        "aria-label": "Page {number}",
+        onclick: move |_| page.set(number),
+        "{number}"
+      }
     }
-  }
-}
+  },
+  PaginationRangeItem::Ellipsis => rsx! {
+    PaginationItem { key: "gap-{index}", PaginationEllipsis {} }
+  },
+})}
 ```
+
+Place that expression inside `PaginationContent`. Key each page by its
+number and use separate keys for gaps. When you press Enter on page 5
+from page 1, the leading gap appears and focus stays on page 5.
 
 ## Narrow Containers
 
@@ -109,3 +118,10 @@ at least 48 px on each axis. Rebuild Tailwind after updating a copy.
 
 Pagination renders a navigation region with a default `aria-label="pagination"` (overridable via attributes when rendering multiple pagination bars). Mark the
 current page with `active`, which sets `aria-current="page"` on either form.
+
+For localized actions, put the translated text inside `PaginationLink`.
+The examples switch to three columns and directional arrows in narrow
+containers while retaining the full accessible names. The summary
+adds the `button` feature for page sizes. Check `aria-pressed` to find
+the selected size. Changing language keeps both choices. Changing the
+size resets to the first page.

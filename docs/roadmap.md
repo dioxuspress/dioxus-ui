@@ -637,7 +637,7 @@ Touch chip. The Topics example keeps a visible hint in both languages.
 Its 0.11.0 layout overrides work independently of the composition fix,
 which requires an updated component.
 
-### Next candidate for M278
+### M278 baseline
 
 Check Pagination with one sibling at the last page. Extract
 `PaginationRangeItem` and `pagination_range` from `pagination.rs`
@@ -655,17 +655,40 @@ examples for localized previous and next actions, selected page and
 page size, disabled boundaries, keyboard focus and Touch. Verify both
 install paths and 0.11.0.
 
+[M278](rfcs/0133-pagination.md) keeps the last page at the integer
+limit. Both bilingual examples retain focus on a page as gaps move.
+At narrow widths, the actions use arrows and the three page sizes
+line up with the columns of page numbers. The full names remain
+available to assistive technology.
+
+### Next candidate for M279
+
+Open Separator at 320 px. At double text the single preview needs
+332 px inside 206 px, taking the document to 389 px in both languages
+in Chrome 159 and WebKit 26.5. Allow wrapping in the preview and add
+`flex-wrap` to the last row. The page fits, but the second separator
+and Source start 72 px below the top of a 40 px row. Compare a
+layout that keeps each label intact and its divider between items.
+Check the English strings on the Chinese route and in both recipes.
+
+At normal size emulate forced colors in Chromium. Both lines and
+the canvas turn white. The lines have zero border width and no
+outline. A `CanvasText` outline restores visibility but makes each
+divider look like two rules. Try a single line in each orientation
+and check both decorative and semantic uses. Include an existing
+0.11.0 copy in the comparison.
+
 ### Recheck at double text size
 
 Repeat the [M260 measurement](rfcs/0115-breadcrumb.md#heading-results)
-after each group. At 320 px and 200% root text, 12 component pages
+after each group. At 320 px and 200% root text, 11 component pages
 still exceed the viewport in both languages. Three more do so in
 English. The groups use English document width in Chrome 159.
 WebKit 26.5 has the same affected pages, with Kbd at 348 px.
 
 | Languages affected | Width | Components, widest first |
 | --- | --- | --- |
-| Both | 327–389 px | Separator, Aura, Avatar, Mask, Navigation Menu, Pagination, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
+| Both | 327–389 px | Separator, Aura, Avatar, Mask, Navigation Menu, Progress, Item, Kbd, Swap, Text Rotate, Accordion |
 | English only | 321–388 px | Switch, Data Table, Checkbox |
 
 ## Fields and themes
