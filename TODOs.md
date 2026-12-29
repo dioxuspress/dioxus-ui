@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 3 tasks complete (M282).
-- Next: M282.1
+- Active plan: 1 of 3 tasks complete (M282).
+- Next: M282.2
 - Previous plan: 2 of 2 tasks complete (M281).
 - Previous plan: 2 of 2 tasks complete (M280).
 - Previous plan: 2 of 2 tasks complete (M279).
@@ -74,8 +74,11 @@
 Follow [RFC 0137](docs/rfcs/0137-avatar-and-mask.md) from
 `7e135fc3` and the [completion criteria](#completion-criteria).
 
-- TODO M282.1 Show Avatar initials on failure and recover on a new source.
+- DONE M282.1 Show Avatar initials on failure and recover on a new source.
   - Check accessible names, hydration, overrides and the source template.
+  - DONE (`a5cef6b5`). Both engines passed failure, recovery and
+    hydration. Workspace tests, CLI parity, generated fixture smoke
+    and `npm run verify` passed. See RFC 0137 for replay costs.
 - TODO M282.2 Follow the inline direction for Mask halves.
   - Check shape names, template parity and incremental Web delivery cost.
 - TODO M282.3 Fit all five bilingual previews at double text.
