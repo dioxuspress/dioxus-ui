@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M295).
-- Next: M295.2
+- Active plan: 2 of 3 tasks complete (M295).
+- Next: M295.3
 - Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
 - Previous plan: 2 of 2 tasks complete (M292).
@@ -93,8 +93,15 @@ Follow [RFC 0150](docs/rfcs/0150-button-label-reflow.md) from
     parity, generated fixture, `npm run verify`, scoped CSS, class
     merging, motion, hydration and strict CSP passed. Both browsers
     passed 96 notification states and a long identifier. See RFC 0150.
-- TODO M295.2 Fit long actions and open panels and localize both Sonner examples.
+- DONE M295.2 Fit long actions and open panels and localize both Sonner examples.
   - Verify density, text bounds, keyboard paths, 0.11.0 installs and optimized Pages.
+  - DONE (`639b391d`). Both browsers went from 35 overhangs to zero
+    across 1,296 controls each. All ten local apps and twenty
+    0.11.0 installs passed under strict CSP. See RFC 0150 for
+    `npm run verify:site`, theme checks and scoped CSS sizes.
+- TODO M295.3 Pause Toast and Sonner when focus enters before timer setup.
+  - Reproduce on insertion and verify focus transfer, resume, timeout,
+    strict CSP, template parity and generated copies.
 
 ### M294 Preview reflow
 
