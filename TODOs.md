@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M278).
-- Next: M278.2
+- Active plan: 2 of 2 tasks complete (M278).
+- Next: No active tasks remain in M278. See the
+  [M279 candidate](docs/roadmap.md#next-candidate-for-m279).
 - Previous plan: 2 of 2 tasks complete (M277).
 - Previous plan: 2 of 2 tasks complete (M276).
 - Previous plan: 2 of 2 tasks complete (M275).
@@ -77,8 +78,15 @@ Follow [RFC 0133](docs/rfcs/0133-pagination.md) from
     Touch points each. All 725 workspace tests, registry and template
     parity, generated fixtures, Clippy, `npm run verify`, hydration,
     strict CSP and scoped styles passed. See the RFC for feature costs.
-- TODO M278.2 Localize both pagination examples and fit narrow result summaries.
+- DONE M278.2 Localize both pagination examples and fit narrow result summaries.
   - Check page and size changes, both languages, keyboard, Touch, both installs, 0.11.0 and Pages.
+  - DONE (`8c779e03`). Page 5 keeps focus as gaps move.
+    Chrome and WebKit each passed 828 layout cases, 616 simulated taps
+    and 168 keyboard activations. `npm run verify:example-installs`
+    passed for both modes, as did eight published 0.11.0 Web apps.
+    `npm run verify` and optimized Pages checks passed for 117 routes,
+    182 examples and 33 presets on six pages. See RFC 0133 for costs,
+    remaining platform checks and the full double-text survey.
 
 ### M277 Tags Input
 
