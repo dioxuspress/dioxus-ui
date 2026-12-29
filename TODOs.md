@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M278).
-- Next: No active tasks remain in M278. See the
-  [M279 candidate](docs/roadmap.md#next-candidate-for-m279).
+- Active plan: 0 of 2 tasks complete (M279).
+- Next: M279.1
+- Previous plan: 2 of 2 tasks complete (M278).
 - Previous plan: 2 of 2 tasks complete (M277).
 - Previous plan: 2 of 2 tasks complete (M276).
 - Previous plan: 2 of 2 tasks complete (M275).
@@ -65,6 +65,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M279 Separator
+
+Follow [RFC 0134](docs/rfcs/0134-separator.md) from
+`6169cfaa` and the [completion criteria](#completion-criteria).
+
+- TODO M279.1 Keep both separator orientations visible in forced colors.
+  - Verify semantic and decorative markup, style overrides and source parity.
+- TODO M279.2 Fit the bilingual schedule and keep its labels together.
+  - Check both directions, 200% text, installs, published 0.11.0, scoped CSS and Pages.
 
 ### M278 Pagination
 

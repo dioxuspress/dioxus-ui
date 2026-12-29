@@ -172,7 +172,8 @@ Read in this order:
 165. [RFC 0131: Button hover and narrow groups](rfcs/0131-buttons.md)
 166. [RFC 0132: Tags Input composition and Touch targets](rfcs/0132-tags-input.md)
 167. [RFC 0133: Pagination ranges and narrow layouts](rfcs/0133-pagination.md)
-168. [TODO Plan](../TODOs.md)
+168. [RFC 0134: Separator visibility and narrow layouts](rfcs/0134-separator.md)
+169. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

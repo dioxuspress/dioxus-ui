@@ -554,6 +554,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0131: Button hover and narrow groups](docs/rfcs/0131-buttons.md)
 - [RFC 0132: Tags Input composition and Touch targets](docs/rfcs/0132-tags-input.md)
 - [RFC 0133: Pagination ranges and narrow layouts](docs/rfcs/0133-pagination.md)
+- [RFC 0134: Separator visibility and narrow layouts](docs/rfcs/0134-separator.md)
 
 ## Verification Shortcuts
 
