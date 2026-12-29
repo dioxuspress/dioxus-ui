@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M280).
-- Next: M280.1
+- Active plan: 1 of 2 tasks complete (M280).
+- Next: M280.2
 - Previous plan: 2 of 2 tasks complete (M279).
 - Previous plan: 2 of 2 tasks complete (M278).
 - Previous plan: 2 of 2 tasks complete (M277).
@@ -72,8 +72,13 @@
 Follow [RFC 0135](docs/rfcs/0135-switch.md) from
 `ef33de3d` and the [completion criteria](#completion-criteria).
 
-- TODO M280.1 Keep the Switch thumb and keyboard focus visible in forced colors.
+- DONE M280.1 Keep the Switch thumb and keyboard focus visible in forced colors.
   - Check all sizes, directions, motion, raised controls, overrides and source parity.
+  - DONE (`74d7a6f9`). Both surfaces passed 35 palettes. Chrome
+    and WebKit each passed 72 inset checks and the motion suite.
+    All 728 workspace tests, registry, parity, Clippy, generated
+    fixtures, scoped CSS and class merge checks passed. RFC 0135
+    records the 1,632 byte increment with Button already present.
 - TODO M280.2 Fit both bilingual Switch examples at double text.
   - Check Touch, names, descriptions, installs, published 0.11.0, scoped CSS and Pages.
 
