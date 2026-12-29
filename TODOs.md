@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M298).
-- Next: M298.2
+- Active plan: 2 of 3 tasks complete (M298).
+- Next: M298.3
 - Previous plan: 2 of 2 tasks complete (M297).
 - Previous plan: 3 of 3 tasks complete (M296).
 - Previous plan: 3 of 3 tasks complete (M295).
@@ -96,8 +96,14 @@ Follow [RFC 0153](docs/rfcs/0153-attachment-preview-reflow.md) from
     on the old build. Chrome and WebKit each passed 192 layouts. Both
     `verify:example-installs -- --run attachment_gallery` modes and four
     published 0.11.0 apps passed. See RFC 0153 for CSS sizes.
-- TODO M298.2 Keep upload actions visible and move focus on removal and restore.
+- DONE M298.2 Keep upload actions visible and move focus on removal and restore.
   - Check localized status, remaining files, keyboard and touch, Pages and both installs.
+  - DONE (`dddb4ef2`). Chrome and WebKit each passed 320 taps, 2,880
+    hit probes and 288 Tab moves. Both `verify:example-installs -- --run`
+    modes and eight published apps passed. The preset sweep exposed
+    low contrast in the shared defaults. See RFC 0153 for the measurements.
+- TODO M298.3 Keep default Attachment descriptions and actions readable on tinted rows.
+  - Check all theme presets, rounded Touch targets, overrides, crate and CLI parity.
 
 ### M297 Hero and Dock preview reflow
 
