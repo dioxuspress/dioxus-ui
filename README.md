@@ -552,6 +552,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0129: Join reflow and site navigation](docs/rfcs/0129-join.md)
 - [RFC 0130: Card reflow and contrast](docs/rfcs/0130-card.md)
 - [RFC 0131: Button hover and narrow groups](docs/rfcs/0131-buttons.md)
+- [RFC 0132: Tags Input composition and Touch targets](docs/rfcs/0132-tags-input.md)
 
 ## Verification Shortcuts
 

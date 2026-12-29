@@ -170,7 +170,8 @@ Read in this order:
 163. [RFC 0129: Join reflow and site navigation](rfcs/0129-join.md)
 164. [RFC 0130: Card reflow and contrast](rfcs/0130-card.md)
 165. [RFC 0131: Button hover and narrow groups](rfcs/0131-buttons.md)
-165. [TODO Plan](../TODOs.md)
+166. [RFC 0132: Tags Input composition and Touch targets](rfcs/0132-tags-input.md)
+167. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

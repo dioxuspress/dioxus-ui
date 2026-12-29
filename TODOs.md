@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M276).
-- Next: No active tasks remain in M276. See the
-  [M277 candidate](docs/roadmap.md#next-candidate-for-m277).
+- Active plan: 0 of 2 tasks complete (M277).
+- Next: M277.1
+- Previous plan: 2 of 2 tasks complete (M276).
 - Previous plan: 2 of 2 tasks complete (M275).
 - Previous plan: 3 of 3 tasks complete (M274).
 - Previous plan: 2 of 2 tasks complete (M273).
@@ -63,6 +63,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M277 Tags Input
+
+Follow [RFC 0132](docs/rfcs/0132-tags-input.md) from
+`8fd72ac4` and the [completion criteria](#completion-criteria).
+
+- TODO M277.1 Preserve composition and separate wrapped Touch targets.
+  - Check Enter, Backspace, paste, form behavior, reflow, focus and CLI parity.
+- TODO M277.2 Localize the Topics example and verify delivery.
+  - Check both languages, narrow layouts, Touch, both install modes, 0.11.0 and Pages.
 
 ### M276 Button hover and narrow groups
 
