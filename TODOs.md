@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M284).
-- Next: M284.1
+- Active plan: 1 of 2 tasks complete (M284).
+- Next: M284.2
 - Previous plan: 3 of 3 tasks complete (M283).
 - Previous plan: 3 of 3 tasks complete (M282).
 - Previous plan: 2 of 2 tasks complete (M281).
@@ -76,8 +76,12 @@
 Follow [RFC 0139](docs/rfcs/0139-item-and-kbd.md) from
 `42ba71a5f92fd7ea21bc84b308548ee229c705d7` and the [completion criteria](#completion-criteria).
 
-- TODO M284.1 Keep Item content and long key names visible in narrow rows.
+- DONE M284.1 Keep Item content and long key names visible in narrow rows.
   - Test wrapping, compact overrides, logical alignment, motion and copies.
+  - DONE (`47f2149f`). Chrome and WebKit gave the content 158 px.
+    Long key labels fit all three sizes. Workspace tests, template parity,
+    generated fixtures, `npm run verify`, hydration and strict CSP passed.
+    See RFC 0139 for per-feature delivery measurements.
 - TODO M284.2 Fit the bilingual contacts and keyboard reference at double text.
   - Verify favorites, shortcut wording, both installs and optimized Pages.
 
