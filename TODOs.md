@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M297).
-- Next: M297.1
+- Active plan: 1 of 2 tasks complete (M297).
+- Next: M297.2
 - Previous plan: 3 of 3 tasks complete (M296).
 - Previous plan: 3 of 3 tasks complete (M295).
 - Previous plan: 2 of 2 tasks complete (M294).
@@ -89,8 +89,11 @@
 Follow [RFC 0152](docs/rfcs/0152-hero-dock-preview-reflow.md) from
 `9eee64ad` and the [completion criteria](#completion-criteria).
 
-- TODO M297.1 Fit the phone Dock and keep the selected destination across languages.
+- DONE M297.1 Fit the phone Dock and keep the selected destination across languages.
   - Verify visible labels, keyboard and touch access, current page and both installs.
+  - DONE (`3283fc0d`). Both engines passed 48 layouts, 1,728 hit
+    probes and 192 taps each. Both `verify:example-installs` modes,
+    0.11.0 apps, Pages, 33 presets and `npm run verify` passed.
 - TODO M297.2 Reflow the three Hero examples and localize navigation and sign-in.
   - Verify text and control bounds, links, form behavior, Pages and both installs.
 
