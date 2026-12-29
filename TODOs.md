@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M279).
-- Next: M279.2
+- Active plan: 2 of 2 tasks complete (M279).
+- Next: No active tasks remain in M279. See the
+  [M280 candidate](docs/roadmap.md#next-candidate-for-m280).
 - Previous plan: 2 of 2 tasks complete (M278).
 - Previous plan: 2 of 2 tasks complete (M277).
 - Previous plan: 2 of 2 tasks complete (M276).
@@ -78,8 +79,15 @@ Follow [RFC 0134](docs/rfcs/0134-separator.md) from
     SSR, caller overrides, 727 workspace tests, registry, template parity,
     Clippy, generated fixtures and class merge checks passed. See RFC 0134
     for first use and the 909 byte incremental cost with Button.
-- TODO M279.2 Fit the bilingual schedule and keep its labels together.
+- DONE M279.2 Fit the bilingual schedule and keep its labels together.
   - Check both directions, 200% text, installs, published 0.11.0, scoped CSS and Pages.
+  - DONE (`9b7b30a2`). Chrome and WebKit each passed 460 layouts.
+    Double text at 320 px now fits both languages. Both modes of
+    `npm run verify:example-installs -- --run separator_basic` and
+    four published 0.11.0 apps passed under strict CSP. `npm run verify`,
+    hydration, 59 CSP fixtures and optimized Pages passed for 117 routes,
+    182 examples and 33 presets on six pages. RFC 0134 records the
+    CSS measurements and remaining platform checks.
 
 ### M278 Pagination
 
