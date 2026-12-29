@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M292).
-- Next: M292.2
+- Active plan: 2 of 2 tasks complete (M292).
+- Next: No active tasks remain in M292. See the
+  [M293 candidate](docs/roadmap.md#next-candidate-for-m293).
 - Previous plan: 2 of 2 tasks complete (M291).
 - Previous plan: 2 of 2 tasks complete (M290).
 - Previous plan: 2 of 2 tasks complete (M289).
@@ -90,8 +91,13 @@ Follow [RFC 0147](docs/rfcs/0147-navigation-reflow.md) from
     generated fixture, isolated installs, `npm run verify`, scoped CSS,
     strict CSP, motion and hydration passed. RFC 0147 records wide
     alignment, override and long-label checks in both browsers.
-- TODO M292.2 Make six bilingual examples usable at narrow widths and repair destinations.
+- DONE M292.2 Make six bilingual examples usable at narrow widths and repair destinations.
   - Check links and fragments, local actions, validation, focus, Touch, both installs and preview widths.
+  - DONE (`f263b167`). Both local modes, 24 published 0.11.0 apps,
+    `npm run verify` and optimized Pages passed. Chrome and WebKit
+    checked both languages, 11 destinations and Calendar heading focus.
+    RFC 0147 records the 33 presets, scoped CSS sizes, preview survey
+    and Message alignment experiment.
 
 ### M291 Empty reflow
 
