@@ -179,6 +179,47 @@ export async function checkAttachmentGallery(root, lang) {
   await expect(rows.last()).toContainText(lang === "zh" ? "已验证" : "Verified");
 }
 
+export async function checkAttachmentStates(root, lang) {
+  const zh = lang === "zh";
+  const names = ["report.pdf", "photo.png", "notes.txt", "archive.zip"];
+  const remove = names.map((file) => root.getByRole("button", {
+    name: (zh ? "移除 " : "Remove ") + file, exact: true,
+  }));
+  const restore = root.getByRole("button", { name: zh ? "恢复文件" : "Restore files" });
+  const rows = root.locator("[data-state]");
+  const focused = async (button) => {
+    await expect(button).toBeFocused();
+    // Scrolling the button into view here would hide a focus move under the site header.
+    await expect.poll(() => button.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    })).toBe(true);
+  };
+  expect(await root.evaluate(previewTextOverflow), "Attachment states").toEqual([]);
+  expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
+  await expect(rows).toContainText(names);
+  await expect(rows).toContainText(zh
+    ? ["已上传", "上传中", "扫描中", "上传失败"]
+    : ["Uploaded", "Uploading", "Scanning", "Upload failed"]);
+  await expect(rows.nth(1)).toContainText("60%");
+  await expect(restore).toBeDisabled();
+  for (const action of remove) {
+    await expect(action).toHaveText(zh ? "移除" : "Remove");
+    expect((await action.evaluate(hitGrid)).misses).toEqual([]);
+  }
+  for (const [i, next] of [[1, remove[2]], [3, remove[2]], [0, remove[2]], [2, restore]]) {
+    await remove[i].press("Enter");
+    await expect(remove[i]).toHaveCount(0);
+    await focused(next);
+  }
+  await expect(rows).toHaveCount(0);
+  expect((await restore.evaluate(hitGrid)).misses).toEqual([]);
+  await restore.press("Space");
+  await focused(remove[0]);
+  await expect(rows).toContainText(names);
+  await expect(restore).toBeDisabled();
+}
+
 export async function checkHero(root, module, lang) {
   const zh = lang === "zh";
   expect(await root.evaluate(navigationOverflow), module).toEqual([]);

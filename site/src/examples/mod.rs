@@ -268,7 +268,7 @@ examples! {
   spinner_sizes => SpinnerSizesDemo, "spinner", "Sizes";
   toast_undo => ToastUndoDemo, "toast", "Undo action", ["button"];
   toast_variants => ToastVariantsDemo, "toast", "Severity and placement", ["button"];
-  attachment_states => AttachmentStatesDemo, "attachment", "Upload states";
+  attachment_states => AttachmentStatesDemo(zh), "attachment", "Upload states";
   attachment_gallery => AttachmentGalleryDemo(zh), "attachment", "Sizes and vertical cards";
   bubble_chat => BubbleChatDemo(zh), "bubble", "Variants";
   bubble_reactions => BubbleReactionsDemo(zh), "bubble", "Variants and reactions";

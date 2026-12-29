@@ -9,6 +9,7 @@ import {
   accessibilityViolations,
   buttonLabelOverflow,
   checkAttachmentGallery,
+  checkAttachmentStates,
   checkButtonGroupEdges,
   checkChatComposer,
   checkEarlyDialogClose,
@@ -70,7 +71,7 @@ const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", impor
   .map((file) => file.replace(/\.css$/, ""))
   .sort();
 // Pages with the most token pairs: the variants, status colors, and muted text.
-const presetPages = ["/", "/components/button", "/components/alert", "/components/badge", "/components/item", "/components/tabs", "/blocks/dashboard"];
+const presetPages = ["/", "/components/button", "/components/alert", "/components/attachment", "/components/badge", "/components/item", "/components/tabs", "/blocks/dashboard"];
 // The examples each page should show, from the site's example list.
 const examples = siteExamples();
 
@@ -6350,16 +6351,35 @@ async function checkExampleLayout(page) {
 async function checkAttachmentLanguage(page) {
   const article = await visit(page, "/components/attachment?lang=en");
   const gallery = article.locator('[data-example-module="attachment_gallery"] [data-site-example-preview]');
+  const card = article.locator('[data-example-module="attachment_states"]');
+  const states = card.locator("[data-site-example-preview]");
   for (const lang of ["en", "zh"]) {
-    if (lang === "zh") await page.locator("[data-site-lang-toggle]").click();
+    if (lang === "zh") {
+      await states.getByRole("button", { name: "Remove photo.png" }).press("Enter");
+      await page.locator("[data-site-lang-toggle]").click();
+      await expect(states.locator("[data-state]")).toContainText(["已上传", "扫描中", "上传失败"]);
+      await expect(states.locator("[data-state]")).toHaveCount(3);
+      await states.getByRole("button", { name: "恢复文件" }).press("Enter");
+      await expect(states.getByRole("button", { name: "移除 photo.png" })).toBeFocused();
+    }
     for (const width of [320, viewport.width]) {
       await page.setViewportSize({ width, height: 560 });
       for (const size of ["100%", "200%"]) {
         await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
         await checkAttachmentGallery(gallery, lang);
+        assert.deepEqual(await states.evaluate(previewTextOverflow), []);
       }
     }
+    await page.setViewportSize({ width: 320, height: 560 });
+    for (const density of await card.locator("[data-site-density-controls] button").all()) {
+      await density.click();
+      assert.deepEqual(await states.evaluate(previewTextOverflow), []);
+    }
+    await checkAttachmentStates(states, lang);
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    for (const action of await states.locator("button:enabled").all()) {
+      assert.deepEqual((await action.evaluate(hitGrid)).misses, []);
+    }
   }
   await page.setViewportSize(viewport);
 }

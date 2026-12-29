@@ -5134,6 +5134,13 @@
     .\@max-\[18em\]\/site\:hidden {
       display: none;
     }
+  }
+  @container (width < 18em) {
+    .\@max-\[18em\]\:hidden {
+      display: none;
+    }
+  }
+  @container site (width < 18em) {
     .\@max-\[18em\]\/site\:size-\[36px\] {
       width: 36px;
       height: 36px;
@@ -5211,6 +5218,17 @@
       clip-path: inset(50%);
       white-space: nowrap;
       border-width: 0;
+    }
+  }
+  @container (width < 13em) {
+    .\@max-\[13em\]\:w-full {
+      width: 100%;
+    }
+    .\@max-\[13em\]\:flex-col {
+      flex-direction: column;
+    }
+    .\@max-\[13em\]\:items-stretch {
+      align-items: stretch;
     }
   }
   @container stat (width < 12em) {

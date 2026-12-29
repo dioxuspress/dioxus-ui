@@ -805,6 +805,14 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Attachment, measure text inside each row and card at normal and
+double text. In Touch, check each action at both sizes. Remove a
+middle file, the last file, the first file and the only file with
+Enter. Check the newly focused button before scrolling. Restore with
+Space. Switch languages with one file removed and restore it.
+Run `npm run verify:example-installs -- --run attachment_states attachment_gallery`
+and repeat with `--copy` to exercise the standalone examples.
+
 On Swap and Text Rotate at 320 px check all seven Touch targets.
 In Chromium, Tab to Like in forced colors and check its outline.
 Switch languages after pressing each toggle and pinning Mobile.
@@ -1344,8 +1352,8 @@ then repeat with `--copy` after `--`.
 
 For a focused theme regression run `npm run verify:site -- --contrast`.
 It visits Badge twice and checks the visible `9+` label with every preset.
-The full check covers all presets on seven routes, including the
-selected contact on Item. Each preset gets up to
+The full check covers all presets on eight routes, including the
+selected contact on Item and tinted Attachment rows. Each preset gets up to
 three seconds for computed text and ancestor colors to settle. Two unchanged
 frames after the last transition are required. A timeout reports the path,
 theme, changed colors and pending transitions. A nested motion fixture

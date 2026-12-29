@@ -46,6 +46,11 @@ When the extension or status matters, use `class: "whitespace-normal"` on
 `AttachmentTitle` and `class: "line-clamp-none"` on `AttachmentDescription`.
 Add `wrap-anywhere` to their container so long names can wrap in narrow cards.
 
+When removing a focused row, move focus to the next file action or the
+previous one at the end of the list. Keep a control such as Restore available
+when the list is empty. After restoring files, focus the first restored action
+once its button has mounted.
+
 ## Ownership Boundaries
 
 Attachment does not own file upload transport, object URL lifecycle,

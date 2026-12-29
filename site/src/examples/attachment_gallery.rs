@@ -39,7 +39,7 @@ pub fn AttachmentGalleryDemo(#[props(default)] zh: bool) -> Element {
             }
             AttachmentContent {
               AttachmentTitle { class: "whitespace-normal", "{name}" }
-              AttachmentDescription { class: "line-clamp-none text-balance",
+              AttachmentDescription { class: "line-clamp-none text-foreground text-balance",
                 "{status} · "
                 span { class: "inline-block", "{file_size}" }
               }
@@ -63,7 +63,7 @@ pub fn AttachmentGalleryDemo(#[props(default)] zh: bool) -> Element {
           }
           AttachmentContent {
             AttachmentTitle { class: "whitespace-normal", "hero-preview.png" }
-            AttachmentDescription { class: "line-clamp-none", "1280 × 720" }
+            AttachmentDescription { class: "line-clamp-none text-foreground", "1280 × 720" }
           }
         }
         Attachment {
@@ -77,7 +77,7 @@ pub fn AttachmentGalleryDemo(#[props(default)] zh: bool) -> Element {
           }
           AttachmentContent {
             AttachmentTitle { class: "whitespace-normal", "theme-tokens.svg" }
-            AttachmentDescription { class: "line-clamp-none", if zh { "已验证" } else { "Verified" } }
+            AttachmentDescription { class: "line-clamp-none text-foreground", if zh { "已验证" } else { "Verified" } }
           }
         }
       }

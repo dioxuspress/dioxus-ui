@@ -81,3 +81,63 @@ and repeat with `--copy`. Both verified the English and Chinese
 clipboard recipes. The two local Chinese apps and all four
 published 0.11.0 apps passed in Chromium 149 and WebKit 26.5
 under strict CSP.
+
+## Upload state results
+
+The layout check failed on the previous build for all four
+names, descriptions and actions. The example now keeps file
+IDs in order and uses the current language to render the
+details. Removing a row clears its mounted button. The effect
+waits for the replacement if a restored file has no button yet.
+No global selectors, upload transport or new dependencies are
+needed.
+
+At the same widths and settings as the gallery, each browser
+passed 192 layouts, 2,880 Touch hit probes and 320 taps with
+the default theme. Check focus before scrolling to the next
+target. Remove photo, archive, report and notes in that order.
+The first three moves focus notes and the last focuses Restore.
+Restoring all focuses report. Switching to Chinese with only
+photo removed and restoring it focuses photo.
+
+At 320 and 768 px, heights from 480 to 900 px, both languages
+and both text sizes, all 288 forward and reverse Tab moves in
+each browser reached a visible button. Allow half a pixel for
+scroll rounding. Four bottom edges in Chrome exceeded the
+viewport by less than 0.3 px and their centers were visible.
+
+The two `verify:example-installs -- --run` commands checked
+both clipboard languages for both recipes. Four local Chinese
+apps and eight published 0.11.0 apps passed in Chromium 149
+and WebKit 26.5 under strict CSP. Comparing the three CSS scans
+as above, Upload states used 19,415, 4,459 and 4,417 bytes.
+Across the site the JS, CSS and Wasm grew from 1,756,000 to
+1,761,816 bytes at gzip level 9, including embedded source.
+
+## Shared defaults follow-up
+
+On the first upload build the description failed the site's
+4.5 contrast threshold in 18 of 33 themes. Using the foreground
+token on the same tinted backgrounds passed all 33. Both
+examples now request this color for users on 0.11.0. The site
+gate includes the Attachment page in its preset sweep.
+
+The same failure applies to default descriptions and actions in
+the crate and CLI template. Run `tintedContrastRatio` from
+`scripts/oklch-contrast.mjs` over each preset. Use the success,
+info and destructive tints at 10% on background and card. The
+muted token fails on 14, 14 and 17 presets respectively, with
+a low of 3.56. The foreground token passes all three pairs on
+both surfaces with a low of 4.66.
+
+The 44 px square Remove button misses corners of `hitGrid` in
+28 themes. Widening to 56 px solves the default theme but misses
+in 24 presets with 14 px radii. Even a 48 px square misses in
+those presets. A square pseudo-element confined to the existing
+button passes all 33 in both engines without widening the row.
+
+For M298.3 use the foreground token for both parts and cover the
+existing Touch action box. Keep the caller's class overrides,
+the compact layout, and the default truncation and scrolling
+policies. Check both the crate and template, including an
+unmodified action, and keep the published recipe usable.
