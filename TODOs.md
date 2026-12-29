@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M293).
-- Next: M293.1
+- Active plan: 1 of 2 tasks complete (M293).
+- Next: M293.2
 - Previous plan: 2 of 2 tasks complete (M292).
 - Previous plan: 2 of 2 tasks complete (M291).
 - Previous plan: 2 of 2 tasks complete (M290).
@@ -85,8 +85,12 @@
 Follow [RFC 0148](docs/rfcs/0148-message-reflow.md) from
 `52217452` and the [completion criteria](#completion-criteria).
 
-- TODO M293.1 Fit messages, metadata and reactions to their container.
+- DONE M293.1 Fit messages, metadata and reactions to their container.
   - Check both directions, optional avatars, overrides, isolated installs and template parity.
+  - DONE (`89d06064`). All 751 workspace tests, isolated installs,
+    template parity, the generated fixture, `npm run verify`, scoped CSS,
+    CSP, motion and hydration passed. RFC 0148 records the 206, 320 and
+    512 px checks in Chrome and WebKit and the existing Cargo warning.
 - TODO M293.2 Localize the thread and both Bubble demos and verify text bounds.
   - Check both languages, reaction placement, 0.11.0 installs and the preview survey.
 
