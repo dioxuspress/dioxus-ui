@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M298).
-- Next: M298.1
+- Active plan: 1 of 2 tasks complete (M298).
+- Next: M298.2
 - Previous plan: 2 of 2 tasks complete (M297).
 - Previous plan: 3 of 3 tasks complete (M296).
 - Previous plan: 3 of 3 tasks complete (M295).
@@ -90,8 +90,12 @@
 Follow [RFC 0153](docs/rfcs/0153-attachment-preview-reflow.md) from
 `3969c4df` and the [completion criteria](#completion-criteria).
 
-- TODO M298.1 Show full names and localized details in the Attachment gallery.
+- DONE M298.1 Show full names and localized details in the Attachment gallery.
   - Check both sizes and card layouts at narrow and wide widths in both installs.
+  - DONE (`f465bcdf`). `checkAttachmentGallery` caught duplicate and clipped names
+    on the old build. Chrome and WebKit each passed 192 layouts. Both
+    `verify:example-installs -- --run attachment_gallery` modes and four
+    published 0.11.0 apps passed. See RFC 0153 for CSS sizes.
 - TODO M298.2 Keep upload actions visible and move focus on removal and restore.
   - Check localized status, remaining files, keyboard and touch, Pages and both installs.
 
