@@ -557,6 +557,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0134: Separator visibility and narrow layouts](docs/rfcs/0134-separator.md)
 - [RFC 0135: Switch visibility and narrow layouts](docs/rfcs/0135-switch.md)
 - [RFC 0136: Aura spread and bilingual examples](docs/rfcs/0136-aura.md)
+- [RFC 0137: Avatar fallback and Mask halves](docs/rfcs/0137-avatar-and-mask.md)
 
 ## Verification Shortcuts
 

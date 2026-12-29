@@ -730,7 +730,7 @@ uses blur for the spread. At double text both previews fit within
 206 px in both languages. The sunrise and sunset times stay on a
 single line. The pier examples name the open and closed states.
 
-### Next candidate for M282
+### M282 baseline
 
 At 320 px with double text, Avatar and Mask both need 377 px in
 Chrome 159 and WebKit 26.5. Test both languages and directions.

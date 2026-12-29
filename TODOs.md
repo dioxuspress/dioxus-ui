@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M281).
-- Next: No active tasks remain in M281. See the
-  [M282 candidate](docs/roadmap.md#next-candidate-for-m282).
+- Active plan: 0 of 3 tasks complete (M282).
+- Next: M282.1
+- Previous plan: 2 of 2 tasks complete (M281).
 - Previous plan: 2 of 2 tasks complete (M280).
 - Previous plan: 2 of 2 tasks complete (M279).
 - Previous plan: 2 of 2 tasks complete (M278).
@@ -68,6 +68,18 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M282 Avatar and Mask
+
+Follow [RFC 0137](docs/rfcs/0137-avatar-and-mask.md) from
+`7e135fc3` and the [completion criteria](#completion-criteria).
+
+- TODO M282.1 Show Avatar initials on failure and recover on a new source.
+  - Check accessible names, hydration, overrides and the source template.
+- TODO M282.2 Follow the inline direction for Mask halves.
+  - Check shape names, template parity and incremental Web delivery cost.
+- TODO M282.3 Fit all five bilingual previews at double text.
+  - Check group counts, presence, painted halves, both install modes and Pages.
 
 ### M281 Aura
 
