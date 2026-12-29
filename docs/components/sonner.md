@@ -54,6 +54,20 @@ receives a `SonnerDismissReason`, usually followed by `sonner_queue_dismiss`.
 Sonner shares the Toast countdown script; only the Web renderer is covered by
 `npm run verify:runtime-interactions`.
 
+## Narrow notifications
+
+In the development version, `SonnerContent` wraps long identifiers
+and the actions can move below the message. The viewport scrolls
+when a stack gets taller than the screen. Group multiple buttons
+in a `div` with `class: "flex flex-wrap gap-1"`. The toast uses
+flex layout. If you supplied custom grid columns, add `grid` to
+the toast class. Refresh `sonner.rs` and rebuild Tailwind after
+updating a source copy.
+
+With 0.11.0, use `class: "grid-cols-1 wrap-anywhere shrink-0"`
+on `SonnerToast` for a single column and `class: "overflow-y-auto"`
+on `SonnerViewport` for long stacks.
+
 ## Accessibility Notes
 
 `SonnerViewport` is a persistent `role="region"` labelled `Notifications` by default (overridable via `aria-label` attributes) with

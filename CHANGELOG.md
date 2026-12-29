@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Sonner wraps long messages and actions and scrolls tall stacks.
+  The toast uses flex layout. Add `grid` if your class sets grid
+  columns. Refresh `sonner.rs` and rebuild Tailwind for source copies.
 - Mockup wraps addresses and fits the phone to narrow frames.
   Terminal lines scroll with their highlight and the terminal
   takes keyboard focus. Radial Progress fits a square ring to

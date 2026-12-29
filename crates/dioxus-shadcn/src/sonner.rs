@@ -19,14 +19,14 @@ use crate::default_attribute::default_attribute;
 use crate::density::{density_control_class, use_density, with_density};
 use crate::dismiss_timer::use_dismiss_timer;
 
-const SONNER_VIEWPORT_BASE_CLASS: &str =
-  "fixed z-50 flex max-h-screen w-full flex-col gap-2 p-4 sm:max-w-sm";
-const SONNER_TOAST_BASE_CLASS: &str = "pointer-events-auto relative grid w-full grid-cols-[auto_1fr_auto] items-start gap-3 overflow-hidden rounded-md border p-4 shadow-lg transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
+const SONNER_VIEWPORT_BASE_CLASS: &str = "fixed z-50 flex max-h-dvh w-full flex-col gap-2 overflow-y-auto overscroll-contain p-[min(5%,1rem)] sm:max-w-sm";
+const SONNER_TOAST_BASE_CLASS: &str = "pointer-events-auto relative flex w-full shrink-0 flex-wrap items-start gap-3 rounded-md border p-[min(5%,1rem)] shadow-lg transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 const SONNER_ICON_BASE_CLASS: &str = "mt-0.5 h-2.5 w-2.5 rounded-full";
-const SONNER_CONTENT_BASE_CLASS: &str = "grid gap-1";
+const SONNER_CONTENT_BASE_CLASS: &str =
+  "grid min-w-0 grow basis-[min(9rem,70%)] gap-1 wrap-anywhere";
 const SONNER_TITLE_BASE_CLASS: &str = "text-sm font-semibold leading-none tracking-normal";
 const SONNER_DESCRIPTION_BASE_CLASS: &str = "text-sm";
-const SONNER_ACTION_BASE_CLASS: &str = "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const SONNER_ACTION_BASE_CLASS: &str = "inline-flex max-w-full items-center justify-center rounded-md border border-border bg-transparent px-3 py-[calc(0.375rem-1px)] text-sm wrap-anywhere font-medium transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const SONNER_CLOSE_BASE_CLASS: &str = "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 fn sonner_viewport_class(placement: SonnerPlacement, class: &str) -> String {
@@ -286,12 +286,35 @@ mod tests {
   fn sonner_toast_class_reflects_variant() {
     let actual = sonner_toast_class(SonnerVariant::Success, "shadow-none");
 
-    assert_eq!(
-      actual,
-      "pointer-events-auto relative grid w-full grid-cols-[auto_1fr_auto] items-start gap-3 overflow-hidden rounded-md border p-4 transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none border-success/50 bg-popover text-popover-foreground shadow-none"
-    );
+    assert!(!actual.contains("shadow-lg"));
     assert!(actual.contains("border-success/50 bg-popover text-popover-foreground"));
     assert!(actual.ends_with("shadow-none"));
+  }
+
+  #[test]
+  fn notifications_can_scroll_as_a_stack_without_shrinking_the_toasts() {
+    let viewport = sonner_viewport_class(SonnerPlacement::BottomRight, "");
+    assert!(viewport.contains("overflow-y-auto"));
+    let toast = sonner_toast_class(SonnerVariant::Error, "");
+    assert!(toast.contains("shrink-0") && toast.contains("flex-wrap"));
+    assert!(!toast.contains("overflow-hidden"));
+    assert!(sonner_content_class("").contains("wrap-anywhere"));
+    let custom = sonner_content_class("flex-1");
+    assert_eq!(custom, "grid min-w-0 gap-1 wrap-anywhere flex-1");
+  }
+
+  #[test]
+  fn notification_actions_can_wrap_or_use_the_callers_dimensions() {
+    let action = sonner_action_class(false, "");
+    assert!(action.contains("wrap-anywhere"));
+    let short = sonner_action_class(false, "h-6 py-0");
+    assert!(!short.contains("min-h-") && short.ends_with("h-6 py-0"));
+    let custom = sonner_action_class(true, "min-h-11 px-2");
+    assert!(custom.contains("pointer-events-none"));
+    assert!(!custom.contains("min-h-8") && !custom.contains("px-3"));
+    let toast = sonner_toast_class(SonnerVariant::Default, "grid p-0");
+    assert!(!toast.split_whitespace().any(|token| token == "flex" || token.starts_with("p-[")));
+    assert!(toast.ends_with("grid p-0"));
   }
 
   #[test]

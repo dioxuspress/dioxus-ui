@@ -2696,10 +2696,25 @@ async function runBrowserAssertions() {
     await expectAccessibleOpen(page, "open sonner");
     await expect(sonnerToast).toHaveCount(0, { timeout: 5000 });
     await expect(sonner).toHaveAttribute("data-reason", "timeout");
+    await sonnerViewport.evaluate((node) => {
+      node.style.width = "206px";
+      node.style.maxHeight = "120px";
+    });
     await sonnerTrigger.click();
-    await sonnerToast.getByRole("button", { name: "Close notification" }).click();
+    const closeNotification = sonnerToast.getByRole("button", { name: "Close notification" });
+    await closeNotification.focus();
+    await sonnerToast.getByText("Event created").evaluate((title) => {
+      title.firstChild.data = "a".repeat(80);
+    });
+    await expect(sonnerViewport).toHaveCSS("overflow-y", "auto");
+    expect(await sonnerViewport.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+    expect(await sonnerToast.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await closeNotification.scrollIntoViewIfNeeded();
+    await expect(closeNotification).toBeInViewport({ ratio: 1 });
+    await closeNotification.press("Enter");
     await expect(sonnerToast).toHaveCount(0);
     await expect(sonner).toHaveAttribute("data-reason", "close");
+    await sonnerViewport.evaluate((node) => node.removeAttribute("style"));
 
     // Table rule lines are drawn in the border token, not the text color.
     const tableBorders = page.locator('[data-interaction-target="table-borders"]');

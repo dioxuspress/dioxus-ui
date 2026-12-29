@@ -836,6 +836,9 @@
   .max-h-\[min\(calc\(100dvh-16px\)\,var\(--dxui-available-height\,100dvh\)\)\] {
     max-height: min(calc(100dvh - 16px), var(--dxui-available-height,100dvh));
   }
+  .max-h-dvh {
+    max-height: 100dvh;
+  }
   .max-h-full {
     max-height: 100%;
   }
@@ -1187,6 +1190,9 @@
   .basis-36 {
     flex-basis: calc(var(--spacing) * 36);
   }
+  .basis-\[min\(9rem\,70\%\)\] {
+    flex-basis: min(9rem, 70%);
+  }
   .basis-full {
     flex-basis: 100%;
   }
@@ -1358,9 +1364,6 @@
   }
   .grid-cols-\[8rem_1rem_minmax\(0\,1fr\)\] {
     grid-template-columns: 8rem 1rem minmax(0,1fr);
-  }
-  .grid-cols-\[auto_1fr_auto\] {
-    grid-template-columns: auto 1fr auto;
   }
   .grid-cols-\[minmax\(0\,1fr\)_auto\] {
     grid-template-columns: minmax(0,1fr) auto;
@@ -2249,6 +2252,9 @@
   .p-\[min\(4cqi\,1rem\)\] {
     padding: min(4cqi, 1rem);
   }
+  .p-\[min\(5\%\,1rem\)\] {
+    padding: min(5%, 1rem);
+  }
   .p-\[min\(5cqi\,0\.75rem\)\] {
     padding: min(5cqi, 0.75rem);
   }
@@ -2350,6 +2356,9 @@
   }
   .py-20 {
     padding-block: calc(var(--spacing) * 20);
+  }
+  .py-\[calc\(0\.375rem-1px\)\] {
+    padding-block: calc(0.375rem - 1px);
   }
   .py-\[var\(--dxui-compact-inset\,calc\(var\(--spacing\)\*2\)\)\] {
     padding-block: var(--dxui-compact-inset,calc(var(--spacing) * 2));

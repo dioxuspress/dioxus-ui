@@ -222,13 +222,13 @@ pub fn toast_variant_attribute(variant: ToastVariant) -> &'static str {
 }
 
 const SONNER_VIEWPORT_BASE_CLASS: &str =
-  "fixed z-50 flex max-h-screen w-full flex-col gap-2 p-4 sm:max-w-sm";
-const SONNER_TOAST_BASE_CLASS: &str = "pointer-events-auto relative grid w-full grid-cols-[auto_1fr_auto] items-start gap-3 overflow-hidden rounded-md border p-4 shadow-lg transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
+  "fixed z-50 flex max-h-dvh w-full flex-col gap-2 overflow-y-auto overscroll-contain p-[min(5%,1rem)] sm:max-w-sm";
+const SONNER_TOAST_BASE_CLASS: &str = "pointer-events-auto relative flex w-full shrink-0 flex-wrap items-start gap-3 rounded-md border p-[min(5%,1rem)] shadow-lg transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 const SONNER_ICON_BASE_CLASS: &str = "mt-0.5 h-2.5 w-2.5 rounded-full";
-const SONNER_CONTENT_BASE_CLASS: &str = "grid gap-1";
+const SONNER_CONTENT_BASE_CLASS: &str = "grid min-w-0 grow basis-[min(9rem,70%)] gap-1 wrap-anywhere";
 const SONNER_TITLE_BASE_CLASS: &str = "text-sm font-semibold leading-none tracking-normal";
 const SONNER_DESCRIPTION_BASE_CLASS: &str = "text-sm";
-const SONNER_ACTION_BASE_CLASS: &str = "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const SONNER_ACTION_BASE_CLASS: &str = "inline-flex max-w-full items-center justify-center rounded-md border border-border bg-transparent px-3 py-[calc(0.375rem-1px)] text-sm wrap-anywhere font-medium transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const SONNER_CLOSE_BASE_CLASS: &str = "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 fn sonner_viewport_class(placement: SonnerPlacement, class: &str) -> String {
