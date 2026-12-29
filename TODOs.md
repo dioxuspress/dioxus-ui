@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M296).
-- Next: M296.3
+- Active plan: 3 of 3 tasks complete (M296).
+- Next: No active tasks remain in M296. See the
+  [M297 candidate](docs/roadmap.md#next-candidate-for-m297).
 - Previous plan: 3 of 3 tasks complete (M295).
 - Previous plan: 2 of 2 tasks complete (M294).
 - Previous plan: 3 of 3 tasks complete (M293).
@@ -98,8 +99,12 @@ Follow [RFC 0151](docs/rfcs/0151-sidebar-preview-reflow.md) from
   - DONE (`78308834`). Chrome and WebKit passed 192 layouts and
     1,584 hit probes each. Both install modes, Pages navigation and
     `npm run verify` passed. See RFC 0151 for the backdrop finding.
-- TODO M296.3 Keep backdrop presses from focusing an ancestor of Sidebar.
+- DONE M296.3 Keep backdrop presses from focusing an ancestor of Sidebar.
   - Verify Escape, overlay clicks and taps inside a focusable container, CSP and copies.
+  - DONE (`f56780a7`). Both browsers restored focus in all 12 local
+    install cases where 0.11.0 focused the parent. Both `verify:example-installs`
+    modes, `npm run verify`, `verify:csp`, hydration, template parity,
+    generated fixture and `verify:site -- --navigation` passed. See RFC 0151.
 
 ### M295 Button label reflow
 
