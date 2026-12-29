@@ -6,14 +6,14 @@ use super::utils::{classes, merge_classes};
 /// Semantic color tone for the `Aura` glow layers.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum AuraTone {
-  /// Uses the theme's primary and secondary accents (default).
+  /// Uses the theme's primary and accent tokens (default).
   #[default]
   Primary,
-  /// Uses secondary and accent tokens.
+  /// Uses secondary and primary tokens.
   Secondary,
   /// Uses accent and primary tokens.
   Accent,
-  /// Uses destructive and warning-like tinting.
+  /// Uses destructive and primary tokens.
   Destructive,
 }
 
@@ -21,19 +21,19 @@ impl AuraTone {
   /// Primary glow blob class using RFC 0051 semantic tokens.
   pub const fn primary_blob_class(self) -> &'static str {
     match self {
-      Self::Primary => "bg-primary/25",
-      Self::Secondary => "bg-secondary/40",
-      Self::Accent => "bg-accent/40",
-      Self::Destructive => "bg-destructive/20",
+      Self::Primary => "bg-primary/40",
+      Self::Secondary => "bg-secondary/60",
+      Self::Accent => "bg-accent/70",
+      Self::Destructive => "bg-destructive/40",
     }
   }
 
   /// Secondary glow blob class using RFC 0051 semantic tokens.
   pub const fn secondary_blob_class(self) -> &'static str {
     match self {
-      Self::Primary => "bg-accent/25",
-      Self::Secondary => "bg-primary/20",
-      Self::Accent => "bg-secondary/35",
+      Self::Primary => "bg-accent/50",
+      Self::Secondary => "bg-primary/25",
+      Self::Accent => "bg-primary/45",
       Self::Destructive => "bg-primary/15",
     }
   }
@@ -52,12 +52,12 @@ pub enum AuraSize {
 }
 
 impl AuraSize {
-  /// Blur and inset sizing classes for the aura backdrop.
+  /// Blur paints past the wrapper without adding scrollable space.
   pub const fn class(self) -> &'static str {
     match self {
-      Self::Sm => "-inset-2 blur-xl",
-      Self::Md => "-inset-4 blur-2xl",
-      Self::Lg => "-inset-8 blur-3xl",
+      Self::Sm => "inset-0 blur-xl",
+      Self::Md => "inset-0 blur-2xl",
+      Self::Lg => "inset-0 blur-3xl",
     }
   }
 }
@@ -86,13 +86,18 @@ pub fn Aura(
   rsx! {
     div {
       class,
-      "data-aura-tone": format!("{tone:?}").to_lowercase(),
+      "data-aura-tone": match tone {
+        AuraTone::Primary => "primary",
+        AuraTone::Secondary => "secondary",
+        AuraTone::Accent => "accent",
+        AuraTone::Destructive => "destructive",
+      },
       ..attributes,
       div {
         class: "pointer-events-none absolute {backdrop_size} -z-10 overflow-hidden rounded-3xl",
         "aria-hidden": "true",
-        div { class: "absolute -top-1/4 -start-1/4 size-3/4 rounded-full {primary_blob}" }
-        div { class: "absolute -bottom-1/4 -end-1/4 size-3/4 rounded-full {secondary_blob}" }
+        div { class: "absolute -top-1/4 -start-1/4 size-full rounded-full {primary_blob}" }
+        div { class: "absolute -bottom-1/4 -end-1/4 size-full rounded-full {secondary_blob}" }
       }
       {children}
     }

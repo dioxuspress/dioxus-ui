@@ -263,7 +263,16 @@ async function effects(page) {
   const main = page.locator("main");
   const button = page.getByRole("button", { name: "Add a minute" });
   const timer = page.getByRole("timer", { name: "Reading time" });
+  const aura = main.locator("[data-aura-tone]");
+  const glow = aura.locator(':scope > [aria-hidden="true"]');
+  await expect(aura).toHaveCSS("overflow", "visible");
+  await expect(glow).toHaveCSS("pointer-events", "none");
+  await expect(glow).toHaveCSS("filter", /blur\(/);
+  expect(await aura.evaluate((node) => [
+    node.scrollWidth - node.clientWidth, node.scrollHeight - node.clientHeight,
+  ])).toEqual([0, 0]);
   await button.press("Enter");
+  await expect(button).toBeFocused();
   await expect(timer).toHaveText("00:01:00");
   const box = await button.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);

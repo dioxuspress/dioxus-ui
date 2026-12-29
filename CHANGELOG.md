@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Aura no longer adds scrollable space around its child. The two
+  tone helpers and `AuraSize::class` return different utilities.
+  Accent now pairs with primary. Refresh `aura.rs` in source copies
+  and rebuild Tailwind.
 - Switch uses a more distinct off track and the primary foreground
   for the checked thumb. Keyboard focus and both thumb positions stay
   visible in forced colors. The inset scales with text. All four class
