@@ -570,6 +570,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0142: Data Table source copies](docs/rfcs/0142-data-table-source-copies.md)
 - [RFC 0143: Countdown and Collapsible](docs/rfcs/0143-countdown-and-collapsible.md)
 - [RFC 0144: Megamenu navigation](docs/rfcs/0144-megamenu-navigation.md)
+- [RFC 0145: Carousel reflow](docs/rfcs/0145-carousel-reflow.md)
 
 ## Verification Shortcuts
 
