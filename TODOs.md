@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M290).
-- Next: M290.2
+- Active plan: 2 of 2 tasks complete (M290).
+- Next: No active tasks remain in M290. See the
+  [M291 candidate](docs/roadmap.md#next-candidate-for-m291).
 - Previous plan: 2 of 2 tasks complete (M289).
 - Previous plan: 2 of 2 tasks complete (M288).
 - Previous plan: 3 of 3 tasks complete (M287).
@@ -88,8 +89,12 @@ Follow [RFC 0145](docs/rfcs/0145-carousel-reflow.md) from
     generated fixture, isolated copy, `npm run verify`, strict CSP,
     controls, motion and hydration passed. RFC 0145 records the
     keyboard, RTL and forced-color checks.
-- TODO M290.2 Keep both examples readable as text wraps.
+- DONE M290.2 Keep both examples readable as text wraps.
   - Check tip and caption bounds, controls, language changes, Touch, both installs and page widths.
+  - DONE (`c332629e`). Both local modes, eight published 0.11.0
+    apps, `npm run verify` and optimized Pages passed. RFC 0145
+    records the release CSS direction fix, both browsers, 33 presets,
+    scoped CSS and four English and five Chinese previews still over width.
 
 ### M289 Megamenu navigation
 
