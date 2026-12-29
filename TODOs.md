@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M281).
-- Next: M281.2
+- Active plan: 2 of 2 tasks complete (M281).
+- Next: No active tasks remain in M281. See the
+  [M282 candidate](docs/roadmap.md#next-candidate-for-m282).
 - Previous plan: 2 of 2 tasks complete (M280).
 - Previous plan: 2 of 2 tasks complete (M279).
 - Previous plan: 2 of 2 tasks complete (M278).
@@ -80,8 +81,14 @@ Follow [RFC 0136](docs/rfcs/0136-aura.md) from
     Chrome and WebKit measured no scroll growth across three sizes
     and both directions. With Card present, static tone names cut
     the increment from 5,928 to 1,507 bytes. See RFC 0136.
-- TODO M281.2 Fit both bilingual Aura examples at double text.
+- DONE M281.2 Fit both bilingual Aura examples at double text.
   - Check palettes, RTL, local and published 0.11.0 installs, scoped CSS and Pages.
+  - DONE (`e2c9a6e3`). Both previews fit 206 px at double text.
+    Chrome and WebKit passed 460 layouts each. Both local install
+    modes, scoped CSS and eight published 0.11.0 apps passed. See
+    RFC 0136 for image comparisons and byte counts. `npm run verify`,
+    hydration, 59 CSP fixtures and optimized Pages passed for
+    117 routes, 182 examples and 33 presets on six pages.
 
 ### M280 Switch
 
