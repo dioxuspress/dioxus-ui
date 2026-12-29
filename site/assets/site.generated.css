@@ -5398,6 +5398,9 @@
     }
   }
   @media (forced-colors: active) {
+    .forced-colors\:\[background-color\:CanvasText\] {
+      background-color: CanvasText;
+    }
     @media (hover: hover) {
       .forced-colors\:not-disabled\:not-focus-visible\:hover\:outline-1:not(:disabled):not(:focus-visible):hover {
         outline-style: var(--tw-outline-style);

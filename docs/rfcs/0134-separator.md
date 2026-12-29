@@ -40,3 +40,55 @@ direction at 320 px through 200% text. Keep the example compatible
 with the published crate and CLI using only `separator`. Verify
 both clipboard installs under strict CSP, compare scoped and copied
 styles, run the optimized Pages checks and repeat the 102-page survey.
+
+## Component checks
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features separator --lib separator::tests`.
+Both new tests failed on the baseline. The untyped `bg-[CanvasText]`
+and the `color:` hint for this literal both left conflicting overrides
+in the output. The explicit background property lets the existing
+class merge apply a different forced color while retaining `bg-border`.
+All three tests passed. Keep the test override split in the Rust test
+so the Tailwind scan skips its unused rule.
+
+For the pixel check, use the base class and both sizes from each
+of the crate and CLI template at `v0.11.0` and in development. Load
+the generated site CSS. Place an 80 px square at (10, 10) on a
+100 px canvas. Stack a horizontal and a vertical line in the square.
+In Chrome 159 with forced colors, sample the center row and column
+of a screenshot against the top left pixel. All samples matched the
+canvas with the old classes. With the new classes the only difference
+on each axis was at 10 px, black on white in light mode and white on
+black in dark mode.
+
+## First use and incremental cost
+
+Adapt `scripts/delivery-verify.mjs` with a single horizontal line.
+Use a native `div` with the same classes, role and ARIA attributes,
+then render `Separator {}` instead. Sum the whole app's JavaScript
+and Wasm sizes at gzip level 9, excluding CSS. Use the workspace
+lockfile, Rust 1.101, LTO, one codegen unit, wasm-bindgen 0.2.129,
+wasm-opt 134 `-Oz` and esbuild 0.25.9. Link each app twice.
+
+| Rendered | Styled crate features | Bytes |
+| --- | --- | ---: |
+| Native line | No dependency | 152,074 |
+| Native line | separator | 152,074 |
+| Separator | separator | 182,930 |
+| Separator | All 102 | 182,933 |
+| Copied Separator | No dependency | 182,235 |
+
+The first two builds had byte-identical JavaScript and Wasm files.
+Only the latter three contained the component name and the vertical
+size string. Each pair agreed. The 30,856 byte increase for the
+first rendered component includes shared code. The CLI copied
+117,860 bytes of Rust, including 1,779 for `separator.rs` and
+104,355 for the shared class table.
+
+Repeat the first and third cases with `Button { "Next" }` before
+the line and the `button` feature enabled. Both runs measured
+211,458 bytes with the native line and 212,367 with Separator.
+Switching to Separator added 909 compressed Wasm bytes and left
+the JavaScript size unchanged. A project using just a horizontal
+thematic break can use a native `hr`. The smaller marginal cost
+applies to this Button fixture.

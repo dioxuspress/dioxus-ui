@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Separator uses the system text color in forced colors. Decorative
+  lines omit `aria-orientation`. The `separator_class` output changes.
+  Refresh `separator.rs` in source copies and rebuild Tailwind.
 - Pagination includes the last group of pages at `u32::MAX`. Links
   wrap long labels, mark the active page with a stronger border and
   retain keyboard focus in forced colors. Touch reserves at least
