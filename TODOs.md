@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M294).
-- Next: M294.1
+- Active plan: 1 of 2 tasks complete (M294).
+- Next: M294.2
 - Previous plan: 3 of 3 tasks complete (M293).
 - Previous plan: 2 of 2 tasks complete (M292).
 - Previous plan: 2 of 2 tasks complete (M291).
@@ -86,8 +86,12 @@
 Follow [RFC 0149](docs/rfcs/0149-preview-reflow.md) from
 `01696d71` and the [completion criteria](#completion-criteria).
 
-- TODO M294.1 Fit Mockup, Radial Progress and Typography to narrow containers.
+- DONE M294.1 Fit Mockup, Radial Progress and Typography to narrow containers.
   - Verify frame content, terminal scrolling, ring sizes, inline text and template parity.
+  - DONE (`00e00432`). All 754 workspace tests, isolated installs,
+    registry, template parity, generated fixture, `npm run verify`,
+    scoped CSS and delivery passed. RFC 0149 records browser checks
+    for text, terminal navigation, ring geometry and motion.
 - TODO M294.2 Localize the four examples and check all component preview widths.
   - Verify both languages, isolated installs, 0.11.0 copies and optimized Pages.
 
