@@ -500,19 +500,43 @@ export async function checkChatComposer(chat) {
     }
   }, names);
   const file = "x".repeat(72) + ".txt";
-  await page.setViewportSize({ width: 320, height: 560 });
   await input.fill("海报");
-  await drop("a.md", "b.md", "c.md");
-  await actions.nth(1).press("Enter");
-  await expect(actions).toHaveCount(2);
-  await expect(pending.getByRole("button", { name: /^Remove c\.md/ })).toBeFocused();
-  await page.keyboard.press("Space");
-  await expect(actions).toHaveCount(1);
-  await expect(pending.getByRole("button", { name: "Remove a.md" })).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(pending).toHaveCount(0);
-  await expect(input).toBeFocused();
-  await expect(input).toHaveValue("海报");
+  const webkit = page.context().browser()?.browserType().name() === "webkit";
+  const tab = webkit && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  const reachable = async (button) => {
+    await expect(button).toBeFocused();
+    // Test the browser's focus scroll before any locator action can correct it.
+    await expect.poll(async () => (await button.evaluate(hitGrid, false)).misses).toEqual([]);
+  };
+  for (const [width, size] of [[768, "100%"], [320, "200%"]]) {
+    await page.setViewportSize({ width, height: 560 });
+    await page.evaluate((s) => document.documentElement.style.fontSize = s, size);
+    await drop("a.md", file, "c.md");
+    await actions.first().focus();
+    await reachable(actions.first());
+    for (const [key, index] of [[tab, 1], [tab, 2], ["Shift+" + tab, 1]]) {
+      await page.keyboard.press(key);
+      await reachable(actions.nth(index));
+      if (index === 1) {
+        await expect.poll(() => pending.getByText(file).evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const bottom = box.top + parseFloat(getComputedStyle(el).lineHeight);
+          return el.contains(document.elementFromPoint(box.x + box.width / 2, bottom - 1));
+        }), { message: "Show the first line of the file being removed" }).toBe(true);
+      }
+    }
+    await page.keyboard.press("Enter");
+    await expect(actions).toHaveCount(2);
+    await reachable(pending.getByRole("button", { name: /^Remove c\.md/ }));
+    await page.keyboard.press("Space");
+    await expect(actions).toHaveCount(1);
+    await reachable(pending.getByRole("button", { name: "Remove a.md" }));
+    await page.keyboard.press("Enter");
+    await expect(pending).toHaveCount(0);
+    await expect(input).toBeFocused();
+    await expect(input).toBeInViewport({ ratio: 0.99 });
+    await expect(input).toHaveValue("海报");
+  }
   await drop(file);
   await expect(pending).toContainText(file);
   // Some engines only expose the composition events around the keydown.
@@ -594,8 +618,8 @@ export async function checkChatComposer(chat) {
 }
 
 // Check the area a user can actually reach, including rounded or clipped edges.
-export function hitGrid(control) {
-  control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+export function hitGrid(control, scroll = true) {
+  if (scroll) control.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
   const box = control.getBoundingClientRect();
   const points = [];
   const misses = [];

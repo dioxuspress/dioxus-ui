@@ -799,6 +799,10 @@ pub fn BlockPage(slug: String) -> Element {
               format!("{} preview", block.title)
             },
             "data-site-block-preview": "",
+            onfocusin: move |_| {
+              #[cfg(target_arch = "wasm32")]
+              crate::reveal_preview_field();
+            },
             BlockRender { slug: block.slug }
           }
         }

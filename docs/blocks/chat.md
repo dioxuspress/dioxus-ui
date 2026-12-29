@@ -21,8 +21,8 @@ Message Scroller, Textarea.
   Shift+Enter inserts a line break that stays visible after sending.
   Send accepts text, files or both.
 - In narrow conversations the controls and attachment contents
-  wrap. Pending files scroll horizontally. Long names can scroll
-  vertically within the same area to keep the transcript visible.
+  wrap. Pending files share a row when there is space, then wrap
+  and scroll vertically to keep the transcript visible.
 - Files come from Attach, a native file picker, or from a drop anywhere on
   the composer, a `FileDropzone` that marks itself while files are dragged
   over it. Remove individual files without clearing the draft.

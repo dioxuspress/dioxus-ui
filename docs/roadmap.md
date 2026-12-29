@@ -1198,6 +1198,14 @@ the block so apps can choose their own empty-list action.
 [RFC 0154](rfcs/0154-chat-attachment-focus.md) for queue identity,
 focus after removal and reachable actions in the scrolling area.
 
+### M299 results
+
+Chat keeps the draft and moves focus to a remaining file or the
+editor. Pending files wrap into rows with 44 px Remove targets.
+The button names include size and position for multiple files.
+See [RFC 0154](rfcs/0154-chat-attachment-focus.md#reaching-the-focused-file)
+for the keyboard and touch checks and source copy migration.
+
 ### Next candidate for M300
 
 The Marker and Indicator examples from the

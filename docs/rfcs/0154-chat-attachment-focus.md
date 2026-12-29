@@ -72,3 +72,53 @@ Use the updated local CLI to generate this block. Existing copies
 and the published 0.11.0 CLI retain their previous behavior.
 Update `src/blocks/chat.rs` in an existing project, preserving
 local edits. The callback still receives names and sizes alone.
+
+## Reaching the focused file
+
+The 32 px actions missed eight of nine points on a 44 px grid.
+Enlarging them and adding scroll padding to the horizontal strip
+still left six clipped edges in 160 focus checks per engine.
+The new layout uses the existing AttachmentGroup with wrapping
+grid columns and a single vertical scroll area. The 10 rem height
+limit still leaves room for the transcript. At narrow widths the
+file details move below the action. Keep the 44 px target clear
+of overlay scrollbars on either side. Block previews also use the
+site's existing sticky header correction for focused form fields.
+
+At 768 by 560 px and double text, returning focus to Message
+left the bottom 27 px outside the viewport in Chrome and 26 px
+in WebKit. After changing focus, scroll to the nearest edge.
+The first grid revision passed the button checks but failed the
+filename check. At 320 px and double text, tabbing to the long
+name exposed 13 px of its first 40 px line. The action now has
+room below it when the browser scrolls. The full line is visible.
+Longer names can still be read by scrolling within the queue.
+
+## Final checks
+
+At widths of 320, 375, 640, 767, 768, 820, 1024 and 1366 px,
+use a 560 px height, both text directions and 100% and 200%
+text. Focus the first action, Tab twice and reverse twice.
+Check the action bounds, hit point and first line of the name
+after each step. Separately probe the nine points of `hitGrid`,
+tap one of them and check the target before scrolling again.
+Remove the middle file, the last one and the remaining one.
+
+On optimized Pages and in the source install, Chrome 159 and
+WebKit 26.5 each passed 160 focus checks, 96 taps and 864
+hit points per app. The shared browser test covers the two
+original failing sizes and checks all nine points without
+scrolling. Chromium axe checks on Pages passed in English
+and Chinese in light and dark modes. Native WebViews and
+screen readers were not tested.
+
+In both engines drop three batches of four `same.txt` files of
+1 through 12 bytes onto the site composer. Remove the entries
+at zero-based positions 0, 4, 9, 7, 1, 0, 3, 2 and 3 in order.
+Each move reached the expected action. The transcript retained
+the draft and the 4, 5 and 9 byte files in order.
+
+The optimized site JS, CSS and Wasm grew from 1,762,017 to
+1,765,221 bytes at gzip level 9. This includes the block source
+shown on the site. CSS grew by 46 bytes. The block still uses
+the same nine direct components.

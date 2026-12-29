@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use dioxus::html::FileData;
+use dioxus::html::{FileData, ScrollBehavior, ScrollLogicalPosition, ScrollToOptions};
 use dioxus::prelude::*;
 
 use crate::components::ui::attachment::{
@@ -119,7 +119,7 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
   let mut focus_after_remove = use_signal(|| None::<usize>);
   let mut next_id = use_signal(|| 100_u32);
 
-  // Let the strip reflow before the browser scrolls the next button into view.
+  // Let the queue reflow before the browser scrolls the next button into view.
   use_effect(move || {
     let Some(index) = focus_after_remove() else { return };
     let queue = pending.read();
@@ -131,6 +131,14 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
       focus_after_remove.set(None);
       spawn(async move {
         let _ = target.set_focus(true).await;
+        // Focus alone can leave the bottom of the editor outside the viewport.
+        let _ = target
+          .scroll_to_with_options(ScrollToOptions {
+            behavior: ScrollBehavior::Instant,
+            horizontal: ScrollLogicalPosition::Nearest,
+            vertical: ScrollLogicalPosition::Nearest,
+          })
+          .await;
       });
     }
   });
@@ -267,16 +275,21 @@ pub fn ChatBlock(#[props(default)] on_send: Option<EventHandler<ChatSend>>) -> E
             },
             if !queue.is_empty() {
               div { role: "group", "aria-label": "Files to send",
-              AttachmentGroup { class: "max-h-40 overflow-y-auto",
+              AttachmentGroup { class: "grid max-h-40 grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start overflow-y-auto",
                 for (index, &PendingFile { id, ref file, .. }) in queue.iter().enumerate() {
-                  Attachment { key: "{id}", class: "w-full max-w-64 shrink-0 flex-wrap wrap-anywhere",
-                    AttachmentMedia { variant: AttachmentMediaVariant::Icon, FileIcon {} }
-                    AttachmentContent { class: "flex-[1_1_6rem]",
+                  Attachment {
+                    key: "{id}",
+                    // Leave room for overlay scrollbars on either side.
+                    class: "@container flex-wrap items-start gap-2 px-[18px] py-2 wrap-anywhere",
+                    AttachmentMedia { class: "@max-[5rem]:hidden", variant: AttachmentMediaVariant::Icon, FileIcon {} }
+                    AttachmentContent { class: "@max-[13rem]:order-last @max-[13rem]:flex-[1_1_100%]",
                       AttachmentTitle { class: "whitespace-normal", "{file.name}" }
                       AttachmentDescription { "{format_size(file.size)}" }
                     }
-                    AttachmentActions {
+                    AttachmentActions { class: "ms-auto",
                       AttachmentAction {
+                        // Reveal the first line of a stacked filename when tabbing to Remove.
+                        class: "relative min-h-[44px] min-w-[44px] scroll-mt-2 scroll-mb-12 after:absolute after:inset-0",
                         "aria-label": if queue.len() == 1 {
                           format!("Remove {}", file.name)
                         } else {
