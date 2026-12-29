@@ -48,3 +48,33 @@ language changes, the active destination and a long email after
 submission. Repeat in both engines in English and Chinese with
 normal and double text, narrow and desktop widths and supported
 densities. Compare both installation paths with 0.11.0.
+
+## Phone Dock results
+
+With the old Pages build, `checkPhoneDock` reported Profile
+outside the frame before the first focus move. With the in-flow
+grid, all four buttons fit in one row at 320 px with normal
+text. At double text the frame has two rows of two. The selected
+item and status use the same index when the language changes.
+
+At 320, 375, 480, 767, 768 and 1366 px with both text sizes,
+both languages and both writing directions, Chrome 159 and
+WebKit 26.5 each passed 48 layouts, 1,728 points from `hitGrid`
+and 192 center taps. Tab and Enter reached Profile. The English
+page passed the 33 preset contrast and axe checks in Chromium.
+
+Run `npm run verify:example-installs -- --run dock_phone` and
+repeat with `--copy`. Both modes verified both clipboard
+languages. Both Chinese apps passed the narrow layout and
+keyboard checks in Chromium 149 and WebKit 26.5 under strict CSP.
+
+Use the local CLI to compare the two selections in 206 and
+700 px columns in LTR and RTL, with forced colors on and off.
+The full scan, scoped scan and source copy produced the same
+computed styles at 19,334, 4,136 and 3,971 CSS bytes respectively
+at gzip level 9. Omitting `dock.rs` from the scoped scan changed
+both the layout and colors. The source copy added no other
+component.
+
+With the published 0.11.0 CLI and crate, all four combinations
+of language and installation mode also passed in both browsers.

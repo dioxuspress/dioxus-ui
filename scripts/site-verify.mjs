@@ -12,6 +12,7 @@ import {
   checkChatComposer,
   checkEarlyDialogClose,
   checkNarrowAction,
+  checkPhoneDock,
   checkSidebar,
   emptyOverflow,
   focusEarlyDialogAction,
@@ -6344,6 +6345,21 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
+async function checkDockLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 560 });
+  const article = await visit(page, "/components/dock?lang=en");
+  const dock = article.locator("[data-site-example-preview]");
+  await checkPhoneDock(dock, "en");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await checkPhoneDock(dock, "en");
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(dock.locator('[aria-current="page"]')).toHaveText("我的");
+  await expect(dock.getByRole("status")).toContainText("我的");
+  await checkPhoneDock(dock, "zh");
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkSidebarLanguage(page) {
   const article = await visit(page, "/components/sidebar?lang=en");
   const toggle = page.locator("[data-site-lang-toggle]");
@@ -6612,6 +6628,7 @@ async function run() {
       await checkMenuLanguage(navigation);
       await checkButtonGroupLanguage(navigation);
       await checkSidebarLanguage(navigation);
+      await checkDockLanguage(navigation);
       await checkPaginationLanguage(navigation);
       await checkSeparatorLanguage(navigation);
       await checkTagsInputLanguage(navigation);

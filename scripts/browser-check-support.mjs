@@ -159,6 +159,29 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkPhoneDock(root, lang) {
+  const page = root.page();
+  const items = root.getByRole("button");
+  const labels = lang === "zh" ? ["首页", "搜索", "收件箱", "我的"] : ["Home", "Search", "Inbox", "Profile"];
+  // Measure before focus or hit testing can scroll a clipped item into view.
+  expect(await root.evaluate(navigationOverflow)).toEqual([]);
+  expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  await expect(root.getByRole("navigation")).toHaveAccessibleName(lang === "zh" ? "主导航" : "Main");
+  await expect(items).toHaveText(labels);
+  const webkit = page.context().browser()?.browserType().name() === "webkit";
+  const tab = webkit && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  await items.first().focus();
+  for (const [i, item] of (await items.all()).entries()) {
+    if (i) await page.keyboard.press(tab);
+    await expect(item).toBeFocused();
+    await expect(item).toHaveAccessibleName(labels[i]);
+    await item.press("Enter");
+    await expect(root.locator('[aria-current="page"]')).toHaveText(labels[i]);
+    await expect(root.getByRole("status")).toContainText(labels[i]);
+  }
+  for (const item of await items.all()) expect((await item.evaluate(hitGrid)).misses).toEqual([]);
+}
+
 export async function checkNarrowAction(root, module, lang) {
   const zh = lang === "zh";
   const button = (en, cn) => root.getByRole("button", { name: zh ? cn : en, exact: true });

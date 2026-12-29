@@ -41,6 +41,13 @@ for it at the bottom of the page. `fixed: false` keeps it in the flow.
 the current destination with a primary bar. With the router, apply
 `dock_item_class(active, "")` to a `Link`.
 
+For an in-flow Dock in a narrow panel, put `@container` on the
+panel. The phone example gives the Dock `grid h-auto grid-cols-2
+@[12em]:grid-cols-4` and each item `min-h-16`. The four labels
+then share one row when at least 12 em are available and two
+rows at larger text sizes. Choose the breakpoint with your
+longest translation visible.
+
 ## Accessibility Notes
 
 Dock is a `nav` landmark; name it with `aria-label`. The active item sets

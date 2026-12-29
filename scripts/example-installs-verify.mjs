@@ -241,6 +241,16 @@ async function runApp(cwd, module, features, recipe) {
         const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
+    } else if (module === "dock_phone") {
+      const { checkPhoneDock } = await import("./browser-check-support.mjs");
+      const root = page.locator("#main");
+      await expect(root.locator("nav")).toHaveCSS("position", "relative");
+      await page.setViewportSize({ width: 320, height: 560 });
+      await root.evaluate((el) => {
+        el.style.width = "206px";
+        document.documentElement.style.fontSize = "200%";
+      });
+      await checkPhoneDock(root, "zh");
     } else if (module === "sidebar_collapsible" || module === "sidebar_right_rail") {
       const { checkSidebar } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");

@@ -240,7 +240,7 @@ examples! {
   file_input_upload => FileInputUploadDemo, "file-input", "Documents", ["label"];
   file_input_dropzone => FileInputDropzoneDemo, "file-input", "Drag-and-drop dropzone", ["badge", "button", "label"];
   swap_icons => SwapIconsDemo(zh), "swap", "Icons and text";
-  dock_phone => DockPhoneDemo, "dock", "Phone tabs";
+  dock_phone => DockPhoneDemo(zh), "dock", "Phone tabs";
   fab_speed_dial => FabSpeedDialDemo, "fab", "Speed dial";
   chart_revenue => ChartRevenueDemo(zh), "chart", "Area and line";
   chart_traffic => ChartTrafficDemo(zh), "chart", "Donut";
