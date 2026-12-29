@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M287).
-- Next: M287.2
+- Active plan: 2 of 3 tasks complete (M287).
+- Next: M287.3
 - Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
 - Previous plan: 2 of 2 tasks complete (M284).
@@ -85,8 +85,12 @@ Follow [RFC 0142](docs/rfcs/0142-data-table-source-copies.md) from
     generated fixture, `npm run verify` and scoped CSS passed. Five files
     replace sixteen in a new copy. RFC 0142 records the 0.11.0 upgrade,
     separate Web and CSS sizes and narrow installation checks.
-- TODO M287.2 Verify selected component and block installs in isolation.
+- DONE M287.2 Verify selected component and block installs in isolation.
   - Check both targets, examples, published installs, scoped CSS and Pages.
+  - DONE (`8ae5ff49`). The five Data Table installs passed host,
+    Wasm and doctor checks. `npm run verify`, release size controls,
+    optimized Pages and eight published apps passed. The separate
+    Landing Web failure is tracked in M287.3.
 - TODO M287.3 Restore edition 2021 Web builds for Avatar and Landing.
   - Exercise Dioxus Web in focused copies and the generated fixture, then check hydration.
 
