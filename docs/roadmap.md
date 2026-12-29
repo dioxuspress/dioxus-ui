@@ -1085,6 +1085,25 @@ Track the remaining multi-line actions separately. Measure
 text bounds inside the buttons in Dialog, Drawer, File Input,
 Sonner and Textarea before changing shared Button sizing.
 
+### M294 results
+
+[RFC 0149](rfcs/0149-preview-reflow.md) covers the Mockup frames,
+Radial Progress and Typography. All four examples have English and
+Chinese versions. The narrow navigation test now checks the preview
+width on every component page. Wider text in Alert Dialog, Button
+and File Input also exposed layout issues in the examples. The
+shared Button sizes are unchanged.
+
+### Next candidate for M295
+
+Compare the [button text rectangles](rfcs/0149-preview-reflow.md#button-text-rectangles)
+with the edges of the triggers in Dialog and Drawer and actions
+in Sonner and Textarea. Use the File Input action as a passing
+control. Test all three densities, icon sizes, explicit height
+overrides and the raised finish before changing shared sizing.
+Check the open panels and keyboard interaction as well as the
+initial previews. Keep the app's minimum touch target.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

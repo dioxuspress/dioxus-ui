@@ -78,7 +78,7 @@ async function copiedExamples() {
           const setup = card.locator("[data-example-cargo]");
           const touch = ["chart_bar", "dialog_form", "footer_newsletter", "skeleton_card", "stat_actions", "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut"].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "empty", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "rating", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "empty", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
             "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
@@ -187,7 +187,7 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -1132,6 +1132,19 @@ async function runApp(cwd, module, features, recipe) {
       await expect(input).toHaveValue("2029-02-28 18:07");
       await page.getByRole("listbox", { name: "秒", exact: true }).press("ArrowDown");
       await expect(page.getByRole("status").last()).toHaveText("时间：09:15:01");
+    } else if (["mockup_frames", "mockup_window", "radial_progress_usage", "typography_article"].includes(module)) {
+      const main = page.locator("#main");
+      await expect(main.locator('[lang="zh"]')).toHaveCount(1);
+      if (module === "radial_progress_usage") {
+        const ring = main.getByRole("progressbar", { name: "上传进度" });
+        await main.getByRole("button").last().click();
+        await expect(ring).toHaveAttribute("aria-valuenow", "80");
+      } else {
+        await expect(main).toContainText(module === "mockup_window" ? "已连接" : "港口漫步");
+      }
+      await main.evaluate((el) => el.style.width = "206px");
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      assert.deepEqual(await main.evaluate(previewTextOverflow), []);
     } else if (module === "message_thread" || module.startsWith("bubble_")) {
       const main = page.locator("#main");
       await expect(main.locator('[lang="zh"]')).toHaveCount(1);

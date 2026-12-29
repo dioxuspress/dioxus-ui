@@ -254,6 +254,7 @@ mod dismiss_timer;
   feature = "hover-card",
   feature = "megamenu",
   feature = "message-scroller",
+  feature = "mockup",
   feature = "pagination",
   feature = "popover",
   feature = "scroll-area",

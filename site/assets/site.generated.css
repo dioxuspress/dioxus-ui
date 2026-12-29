@@ -1143,6 +1143,9 @@
   .w-48 {
     width: calc(var(--spacing) * 48);
   }
+  .w-52 {
+    width: calc(var(--spacing) * 52);
+  }
   .w-56 {
     width: calc(var(--spacing) * 56);
   }
@@ -1260,6 +1263,9 @@
   .max-w-none {
     max-width: none;
   }
+  .max-w-prose {
+    max-width: 65ch;
+  }
   .max-w-sm {
     max-width: var(--container-sm);
   }
@@ -1343,6 +1349,9 @@
   }
   .flex-\[1_1_19rem\] {
     flex: 1 1 19rem;
+  }
+  .flex-\[1_1_20rem\] {
+    flex: 1 1 20rem;
   }
   .flex-auto {
     flex: auto;
@@ -2701,6 +2710,9 @@
   .p-\[4px\] {
     padding: 4px;
   }
+  .p-\[5\%\] {
+    padding: 5%;
+  }
   .p-\[8px\] {
     padding: 8px;
   }
@@ -2715,6 +2727,9 @@
   }
   .p-\[min\(4cqi\,1rem\)\] {
     padding: min(4cqi, 1rem);
+  }
+  .p-\[min\(5\%\,1\.5rem\)\] {
+    padding: min(5%, 1.5rem);
   }
   .p-\[min\(5cqi\,0\.75rem\)\] {
     padding: min(5cqi, 0.75rem);
@@ -2776,6 +2791,9 @@
   .px-\[min\(3\%\,0\.5rem\)\] {
     padding-inline: min(3%, 0.5rem);
   }
+  .px-\[min\(4\%\,1rem\)\] {
+    padding-inline: min(4%, 1rem);
+  }
   .px-\[min\(5\%\,0\.5rem\)\] {
     padding-inline: min(5%, 0.5rem);
   }
@@ -2799,6 +2817,9 @@
   }
   .px-\[min\(6\%\,2rem\)\] {
     padding-inline: min(6%, 2rem);
+  }
+  .px-\[min\(7\%\,1rem\)\] {
+    padding-inline: min(7%, 1rem);
   }
   .px-\[min\(8\%\,1\.5rem\)\] {
     padding-inline: min(8%, 1.5rem);
@@ -4928,9 +4949,6 @@
     .lg\:grid-cols-\[1fr_22rem\] {
       grid-template-columns: 1fr 22rem;
     }
-    .lg\:grid-cols-\[1fr_auto\] {
-      grid-template-columns: 1fr auto;
-    }
     .lg\:grid-cols-\[minmax\(0\,1fr\)_auto\] {
       grid-template-columns: minmax(0,1fr) auto;
     }
@@ -5730,6 +5748,12 @@
       text-decoration-line: underline;
     }
   }
+  .\[\&_\.truncate\]\:w-fit .truncate {
+    width: fit-content;
+  }
+  .\[\&_\.truncate\]\:whitespace-normal .truncate {
+    white-space: normal;
+  }
   @media (width < 40rem) {
     .max-sm\:\[\&_\:is\(th\,td\)\]\:px-1 :is(th, td) {
       padding-inline: var(--spacing);
@@ -6127,6 +6151,9 @@
   .\[\&\>\*\>\[aria-hidden\]\]\:inset-0 > * > [aria-hidden] {
     inset: 0px;
   }
+  .\[\&\>\.absolute\]\:max-w-\[60\%\] > .absolute {
+    max-width: 60%;
+  }
   .has-\[\>\[data-avatar-image\=active\]\]\:\[\&\>\[data-avatar-fallback\]\]\:hidden:has( > [data-avatar-image=active]) > [data-avatar-fallback] {
     display: none;
   }
@@ -6167,6 +6194,9 @@
   }
   .\[\&\>div\]\:grid-cols-1 > div {
     grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  .\[\&\>div\]\:flex-wrap > div {
+    flex-wrap: wrap;
   }
   .\[\&\>div\]\:bg-card > div {
     background-color: var(--card);
@@ -6234,6 +6264,12 @@
   }
   .\[\&\>li\]\:text-start\! > li {
     text-align: start !important;
+  }
+  .\[\&\>pre\]\:w-max > pre {
+    width: max-content;
+  }
+  .\[\&\>pre\]\:min-w-full > pre {
+    min-width: 100%;
   }
   .\[\&\>select\]\:border-destructive > select {
     border-color: var(--destructive);

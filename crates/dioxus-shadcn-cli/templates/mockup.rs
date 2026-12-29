@@ -1,5 +1,6 @@
 //! Mockup: frames content as a browser window, an application window, a terminal, or
 //! a phone, for product and documentation pages.
+use super::default_attribute::default_attribute;
 use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
@@ -109,11 +110,12 @@ pub fn MockupCode(
   children: Element,
 ) -> Element {
   let class = mockup_code_class(&class);
+  let tabindex = default_attribute(&attributes, "tabindex", "0");
 
   rsx! {
     div {
       class,
-      tabindex: "0",
+      tabindex,
       ..attributes,
       {children}
     }

@@ -21,6 +21,7 @@ pub fn ButtonVariantsDemo(#[props(default)] zh: bool) -> Element {
         Button {
           key: "{en}",
           variant,
+          class: "px-[min(4%,1rem)] wrap-anywhere",
           onclick: move |_| selected.set(variant),
           if zh { "{cn}" } else { "{en}" }
         }

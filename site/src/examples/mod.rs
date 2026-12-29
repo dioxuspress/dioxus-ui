@@ -119,8 +119,8 @@ examples! {
   command_dialog => CommandDialogDemo(zh), "command", "Dialog command palette", ["button", "dialog"], web = ["wasm-bindgen = \"0.2\"", "wasm-bindgen-futures = \"0.4\""];
   kbd_shortcuts => KbdShortcutsDemo(zh), "kbd", "Shortcuts";
   menu_docs => MenuDocsDemo(zh), "menu", "Docs navigation";
-  mockup_frames => MockupFramesDemo, "mockup", "Browser, code, and phone";
-  mockup_window => MockupWindowDemo, "mockup", "Desktop window frame", ["badge"];
+  mockup_frames => MockupFramesDemo(zh), "mockup", "Browser, code, and phone";
+  mockup_window => MockupWindowDemo(zh), "mockup", "Desktop window frame", ["badge"];
   theme_controller_picker => ThemeControllerPickerDemo(zh), "theme-controller", "System, light, and dark", ["toggle-group"];
   toggle_basic => ToggleBasicDemo(zh), "toggle", "Variants";
   toggle_sizes => ToggleSizesDemo(zh), "toggle", "Sizes and toolbar states";
@@ -231,7 +231,7 @@ examples! {
   aura_tones => AuraTonesDemo(zh), "aura", "Pier status", ["card"];
   status_presence => StatusPresenceDemo, "status", "Service health";
   status_sizes => StatusSizesDemo, "status", "Sizes and accessible labels";
-  radial_progress_usage => RadialProgressUsageDemo, "radial-progress", "Sizes and labels", ["button"];
+  radial_progress_usage => RadialProgressUsageDemo(zh), "radial-progress", "Sizes and labels", ["button"];
   countdown_sale => CountdownSaleDemo(zh), "countdown", "Sale timer", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
   diff_compare => DiffCompareDemo, "diff", "Design comparison";
   rating_review => RatingReviewDemo(zh), "rating", "Review";
@@ -256,7 +256,7 @@ examples! {
   table_invoices => TableInvoicesDemo(zh), "table", "Invoices";
   table_striped => TableStripedDemo(zh), "table", "Striped and compact";
   table_status => TableStatusDemo(zh), "table", "Users with avatars and actions", ["avatar", "badge", "button"];
-  typography_article => TypographyArticleDemo, "typography", "Article";
+  typography_article => TypographyArticleDemo(zh), "typography", "Article";
   alert_variants => AlertVariantsDemo, "alert", "Variants";
   alert_status => AlertStatusDemo, "alert", "Status";
   alert_actions => AlertActionsDemo, "alert", "With icons and actions", ["button"];

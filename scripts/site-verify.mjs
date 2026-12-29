@@ -17,6 +17,7 @@ import {
   lowContrastText,
   messageOverflow,
   navigationOverflow,
+  previewTextOverflow,
   serveDioxusWebWithStrictCsp,
   serveSitePages,
   setDarkTheme,
@@ -2067,6 +2068,7 @@ async function checkSearch(browser) {
   await checkCarouselReflow(page);
   await checkEmptyLanguage(page);
   await checkMessageReflow(page);
+  await checkDisplayPreviews(page);
   await visit(page, "/blocks/chat?lang=en");
   await checkChatComposer(page.locator("main [data-site-block-preview]"));
   await checkNavbarAndFooter(page);
@@ -2690,6 +2692,73 @@ async function checkTableLanguage(page) {
   await expect(members.getByRole("status")).toHaveText("Selected member: Margaret Hamilton");
   await page.setViewportSize(viewport);
   await expect(members.getByRole("cell", { name: "Compiler Lead", exact: true })).toBeVisible();
+}
+
+async function checkDisplayPreviews(page) {
+  for (const slug of ["mockup", "radial-progress", "typography"]) {
+    const article = await visit(page, "/components/" + slug + "?lang=en");
+    const views = article.locator("[data-site-example-preview]");
+    for (const lang of ["en", "zh"]) {
+      const zh = lang === "zh";
+      if (zh) await page.locator("[data-site-lang-toggle]").click();
+      await expect(views.locator('[lang="' + lang + '"]')).toHaveCount(slug === "mockup" ? 2 : 1);
+      if (slug === "radial-progress") {
+        await article.locator("[data-site-density-controls] button").last().click();
+        const ring = views.getByRole("progressbar", { name: zh ? "上传进度" : "Upload progress" });
+        const tasks = views.getByRole("progressbar", { name: zh ? "已完成任务" : "Tasks done" });
+        const buttons = views.getByRole("button");
+        await expect(ring).toHaveAttribute("aria-valuenow", "60");
+        for (const [i, value] of [40, 20, 0, 20, 40, 60, 80, 100].entries()) {
+          await (i < 3 ? buttons.first() : buttons.last()).click();
+          await expect(ring).toHaveAttribute("aria-valuenow", String(value));
+          await expect(ring).toHaveText(value + "%");
+          await expect(tasks).toContainText(value / 20 + "/5");
+          await expect(tasks).toHaveAttribute("aria-valuetext", zh ? `已完成 ${value / 20} 项，共 5 项` : `${value / 20} of 5 tasks`);
+          if (value === 0) await expect(buttons.first()).toBeDisabled();
+        }
+        await expect(buttons.last()).toBeDisabled();
+        const strokes = views.locator("circle:last-child");
+        await expect(strokes).toHaveCount(5);
+        for (const motion of ["off", "reduce", "on"]) {
+          await page.emulateMedia({ reducedMotion: motion === "reduce" ? "reduce" : "no-preference" });
+          await views.evaluate((el, m) => el.dataset.dxuiMotion = m, motion);
+          for (const stroke of await strokes.all()) {
+            await expect(stroke).toHaveCSS("transition-property", motion === "on" ? "stroke-dashoffset" : "none");
+          }
+        }
+        await page.emulateMedia({ reducedMotion: null });
+        await views.evaluate((el) => delete el.dataset.dxuiMotion);
+        await buttons.first().click();
+        await buttons.first().click();
+      } else if (slug === "typography") {
+        await expect(views.locator("h2")).toHaveText(zh ? "港口漫步" : "Harbor walk");
+      } else {
+        await expect(views.last()).toContainText(zh ? "已连接" : "Connected");
+      }
+      for (const width of [1366, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const size of ["100%", "200%"]) {
+          await page.evaluate((s) => document.documentElement.style.fontSize = s, size);
+          for (const view of await views.all()) {
+            assert.deepEqual(await view.evaluate(previewTextOverflow), [], slug + " " + lang + " " + width + " " + size);
+          }
+        }
+      }
+      if (slug === "mockup") {
+        const terminal = views.getByRole("region", { name: zh ? "预览命令" : "Preview commands" });
+        await terminal.scrollIntoViewIfNeeded();
+        await terminal.evaluate((el) => el.scrollLeft = 0);
+        // An instantaneous press also fails to scroll a plain div on WebKit.
+        await terminal.press("ArrowRight", { delay: 100 });
+        await expect.poll(() => terminal.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+        const line = terminal.locator('[data-highlight="true"]');
+        assert.ok(await line.evaluate((el) => el.offsetWidth >= el.parentElement.scrollWidth - 1));
+      }
+      await page.evaluate(() => document.documentElement.style.fontSize = "");
+    }
+    await page.locator("[data-site-lang-toggle]").click();
+  }
+  await page.setViewportSize(viewport);
 }
 
 async function checkMessageReflow(page) {
@@ -6364,12 +6433,16 @@ async function checkNavigation(page) {
             if (reference && reference.scrollWidth > reference.clientWidth + 1) {
               failures.push([path, "Reference at 200%", reference.scrollWidth, reference.clientWidth]);
             }
-            if (["accordion", "alert", "bubble", "carousel", "checkbox", "collapsible", "countdown", "data-table", "empty", "footer", "input", "label", "megamenu", "message", "navbar", "radio-group", "slider", "stack"].includes(slug)) {
-              for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
-                if (preview.scrollWidth > preview.clientWidth + 1) {
-                  failures.push([path, preview.closest("[data-example-module]").dataset.exampleModule,
-                    preview.scrollWidth, preview.clientWidth]);
-                }
+            for (const preview of document.querySelectorAll("[data-site-example-preview]")) {
+              const name = preview.closest("[data-example-module]").dataset.exampleModule;
+              if (preview.scrollWidth > preview.clientWidth + 1) {
+                failures.push([path, name, preview.scrollWidth, preview.clientWidth]);
+              }
+              // Reproduce wide labels even when the system font is narrow.
+              if (["alert_dialog_input", "button_variants", "file_input_dropzone"].includes(name)) {
+                preview.style.letterSpacing = "0.08em";
+                if (preview.scrollWidth > preview.clientWidth + 1) failures.push([path, name, "letter spacing"]);
+                preview.style.letterSpacing = "";
               }
             }
             root.style.fontSize = "";

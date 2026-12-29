@@ -39,7 +39,9 @@ for commit messages.
   the available width and honors both motion opt-outs. Long
   words and inline code wrap in Typography. Class helper output
   changes, including `RadialProgressSize::class`. Refresh the
-  affected source copies and rebuild Tailwind.
+  affected source copies and rebuild Tailwind. Include the
+  `default_attribute` helper with Mockup so a caller's `tabindex`
+  also wins in server-rendered HTML.
 - Chat leaves Enter to the IME during composition, preserves line
   breaks and wraps the composer and attachments in narrow panels.
   Refresh `blocks/chat.rs` and rebuild Tailwind in existing copies.

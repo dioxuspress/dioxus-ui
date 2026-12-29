@@ -1500,9 +1500,11 @@ Playwright Chromium (`npx playwright install --with-deps chromium` on
 Linux). It runs the strict CSP and clipboard checks, search, home, Dialog
 and both languages at 320 and 375 px across the catalog. At 320 px,
 every component page and its title must also fit with the root font
-size set to 200%. Check the preview boxes separately on Accordion,
-Alert, Checkbox, Data Table, Input, Label, Radio Group, Slider and Stack.
-Content can escape a preview without widening the document. The test
+size set to 200%. Check each example preview separately on every
+component page. Content can escape a preview without widening the
+document. The [display checks](rfcs/0149-preview-reflow.md) also
+measure text in both directions, keep the terminal keyboard accessible
+and exercise all ring values and motion preferences. The test
 also checks the [gallery](rfcs/0092-site-showcase.md), draft retention across theme
 changes, one shared install choice and the Dialog trigger at 320 × 568.
 The PR sample runs the more expensive light and dark audits, example tabs

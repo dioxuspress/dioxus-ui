@@ -26,7 +26,7 @@ pub fn AlertDialogInputDemo(#[props(default)] zh: bool) -> Element {
   rsx! {
     AlertDialog {
       AlertDialogTrigger {
-        class: button_class(ButtonVariant::Outline, ButtonSize::Md, use_density(), ""),
+        class: button_class(ButtonVariant::Outline, ButtonSize::Md, use_density(), "px-[min(7%,1rem)]"),
         if zh { "转移工作区" } else { "Transfer workspace" }
       }
       p { class: "mt-3 text-sm text-muted-foreground", role: "status",

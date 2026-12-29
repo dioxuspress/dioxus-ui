@@ -62,7 +62,8 @@ The terminal is a keyboard stop. Arrow keys scroll long commands
 with the highlight behind the full line. Use `tabindex: "-1"`
 when the content always fits. For 0.11.0 set `tabindex: "0"`
 on `MockupCode` and `class: "min-w-full w-max"` on each line.
-Refresh `mockup.rs` and rebuild Tailwind for the frame defaults.
+Refresh `mockup.rs` together with its `default_attribute` helper
+and rebuild Tailwind for the frame defaults.
 
 ## Accessibility Notes
 

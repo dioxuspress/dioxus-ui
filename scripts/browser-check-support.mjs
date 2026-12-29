@@ -108,6 +108,53 @@ export function navigationOverflow(root) {
   return problems;
 }
 
+// Text clipped by a mock window or an inline code box can leave the
+// preview width unchanged. The terminal has its own horizontal scroll.
+export function previewTextOverflow(root) {
+  const problems = [];
+  const original = root.getAttribute("dir");
+  const frame = root.getBoundingClientRect();
+  const code = root.querySelector("p code");
+  for (const dir of ["ltr", "rtl"]) {
+    root.dir = dir;
+    if (root.scrollWidth > root.clientWidth + 1) problems.push(dir + " preview");
+    for (const box of root.querySelectorAll("div")) {
+      if (box.clientWidth && !box.querySelector("pre") &&
+        (box.scrollWidth > box.clientWidth + 1 || box.scrollHeight > box.clientHeight + 1)) {
+        problems.push(dir + " " + box.innerText.slice(0, 40));
+      }
+    }
+    const check = (node) => {
+      const box = node.parentElement.getBoundingClientRect();
+      const range = new Range();
+      range.selectNodeContents(node);
+      if ([...range.getClientRects()].some((line) =>
+        line.left < Math.max(frame.left, box.left) - 1 ||
+        line.right > Math.min(frame.right, box.right) + 1)) problems.push(dir + " " + node.textContent);
+    };
+    const nodes = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (nodes.nextNode()) {
+      const node = nodes.currentNode;
+      if (node.textContent.trim() && !node.parentElement.closest("pre")) check(node);
+    }
+    if (code) {
+      const text = code.firstChild;
+      const saved = text.data;
+      text.data = "x".repeat(72);
+      check(text);
+      if (root.scrollWidth > root.clientWidth + 1) problems.push(dir + " long identifier");
+      text.data = saved;
+    }
+    for (const ring of root.querySelectorAll('[role="progressbar"]')) {
+      const box = ring.getBoundingClientRect();
+      if (!box.width || box.width !== box.height) problems.push(dir + " stretched ring");
+    }
+  }
+  if (original === null) root.removeAttribute("dir");
+  else root.dir = original;
+  return problems;
+}
+
 // Check inside the bubble too. A left-aligned word can escape its
 // background without widening the page, especially in RTL.
 export function messageOverflow(root) {

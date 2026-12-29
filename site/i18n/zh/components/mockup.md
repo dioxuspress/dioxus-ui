@@ -32,7 +32,7 @@ rsx! {
 
 当前源码允许地址栏移到圆点下方。手机外框随容器缩小，刘海宽度最多占屏幕的 60%。重要文字请放在刘海下方。窗口可用 `content_class: "p-[min(5%,1.5rem)]"` 为放大的文字留出空间。
 
-终端默认可通过 Tab 聚焦，方向键可以横向滚动，整行高亮随代码一起移动。确定所有命令都能完整显示时，可用 `tabindex: "-1"` 跳过此焦点。使用 0.11.0 时，给 `MockupCode` 加上 `tabindex: "0"`，给每行加上 `class: "min-w-full w-max"`。源码复制项目可更新 `mockup.rs` 并重新编译 Tailwind 以获得新的默认值。
+终端默认可通过 Tab 聚焦，方向键可以横向滚动，整行高亮随代码一起移动。确定所有命令都能完整显示时，可用 `tabindex: "-1"` 跳过此焦点。使用 0.11.0 时，给 `MockupCode` 加上 `tabindex: "0"`，给每行加上 `class: "min-w-full w-max"`。源码复制项目可一并更新 `mockup.rs` 和 `default_attribute` 辅助模块，再重新编译 Tailwind。
 
 ## 无障碍说明
 

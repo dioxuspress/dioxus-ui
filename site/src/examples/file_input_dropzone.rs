@@ -7,9 +7,10 @@ pub fn FileInputDropzoneDemo() -> Element {
   let mut disabled = use_signal(|| false);
 
   rsx! {
-    div { class: "grid max-w-md gap-3",
+    div { class: "grid max-w-md grid-cols-1 gap-3 wrap-anywhere",
       FileDropzone {
         disabled: disabled(),
+        class: "p-[min(5%,1.5rem)]",
         "aria-label": "Release asset upload area",
         on_files: move |dropped: Vec<dioxus::html::FileData>| {
           let names = dropped.iter().map(|file| file.name()).collect::<Vec<_>>();
@@ -43,6 +44,7 @@ pub fn FileInputDropzoneDemo() -> Element {
         Button {
           size: ButtonSize::Xs,
           variant: ButtonVariant::Outline,
+          class: "h-auto py-1.5",
           onclick: move |_| disabled.toggle(),
           if disabled() { "Enable dropzone" } else { "Disable dropzone" }
         }

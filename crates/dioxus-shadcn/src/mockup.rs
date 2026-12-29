@@ -4,6 +4,8 @@
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
+use crate::default_attribute::default_attribute;
+
 const MOCKUP_FRAME_BASE_CLASS: &str =
   "overflow-hidden rounded-lg border border-border bg-muted shadow-sm";
 const MOCKUP_TOOLBAR_BASE_CLASS: &str = "flex flex-wrap items-center gap-3 px-3 py-2";
@@ -117,11 +119,12 @@ pub fn MockupCode(
   children: Element,
 ) -> Element {
   let class = mockup_code_class(&class);
+  let tabindex = default_attribute(&attributes, "tabindex", "0");
 
   rsx! {
     div {
       class,
-      tabindex: "0",
+      tabindex,
       ..attributes,
       {children}
     }
@@ -190,6 +193,18 @@ mod tests {
   fn code_lines_mark_highlights() {
     assert!(mockup_code_line_class(true, "").contains(MOCKUP_CODE_LINE_HIGHLIGHT_CLASS));
     assert!(!mockup_code_line_class(false, "").contains(MOCKUP_CODE_LINE_HIGHLIGHT_CLASS));
+  }
+
+  #[test]
+  fn ssr_keeps_a_single_caller_supplied_tabindex() {
+    fn app() -> Element {
+      rsx! { MockupCode { tabindex: "-1", "short command" } }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    assert_eq!(html.matches("tabindex=").count(), 1, "{html}");
+    assert!(html.contains(r#"tabindex="-1""#));
   }
 
   #[test]
