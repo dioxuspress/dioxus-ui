@@ -180,6 +180,7 @@ Read in this order:
 173. [RFC 0139: Item and Kbd reflow](rfcs/0139-item-and-kbd.md)
 174. [RFC 0140: Swap and Text Rotate](rfcs/0140-swap-and-text-rotate.md)
 175. [RFC 0141: Accordion and example reflow](rfcs/0141-accordion-and-example-reflow.md)
+176. [RFC 0142: Data Table source copies](rfcs/0142-data-table-source-copies.md)
 176. [TODO Plan](../TODOs.md)
 
 ## Project Principles

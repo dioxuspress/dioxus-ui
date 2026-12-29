@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M286).
-- Next: No active tasks remain in M286. See the
-  [M287 candidate](docs/roadmap.md#next-candidate-for-m287).
+- Active plan: 0 of 2 tasks complete (M287).
+- Next: M287.1
+- Previous plan: 2 of 2 tasks complete (M286).
 - Previous plan: 2 of 2 tasks complete (M285).
 - Previous plan: 2 of 2 tasks complete (M284).
 - Previous plan: 3 of 3 tasks complete (M283).
@@ -73,6 +73,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M287 Data Table source copies
+
+Follow [RFC 0142](docs/rfcs/0142-data-table-source-copies.md) from
+`7e153a8d` and the [completion criteria](#completion-criteria).
+
+- TODO M287.1 Copy only Data Table and the helpers its template uses.
+  - Check existing copies, optional components and the 0.11 site manifests.
+- TODO M287.2 Verify selected component and block installs in isolation.
+  - Check both targets, examples, published installs, scoped CSS and Pages.
 
 ### M286 Accordion and example reflow
 
