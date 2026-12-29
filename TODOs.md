@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M292).
-- Next: M292.1
+- Active plan: 1 of 2 tasks complete (M292).
+- Next: M292.2
 - Previous plan: 2 of 2 tasks complete (M291).
 - Previous plan: 2 of 2 tasks complete (M290).
 - Previous plan: 2 of 2 tasks complete (M289).
@@ -84,8 +84,12 @@
 Follow [RFC 0147](docs/rfcs/0147-navigation-reflow.md) from
 `6695810d` and the [completion criteria](#completion-criteria).
 
-- TODO M292.1 Wrap Navbar slots and fit Footer columns to their container.
+- DONE M292.1 Wrap Navbar slots and fit Footer columns to their container.
   - Check class overrides, isolated installs, wide alignment, RTL and source parity.
+  - DONE (`4a65ba61904204767e4e7741ab091b807855ba6d`). All 749 workspace tests, template parity,
+    generated fixture, isolated installs, `npm run verify`, scoped CSS,
+    strict CSP, motion and hydration passed. RFC 0147 records wide
+    alignment, override and long-label checks in both browsers.
 - TODO M292.2 Make six bilingual examples usable at narrow widths and repair destinations.
   - Check links and fragments, local actions, validation, focus, Touch, both installs and preview widths.
 
