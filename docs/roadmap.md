@@ -829,7 +829,7 @@ focus outline in forced colors. Text Rotate lets readers pin each
 platform or resume automatic rotation. The controls stay usable when
 the system disables motion.
 
-### Next candidate for M286
+### M286 baseline
 
 At 320 px and double text, applying `overflow-wrap: anywhere` to
 every preview hides three different issues. The documents fit but

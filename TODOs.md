@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M285).
-- Next: No active tasks remain in M285. See the
-  [M286 candidate](docs/roadmap.md#next-candidate-for-m286).
+- Active plan: 0 of 2 tasks complete (M286).
+- Next: M286.1
+- Previous plan: 2 of 2 tasks complete (M285).
 - Previous plan: 2 of 2 tasks complete (M284).
 - Previous plan: 3 of 3 tasks complete (M283).
 - Previous plan: 3 of 3 tasks complete (M282).
@@ -72,6 +72,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M286 Accordion and example reflow
+
+Follow [RFC 0141](docs/rfcs/0141-accordion-and-example-reflow.md) from
+`f63a6524` and the [completion criteria](#completion-criteria).
+
+- TODO M286.1 Fit Accordion text and preserve keyboard and input method focus.
+  - Check forced colors, motion preferences, shared navigation and CLI copies.
+- TODO M286.2 Localize Accordion and fit the three remaining narrow previews.
+  - Check actions, tables, add-on cards, both installs and optimized Pages.
 
 ### M285 Swap and Text Rotate
 

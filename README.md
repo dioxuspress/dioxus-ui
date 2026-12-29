@@ -561,6 +561,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0138: Navigation Menu and Progress](docs/rfcs/0138-navigation-menu-and-progress.md)
 - [RFC 0139: Item and Kbd reflow](docs/rfcs/0139-item-and-kbd.md)
 - [RFC 0140: Swap and Text Rotate](docs/rfcs/0140-swap-and-text-rotate.md)
+- [RFC 0141: Accordion and example reflow](docs/rfcs/0141-accordion-and-example-reflow.md)
 
 ## Verification Shortcuts
 

@@ -179,7 +179,8 @@ Read in this order:
 172. [RFC 0138: Navigation Menu and Progress](rfcs/0138-navigation-menu-and-progress.md)
 173. [RFC 0139: Item and Kbd reflow](rfcs/0139-item-and-kbd.md)
 174. [RFC 0140: Swap and Text Rotate](rfcs/0140-swap-and-text-rotate.md)
-175. [TODO Plan](../TODOs.md)
+175. [RFC 0141: Accordion and example reflow](rfcs/0141-accordion-and-example-reflow.md)
+176. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
