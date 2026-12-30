@@ -1535,6 +1535,23 @@ and instructions in copied examples.
 [RFC 0169](rfcs/0169-hover-gallery-selection.md) for pointer
 preview, keyboard selection and a bilingual product example.
 
+### M314 results
+
+[Hover Gallery](rfcs/0169-hover-gallery-selection.md) returns
+to the selected view after a pointer preview. Only the current
+image appears in the accessibility tree. The copyable camera
+example brings bilingual entry points to 179 of 182 examples.
+
+### Next candidate for M315
+
+Open `/components/stack?lang=zh` at 320 by 560 px. Set the
+preview's `dir` to `rtl` and enable reduced motion. In Chrome
+159 and WebKit 26.5, `StackAlign::End` still translates the third
+layer 16 px to the right, or 32 px with double text. Reversing
+the translation makes it peek out on the left as expected.
+The transform transition still lasts 200 ms. Check both inline
+directions, motion preferences and the English-only card labels.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

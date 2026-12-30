@@ -402,6 +402,52 @@ export async function checkDiffLimits(slider) {
   }
 }
 
+export async function checkHoverGalleryExample(root, lang) {
+  const page = root.page();
+  const figure = root.getByRole("figure");
+  const caption = figure.locator("figcaption");
+  const gallery = figure.locator("[data-active-index]");
+  const zones = gallery.getByRole("button");
+  const names = lang === "zh"
+    ? ["相机正面和镜头", "相机顶部和快门按钮", "相机背面和取景屏"]
+    : ["Camera front and lens", "Camera top and shutter button", "Camera back and display"];
+  await expect(figure).toHaveAttribute("lang", lang);
+  await expect(caption).toContainText(lang === "zh" ? "轻触" : "Tap");
+  await expect(zones).toHaveCount(3);
+  for (const [i, zone] of (await zones.all()).entries()) {
+    await expect(zone).toHaveAccessibleName(`${names[i]} (${i + 1}/3)`);
+    expect((await zone.evaluate(hitGrid)).misses).toEqual([]);
+  }
+  const checkFrame = async (i) => {
+    await expect(gallery).toHaveAttribute("data-active-index", String(i));
+    await expect(gallery.getByRole("button", { pressed: true })).toHaveCount(1);
+    await expect(zones.nth(i)).toHaveAttribute("aria-pressed", "true");
+    const image = gallery.getByRole("img");
+    await expect(image).toHaveCount(1);
+    await expect(image).toHaveAccessibleName(names[i]);
+    await expect(image).toHaveCSS("opacity", "1");
+    await expect.poll(() => image.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
+    await expect(gallery.locator('img[aria-hidden="true"]').first()).toHaveCSS("opacity", "0");
+  };
+
+  // In a standalone app the first zone can extend to the viewport corner.
+  await caption.hover();
+  await zones.first().press("Shift");
+  await checkFrame(0);
+  await page.keyboard.press(page.context().browser().browserType().name() === "webkit" ? "Alt+Tab" : "Tab");
+  await expect(zones.nth(1)).toBeFocused();
+  await expect(zones.nth(1)).toHaveCSS("outline-style", "solid");
+  await checkFrame(1);
+  await zones.last().hover();
+  await checkFrame(2);
+  await caption.hover();
+  await expect(zones.nth(1)).toBeFocused();
+  await checkFrame(1);
+  await zones.last().click();
+  await caption.hover();
+  await checkFrame(2);
+}
+
 export async function checkLinkExample(root, lang) {
   const zh = lang === "zh";
   const nav = root.getByRole("navigation", { name: zh ? "组件指南" : "Component guides" });

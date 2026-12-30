@@ -6182,6 +6182,14 @@
   .\[\&_\:focus-visible\]\:-outline-offset-4 :focus-visible {
     outline-offset: calc(4px * -1);
   }
+  :where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:\[\&_\:is\(img\,span\)\]\:transition-none :is(img, span) {
+    transition-property: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .motion-reduce\:\[\&_\:is\(img\,span\)\]\:transition-none :is(img, span) {
+      transition-property: none;
+    }
+  }
   @media (width < 40rem) {
     .max-sm\:\[\&_\:is\(th\,td\)\]\:px-1 :is(th, td) {
       padding-inline: var(--spacing);
@@ -6264,6 +6272,9 @@
     content: var(--tw-content);
     display: none;
   }
+  .\[\&_button\:focus-visible\]\:-outline-offset-3 button:focus-visible {
+    outline-offset: calc(3px * -1);
+  }
   @media (forced-colors: active) {
     .forced-colors\:\[\&_button\:focus-visible\]\:\[outline\:2px_solid_ButtonText\] button:focus-visible {
       outline: 2px solid ButtonText;
@@ -6332,6 +6343,9 @@
   .\[\&_h3\]\:font-semibold h3 {
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
+  }
+  .\[\&_img\.opacity-0\]\:invisible img.opacity-0 {
+    visibility: hidden;
   }
   .\[\&_input\]\:min-h-11 input {
     min-height: calc(var(--spacing) * 11);
@@ -6482,6 +6496,9 @@
   }
   .\[\&_ul\]\:ps-6 ul {
     padding-inline-start: calc(var(--spacing) * 6);
+  }
+  .\[\&\:has\(\.opacity-0\)_button\:focus-visible\]\:\[outline\:2px_solid_var\(--foreground\)\]:has(.opacity-0) button:focus-visible {
+    outline: 2px solid var(--foreground);
   }
   .\[\&\>\*\]\:isolation-auto > * {
     isolation: auto;

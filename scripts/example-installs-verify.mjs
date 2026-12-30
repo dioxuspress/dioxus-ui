@@ -244,11 +244,11 @@ async function runApp(cwd, module, features, recipe) {
       }
     } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || module.startsWith("slider_") || module.startsWith("toast_") ||
-        statusExample || ["code_tabs_compare", "diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "indicator_counts", "link_variants", "marker_variants", "message_scroller_chat", "resizable_panels"].includes(module)) {
+        statusExample || ["code_tabs_compare", "diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "hover_gallery_product", "indicator_counts", "link_variants", "marker_variants", "message_scroller_chat", "resizable_panels"].includes(module)) {
       const {
         checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
         checkCodeTabsExample, checkDiffExample, checkDocumentPicker, checkDropzone, checkFabExample, checkFilterExample, checkHero, checkIndicator, checkMarker, checkPhoneDock,
-        checkLinkExample, checkMessageScrollerExample, checkResizableExample, checkSliderExample, checkStatusExample, checkToastExample,
+        checkHoverGalleryExample, checkLinkExample, checkMessageScrollerExample, checkResizableExample, checkSliderExample, checkStatusExample, checkToastExample,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("alert_")) await expect(root.getByRole("alert").first()).toHaveCSS("border-width", "1px");
@@ -260,6 +260,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "fab_speed_dial") await expect(root.getByRole("button")).toHaveCSS("width", "56px");
       else if (module === "filter_pills") await expect(root.getByRole("radio").first()).toHaveCSS("min-height", "44px");
       else if (module.startsWith("file_input_")) await expect(root.locator("input")).toHaveCSS("min-height", "44px");
+      else if (module === "hover_gallery_product") await expect(root.locator("[data-active-index]")).toHaveCSS("display", "grid");
       else if (module === "indicator_counts") await expect(root.getByRole("button").locator("..")).toHaveCSS("position", "relative");
       else if (module === "link_variants") await expect(root.getByRole("link").first()).toHaveCSS("min-height", "44px");
       else if (module === "marker_variants") await expect(root.locator("[data-variant]").first()).toHaveCSS("display", "flex");
@@ -287,6 +288,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "filter_pills") await checkFilterExample(root, "zh");
       else if (module === "file_input_upload") await checkDocumentPicker(root, "zh");
       else if (module === "file_input_dropzone") await checkDropzone(root, "zh");
+      else if (module === "hover_gallery_product") await checkHoverGalleryExample(root, "zh");
       else if (module === "indicator_counts") await checkIndicator(root, "zh");
       else if (module === "link_variants") await checkLinkExample(root, "zh");
       else if (module === "marker_variants") await checkMarker(root, "zh");

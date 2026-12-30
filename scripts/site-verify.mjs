@@ -24,6 +24,7 @@ import {
   checkFabExample,
   checkFilterExample,
   checkHero,
+  checkHoverGalleryExample,
   checkIndicator,
   checkLinkExample,
   checkMarker,
@@ -6477,6 +6478,26 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkHoverGalleryLanguage(page) {
+  const article = await visit(page, "/components/hover-gallery?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await checkHoverGalleryExample(root, "en");
+  await page.locator("[data-site-lang-toggle]").press("Enter");
+  await expect(root.getByRole("img")).toHaveAccessibleName("相机背面和取景屏");
+  await root.evaluate((el) => { el.dir = "rtl"; });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  try {
+    await expect(root.locator("img").first()).toHaveCSS("transition-property", "none");
+    await checkHoverGalleryExample(root, "zh");
+  } finally {
+    await page.emulateMedia({ reducedMotion: null });
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.setViewportSize(viewport);
+  }
+}
+
 async function checkLinkLanguage(page) {
   const article = await visit(page, "/components/link?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -7098,6 +7119,7 @@ async function run() {
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
       await checkFilterLanguage(navigation);
+      await checkHoverGalleryLanguage(navigation);
       await checkLinkLanguage(navigation);
       await checkMessageScrollerLanguage(navigation);
       await checkCodeTabsLanguage(navigation);

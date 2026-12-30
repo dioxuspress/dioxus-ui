@@ -1,6 +1,7 @@
 # Hover Gallery
 
-Hover Gallery displays a primary image and switches across frames as the pointer moves across horizontal slices.
+Show several angles of one product in the same space. Move the pointer
+across the image to preview each angle. Click, tap or press Tab to select one.
 
 ## Source Copy
 
@@ -23,16 +24,31 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["hover
 ```rust
 rsx! {
   HoverGallery {
-    class: "aspect-square w-64",
+    class: "aspect-4/3 w-full max-w-sm",
     images: vec![
-      HoverGalleryImage::new("/product-1.jpg", "Front view"),
-      HoverGalleryImage::new("/product-2.jpg", "Side view"),
-      HoverGalleryImage::new("/product-3.jpg", "Detail view"),
+      HoverGalleryImage::new("/camera-front.jpg", "Camera front and lens"),
+      HoverGalleryImage::new("/camera-top.jpg", "Camera top and shutter button"),
+      HoverGalleryImage::new("/camera-back.jpg", "Camera back and display"),
     ],
   }
 }
 ```
 
+## Select a view
+
+Tab to the second image, then hover over the third zone. When the pointer
+leaves the gallery, the second image returns. Zones follow the reading
+direction. The live example includes three camera illustrations. Replace
+the paths and descriptions above with your own photos and alternative text.
+
 ## Accessibility Notes
 
-Each horizontal slice renders a keyboard-focusable `<button>` with `aria-label="Show image X of Y"` and `aria-pressed`, so keyboard and touch users can switch frames without a mouse.
+Each zone is a native button. The current source names it with the image
+description and position. Only the displayed image is exposed to assistive
+technology. Its button has `aria-pressed="true"`. Use `show_indicators: false`
+to hide the bars while keeping the controls. Images switch instantly with
+reduced motion or `data-dxui-motion="off"` on an ancestor.
+
+Published 0.11.0 uses English numbered button names and returns to the
+first image on pointer exit. The example adds focus, inactive image and
+reduced motion styles for that version.
