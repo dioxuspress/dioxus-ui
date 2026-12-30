@@ -221,7 +221,8 @@ Read in this order:
 214. [RFC 0180: Command in forced colors](rfcs/0180-command-forced-colors.md)
 215. [RFC 0181: Input Group focus](rfcs/0181-input-group-focus.md)
 216. [RFC 0182: Number Input focus](rfcs/0182-number-input-focus.md)
-217. [TODO Plan](../TODOs.md)
+217. [RFC 0183: Color Picker focus and selection](rfcs/0183-color-picker-focus.md)
+218. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

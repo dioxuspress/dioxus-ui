@@ -1780,6 +1780,10 @@ also loses its ring. Check that focus, selection and the preview
 and applied colors stay distinguishable in both palettes without
 overriding system colors on the rest of the controls.
 
+[M328](../TODOs.md#m328-color-picker-focus) follows
+[RFC 0183](rfcs/0183-color-picker-focus.md) for keyboard focus,
+selected presets, sample colors and standalone Touch swatches.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

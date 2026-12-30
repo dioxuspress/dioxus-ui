@@ -608,6 +608,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0180: Command in forced colors](docs/rfcs/0180-command-forced-colors.md)
 - [RFC 0181: Input Group focus](docs/rfcs/0181-input-group-focus.md)
 - [RFC 0182: Number Input focus](docs/rfcs/0182-number-input-focus.md)
+- [RFC 0183: Color Picker focus and selection](docs/rfcs/0183-color-picker-focus.md)
 
 ## Verification Shortcuts
 

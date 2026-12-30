@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M327).
-- Next: No active tasks remain in M327. See the
-  [M328 candidate](docs/roadmap.md#next-candidate-for-m328).
+- Active plan: 0 of 1 task complete (M328).
+- Next: M328.1.
+- Previous plan: 1 of 1 task complete (M327).
 - Previous plan: 1 of 1 task complete (M326).
 - Previous plan: 1 of 1 task complete (M325).
 - Previous plan: 1 of 1 task complete (M324).
@@ -114,6 +114,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M328 Color Picker focus
+
+Follow [RFC 0183](docs/rfcs/0183-color-picker-focus.md) from
+`ae95c77f` and the [completion criteria](#completion-criteria).
+
+- TODO M328.1 Keep Color Picker focus, selection and sample colors distinct in both palettes.
+  - Verify keyboard edits, motion opt-outs, Touch corners, scoped CSS and both installation modes.
 
 ### M327 Number Input focus
 
