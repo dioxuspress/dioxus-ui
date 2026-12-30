@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M319).
-- Next: M319.2.
+- Active plan: 2 of 2 tasks complete (M319).
+- Next: No active tasks remain in M319. See the
+  [M320 candidate](docs/roadmap.md#next-candidate-for-m320).
 - Previous plan: 1 of 1 task complete (M318).
 - Previous plan: 2 of 2 tasks complete (M317).
 - Previous plan: 2 of 2 tasks complete (M316).
@@ -114,8 +115,9 @@ Follow [RFC 0174](docs/rfcs/0174-optional-primitives.md) from
 - DONE M319.1 Measure the cost and check the candidate in isolation.
   - Compare clean Toggle builds and check every feature on native and Wasm.
   - DONE (`381661e4`). All 216 isolated checks passed. Four clean Toggle builds confirmed one fewer input and a four-byte gzip difference. See the [measurements](docs/rfcs/0174-optional-primitives.md#clean-builds).
-- TODO M319.2 Apply the verified dependency boundary or document a blocker.
+- DONE M319.2 Apply the verified dependency boundary or document a blocker.
   - Check the public features, minimal and mixed consumers, packaging and install modes.
+  - DONE (`59553d33`). The old graph and a single extra Toggle dependency failed first. The feature gate passed on both targets. Rust 1.88, offline packaging, 182 isolated examples, both install modes, scoped CSS, delivery and `npm run verify:release` passed. See [regression coverage](docs/rfcs/0174-optional-primitives.md#regression-coverage).
 
 ### M318 Choice controls in forced colors
 
