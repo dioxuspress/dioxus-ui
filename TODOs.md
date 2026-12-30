@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M310).
-- Next: M310.3.
+- Active plan: 3 of 3 tasks complete (M310).
+- Next: No active tasks remain in M310. See the
+  [M311 candidate](docs/roadmap.md#next-candidate-for-m311).
 - Previous plan: 2 of 2 tasks complete (M309).
 - Previous plan: 2 of 2 tasks complete (M308).
 - Previous plan: 2 of 2 tasks complete (M307).
@@ -108,8 +109,9 @@ Follow [RFC 0165](docs/rfcs/0165-diff-divider-and-captions.md) from
 - DONE M310.2 Translate the example and keep captions outside the clipped layers.
   - Check double text, language changes, both directions, scoped CSS and both installs.
   - DONE (`18d7b181`). Each browser passed 96 layouts, 384 key presses, 192 taps and 96 drags. Both languages passed 33 themes and 117 routes. `npm run verify:example-installs -- --run diff_compare` and its `--copy` variant passed. See [installation checks](docs/rfcs/0165-diff-divider-and-captions.md#installation-checks).
-- TODO M310.3 Keep the split steady when picking up the grip at either endpoint.
+- DONE M310.3 Keep the split steady when picking up the grip at either endpoint.
   - Check mouse and touch presses, midpoint drags and track clicks on narrow frames.
+  - DONE (`6df0e09c`). Each engine held both endpoints for 192 touch taps and 192 mouse presses. `npm run verify`, 766 workspace tests, generated fixtures, 62 strict CSP fixtures, hydration, Pages and both 0.11.0 install modes passed. See [final measurements](docs/rfcs/0165-diff-divider-and-captions.md#final-measurements).
 
 ### M309 Resizable handles and panel labels
 
