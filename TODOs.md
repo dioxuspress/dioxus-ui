@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M312).
-- Next: M312.2.
+- Active plan: 2 of 2 tasks complete (M312).
+- Next: No active tasks remain in M312. See the
+  [M313 candidate](docs/roadmap.md#next-candidate-for-m313).
 - Previous plan: 3 of 3 tasks complete (M311).
 - Previous plan: 3 of 3 tasks complete (M310).
 - Previous plan: 2 of 2 tasks complete (M309).
@@ -107,8 +108,9 @@ Follow [RFC 0167](docs/rfcs/0167-message-scroller-jump.md) from
 - DONE M312.1 Keep keyboard focus and wrapped jump labels visible.
   - Verify the shared viewport, jump control, overrides, Touch and CLI parity.
   - DONE (`125a4893`). Both engines passed 36 layouts each. Workspace tests, CLI parity, generated fixtures, `npm run verify`, strict CSP and hydration passed. See [shared controls](docs/rfcs/0167-message-scroller-jump.md#shared-controls).
-- TODO M312.2 Make the bilingual example scroll and follow new messages.
+- DONE M312.2 Make the bilingual example scroll and follow new messages.
   - Check actual offsets, unread state, focus, language changes and both installs.
+  - DONE (`0649d4d3`). Chrome and WebKit each passed 144 layouts and 288 taps. Pages passed 33 presets and 117 routes in both languages. Both install modes passed with the workspace and 0.11.0. See [scroll checks](docs/rfcs/0167-message-scroller-jump.md#reading-and-following) and [install sizes](docs/rfcs/0167-message-scroller-jump.md#installs-and-size).
 
 ### M311 Code Tabs visibility
 
