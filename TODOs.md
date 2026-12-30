@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M321).
-- Next: No active tasks remain in M321. See the
-  [M322 candidate](docs/roadmap.md#next-candidate-for-m322).
+- Active plan: 0 of 1 task complete (M322).
+- Next: M322.1.
+- Previous plan: 1 of 1 task complete (M321).
 - Previous plan: 1 of 1 task complete (M320).
 - Previous plan: 2 of 2 tasks complete (M319).
 - Previous plan: 1 of 1 task complete (M318).
@@ -108,6 +108,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M322 Native fields in forced colors
+
+Follow [RFC 0177](docs/rfcs/0177-native-field-forced-colors.md) from
+`629f27e0` and the [completion criteria](#completion-criteria).
+
+- TODO M322.1 Keep keyboard focus visible on Input, Textarea, Native Select and File Input.
+  - Verify default, styled and invalid fields, overrides, Touch, both languages and both install modes.
 
 ### M321 Checkbox in forced colors
 

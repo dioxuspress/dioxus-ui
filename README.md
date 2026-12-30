@@ -602,6 +602,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0174: Optional primitives](docs/rfcs/0174-optional-primitives.md)
 - [RFC 0175: Toolbar in forced colors](docs/rfcs/0175-toolbar-forced-colors.md)
 - [RFC 0176: Checkbox in forced colors](docs/rfcs/0176-checkbox-forced-colors.md)
+- [RFC 0177: Native fields in forced colors](docs/rfcs/0177-native-field-forced-colors.md)
 
 ## Verification Shortcuts
 

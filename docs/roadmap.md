@@ -1692,6 +1692,10 @@ Only the color of the 1 px border changes. Compare Switch, where the
 keyboard outline remains visible. Check the default and styled paths,
 invalid fields, user overrides and Touch sizes in both install modes.
 
+[M322](../TODOs.md#m322-native-fields-in-forced-colors) follows
+[RFC 0177](rfcs/0177-native-field-forced-colors.md) for the four
+native controls and their copy templates.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
