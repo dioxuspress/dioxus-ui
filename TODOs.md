@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M316).
-- Next: M316.1.
+- Active plan: 1 of 2 tasks complete (M316).
+- Next: M316.2.
 - Previous plan: 2 of 2 tasks complete (M315).
 - Previous plan: 2 of 2 tasks complete (M314).
 - Previous plan: 2 of 2 tasks complete (M313).
@@ -108,8 +108,9 @@
 Follow [RFC 0171](docs/rfcs/0171-direction-example.md) from
 `217cbf08` and the [completion criteria](#completion-criteria).
 
-- TODO M316.1 Show nested reading directions using only Direction.
+- DONE M316.1 Show nested reading directions using only Direction.
   - Compile both language guides with the workspace and published installs.
+  - DONE (`e401fed8`). The original guides lacked a Rust snippet. Both now pass `cargo check --target wasm32-unknown-unknown` with `direction` alone in both install modes on the workspace and 0.11.0. Both Direction unit tests and `npm run verify:docs` passed.
 - TODO M316.2 Demonstrate arrow keys and selection across direction changes.
   - Check bilingual previews, layouts, keyboard, touch and both install modes.
 
