@@ -40,3 +40,56 @@ Splitting those exports needs a separate compatibility review.
    selected manifest with the workspace gates, the minimum Rust
    version, packaged metadata and both installation modes.
    Keep published 0.11.0 and copied sources unchanged.
+
+## Clean builds
+
+In a temporary workspace, copy the three library crates, their
+workspace settings and the lockfile. Add an app called `dxsize`
+with `dioxus/web` and only the `toggle` component. Use
+[the basic demo](../../site/src/examples/toggle_basic.rs) with
+`fn main() { dioxus::launch(|| rsx! { ToggleBasicDemo {} }); }`.
+Resolve once offline and keep that lockfile. Alternate the styled
+manifest as shown below, using a new target directory for each
+`cargo build --locked --offline --release --target wasm32-unknown-unknown
+--message-format=json-render-diagnostics` in the app directory.
+Count `compiler-artifact` events and check that none are fresh.
+
+| Manifest in run order | Cargo seconds | Artifacts | Wasm bytes | Wasm gzip 9 | JS gzip 9 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original | 33.356 | 157 | 471,408 | 201,087 | 12,763 |
+| Optional | 29.051 | 156 | 471,407 | 201,083 | 12,763 |
+| Optional | 28.257 | 156 | 471,407 | 201,083 | 12,763 |
+| Original | 30.782 | 157 | 471,408 | 201,087 | 12,763 |
+
+These runs used Rust 1.101.0 on Apple silicon, wasm-bindgen
+0.2.129, Binaryen 134 and esbuild 0.25.9 with the [delivery
+settings](0088-selective-delivery.md#release-experiment). Both
+original builds produced a 745,734-byte primitives `rlib`. Both
+optional builds skipped it. Other work shared the machine and two
+samples per manifest cannot establish a repeatable speedup. Four
+bytes of compressed Wasm have no practical impact on downloads.
+
+## Feature checks
+
+In the temporary workspace run `cargo check --offline --locked
+-p dioxus-shadcn --no-default-features --features toggle
+--message-format=json`. Repeat with `--target wasm32-unknown-unknown`.
+For each component compare the presence of the
+`dioxus_shadcn_primitives` artifact, including fresh entries, with
+the module's imports. Check shared modules and re-exports in
+`lib.rs` as well. Both versions of `cargo metadata` output have the
+same 102 component names and empty defaults.
+
+All 108 cases passed on each target. Of 102 individual features,
+71 omitted primitives. Fifteen already selected a primitive
+subfeature. The other 16 needed `dep:dioxus-shadcn-primitives`.
+The empty selection and all 71 independent components together
+also skipped primitives. The 31 consumers together, `toggle,toggle-group`,
+`button,dialog,calendar,tree` and `--all-features` each kept it.
+Cargo 1.88 also resolved Toggle without primitives and Toggle
+Group and Dialog with them.
+
+Adopt the optional dependency. The old manifest produced an unused
+dependency warning for Toggle on both targets. The candidate removes
+that build input while keeping the component choices unchanged.
+An app can still pull in primitives through another dependency.
