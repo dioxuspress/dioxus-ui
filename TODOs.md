@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M302).
-- Next: M302.1
+- Active plan: 1 of 2 tasks complete (M302).
+- Next: M302.2
 - Previous plan: 2 of 2 tasks complete (M301).
 - Previous plan: 2 of 2 tasks complete (M300).
 - Previous plan: 2 of 2 tasks complete (M299).
@@ -94,8 +94,9 @@
 Follow [RFC 0157](docs/rfcs/0157-file-input-examples.md) from
 `c6c59e7e` and the [completion criteria](#completion-criteria).
 
-- TODO M302.1 Localize Documents and keep the current file list readable.
+- DONE M302.1 Localize Documents and keep the current file list readable.
   - Check replacement, clearing, long and repeated names in both install modes.
+  - DONE (`4419d411`). `npm run verify:example-installs -- --run file_input_upload` and `--copy` passed. Chrome and WebKit each passed 288 layouts. Four published 0.11.0 apps passed in Chromium and WebKit. See [Documents](docs/rfcs/0157-file-input-examples.md#documents).
 - TODO M302.2 Apply the same limits to dropped and picked files.
   - Check localized feedback, mixed batches, size boundaries, disabled state and both installs.
 
