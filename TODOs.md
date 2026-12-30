@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M320).
-- Next: M320.1.
+- Active plan: 1 of 1 task complete (M320).
+- Next: No active tasks remain in M320. See the
+  [M321 candidate](docs/roadmap.md#next-candidate-for-m321).
 - Previous plan: 2 of 2 tasks complete (M319).
 - Previous plan: 1 of 1 task complete (M318).
 - Previous plan: 2 of 2 tasks complete (M317).
@@ -112,8 +113,9 @@
 Follow [RFC 0175](docs/rfcs/0175-toolbar-forced-colors.md) from
 `58c479a6` and the [completion criteria](#completion-criteria).
 
-- TODO M320.1 Distinguish toolbar focus from pressed toggles.
+- DONE M320.1 Distinguish toolbar focus from pressed toggles.
   - Verify actions, multiple toggles, Touch targets, both languages and both install modes.
+  - DONE (`a7b6c426`). SSR and keyboard checks reproduced the missing cues and a second browser check caught a clipped outline. All 775 tests, `npm run verify`, both installs, scoped CSS, 62 CSP fixtures, hydration and 120 browser cases passed. Both languages passed on 33 themes and the PR site checks covered 117 routes at 320 and 375 px. See [checks and cost](docs/rfcs/0175-toolbar-forced-colors.md#checks-and-cost).
 
 ### M319 Optional primitives
 
