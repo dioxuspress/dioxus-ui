@@ -191,7 +191,8 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus, emptyOverflow,
+  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
+    checkForcedListbox, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -876,6 +877,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toContainText("面板在右侧");
     } else if (module === "combobox_search") {
       const field = page.getByRole("combobox", { name: "框架" });
+      await checkForcedListbox(field, null, "dioxus");
       await expect(field).toHaveCSS("min-height", "44px");
       await field.fill("missing");
       await expect(page.getByText("没有匹配项")).toBeVisible();
@@ -889,6 +891,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(field).toBeFocused();
     } else if (module === "combobox_groups") {
       const trigger = page.getByRole("combobox", { name: "默认模型" });
+      await checkForcedListbox(trigger, "gemini", "r1");
       await expect(trigger).toHaveCSS("min-height", "44px");
       await trigger.click();
       await expect(page.getByText("推理")).toBeVisible();
@@ -897,6 +900,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toHaveText("已选择 DeepSeek R1");
     } else if (module === "select_basic") {
       const trigger = page.getByRole("combobox", { name: "水果" });
+      await checkForcedListbox(trigger, "banana", "grape");
       await expect(trigger).toHaveCSS("min-height", "44px");
       await trigger.click();
       await expect(trigger).toHaveAttribute("aria-activedescendant", /.+/);
@@ -906,6 +910,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(trigger).toHaveText("葡萄");
     } else if (module === "select_multiple") {
       const trigger = page.getByRole("combobox", { name: "编程语言" });
+      await checkForcedListbox(trigger, "rust", "go");
       await expect(trigger).toHaveCSS("min-height", "44px");
       await trigger.press("ArrowDown");
       await expect(trigger).toHaveAttribute("aria-activedescendant", /.+/);

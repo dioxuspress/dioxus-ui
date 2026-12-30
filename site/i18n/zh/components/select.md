@@ -90,6 +90,8 @@ Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试，Desktop �
 
 ## 无障碍说明
 
+开发版在强制颜色模式下会用外框标出获得键盘焦点的触发器。按方向键时，内框跟随当前选项移动，勾号留在各个已选项旁。使用源码安装时，请更新 `select.rs` 并重新构建 Tailwind。
+
 `SelectSeparator` 绘制装饰分隔线。开发版对辅助技术隐藏该分隔线，列表中只保留选项和分组。
 
 触发器采用仅选择模式的组合框（select-only combobox）语义，带有 `aria-haspopup="listbox"` 与 `aria-activedescendant`；弹出内容采用 `listbox` 与 `option` 语义。使用方应用应为触发器提供可见或编程式的无障碍标签。

@@ -93,6 +93,8 @@ rsx! {
 
 ## 无障碍说明
 
+开发版的输入框默认使用主题焦点环。在强制颜色模式下，输入框或触发器的外框标出键盘焦点，内框跟随当前高亮项移动。只有选择发生变化时，已选项旁的勾号才会改变。使用源码安装时，请更新 `combobox.rs` 并重新构建 Tailwind。
+
 触发器与输入框采用 `combobox` 语义，列表采用 `listbox` 语义，选项采用 `option` 语义。输入框保持焦点，并通过 `aria-activedescendant` 引用当前高亮项。`ComboboxStatus` 负责播报应用传入的文本；具体文案与播报时机由应用控制（参见 [RFC 0027](../../../../docs/rfcs/0027-combobox-and-command-result-announcements.md)）。异步加载状态由使用方应用自行管理。
 
 `ComboboxList` 渲染 `id="{id}-list"` 并通过 `aria-labelledby` 继承组合框元素的名称；同时 `ComboboxInput`（以及展开状态下的 `ComboboxTrigger`）会将 `aria-controls` 指向该列表；显式传入的 `aria-controls` 会覆盖派生值（参见 [RFC 0055](../../../../docs/rfcs/0055-open-state-accessibility-audit.md)）。

@@ -159,6 +159,51 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkForcedListbox(trigger, selected, highlighted) {
+  const page = trigger.page();
+  if (page.context().browser().browserType().name() !== "chromium") return;
+  const panel = page.locator("[data-dxui-listbox]:visible");
+  const active = panel.locator("[data-highlighted]");
+  const value = (el) => el instanceof HTMLInputElement ? el.value : el.innerText;
+  const before = await trigger.evaluate(value);
+  await page.emulateMedia({ forcedColors: "active" });
+  await trigger.press("ArrowDown");
+  await expect(panel).toHaveAttribute("data-side", /.+/);
+  // Select initially highlights its selection. Combobox opens without a highlight.
+  if (await panel.getAttribute("role") === "listbox") {
+    await expect(active).toHaveAttribute("data-value", selected);
+    await expect(active).toHaveCSS("outline-style", "solid");
+  }
+  await page.keyboard.press("ArrowDown");
+  await expect(active).toHaveAttribute("data-value", highlighted);
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-activedescendant", await active.getAttribute("id"));
+  await expect(trigger).toHaveCSS("outline-style", "solid");
+  await expect(trigger).toHaveCSS("outline-width", "2px");
+  await expect(active).toHaveCSS("outline-style", "solid");
+  await expect(active).toHaveCSS("outline-width", "2px");
+  await expect(active).toHaveCSS("outline-offset", "-2px");
+  const chosen = panel.getByRole("option", { selected: true });
+  await expect(chosen).toHaveCount(selected ? 1 : 0);
+  if (selected) {
+    await expect(chosen).toHaveAttribute("data-value", selected);
+    const mark = await chosen.evaluate((el) => {
+      const tick = getComputedStyle(el, "::after");
+      const surface = getComputedStyle(el.closest("[data-dxui-listbox]"));
+      return tick.opacity === "1" && tick.maskImage !== "none" && tick.backgroundColor === getComputedStyle(el).color &&
+        tick.backgroundColor !== surface.backgroundColor;
+    });
+    expect(mark).toBe(true);
+    await expect(chosen).toHaveCSS("outline-style", "none");
+  }
+  expect(await active.evaluate((el) => getComputedStyle(el, "::after").opacity)).toBe("0");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(trigger).not.toHaveAttribute("aria-activedescendant", /./);
+  expect(await trigger.evaluate(value)).toBe(before);
+  await page.emulateMedia({ forcedColors: "none" });
+}
+
 export async function checkForcedFieldFocus(root, count) {
   const page = root.page();
   if (page.context().browser().browserType().name() !== "chromium") return;

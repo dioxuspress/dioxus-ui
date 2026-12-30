@@ -144,6 +144,12 @@ Omit explicit rounding classes to inherit the local radius.
 
 ## Accessibility Notes
 
+In development builds, the plain input uses the theme focus ring.
+In forced colors, keyboard focus stays visible on the input or
+trigger. An inset outline follows the highlighted row. Check marks
+stay beside selected options until the selection changes.
+For source installs, refresh `combobox.rs` and rebuild Tailwind.
+
 Trigger and input use combobox semantics, list uses listbox semantics, and items
 use option semantics. The input keeps focus and references the highlighted
 option through `aria-activedescendant`. `ComboboxStatus` announces the text

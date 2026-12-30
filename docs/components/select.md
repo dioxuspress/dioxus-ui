@@ -137,6 +137,11 @@ The list items keep their own spacing.
 
 ## Accessibility Notes
 
+In development builds with forced colors, the trigger has a keyboard
+focus outline. An inset outline follows the arrow keys. A check mark
+stays beside each selected option, even when you move to another row.
+For source installs, refresh `select.rs` and rebuild Tailwind.
+
 The trigger uses select-only combobox semantics with `aria-haspopup="listbox"`
 and `aria-activedescendant`; content uses listbox and option semantics. Apps
 provide a visible or programmatic label for the trigger.

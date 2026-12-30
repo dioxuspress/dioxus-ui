@@ -11,15 +11,15 @@ use super::utils::{UiDensity, classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
 use dioxus::prelude::*;
 
-const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,transparent)] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-hidden focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 flex max-h-[min(24rem,calc(100dvh-16px),var(--dxui-available-height,100dvh))] min-w-[min(calc(100vw-16px),max(8rem,var(--dxui-anchor-width,0px)))] max-w-[calc(100vw-16px)] flex-col overflow-hidden wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const COMBOBOX_LIST_BASE_CLASS: &str = "max-h-80 overflow-y-auto overflow-x-hidden overscroll-contain";
 const COMBOBOX_EMPTY_BASE_CLASS: &str = "overflow-y-auto py-6 text-center text-sm text-muted-foreground";
 const COMBOBOX_STATUS_BASE_CLASS: &str = "sr-only";
 const COMBOBOX_GROUP_BASE_CLASS: &str = "overflow-hidden p-1 text-foreground";
 const COMBOBOX_VALUE_BASE_CLASS: &str = "truncate";
-const COMBOBOX_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none data-[active=true]:bg-accent data-[active=true]:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 pe-8 after:absolute after:end-2 after:size-4 after:bg-current after:[mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%208.5l3%203%206-7%27/%3E%3C/svg%3E)_center/contain_no-repeat]";
+const COMBOBOX_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm data-[active=true]:bg-accent data-[active=true]:text-accent-foreground forced-colors:data-[active=true]:outline-2 data-highlighted:bg-accent forced-colors:data-highlighted:outline-2 forced-colors:-outline-offset-2 data-highlighted:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 pe-8 after:absolute after:end-2 after:size-4 after:bg-current forced-colors:after:[background-color:CanvasText] after:[mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%208.5l3%203%206-7%27/%3E%3C/svg%3E)_center/contain_no-repeat]";
 
 fn combobox_density(density: UiDensity) -> &'static str {
   match density {
@@ -74,7 +74,8 @@ fn combobox_value_class(class: &str) -> String {
 /// Classes for an option: base classes, the accent background when `active`,
 /// a visible check mark when `selected`, then `class` merged over them.
 pub fn combobox_item_class(active: bool, selected: bool, class: &str) -> String {
-  let active_class = if active { "bg-accent text-accent-foreground" } else { "" };
+  let active_class =
+    if active { "bg-accent text-accent-foreground forced-colors:outline-2" } else { "" };
   // A selected option shows a check mark, distinct from the highlight
   // (RFC 0062).
   let selected_class = if selected { "after:opacity-100" } else { "after:opacity-0" };

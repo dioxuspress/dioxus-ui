@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Select and Combobox keep keyboard focus, the highlighted row and
+  selected check marks visible in forced colors. A plain ComboboxInput
+  now uses the theme focus ring by default. Refresh `select.rs` and
+  `combobox.rs` in source copies and rebuild Tailwind.
 - Input, Textarea, Native Select and File Input keep a keyboard
   outline in forced colors. The first three now emit default classes
   in the same order as their sized helpers. Native Select uses an

@@ -15,8 +15,8 @@ use crate::element_id::next_element_id;
 use crate::listbox::{ListboxMode, use_listbox};
 use crate::root_state::{Controllable, use_controllable, use_root_context};
 
-const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,transparent)] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-hidden focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 flex max-h-[min(24rem,calc(100dvh-16px),var(--dxui-available-height,100dvh))] min-w-[min(calc(100vw-16px),max(8rem,var(--dxui-anchor-width,0px)))] max-w-[calc(100vw-16px)] flex-col overflow-hidden wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const COMBOBOX_LIST_BASE_CLASS: &str =
   "max-h-80 overflow-y-auto overflow-x-hidden overscroll-contain";
@@ -25,7 +25,7 @@ const COMBOBOX_EMPTY_BASE_CLASS: &str =
 const COMBOBOX_STATUS_BASE_CLASS: &str = "sr-only";
 const COMBOBOX_GROUP_BASE_CLASS: &str = "overflow-hidden p-1 text-foreground";
 const COMBOBOX_VALUE_BASE_CLASS: &str = "truncate";
-const COMBOBOX_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none data-[active=true]:bg-accent data-[active=true]:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 pe-8 after:absolute after:end-2 after:size-4 after:bg-current after:[mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%208.5l3%203%206-7%27/%3E%3C/svg%3E)_center/contain_no-repeat]";
+const COMBOBOX_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm data-[active=true]:bg-accent data-[active=true]:text-accent-foreground forced-colors:data-[active=true]:outline-2 data-highlighted:bg-accent forced-colors:data-highlighted:outline-2 forced-colors:-outline-offset-2 data-highlighted:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 pe-8 after:absolute after:end-2 after:size-4 after:bg-current forced-colors:after:[background-color:CanvasText] after:[mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%208.5l3%203%206-7%27/%3E%3C/svg%3E)_center/contain_no-repeat]";
 
 fn combobox_density(density: UiDensity) -> &'static str {
   match density {
@@ -80,7 +80,8 @@ fn combobox_value_class(class: &str) -> String {
 /// Classes for an option: base classes, the accent background when `active`,
 /// a visible check mark when `selected`, then `class` merged over them.
 pub fn combobox_item_class(active: bool, selected: bool, class: &str) -> String {
-  let active_class = if active { "bg-accent text-accent-foreground" } else { "" };
+  let active_class =
+    if active { "bg-accent text-accent-foreground forced-colors:outline-2" } else { "" };
   // A selected option shows a check mark, distinct from the highlight
   // (RFC 0062).
   let selected_class = if selected { "after:opacity-100" } else { "after:opacity-0" };
@@ -498,6 +499,8 @@ mod tests {
     assert!(html.contains(r#"aria-controls="fruit-list" aria-expanded="true""#), "{html}");
     assert!(html.contains(r#"id="fruit-list""#));
     assert!(html.contains(r#"aria-labelledby="fruit""#));
+    assert!(html.contains("focus-visible:outline-hidden"));
+    assert!(html.contains("focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"));
     assert!(!html.contains(" hidden"), "{html}");
     assert_eq!(html.matches(r#"aria-selected="true""#).count(), 1);
   }
@@ -568,6 +571,7 @@ mod tests {
   fn combobox_trigger_class_reflects_invalid_state() {
     let actual = combobox_trigger_class(true, "w-60");
 
+    assert!(actual.contains("focus-visible:outline-hidden"));
     assert!(actual.contains("--dxui-radius-control"));
     assert!(!actual.contains("w-full"));
     assert!(actual.contains("border-destructive focus-visible:ring-destructive"));
@@ -579,7 +583,10 @@ mod tests {
     let actual = combobox_item_class(true, true, "gap-2");
 
     assert!(actual.contains(COMBOBOX_ITEM_BASE_CLASS));
+    assert!(actual.contains("forced-colors:after:[background-color:CanvasText]"));
+    assert!(actual.contains("forced-colors:data-highlighted:outline-2"));
     assert!(actual.contains("bg-accent text-accent-foreground"));
+    assert!(actual.contains("forced-colors:outline-2"));
     assert!(actual.ends_with("gap-2"));
   }
 

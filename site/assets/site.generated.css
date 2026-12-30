@@ -4493,9 +4493,6 @@
     --tw-inset-ring-shadow: inset 0 0 0 4px var(--tw-inset-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
-  .focus-visible\:ring-\[color\:var\(--dxui-focus\,transparent\)\]:focus-visible {
-    --tw-ring-color: var(--dxui-focus,transparent);
-  }
   .focus-visible\:ring-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\]:focus-visible {
     --tw-ring-color: var(--dxui-focus,var(--foreground));
   }
@@ -6183,8 +6180,15 @@
       outline-style: var(--tw-outline-style);
       outline-width: 1px;
     }
+    .forced-colors\:outline-2 {
+      outline-style: var(--tw-outline-style);
+      outline-width: 2px;
+    }
     .forced-colors\:-outline-offset-1 {
       outline-offset: calc(1px * -1);
+    }
+    .forced-colors\:-outline-offset-2 {
+      outline-offset: calc(2px * -1);
     }
     .forced-colors\:outline-\[CanvasText\] {
       outline-color: CanvasText;
@@ -6229,6 +6233,10 @@
       content: var(--tw-content);
       background-color: ButtonText;
     }
+    .forced-colors\:after\:\[background-color\:CanvasText\]::after {
+      content: var(--tw-content);
+      background-color: CanvasText;
+    }
     @media (hover: hover) {
       .forced-colors\:not-disabled\:not-focus-visible\:hover\:outline-1:not(:disabled):not(:focus-visible):hover {
         outline-style: var(--tw-outline-style);
@@ -6252,6 +6260,14 @@
     }
     .forced-colors\:aria-selected\:underline[aria-selected="true"] {
       text-decoration-line: underline;
+    }
+    .forced-colors\:data-highlighted\:outline-2[data-highlighted] {
+      outline-style: var(--tw-outline-style);
+      outline-width: 2px;
+    }
+    .forced-colors\:data-\[active\=true\]\:outline-2[data-active="true"] {
+      outline-style: var(--tw-outline-style);
+      outline-width: 2px;
     }
   }
   .\[\&_\.truncate\]\:w-fit .truncate {

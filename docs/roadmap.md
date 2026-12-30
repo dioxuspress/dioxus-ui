@@ -1712,6 +1712,19 @@ separately in both install modes.
 [RFC 0178](rfcs/0178-select-combobox-forced-colors.md) for both
 listboxes and the default search field.
 
+### Next candidate for M324
+
+Select reads keys before the first frame but initializes the
+highlight one frame later. On the optimized M322 and M323 builds
+focus the fruit trigger and press Arrow Down twice in quick
+succession. In Chromium 149 the next value was Apple in 47 of 48
+trials. Once the panel had settled, Grape followed Banana in all
+16 trials. With multiple selection the early key stayed on Rust
+in 48 of 48 trials. It should reach Go. Closing with Escape in
+that same frame left `aria-activedescendant` pointing into the
+hidden list in Chromium, Chrome and WebKit. Test the opening frame
+directly and preserve the different initial behavior of Combobox.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

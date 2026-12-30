@@ -112,6 +112,13 @@ async function checkFields(css, html) {
     await main.evaluate((node) => node.removeAttribute("data-dxui-motion"));
     assert.ok(await compact.locator("select, button, textarea").evaluateAll((nodes) =>
       nodes.every((node) => getComputedStyle(node).transitionProperty === "none")));
+    // The raised surface supplies its own focus token. Also check the plain input.
+    await main.evaluate((node) => node.removeAttribute("data-dxui-surface"));
+    const inputs = compact.locator("input");
+    await inputs.first().press("Shift");
+    const ring = await inputs.first().evaluate((el) => getComputedStyle(el).boxShadow);
+    await inputs.last().press("Shift");
+    assert.equal(await inputs.last().evaluate((el) => getComputedStyle(el).boxShadow), ring);
   } finally {
     await page.close();
   }

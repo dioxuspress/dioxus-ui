@@ -26,6 +26,7 @@ import {
   checkFabExample,
   checkFilterExample,
   checkForcedFieldFocus,
+  checkForcedListbox,
   checkHero,
   checkHoverGalleryExample,
   checkStackExample,
@@ -5084,6 +5085,8 @@ async function checkComboboxLanguage(page) {
   const trigger = models.getByRole("combobox");
   await expect(field).toHaveAccessibleName("Framework");
   await expect(trigger).toHaveAccessibleName("Default model");
+  await checkForcedListbox(field, null, "dioxus");
+  await checkForcedListbox(trigger, "gemini", "r1");
   await trigger.click();
   await models.getByRole("option", { name: "Claude Sonnet" }).click();
   await expect(models.getByRole("status")).toHaveText("Selected Claude Sonnet");
@@ -5129,6 +5132,8 @@ async function checkSelectLanguage(page) {
   const trigger = multi.getByRole("combobox");
   const list = multi.getByRole("listbox");
   await checkTouchTargets(article, 2, "[role=combobox]");
+  await checkForcedListbox(fruit, "banana", "grape");
+  await checkForcedListbox(trigger, "rust", "go");
   await fruit.press("ArrowDown");
   await expect(article.getByRole("option", { name: "Cherry" })).toBeDisabled();
   await expect(fruit).toHaveAttribute("aria-activedescendant", /.+/);
