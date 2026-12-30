@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M313).
-- Next: M313.2.
+- Active plan: 2 of 2 tasks complete (M313).
+- Next: No active tasks remain in M313. See the
+  [M314 candidate](docs/roadmap.md#next-candidate-for-m314).
 - Previous plan: 2 of 2 tasks complete (M312).
 - Previous plan: 3 of 3 tasks complete (M311).
 - Previous plan: 3 of 3 tasks complete (M310).
@@ -108,8 +109,9 @@ Follow [RFC 0168](docs/rfcs/0168-link-contrast.md) from
 - DONE M313.1 Keep Link readable across themes and keyboard states.
   - Check all variants, underline modes, overrides, wrapping and CLI parity.
   - DONE (`4caed349`). All nine variants passed both engines across 35 palettes. `cargo test --workspace --all-features` passed 769 tests. CLI parity, generated fixtures, `npm run verify`, strict CSP and hydration passed. See [shared styles](docs/rfcs/0168-link-contrast.md#shared-styles).
-- TODO M313.2 Give the example bilingual names and usable destinations.
+- DONE M313.2 Give the example bilingual names and usable destinations.
   - Verify language changes, URLs, navigation, focus, presets and both installs.
+  - DONE (`17699d38`). Chrome and WebKit each passed 48 layouts, 432 taps and 297 hover checks. Pages passed 117 routes and all 33 presets on Link. Both install modes passed with the workspace and 0.11.0. See [sizes](docs/rfcs/0168-link-contrast.md#installs-and-size) and [browser checks](docs/rfcs/0168-link-contrast.md#browser-checks).
 
 ### M312 Message Scroller jump
 
