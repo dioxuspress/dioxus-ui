@@ -217,7 +217,8 @@ Read in this order:
 210. [RFC 0176: Checkbox in forced colors](rfcs/0176-checkbox-forced-colors.md)
 211. [RFC 0177: Native fields in forced colors](rfcs/0177-native-field-forced-colors.md)
 212. [RFC 0178: Select and Combobox in forced colors](rfcs/0178-select-combobox-forced-colors.md)
-213. [TODO Plan](../TODOs.md)
+213. [RFC 0179: Select keys before the first frame](rfcs/0179-select-opening-keys.md)
+214. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

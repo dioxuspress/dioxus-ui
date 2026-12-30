@@ -1725,6 +1725,10 @@ that same frame left `aria-activedescendant` pointing into the
 hidden list in Chromium, Chrome and WebKit. Test the opening frame
 directly and preserve the different initial behavior of Combobox.
 
+[M324](../TODOs.md#m324-select-keys-before-the-first-frame) follows
+[RFC 0179](rfcs/0179-select-opening-keys.md) for the early arrow
+and dismissal paths in the shared listbox script.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M323).
-- Next: No active tasks remain in M323. See the
-  [M324 candidate](docs/roadmap.md#next-candidate-for-m324).
+- Active plan: 0 of 1 task complete (M324).
+- Next: M324.1.
+- Previous plan: 1 of 1 task complete (M323).
 - Previous plan: 1 of 1 task complete (M322).
 - Previous plan: 1 of 1 task complete (M321).
 - Previous plan: 1 of 1 task complete (M320).
@@ -110,6 +110,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M324 Select keys before the first frame
+
+Follow [RFC 0179](docs/rfcs/0179-select-opening-keys.md) from
+`562691cc` and the [completion criteria](#completion-criteria).
+
+- TODO M324.1 Start early keys at the selected option and clear the highlight on immediate close.
+  - Verify early and settled navigation, multiple selection, disabled rows, Combobox and both install modes.
 
 ### M323 Select and Combobox in forced colors
 
