@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M311).
-- Next: No active tasks remain in M311. See the
-  [M312 candidate](docs/roadmap.md#next-candidate-for-m312).
+- Active plan: 0 of 2 tasks complete (M312).
+- Next: M312.1.
+- Previous plan: 3 of 3 tasks complete (M311).
 - Previous plan: 3 of 3 tasks complete (M310).
 - Previous plan: 2 of 2 tasks complete (M309).
 - Previous plan: 2 of 2 tasks complete (M308).
@@ -98,6 +98,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M312 Message Scroller jump
+
+Follow [RFC 0167](docs/rfcs/0167-message-scroller-jump.md) from
+`c360006a` and the [completion criteria](#completion-criteria).
+
+- TODO M312.1 Keep keyboard focus and wrapped jump labels visible.
+  - Verify the shared viewport, jump control, overrides, Touch and CLI parity.
+- TODO M312.2 Make the bilingual example scroll and follow new messages.
+  - Check actual offsets, unread state, focus, language changes and both installs.
 
 ### M311 Code Tabs visibility
 

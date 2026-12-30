@@ -205,6 +205,7 @@ Read in this order:
 198. [RFC 0164: Resizable handles and panel labels](rfcs/0164-resizable-handles-and-labels.md)
 199. [RFC 0165: Diff divider and captions](rfcs/0165-diff-divider-and-captions.md)
 200. [RFC 0166: Code Tabs visibility](rfcs/0166-code-tabs-visibility.md)
+201. [RFC 0167: Message Scroller jump](rfcs/0167-message-scroller-jump.md)
 200. [TODO Plan](../TODOs.md)
 
 ## Project Principles

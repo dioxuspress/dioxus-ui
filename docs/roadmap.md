@@ -1484,6 +1484,10 @@ messages and buttons in English. Check real scroll and focus in
 the demo, including when reading older messages. Keep the library's
 controlled scroll intent separate from the app's scroll policy.
 
+[M312](../TODOs.md#m312-message-scroller-jump) follows
+[RFC 0167](rfcs/0167-message-scroller-jump.md). Start with the
+shared controls, then wire the example to the actual viewport.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
