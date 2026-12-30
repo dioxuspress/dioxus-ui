@@ -229,7 +229,8 @@ Read in this order:
 222. [RFC 0188: Toast action focus](rfcs/0188-toast-action-focus.md)
 223. [RFC 0189: Sonner action focus](rfcs/0189-sonner-action-focus.md)
 224. [RFC 0190: Attachment action focus](rfcs/0190-attachment-action-focus.md)
-225. [TODO Plan](../TODOs.md)
+225. [RFC 0191: Dock item focus](rfcs/0191-dock-item-focus.md)
+226. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

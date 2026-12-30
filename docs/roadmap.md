@@ -1890,6 +1890,10 @@ on white. Color transitions remain enabled under reduced motion.
 Both text sizes reproduce the problem. Check focus separately
 from `aria-current`, including links, buttons and the fixed bar.
 
+[M336](../TODOs.md#m336-dock-item-focus) follows
+[RFC 0191](rfcs/0191-dock-item-focus.md) for the item outline,
+current page marker and bottom safe area.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

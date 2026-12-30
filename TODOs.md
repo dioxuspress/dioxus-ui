@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M335).
-- Next: No active tasks remain in M335. See the
-  [M336 candidate](docs/roadmap.md#next-candidate-for-m336).
+- Active plan: 0 of 1 task complete (M336).
+- Next: M336.1.
+- Previous plan: 1 of 1 task complete (M335).
 - Previous plan: 1 of 1 task complete (M334).
 - Previous plan: 1 of 1 task complete (M333).
 - Previous plan: 1 of 1 task complete (M332).
@@ -122,6 +122,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M336 Dock item focus
+
+Follow [RFC 0191](docs/rfcs/0191-dock-item-focus.md) from
+`be78bec8` and the [completion criteria](#completion-criteria).
+
+- TODO M336.1 Separate keyboard focus from the current page and preserve target height above the safe area.
+  - Verify both native controls, the phone example, motion, scoped CSS and both installs.
 
 ### M335 Attachment action focus
 
