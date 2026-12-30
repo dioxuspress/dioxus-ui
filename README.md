@@ -589,6 +589,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0161: Status and loading examples](docs/rfcs/0161-status-and-loading-examples.md)
 - [RFC 0162: Fab speed dial](docs/rfcs/0162-fab-speed-dial.md)
 - [RFC 0163: Filter keyboard navigation and reset](docs/rfcs/0163-filter-keyboard-and-reset.md)
+- [RFC 0164: Resizable handles and panel labels](docs/rfcs/0164-resizable-handles-and-labels.md)
 
 ## Verification Shortcuts
 

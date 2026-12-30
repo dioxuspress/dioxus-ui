@@ -1418,6 +1418,11 @@ keeps the English panel labels and separator name. Check the labels
 at both limits, the drag target and visible keyboard focus in both
 installation modes. Keep the existing RTL key decision separate.
 
+[M309](../TODOs.md#m309-resizable-handles-and-panel-labels) follows
+[RFC 0164](rfcs/0164-resizable-handles-and-labels.md). Start with
+the vertical group's offset touch strip and keyboard focus, then
+check the bilingual example at both limits.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

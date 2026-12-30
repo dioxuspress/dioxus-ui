@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M308).
-- Next: No active tasks remain in M308. See the
-  [M309 candidate](docs/roadmap.md#next-candidate-for-m309).
+- Active plan: 0 of 2 tasks complete (M309).
+- Next: M309.1.
+- Previous plan: 2 of 2 tasks complete (M308).
 - Previous plan: 2 of 2 tasks complete (M307).
 - Previous plan: 2 of 2 tasks complete (M306).
 - Previous plan: 2 of 2 tasks complete (M305).
@@ -95,6 +95,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M309 Resizable handles and panel labels
+
+Follow [RFC 0164](docs/rfcs/0164-resizable-handles-and-labels.md) from
+`f04a9dc5` and the [completion criteria](#completion-criteria).
+
+- TODO M309.1 Center the Touch strip and keep the separator visible in forced colors.
+  - Test both orientations, keyboard focus, real drags, overrides and CLI parity.
+- TODO M309.2 Translate Resizable and keep panel labels readable at both limits.
+  - Verify language changes, double text, keyboard and touch, scoped CSS and both installs.
 
 ### M308 Filter keyboard and reset
 
