@@ -1335,6 +1335,25 @@ stay in English after a language switch.
 fits. Reserve space for the thumb at each end and check keyboard
 focus when the thumbs overlap.
 
+### M305 results
+
+Both Slider demos fit at the ends of the track and retain their values
+when the language changes. The shared styles dim disabled sliders and
+keep the focused thumb on top. See the [layout and interaction
+checks](rfcs/0160-slider-focus-and-spacing.md#examples). Of 182 live
+examples, 167 now have bilingual entry points.
+
+### Next candidate for M306
+
+Check the Status, Spinner and Loading examples at 320 by 560 px.
+In Chrome 159 and WebKit 26.5, `status_sizes` still pulses when the
+preview has `data-dxui-motion="off"` or the browser requests reduced
+motion. Spinner and Loading stop in both cases. The standalone
+medium status dots grow from 8 to 16 px at double text. Check
+the size captions against the rendered dots. All four examples
+keep English text or accessible names after a switch to Chinese.
+Verify both install modes and keep the motion preferences intact.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

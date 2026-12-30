@@ -31,9 +31,9 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["slide
 let mut volume = use_signal(|| 40.0);
 
 rsx! {
-  Label { id: "volume-label", "Volume" }
   Slider {
-    "aria-labelledby": "volume-label",
+    "aria-label": "Volume",
+    "aria-valuetext": "{volume}%",
     value: volume(),
     on_value_change: move |value| volume.set(value),
   }
@@ -130,3 +130,14 @@ attributes derived from the clamped, stepped value. Give it a name with
 `aria-labelledby` or `aria-label`; a `Label` with `for` does not name a
 `div`. Pass `aria-valuetext` when the number alone does not say what the
 value means, such as "40 percent".
+
+Keep the name stable as the value changes. The live examples put
+the number next to a visible `Label`. To use those labels, add
+`label` alongside `slider` in the feature list or run
+`dxui add slider label`. The snippet above only needs `slider`.
+
+In a narrow grid, leave room for half the thumb target at each end.
+The examples set `thumb_class: "after:size-[44px]"` and use
+`class: "mx-[22px] w-auto min-h-[44px]"` on a horizontal track.
+The track stretches between the margins. Both endpoints stay
+reachable without clipping the focus ring.

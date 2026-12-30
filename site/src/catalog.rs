@@ -190,7 +190,7 @@ pub const CATEGORIES: &[Category] = &[
       Component {
         slug: "slider",
         title: "Slider",
-        description: "Slider component for controlled horizontal numeric values.",
+        description: "Adjust a value or a range with horizontal or vertical sliders.",
         feature: "slider",
       },
       Component {

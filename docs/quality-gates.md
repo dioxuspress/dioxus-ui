@@ -809,6 +809,14 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Slider, select Touch and double the text size at 320 px.
+Check both orientations, the disabled value and the price limits.
+Drag the lower thumb away from the upper one and switch languages.
+The values must persist and both endpoints must fit in either
+direction. Run
+`npm run verify:example-installs -- --run slider_basic slider_range`
+and repeat with `--copy`.
+
 On Toast, select Touch and double the text size at 320 px.
 Check Undo, explicit dismissal and all four severity levels.
 Choose Top center and switch languages with a warning open.

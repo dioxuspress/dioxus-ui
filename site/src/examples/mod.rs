@@ -147,8 +147,8 @@ examples! {
   radio_group_horizontal => RadioGroupHorizontalDemo(zh), "radio-group", "Horizontal alignment", ["label"];
   select_basic => SelectBasicDemo(zh), "select", "Select", ["label"];
   select_multiple => SelectMultipleDemo(zh), "select", "Multiple";
-  slider_basic => SliderBasicDemo, "slider", "Orientation and states", ["label"];
-  slider_range => SliderRangeDemo, "slider", "Price range", ["label"];
+  slider_basic => SliderBasicDemo(zh), "slider", "Orientation and states", ["label"];
+  slider_range => SliderRangeDemo(zh), "slider", "Price range", ["label"];
   switch_basic => SwitchBasicDemo(zh), "switch", "States", ["label"];
   switch_settings => SwitchSettingsDemo(zh), "switch", "Notification settings", ["badge", "label"];
   textarea_basic => TextareaBasicDemo(zh), "textarea", "Character count", ["label"];

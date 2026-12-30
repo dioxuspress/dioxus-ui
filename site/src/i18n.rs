@@ -302,7 +302,7 @@ fn zh_component_meta(slug: &str) -> Option<(&'static str, &'static str)> {
     "radio-group" => ("Radio Group 单选框组", "由根节点受控管理当前选中项的单选按钮组组件。"),
     "rating" => ("Rating 星级评分", "基于原生单选组语义构建的可无障碍操作星级评分组件。"),
     "select" => ("Select 选择器", "基于无障碍选择原语构建的可定制下拉选择器组件。"),
-    "slider" => ("Slider 滑动条", "支持受控数值调节与键盘步进的水平滑动条组件。"),
+    "slider" => ("Slider 滑动条", "用水平或垂直滑动条调节单个数值或选择区间。"),
     "switch" => ("Switch 开关", "支持开启、关闭与禁用状态的拨动开关组件。"),
     "tags-input" => ("Tags Input 标签输入", "支持回车添加与逐项移除胶囊标签的多标签输入框组件。"),
     "textarea" => ("Textarea 文本域", "支持禁用态与校验错误态的多行文本域组件。"),

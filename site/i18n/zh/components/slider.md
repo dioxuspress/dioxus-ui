@@ -13,9 +13,9 @@
 let mut volume = use_signal(|| 40.0);
 
 rsx! {
-  Label { id: "volume-label", "Volume" }
   Slider {
-    "aria-labelledby": "volume-label",
+    "aria-label": "音量",
+    "aria-valuetext": "{volume}%",
     value: volume(),
     on_value_change: move |value| volume.set(value),
   }
@@ -42,7 +42,7 @@ rsx! {
 rsx! {
   div { class: "h-44",
     Slider {
-      "aria-label": "Volume",
+      "aria-label": "音量",
       orientation: SliderOrientation::Vertical,
       value: volume(),
       on_value_change: move |value| volume.set(value),
@@ -62,7 +62,9 @@ let mut price = use_signal(|| (20.0, 80.0));
 
 rsx! {
   RangeSlider {
-    "aria-label": "Price",
+    "aria-label": "价格",
+    start_label: "最低价",
+    end_label: "最高价",
     value: price(),
     step: 5.0,
     min_steps_between: 2,
@@ -82,3 +84,7 @@ rsx! {
 ## 无障碍说明
 
 `Slider` 渲染 `role="slider"`，并根据限制范围且步进对齐后的数值生成方向与 ARIA 数值属性。请通过 `aria-labelledby` 或 `aria-label` 为其提供无障碍名称；带有 `for` 的 `Label` 无法为 `div` 命名。当纯数字不足以表达含义（例如 `"40 percent"`）时，请传入 `aria-valuetext`。
+
+数值变化时，控件名称应保持不变。上面的代码只依赖 `slider`。页面中的交互示例将数值显示在 `Label` 旁边，使用时需同时启用 `slider` 和 `label`，或运行 `dxui add slider label`。
+
+在较窄的网格中，请为轨道两端各预留一半触控区域的宽度。示例通过 `thumb_class: "after:size-[44px]"` 设置触控区域，水平轨道使用 `class: "mx-[22px] w-auto min-h-[44px]"` 填满两侧外边距之间的空间。滑块移到端点时仍可操作，焦点轮廓也能完整显示。

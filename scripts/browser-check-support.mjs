@@ -284,6 +284,81 @@ export async function checkAlertActions(root, lang, attempts = 0) {
   }
 }
 
+export async function checkSliderExample(root, module, lang) {
+  const zh = lang === "zh";
+  const sliders = root.getByRole("slider");
+  const value = (slider, n) => expect(slider).toHaveAttribute("aria-valuenow", String(n));
+  // The thumb straddles the track endpoint. Check the containing example.
+  const fits = async () => {
+    const frame = root.locator(":scope > [lang]");
+    await expect(frame).toHaveAttribute("lang", lang);
+    expect(await frame.evaluate((el) => {
+      const original = el.getAttribute("dir");
+      const widths = ["ltr", "rtl"].map((dir) => {
+        el.dir = dir;
+        return el.scrollWidth - el.clientWidth;
+      });
+      if (original === null) el.removeAttribute("dir");
+      else el.dir = original;
+      return widths;
+    })).toEqual([0, 0]);
+  };
+  if (module === "slider_basic") {
+    const [volume, locked, balance] = await sliders.all();
+    await expect(volume).toHaveAccessibleName(zh ? "音量" : "Volume");
+    await expect(locked).toHaveAccessibleName(zh ? "已锁定" : "Locked");
+    await expect(locked).toBeDisabled();
+    await expect(locked).toHaveCSS("opacity", "0.5");
+    await expect(balance).toHaveAccessibleName(zh ? "平衡" : "Balance");
+    await expect(balance).toHaveAttribute("aria-orientation", "vertical");
+    await locked.press("End");
+    await value(locked, 30);
+    for (const [slider, key, step] of [[volume, "ArrowRight", 5], [balance, "ArrowUp", 10]]) {
+      await slider.press("Home");
+      await value(slider, 0);
+      await fits();
+      await slider.press(key);
+      await value(slider, step);
+      await expect(slider).toHaveAttribute("aria-valuetext", step + "%");
+      await expect(root.getByText(step + "%", { exact: true })).toBeVisible();
+      await slider.press("End");
+      await value(slider, 100);
+      await fits();
+    }
+    await expect(volume).toHaveAccessibleName(zh ? "音量" : "Volume");
+    return;
+  }
+
+  const track = root.getByRole("group");
+  const [low, high] = await sliders.all();
+  await expect(track).toHaveAccessibleName(zh ? "价格" : "Price");
+  await expect(low).toHaveAccessibleName(zh ? "最低价（美元）" : "Minimum price (USD)");
+  await expect(high).toHaveAccessibleName(zh ? "最高价（美元）" : "Maximum price (USD)");
+  const prices = async (min, max) => {
+    await value(low, min);
+    await value(high, max);
+    await expect(low).toHaveAttribute("aria-valuemax", String(max - 10));
+    await expect(high).toHaveAttribute("aria-valuemin", String(min + 10));
+    await expect(root).toContainText("$" + min + " – $" + max);
+    await fits();
+  };
+  await low.press("Home");
+  await high.press("Home");
+  await prices(0, 10);
+  await high.press("End");
+  await low.press("End");
+  await prices(190, 200);
+  // The enlarged targets overlap. Drag from the lower thumb's center.
+  await low.hover();
+  const box = await track.boundingBox();
+  const mouse = root.page().mouse;
+  await mouse.down();
+  await mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 4 });
+  await mouse.up();
+  await expect(low).toBeFocused();
+  await prices(40, 200);
+}
+
 export async function checkToastExample(root, module, lang) {
   const zh = lang === "zh";
   const undo = module === "toast_undo";

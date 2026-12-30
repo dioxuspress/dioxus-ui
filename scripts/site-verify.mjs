@@ -25,6 +25,7 @@ import {
   checkNarrowAction,
   checkPhoneDock,
   checkSidebar,
+  checkSliderExample,
   checkToastExample,
   emptyOverflow,
   focusEarlyDialogAction,
@@ -6448,6 +6449,28 @@ async function checkAlertExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkSliderExamples(page) {
+  const article = await visit(page, "/components/slider?lang=en");
+  const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  const basic = preview("slider_basic");
+  const range = preview("slider_range");
+  for (const controls of await article.locator("[data-site-density-controls]").all()) {
+    await controls.getByRole("button").last().click();
+  }
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").press("Enter");
+    await expect(basic.getByRole("slider").first()).toHaveAttribute("aria-valuenow", lang === "zh" ? "100" : "40");
+    await expect(basic.getByRole("slider").last()).toHaveAttribute("aria-valuenow", lang === "zh" ? "100" : "50");
+    await expect(range).toContainText(lang === "zh" ? "$40 – $200" : "$20 – $80");
+    await checkSliderExample(basic, "slider_basic", lang);
+    await checkSliderExample(range, "slider_range", lang);
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkToastExamples(page) {
   const article = await visit(page, "/components/toast?lang=en");
   const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
@@ -6916,6 +6939,7 @@ async function run() {
       await checkHeroLanguage(navigation);
       await checkAttachmentLanguage(navigation);
       await checkAlertExamples(navigation);
+      await checkSliderExamples(navigation);
       await checkToastExamples(navigation);
       await checkBadgeLanguage(navigation);
       await checkFileInputLanguage(navigation);

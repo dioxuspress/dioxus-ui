@@ -63,3 +63,74 @@ WebKit gave opacity 1 for Volume and 0.5 for Locked. Minimum now
 paints above Maximum when focused by keyboard. Chrome in forced
 colors showed a 2 px solid outline. The endpoint still needed 250 px
 in the 206 px container, as expected before the example changes.
+
+## Examples
+
+The old basic example failed the stable name check with “Volume: 40”.
+The new labels stay constant as the percentage changes. The vertical
+control now has a visible label and readout. Switching languages with
+the two controls at 100% and the range at $40–$200 keeps all values.
+The short guide snippet uses only Slider. The live examples and
+their installs use Slider and Label.
+
+Keep a 44 px target and leave 22 px for each end of the track. At
+320 px with double text, a horizontal track now takes 162 px of the
+206 px preview. The $190–$200 thumbs still overlap. Tab and Shift+Tab
+reach both. Pressing and dragging either center away from the other
+moves only the intended value. The $10 gap stays in effect.
+
+The first Chrome drag in the test used y = −3262 while the page was
+scrolling. Its pointer event reached the document element. Hovering
+the lower thumb before pressing waits for a stable, reachable center.
+For the nine-point tap test, restore $20–$80 before testing each
+thumb. A previous tap changes the distance between the targets.
+
+Test 320, 375, 480, 640, 767, 768, 1024 and 1366 px, three densities,
+100%, 150% and 200% root font sizes, both directions, both languages
+and both extremes. Each browser passed 1,152 layouts across the two
+examples. Removing the horizontal margins in eight narrow Touch
+cases made all eight overflow. Restoring them cleared all eight.
+
+Each browser also passed 24 keyboard cycles and 5,184 hit points
+on the basic controls. At 320 px with normal and double text and
+1366 px with normal text, each passed 216 range hit points, 276
+simulated taps across both examples and 24 mouse drags. Chromium
+passed contrast and axe checks for 33 presets in each language.
+
+## Styles
+
+Compare the initial state and both extremes at 206 and 700 px with
+forced colors on and off in both directions. The full, scoped and
+source-copy scans produced the same styles and geometry. Omitting
+`slider.rs` from the scoped scan broke both tracks.
+
+| Example | Full CSS | Scoped CSS | Copied CSS |
+| --- | ---: | ---: | ---: |
+| Orientation and states | 19,403 | 4,495 | 4,365 |
+| Price range | 19,377 | 4,420 | 4,285 |
+
+All sizes use bytes at gzip level 9. The optimized site's JS, Wasm
+and CSS together grew from 1,784,399 to 1,787,361 bytes. CSS grew
+from 45,593 to 45,613 bytes.
+
+## Delivery
+
+The old keyboard example failed with an unresolved `Label` in a
+Slider-only app. Compile all six Rust snippets from the English and
+Chinese guides, supplying the volume signal for the vertical snippet.
+With just `slider`, `cargo check --target wasm32-unknown-unknown
+--features web` passed for crate and source installs using both the
+local workspace and published 0.11.0. Neither copy included `label.rs`.
+
+The two complete demos passed isolated native and Wasm checks, plus
+`npm run verify:example-installs` with `--run` and with `--copy --run`.
+The English and Chinese clipboard examples produced eight apps
+using the published 0.11.0 crate and CLI. Each passed the keyboard,
+layout and drag checks in Chromium 149 and WebKit 26.5 under strict
+CSP. In Chromium, CSS from both published install modes also preserved
+the 44 px Touch target, disabled opacity and forced color outline.
+
+The site passed `npm run verify:site-pages` and the navigation suite
+with WebKit search. All 117 routes fit at 320 and 375 px in English
+and Chinese. The build reported dx 0.7.12 with Dioxus 0.7.10.
+Native WebViews and screen readers were not tested.
