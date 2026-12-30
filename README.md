@@ -596,6 +596,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0168: Link contrast and destinations](docs/rfcs/0168-link-contrast.md)
 - [RFC 0169: Hover Gallery selection](docs/rfcs/0169-hover-gallery-selection.md)
 - [RFC 0170: Stack alignment](docs/rfcs/0170-stack-alignment.md)
+- [RFC 0171: Direction example](docs/rfcs/0171-direction-example.md)
 
 ## Verification Shortcuts
 

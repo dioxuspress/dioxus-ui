@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M315).
-- Next: No active tasks remain in M315. See the
-  [M316 candidate](docs/roadmap.md#next-candidate-for-m316).
+- Active plan: 0 of 2 tasks complete (M316).
+- Next: M316.1.
+- Previous plan: 2 of 2 tasks complete (M315).
 - Previous plan: 2 of 2 tasks complete (M314).
 - Previous plan: 2 of 2 tasks complete (M313).
 - Previous plan: 2 of 2 tasks complete (M312).
@@ -102,6 +102,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M316 Direction example
+
+Follow [RFC 0171](docs/rfcs/0171-direction-example.md) from
+`217cbf08` and the [completion criteria](#completion-criteria).
+
+- TODO M316.1 Show nested reading directions using only Direction.
+  - Compile both language guides with the workspace and published installs.
+- TODO M316.2 Demonstrate arrow keys and selection across direction changes.
+  - Check bilingual previews, layouts, keyboard, touch and both install modes.
 
 ### M315 Stack alignment
 

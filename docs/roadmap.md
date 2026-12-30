@@ -1574,6 +1574,10 @@ example can demonstrate the key behavior with the smallest
 install that supports it. The other example without a language
 prop, Aspect Ratio, currently shows only `16:9` and `1:1`.
 
+[M316](../TODOs.md#m316-direction-example) follows
+[RFC 0171](rfcs/0171-direction-example.md) for a standalone guide
+and a bilingual keyboard example using Direction and Tabs.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

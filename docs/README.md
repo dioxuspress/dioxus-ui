@@ -209,7 +209,8 @@ Read in this order:
 202. [RFC 0168: Link contrast and destinations](rfcs/0168-link-contrast.md)
 203. [RFC 0169: Hover Gallery selection](rfcs/0169-hover-gallery-selection.md)
 204. [RFC 0170: Stack alignment](rfcs/0170-stack-alignment.md)
-205. [TODO Plan](../TODOs.md)
+205. [RFC 0171: Direction example](rfcs/0171-direction-example.md)
+206. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
