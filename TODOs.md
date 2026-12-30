@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M308).
-- Next: M308.1.
+- Active plan: 1 of 2 tasks complete (M308).
+- Next: M308.2.
 - Previous plan: 2 of 2 tasks complete (M307).
 - Previous plan: 2 of 2 tasks complete (M306).
 - Previous plan: 2 of 2 tasks complete (M305).
@@ -100,8 +100,9 @@
 Follow [RFC 0163](docs/rfcs/0163-filter-keyboard-and-reset.md) from
 `db4d8a62` and the [completion criteria](#completion-criteria).
 
-- TODO M308.1 Give Filter one radio Tab stop and recover focus on reset.
+- DONE M308.1 Give Filter one radio Tab stop and recover focus on reset.
   - Check RTL arrows, controlled state, focus transfers, long labels and source parity.
+  - DONE (`611a7ecc`). Chrome and WebKit passed reset, focus transfer, RTL and long labels. All 764 workspace tests, CLI parity, generated fixtures, `npm run verify`, hydration and 62 fixtures in `npm run verify:runtime-interactions -- --csp` passed. See the [component checks](docs/rfcs/0163-filter-keyboard-and-reset.md#shared-component).
 - TODO M308.2 Translate the Filter example and fit the controls at double text.
   - Verify touch, keyboard, language changes, scoped styles and both install modes.
 
