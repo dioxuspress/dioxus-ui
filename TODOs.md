@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M304).
-- Next: M304.2
+- Active plan: 2 of 2 tasks complete (M304).
+- Next: No active tasks remain in M304. See the
+  [M305 candidate](docs/roadmap.md#next-candidate-for-m305).
 - Previous plan: 2 of 2 tasks complete (M303).
 - Previous plan: 2 of 2 tasks complete (M302).
 - Previous plan: 2 of 2 tasks complete (M301).
@@ -99,8 +100,9 @@ Follow [RFC 0159](docs/rfcs/0159-toast-targets-and-focus.md) from
 - DONE M304.1 Keep empty viewports transparent to clicks and clear space for the Touch close control.
   - Check the crate, template, overrides, long messages and preset hit targets.
   - DONE (`3a8c8020`). `cargo test --workspace --all-features` passed 760 tests. CLI parity, generated fixtures and 59 strict CSP interactions passed. Both browsers passed nine points on each close control across 33 presets. See [shared defaults](docs/rfcs/0159-toast-targets-and-focus.md#shared-defaults).
-- TODO M304.2 Localize both Toast examples and return focus on explicit dismissal.
+- DONE M304.2 Localize both Toast examples and return focus on explicit dismissal.
   - Verify form safety, placement, language changes, timeout and both installation modes.
+  - DONE (`2887262c`). `npm run verify:example-installs -- --run toast_undo toast_variants` and `--copy` passed. Each browser passed 576 layouts and 480 taps without submitting. All 117 routes passed `npm run verify:site -- --navigation --webkit-search`. See [delivery](docs/rfcs/0159-toast-targets-and-focus.md#delivery).
 
 ### M303 Alert examples and keyboard focus
 
