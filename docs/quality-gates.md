@@ -811,6 +811,13 @@ with normal and double text. Run
 `npm run verify:example-installs -- --run marker_variants` and repeat
 with `--copy` for a 206 px column in a standalone app.
 
+On Indicator, check all three corners against their anchors and the
+preview bounds in both directions. In Touch, probe the button under
+the count as well as the central 44 px. Clear and restore the count
+with Enter and Space. Switch languages while the badge is hidden.
+Run `npm run verify:example-installs -- --run indicator_counts` and
+repeat with `--copy` to exercise both standalone installs.
+
 On Attachment, measure text inside each row and card at normal and
 double text. In Touch, check each action at both sizes. Remove a
 middle file, the last file, the first file and the only file with

@@ -1218,6 +1218,25 @@ Indicator extends 9 px beyond the preview.
 [RFC 0155](rfcs/0155-marker-indicator-reflow.md) for bilingual
 examples, readable messages and an interactive unread count.
 
+### M300 results
+
+The Marker example wraps both messages. Indicator leaves room
+for each badge, passes clicks through the decorative count and
+keeps its read state across language changes. See
+[RFC 0155](rfcs/0155-marker-indicator-reflow.md#indicator-results)
+for the narrow column check. Both examples keep their feature
+lists and use the public 0.11.0 API.
+
+### Next candidate for M301
+
+Open the Badge composition example at 320 by 560 px with Touch
+selected. In Chrome 159 and WebKit 26.5 the Inbox button passes
+`hitGrid` but Remove Dioxus 0.7 is 16 px square and misses eight
+of nine points. Press Enter on it. Focus falls back to the page
+body. Check the next and previous tags and Reset tags after
+removal. The status labels also stay in English on the Chinese
+page. Start with the example's own buttons and state.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

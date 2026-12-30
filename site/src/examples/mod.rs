@@ -219,7 +219,7 @@ examples! {
   steps_checkout => StepsCheckoutDemo(zh), "steps", "Checkout", ["button"];
   steps_descriptions => StepsDescriptionsDemo(zh), "steps", "Detailed milestones", ["badge"];
   steps_clickable => StepsClickableDemo(zh), "steps", "Clickable onboarding", ["button"];
-  indicator_counts => IndicatorCountsDemo, "indicator", "Counts and presence", ["avatar", "badge", "button", "status"];
+  indicator_counts => IndicatorCountsDemo(zh), "indicator", "Counts and presence", ["avatar", "badge", "button", "status"];
   mask_shapes => MaskShapesDemo(zh), "mask", "Geometric shapes";
   mask_shapes_gallery => MaskShapesGalleryDemo(zh), "mask", "Shape gallery and halves";
   stack_cards => StackCardsDemo, "stack", "Stacked cards", ["card"];

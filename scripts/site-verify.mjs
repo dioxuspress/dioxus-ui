@@ -14,6 +14,7 @@ import {
   checkChatComposer,
   checkEarlyDialogClose,
   checkHero,
+  checkIndicator,
   checkMarker,
   checkNarrowAction,
   checkPhoneDock,
@@ -6358,16 +6359,27 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
-async function checkMarkerLanguage(page) {
-  const article = await visit(page, "/components/marker?lang=en");
+async function checkMarkerAndIndicator(page, slug) {
+  const article = await visit(page, "/components/" + slug + "?lang=en");
   const root = article.locator("[data-site-example-preview]");
+  const indicator = slug === "indicator";
+  if (indicator) await article.locator("[data-site-density-controls] button").last().click();
   for (const lang of ["en", "zh"]) {
-    if (lang === "zh") await page.locator("[data-site-lang-toggle]").click();
+    if (lang === "zh") {
+      const button = root.getByRole("button");
+      if (indicator) await button.press("Enter");
+      await page.locator("[data-site-lang-toggle]").click();
+      if (indicator) {
+        await expect(button).toHaveAccessibleName(/^收件箱，全部已读/);
+        await button.press("Space");
+      }
+    }
     for (const width of [320, viewport.width]) {
       await page.setViewportSize({ width, height: 560 });
       for (const size of ["100%", "200%"]) {
         await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
-        await checkMarker(root, lang);
+        if (indicator) await checkIndicator(root, lang);
+        else await checkMarker(root, lang);
       }
     }
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
@@ -6746,7 +6758,8 @@ async function run() {
       await checkDockLanguage(navigation);
       await checkHeroLanguage(navigation);
       await checkAttachmentLanguage(navigation);
-      await checkMarkerLanguage(navigation);
+      await checkMarkerAndIndicator(navigation, "marker");
+      await checkMarkerAndIndicator(navigation, "indicator");
       await checkPaginationLanguage(navigation);
       await checkSeparatorLanguage(navigation);
       await checkTagsInputLanguage(navigation);

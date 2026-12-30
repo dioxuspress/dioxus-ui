@@ -159,6 +159,56 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkIndicator(root, lang) {
+  const zh = lang === "zh";
+  const inbox = root.getByRole("button");
+  const count = root.getByText("3", { exact: true });
+  await expect(inbox).toHaveText(zh ? "收件箱" : "Inbox");
+  await expect(inbox).toHaveAttribute("type", "button");
+  await expect(count).toBeVisible();
+  await expect(root.getByRole("img", { name: zh ? "在线" : "Online" })).toBeVisible();
+  await expect(root.getByText(zh ? "上新" : "New", { exact: true })).toBeVisible();
+  expect(await root.evaluate(previewTextOverflow), "Indicator labels").toEqual([]);
+  expect((await inbox.evaluate(hitGrid)).misses).toEqual([]);
+  const issues = await root.evaluate((frame) => {
+    const row = frame.querySelector("button").parentElement.parentElement;
+    const [mail, avatar, content] = row.children;
+    const bounds = frame.getBoundingClientRect();
+    const issues = [];
+    const original = row.getAttribute("dir");
+    for (const dir of ["ltr", "rtl"]) {
+      row.dir = dir;
+      if (row.scrollWidth > row.clientWidth) issues.push([dir, "row scrolls"]);
+      for (const wrapper of [mail, avatar, content]) {
+        const anchor = wrapper.firstElementChild;
+        const box = anchor.getBoundingClientRect();
+        const item = wrapper.lastElementChild.firstElementChild.getBoundingClientRect();
+        const right = (wrapper !== content) === (dir === "ltr");
+        const x = right ? box.right : box.left;
+        const y = wrapper === avatar ? box.bottom : box.top;
+        if (Math.abs(item.x + item.width / 2 - x) > 1 || Math.abs(item.y + item.height / 2 - y) > 1 ||
+            item.left < bounds.left - 1 || item.right > bounds.right + 1 ||
+            item.top < bounds.top - 1 || item.bottom > bounds.bottom + 1) issues.push([dir, anchor.innerText]);
+        if (wrapper === mail && !anchor.contains(document.elementFromPoint(x + (right ? -4 : 4), y + 4))) {
+          issues.push([dir, "count blocks Inbox"]);
+        }
+      }
+    }
+    if (original === null) row.removeAttribute("dir");
+    else row.dir = original;
+    return issues;
+  });
+  expect(issues, "Indicator corners").toEqual([]);
+  await expect(count.locator("..")).toHaveAttribute("aria-hidden", "true");
+  await inbox.press("Enter");
+  await expect(count).toHaveCount(0);
+  await expect(inbox).toHaveAccessibleName(zh ? /^收件箱，全部已读/ : /^Inbox, all read/);
+  await expect(inbox).toBeFocused();
+  await inbox.press("Space");
+  await expect(count).toBeVisible();
+  await expect(inbox).toHaveAccessibleName(zh ? /^收件箱，3 条未读/ : /^Inbox, 3 unread/);
+}
+
 export async function checkMarker(root, lang) {
   const rows = root.locator("[data-variant]");
   await expect(rows).toHaveText(lang === "zh"
