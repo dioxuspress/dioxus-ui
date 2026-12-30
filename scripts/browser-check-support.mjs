@@ -252,6 +252,44 @@ export async function checkForcedListbox(trigger, selected, highlighted) {
   await page.emulateMedia({ forcedColors: "none" });
 }
 
+export async function checkInputGroupFocus(root) {
+  const page = root.page();
+  const engine = page.context().browser().browserType().name();
+  const search = root.getByLabel(/Search components|搜索组件/);
+  const clear = root.getByRole("button", { name: /Clear|清空/ });
+  // WebKit on macOS skips buttons unless Option is held.
+  const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
+  for (const forced of engine === "chromium" ? [false, true] : [false]) {
+    if (forced) await page.emulateMedia({ forcedColors: "active" });
+    try {
+      if (forced) {
+        const groups = root.locator("[data-invalid]");
+        await expect(groups).toHaveCount(4);
+        for (const group of await groups.all()) {
+          await group.getByRole("textbox").press("Shift");
+          await expect(group).toHaveCSS("outline-style", "solid");
+          await expect(group).toHaveCSS("outline-width", "2px");
+          await expect(group).toHaveCSS("outline-offset", "2px");
+        }
+      }
+      await search.press(tab);
+      await expect(clear).toBeFocused();
+      await expect(clear).toHaveCSS("outline-style", "solid");
+      await expect(clear).toHaveCSS("outline-width", "2px");
+      await expect(clear).toHaveCSS("outline-offset", "-2px");
+      await page.keyboard.press("Enter");
+      await expect(clear).toBeDisabled();
+      await expect(search).toBeFocused();
+      await expect(search).toHaveValue("");
+      await expect(clear).toHaveCSS("outline-style", "none");
+      await page.keyboard.type("dialog");
+      await expect(clear).toBeEnabled();
+    } finally {
+      if (forced) await page.emulateMedia({ forcedColors: "none" });
+    }
+  }
+}
+
 export async function checkForcedFieldFocus(root, count) {
   const page = root.page();
   if (page.context().browser().browserType().name() !== "chromium") return;

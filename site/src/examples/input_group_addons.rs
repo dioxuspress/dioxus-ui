@@ -14,13 +14,15 @@ pub fn InputGroupAddonsDemo(#[props(default)] zh: bool) -> Element {
   let mut handle = use_signal(|| "taken".to_string());
   let reserved = handle.read().trim().eq_ignore_ascii_case("taken");
 
+  let padding = "px-[min(4cqi,0.75rem)]";
+
   rsx! {
-    div { class: "grid max-w-sm gap-4",
+    div { class: "@container grid max-w-sm gap-4",
       InputGroup {
-        InputGroupAddon { "https://" }
+        InputGroupAddon { class: padding, bdi { dir: "ltr", "https://" } }
         InputGroupControl {
           input {
-            class: "h-11 w-full px-3 outline-none",
+            class: "h-11 w-full {padding} outline-none",
             "aria-label": if zh { "网站" } else { "Website" },
             placeholder: "example.com",
             value: website(),
@@ -31,19 +33,19 @@ pub fn InputGroupAddonsDemo(#[props(default)] zh: bool) -> Element {
       InputGroup {
         InputGroupControl {
           input {
-            class: "h-11 w-full px-3 outline-none",
+            class: "h-11 w-full {padding} outline-none",
             "aria-label": if zh { "金额（美元）" } else { "Amount (USD)" },
             inputmode: "decimal",
             value: amount(),
             oninput: move |event| amount.set(event.value()),
           }
         }
-        InputGroupAddon { position: InputGroupAddonPosition::End, "USD" }
+        InputGroupAddon { class: padding, position: InputGroupAddonPosition::End, "USD" }
       }
       InputGroup {
         InputGroupControl {
           input {
-            class: "h-11 w-full px-3 outline-none",
+            class: "h-11 w-full {padding} outline-none",
             "aria-label": if zh { "搜索组件" } else { "Search components" },
             placeholder: if zh { "搜索组件" } else { "Search components" },
             value: query(),
@@ -52,7 +54,7 @@ pub fn InputGroupAddonsDemo(#[props(default)] zh: bool) -> Element {
           }
         }
         InputGroupAction {
-          class: "h-11",
+          class: padding,
           disabled: query().is_empty(),
           onclick: move |_| {
             query.set(String::new());
@@ -67,10 +69,10 @@ pub fn InputGroupAddonsDemo(#[props(default)] zh: bool) -> Element {
       }
       div { class: "grid gap-1.5",
         InputGroup { invalid: reserved,
-          InputGroupAddon { "@" }
+          InputGroupAddon { class: padding, "@" }
           InputGroupControl {
             input {
-              class: "h-11 w-full px-3 outline-none",
+              class: "h-11 w-full {padding} outline-none",
               "aria-label": if zh { "用户名" } else { "Handle" },
               "aria-invalid": reserved.to_string(),
               "aria-describedby": reserved.then_some("input-group-error"),

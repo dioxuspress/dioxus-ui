@@ -234,6 +234,23 @@ fn main() {
     assert.ok(broad.includes("var(--shadow-lg)") && !scoped.includes("var(--shadow-lg)"));
   } else if (name === "fields") {
     await checkFields(scoped, html);
+  } else if (name === "input-group") {
+    // An auto-height row has no definite height for percentage-sized parts.
+    assert.deepEqual(actual.map((part) => part.height), ["46px", "44px", "44px", "44px", "44px"]);
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    try {
+      await page.setContent(`<style>${scoped}</style><main style="--foreground: navy; --ring: white">${html}</main>`);
+      await page.locator("input").press("Tab");
+      for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+        await page.locator("main").evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+        const [outline, shadow] = await page.locator("button:focus").evaluate((button) =>
+          [getComputedStyle(button).outlineColor, getComputedStyle(button.parentElement).boxShadow]);
+        assert.equal(outline, color);
+        assert.ok(shadow.includes(color));
+      }
+    } finally {
+      await page.close();
+    }
   } else if (name === "panels") {
     await checkPanels(scoped, html);
   } else if (mixed) {
@@ -275,6 +292,11 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("input-group", ["input-group"], `InputGroup {
+    InputGroupAddon { "@" }
+    InputGroupControl { input { class: "h-11 w-full" } }
+    InputGroupAction { "Clear" }
+  }`);
   await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
   await compare("panels", ["dropdown", "context-menu", "menubar", "select", "combobox", "date-picker",
     "date-time-picker", "hover-card", "popover", "alert-dialog", "drawer", "sheet"], panels);

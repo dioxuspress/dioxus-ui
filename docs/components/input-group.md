@@ -29,6 +29,19 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["input
 
 ## Accessibility Notes
 
+In the upcoming release, the outer outline shows focus inside
+the group in forced colors. Press Tab from the search field to
+see a second outline inside Clear. Set `--dxui-focus` on an
+ancestor to change the default foreground color of both focus
+indicators. Invalid groups keep their destructive ring.
+Addons and actions stretch to the field height by default.
+Touch caps the group radius at 4 px to keep button corners
+clickable. An explicit radius still wins. Use `self-center` with
+an explicit height for a smaller button. The group and action stop
+color transitions with reduced motion or `data-dxui-motion="off"`
+on an ancestor. For a 0.11.0 source copy, refresh
+`input_group.rs` and rebuild Tailwind.
+
 Input Group preserves native input semantics by leaving the actual input element
 app-owned. Pair grouped inputs with `Label`; use text or `aria-hidden` for
 decorative addons as appropriate. `InputGroupAction` renders a native button

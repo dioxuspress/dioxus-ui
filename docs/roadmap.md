@@ -1757,6 +1757,15 @@ an invalid field with an addon.
 [RFC 0181](rfcs/0181-input-group-focus.md) for field and action
 focus, addon placement and room to edit at large text sizes.
 
+### Next candidate for M327
+
+In Chromium 149 with forced colors active, Tab from Quantity to
+Weight on the Number Input page. The selection moves to 2.5,
+but neither field nor its group has a focus outline or shadow.
+Check visibility when selection collapses, when the quantity
+hits a bound and when a pointer activates a step button.
+Keep the existing single Tab stop per spinbutton.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

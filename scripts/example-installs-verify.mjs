@@ -82,7 +82,7 @@ async function copiedExamples() {
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "code-tabs", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "empty", "file-input", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
+            "date-time-picker", "dropdown", "empty", "file-input", "input-group", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
             "message-scroller", "resizable", "slider", "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
@@ -178,6 +178,10 @@ async function checkCustomization(page, module) {
   const dialog = module === "dialog_form";
   const controls = page.locator(dialog ? 'input, [role="dialog"]' : "input, tbody tr");
   await expect(controls).toHaveCount(dialog ? 2 : 9);
+  await checkTransitions(page, controls, module);
+}
+
+async function checkTransitions(page, controls, module) {
   const transitions = () => controls.evaluateAll((items) => items
     .filter((item) => getComputedStyle(item).transitionProperty !== "none")
     .map((item) => item.tagName));
@@ -192,7 +196,7 @@ async function checkCustomization(page, module) {
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
-    checkForcedCommand, checkForcedListbox, emptyOverflow,
+    checkForcedCommand, checkForcedListbox, checkInputGroupFocus, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -475,6 +479,13 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("status")).toHaveText("当前主题为深色");
       await page.getByRole("button", { name: "浅色" }).click();
       await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+    } else if (module === "input_group_addons") {
+      await checkInputGroupFocus(page.locator("#main"));
+      await expect(page.getByRole("button", { name: "清空" })).toHaveCSS("min-height", "44px");
+      assert.deepEqual((await page.getByRole("button", { name: "清空" }).evaluate(hitGrid)).misses, []);
+      const parts = page.locator("#main [data-invalid], #main button");
+      await expect(parts).toHaveCount(5);
+      await checkTransitions(page, parts, module);
     } else if (module === "command_palette") {
       const input = page.getByRole("combobox", { name: "筛选命令" });
       await expect(input).toHaveCSS("min-height", "44px");

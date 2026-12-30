@@ -32,6 +32,7 @@ import {
   checkHoverGalleryExample,
   checkStackExample,
   checkIndicator,
+  checkInputGroupFocus,
   checkLinkExample,
   checkMarker,
   checkMessageScrollerExample,
@@ -3664,18 +3665,20 @@ async function checkInputGroupLanguage(page) {
   const article = await visit(page, "/components/input-group?lang=en");
   const preview = article.locator("[data-site-example-preview]");
   const toggle = page.locator("[data-site-lang-toggle]");
-  const search = preview.getByLabel("Search components");
   const clear = preview.getByRole("button");
-  // WebKit on macOS skips buttons unless Option is held.
-  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
-  await search.press(macWebKit ? "Alt+Tab" : "Tab");
-  await expect(clear).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(clear).toBeDisabled();
-  await expect(search).toBeFocused();
-  await expect(search).toHaveValue("");
-  await page.keyboard.type("dialog");
-  await expect(clear).toBeEnabled();
+  await checkInputGroupFocus(preview);
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await preview.evaluate((el) => { el.dir = "rtl"; });
+  for (const addon of await preview.locator("[data-position]").all()) {
+    const edge = await addon.getAttribute("data-position") === "start" ? "end" : "start";
+    await expect(addon).toHaveCSS("border-inline-" + edge + "-width", "1px");
+  }
+  expect(await preview.getByLabel("Website").evaluate((el) => {
+    const style = getComputedStyle(el);
+    return (el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) / parseFloat(style.fontSize);
+  })).toBeGreaterThanOrEqual(2);
+  await preview.evaluate((el) => el.removeAttribute("dir"));
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
   await preview.getByLabel("Website").fill("docs.example.org");
   await preview.getByLabel("Amount").fill("150");
   await expect(preview.getByLabel("Handle")).toHaveAccessibleDescription(/reserved/);
@@ -3684,6 +3687,11 @@ async function checkInputGroupLanguage(page) {
   await expect(preview.getByLabel("金额")).toHaveValue("150");
   await expect(preview.getByLabel("搜索组件")).toHaveValue("dialog");
   await expect(clear).toHaveAccessibleName("清空");
+  await article.locator("[data-site-density-controls] button").last().click();
+  // The short Chinese label puts the hit area close to the rounded edge.
+  await page.evaluate(() => document.documentElement.style.setProperty("--radius", "1rem"));
+  assert.deepEqual((await clear.evaluate(hitGrid)).misses, []);
+  await page.evaluate(() => document.documentElement.style.removeProperty("--radius"));
   await clear.click();
   await expect(preview.getByLabel("搜索组件")).toBeFocused();
   const handle = preview.getByLabel("用户名");
@@ -7228,6 +7236,7 @@ async function run() {
         try {
           await checkSearch(safari);
           await checkNativeSelectLanguage(await safari.newPage({ hasTouch: true }));
+          await checkInputGroupLanguage(await safari.newPage({ hasTouch: true }));
           await checkSwitchLanguage(await safari.newPage({ hasTouch: true }));
         } finally {
           await safari.close();

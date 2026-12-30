@@ -33,6 +33,12 @@ for commit messages.
 
 ### Fixed
 
+- Input Group keeps keyboard focus visible in forced colors and
+  draws the action outline inside the button. Addons and actions
+  fill the row height by default. Addon borders follow text direction.
+  Touch caps the default radius at 4 px to keep the corners clickable.
+  The group and action respect both motion opt-outs.
+  Refresh `input_group.rs` in source copies and rebuild Tailwind.
 - CommandInput draws keyboard focus inside the field. Forced colors
   also outline the highlighted CommandItem. Refresh `command.rs`
   in source copies and rebuild Tailwind.
