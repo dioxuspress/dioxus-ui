@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M305).
-- Next: M305.1
+- Active plan: 1 of 2 tasks complete (M305).
+- Next: M305.2
 - Previous plan: 2 of 2 tasks complete (M304).
 - Previous plan: 2 of 2 tasks complete (M303).
 - Previous plan: 2 of 2 tasks complete (M302).
@@ -97,8 +97,9 @@
 Follow [RFC 0160](docs/rfcs/0160-slider-focus-and-spacing.md) from
 `7c660ec8` and the [completion criteria](#completion-criteria).
 
-- TODO M305.1 Show the disabled state and keep keyboard focus visible on overlapping thumbs.
+- DONE M305.1 Show the disabled state and keep keyboard focus visible on overlapping thumbs.
   - Check shared styles, overrides, templates and forced colors under strict CSP.
+  - DONE (`57e4c315`). `cargo test --workspace --all-features` passed 761 tests. Registry, template parity, generated fixtures, `npm run verify` and 59 strict CSP fixtures passed. Both engines showed the focused thumb on top. See [shared styles](docs/rfcs/0160-slider-focus-and-spacing.md#shared-styles).
 - TODO M305.2 Localize both Slider examples and reserve space at the track ends.
   - Verify value changes, touch, keyboard bounds, narrow layouts and both installation modes.
 
