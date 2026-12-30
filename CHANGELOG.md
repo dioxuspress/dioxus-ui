@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Sheet keeps Close clear of the title, shows focus in forced colors
+  and scrolls tall panels on all four sides. For a top corner button,
+  put the title first and Close last directly inside the default
+  SheetContent layout. Explicit flex layouts keep Close in flow.
+  Refresh `sheet.rs` in source copies and rebuild Tailwind.
 - Dialog keeps Close clear of the title and shows keyboard focus in
   forced colors. Tall panels scroll and nested Popovers use viewport
   coordinates. For a custom top position use `top-[10dvh] bottom-auto`

@@ -2,7 +2,7 @@
 //! secondary forms, and contextual workflows.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 pub use dioxus_shadcn_primitives::{
   DialogPrimitiveConfig, DismissBehavior, FocusReturn, FocusStrategy, PortalTarget,
 };
@@ -102,12 +102,16 @@ impl SheetSize {
 
 const SHEET_MOTION_CLASS: &str = "transition-[opacity,display] transition-discrete duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none starting:opacity-0 data-[state=closed]:opacity-0 data-[state=closed]:duration-[var(--dxui-duration-fast,135ms)] data-[state=closed]:pointer-events-none";
 const SHEET_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-50 bg-black/50";
-const SHEET_CONTENT_BASE_CLASS: &str = "fixed z-50 gap-4 border-[color:var(--dxui-edge,var(--border))] bg-background p-6 shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
-const SHEET_HEADER_BASE_CLASS: &str = "flex flex-col gap-2 text-left";
+// A direct Close shares the first row with the heading in either writing
+// direction. Leave nested buttons in their caller's layout. The padding
+// keeps controls clear of the 17 px overlay scrollbar in WebKit.
+const SHEET_CONTENT_BASE_CLASS: &str = "fixed z-50 max-h-dvh overflow-auto overscroll-contain scroll-py-6 wrap-anywhere content-start gap-x-[8px] gap-y-4 has-[>[data-sheet-close]]:[&>h2]:self-center [:where(&:has(>[data-sheet-close]))]:grid has-[>[data-sheet-close]]:grid-cols-[minmax(0,1fr)_fit-content(40%)] [&>[data-sheet-close]]:[grid-area:1/2] has-[>[data-sheet-close]]:[&>:not(:first-child,[data-sheet-close])]:col-span-full border-[color:var(--dxui-edge,var(--border))] bg-background p-[clamp(20px,5%,1.5rem)] shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]";
+const SHEET_HEADER_BASE_CLASS: &str = "flex flex-col gap-2 text-start";
 const SHEET_FOOTER_BASE_CLASS: &str = "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end";
-const SHEET_TITLE_BASE_CLASS: &str = "text-lg font-semibold leading-none text-foreground";
-const SHEET_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
-const SHEET_CLOSE_BASE_CLASS: &str = "absolute right-4 top-4 rounded-sm opacity-70 transition-opacity duration-[var(--dxui-duration-fast,135ms)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none";
+const SHEET_TITLE_BASE_CLASS: &str =
+  "text-balance text-lg font-semibold leading-tight text-foreground";
+const SHEET_DESCRIPTION_BASE_CLASS: &str = "text-balance text-sm text-muted-foreground";
+const SHEET_CLOSE_BASE_CLASS: &str = "inline-flex min-h-8 min-w-8 items-center justify-center justify-self-end self-start text-foreground opacity-70 transition-opacity duration-[var(--dxui-duration-fast,135ms)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:opacity-100 focus-visible:opacity-100 focus-visible:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] disabled:pointer-events-none";
 
 /// Classes for the backdrop behind the sheet: base classes with `class` merged over
 /// them.
@@ -153,8 +157,13 @@ fn sheet_description_class(class: &str) -> String {
   merge_classes(classes([Some(SHEET_DESCRIPTION_BASE_CLASS)]), class)
 }
 
-fn sheet_close_class(class: &str) -> String {
-  merge_classes(classes([Some(SHEET_CLOSE_BASE_CLASS)]), class)
+fn sheet_close_class(density: UiDensity, class: &str) -> String {
+  let radius =
+    if density == UiDensity::Touch { "rounded-[min(var(--radius-sm),2px)]" } else { "rounded-sm" };
+  merge_classes(
+    classes([Some(SHEET_CLOSE_BASE_CLASS), Some(radius)]),
+    &with_density(density_control_class(density), class),
+  )
 }
 
 /// What a `Sheet` shares with its parts.
@@ -333,13 +342,14 @@ pub fn SheetClose(
   children: Element,
 ) -> Element {
   let root = use_sheet("SheetClose");
-  let class = sheet_close_class(&with_density(density_control_class(use_density()), &class));
+  let class = sheet_close_class(use_density(), &class);
 
   rsx! {
     button {
       r#type: "button",
       class,
       disabled,
+      "data-sheet-close": "",
       onclick: move |_| root.set_open.call(false),
       {children}
     }
@@ -397,6 +407,44 @@ mod tests {
     assert!(!actual.contains("w-3/4"));
     assert!(actual.contains("inset-y-0 left-0 h-full border-r"));
     assert!(actual.ends_with("w-80"));
+  }
+
+  #[test]
+  fn close_keeps_focus_visible_and_respects_overrides() {
+    fn app() -> Element {
+      rsx! {
+        Sheet { default_open: true,
+          SheetContent {
+            SheetTitle { "Filters" }
+            SheetClose { "Close" }
+            SheetFooter {
+              SheetClose { class: "min-h-11 min-w-11", disabled: true, "Cancel" }
+            }
+          }
+        }
+      }
+    }
+    let html = render(app);
+    let mut buttons = html.split("<button").skip(1);
+    let close = buttons.next().unwrap();
+    assert!(close.contains("min-h-8") && close.contains("min-w-8"), "{close}");
+    assert!(close.contains("focus-visible:outline-hidden"));
+    assert!(close.contains("focus-visible:opacity-100"));
+    assert!(close.contains("focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"));
+    let cancel = buttons.next().unwrap();
+    assert!(cancel.contains(" disabled") && cancel.contains("min-h-11 min-w-11"));
+    assert!(!cancel.contains("min-h-8") && !cancel.contains("min-w-8"));
+  }
+
+  #[test]
+  fn all_sides_scroll_inside_the_viewport_and_keep_the_panel_outline_inside() {
+    for side in [SheetSide::Top, SheetSide::Bottom, SheetSide::Left, SheetSide::Right] {
+      let panel = sheet_content_class(side, "");
+      assert!(panel.contains("max-h-dvh") && panel.contains("overflow-auto"));
+      assert!(panel.contains("focus-visible:-outline-offset-4"));
+      let custom = sheet_content_sized_class(side, SheetSize::Full, "max-h-full overflow-hidden");
+      assert!(!custom.contains("max-h-dvh") && !custom.contains("overflow-auto"));
+    }
   }
 
   #[test]

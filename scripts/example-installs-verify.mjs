@@ -83,7 +83,7 @@ async function copiedExamples() {
           ].includes(module) || [
             "accordion", "alert-dialog", "button", "button-group", "calendar", "card", "carousel", "checkbox", "code-tabs", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "empty", "file-input", "input-group", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
-            "message-scroller", "resizable", "slider", "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
+            "message-scroller", "resizable", "sheet", "slider", "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -227,9 +227,9 @@ async function runApp(cwd, module, features, recipe) {
     const csp = await watchCspViolations(page);
     const statusExample = ["status_presence", "status_sizes", "spinner_sizes", "loading_variants"].includes(module);
     await page.goto(server.url);
-    if (module === "dialog_form" || module === "dialog_share") {
+    if (["dialog_form", "dialog_share", "sheet_side", "sheet_filter"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 568 });
-      await checkDialogCloseFocus(page.locator("#main"));
+      await checkDialogCloseFocus(page.locator("#main"), module);
     }
     if (module === "chat") {
       await checkChatComposer(page.locator("#main"));

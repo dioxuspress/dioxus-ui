@@ -1536,6 +1536,9 @@
   .gap-x-4 {
     column-gap: calc(var(--spacing) * 4);
   }
+  .gap-x-\[8px\] {
+    column-gap: 8px;
+  }
   :where(.-space-x-2 > :not(:last-child)) {
     --tw-space-x-reverse: 0;
     margin-inline-start: calc(calc(var(--spacing) * -2) * var(--tw-space-x-reverse));
@@ -2273,6 +2276,9 @@
   }
   .p-\[8px\] {
     padding: 8px;
+  }
+  .p-\[clamp\(20px\,5\%\,1\.5rem\)\] {
+    padding: clamp(20px, 5%, 1.5rem);
   }
   .p-\[min\(0\.5rem\,8px\)\] {
     padding: min(0.5rem, 8px);
@@ -3775,6 +3781,9 @@
   .has-\[\>\[data-dialog-close\]\]\:grid-cols-\[minmax\(0\,1fr\)_fit-content\(40\%\)\]:has( > [data-dialog-close]) {
     grid-template-columns: minmax(0,1fr) fit-content(40%);
   }
+  .has-\[\>\[data-sheet-close\]\]\:grid-cols-\[minmax\(0\,1fr\)_fit-content\(40\%\)\]:has( > [data-sheet-close]) {
+    grid-template-columns: minmax(0,1fr) fit-content(40%);
+  }
   .aria-hidden\:opacity-0[aria-hidden="true"] {
     opacity: 0%;
   }
@@ -4622,6 +4631,9 @@
   .has-\[\>\[data-dialog-close\]\]\:\[\&\>\:not\(\:first-child\,\[data-dialog-close\]\)\]\:col-span-full:has( > [data-dialog-close]) > :not(:first-child, [data-dialog-close]) {
     grid-column: 1 / -1;
   }
+  .has-\[\>\[data-sheet-close\]\]\:\[\&\>\:not\(\:first-child\,\[data-sheet-close\]\)\]\:col-span-full:has( > [data-sheet-close]) > :not(:first-child, [data-sheet-close]) {
+    grid-column: 1 / -1;
+  }
   .has-\[\>\[data-avatar-image\=active\]\]\:\[\&\>\[data-avatar-fallback\]\]\:hidden:has( > [data-avatar-image=active]) > [data-avatar-fallback] {
     display: none;
   }
@@ -4629,6 +4641,9 @@
     display: none;
   }
   .\[\&\>\[data-dialog-close\]\]\:\[grid-area\:1\/2\] > [data-dialog-close] {
+    grid-area: 1/2;
+  }
+  .\[\&\>\[data-sheet-close\]\]\:\[grid-area\:1\/2\] > [data-sheet-close] {
     grid-area: 1/2;
   }
   .\[\&\>button\:not\(\:first-child\)\]\:rounded-s-none > button:not(:first-child) {
@@ -4663,6 +4678,9 @@
   }
   .\[\&\>div\]\:px-4 > div {
     padding-inline: calc(var(--spacing) * 4);
+  }
+  .has-\[\>\[data-sheet-close\]\]\:\[\&\>h2\]\:self-center:has( > [data-sheet-close]) > h2 {
+    align-self: center;
   }
   .\[\&\>img\]\:size-full > img {
     width: 100%;
@@ -4713,6 +4731,9 @@
   .\[\&\>tr\]\:last\:border-b-0 > tr:last-child {
     border-bottom-style: var(--tw-border-style);
     border-bottom-width: 0px;
+  }
+  :where(.\[\:where\(\&\:has\(\>\[data-sheet-close\]\)\)\]\:grid:has( > [data-sheet-close])) {
+    display: grid;
   }
   :where(.\[\:where\(\&\>\*\)\]\:max-w-full > *) {
     max-width: 100%;

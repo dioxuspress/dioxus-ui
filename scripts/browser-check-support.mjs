@@ -265,44 +265,79 @@ async function expectModalFocus(control) {
   })).toBe(true);
 }
 
-// Both Rename and Share put an input before their action and Close last.
-export async function checkDialogCloseFocus(root) {
+// Close comes last in both the dialog forms and the Sheet examples.
+export async function checkDialogCloseFocus(root, module) {
   const page = root.page();
   const engine = page.context().browser().browserType().name();
   const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
-  const trigger = root.locator("button[aria-expanded]");
+  const sides = module === "sheet_side";
+  const triggers = sides ? root.getByRole("button") : root.locator("button[aria-expanded]");
   const panel = root.getByRole("dialog");
-  const field = panel.getByRole("textbox");
+  const first = sides ? panel.getByRole("button", { name: /^(Done|完成)$/ }) : panel.getByRole("textbox");
   const close = panel.getByRole("button", { name: /^(Close|关闭)$/ });
+  if (module === "sheet_filter") {
+    // At normal text size the next switch can intercept the bottom edge.
+    await triggers.press("Enter");
+    await expectModalFocus(first);
+    await expect(panel.getByRole("switch")).toHaveCount(3);
+    for (const toggle of await panel.getByRole("switch").all()) {
+      expect((await toggle.evaluate(hitGrid)).misses).toEqual([]);
+    }
+    // Chrome can redirect a tap at the lower edge to the adjacent action
+    // even when elementFromPoint returns the switch.
+    const sale = await panel.getByRole("switch").last().boundingBox();
+    const apply = await panel.getByRole("button", { name: /^(Apply filters|应用筛选)$/ }).boundingBox();
+    expect(apply.y - sale.y - sale.height).toBeGreaterThanOrEqual(20);
+    await page.keyboard.press("Escape");
+    await expect(triggers).toBeFocused();
+  }
   const size = await page.evaluate(() => document.documentElement.style.fontSize);
   if (engine === "chromium") await page.emulateMedia({ forcedColors: "active" });
   try {
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-    await trigger.press("Enter");
-    await expectModalFocus(field);
-    await page.keyboard.press(tab);
-    await expectModalFocus(panel.getByRole("button").first());
-    await page.keyboard.press(tab);
-    await expectModalFocus(close);
-    await expect(close).toHaveCSS("opacity", "1");
-    if (engine === "chromium") {
-      await expect(close).toHaveCSS("outline-style", "solid");
-      await expect(close).toHaveCSS("outline-width", "2px");
+    await expect(triggers).toHaveCount(sides ? 4 : 1);
+    for (const trigger of await triggers.all()) {
+      await trigger.press("Enter");
+      await expectModalFocus(first);
+      if (sides || module === "sheet_filter") {
+        // At double text size these two short headings fit in two lines.
+        expect(await panel.getByRole("heading").evaluate((heading) =>
+          heading.clientHeight / parseFloat(getComputedStyle(heading).lineHeight)
+        )).toBeLessThan(2.1);
+      }
+      await page.keyboard.press(tab);
+      if (module === "sheet_filter") {
+        for (const toggle of await panel.getByRole("switch").all()) {
+          await expectModalFocus(toggle);
+          await page.keyboard.press(tab);
+        }
+      }
+      const actions = module === "sheet_filter" ? 2 : sides ? 0 : 1;
+      for (let index = 0; index < actions; index++) {
+        await expectModalFocus(panel.getByRole("button").nth(index));
+        await page.keyboard.press(tab);
+      }
+      await expectModalFocus(close);
+      await expect(close).toHaveCSS("opacity", "1");
+      if (engine === "chromium") {
+        await expect(close).toHaveCSS("outline-style", "solid");
+        await expect(close).toHaveCSS("outline-width", "2px");
+      }
+      expect((await close.evaluate(hitGrid, false)).misses).toEqual([]);
+      expect(await close.evaluate((button) => {
+        const dialog = button.closest("[role=dialog]");
+        const header = dialog.firstElementChild.getBoundingClientRect();
+        const box = button.getBoundingClientRect();
+        return dialog.scrollWidth <= dialog.clientWidth &&
+          (getComputedStyle(dialog).direction === "rtl" ? box.right < header.left : header.right < box.left);
+      })).toBe(true);
+      await page.keyboard.press(tab);
+      await expectModalFocus(first);
+      await page.keyboard.press("Shift+" + tab);
+      await expectModalFocus(close);
+      await page.keyboard.press("Enter");
+      await expect(trigger).toBeFocused();
     }
-    expect((await close.evaluate(hitGrid, false)).misses).toEqual([]);
-    expect(await close.evaluate((button) => {
-      const dialog = button.closest("[role=dialog]");
-      const header = dialog.firstElementChild.getBoundingClientRect();
-      const box = button.getBoundingClientRect();
-      return dialog.scrollWidth <= dialog.clientWidth &&
-        (getComputedStyle(dialog).direction === "rtl" ? box.right < header.left : header.right < box.left);
-    })).toBe(true);
-    await page.keyboard.press(tab);
-    await expectModalFocus(field);
-    await page.keyboard.press("Shift+" + tab);
-    await expectModalFocus(close);
-    await page.keyboard.press("Enter");
-    await expect(trigger).toBeFocused();
   } finally {
     await page.evaluate((value) => { document.documentElement.style.fontSize = value; }, size);
     if (engine === "chromium") await page.emulateMedia({ forcedColors: "none" });

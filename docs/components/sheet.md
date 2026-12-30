@@ -28,11 +28,13 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["sheet
 - `SheetDescription`
 - `SheetClose`
 - `SheetSide`
+- `SheetSize`
 - `SheetPrimitiveConfig`
 - `SheetDismissBehavior`, `SheetFocusReturn`, `SheetFocusStrategy`,
   `SheetPortalTarget`
 - `sheet_overlay_class`
 - `sheet_content_class`
+- `sheet_content_sized_class`
 
 The module also re-exports `DialogPrimitiveConfig`, `DismissBehavior`,
 `FocusReturn`, `FocusStrategy`, and `PortalTarget` for users importing from
@@ -42,6 +44,15 @@ The module also re-exports `DialogPrimitiveConfig`, `DismissBehavior`,
 
 Pass `open` and `on_open_change` to `Sheet` for controlled state.
 Use `default_open` for an initial value. The parts read that state from the root.
+
+In the development version, put `SheetTitle` first and `SheetClose`
+last inside `SheetContent`. They share the top row. A description
+after the title spans the panel. Keep Close last to focus the first
+field on entry. Give an icon-only button a text label with `sr-only`.
+
+For an inline action, put `SheetClose` inside `SheetFooter` or your
+own header. An explicit flex layout also places Close in document
+order. Tall panels scroll internally on all four sides.
 
 While open, the sheet locks page scroll and pads the root element for the
 hidden scrollbar; nested modals share the lock, and the last to close

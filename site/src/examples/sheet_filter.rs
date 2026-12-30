@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Badge, BadgeSize, BadgeStyle, BadgeVariant, Button, ButtonSize, ButtonVariant, Input, InputSize,
-  Label, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetOverlay,
+  Label, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetOverlay,
   SheetSide, SheetTitle, SheetTrigger, Switch, button_class, use_density,
 };
 
@@ -30,26 +30,24 @@ pub fn SheetFilterDemo(#[props(default)] zh: bool) -> Element {
           }
         }
         SheetOverlay {}
-        SheetContent { side: SheetSide::Right, class: "flex flex-col justify-between",
-          div { class: "grid gap-5",
-            SheetHeader {
-              SheetTitle { if zh { "筛选商品" } else { "Filter catalog" } }
-              SheetDescription {
-                if zh { "导出或分享前，先筛选商品。" } else { "Narrow down items before exporting or sharing." }
-              }
-            }
+        SheetContent { side: SheetSide::Right, class: "min-w-[min(100%,9rem)] grid-rows-[auto_auto_1fr_auto] gap-y-3",
+          SheetTitle { if zh { "筛选商品" } else { "Filter catalog" } }
+          SheetDescription {
+            if zh { "导出或分享前，先筛选商品。" } else { "Narrow down items before exporting or sharing." }
+          }
+          div { class: "grid content-start gap-5",
             div { class: "grid gap-2",
               Label { r#for: "sheet-filter-keyword", if zh { "关键词" } else { "Keyword" } }
               Input {
                 id: "sheet-filter-keyword",
                 size: InputSize::Sm,
-                placeholder: if zh { "搜索名称或 SKU…" } else { "Search by name or SKU..." },
+                placeholder: if zh { "名称或 SKU" } else { "Name or SKU" },
                 value: keyword(),
                 on_value_change: move |value| keyword.set(value),
               }
             }
-            div { class: "grid gap-3 border-t border-border pt-4",
-              div { class: "flex items-center justify-between gap-3",
+            div { class: "grid gap-5 border-t border-border pt-4 pb-2",
+              div { class: "flex items-center justify-between gap-2",
                 Label { r#for: "sheet-filter-stock", if zh { "仅看有货" } else { "In stock only" } }
                 Switch {
                   id: "sheet-filter-stock",
@@ -57,7 +55,7 @@ pub fn SheetFilterDemo(#[props(default)] zh: bool) -> Element {
                   on_checked_change: move |next| in_stock.set(next),
                 }
               }
-              div { class: "flex items-center justify-between gap-3",
+              div { class: "flex items-center justify-between gap-2",
                 Label { r#for: "sheet-filter-featured", if zh { "精选商品" } else { "Featured releases" } }
                 Switch {
                   id: "sheet-filter-featured",
@@ -65,7 +63,7 @@ pub fn SheetFilterDemo(#[props(default)] zh: bool) -> Element {
                   on_checked_change: move |next| featured.set(next),
                 }
               }
-              div { class: "flex items-center justify-between gap-3",
+              div { class: "flex items-center justify-between gap-2",
                 Label { r#for: "sheet-filter-sale", if zh { "仅看特价" } else { "On sale" } }
                 Switch {
                   id: "sheet-filter-sale",

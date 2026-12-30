@@ -10,17 +10,23 @@
 - `SheetDescription`
 - `SheetClose`
 - `SheetSide`
+- `SheetSize`
 - `SheetPrimitiveConfig`
 - `SheetDismissBehavior`, `SheetFocusReturn`, `SheetFocusStrategy`,
   `SheetPortalTarget`
 - `sheet_overlay_class`
 - `sheet_content_class`
+- `sheet_content_sized_class`
 
 该模块还重导出了 `DialogPrimitiveConfig`、`DismissBehavior`、`FocusReturn`、`FocusStrategy` 与 `PortalTarget`，方便直接从 `dioxus_shadcn::sheet` 导入使用。
 
 ## 行为与交互
 
 在 `Sheet` 根组件上传入 `open` 和 `on_open_change` 来控制开关，或用 `default_open` 设置初始状态。各子组件从根组件读取状态。
+
+开发版中，把 `SheetTitle` 和 `SheetClose` 分别放在 `SheetContent` 的开头和末尾，两者会在首行并排显示。紧跟标题的说明可以占满整行。把关闭按钮放在源码末尾，打开表单时就能先聚焦第一个输入框。只有图标的按钮请用 `sr-only` 补上“关闭”文字。
+
+如需行内按钮，可将 `SheetClose` 放入 `SheetFooter` 或自定义页头。显式使用 flex 布局时，按钮也按文档顺序排列。四个方向的面板都能在内容过高时内部滚动。
 
 打开期间，侧边抽屉面板会锁定页面滚动，并为隐藏滚动条后的根元素补充内边距以防止布局抖动；嵌套模态层共享同一把滚动锁，当最后一个模态层关闭时恢复页面滚动（参见 [RFC 0068](../../../../docs/rfcs/0068-modal-scroll-lock.md)）。
 

@@ -1414,6 +1414,19 @@ frame. Verify that focus returns to the opener unless it was explicitly
 moved outside the panel. Both standalone installation modes repeat the
 early close and check that no scroll lock remains.
 
+Run `npm run verify:example-installs -- --run sheet_side sheet_filter`
+and repeat with `--copy`. In Touch at 320 px, check that all nine
+points on each filter switch reach the intended control and the last
+track clears the Apply button by at least 20 px. Double the
+text size and check the headings fit within two lines. Tab from
+Done to Close on each side. In Filters visit the field, all switches
+and both actions before Close. Check that each focused control stays
+inside the panel. Verify the focus outline, title clearance, all
+nine Touch points, wrapping and focus return. The site repeats this
+at 375 px height with Chromium and WebKit. `npm run verify:scoped-css`
+also checks scrollbar clearance, a custom header and an explicit flex
+layout with just `sheet`.
+
 Run `npm run verify:example-installs -- --run dialog_form dialog_share dialog_scrollable command_dialog`
 and repeat with `--copy`. In Rename and Share, use 200% text with
 Touch at 320 px. Tab from the field through the action and Close,

@@ -251,12 +251,12 @@ fn main() {
     } finally {
       await page.close();
     }
-  } else if (name === "alert-dialog" || name === "dialog") {
+  } else if (["alert-dialog", "dialog", "sheet"].includes(name)) {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     try {
       await page.setContent(`<!doctype html><style>${scoped}</style><main style="--radius: 1rem; --foreground: navy; --ring: white">${html}</main>`);
-      const panel = page.getByRole(name === "dialog" ? "dialog" : "alertdialog");
-      if (name === "dialog") {
+      const panel = page.getByRole(name === "alert-dialog" ? "alertdialog" : "dialog");
+      if (name !== "alert-dialog") {
         await page.setViewportSize({ width: 320, height: 568 });
         await page.locator("html").evaluate((el) => el.style.fontSize = "200%");
         const heading = await panel.getByRole("heading").boundingBox();
@@ -264,6 +264,14 @@ fn main() {
         assert.ok(heading.x + heading.width < close.x, "Close must leave the title readable");
         assert.ok(close.x - heading.x - heading.width <= 16, "Leave room for the title at double text size");
         assert.ok((await panel.locator("p").boundingBox()).width > heading.width);
+        if (name === "sheet") {
+          // WebKit's overlay scrollbar can intercept the last 17 px.
+          assert.ok(320 - close.x - close.width >= 20);
+          // An explicit layout still controls the direct children.
+          await panel.evaluate((el) => el.classList.add("flex"));
+          assert.equal(await panel.evaluate((el) => getComputedStyle(el).display), "flex");
+          await panel.evaluate((el) => el.classList.remove("flex"));
+        }
         // A caller can put Close inside its own single-column grid.
         assert.equal(await panel.evaluate((el) => {
           const header = document.createElement("header");
@@ -381,6 +389,17 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("sheet", ["sheet"], `
+    DensityProvider { density: UiDensity::Touch,
+      Sheet { default_open: true,
+        SheetContent {
+          SheetTitle { "A long project name" }
+          SheetDescription { "Edit" }
+          SheetClose { "X" }
+        }
+      }
+    }
+  `);
   await compare("dialog", ["dialog"], `
     DensityProvider { density: UiDensity::Touch,
       Dialog { default_open: true,

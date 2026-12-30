@@ -1391,6 +1391,9 @@
   .min-w-\[min\(6rem\,100\%\)\] {
     min-width: min(6rem, 100%);
   }
+  .min-w-\[min\(100\%\,9rem\)\] {
+    min-width: min(100%, 9rem);
+  }
   .min-w-\[min\(calc\(100vw-16px\)\,max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\)\] {
     min-width: min(calc(100vw - 16px), max(8rem, var(--dxui-anchor-width,0px)));
   }
@@ -1735,6 +1738,9 @@
   .grid-rows-\[1fr_1fr_auto\] {
     grid-template-rows: 1fr 1fr auto;
   }
+  .grid-rows-\[auto_auto_1fr_auto\] {
+    grid-template-rows: auto auto 1fr auto;
+  }
   .grid-rows-\[auto_minmax\(0\,1fr\)\] {
     grid-template-rows: auto minmax(0,1fr);
   }
@@ -1918,6 +1924,9 @@
   }
   .gap-x-6 {
     column-gap: calc(var(--spacing) * 6);
+  }
+  .gap-x-\[8px\] {
+    column-gap: 8px;
   }
   .gap-x-\[min\(3\%\,0\.75rem\)\] {
     column-gap: min(3%, 0.75rem);
@@ -2823,6 +2832,9 @@
   }
   .p-\[12px\] {
     padding: 12px;
+  }
+  .p-\[clamp\(20px\,5\%\,1\.5rem\)\] {
+    padding: clamp(20px, 5%, 1.5rem);
   }
   .p-\[min\(0\.5rem\,8px\)\] {
     padding: min(0.5rem, 8px);
@@ -4676,6 +4688,9 @@
     opacity: 50%;
   }
   .has-\[\>\[data-dialog-close\]\]\:grid-cols-\[minmax\(0\,1fr\)_fit-content\(40\%\)\]:has( > [data-dialog-close]) {
+    grid-template-columns: minmax(0,1fr) fit-content(40%);
+  }
+  .has-\[\>\[data-sheet-close\]\]\:grid-cols-\[minmax\(0\,1fr\)_fit-content\(40\%\)\]:has( > [data-sheet-close]) {
     grid-template-columns: minmax(0,1fr) fit-content(40%);
   }
   .aria-disabled\:cursor-not-allowed[aria-disabled="true"] {
@@ -6819,6 +6834,9 @@
   .has-\[\>\[data-dialog-close\]\]\:\[\&\>\:not\(\:first-child\,\[data-dialog-close\]\)\]\:col-span-full:has( > [data-dialog-close]) > :not(:first-child, [data-dialog-close]) {
     grid-column: 1 / -1;
   }
+  .has-\[\>\[data-sheet-close\]\]\:\[\&\>\:not\(\:first-child\,\[data-sheet-close\]\)\]\:col-span-full:has( > [data-sheet-close]) > :not(:first-child, [data-sheet-close]) {
+    grid-column: 1 / -1;
+  }
   .\[\&\>\[aria-selected\=true\]\]\:border-foreground > [aria-selected=true] {
     border-color: var(--foreground);
   }
@@ -6837,6 +6855,9 @@
     display: none;
   }
   .\[\&\>\[data-dialog-close\]\]\:\[grid-area\:1\/2\] > [data-dialog-close] {
+    grid-area: 1/2;
+  }
+  .\[\&\>\[data-sheet-close\]\]\:\[grid-area\:1\/2\] > [data-sheet-close] {
     grid-area: 1/2;
   }
   @container (width < 14rem) {
@@ -6904,6 +6925,9 @@
   }
   .\[\&\>div\[aria-hidden\]\]\:basis-full > div[aria-hidden] {
     flex-basis: 100%;
+  }
+  .has-\[\>\[data-sheet-close\]\]\:\[\&\>h2\]\:self-center:has( > [data-sheet-close]) > h2 {
+    align-self: center;
   }
   .\[\&\>img\]\:size-full > img {
     width: 100%;
@@ -7018,6 +7042,9 @@
   }
   :has([data-site-root]) .\[\:has\(\[data-site-root\]\)_\&\]\:hidden {
     display: none;
+  }
+  :where(.\[\:where\(\&\:has\(\>\[data-sheet-close\]\)\)\]\:grid:has( > [data-sheet-close])) {
+    display: grid;
   }
   :where(.\[\:where\(\&\>\*\)\]\:max-w-full > *) {
     max-width: 100%;

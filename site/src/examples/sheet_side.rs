@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Button, ButtonVariant, Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter,
-  SheetHeader, SheetOverlay, SheetSide, SheetTitle,
+  SheetOverlay, SheetSide, SheetTitle,
 };
 
 #[component]
@@ -33,20 +33,18 @@ pub fn SheetSideDemo(#[props(default)] zh: bool) -> Element {
       open: open(),
       on_open_change: move |next| open.set(next),
       SheetOverlay {}
-      SheetContent { side: position, class: "flex flex-col gap-5",
-        SheetHeader {
-          SheetTitle { if zh { "面板位置" } else { "Panel position" } }
-          SheetDescription {
-            if matches!(position, SheetSide::Left | SheetSide::Right) {
-              if zh { "侧边面板占满屏幕高度。" } else { "Side panels fill the screen height." }
-            } else if zh {
-              "顶部和底部面板的高度随内容变化。"
-            } else {
-              "Top and bottom panels fit their content."
-            }
+      SheetContent { side: position, class: "min-w-[min(100%,9rem)] gap-y-3",
+        SheetTitle { if zh { "面板位置" } else { "Panel position" } }
+        SheetDescription {
+          if matches!(position, SheetSide::Left | SheetSide::Right) {
+            if zh { "侧边面板占满屏幕高度。" } else { "Side panels fill the screen height." }
+          } else if zh {
+            "顶部和底部面板的高度随内容变化。"
+          } else {
+            "Top and bottom panels fit their content."
           }
         }
-        code { class: "rounded-md bg-muted p-3 text-sm", "SheetSide::{position:?}" }
+        code { class: "rounded-md bg-muted p-3 text-sm", "SheetSide" wbr {} "::{position:?}" }
         SheetFooter {
           Button { onclick: move |_| open.set(false), if zh { "完成" } else { "Done" } }
         }

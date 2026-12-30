@@ -1826,6 +1826,15 @@ with both motion opt-outs.
 [RFC 0186](rfcs/0186-sheet-close-focus.md) for all four sides
 and keyboard access to the filter form on short screens.
 
+### Next candidate for M332
+
+On the Drawer page open Set daily goal with Enter. Shift+Tab from
+Decrease to Cancel. In Chromium 149 forced colors Cancel has no
+outline or shadow. At 320 × 568 in Touch it is only 24 px tall.
+At 200% text it overlaps “Move goal” and Increase starts at x = 339 px,
+outside the screen. Check the default footer and the action list's
+custom Cancel button, keeping draft cancellation and focus return.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
