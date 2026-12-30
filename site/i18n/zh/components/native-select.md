@@ -44,3 +44,5 @@ WebKit 也可能沿用系统圆角。如需精确控制触发器的圆角，请�
 `NativeSelect` 完整保留了浏览器与操作系统的原生键盘、焦点及表单提交行为。建议尽可能为其配对可见的 `Label`，使用 `invalid` 渲染 `aria-invalid`，并在选项不可用时在下拉框或单个选项上设置 `disabled`。
 
 对于少量选项、简单设置项以及移动端表单，建议优先选用 `NativeSelect` 而非自定义 `Select` 或 `Combobox`；当用户在选择前需要搜索或过滤选项时，则优先选用 `Combobox`。
+
+WebKit 可能会隐藏原生下拉框的阴影。开发版改用 2 像素的轮廓标记键盘焦点，在强制颜色模式下还会留出间距。如需自定义颜色，请将 `focus-visible:ring-primary` 改为 `focus-visible:outline-primary` 并重新构建 Tailwind。校验失败时请同时提供文字提示。

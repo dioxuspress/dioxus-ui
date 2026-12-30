@@ -66,3 +66,7 @@ Pair inputs with `Label` and set `invalid` when the field is invalid; it renders
 
 `Input` changes color immediately when the system requests reduced
 motion or an ancestor sets `data-dxui-motion="off"`.
+
+Keyboard focus uses the theme ring. In forced colors, `Input`
+shows a system outline. Include an error message with invalid fields so
+users can identify errors even when the border color changes.

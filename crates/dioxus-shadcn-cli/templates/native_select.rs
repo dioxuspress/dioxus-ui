@@ -27,29 +27,23 @@ impl NativeSelectSize {
   }
 }
 
-const NATIVE_SELECT_BASE_CLASS: &str = "h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const NATIVE_SELECT_CORE_CLASS: &str = "w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+// WebKit suppresses box shadows on the native picker, including Tailwind rings.
+const NATIVE_SELECT_CORE_CLASS: &str = "w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 const NATIVE_SELECT_GROUP_BASE_CLASS: &str = "text-sm font-medium text-foreground";
 const NATIVE_SELECT_OPTION_BASE_CLASS: &str = "text-sm text-foreground";
 
-/// Classes for the `select`: base classes, a destructive border and ring when
+/// Classes for the `select`: base classes, a destructive border and outline when
 /// `invalid`, then `class` merged over them.
 pub fn native_select_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
-  };
-
-  merge_classes(classes([Some(NATIVE_SELECT_BASE_CLASS), Some(invalid_class)]), class)
+  native_select_sized_class(NativeSelectSize::Md, invalid, class)
 }
 
 /// Classes for a [`NativeSelect`] with an explicit [`NativeSelectSize`] and `invalid` state.
 pub fn native_select_sized_class(size: NativeSelectSize, invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
+    "border-destructive focus-visible:outline-destructive"
   } else {
-    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:outline-[color:var(--dxui-focus,var(--ring))]"
   };
 
   merge_classes(
@@ -90,11 +84,7 @@ pub fn NativeSelect(
     UiDensity::Compact | UiDensity::Comfortable => "",
   };
   let merged_user = with_density(density_class, &class);
-  let class = if size == NativeSelectSize::Md {
-    native_select_class(invalid, &merged_user)
-  } else {
-    native_select_sized_class(size, invalid, &merged_user)
-  };
+  let class = native_select_sized_class(size, invalid, &merged_user);
 
   rsx! {
     select {

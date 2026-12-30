@@ -60,3 +60,7 @@ replaced these with 44 px. Use `class: "min-h-11"` to request that minimum.
 
 Pair textareas with `Label` and set `invalid` when the field is invalid; it
 renders `aria-invalid` and the destructive border.
+
+Keyboard focus uses the theme ring. In forced colors, `Textarea`
+shows a system outline. Include an error message with invalid fields so
+users can identify errors even when the border color changes.

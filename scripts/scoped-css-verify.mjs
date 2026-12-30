@@ -94,11 +94,20 @@ async function checkFields(css, html) {
     const rings = [];
     for (let i = 0; i < 7; i++) {
       await page.keyboard.press("Tab");
-      rings.push(await page.evaluate(() => getComputedStyle(document.activeElement).boxShadow));
+      rings.push(await page.evaluate(() => {
+        const style = getComputedStyle(document.activeElement);
+        return { shadow: style.boxShadow, outline: style.outlineStyle, width: style.outlineWidth, color: style.outlineColor };
+      }));
     }
-    assert.notEqual(rings[0], "none");
-    for (const index of [1, 2, 3, 4, 5]) assert.equal(rings[index], rings[0]);
-    assert.ok(rings[6].includes(summary[6][1]));
+    const normal = rings[0].shadow;
+    assert.notEqual(normal, "none");
+    // Native Select uses an outline in the same color as the other fields' rings.
+    assert.equal(rings[1].outline, "solid");
+    assert.equal(rings[1].width, "2px");
+    assert.notEqual(rings[1].color, "rgba(0, 0, 0, 0)");
+    assert.ok(normal.includes(rings[1].color));
+    for (const index of [2, 3, 4, 5]) assert.equal(rings[index].shadow, normal);
+    assert.ok(rings[6].shadow.includes(summary[6][1]));
     await page.emulateMedia({ reducedMotion: "reduce" });
     await main.evaluate((node) => node.removeAttribute("data-dxui-motion"));
     assert.ok(await compact.locator("select, button, textarea").evaluateAll((nodes) =>

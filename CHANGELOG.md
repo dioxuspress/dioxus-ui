@@ -33,6 +33,14 @@ for commit messages.
 
 ### Fixed
 
+- Input, Textarea, Native Select and File Input keep a keyboard
+  outline in forced colors. The first three now emit default classes
+  in the same order as their sized helpers. Native Select uses an
+  outline in all modes so WebKit shows keyboard focus. Change custom
+  focus colors such as `focus-visible:ring-primary` on Native Select
+  to `focus-visible:outline-primary`. For source copies refresh
+  the affected `input.rs`, `textarea.rs`, `native_select.rs` or
+  `file_input.rs` files and rebuild Tailwind.
 - Checkbox keeps the tick, mixed dash and keyboard outline visible
   in forced colors. The default class helper now emits dimensions in
   the same order as the sized helper. Refresh `checkbox.rs` in source

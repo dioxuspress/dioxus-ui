@@ -159,6 +159,23 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkForcedFieldFocus(root, count) {
+  const page = root.page();
+  if (page.context().browser().browserType().name() !== "chromium") return;
+  const fields = root.locator(":is(input, textarea, select):enabled");
+  await expect(fields).toHaveCount(count);
+  await page.emulateMedia({ forcedColors: "active" });
+  for (const field of await fields.all()) {
+    await field.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(field).toBeFocused();
+    await expect(field).toHaveCSS("outline-style", "solid");
+    await expect(field).toHaveCSS("outline-width", "2px");
+    await expect(field).toHaveCSS("outline-offset", "2px");
+  }
+  await page.emulateMedia({ forcedColors: "none" });
+}
+
 export async function checkDocumentPicker(root, lang) {
   const input = root.locator('input[type="file"]');
   const rows = root.getByRole("listitem");

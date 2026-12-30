@@ -191,7 +191,8 @@ async function checkCustomization(page, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, emptyOverflow, focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
+  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus, emptyOverflow,
+    focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   let body = recipe.body;
@@ -1391,6 +1392,8 @@ async function runApp(cwd, module, features, recipe) {
     } else {
       await expect(page.locator("#main > *").first()).toBeVisible();
     }
+    const fieldCount = { input_states: 4, textarea_basic: 3, native_select_basic: 1, file_input_upload: 1 }[module];
+    if (fieldCount) await checkForcedFieldFocus(page.locator("#main"), fieldCount);
     if (module === "toggle_basic" || module.startsWith("toggle_group_")) {
       await page.emulateMedia({ forcedColors: "active" });
       const pressed = page.getByRole("button", { pressed: true }).first();

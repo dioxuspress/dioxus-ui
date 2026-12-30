@@ -96,3 +96,7 @@ keyboard behavior. Name it with a `Label` (see
 Dropping needs a pointer, so put a `FileInput` or another picker inside or
 beside a `FileDropzone`. Name the area with `aria-label` and, when it
 stands alone, `role: "region"`.
+
+Keyboard focus uses the theme ring. In forced colors, `FileInput`
+shows a system outline. If the picker is transparent, put a visible
+`focus-within` outline on its label as in the drop area example.

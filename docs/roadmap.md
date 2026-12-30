@@ -1696,6 +1696,18 @@ invalid fields, user overrides and Touch sizes in both install modes.
 [RFC 0177](rfcs/0177-native-field-forced-colors.md) for the four
 native controls and their copy templates.
 
+### Next candidate for M323
+
+In Chromium 149 with forced colors active press Arrow Down twice
+on the Select fruit trigger. Banana is selected and Grape is active,
+but the check mark and highlight blend into the menu. Repeat on
+the Combobox search field. The active Dioxus row looks like its
+neighbors. Neither control has a visible focus outline. The same
+steps on the language picker leave Rust selected and Go active
+with no visible distinction. The grouped Combobox loses the check
+on Gemini 2.5 Pro. Check focus, selection and the active option
+separately in both install modes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

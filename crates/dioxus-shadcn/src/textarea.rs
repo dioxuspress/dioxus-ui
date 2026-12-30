@@ -39,8 +39,7 @@ pub enum TextareaVariant {
   Soft,
 }
 
-const TEXTAREA_BASE_CLASS: &str = "flex min-h-24 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const TEXTAREA_CORE_CLASS: &str = "flex w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const TEXTAREA_CORE_CLASS: &str = "flex w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const fn textarea_surface_class(variant: TextareaVariant, invalid: bool) -> &'static str {
   if invalid {
@@ -71,13 +70,7 @@ const fn textarea_surface_class(variant: TextareaVariant, invalid: bool) -> &'st
 /// Classes for the textarea: base classes, the destructive border and ring when
 /// `invalid` or the plain ones otherwise, then `class` merged over them.
 pub fn textarea_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
-  };
-
-  merge_classes(classes([Some(TEXTAREA_BASE_CLASS), Some(invalid_class)]), class)
+  textarea_styled_class(TextareaSize::Md, TextareaVariant::Default, invalid, class)
 }
 
 /// Classes for a [`Textarea`] with explicit `size`, `variant`, and `invalid` state.
@@ -126,11 +119,7 @@ pub fn Textarea(
   // All sizes already exceed the Touch floor. A second min-height would replace theirs.
   let merged_user =
     if use_density() == UiDensity::Touch { with_density("min-w-11", &class) } else { class };
-  let class = if size == TextareaSize::Md && variant == TextareaVariant::Default {
-    textarea_class(invalid, &merged_user)
-  } else {
-    textarea_styled_class(size, variant, invalid, &merged_user)
-  };
+  let class = textarea_styled_class(size, variant, invalid, &merged_user);
 
   rsx! {
     textarea {
@@ -213,7 +202,12 @@ mod tests {
   fn textarea_class_adds_invalid_state() {
     let actual = textarea_class(true, "resize-none");
 
-    assert!(actual.contains(TEXTAREA_BASE_CLASS));
+    assert!(actual.contains("focus-visible:outline-hidden"));
+    assert_eq!(
+      actual,
+      textarea_styled_class(TextareaSize::Md, TextareaVariant::Default, true, "resize-none")
+    );
+    assert!(actual.contains("min-h-24 px-3 py-2 text-sm"));
     assert!(actual.contains("border-destructive focus-visible:ring-destructive"));
     assert!(actual.ends_with("resize-none"));
   }

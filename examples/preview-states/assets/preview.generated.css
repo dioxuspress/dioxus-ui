@@ -3661,8 +3661,14 @@
   .focus-visible\:outline-offset-2:focus-visible {
     outline-offset: 2px;
   }
+  .focus-visible\:outline-\[color\:var\(--dxui-focus\,var\(--ring\)\)\]:focus-visible {
+    outline-color: var(--dxui-focus,var(--ring));
+  }
   .focus-visible\:outline-background:focus-visible {
     outline-color: var(--background);
+  }
+  .focus-visible\:outline-destructive:focus-visible {
+    outline-color: var(--destructive);
   }
   .focus-visible\:outline-foreground:focus-visible {
     outline-color: var(--foreground);
@@ -4365,6 +4371,9 @@
     }
     .forced-colors\:focus-visible\:outline-offset-0:focus-visible {
       outline-offset: 0px;
+    }
+    .forced-colors\:focus-visible\:outline-offset-2:focus-visible {
+      outline-offset: 2px;
     }
     .forced-colors\:focus-visible\:outline-\[Highlight\]:focus-visible {
       outline-color: Highlight;

@@ -5,7 +5,7 @@ use dioxus::html::{FileData, HasFileData};
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
-const FILE_INPUT_BASE_CLASS: &str = "flex h-10 w-full cursor-pointer items-center overflow-hidden rounded-md border bg-background pe-3 text-sm text-muted-foreground transition-colors file:me-3 file:h-full file:cursor-pointer file:border-0 file:border-e file:border-solid file:border-input file:bg-secondary file:px-3 file:text-sm file:font-medium file:text-secondary-foreground hover:file:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const FILE_INPUT_BASE_CLASS: &str = "flex h-10 w-full cursor-pointer items-center overflow-hidden rounded-md border bg-background pe-3 text-sm text-muted-foreground transition-colors file:me-3 file:h-full file:cursor-pointer file:border-0 file:border-e file:border-solid file:border-input file:bg-secondary file:px-3 file:text-sm file:font-medium file:text-secondary-foreground hover:file:bg-secondary/80 focus-visible:outline-hidden focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const FILE_DROPZONE_BASE_CLASS: &str = "rounded-md border-2 border-dashed border-input p-6 text-center text-sm text-muted-foreground transition-colors data-[dragging=true]:border-primary data-[dragging=true]:bg-accent/40 data-[dragging=true]:text-foreground data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50";
 
@@ -126,6 +126,7 @@ mod tests {
     assert!(html.contains("aria-invalid=\"true\""));
     assert!(!html.contains("value="));
     assert!(html.contains("border-destructive"));
+    assert!(html.contains("focus-visible:outline-hidden"));
   }
 
   #[test]

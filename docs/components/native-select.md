@@ -83,3 +83,9 @@ with a visible `Label` where possible, use `invalid` for `aria-invalid`, and use
 Prefer Native Select over custom Select or Combobox for small option sets,
 simple settings, and mobile forms. Prefer Combobox when the user needs search or
 filtering before choosing.
+
+WebKit can hide shadows on native pickers. The development version
+uses a 2 px outline for keyboard focus, with a gap in forced colors.
+To customize the color, change `focus-visible:ring-primary` to
+`focus-visible:outline-primary` and rebuild Tailwind. Keep an error
+message next to invalid fields so users can identify errors by text.
