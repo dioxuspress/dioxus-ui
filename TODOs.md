@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M310).
-- Next: M310.1.
+- Active plan: 1 of 2 tasks complete (M310).
+- Next: M310.2.
 - Previous plan: 2 of 2 tasks complete (M309).
 - Previous plan: 2 of 2 tasks complete (M308).
 - Previous plan: 2 of 2 tasks complete (M307).
@@ -102,8 +102,9 @@
 Follow [RFC 0165](docs/rfcs/0165-diff-divider-and-captions.md) from
 `0a3a6e49` and the [completion criteria](#completion-criteria).
 
-- TODO M310.1 Keep the Diff grip and focus visible at both limits.
+- DONE M310.1 Keep the Diff grip and focus visible at both limits.
   - Check actual clip and divider positions, forced colors, drags and CLI parity.
+  - DONE (`29904f57`). Chrome and WebKit passed both limits, keyboard steps, clicks and drags. All 766 workspace tests, CLI parity, generated fixtures, hydration, `npm run verify` and 62 strict CSP fixtures passed. See the [divider checks](docs/rfcs/0165-diff-divider-and-captions.md#shared-divider).
 - TODO M310.2 Translate the example and keep captions outside the clipped layers.
   - Check double text, language changes, both directions, scoped CSS and both installs.
 
