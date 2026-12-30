@@ -1679,6 +1679,10 @@ an outline or shadow. Compare the Switch thumb, which uses system
 button text color, and check mixed, checked and disabled states
 with the keyboard and Touch.
 
+[M321](../TODOs.md#m321-checkbox-in-forced-colors) follows
+[RFC 0176](rfcs/0176-checkbox-forced-colors.md) for all three
+sizes and both installation modes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

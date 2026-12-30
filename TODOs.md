@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M320).
-- Next: No active tasks remain in M320. See the
-  [M321 candidate](docs/roadmap.md#next-candidate-for-m321).
+- Active plan: 0 of 1 task complete (M321).
+- Next: M321.1.
+- Previous plan: 1 of 1 task complete (M320).
 - Previous plan: 2 of 2 tasks complete (M319).
 - Previous plan: 1 of 1 task complete (M318).
 - Previous plan: 2 of 2 tasks complete (M317).
@@ -107,6 +107,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M321 Checkbox in forced colors
+
+Follow [RFC 0176](docs/rfcs/0176-checkbox-forced-colors.md) from
+`00e83e1d` and the [completion criteria](#completion-criteria).
+
+- TODO M321.1 Keep checked and mixed marks and keyboard focus visible.
+  - Verify all sizes, native transitions, Touch targets, both languages and both install modes.
 
 ### M320 Toolbar in forced colors
 

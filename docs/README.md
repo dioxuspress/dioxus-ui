@@ -214,7 +214,8 @@ Read in this order:
 207. [RFC 0173: Choice controls in forced colors](rfcs/0173-forced-colors-choice-controls.md)
 208. [RFC 0174: Optional primitives](rfcs/0174-optional-primitives.md)
 209. [RFC 0175: Toolbar in forced colors](rfcs/0175-toolbar-forced-colors.md)
-210. [TODO Plan](../TODOs.md)
+210. [RFC 0176: Checkbox in forced colors](rfcs/0176-checkbox-forced-colors.md)
+211. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
