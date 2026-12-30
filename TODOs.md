@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M311).
-- Next: M311.2.
+- Active plan: 2 of 3 tasks complete (M311).
+- Next: M311.3.
 - Previous plan: 3 of 3 tasks complete (M310).
 - Previous plan: 2 of 2 tasks complete (M309).
 - Previous plan: 2 of 2 tasks complete (M308).
@@ -106,8 +106,11 @@ Follow [RFC 0166](docs/rfcs/0166-code-tabs-visibility.md) from
 - DONE M311.1 Keep Code Tabs labels, selection and keyboard focus visible.
   - Check wrapping, long labels, forced colors, code scrolling and CLI parity.
   - DONE (`2c0b0dd7`). The wrapped list and long label fit in Chrome and WebKit. All 767 workspace tests, 62 strict CSP fixtures, generated installs, hydration and `npm run verify` passed. See the [shared checks](docs/rfcs/0166-code-tabs-visibility.md#shared-component).
-- TODO M311.2 Translate the comparison and verify the guide examples.
+- DONE M311.2 Translate the comparison and verify the guide examples.
   - Check language changes, Touch, both directions, scoped CSS and both installs.
+  - DONE (`b35dc6b9`). Each engine passed 288 layouts, 1,728 keys and 864 taps. The guides compiled in both modes with the workspace and 0.11.0. Both local Web installs passed clipboard and strict CSP checks. See the [line bounds](docs/rfcs/0166-code-tabs-visibility.md#bilingual-comparison).
+- TODO M311.3 Keep selected code tabs readable across theme presets.
+  - Check the foreground and indicator, class overrides, both installs and all 33 themes.
 
 ### M310 Diff divider and captions
 
