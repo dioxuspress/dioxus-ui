@@ -203,7 +203,8 @@ Read in this order:
 196. [RFC 0162: Fab speed dial](rfcs/0162-fab-speed-dial.md)
 197. [RFC 0163: Filter keyboard navigation and reset](rfcs/0163-filter-keyboard-and-reset.md)
 198. [RFC 0164: Resizable handles and panel labels](rfcs/0164-resizable-handles-and-labels.md)
-199. [TODO Plan](../TODOs.md)
+199. [RFC 0165: Diff divider and captions](rfcs/0165-diff-divider-and-captions.md)
+200. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

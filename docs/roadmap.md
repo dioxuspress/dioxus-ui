@@ -1440,6 +1440,11 @@ keeps the captions, slider name and position readout in English. Check the divid
 at both limits, preserve the intended crop of the comparison layers
 and keep both installation modes usable.
 
+[M310](../TODOs.md#m310-diff-divider-and-captions) follows
+[RFC 0165](rfcs/0165-diff-divider-and-captions.md). First fix the
+grip and focus in both delivery modes, then move bilingual captions
+out of the comparison layers.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
