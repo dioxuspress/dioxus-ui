@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M326).
-- Next: No active tasks remain in M326. See the
-  [M327 candidate](docs/roadmap.md#next-candidate-for-m327).
+- Active plan: 0 of 1 task complete (M327).
+- Next: M327.1.
+- Previous plan: 1 of 1 task complete (M326).
 - Previous plan: 1 of 1 task complete (M325).
 - Previous plan: 1 of 1 task complete (M324).
 - Previous plan: 1 of 1 task complete (M323).
@@ -113,6 +113,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M327 Number Input focus
+
+Follow [RFC 0182](docs/rfcs/0182-number-input-focus.md) from
+`b4e80521` and the [completion criteria](#completion-criteria).
+
+- TODO M327.1 Keep Number Input focus visible and preserve editing when a step reaches a bound.
+  - Verify keyboard and pointer steps, commit counts, forced colors, Touch corners and both installation modes.
 
 ### M326 Input Group focus
 

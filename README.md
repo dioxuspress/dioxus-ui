@@ -607,6 +607,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0179: Select keys before the first frame](docs/rfcs/0179-select-opening-keys.md)
 - [RFC 0180: Command in forced colors](docs/rfcs/0180-command-forced-colors.md)
 - [RFC 0181: Input Group focus](docs/rfcs/0181-input-group-focus.md)
+- [RFC 0182: Number Input focus](docs/rfcs/0182-number-input-focus.md)
 
 ## Verification Shortcuts
 

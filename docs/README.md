@@ -220,7 +220,8 @@ Read in this order:
 213. [RFC 0179: Select keys before the first frame](rfcs/0179-select-opening-keys.md)
 214. [RFC 0180: Command in forced colors](rfcs/0180-command-forced-colors.md)
 215. [RFC 0181: Input Group focus](rfcs/0181-input-group-focus.md)
-216. [TODO Plan](../TODOs.md)
+216. [RFC 0182: Number Input focus](rfcs/0182-number-input-focus.md)
+217. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

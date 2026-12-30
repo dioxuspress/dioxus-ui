@@ -1766,6 +1766,10 @@ Check visibility when selection collapses, when the quantity
 hits a bound and when a pointer activates a step button.
 Keep the existing single Tab stop per spinbutton.
 
+[M327](../TODOs.md#m327-number-input-focus) follows
+[RFC 0182](rfcs/0182-number-input-focus.md) for keyboard focus
+when stepping, forced colors and the Touch targets at both ends.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
