@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M301).
-- Next: M301.2
+- Active plan: 2 of 2 tasks complete (M301).
+- Next: No active tasks remain in M301. See the
+  [M302 candidate](docs/roadmap.md#next-candidate-for-m302).
 - Previous plan: 2 of 2 tasks complete (M300).
 - Previous plan: 2 of 2 tasks complete (M299).
 - Previous plan: 3 of 3 tasks complete (M298).
@@ -96,8 +97,9 @@ Follow [RFC 0156](docs/rfcs/0156-badge-tags.md) from
 - DONE M301.1 Localize Badge variants and status labels.
   - Check both languages, size codes, text bounds and Badge-only installs.
   - DONE (`4ed57a9d`). `npm run verify:example-installs -- --run badge_variants badge_status` and `--copy` passed under strict CSP. Chrome and WebKit each passed 192 layouts. See [CSS sizes](docs/rfcs/0156-badge-tags.md#static-labels).
-- TODO M301.2 Restore focus after removing and resetting tags and make Inbox interactive.
+- DONE M301.2 Restore focus after removing and resetting tags and make Inbox interactive.
   - Check language changes, keyboard, Touch, contrast and both install modes.
+  - DONE (`f17d2581`). `npm run verify:example-installs -- --run badge_composition` and `--copy` passed. Both engines passed 384 taps each. `npm run verify:site -- --navigation --webkit-search` passed on rerun. See [delivery notes](docs/rfcs/0156-badge-tags.md#delivery).
 
 ### M300 Marker and Indicator reflow
 
