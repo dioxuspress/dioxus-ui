@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M314).
-- Next: M314.1.
+- Active plan: 1 of 2 tasks complete (M314).
+- Next: M314.2.
 - Previous plan: 2 of 2 tasks complete (M313).
 - Previous plan: 2 of 2 tasks complete (M312).
 - Previous plan: 3 of 3 tasks complete (M311).
@@ -106,8 +106,9 @@
 Follow [RFC 0169](docs/rfcs/0169-hover-gallery-selection.md) from
 `1e65754c` and the [completion criteria](#completion-criteria).
 
-- TODO M314.1 Preserve selection across pointer previews.
+- DONE M314.1 Preserve selection across pointer previews.
   - Check focus, accessible frames, motion, edge cases and CLI parity.
+  - DONE (`5755c2ec`). Chrome and WebKit restored the selected frame on exit. `cargo test --workspace --all-features` passed 771 tests. CLI parity, generated fixtures, `npm run verify`, 62 strict CSP fixtures and hydration passed. See [shared behavior](docs/rfcs/0169-hover-gallery-selection.md#shared-behavior).
 - TODO M314.2 Show the same product from three angles in both languages.
   - Verify language changes, keyboard and touch, layouts and both installs.
 
