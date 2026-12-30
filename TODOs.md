@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M325).
-- Next: No active tasks remain in M325. See the
-  [M326 candidate](docs/roadmap.md#next-candidate-for-m326).
+- Active plan: 0 of 1 task complete (M326).
+- Next: M326.1.
+- Previous plan: 1 of 1 task complete (M325).
 - Previous plan: 1 of 1 task complete (M324).
 - Previous plan: 1 of 1 task complete (M323).
 - Previous plan: 1 of 1 task complete (M322).
@@ -112,6 +112,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M326 Input Group focus
+
+Follow [RFC 0181](docs/rfcs/0181-input-group-focus.md) from
+`72519f3c` and the [completion criteria](#completion-criteria).
+
+- TODO M326.1 Keep the focused field and action distinct and leave room to edit beside addons.
+  - Verify focus return, validation, forced colors, large text, both directions and both install modes.
 
 ### M325 Command in forced colors
 

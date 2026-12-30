@@ -1753,6 +1753,10 @@ three sides of the button's ring. Check that the action and field
 remain distinguishable, including focus return after clearing and
 an invalid field with an addon.
 
+[M326](../TODOs.md#m326-input-group-focus) follows
+[RFC 0181](rfcs/0181-input-group-focus.md) for field and action
+focus, addon placement and room to edit at large text sizes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
