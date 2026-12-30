@@ -1531,6 +1531,10 @@ Check how to separate pointer preview from keyboard selection,
 respect motion settings and localize the image names, controls
 and instructions in copied examples.
 
+[M314](../TODOs.md#m314-hover-gallery-selection) follows
+[RFC 0169](rfcs/0169-hover-gallery-selection.md) for pointer
+preview, keyboard selection and a bilingual product example.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

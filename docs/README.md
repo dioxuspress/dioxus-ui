@@ -207,7 +207,8 @@ Read in this order:
 200. [RFC 0166: Code Tabs visibility](rfcs/0166-code-tabs-visibility.md)
 201. [RFC 0167: Message Scroller jump](rfcs/0167-message-scroller-jump.md)
 202. [RFC 0168: Link contrast and destinations](rfcs/0168-link-contrast.md)
-203. [TODO Plan](../TODOs.md)
+203. [RFC 0169: Hover Gallery selection](rfcs/0169-hover-gallery-selection.md)
+204. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
