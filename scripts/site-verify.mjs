@@ -14,6 +14,7 @@ import {
   checkChatComposer,
   checkEarlyDialogClose,
   checkHero,
+  checkMarker,
   checkNarrowAction,
   checkPhoneDock,
   checkSidebar,
@@ -6357,6 +6358,23 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
+async function checkMarkerLanguage(page) {
+  const article = await visit(page, "/components/marker?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").click();
+    for (const width of [320, viewport.width]) {
+      await page.setViewportSize({ width, height: 560 });
+      for (const size of ["100%", "200%"]) {
+        await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+        await checkMarker(root, lang);
+      }
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkAttachmentLanguage(page) {
   const article = await visit(page, "/components/attachment?lang=en");
   const gallery = article.locator('[data-example-module="attachment_gallery"] [data-site-example-preview]');
@@ -6728,6 +6746,7 @@ async function run() {
       await checkDockLanguage(navigation);
       await checkHeroLanguage(navigation);
       await checkAttachmentLanguage(navigation);
+      await checkMarkerLanguage(navigation);
       await checkPaginationLanguage(navigation);
       await checkSeparatorLanguage(navigation);
       await checkTagsInputLanguage(navigation);

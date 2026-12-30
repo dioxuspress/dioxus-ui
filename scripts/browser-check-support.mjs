@@ -159,6 +159,21 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkMarker(root, lang) {
+  const rows = root.locator("[data-variant]");
+  await expect(rows).toHaveText(lang === "zh"
+    ? ["Ada 加入了会话", "Grace 已置顶", "今天"]
+    : ["Ada joined the conversation", "Pinned by Grace", "Today"]);
+  await expect(rows.locator('[aria-hidden="true"] svg')).toHaveCount(2);
+  expect(await root.evaluate(previewTextOverflow), "Marker messages").toEqual([]);
+  const separator = root.locator('[data-variant="separator"]');
+  const rules = await separator.evaluate((row) => ["::before", "::after"].map((side) => {
+    const style = getComputedStyle(row, side);
+    return style.content !== "none" && parseFloat(style.width) > 0 && parseFloat(style.height) > 0;
+  }));
+  expect(rules).toEqual([true, true]);
+}
+
 export async function checkAttachmentGallery(root, lang) {
   const rows = root.locator("[data-orientation]");
   await expect(rows).toHaveCount(4);

@@ -5284,6 +5284,14 @@
       line-height: var(--tw-leading, var(--text-2xl--line-height));
     }
   }
+  @container (width < 10em) {
+    .\@max-\[10em\]\:flex-col {
+      flex-direction: column;
+    }
+    .\@max-\[10em\]\:text-center {
+      text-align: center;
+    }
+  }
   @container stat (width < 8em) {
     .\@max-\[8em\]\/stat\:text-2xl {
       font-size: var(--text-2xl);

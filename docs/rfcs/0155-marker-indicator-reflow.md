@@ -46,3 +46,30 @@ text, narrow and wide columns and both directions. Measure
 each badge against the preview and its anchor. Check Enter,
 Space, the overlapping touch area and the accessible count.
 Compare the recipes against published 0.11.0.
+
+## Marker results
+
+The new `checkMarker` failed on both sentences in both directions
+at double text on the old build. The wide control passed. The
+example now allows wrapping and switches to a centered column
+below 10 em. The Today separator keeps both rules. Existing
+applications can opt in with `class: "whitespace-normal wrap-anywhere"`
+on `MarkerContent`. No changes to the component are needed.
+
+At 320, 375, 420, 480, 640, 767, 768, 1024 and 1366 px, test
+100%, 150% and 200% text in both languages and directions.
+Chrome 159 and WebKit 26.5 each passed 108 layouts. Replacing
+the first message with 72 consecutive letters also fit. The
+English page passed contrast and axe checks in all 33 presets.
+
+Run `npm run verify:example-installs -- --run marker_variants` and
+repeat with `--copy`. Both local installs checked the English
+and Chinese clipboard entries. The Chinese apps passed in
+Chromium 149 and WebKit 26.5 under strict CSP.
+
+Compare the computed styles for the Chinese example in 206 and
+700 px columns in both directions with forced colors on and off.
+The full crate scan, scoped scan and source copy matched at
+19,367, 3,619 and 3,306 bytes of CSS respectively at gzip level 9.
+Removing `marker.rs` from the scoped scan lost the flex layout
+and muted fill. The only component copied was Marker.

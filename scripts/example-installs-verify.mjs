@@ -241,11 +241,12 @@ async function runApp(cwd, module, features, recipe) {
         const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
-    } else if (module.startsWith("attachment_") || module === "dock_phone" || module.startsWith("hero_")) {
-      const { checkAttachmentGallery, checkAttachmentStates, checkHero, checkPhoneDock } = await import("./browser-check-support.mjs");
+    } else if (module.startsWith("attachment_") || module === "dock_phone" || module.startsWith("hero_") || module === "marker_variants") {
+      const { checkAttachmentGallery, checkAttachmentStates, checkHero, checkMarker, checkPhoneDock } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("attachment_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("display", "flex");
       else if (module === "dock_phone") await expect(root.locator("nav")).toHaveCSS("position", "relative");
+      else if (module === "marker_variants") await expect(root.locator("[data-variant]").first()).toHaveCSS("display", "flex");
       else await expect(root.locator("section")).toHaveCSS("display", "grid");
       await page.setViewportSize({ width: 320, height: 560 });
       await root.evaluate((el) => {
@@ -255,6 +256,7 @@ async function runApp(cwd, module, features, recipe) {
       if (module === "attachment_gallery") await checkAttachmentGallery(root, "zh");
       else if (module === "attachment_states") await checkAttachmentStates(root, "zh");
       else if (module === "dock_phone") await checkPhoneDock(root, "zh");
+      else if (module === "marker_variants") await checkMarker(root, "zh");
       else await checkHero(root, module, "zh");
     } else if (module === "sidebar_collapsible" || module === "sidebar_right_rail") {
       const { checkSidebar } = await import("./browser-check-support.mjs");

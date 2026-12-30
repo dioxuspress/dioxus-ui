@@ -272,7 +272,7 @@ examples! {
   attachment_gallery => AttachmentGalleryDemo(zh), "attachment", "Sizes and vertical cards";
   bubble_chat => BubbleChatDemo(zh), "bubble", "Variants";
   bubble_reactions => BubbleReactionsDemo(zh), "bubble", "Variants and reactions";
-  marker_variants => MarkerVariantsDemo, "marker", "Variants";
+  marker_variants => MarkerVariantsDemo(zh), "marker", "Variants";
   message_thread => MessageThreadDemo(zh), "message", "Thread", ["bubble"];
   message_scroller_chat => MessageScrollerChatDemo, "message-scroller", "Follow new messages", ["button"];
   filter_pills => FilterPillsDemo, "filter", "Filter pills";

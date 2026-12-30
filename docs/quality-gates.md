@@ -805,6 +805,12 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Marker, check both sentences, the decorative icons and both
+separator rules. Measure text in both directions at 320 and 1280 px
+with normal and double text. Run
+`npm run verify:example-installs -- --run marker_variants` and repeat
+with `--copy` for a 206 px column in a standalone app.
+
 On Attachment, measure text inside each row and card at normal and
 double text. In Touch, check each action at both sizes. Remove a
 middle file, the last file, the first file and the only file with
