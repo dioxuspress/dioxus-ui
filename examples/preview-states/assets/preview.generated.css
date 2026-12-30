@@ -4356,6 +4356,9 @@
         outline-width: 1px;
       }
     }
+    .forced-colors\:focus-visible\:outline-offset-0:focus-visible {
+      outline-offset: 0px;
+    }
     .forced-colors\:focus-visible\:outline-\[Highlight\]:focus-visible {
       outline-color: Highlight;
     }

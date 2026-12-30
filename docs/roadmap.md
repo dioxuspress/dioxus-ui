@@ -1663,6 +1663,22 @@ and check both actions and toggles, including Touch targets.
 [RFC 0175](rfcs/0175-toolbar-forced-colors.md) for the toolbar
 and its source copy.
 
+### M320 results
+
+Toolbar actions and toggles show keyboard focus in forced colors.
+Each pressed toggle keeps a separate mark below its label or icon.
+The outline fits between adjacent controls with a 2 px gap.
+
+### Next candidate for M321
+
+In Chromium 149 emulate forced colors on `/components/checkbox`.
+The checked Small and Default boxes and the mixed Select all box
+look empty. Their `::before` masks have opacity 1 but the fill and
+box both compute to white. Small receives keyboard focus without
+an outline or shadow. Compare the Switch thumb, which uses system
+button text color, and check mixed, checked and disabled states
+with the keyboard and Touch.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -5289,6 +5289,22 @@ async function checkToolbarLanguage(page) {
   await checkTouchTargets(article, 5, "button");
   await expect(bar).toHaveAccessibleName("Canvas controls");
   await expect(bar.locator("[aria-pressed]")).toHaveCount(2);
+  if (page.context().browser().browserType().name() === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    await button("Grid").press("ArrowRight");
+    await expect(button("Snap")).toBeFocused();
+    await expect(button("Snap")).toHaveCSS("outline-style", "solid");
+    // A 2 px gap leaves no room for an offset beyond the 2 px outline.
+    await expect(button("Snap")).toHaveCSS("outline-offset", "0px");
+    const mark = (el) => getComputedStyle(el, "::before").borderBottomWidth;
+    assert.equal(await button("Grid").evaluate(mark), "2px");
+    assert.equal(await button("Snap").evaluate(mark), "0px");
+    await page.keyboard.press("End");
+    await expect(button("Fit")).toBeFocused();
+    await expect(button("Fit")).toHaveCSS("outline-style", "solid");
+    assert.equal(await button("Fit").evaluate(mark), "0px");
+    await page.emulateMedia({ forcedColors: "none" });
+  }
   await button("Grid").press("Space");
   await expect(canvas.locator("line")).toHaveCount(0);
   await button("Undo").press("Enter");

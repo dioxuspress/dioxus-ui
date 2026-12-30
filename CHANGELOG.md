@@ -316,7 +316,9 @@ for commit messages.
   reached during the opening frame. Refresh `modal_focus.rs` in copies.
 
 - Short Toolbar actions and toggles keep all four corners of the
-  44 px Touch target. Check custom positioning and `::after` styles.
+  44 px Touch target. In forced colors, an outline shows keyboard
+  focus and a short line marks each pressed toggle. Check custom
+  positioning, `::before` marks and `::after` hit areas.
   Refresh `toolbar.rs` in source copies and rebuild Tailwind.
 
 - Short Toggle and Toggle Group buttons keep the corners of their

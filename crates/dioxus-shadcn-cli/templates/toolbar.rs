@@ -17,7 +17,7 @@ pub enum NavigationOrientation {
 
 const TOOLBAR_BASE_CLASS: &str = "inline-flex gap-1 rounded-md border border-border bg-card p-1 text-card-foreground shadow-sm";
 const TOOLBAR_GROUP_BASE_CLASS: &str = "inline-flex gap-1";
-const TOOLBAR_BUTTON_BASE_CLASS: &str = "inline-flex min-h-7 min-w-7 items-center justify-center gap-1.5 rounded-sm px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOOLBAR_BUTTON_BASE_CLASS: &str = "inline-flex min-h-7 min-w-7 items-center justify-center gap-1.5 rounded-sm px-2 text-xs font-medium transition-colors focus-visible:outline-hidden forced-colors:focus-visible:outline-offset-0 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const TOOLBAR_SEPARATOR_BASE_CLASS: &str = "shrink-0 border-border";
 
 /// Classes for a [`Toolbar`] container: base styling, flex axis for
@@ -48,7 +48,7 @@ pub fn toolbar_group_class(orientation: NavigationOrientation, class: &str) -> S
 /// pressed highlight when `pressed` is true, then `class` merged over them.
 pub fn toolbar_button_class(pressed: bool, class: &str) -> String {
   let state_class = if pressed {
-    "bg-accent text-accent-foreground"
+    "bg-accent text-accent-foreground forced-colors:relative forced-colors:before:absolute forced-colors:before:inset-x-1/4 forced-colors:before:bottom-0.5 forced-colors:before:border-b-2"
   } else {
     "bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground"
   };

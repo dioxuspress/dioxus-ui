@@ -62,6 +62,11 @@ vertical toolbar). All parts forward `..attributes`.
 
 ## Accessibility Notes
 
+In forced colors the next release outlines the button with keyboard
+focus. Each pressed toggle keeps a short line below its label or
+icon, even when focus moves to another action. This line uses
+`::before` and leaves `::after` for the Touch target.
+
 In Touch density, action and toggle buttons have a 44 px minimum
 target. The next release uses a centered `::after` on a relatively
 positioned button to include the corners. Keep custom decorations on
