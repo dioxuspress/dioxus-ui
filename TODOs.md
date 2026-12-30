@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M333).
-- Next: M333.1.
+- Active plan: 1 of 1 task complete (M333).
+- Next: No active tasks remain in M333. See the
+  [M334 candidate](docs/roadmap.md#next-candidate-for-m334).
 - Previous plan: 1 of 1 task complete (M332).
 - Previous plan: 1 of 1 task complete (M331).
 - Previous plan: 1 of 1 task complete (M330).
@@ -125,8 +126,9 @@
 Follow [RFC 0188](docs/rfcs/0188-toast-action-focus.md) from
 `ec13e0d2` and the [completion criteria](#completion-criteria).
 
-- TODO M333.1 Make keyboard focus visible on Toast actions and close buttons.
+- DONE M333.1 Make keyboard focus visible on Toast actions and close buttons.
   - Verify both demos and default buttons, dismissal, motion, scoped CSS and both installs.
+  - DONE (`69f8b4f6`). All 33 presets now clear 3:1 for Undo. Both Toast buttons keep their forced-color outlines. All 793 workspace tests, 672 keyboard cases, 528 simulated taps, both installs locally and on 0.11.0, and the 117-route site check passed. See [browser results and verification](docs/rfcs/0188-toast-action-focus.md#browser-results).
 
 ### M332 Drawer close focus
 
