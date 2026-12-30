@@ -2,7 +2,7 @@
 //! close button, whose root owns whether it is open.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 pub use dioxus_shadcn_primitives::{
   DialogPrimitiveConfig, DismissBehavior, FocusReturn, FocusStrategy, PortalTarget,
 };
@@ -17,10 +17,13 @@ use crate::root_state::use_root_context;
 
 const DIALOG_MOTION_CLASS: &str = "transition-[opacity,display] transition-discrete duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none starting:opacity-0 data-[state=closed]:opacity-0 data-[state=closed]:duration-[var(--dxui-duration-fast,135ms)] data-[state=closed]:pointer-events-none";
 const DIALOG_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-50 bg-black/50";
-const DIALOG_CONTENT_BASE_CLASS: &str = "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-background p-6 shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
-const DIALOG_TITLE_BASE_CLASS: &str = "text-lg font-semibold leading-none text-foreground";
-const DIALOG_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
-const DIALOG_CLOSE_BASE_CLASS: &str = "absolute right-4 top-4 rounded-sm opacity-70 transition-opacity motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] disabled:pointer-events-none";
+// Auto margins keep fixed descendants anchored to the viewport. Only a direct
+// close button shares the first row. The remaining rows span the panel.
+const DIALOG_CONTENT_BASE_CLASS: &str = "fixed inset-0 m-auto z-50 grid h-fit w-full max-w-lg max-h-[calc(100dvh-16px)] overflow-auto overscroll-contain scroll-py-6 wrap-anywhere gap-x-2 gap-y-4 has-[>[data-dialog-close]]:grid-cols-[minmax(0,1fr)_fit-content(40%)] [&>[data-dialog-close]]:[grid-area:1/2] has-[>[data-dialog-close]]:[&>:not(:first-child,[data-dialog-close])]:col-span-full rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-background p-[min(5%,1.5rem)] shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]";
+const DIALOG_TITLE_BASE_CLASS: &str =
+  "self-center text-balance text-lg font-semibold leading-tight text-foreground";
+const DIALOG_DESCRIPTION_BASE_CLASS: &str = "text-balance text-sm text-muted-foreground";
+const DIALOG_CLOSE_BASE_CLASS: &str = "inline-flex min-h-8 min-w-8 items-center justify-center justify-self-end self-start text-foreground opacity-70 transition-opacity motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:opacity-100 focus-visible:opacity-100 focus-visible:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] disabled:pointer-events-none";
 
 /// Classes for the overlay: the dimmed full-screen backdrop, then `class` merged over it.
 pub fn dialog_overlay_class(class: &str) -> String {
@@ -40,8 +43,13 @@ fn dialog_description_class(class: &str) -> String {
   merge_classes(classes([Some(DIALOG_DESCRIPTION_BASE_CLASS)]), class)
 }
 
-fn dialog_close_class(class: &str) -> String {
-  merge_classes(classes([Some(DIALOG_CLOSE_BASE_CLASS)]), class)
+fn dialog_close_class(density: UiDensity, class: &str) -> String {
+  let radius =
+    if density == UiDensity::Touch { "rounded-[min(var(--radius-sm),2px)]" } else { "rounded-sm" };
+  merge_classes(
+    classes([Some(DIALOG_CLOSE_BASE_CLASS), Some(radius)]),
+    &with_density(density_control_class(density), class),
+  )
 }
 
 /// What a `Dialog` shares with its parts.
@@ -192,13 +200,14 @@ pub fn DialogClose(
   children: Element,
 ) -> Element {
   let root = use_dialog("DialogClose");
-  let class = dialog_close_class(&with_density(density_control_class(use_density()), &class));
+  let class = dialog_close_class(use_density(), &class);
 
   rsx! {
     button {
       r#type: "button",
       class,
       disabled,
+      "data-dialog-close": "",
       onclick: move |_| root.set_open.call(false),
       {children}
     }
@@ -277,9 +286,39 @@ mod tests {
     let actual = dialog_content_class("max-w-xl");
 
     assert!(!actual.contains("max-w-lg"));
-    assert!(actual.contains("-translate-x-1/2 -translate-y-1/2"));
+    assert!(actual.contains("inset-0 m-auto"));
     assert!(actual.contains(DIALOG_MOTION_CLASS));
     assert!(actual.ends_with("max-w-xl"));
+  }
+
+  #[test]
+  fn close_keeps_keyboard_focus_visible_and_accepts_custom_headers() {
+    let close = dialog_close_class(UiDensity::Comfortable, "");
+    for token in [
+      "min-h-8",
+      "min-w-8",
+      "focus-visible:opacity-100",
+      "focus-visible:transition-none",
+      "focus-visible:outline-hidden",
+      "focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]",
+    ] {
+      assert!(close.split_whitespace().any(|class| class == token), "{close}");
+    }
+    let custom =
+      dialog_close_class(UiDensity::Touch, "static min-h-11 min-w-11 focus-visible:ring-inset");
+    assert!(!custom.contains("min-h-8") && !custom.contains("min-w-8"));
+    assert!(custom.ends_with("static min-h-11 min-w-11 focus-visible:ring-inset"));
+  }
+
+  #[test]
+  fn dialog_scrolls_without_repositioning_nested_fixed_layers() {
+    let panel = dialog_content_class("");
+    assert!(panel.contains("max-h-[calc(100dvh-16px)]"));
+    assert!(panel.contains("overflow-auto"));
+    assert!(panel.contains("focus-visible:-outline-offset-4"));
+    assert!(!panel.contains("translate"));
+    let custom = dialog_content_class("max-h-full overflow-hidden");
+    assert!(!custom.contains("100dvh") && !custom.contains("overflow-auto"));
   }
 
   #[test]

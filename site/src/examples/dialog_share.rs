@@ -50,7 +50,7 @@ pub fn DialogShareDemo(#[props(default)] zh: bool) -> Element {
       }
       DialogOverlay {}
       DialogContent { class: "max-w-md",
-        div { class: "flex items-center gap-2",
+        div { class: "flex flex-wrap items-center gap-2",
           DialogTitle { if zh { "分享链接" } else { "Share link" } }
           Badge { variant: BadgeVariant::Secondary, if zh { "公开" } else { "Public" } }
         }
@@ -59,10 +59,10 @@ pub fn DialogShareDemo(#[props(default)] zh: bool) -> Element {
         }
         div { class: "grid gap-2",
           Label { r#for: "dialog-share-url", if zh { "预览链接" } else { "Preview URL" } }
-          div { class: "flex gap-2",
+          div { class: "flex flex-wrap gap-2",
             Input {
               id: "dialog-share-url",
-              class: "min-w-0",
+              class: "min-w-0 flex-[1_1_6rem]",
               value: PREVIEW_URL,
               readonly: true,
             }

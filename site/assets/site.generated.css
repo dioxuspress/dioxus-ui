@@ -394,6 +394,9 @@
   .bottom-\[calc\(1\.5rem\+env\(safe-area-inset-bottom\)\)\] {
     bottom: calc(1.5rem + env(safe-area-inset-bottom));
   }
+  .bottom-auto {
+    bottom: auto;
+  }
   .left-\(--diff-position\) {
     left: var(--diff-position);
   }
@@ -1944,6 +1947,9 @@
   .gap-y-3 {
     row-gap: calc(var(--spacing) * 3);
   }
+  .gap-y-4 {
+    row-gap: calc(var(--spacing) * 4);
+  }
   .gap-y-5 {
     row-gap: calc(var(--spacing) * 5);
   }
@@ -2052,6 +2058,9 @@
   }
   .rounded-\[min\(var\(--radius-md\)\,4px\)\] {
     border-radius: min(var(--radius-md), 4px);
+  }
+  .rounded-\[min\(var\(--radius-sm\)\,2px\)\] {
+    border-radius: min(var(--radius-sm), 2px);
   }
   .rounded-\[min\(var\(--radius-sm\)\,4px\)\] {
     border-radius: min(var(--radius-sm), 4px);
@@ -4497,6 +4506,9 @@
   .focus-visible\:underline:focus-visible {
     text-decoration-line: underline;
   }
+  .focus-visible\:opacity-100:focus-visible {
+    opacity: 100%;
+  }
   .focus-visible\:ring-2:focus-visible {
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
@@ -4662,6 +4674,9 @@
   }
   .has-\[input\:disabled\]\:opacity-50:has(:is(input:disabled)) {
     opacity: 50%;
+  }
+  .has-\[\>\[data-dialog-close\]\]\:grid-cols-\[minmax\(0\,1fr\)_fit-content\(40\%\)\]:has( > [data-dialog-close]) {
+    grid-template-columns: minmax(0,1fr) fit-content(40%);
   }
   .aria-disabled\:cursor-not-allowed[aria-disabled="true"] {
     cursor: not-allowed;
@@ -6801,6 +6816,9 @@
   .\[\&\>\.absolute\]\:max-w-\[60\%\] > .absolute {
     max-width: 60%;
   }
+  .has-\[\>\[data-dialog-close\]\]\:\[\&\>\:not\(\:first-child\,\[data-dialog-close\]\)\]\:col-span-full:has( > [data-dialog-close]) > :not(:first-child, [data-dialog-close]) {
+    grid-column: 1 / -1;
+  }
   .\[\&\>\[aria-selected\=true\]\]\:border-foreground > [aria-selected=true] {
     border-color: var(--foreground);
   }
@@ -6817,6 +6835,9 @@
   }
   .has-\[\>\[data-avatar-fallback\]\]\:\[\&\>\[data-avatar-image\=failed\]\]\:hidden:has( > [data-avatar-fallback]) > [data-avatar-image=failed] {
     display: none;
+  }
+  .\[\&\>\[data-dialog-close\]\]\:\[grid-area\:1\/2\] > [data-dialog-close] {
+    grid-area: 1/2;
   }
   @container (width < 14rem) {
     .\@max-\[14rem\]\:\[\&\>\[role\=alert\]\]\:px-2 > [role=alert] {

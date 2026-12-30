@@ -96,6 +96,18 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
   that was focused before opening, unless focus had already moved to a control
   outside the content.
 
+In the development version, put the title or a wrapping header first in
+`DialogContent`. A direct `DialogClose` shares that row at the inline end
+even when it comes last in the Tab order. Place it inside your own header
+or footer to control its position yourself. Give an icon a name with
+`span { class: "sr-only", "Close" }` and hide the glyph from screen readers.
+The default target is 32 px square or larger, and at least 44 px in Touch.
+
+Tall panels scroll. To pin a search panel near the top, use
+`class: "top-[10dvh] bottom-auto"`. Centering now uses auto margins.
+Remove old translation utilities so a fixed Popover inside can still
+use viewport coordinates.
+
 In the development version the panel and overlay fade in over 200 ms and
 out over 135 ms where the browser supports discrete display transitions.
 Closing sets `hidden` and `inert` immediately. Keep the parts mounted

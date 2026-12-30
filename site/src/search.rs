@@ -61,7 +61,7 @@ pub fn Search() -> Element {
         kbd { class: "hidden font-mono text-xs @[64em]/site:inline", "⌘K" }
       }
       DialogOverlay {}
-      DialogContent { class: "top-[12dvh] w-[calc(100%-2rem)] translate-y-0 gap-0 overflow-hidden p-0",
+      DialogContent { class: "top-[12dvh] w-[calc(100%-2rem)] bottom-auto gap-0 overflow-hidden p-0",
         DialogTitle { class: "sr-only", "{label}" }
         DialogDescription { class: "sr-only",
           if zh { "用方向键选择，回车打开，Esc 关闭。" } else { "Move with arrow keys, open with Enter or close with Escape." }

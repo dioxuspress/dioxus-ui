@@ -251,11 +251,30 @@ fn main() {
     } finally {
       await page.close();
     }
-  } else if (name === "alert-dialog") {
+  } else if (name === "alert-dialog" || name === "dialog") {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     try {
       await page.setContent(`<!doctype html><style>${scoped}</style><main style="--radius: 1rem; --foreground: navy; --ring: white">${html}</main>`);
-      const panel = page.getByRole("alertdialog");
+      const panel = page.getByRole(name === "dialog" ? "dialog" : "alertdialog");
+      if (name === "dialog") {
+        await page.setViewportSize({ width: 320, height: 568 });
+        await page.locator("html").evaluate((el) => el.style.fontSize = "200%");
+        const heading = await panel.getByRole("heading").boundingBox();
+        const close = await panel.getByRole("button").boundingBox();
+        assert.ok(heading.x + heading.width < close.x, "Close must leave the title readable");
+        assert.ok(close.x - heading.x - heading.width <= 16, "Leave room for the title at double text size");
+        assert.ok((await panel.locator("p").boundingBox()).width > heading.width);
+        // A caller can put Close inside its own single-column grid.
+        assert.equal(await panel.evaluate((el) => {
+          const header = document.createElement("header");
+          header.style.display = "grid";
+          header.append(el.querySelector("h2"), el.querySelector("button"));
+          el.prepend(header);
+          return header.lastElementChild.getBoundingClientRect().top >=
+            header.firstElementChild.getBoundingClientRect().bottom;
+        }), true);
+        await page.locator("html").evaluate((el) => el.style.fontSize = "");
+      }
       await panel.press("Shift");
       assert.deepEqual(await panel.evaluate((el) => {
         const style = getComputedStyle(el);
@@ -362,6 +381,17 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("dialog", ["dialog"], `
+    DensityProvider { density: UiDensity::Touch,
+      Dialog { default_open: true,
+        DialogContent {
+          DialogTitle { "A long project name" }
+          DialogDescription { "Edit" }
+          DialogClose { "X" }
+        }
+      }
+    }
+  `);
   await compare("alert-dialog", ["alert-dialog"], `
     DensityProvider { density: UiDensity::Touch,
       AlertDialog { default_open: true,

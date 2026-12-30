@@ -1812,6 +1812,16 @@ and short screens without changing form submission or Escape.
 [RFC 0185](rfcs/0185-dialog-close-focus.md) for Close, the share
 header and keyboard access on short screens.
 
+### Next candidate for M331
+
+On the Sheet page, open Right with Enter and Tab from Done to Close.
+In Chromium 149 forced colors the 9.77 × 24 px target has no outline
+or shadow. All four sides show the same failure. At 320 × 568 in
+Touch with 200% text, the right panel is 240 px wide. Its code sample
+extends beyond the viewport and Close covers part of “Panel position”.
+Check all four placements, the filter form and the existing slide
+transitions with both motion opt-outs.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

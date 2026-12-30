@@ -64,6 +64,13 @@ export async function run(dioxus) {
     if (!scope.isConnected || scope.hidden || scope.contains(event.target)) return;
     dioxus.send("escape");
   };
+  const wrapFocus = (target) => {
+    target.focus();
+    // WebKit can leave a read-only field almost entirely clipped after focus().
+    if (locksScroll && document.activeElement === target && scope.scrollHeight > scope.clientHeight) {
+      target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+  };
   const onKeyDown = (event) => {
     if (event.key !== "Tab" || event.defaultPrevented) return;
     const items = focusables();
@@ -77,10 +84,10 @@ export async function run(dioxus) {
     const active = document.activeElement;
     if (event.shiftKey && (active === first || active === scope)) {
       event.preventDefault();
-      last.focus();
+      wrapFocus(last);
     } else if (!event.shiftKey && active === last) {
       event.preventDefault();
-      first.focus();
+      wrapFocus(first);
     }
   };
   if (listenEscape) document.addEventListener("keydown", onDocumentKeyDown);

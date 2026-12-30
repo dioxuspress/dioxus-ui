@@ -1414,6 +1414,16 @@ frame. Verify that focus returns to the opener unless it was explicitly
 moved outside the panel. Both standalone installation modes repeat the
 early close and check that no scroll lock remains.
 
+Run `npm run verify:example-installs -- --run dialog_form dialog_share dialog_scrollable command_dialog`
+and repeat with `--copy`. In Rename and Share, use 200% text with
+Touch at 320 px. Tab from the field through the action and Close,
+wrap to the field and reverse back to Close. Verify the focus outline,
+header clearance, all nine Touch points and Enter returning focus.
+The site repeats this at 375 px height with WebKit and Chromium.
+`npm run verify:scoped-css` checks the title and full-width description
+with just `dialog`. The runtime check also opens Sharing in Settings
+and requires the entire Popover to fit in the viewport before Escape.
+
 Run `npm run verify:example-installs -- --run alert_dialog_confirm alert_dialog_input`
 and repeat with `--copy`. Both examples use Touch. Tab from Cancel
 to Delete, then back with Shift+Tab. In the transfer dialog at 200%

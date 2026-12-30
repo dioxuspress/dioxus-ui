@@ -33,6 +33,12 @@ for commit messages.
 
 ### Fixed
 
+- Dialog keeps Close clear of the title and shows keyboard focus in
+  forced colors. Tall panels scroll and nested Popovers use viewport
+  coordinates. For a custom top position use `top-[10dvh] bottom-auto`
+  in place of the old translate override. When Tab wraps inside a
+  scrolling modal the focused control stays in view. Refresh `dialog.rs`
+  and `modal_focus.rs` in source copies and rebuild Tailwind.
 - Alert Dialog keeps the focused action visible in forced colors and
   scrolls tall content within the viewport. Both footer buttons honor
   Touch density. Refresh `alert_dialog.rs`, include the `density` module

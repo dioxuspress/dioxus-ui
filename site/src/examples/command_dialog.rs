@@ -71,7 +71,7 @@ pub fn CommandDialogDemo(#[props(default)] zh: bool) -> Element {
         } else if zh { "选择一条安装命令即可复制。" } else { "Choose an install command to copy." }
       }
       DialogOverlay {}
-      DialogContent { class: "top-[10dvh] w-[calc(100%-2rem)] translate-y-0 gap-0 overflow-hidden p-0",
+      DialogContent { class: "top-[10dvh] w-[calc(100%-2rem)] bottom-auto gap-0 overflow-hidden p-0",
         DialogTitle { class: "sr-only", if zh { "复制安装命令" } else { "Copy an install command" } }
         DialogDescription { class: "sr-only",
           if zh { "用方向键移动，回车复制，Esc 关闭。" } else { "Use the arrow keys to move, Enter to copy and Escape to close." }

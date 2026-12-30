@@ -252,6 +252,63 @@ export async function checkForcedListbox(trigger, selected, highlighted) {
   await page.emulateMedia({ forcedColors: "none" });
 }
 
+// WebKit can scroll just the caret into view. Check all four edges
+// without letting a programmatic scroll hide a broken Tab path.
+async function expectModalFocus(control) {
+  await expect(control).toBeFocused();
+  await expect.poll(() => control.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const bounds = el.closest("[aria-modal=true]").getBoundingClientRect();
+    return bounds.top >= 0 && bounds.bottom <= innerHeight &&
+      box.top >= bounds.top + 4 && box.bottom <= bounds.bottom - 4 &&
+      box.left >= bounds.left + 4 && box.right <= bounds.right - 4;
+  })).toBe(true);
+}
+
+// Both Rename and Share put an input before their action and Close last.
+export async function checkDialogCloseFocus(root) {
+  const page = root.page();
+  const engine = page.context().browser().browserType().name();
+  const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
+  const trigger = root.locator("button[aria-expanded]");
+  const panel = root.getByRole("dialog");
+  const field = panel.getByRole("textbox");
+  const close = panel.getByRole("button", { name: /^(Close|关闭)$/ });
+  const size = await page.evaluate(() => document.documentElement.style.fontSize);
+  if (engine === "chromium") await page.emulateMedia({ forcedColors: "active" });
+  try {
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await trigger.press("Enter");
+    await expectModalFocus(field);
+    await page.keyboard.press(tab);
+    await expectModalFocus(panel.getByRole("button").first());
+    await page.keyboard.press(tab);
+    await expectModalFocus(close);
+    await expect(close).toHaveCSS("opacity", "1");
+    if (engine === "chromium") {
+      await expect(close).toHaveCSS("outline-style", "solid");
+      await expect(close).toHaveCSS("outline-width", "2px");
+    }
+    expect((await close.evaluate(hitGrid, false)).misses).toEqual([]);
+    expect(await close.evaluate((button) => {
+      const dialog = button.closest("[role=dialog]");
+      const header = dialog.firstElementChild.getBoundingClientRect();
+      const box = button.getBoundingClientRect();
+      return dialog.scrollWidth <= dialog.clientWidth &&
+        (getComputedStyle(dialog).direction === "rtl" ? box.right < header.left : header.right < box.left);
+    })).toBe(true);
+    await page.keyboard.press(tab);
+    await expectModalFocus(field);
+    await page.keyboard.press("Shift+" + tab);
+    await expectModalFocus(close);
+    await page.keyboard.press("Enter");
+    await expect(trigger).toBeFocused();
+  } finally {
+    await page.evaluate((value) => { document.documentElement.style.fontSize = value; }, size);
+    if (engine === "chromium") await page.emulateMedia({ forcedColors: "none" });
+  }
+}
+
 export async function checkAlertDialogFocus(root, transfer) {
   const page = root.page();
   const engine = page.context().browser().browserType().name();
@@ -261,36 +318,24 @@ export async function checkAlertDialogFocus(root, transfer) {
   const cancel = panel.getByRole("button", { name: /^(Cancel|取消)$/ });
   const action = panel.getByRole("button").last();
   const field = panel.getByRole("textbox");
-  // WebKit can scroll just the caret into view. Check all four edges
-  // without letting a programmatic scroll hide a broken Tab path.
-  const checkFocus = async (control) => {
-    await expect(control).toBeFocused();
-    await expect.poll(() => control.evaluate((el) => {
-      const box = el.getBoundingClientRect();
-      const bounds = el.closest("[role=alertdialog]").getBoundingClientRect();
-      return bounds.top >= 0 && bounds.bottom <= innerHeight &&
-        box.top >= bounds.top + 4 && box.bottom <= bounds.bottom - 4 &&
-        box.left >= bounds.left + 4 && box.right <= bounds.right - 4;
-    })).toBe(true);
-  };
   const size = await page.evaluate(() => document.documentElement.style.fontSize);
   if (engine === "chromium") await page.emulateMedia({ forcedColors: "active" });
   try {
     if (transfer) await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
     await trigger.press("Enter");
     if (transfer) {
-      await checkFocus(field);
+      await expectModalFocus(field);
       await expect(action).toBeDisabled();
       await page.keyboard.press("Shift+" + tab);
-      await checkFocus(cancel);
+      await expectModalFocus(cancel);
       await page.keyboard.press(tab);
-      await checkFocus(field);
+      await expectModalFocus(field);
       await field.fill(" acme-prod ");
       await expect(action).toBeEnabled();
       await page.keyboard.press(tab);
     }
     for (const button of [cancel, action]) {
-      await checkFocus(button);
+      await expectModalFocus(button);
       if (engine === "chromium") {
         await expect(button).toHaveCSS("outline-style", "solid");
         await expect(button).toHaveCSS("outline-width", "2px");
@@ -300,7 +345,7 @@ export async function checkAlertDialogFocus(root, transfer) {
       expect((await button.evaluate(hitGrid, false)).misses).toEqual([]);
       await page.keyboard.press(button === cancel || transfer ? tab : "Shift+" + tab);
     }
-    await checkFocus(transfer ? field : cancel);
+    await expectModalFocus(transfer ? field : cancel);
     if (transfer) await field.fill("");
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();

@@ -78,7 +78,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = slug === "sidebar" || slug === "hero" || narrowActions.includes(module) || [
-            "alert_actions", "attachment_states", "badge_composition", "chart_bar", "dialog_form", "footer_newsletter", "indicator_counts", "skeleton_card", "stat_actions",
+            "alert_actions", "attachment_states", "badge_composition", "chart_bar", "dialog_form", "dialog_share", "footer_newsletter", "indicator_counts", "skeleton_card", "stat_actions",
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
             "accordion", "alert-dialog", "button", "button-group", "calendar", "card", "carousel", "checkbox", "code-tabs", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
@@ -196,7 +196,7 @@ async function checkTransitions(page, controls, module) {
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
-    checkColorPickerFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkNumberInputFocus, emptyOverflow,
+    checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkNumberInputFocus, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -227,6 +227,10 @@ async function runApp(cwd, module, features, recipe) {
     const csp = await watchCspViolations(page);
     const statusExample = ["status_presence", "status_sizes", "spinner_sizes", "loading_variants"].includes(module);
     await page.goto(server.url);
+    if (module === "dialog_form" || module === "dialog_share") {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await checkDialogCloseFocus(page.locator("#main"));
+    }
     if (module === "chat") {
       await checkChatComposer(page.locator("#main"));
     } else if (Object.hasOwn(screens, module)) {

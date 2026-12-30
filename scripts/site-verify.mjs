@@ -20,6 +20,7 @@ import {
   checkChatComposer,
   checkCodeTabsExample,
   checkColorPickerFocus,
+  checkDialogCloseFocus,
   checkDiffExample,
   checkDirectionExample,
   checkDocumentPicker,
@@ -6367,6 +6368,16 @@ async function checkAlertLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkDialogHeaders(page) {
+  await page.setViewportSize({ width: 320, height: 375 });
+  const article = await visit(page, "/components/dialog?lang=zh");
+  for (const module of ["dialog_form", "dialog_share"]) {
+    const card = article.locator(`[data-example-module="${module}"]`);
+    await card.locator("[data-site-density-controls] button").last().click();
+    await checkDialogCloseFocus(card.locator("[data-site-example-preview]"));
+  }
+}
+
 async function checkDialogLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/dialog?lang=zh");
@@ -7252,6 +7263,7 @@ async function run() {
           await checkColorEdits(await safari.newPage({ hasTouch: true }));
           await checkCartEdits(await safari.newPage({ hasTouch: true }));
           await checkAlertLanguage(await safari.newPage({ hasTouch: true }));
+          await checkDialogHeaders(await safari.newPage({ hasTouch: true }));
           await checkSwitchLanguage(await safari.newPage({ hasTouch: true }));
         } finally {
           await safari.close();
@@ -7261,6 +7273,7 @@ async function run() {
       const navigation = await context.newPage();
       const navErrors = await watchSite(navigation);
       await checkThemePreview(navigation);
+      await checkDialogHeaders(navigation);
       await checkDialogLanguage(navigation);
       await checkAlertLanguage(navigation);
       await checkPanelLanguage(navigation);

@@ -3086,6 +3086,7 @@ async function runBrowserAssertions() {
     await settings.getByRole("button", { name: "Sharing", exact: true }).click();
     await expect(sharing).toBeVisible();
     await expectAnchoredReady(layers);
+    await expect(sharing).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     await expect(sharing).toBeHidden();
     await page.waitForTimeout(300);
