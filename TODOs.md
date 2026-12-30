@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M312).
-- Next: No active tasks remain in M312. See the
-  [M313 candidate](docs/roadmap.md#next-candidate-for-m313).
+- Active plan: 0 of 2 tasks complete (M313).
+- Next: M313.1.
+- Previous plan: 2 of 2 tasks complete (M312).
 - Previous plan: 3 of 3 tasks complete (M311).
 - Previous plan: 3 of 3 tasks complete (M310).
 - Previous plan: 2 of 2 tasks complete (M309).
@@ -99,6 +99,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M313 Link contrast and destinations
+
+Follow [RFC 0168](docs/rfcs/0168-link-contrast.md) from
+`a4a168e3` and the [completion criteria](#completion-criteria).
+
+- TODO M313.1 Keep Link readable across themes and keyboard states.
+  - Check all variants, underline modes, overrides, wrapping and CLI parity.
+- TODO M313.2 Give the example bilingual names and usable destinations.
+  - Verify language changes, URLs, navigation, focus, presets and both installs.
 
 ### M312 Message Scroller jump
 

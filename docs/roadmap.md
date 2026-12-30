@@ -1508,6 +1508,10 @@ Check how to retain variant cues, underlines and hover states.
 In Chrome forced colors the focused link has no visible outline
 or shadow. Switching to Chinese leaves all five labels in English.
 
+[M313](../TODOs.md#m313-link-contrast-and-destinations) follows
+[RFC 0168](rfcs/0168-link-contrast.md) for theme contrast,
+keyboard focus and bilingual link destinations.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

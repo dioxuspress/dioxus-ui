@@ -593,6 +593,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0165: Diff divider and captions](docs/rfcs/0165-diff-divider-and-captions.md)
 - [RFC 0166: Code Tabs visibility](docs/rfcs/0166-code-tabs-visibility.md)
 - [RFC 0167: Message Scroller jump](docs/rfcs/0167-message-scroller-jump.md)
+- [RFC 0168: Link contrast and destinations](docs/rfcs/0168-link-contrast.md)
 
 ## Verification Shortcuts
 

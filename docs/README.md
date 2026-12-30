@@ -206,7 +206,8 @@ Read in this order:
 199. [RFC 0165: Diff divider and captions](rfcs/0165-diff-divider-and-captions.md)
 200. [RFC 0166: Code Tabs visibility](rfcs/0166-code-tabs-visibility.md)
 201. [RFC 0167: Message Scroller jump](rfcs/0167-message-scroller-jump.md)
-200. [TODO Plan](../TODOs.md)
+202. [RFC 0168: Link contrast and destinations](rfcs/0168-link-contrast.md)
+203. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
