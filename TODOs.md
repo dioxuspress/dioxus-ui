@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 3 of 3 tasks complete (M310).
-- Next: No active tasks remain in M310. See the
-  [M311 candidate](docs/roadmap.md#next-candidate-for-m311).
+- Active plan: 0 of 2 tasks complete (M311).
+- Next: M311.1.
+- Previous plan: 3 of 3 tasks complete (M310).
 - Previous plan: 2 of 2 tasks complete (M309).
 - Previous plan: 2 of 2 tasks complete (M308).
 - Previous plan: 2 of 2 tasks complete (M307).
@@ -97,6 +97,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M311 Code Tabs visibility
+
+Follow [RFC 0166](docs/rfcs/0166-code-tabs-visibility.md) from
+`921e54f4` and the [completion criteria](#completion-criteria).
+
+- TODO M311.1 Keep Code Tabs labels, selection and keyboard focus visible.
+  - Check wrapping, long labels, forced colors, code scrolling and CLI parity.
+- TODO M311.2 Translate the comparison and verify the guide examples.
+  - Check language changes, Touch, both directions, scoped CSS and both installs.
 
 ### M310 Diff divider and captions
 

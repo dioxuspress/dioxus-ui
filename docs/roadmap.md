@@ -1462,6 +1462,10 @@ Switching to Chinese keeps the list name and sample text in English.
 Check the initial selection, focus and bilingual example while
 retaining horizontal scrolling for long code lines.
 
+[M311](../TODOs.md#m311-code-tabs-visibility) follows
+[RFC 0166](rfcs/0166-code-tabs-visibility.md). Check the shared
+component and CLI template first, then the bilingual comparison.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
