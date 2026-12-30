@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M328).
-- Next: No active tasks remain in M328. See the
-  [M329 candidate](docs/roadmap.md#next-candidate-for-m329).
+- Active plan: 0 of 1 task complete (M329).
+- Next: M329.1.
+- Previous plan: 1 of 1 task complete (M328).
 - Previous plan: 1 of 1 task complete (M327).
 - Previous plan: 1 of 1 task complete (M326).
 - Previous plan: 1 of 1 task complete (M325).
@@ -115,6 +115,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M329 Alert Dialog focus
+
+Follow [RFC 0184](docs/rfcs/0184-alert-dialog-focus.md) from
+`fe86f3a7` and the [completion criteria](#completion-criteria).
+
+- TODO M329.1 Keep both Alert Dialog actions visible and reachable with the keyboard and Touch.
+  - Verify safe focus, disabled transfer, scrolling, return focus, scoped CSS and both installs.
 
 ### M328 Color Picker focus
 

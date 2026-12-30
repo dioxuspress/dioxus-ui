@@ -1794,6 +1794,10 @@ to keyboard focus disappears. Check both actions, the disabled
 transfer action and focus return without changing the safe
 initial focus or the confirmation rules.
 
+[M329](../TODOs.md#m329-alert-dialog-focus) follows
+[RFC 0184](rfcs/0184-alert-dialog-focus.md) for visible keyboard
+focus, Touch targets and scrolling at large text sizes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
