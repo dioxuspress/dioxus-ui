@@ -1133,8 +1133,14 @@ async function runBrowserAssertions() {
     await expect(tabs).toHaveAttribute("data-value", "team");
     await expect(tab("Team")).toHaveAttribute("tabindex", "0");
     await expect(tab("Account")).toHaveAttribute("tabindex", "-1");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(tab("Team")).toHaveCSS("outline-style", "solid");
+    await expect(tab("Account")).toHaveCSS("text-decoration-line", "none");
     await page.keyboard.press("Tab");
     await expect(tabPanel("Team")).toBeFocused();
+    await expect(tabPanel("Team")).toHaveCSS("outline-style", "solid");
+    await expect(tab("Team")).toHaveCSS("text-decoration-line", "underline");
+    await page.emulateMedia({ forcedColors: null });
     await tab("Billing").click();
     await expect(tabs).toHaveAttribute("data-value", "billing");
     await expect(tab("Billing")).toHaveAttribute("tabindex", "0");

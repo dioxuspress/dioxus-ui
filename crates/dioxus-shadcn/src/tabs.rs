@@ -10,8 +10,8 @@ use crate::roving_group::{group_part_id, use_roving_group};
 
 const TABS_BASE_CLASS: &str = "data-[orientation=vertical]:flex data-[orientation=vertical]:gap-4";
 const TABS_LIST_BASE_CLASS: &str = "inline-flex max-w-full flex-wrap items-center text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:flex-nowrap data-[orientation=vertical]:items-stretch";
-const TABS_TRIGGER_BASE_CLASS: &str = "inline-flex max-w-full items-center justify-center whitespace-normal wrap-anywhere text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const TABS_CONTENT_BASE_CLASS: &str = "mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[orientation=vertical]:mt-0";
+const TABS_TRIGGER_BASE_CLASS: &str = "inline-flex max-w-full items-center justify-center whitespace-normal wrap-anywhere text-sm font-medium transition-colors forced-colors:aria-selected:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TABS_CONTENT_BASE_CLASS: &str = "mt-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[orientation=vertical]:mt-0";
 
 /// Visual presentation style shared across [`TabsList`] and [`TabsTrigger`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -313,12 +313,8 @@ mod tests {
     assert!(html.contains(r#"aria-labelledby="dxui-tabs-0-trigger-account""#));
     assert_eq!(html.matches(r#"aria-selected="true""#).count(), 1);
     assert!(html.contains(r#"aria-selected="true" aria-controls="dxui-tabs-0-content-account""#));
-    assert_eq!(html.matches("hidden").count(), 1);
-    assert!(
-      html.contains(r#"hidden data-orientation="horizontal" data-value="password""#)
-        || html.contains(r#"hidden=true"#)
-        || html.contains("hidden")
-    );
+    assert_eq!(html.matches(" hidden").count(), 1, "{html}");
+    assert_eq!(html.matches("focus-visible:outline-hidden").count(), 4, "{html}");
   }
 
   #[test]
@@ -368,6 +364,23 @@ mod tests {
     assert!(actual.contains(TABS_TRIGGER_BASE_CLASS));
     assert!(actual.contains("bg-background text-foreground shadow-sm"));
     assert!(actual.ends_with("min-w-24"));
+  }
+
+  #[test]
+  fn tabs_preserve_focus_and_selection_in_forced_colors() {
+    for variant in [TabsVariant::Default, TabsVariant::Underline, TabsVariant::Bordered] {
+      for active in [false, true] {
+        let trigger = tabs_trigger_variant_class(variant, active, "");
+        assert!(trigger.contains("focus-visible:outline-hidden"), "{trigger}");
+        assert!(trigger.contains("forced-colors:aria-selected:underline"), "{trigger}");
+      }
+    }
+    // Keep the test override out of the scoped Tailwind scan.
+    let ring = concat!("focus-visible:ring-", "4");
+    for custom in [tabs_trigger_class(true, ring), tabs_content_class(ring)] {
+      assert!(!custom.contains("focus-visible:ring-2"), "{custom}");
+      assert!(custom.contains(ring), "{custom}");
+    }
   }
 
   #[test]

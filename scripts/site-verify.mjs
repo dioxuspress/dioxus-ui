@@ -18,6 +18,7 @@ import {
   checkChatComposer,
   checkCodeTabsExample,
   checkDiffExample,
+  checkDirectionExample,
   checkDocumentPicker,
   checkDropzone,
   checkEarlyDialogClose,
@@ -6479,6 +6480,26 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkDirectionLanguage(page) {
+  const article = await visit(page, "/components/direction?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await expect(root.getByRole("button", { pressed: true })).toHaveText("Right to left");
+  await checkDirectionExample(root, "en");
+  await root.getByRole("button", { name: "Left to right" }).press("Enter");
+  await root.evaluate((el) => { el.dir = "rtl"; });
+  await page.locator("[data-site-lang-toggle]").press("Enter");
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  try {
+    await expect(root.getByRole("button", { pressed: true })).toHaveText("从左到右");
+    await expect(root.getByRole("tabpanel")).toContainText("集市");
+    await checkDirectionExample(root, "zh");
+  } finally {
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.setViewportSize(viewport);
+  }
+}
+
 async function checkStackLanguage(page) {
   const article = await visit(page, "/components/stack?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -7148,6 +7169,7 @@ async function run() {
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
       await checkFilterLanguage(navigation);
+      await checkDirectionLanguage(navigation);
       await checkStackLanguage(navigation);
       await checkHoverGalleryLanguage(navigation);
       await checkLinkLanguage(navigation);

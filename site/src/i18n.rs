@@ -541,7 +541,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Media, side, and overlay" => "图文、侧栏与遮罩叠加",
     "Slides" => "轮播切换",
     "Show more" => "展开更多",
-    "Right to left" => "从右到左（RTL）",
+    "Arrow keys and reading direction" => "方向键与阅读方向",
     "People" => "成员列表项",
     "Two panels" => "双栏拖拽分屏",
     "Tags" => "滚动标签列表",

@@ -4336,6 +4336,9 @@
     .forced-colors\:focus-visible\:outline-\[Highlight\]:focus-visible {
       outline-color: Highlight;
     }
+    .forced-colors\:aria-selected\:underline[aria-selected="true"] {
+      text-decoration-line: underline;
+    }
   }
   .\[\&_svg\]\:size-5 svg {
     width: calc(var(--spacing) * 5);

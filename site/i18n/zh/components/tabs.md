@@ -71,6 +71,10 @@ Web 渲染器的交互验证由 `npm run verify:runtime-interactions` 覆盖。
 
 ## 无障碍说明
 
+在强制颜色模式下，系统轮廓线标出键盘焦点。焦点移入面板后，选中项仍有下划线。
+使用 0.11.0 时，给触发器和面板都加上 `focus-visible:outline-solid focus-visible:outline-2`，
+再给触发器加上 `forced-colors:aria-selected:underline`。当前源码已内置强制颜色样式。
+
 列表使用 `role="tablist"` 并设置与 `orientation` 一致的 `aria-orientation`，触发器使用带有 `aria-selected` 的 `role="tab"`，内容面板使用 `role="tabpanel"`。激活模式与方向语义遵循 [RFC 0026](../../../../docs/rfcs/0026-tabs-manual-activation-and-vertical-orientation.md)。
 
 `TabsList` 支持属性透传，请通过 `aria-label` 或 `aria-labelledby` 为标签列表提供可访问名称（参见 [RFC 0040](../../../../docs/rfcs/0040-composite-widget-names.md)）。

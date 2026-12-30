@@ -1578,6 +1578,25 @@ prop, Aspect Ratio, currently shows only `16:9` and `1:1`.
 [RFC 0171](rfcs/0171-direction-example.md) for a standalone guide
 and a bilingual keyboard example using Direction and Tabs.
 
+### M316 results
+
+Both [Direction guides](components/direction.md) need only
+`direction`. The bilingual itinerary adds `tabs` to let readers
+test horizontal navigation. Tabs retains a visible focus outline
+and a separate selection underline in forced colors. Bilingual
+entry points now cover 181 of 182 examples.
+
+### Next candidate for M317
+
+Open `/components/aspect-ratio` at 320 px with double text.
+Chrome 159 and WebKit 26.5 correctly size the slots to 206 by
+115.875 px and 206 by 206 px. Their only content is the ratio.
+Neither guide shows how to fit media. Try the same image in both
+slots with a caption outside each crop. Check the subject stays
+visible, captions reflow and the copied example needs only
+`aspect-ratio`. Confirm invalid inputs fall back to 16:9 before
+considering a change to the component.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

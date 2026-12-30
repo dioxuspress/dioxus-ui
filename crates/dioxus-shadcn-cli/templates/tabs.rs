@@ -8,8 +8,8 @@ use dioxus::prelude::*;
 
 const TABS_BASE_CLASS: &str = "data-[orientation=vertical]:flex data-[orientation=vertical]:gap-4";
 const TABS_LIST_BASE_CLASS: &str = "inline-flex max-w-full flex-wrap items-center text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:flex-nowrap data-[orientation=vertical]:items-stretch";
-const TABS_TRIGGER_BASE_CLASS: &str = "inline-flex max-w-full items-center justify-center whitespace-normal wrap-anywhere text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const TABS_CONTENT_BASE_CLASS: &str = "mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[orientation=vertical]:mt-0";
+const TABS_TRIGGER_BASE_CLASS: &str = "inline-flex max-w-full items-center justify-center whitespace-normal wrap-anywhere text-sm font-medium transition-colors forced-colors:aria-selected:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TABS_CONTENT_BASE_CLASS: &str = "mt-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[orientation=vertical]:mt-0";
 
 /// Visual presentation style shared across [`TabsList`] and [`TabsTrigger`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

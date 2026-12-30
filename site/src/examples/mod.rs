@@ -199,7 +199,7 @@ examples! {
   carousel_basic => CarouselBasicDemo(zh), "carousel", "Slides";
   carousel_vertical => CarouselVerticalDemo(zh), "carousel", "Vertical looping slides";
   collapsible_basic => CollapsibleBasicDemo(zh), "collapsible", "Show more";
-  direction_rtl => DirectionRtlDemo, "direction", "Right to left", ["toggle"];
+  direction_rtl => DirectionRtlDemo(zh), "direction", "Arrow keys and reading direction", ["tabs"];
   item_list => ItemListDemo(zh), "item", "People", ["button"];
   resizable_panels => ResizablePanelsDemo(zh), "resizable", "Two panels";
   scroll_area_tags => ScrollAreaTagsDemo(zh), "scroll-area", "Tags";

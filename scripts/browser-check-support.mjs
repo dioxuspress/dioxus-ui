@@ -402,6 +402,57 @@ export async function checkDiffLimits(slider) {
   }
 }
 
+export async function checkDirectionExample(root, lang) {
+  const zh = lang === "zh";
+  const buttons = root.getByRole("button");
+  const list = root.getByRole("tablist");
+  const tabs = list.getByRole("tab");
+  const panel = root.getByRole("tabpanel");
+  const stops = zh ? ["港口", "集市", "灯塔"] : ["Harbor", "Market", "Beacon"];
+  await expect(list).toHaveAccessibleName(zh ? "行程站点" : "Itinerary stops");
+  await expect(buttons).toHaveText(zh ? ["从左到右", "从右到左"] : ["Left to right", "Right to left"]);
+  await expect(tabs).toHaveText(["1", "2", "3"]);
+  for (const item of await root.locator("button").all()) {
+    expect((await item.evaluate(hitGrid)).misses).toEqual([]);
+  }
+  for (const rtl of [true, false, true]) {
+    const button = buttons.nth(rtl ? 1 : 0);
+    const selected = list.getByRole("tab", { selected: true });
+    const current = await selected.innerText();
+    await button.press(rtl ? "Enter" : "Space");
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(root.getByRole("button", { pressed: true })).toHaveCount(1);
+    await expect(selected).toHaveText(current);
+    await expect(list).toHaveCSS("direction", rtl ? "rtl" : "ltr");
+    await expect(root.locator("kbd")).toHaveText(rtl ? "←" : "→");
+    const [first, middle, last] = await tabs.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().x));
+    expect(rtl ? first > middle && middle > last : first < middle && middle < last).toBe(true);
+    await selected.focus();
+    const next = rtl ? "ArrowLeft" : "ArrowRight";
+    const prev = rtl ? "ArrowRight" : "ArrowLeft";
+    for (const [key, i] of [["Home", 0], [next, 1], [prev, 0], [prev, 2], [next, 0], ["End", 2], [prev, 1]]) {
+      await root.page().keyboard.press(key);
+      await expect(tabs.nth(i)).toBeFocused();
+      await expect(selected).toHaveText(String(i + 1));
+      await expect(panel).toContainText(stops[i]);
+      await expect(panel).toHaveAttribute("id", await selected.getAttribute("aria-controls"));
+    }
+  }
+  const page = root.page();
+  if (page.context().browser()?.browserType().name() === "chromium") {
+    try {
+      await page.emulateMedia({ forcedColors: "active" });
+      await expect(tabs.nth(1)).toHaveCSS("outline-style", "solid");
+      await page.keyboard.press("Tab");
+      await expect(panel).toBeFocused();
+      await expect(panel).toHaveCSS("outline-style", "solid");
+      await expect(tabs.nth(1)).toHaveCSS("text-decoration-line", "underline");
+    } finally {
+      await page.emulateMedia({ forcedColors: null });
+    }
+  }
+}
+
 export async function checkStackExample(root, lang) {
   const zh = lang === "zh";
   const buttons = root.getByRole("button");

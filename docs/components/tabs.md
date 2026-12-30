@@ -110,6 +110,12 @@ The Web renderer is covered by `npm run verify:runtime-interactions`.
 
 ## Accessibility Notes
 
+In forced colors, a system outline marks keyboard focus on a trigger
+or panel. An underline marks the selected tab even when focus moves
+into its panel. For 0.11.0, add `focus-visible:outline-solid focus-visible:outline-2`
+to each trigger and panel, and `forced-colors:aria-selected:underline`
+to each trigger. The current source includes forced-color styles.
+
 The list uses `role="tablist"` with `aria-orientation` matching
 `orientation`, triggers use `role="tab"` with `aria-selected`, and panels use
 `role="tabpanel"`.
