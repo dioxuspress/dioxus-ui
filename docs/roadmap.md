@@ -1214,6 +1214,10 @@ also need a narrow text check. At 320 px and double text, the
 first Marker gives 110 px to a 334 px sentence. The New badge on
 Indicator extends 9 px beyond the preview.
 
+[M300](../TODOs.md#m300-marker-and-indicator-reflow) follows
+[RFC 0155](rfcs/0155-marker-indicator-reflow.md) for bilingual
+examples, readable messages and an interactive unread count.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

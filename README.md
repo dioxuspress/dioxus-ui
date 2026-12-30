@@ -580,6 +580,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0152: Hero and Dock preview reflow](docs/rfcs/0152-hero-dock-preview-reflow.md)
 - [RFC 0153: Attachment preview reflow and focus](docs/rfcs/0153-attachment-preview-reflow.md)
 - [RFC 0154: Chat attachment focus](docs/rfcs/0154-chat-attachment-focus.md)
+- [RFC 0155: Marker and Indicator reflow](docs/rfcs/0155-marker-indicator-reflow.md)
 
 ## Verification Shortcuts
 

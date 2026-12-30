@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M299).
-- Next: No active tasks remain in M299. See the
-  [M300 candidate](docs/roadmap.md#next-candidate-for-m300).
+- Active plan: 0 of 2 tasks complete (M300).
+- Next: M300.1
+- Previous plan: 2 of 2 tasks complete (M299).
 - Previous plan: 3 of 3 tasks complete (M298).
 - Previous plan: 2 of 2 tasks complete (M297).
 - Previous plan: 3 of 3 tasks complete (M296).
@@ -86,6 +86,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M300 Marker and Indicator reflow
+
+Follow [RFC 0155](docs/rfcs/0155-marker-indicator-reflow.md) from
+`76922349` and the [completion criteria](#completion-criteria).
+
+- TODO M300.1 Keep Marker sentences readable in narrow columns.
+  - Check both languages, icons, separator and text bounds in both installation modes.
+- TODO M300.2 Keep Indicator items visible and make the unread count interactive.
+  - Check corner alignment, both directions, localized state, keyboard and touch on Pages and in both installs.
 
 ### M299 Chat attachment focus
 
