@@ -3884,9 +3884,17 @@
     content: var(--tw-content);
     height: calc(var(--spacing) * 1.5);
   }
+  .before\:h-7::before {
+    content: var(--tw-content);
+    height: calc(var(--spacing) * 7);
+  }
   .before\:h-px::before {
     content: var(--tw-content);
     height: 1px;
+  }
+  .before\:w-\[4px\]::before {
+    content: var(--tw-content);
+    width: 4px;
   }
   .before\:w-full::before {
     content: var(--tw-content);
@@ -3920,6 +3928,10 @@
   .before\:bg-current::before {
     content: var(--tw-content);
     background-color: currentcolor;
+  }
+  .before\:bg-muted-foreground::before {
+    content: var(--tw-content);
+    background-color: var(--muted-foreground);
   }
   .before\:bg-primary::before {
     content: var(--tw-content);
@@ -5495,6 +5507,11 @@
       display: none;
     }
   }
+  @container (width < 3rem) {
+    .\@max-\[3rem\]\:\[writing-mode\:vertical-rl\] {
+      writing-mode: vertical-rl;
+    }
+  }
   @container (width >= 5em) {
     @container (width < 10em) {
       .\@\[5em\]\:\@max-\[10em\]\:hidden {
@@ -6045,11 +6062,18 @@
     .forced-colors\:\[background\:CanvasText\] {
       background: CanvasText;
     }
+    .forced-colors\:before\:hidden::before {
+      content: var(--tw-content);
+      display: none;
+    }
     @media (hover: hover) {
       .forced-colors\:not-disabled\:not-focus-visible\:hover\:outline-1:not(:disabled):not(:focus-visible):hover {
         outline-style: var(--tw-outline-style);
         outline-width: 1px;
       }
+    }
+    .forced-colors\:focus-visible\:\[outline\:2px_solid_Highlight\]:focus-visible {
+      outline: 2px solid Highlight;
     }
     .forced-colors\:aria-pressed\:underline[aria-pressed="true"] {
       text-decoration-line: underline;

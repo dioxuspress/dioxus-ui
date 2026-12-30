@@ -26,6 +26,7 @@ import {
   checkMarker,
   checkNarrowAction,
   checkPhoneDock,
+  checkResizableExample,
   checkSidebar,
   checkSliderExample,
   checkStatusExample,
@@ -6472,6 +6473,23 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkResizableLanguage(page) {
+  const article = await visit(page, "/components/resizable?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await article.locator("[data-site-density-controls] button").last().click();
+  await page.setViewportSize({ width: 320, height: 560 });
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").press("Enter");
+    await expect(root.getByRole("separator")).toHaveAttribute("aria-valuenow", lang === "zh" ? "70" : "35");
+    for (const size of ["200%", "100%"]) {
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      await checkResizableExample(root, lang);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkFilterLanguage(page) {
   const article = await visit(page, "/components/filter?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -7001,6 +7019,7 @@ async function run() {
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
       await checkFilterLanguage(navigation);
+      await checkResizableLanguage(navigation);
       await checkSliderExamples(navigation);
       await checkStatusExamples(navigation);
       await checkToastExamples(navigation);

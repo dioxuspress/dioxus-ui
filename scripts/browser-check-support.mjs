@@ -357,6 +357,42 @@ async function checkExampleMotion(root, names) {
   }
 }
 
+export async function checkResizableExample(root, lang) {
+  const zh = lang === "zh";
+  const handle = root.getByRole("separator");
+  const panels = root.locator("[data-collapsed]");
+  await expect(panels).toHaveText(zh ? ["文件", "编辑器"] : ["Files", "Editor"]);
+  await expect(handle).toHaveAccessibleName(zh ? "调整文件面板宽度" : "Resize the files panel");
+  await expect(handle).toHaveAttribute("aria-controls", await panels.first().getAttribute("id"));
+  for (const [key, value] of [["Home", "20"], ["End", "80"], ["ArrowLeft", "70"]]) {
+    await handle.press(key);
+    await expect(handle).toHaveAttribute("aria-valuenow", value);
+    await expect(handle).toHaveAttribute("aria-valuetext", value + "%");
+    await expect(handle).toBeFocused();
+    // The hit strip extends past the line. Measure text inside each panel.
+    const clipped = await panels.evaluateAll((panels) => panels.filter((panel) => {
+      const box = panel.getBoundingClientRect();
+      const range = new Range();
+      range.selectNodeContents(panel.firstElementChild);
+      const text = range.getBoundingClientRect();
+      return text.left < box.left - 1 || text.right > box.right + 1 ||
+        text.top < box.top - 1 || text.bottom > box.bottom + 1;
+    }).map((panel) => panel.textContent));
+    expect(clipped, key).toEqual([]);
+  }
+  await expect(root.locator(":scope > [lang]")).toHaveAttribute("lang", lang);
+  expect(await handle.evaluate((el) => getComputedStyle(el, "::after").width)).toBe("44px");
+  const page = root.page();
+  if (page.context().browser()?.browserType().name() === "chromium") {
+    try {
+      await page.emulateMedia({ forcedColors: "active" });
+      await expect(handle).toHaveCSS("outline-style", "solid");
+    } finally {
+      await page.emulateMedia({ forcedColors: null });
+    }
+  }
+}
+
 export async function checkFilterExample(root, lang) {
   const zh = lang === "zh";
   const group = root.getByRole("radiogroup");

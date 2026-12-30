@@ -1423,6 +1423,23 @@ installation modes. Keep the existing RTL key decision separate.
 the vertical group's offset touch strip and keyboard focus, then
 check the bilingual example at both limits.
 
+### M309 results
+
+Resizable keeps the Touch strip centered and shows keyboard focus in
+forced colors. The [example](rfcs/0164-resizable-handles-and-labels.md#panel-labels)
+fits both labels at each limit and keeps the split across language
+changes. Of 182 live examples, 174 now have bilingual entry points.
+
+### Next candidate for M310
+
+Open Diff at 320 by 560 px with 200% text. In Chrome 159 and
+WebKit 26.5, the lower edges of both captions are 117 px below the
+116 px frame. Home and End each leave 33 px of the 64 px grip visible.
+Chrome loses the keyboard ring in forced colors. Switching languages
+keeps the captions, slider name and position readout in English. Check the divider
+at both limits, preserve the intended crop of the comparison layers
+and keep both installation modes usable.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

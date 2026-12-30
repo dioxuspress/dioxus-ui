@@ -62,3 +62,64 @@ and a CanvasText divider in forced colors.
 The pointer script, features and dependencies are unchanged. Three
 server requests returned the same 136 generated identifiers. The
 workspace passed 765 tests and Clippy with warnings denied.
+Registry checks, template parity, generated fixtures, `npm run verify`
+and all 62 strict CSP interaction fixtures passed.
+
+## Panel labels
+
+The first preview check failed on Files after Home. At 200% text,
+the panel has 40.6 px and the vertical label needs about 33 px.
+Each panel uses a container query so only the narrow one changes.
+At 320 px and normal text both labels stay horizontal. The example
+keeps the same 20% to 80% limits and adds a visible grip and a
+percentage for assistive technology. After End and Left, switching
+languages preserves the 70% split.
+
+The example supplies a 44 px strip in every density because neither
+panel contains adjacent controls. It also supplies a fallback for
+0.11.0. Setting only the outline width left the style at `none` in
+forced colors. An explicit solid system highlight passed the check.
+
+Chrome 159 and WebKit 26.5 each passed 120 layouts, 360 keyboard
+checks, 192 taps and 48 drags. Touch covered eight widths from 320
+to 1366 px, both languages and directions, and 100%, 150% and 200%
+text. Compact and Default covered 320 px. In 16 additional emulated
+touch drags in Chrome, moving beyond the maximum and back to halfway
+returned the divider to 50% without scrolling the page. Drags used
+LTR. RTL arrow and drag mapping remain outside this change. The page
+passed contrast and axe checks in all 33 themes in both languages.
+
+## Delivery
+
+The example uses only `resizable`. Crate and source installs passed
+native and Wasm checks, the EN/ZH clipboard check and standalone
+strict CSP runs. Both guide snippets compiled for Wasm in both
+modes with local and published 0.11.0 packages.
+
+Using published 0.11.0 packages, both languages and both modes
+produced four standalone apps. Chromium 149 and WebKit 26.5 passed
+the name, percentage, keyboard and label checks under strict CSP.
+The horizontal example carries its own style fixes. Vertical groups
+need the updated crate or template. Native WebViews and screen
+readers were not tested.
+
+Full, scoped and copied styles gave the same dimensions, writing
+mode and grip styles at the initial split and both limits. Checks
+covered 206 and 700 px, LTR and RTL, with forced colors on and off.
+Removing `resizable.rs` from the scoped scan changed the group from
+flex to block.
+
+| CSS scan | Bytes at gzip level 9 |
+| --- | ---: |
+| Full crate | 19,479 |
+| Scoped crate | 4,104 |
+| Copied source | 4,082 |
+
+The optimized site's JS, Wasm and CSS together grew from 1,796,328
+to 1,797,636 bytes at gzip level 9. CSS grew from 45,860 to 45,919
+bytes. The build succeeded despite the dx 0.7.12 version warning
+for Dioxus 0.7.10.
+
+`npm run verify:site-pages` passed. The optimized Pages build passed
+`npm run verify:site -- --artifact <pages> --navigation --webkit-search`.
+All 117 routes fit at 320 and 375 px in both languages.

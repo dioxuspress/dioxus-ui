@@ -829,6 +829,13 @@ the selection underline when focus moves to Clear. Run
 with `--copy`. The runtime check also covers a controlled refusal,
 a focus transfer and reordered options.
 
+On Resizable, select Touch and double the text size at 320 px.
+Press Home and End and check each label against its own panel.
+Press Left, switch languages and check that the split stays at 70%.
+Verify the separator name and forced colors outline. Run
+`npm run verify:example-installs -- --run resizable_panels` and
+repeat with `--copy`.
+
 On Slider, select Touch and double the text size at 320 px.
 Check both orientations, the disabled value and the price limits.
 Drag the lower thumb away from the upper one and switch languages.

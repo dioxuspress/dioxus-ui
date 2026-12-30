@@ -201,7 +201,7 @@ examples! {
   collapsible_basic => CollapsibleBasicDemo(zh), "collapsible", "Show more";
   direction_rtl => DirectionRtlDemo, "direction", "Right to left", ["toggle"];
   item_list => ItemListDemo(zh), "item", "People", ["button"];
-  resizable_panels => ResizablePanelsDemo, "resizable", "Two panels";
+  resizable_panels => ResizablePanelsDemo(zh), "resizable", "Two panels";
   scroll_area_tags => ScrollAreaTagsDemo(zh), "scroll-area", "Tags";
   separator_basic => SeparatorBasicDemo(zh), "separator", "Orientation";
   avatar_basic => AvatarBasicDemo(zh), "avatar", "Image and fallback";

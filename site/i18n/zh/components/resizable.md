@@ -14,15 +14,19 @@
 
 ```rust
 let mut panels = use_signal(|| {
-  (ResizablePanelState::new(30.0, 20.0, 80.0), ResizablePanelState::new(70.0, 20.0, 80.0))
+  (ResizablePanelState::new(35.0, 20.0, 80.0), ResizablePanelState::new(65.0, 20.0, 80.0))
 });
 
 rsx! {
   ResizablePanelGroup {
-    ResizablePanel { id: "files", size: panels().0.size, "Files" }
+    class: "h-40 text-sm",
+    ResizablePanel { id: "files", class: "@container grid place-items-center", size: panels().0.size,
+      span { class: "leading-none @max-[3rem]:[writing-mode:vertical-rl]", "文件" }
+    }
     ResizableHandle {
       "aria-controls": "files",
-      "aria-label": "Resize files",
+      "aria-label": "调整文件面板宽度",
+      "aria-valuetext": format!("{:.0}%", panels().0.size),
       value: panels().0.size,
       min: 20.0,
       max: 80.0,
@@ -31,10 +35,14 @@ rsx! {
         panels.set(resizable_resize_pair(first, second, delta));
       },
     }
-    ResizablePanel { size: panels().1.size, "Editor" }
+    ResizablePanel { class: "@container grid place-items-center", size: panels().1.size,
+      span { class: "leading-none @max-[3rem]:[writing-mode:vertical-rl]", "编辑器" }
+    }
   }
 }
 ```
+
+拖动分隔线或按 `Home` 和 `End`，观察两个面板。每个面板都有自己的 `@container`，宽度不足 `3rem` 时，只有该面板的标签转为竖排。重复使用示例时，请为每组分栏设置唯一的 `id`，并同步修改 `aria-controls`。
 
 - 未禁用时，调节手柄是一个 `Tab` 停靠点。在水平分组中按 `ArrowRight` 与 `ArrowLeft` 会按 `step`（默认为 10）调整尺寸；在垂直分组中则使用 `ArrowDown` 与 `ArrowUp`。按 `Home` 与 `End` 会直接跳至 `min` 与 `max`。
 - 按住鼠标主按键拖拽时会捕获指针并持续跟踪位移，位移比例相对于手柄的父容器计算，因此 `ResizableHandle` 必须是 `ResizablePanelGroup` 的直接子元素。当面板尺寸触及上下限停止缩放后，分割边线在指针回移时仍会与指针位置保持对齐。
