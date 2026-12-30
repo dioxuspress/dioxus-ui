@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M317).
-- Next: M317.2.
+- Active plan: 2 of 2 tasks complete (M317).
+- Next: No active tasks remain in M317. See the
+  [M318 candidate](docs/roadmap.md#next-candidate-for-m318).
 - Previous plan: 2 of 2 tasks complete (M316).
 - Previous plan: 2 of 2 tasks complete (M315).
 - Previous plan: 2 of 2 tasks complete (M314).
@@ -112,8 +113,9 @@ Follow [RFC 0172](docs/rfcs/0172-aspect-ratio-example.md) from
 - DONE M317.1 Show image fitting with only Aspect Ratio.
   - Check fallback ratios and compile both guides with both install modes.
   - DONE (`67dbae1f`). The original guides failed snippet extraction. Both now pass `cargo check --target wasm32-unknown-unknown` with only `aspect-ratio` in both install modes on the workspace and 0.11.0. SSR fallback checks, both component tests and `npm run verify:docs` passed.
-- TODO M317.2 Compare two crops of one image in English and Chinese.
+- DONE M317.2 Compare two crops of one image in English and Chinese.
   - Check narrow containers, captions, crop geometry, themes and installs.
+  - DONE (`83b46a7d`). Chrome and WebKit each passed 48 layouts and four negative controls. All 182 examples now have bilingual entry points. Both install modes on the workspace and 0.11.0 passed under strict CSP. Workspace tests (774), `npm run verify`, both languages across 33 themes, Pages and PR site checks on 117 routes passed. See [checks and cost](docs/rfcs/0172-aspect-ratio-example.md#checks-and-cost).
 
 ### M316 Direction example
 
