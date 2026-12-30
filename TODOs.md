@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M334).
-- Next: M334.1.
+- Active plan: 1 of 1 task complete (M334).
+- Next: No active tasks remain in M334. See the
+  [M335 candidate](docs/roadmap.md#next-candidate-for-m335).
 - Previous plan: 1 of 1 task complete (M333).
 - Previous plan: 1 of 1 task complete (M332).
 - Previous plan: 1 of 1 task complete (M331).
@@ -126,8 +127,9 @@
 Follow [RFC 0189](docs/rfcs/0189-sonner-action-focus.md) from
 `471b93b8` and the [completion criteria](#completion-criteria).
 
-- TODO M334.1 Keep Sonner actions reachable and preserve focus across deployment steps.
+- DONE M334.1 Keep Sonner actions reachable and preserve focus across deployment steps.
   - Verify the native buttons, viewport, both demos, timer, scoped CSS and both installs.
+  - DONE (`b74f0f63`). Both buttons retain a visible focus ring and a square Touch target. All 795 workspace tests, 672 keyboard cases, 528 simulated taps, both installs locally and on 0.11.0, and the 117-route site check passed. See [browser results and verification](docs/rfcs/0189-sonner-action-focus.md#browser-results).
 
 ### M333 Toast action focus
 
