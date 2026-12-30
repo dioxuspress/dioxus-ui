@@ -201,7 +201,8 @@ Read in this order:
 194. [RFC 0160: Slider focus and endpoint spacing](rfcs/0160-slider-focus-and-spacing.md)
 195. [RFC 0161: Status and loading examples](rfcs/0161-status-and-loading-examples.md)
 196. [RFC 0162: Fab speed dial](rfcs/0162-fab-speed-dial.md)
-196. [TODO Plan](../TODOs.md)
+197. [RFC 0163: Filter keyboard navigation and reset](rfcs/0163-filter-keyboard-and-reset.md)
+198. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

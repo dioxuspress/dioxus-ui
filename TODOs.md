@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M307).
-- Next: No active tasks remain in M307. See the
-  [M308 candidate](docs/roadmap.md#next-candidate-for-m308).
+- Active plan: 0 of 2 tasks complete (M308).
+- Next: M308.1.
+- Previous plan: 2 of 2 tasks complete (M307).
 - Previous plan: 2 of 2 tasks complete (M306).
 - Previous plan: 2 of 2 tasks complete (M305).
 - Previous plan: 2 of 2 tasks complete (M304).
@@ -94,6 +94,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M308 Filter keyboard and reset
+
+Follow [RFC 0163](docs/rfcs/0163-filter-keyboard-and-reset.md) from
+`db4d8a62` and the [completion criteria](#completion-criteria).
+
+- TODO M308.1 Give Filter one radio Tab stop and recover focus on reset.
+  - Check RTL arrows, controlled state, focus transfers, long labels and source parity.
+- TODO M308.2 Translate the Filter example and fit the controls at double text.
+  - Verify touch, keyboard, language changes, scoped styles and both install modes.
 
 ### M307 Fab speed dial
 

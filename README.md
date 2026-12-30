@@ -588,6 +588,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0160: Slider focus and endpoint spacing](docs/rfcs/0160-slider-focus-and-spacing.md)
 - [RFC 0161: Status and loading examples](docs/rfcs/0161-status-and-loading-examples.md)
 - [RFC 0162: Fab speed dial](docs/rfcs/0162-fab-speed-dial.md)
+- [RFC 0163: Filter keyboard navigation and reset](docs/rfcs/0163-filter-keyboard-and-reset.md)
 
 ## Verification Shortcuts
 

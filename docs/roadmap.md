@@ -1398,6 +1398,10 @@ group name, reset label and result. Check keyboard movement, focus
 after reset, controlled selections and compact layouts in both
 installation modes.
 
+[M308](../TODOs.md#m308-filter-keyboard-and-reset) follows
+[RFC 0163](rfcs/0163-filter-keyboard-and-reset.md). Verify the shared
+keyboard behavior first, then check both languages and delivery paths.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
