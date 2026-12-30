@@ -45,3 +45,30 @@ directions and both motion preferences in Chrome and WebKit.
 Check narrow layouts, double text, language changes, presets
 and optimized Pages. Run `npm run verify:example-installs -- --run stack_cards`
 and the `--copy` variant. Compare full, scoped and copied CSS.
+
+## Shared behavior
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features stack --lib stack`.
+The three new tests failed on the original code. All four now
+pass, including a duration override and SSR with `dir="rtl"`.
+The Stack-only Wasm check passed with the existing unused
+`dioxus-shadcn-primitives` manifest warning.
+
+The first CSS change used `:dir(rtl)`. That passed in raw Tailwind
+CSS. The Web build replaced the pseudo-class with a list of
+language selectors. On the Chinese page, the stack matched
+`:dir(rtl)` in the DOM but its last card still moved right.
+Like [Carousel](0145-carousel-reflow.md#component-results), Stack
+now inherits a sign from the nearest explicit `dir="ltr"` or
+`dir="rtl"`. This includes the stack itself. The sign controls
+both translation and the horizontal origin. CSS-only direction
+changes and `dir="auto"` are outside this contract.
+
+With the bundled CSS, Chrome 159 and WebKit 26.5 each checked
+four 400 px square decks in LTR, RTL and both nesting orders,
+with the opposite direction on the children. The second and
+third cards extended 8 and 16 px from the expected edge. The
+default transform transition remained enabled. Reduced motion
+and the local opt-out on the stack or an ancestor each disabled
+it on all three cards. The original site demo passed the same
+checks on Bottom and End.
