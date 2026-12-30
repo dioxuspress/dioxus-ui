@@ -34,8 +34,9 @@ for commit messages.
 ### Fixed
 
 - Code Tabs wraps its buttons and long labels on narrow screens.
-  Use `flex-nowrap` on the list for a single scrollable row. Focus
-  and selection stay distinct in forced colors. Refresh `code_tabs.rs`
+  Use `flex-nowrap` on the list for a single scrollable row. The
+  selected label and line use the foreground color. Focus and
+  selection stay distinct in forced colors. Refresh `code_tabs.rs`
   in source copies and rebuild Tailwind.
 - Diff keeps the grip and its keyboard ring inside the frame at
   both limits. The divider and focus outline stay visible in forced

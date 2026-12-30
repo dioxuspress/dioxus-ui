@@ -98,3 +98,50 @@ in the component and CLI template. Keep class overrides and the
 forced colors underline. Include a fallback in the example for
 published 0.11.0. Add Code Tabs to the preset checks and repeat
 the measurements for the optimized site and installed examples.
+
+## Verification and size
+
+The updated label and indicator use `text-foreground` and
+`border-foreground`. The override test confirms that apps can
+still set their own colors. Both languages passed contrast and
+axe checks on the Code Tabs page for all 33 presets. Chrome and
+WebKit repeated the 288 layouts each. With Touch and reduced motion
+at 320 px and double text, all nine points on each button hit it
+across all presets, both languages and two selections.
+
+A separate install with just `code-tabs` and no example styling
+passed manual activation in Chromium 149 and WebKit 26.5. Arrows
+skipped a disabled tab in both directions, leaving the selection
+in place until Space or Enter. In forced colors, moving focus left
+the underline on the selected label.
+
+For standalone theme tests, set the page background to
+`var(--background)`. The contrast script assumes white behind a
+transparent document. With Abyss, screenshots of the transparent
+page showed dark backgrounds in both engines. With the theme
+background both showed RGB (0, 30, 41) and label contrast of
+12.67 to 1. Chromium passed all 33 presets in the standalone check.
+
+The three CSS scans produced matching styles for all three panels
+at 206 and 700 px, LTR and RTL, with forced colors on and off.
+The source install contains Code Tabs and its helpers. No other
+component or new script is required.
+
+Both localized crate and source installs from 0.11.0 ran under
+strict CSP in Chromium and WebKit. The Pages artifact passed
+`npm run verify:site-pages` and the PR site checks, including all
+117 routes at 320 and 375 px in both languages. The final workspace
+run passed 767 tests, template parity, generated fixtures,
+`npm run verify`, 62 strict CSP fixtures and hydration.
+
+| CSS scan | Bytes at gzip level 9 |
+| --- | ---: |
+| Full crate | 19,618 |
+| Scoped crate | 4,234 |
+| Copied source | 4,173 |
+
+The optimized site's JS, Wasm and CSS together grew from 1,799,943
+to 1,801,753 bytes at gzip level 9. CSS grew from 46,167 to 46,275
+bytes. The site built successfully despite the dx 0.7.12 version
+warning for Dioxus 0.7.10. Native WebViews and screen readers were
+not exercised.

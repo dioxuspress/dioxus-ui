@@ -43,11 +43,11 @@ pub fn code_tabs_list_class(class: &str) -> String {
   merge_classes(classes([Some(CODE_TABS_LIST_BASE_CLASS)]), class)
 }
 
-/// Classes for a code tab trigger: base classes, primary underline and text while
+/// Classes for a code tab trigger: base classes, foreground underline and text while
 /// `active` and muted otherwise, with `class` merged over them.
 pub fn code_tabs_trigger_class(active: bool, class: &str) -> String {
   let active_class = if active {
-    "border-primary text-primary forced-colors:underline"
+    "border-foreground text-foreground forced-colors:underline"
   } else {
     "border-transparent text-muted-foreground hover:text-foreground"
   };

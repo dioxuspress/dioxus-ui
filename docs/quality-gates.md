@@ -1461,8 +1461,9 @@ then repeat with `--copy` after `--`.
 
 For a focused theme regression run `npm run verify:site -- --contrast`.
 It visits Badge twice and checks the visible `9+` label with every preset.
-The full check covers all presets on nine routes, including the
-selected contact on Item, tinted Attachment rows and the Info toast. Check the corners
+The full check covers all presets on ten routes, including the selected
+label on Code Tabs, selected contact on Item, tinted Attachment rows
+and the Info toast. Check the corners
 of a Touch action at each preset radius. Each preset gets up to
 three seconds for computed text and ancestor colors to settle. Two unchanged
 frames after the last transition are required. A timeout reports the path,

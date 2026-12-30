@@ -87,7 +87,7 @@ const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", impor
   .map((file) => file.replace(/\.css$/, ""))
   .sort();
 // Pages with the most token pairs: the variants, status colors, and muted text.
-const presetPages = ["/", "/components/button", "/components/alert", "/components/attachment", "/components/badge", "/components/item", "/components/tabs", "/components/toast", "/blocks/dashboard"];
+const presetPages = ["/", "/components/button", "/components/alert", "/components/attachment", "/components/badge", "/components/code-tabs", "/components/item", "/components/tabs", "/components/toast", "/blocks/dashboard"];
 // The examples each page should show, from the site's example list.
 const examples = siteExamples();
 

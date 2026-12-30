@@ -75,8 +75,11 @@ left-to-right lines stay reachable in a right-to-left layout.
   (automatic activation).
 - With `activation: CodeTabsActivation::Manual`, keys only move focus, and
   Enter, Space, or a click selects.
-- The active trigger renders an underline indicator (`border-primary text-primary`),
-  while inactive triggers render muted text.
+- The current source uses `border-foreground text-foreground` for
+  the active tab and muted text for the others. The published 0.11.0
+  styles use the primary color. On light or saturated presets, use
+  `[&>[aria-selected=true]]:text-foreground [&>[aria-selected=true]]:border-foreground`
+  on the list for readable selection.
 - In the current source, buttons wrap onto another row and a long
   label breaks inside its button. Use `class: "flex-nowrap"` on
   `CodeTabsList` to keep a single scrollable row. Leave long lines
