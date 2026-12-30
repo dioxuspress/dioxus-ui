@@ -49,7 +49,7 @@ impl ToggleSize {
   }
 }
 
-const TOGGLE_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOGGLE_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the toggle: base classes, the variant's for `pressed`, the size's,
 /// then `class` merged over them.
@@ -59,7 +59,15 @@ pub fn toggle_class(
   pressed: bool,
   class: &str,
 ) -> String {
-  merge_classes(classes([Some(TOGGLE_BASE_CLASS), Some(variant.class(pressed)), Some(size.class())]), class)
+  merge_classes(
+    classes([
+      Some(TOGGLE_BASE_CLASS),
+      Some(variant.class(pressed)),
+      Some(size.class()),
+      pressed.then_some("forced-colors:relative forced-colors:before:absolute forced-colors:before:inset-x-1/4 forced-colors:before:bottom-0.5 forced-colors:before:border-b-2"),
+    ]),
+    class,
+  )
 }
 
 /// A controlled toggle button. A click, Enter, or Space calls

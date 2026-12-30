@@ -138,8 +138,7 @@ fn move_by<'a>(
 }
 
 const RADIO_GROUP_BASE_CLASS: &str = "grid gap-2";
-const RADIO_GROUP_ITEM_BASE_CLASS: &str = "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
-const RADIO_GROUP_INDICATOR_BASE_CLASS: &str = "h-2 w-2 rounded-full bg-background";
+const RADIO_GROUP_ITEM_BASE_CLASS: &str = "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 /// Classes for the group: base classes, a row for horizontal orientation or a column
 /// otherwise, then `class` merged over them.
@@ -162,10 +161,6 @@ pub fn radio_group_item_class(checked: bool, class: &str) -> String {
   };
 
   merge_classes(classes([Some(RADIO_GROUP_ITEM_BASE_CLASS), Some(checked_class)]), class)
-}
-
-fn radio_group_indicator_class(class: &str) -> String {
-  merge_classes(classes([Some(RADIO_GROUP_INDICATOR_BASE_CLASS)]), class)
 }
 
 fn radio_group_orientation_attribute(orientation: NavigationOrientation) -> &'static str {
@@ -272,7 +267,6 @@ pub fn RadioGroupItem(
   let context = use_root_context::<RadioGroupContext>("RadioGroupItem", "RadioGroup");
   let checked = context.value.get().as_deref() == Some(value.as_str());
   let class = radio_group_item_class(checked, &with_density(density_hit_area_class(use_density()), &class));
-  let indicator_class = radio_group_indicator_class("");
 
   rsx! {
     button {
@@ -285,7 +279,8 @@ pub fn RadioGroupItem(
       "data-dxui-roving-item": "",
       ..attributes,
       span {
-        class: indicator_class,
+        class: "h-2 w-2 rounded-full bg-background",
+        class: if checked { "forced-colors:[background-color:ButtonText]" } else { "forced-colors:invisible" },
         "aria-hidden": "true",
       }
     }

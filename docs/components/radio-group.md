@@ -60,6 +60,10 @@ render their own items.
 
 ## Accessibility Notes
 
+In forced colors the development version draws a system outline for
+keyboard focus and a dot in the system button text color for the checked
+option. In 0.11.0, both cues can disappear.
+
 In the development version, Touch uses `gap-7` for the default grid in
 either direction. The 16 px items stay 44 px apart from center to
 center. Compact and Comfortable keep `gap-2`. An explicit gap still

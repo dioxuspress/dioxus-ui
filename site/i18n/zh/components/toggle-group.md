@@ -36,6 +36,8 @@ Web 渲染器的交互行为已由 `npm run verify:runtime-interactions` 覆盖�
 
 ## 无障碍说明
 
+在强制颜色模式下，开发版用轮廓线标出键盘焦点，用 `::before` 在每个已按下的文字或图标下方画一条短线。按方向键时，轮廓线跟随焦点移动，短线留在已按下的按钮上。0.11.0 的这两种提示可能消失。
+
 `ToggleGroup` 渲染 `role="group"`，子项渲染带有 `aria-pressed` 的按钮。当同一时刻只能激活一项时使用单选模式，当每一项都可独立开关时使用多选模式。方向键会自动遵循文本书写方向（参见 [RFC 0025](../../../../docs/rfcs/0025-right-to-left-arrow-mirroring.md)）。
 
 `ToggleGroup` 支持属性透传，请使用 `aria-label` 或 `aria-labelledby` 为分组命名（参见 [RFC 0040](../../../../docs/rfcs/0040-composite-widget-names.md)）。由于 `role="group"` 不支持 `aria-orientation`，分组仅通过 `data-orientation` 暴露其排列方向。

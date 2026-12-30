@@ -27,7 +27,7 @@ pub enum ToggleGroupType {
 }
 
 const TOGGLE_GROUP_BASE_CLASS: &str = "inline-flex gap-1";
-const TOGGLE_GROUP_ITEM_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOGGLE_GROUP_ITEM_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the group: base classes, a column when vertical or a row otherwise,
 /// then `class` merged over them.
@@ -43,8 +43,11 @@ pub fn toggle_group_class(orientation: NavigationOrientation, class: &str) -> St
 /// Classes for an item: base classes, the pressed or unpressed colors, then `class`
 /// merged over them.
 pub fn toggle_group_item_class(pressed: bool, class: &str) -> String {
-  let pressed_class =
-    if pressed { "bg-accent text-accent-foreground" } else { "bg-transparent hover:bg-accent" };
+  let pressed_class = if pressed {
+    "bg-accent text-accent-foreground forced-colors:relative forced-colors:before:absolute forced-colors:before:inset-x-1/4 forced-colors:before:bottom-0.5 forced-colors:before:border-b-2"
+  } else {
+    "bg-transparent hover:bg-accent"
+  };
 
   merge_classes(classes([Some(TOGGLE_GROUP_ITEM_BASE_CLASS), Some(pressed_class)]), class)
 }

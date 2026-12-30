@@ -4295,6 +4295,12 @@
     }
   }
   @media (forced-colors: active) {
+    .forced-colors\:invisible {
+      visibility: hidden;
+    }
+    .forced-colors\:relative {
+      position: relative;
+    }
     .forced-colors\:border {
       border-style: var(--tw-border-style);
       border-width: 1px;
@@ -4326,6 +4332,23 @@
     }
     .forced-colors\:peer-focus-visible\:\[outline\:2px_solid_Highlight\]:is(:where(.peer):focus-visible ~ *) {
       outline: 2px solid Highlight;
+    }
+    .forced-colors\:before\:absolute::before {
+      content: var(--tw-content);
+      position: absolute;
+    }
+    .forced-colors\:before\:inset-x-1\/4::before {
+      content: var(--tw-content);
+      inset-inline: calc(1 / 4 * 100%);
+    }
+    .forced-colors\:before\:bottom-0\.5::before {
+      content: var(--tw-content);
+      bottom: calc(var(--spacing) * 0.5);
+    }
+    .forced-colors\:before\:border-b-2::before {
+      content: var(--tw-content);
+      border-bottom-style: var(--tw-border-style);
+      border-bottom-width: 2px;
     }
     @media (hover: hover) {
       .forced-colors\:not-disabled\:not-focus-visible\:hover\:outline-1:not(:disabled):not(:focus-visible):hover {

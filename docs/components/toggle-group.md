@@ -67,6 +67,11 @@ across lines. Keep values stable when translating their labels.
 
 ## Accessibility Notes
 
+In forced colors the development version outlines the focused button
+and uses `::before` to draw a short line under each pressed label or
+icon. Move focus with an arrow key to see the lines stay on the pressed
+items. In 0.11.0, both cues can disappear.
+
 Toggle Group renders `role="group"` and items render buttons with
 `aria-pressed`. Use single mode when only one item can be active, and multiple
 mode when each item is independently toggleable. Arrow keys follow the text

@@ -44,6 +44,10 @@ with the requested state, `!pressed`, and the app passes it back as
 
 ## Accessibility Notes
 
+In forced colors the development version draws an outline for keyboard
+focus and a short line below the pressed label or icon with `::before`.
+In 0.11.0, both cues can disappear.
+
 Toggle renders a button with `aria-pressed`. Use it for binary commands where
 the pressed state changes the command itself, not for navigation between views.
 

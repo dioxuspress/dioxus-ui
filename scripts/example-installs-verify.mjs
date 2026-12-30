@@ -424,6 +424,17 @@ async function runApp(cwd, module, features, recipe) {
       await page.getByRole("button", { name: "保存更改" }).click();
       await expect(page.getByRole("button", { name: "保存中…" })).toBeDisabled();
       await expect(page.getByRole("status")).toContainText("已在预览中保存");
+    } else if (module === "radio_group_basic") {
+      const free = page.getByRole("radio", { name: "免费版" });
+      const pro = page.getByRole("radio", { name: "专业版" });
+      await page.emulateMedia({ forcedColors: "active" });
+      await expect(pro).toBeChecked();
+      await pro.press("ArrowDown");
+      await expect(free).toBeFocused();
+      await expect(free).toBeChecked();
+      await expect(free).toHaveCSS("outline-style", "solid");
+      await expect(pro.locator("span")).toBeHidden();
+      await expect(free.locator("span")).toBeVisible();
     } else if (module === "toggle_basic") {
       const bold = page.getByRole("button", { name: "加粗" });
       await expect(bold).toHaveCSS("min-height", "44px");
@@ -1379,6 +1390,13 @@ async function runApp(cwd, module, features, recipe) {
       await expect(rows.last()).toHaveAttribute("data-selected", "true");
     } else {
       await expect(page.locator("#main > *").first()).toBeVisible();
+    }
+    if (module === "toggle_basic" || module.startsWith("toggle_group_")) {
+      await page.emulateMedia({ forcedColors: "active" });
+      const pressed = page.getByRole("button", { pressed: true }).first();
+      await pressed.press("Shift");
+      await expect(pressed).toHaveCSS("outline-style", "solid");
+      expect(await pressed.evaluate((el) => getComputedStyle(el, "::before").borderBottomWidth)).toBe("2px");
     }
     if (module === "calendar_wheel" || module === "date_time_picker_wheel") {
       await page.emulateMedia({ reducedMotion: "reduce" });

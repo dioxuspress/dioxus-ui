@@ -1622,6 +1622,23 @@ approach works for radios, text toggles and icon-only toggles.
 [RFC 0173](rfcs/0173-forced-colors-choice-controls.md) to distinguish
 keyboard focus from the current choice.
 
+### M318 results
+
+In forced colors, the focused control gets an outline, the checked
+radio gets a dot and each pressed toggle gets a line under its
+text or icon. Touch keeps its original target. The crate and CLI
+templates share the fix.
+
+### Next candidate for M319
+
+Measure the cost of `dioxus-shadcn-primitives` for features that
+do not import it. The [three-feature experiment](rfcs/0173-forced-colors-choice-controls.md#dependency-check)
+removed one build input from Toggle but broke both groups until
+their dependency was explicit. Compare clean builds and optimized
+downloads for a minimal Toggle app. Before changing the manifest,
+run standalone native and Wasm builds for every feature and
+include a feature that requires primitives as a control.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

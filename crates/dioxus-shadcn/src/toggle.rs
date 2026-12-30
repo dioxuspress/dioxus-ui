@@ -49,7 +49,7 @@ impl ToggleSize {
   }
 }
 
-const TOGGLE_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOGGLE_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the toggle: base classes, the variant's for `pressed`, the size's,
 /// then `class` merged over them.
@@ -60,7 +60,12 @@ pub fn toggle_class(
   class: &str,
 ) -> String {
   merge_classes(
-    classes([Some(TOGGLE_BASE_CLASS), Some(variant.class(pressed)), Some(size.class())]),
+    classes([
+      Some(TOGGLE_BASE_CLASS),
+      Some(variant.class(pressed)),
+      Some(size.class()),
+      pressed.then_some("forced-colors:relative forced-colors:before:absolute forced-colors:before:inset-x-1/4 forced-colors:before:bottom-0.5 forced-colors:before:border-b-2"),
+    ]),
     class,
   )
 }
@@ -106,6 +111,19 @@ pub fn Toggle(
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn forced_colors_mark_only_pressed_toggles_and_preserve_custom_rings() {
+    let ring = concat!("focus-visible:ring-", "4");
+    for variant in [ToggleVariant::Default, ToggleVariant::Outline] {
+      for pressed in [true, false] {
+        let class = toggle_class(variant, ToggleSize::Sm, pressed, ring);
+        assert!(class.contains("focus-visible:outline-hidden"), "{class}");
+        assert_eq!(class.contains("forced-colors:before:border-b-2"), pressed);
+        assert!(class.contains(ring) && !class.contains("focus-visible:ring-2"));
+      }
+    }
+  }
 
   #[test]
   fn toggle_class_reflects_pressed_variant_size_and_user_class() {
