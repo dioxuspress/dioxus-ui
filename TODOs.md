@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M306).
-- Next: M306.1
+- Active plan: 1 of 2 tasks complete (M306).
+- Next: M306.2
 - Previous plan: 2 of 2 tasks complete (M305).
 - Previous plan: 2 of 2 tasks complete (M304).
 - Previous plan: 2 of 2 tasks complete (M303).
@@ -98,8 +98,9 @@
 Follow [RFC 0161](docs/rfcs/0161-status-and-loading-examples.md) from
 `4aacdb05` and the [completion criteria](#completion-criteria).
 
-- TODO M306.1 Localize both Status examples and respect motion preferences on the pulse.
+- DONE M306.1 Localize both Status examples and respect motion preferences on the pulse.
   - Verify size captions, decorative and named dots, reflow and single-feature installs.
+  - DONE (`c9518011`). Both browsers passed 192 layouts each. Removing the two motion rules restored the unwanted pulse. The 761 Rust tests, template parity, fixtures, `npm run verify` and `npm run verify:example-installs` with `--run` and `--copy --run` passed. See [Status](docs/rfcs/0161-status-and-loading-examples.md#status).
 - TODO M306.2 Localize Spinner and Loading and show their labels at rest.
   - Check rotation space, animation recovery, scoped CSS and both install modes on 0.11.0.
 
