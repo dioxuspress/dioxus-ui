@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M330).
-- Next: M330.1.
+- Active plan: 1 of 1 task complete (M330).
+- Next: No active tasks remain in M330. See the
+  [M331 candidate](docs/roadmap.md#next-candidate-for-m331).
 - Previous plan: 1 of 1 task complete (M329).
 - Previous plan: 1 of 1 task complete (M328).
 - Previous plan: 1 of 1 task complete (M327).
@@ -122,8 +123,9 @@
 Follow [RFC 0185](docs/rfcs/0185-dialog-close-focus.md) from
 `7d3155e3` and the [completion criteria](#completion-criteria).
 
-- TODO M330.1 Keep Dialog Close visible and reachable without covering the header.
+- DONE M330.1 Keep Dialog Close visible and reachable without covering the header.
   - Verify keyboard order, title and badge clearance, Touch, nested layers, scoped CSS and both installs.
+  - DONE (`10dbee91`). Close now clears the title and share badge, and Tab reveals the read-only URL in WebKit. All 788 workspace tests, both installs, hydration, scoped CSS, motion, 62 runtime fixtures with and without strict CSP and the 117-route PR run passed. See [the 1,008 keyboard cases, Touch checks and CSS cost](docs/rfcs/0185-dialog-close-focus.md#checks-and-cost).
 
 ### M329 Alert Dialog focus
 
