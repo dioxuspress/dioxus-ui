@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Alert Dialog keeps the focused action visible in forced colors and
+  scrolls tall content within the viewport. Both footer buttons honor
+  Touch density. Refresh `alert_dialog.rs`, include the `density` module
+  in source copies and rebuild Tailwind.
 - Color Picker distinguishes keyboard focus from the selected swatch
   and keeps sample colors visible in forced colors. Rounded Touch swatches
   keep a square hit area. The input row and swatches honor both motion

@@ -251,6 +251,28 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "alert-dialog") {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--radius: 1rem; --foreground: navy; --ring: white">${html}</main>`);
+      const panel = page.getByRole("alertdialog");
+      await panel.press("Shift");
+      assert.deepEqual(await panel.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.outlineWidth, style.outlineOffset, style.outlineColor];
+      }), ["2px", "-4px", "rgb(0, 0, 128)"]);
+      for (const button of await page.locator("button").all()) {
+        assert.deepEqual((await button.evaluate(hitGrid, false)).misses, []);
+        await button.press("Shift");
+        for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+          await page.locator("main").evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+          const shadow = await button.evaluate((el) => getComputedStyle(el).boxShadow);
+          assert.ok(shadow.includes(color), shadow);
+        }
+      }
+    } finally {
+      await page.close();
+    }
   } else if (name === "color-picker") {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     try {
@@ -340,6 +362,19 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("alert-dialog", ["alert-dialog"], `
+    DensityProvider { density: UiDensity::Touch,
+      AlertDialog { default_open: true,
+        AlertDialogContent {
+          AlertDialogTitle { "Confirm" }
+          AlertDialogFooter {
+            AlertDialogCancel { "No" }
+            AlertDialogAction { "OK" }
+          }
+        }
+      }
+    }
+  `);
   await compare("input-group", ["input-group"], `InputGroup {
     InputGroupAddon { "@" }
     InputGroupControl { input { class: "h-11 w-full" } }

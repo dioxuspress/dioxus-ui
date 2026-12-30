@@ -1414,6 +1414,15 @@ frame. Verify that focus returns to the opener unless it was explicitly
 moved outside the panel. Both standalone installation modes repeat the
 early close and check that no scroll lock remains.
 
+Run `npm run verify:example-installs -- --run alert_dialog_confirm alert_dialog_input`
+and repeat with `--copy`. Both examples use Touch. Tab from Cancel
+to Delete, then back with Shift+Tab. In the transfer dialog at 200%
+text, try the same keys before and after entering ` acme-prod `.
+Check the focused target before scrolling by hand. Escape should
+return to the trigger. The site repeats the checks in Chromium with
+forced colors and in WebKit with `--webkit-search`. At 320 × 375,
+Tab back to the field and verify that the entire input stays visible.
+
 On Accordion, use Up to wrap to the last question and Enter to open
 it. Open the CSP card, expand all steps and switch to Chinese. All
 three examples should keep their open panels. Collapse all and open

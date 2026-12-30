@@ -81,7 +81,7 @@ async function copiedExamples() {
             "alert_actions", "attachment_states", "badge_composition", "chart_bar", "dialog_form", "footer_newsletter", "indicator_counts", "skeleton_card", "stat_actions",
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
-            "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "code-tabs", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
+            "accordion", "alert-dialog", "button", "button-group", "calendar", "card", "carousel", "checkbox", "code-tabs", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "empty", "file-input", "input-group", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
             "message-scroller", "resizable", "slider", "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
           ].includes(slug);
@@ -332,6 +332,10 @@ async function runApp(cwd, module, features, recipe) {
         document.documentElement.style.fontSize = "200%";
       });
       await checkNarrowAction(root, module, "zh");
+    } else if (module === "alert_dialog_confirm" || module === "alert_dialog_input") {
+      const { checkAlertDialogFocus } = await import("./browser-check-support.mjs");
+      await page.setViewportSize({ width: 320, height: 568 });
+      await checkAlertDialogFocus(page.locator("#main"), module === "alert_dialog_input");
     } else if (module === "dialog_form") {
       const trigger = page.getByRole("button", { name: "重命名项目" });
       await expect(trigger).toHaveCSS("min-height", "48px");

@@ -9,6 +9,7 @@ import {
   accessibilityViolations,
   buttonLabelOverflow,
   checkAlertActions,
+  checkAlertDialogFocus,
   checkAlertMessages,
   checkAspectRatioExample,
   checkAttachmentGallery,
@@ -6306,9 +6307,16 @@ async function checkPanelLanguage(page) {
 }
 
 async function checkAlertLanguage(page) {
+  await page.setViewportSize({ width: 320, height: 375 });
+  const article = await visit(page, "/components/alert-dialog?lang=en");
+  for (const demo of ["confirm", "input"]) {
+    const card = article.locator(`[data-example-module="alert_dialog_${demo}"]`);
+    await card.locator("[data-site-density-controls] button").last().click();
+    await checkAlertDialogFocus(card.locator("[data-site-example-preview]"), demo === "input");
+  }
   await page.setViewportSize({ width: 320, height: 568 });
-  const article = await visit(page, "/components/alert-dialog?lang=zh");
   const toggle = page.locator("[data-site-lang-toggle]");
+  await toggle.click();
   const confirm = article.locator('[data-example-module="alert_dialog_confirm"] [data-site-example-preview]');
   const remove = confirm.getByRole("button", { name: "删除项目" });
   const warning = confirm.getByRole("alertdialog", { name: "删除项目？" });
@@ -7243,6 +7251,7 @@ async function run() {
           await checkInputGroupLanguage(await safari.newPage({ hasTouch: true }));
           await checkColorEdits(await safari.newPage({ hasTouch: true }));
           await checkCartEdits(await safari.newPage({ hasTouch: true }));
+          await checkAlertLanguage(await safari.newPage({ hasTouch: true }));
           await checkSwitchLanguage(await safari.newPage({ hasTouch: true }));
         } finally {
           await safari.close();

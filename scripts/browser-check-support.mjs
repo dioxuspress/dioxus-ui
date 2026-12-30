@@ -252,6 +252,64 @@ export async function checkForcedListbox(trigger, selected, highlighted) {
   await page.emulateMedia({ forcedColors: "none" });
 }
 
+export async function checkAlertDialogFocus(root, transfer) {
+  const page = root.page();
+  const engine = page.context().browser().browserType().name();
+  const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
+  const trigger = root.locator("button[aria-expanded]");
+  const panel = root.getByRole("alertdialog");
+  const cancel = panel.getByRole("button", { name: /^(Cancel|取消)$/ });
+  const action = panel.getByRole("button").last();
+  const field = panel.getByRole("textbox");
+  // WebKit can scroll just the caret into view. Check all four edges
+  // without letting a programmatic scroll hide a broken Tab path.
+  const checkFocus = async (control) => {
+    await expect(control).toBeFocused();
+    await expect.poll(() => control.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const bounds = el.closest("[role=alertdialog]").getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= innerHeight &&
+        box.top >= bounds.top + 4 && box.bottom <= bounds.bottom - 4 &&
+        box.left >= bounds.left + 4 && box.right <= bounds.right - 4;
+    })).toBe(true);
+  };
+  const size = await page.evaluate(() => document.documentElement.style.fontSize);
+  if (engine === "chromium") await page.emulateMedia({ forcedColors: "active" });
+  try {
+    if (transfer) await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await trigger.press("Enter");
+    if (transfer) {
+      await checkFocus(field);
+      await expect(action).toBeDisabled();
+      await page.keyboard.press("Shift+" + tab);
+      await checkFocus(cancel);
+      await page.keyboard.press(tab);
+      await checkFocus(field);
+      await field.fill(" acme-prod ");
+      await expect(action).toBeEnabled();
+      await page.keyboard.press(tab);
+    }
+    for (const button of [cancel, action]) {
+      await checkFocus(button);
+      if (engine === "chromium") {
+        await expect(button).toHaveCSS("outline-style", "solid");
+        await expect(button).toHaveCSS("outline-width", "2px");
+        await expect(button).toHaveCSS("outline-offset", "2px");
+        await expect(button).toHaveCSS("border-top-width", "1px");
+      }
+      expect((await button.evaluate(hitGrid, false)).misses).toEqual([]);
+      await page.keyboard.press(button === cancel || transfer ? tab : "Shift+" + tab);
+    }
+    await checkFocus(transfer ? field : cancel);
+    if (transfer) await field.fill("");
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  } finally {
+    if (transfer) await page.evaluate((value) => { document.documentElement.style.fontSize = value; }, size);
+    if (engine === "chromium") await page.emulateMedia({ forcedColors: "none" });
+  }
+}
+
 export async function checkInputGroupFocus(root) {
   const page = root.page();
   const engine = page.context().browser().browserType().name();

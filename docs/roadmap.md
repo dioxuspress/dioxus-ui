@@ -1798,6 +1798,16 @@ initial focus or the confirmation rules.
 [RFC 0184](rfcs/0184-alert-dialog-focus.md) for visible keyboard
 focus, Touch targets and scrolling at large text sizes.
 
+### Next candidate for M330
+
+Open Rename project from the keyboard in Chromium 149 with forced
+colors. Tab from the input to Save and then Close. Save has a 2 px
+outline. Close has no outline or shadow and stays at 70% opacity.
+At 1366 px its default target measures about 10 × 24 px. In the
+Chinese Touch preview at 320 × 568 with double text the close
+target overlaps the end of the title by 30 px. Check focus, title clearance
+and short screens without changing form submission or Escape.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

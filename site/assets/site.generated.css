@@ -1633,6 +1633,9 @@
   .scroll-p-\[2px\] {
     scroll-padding: 2px;
   }
+  .scroll-py-6 {
+    scroll-padding-block: calc(var(--spacing) * 6);
+  }
   .list-disc {
     list-style-type: disc;
   }

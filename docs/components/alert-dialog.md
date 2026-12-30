@@ -96,6 +96,17 @@ with `data-dxui-motion="off"` disables the effect.
 
 ## Accessibility Notes
 
+In the development version, try opening Delete project with Enter.
+Cancel gets focus first. Tab moves the ring to Delete. In forced
+colors, look for the outer outline around the focused button. Use
+`--dxui-focus` to change the ring color. With Touch density, both
+buttons have a minimum target of 44 × 44 CSS pixels at default text size.
+
+In the transfer example Tab skips Transfer until the trimmed value
+matches `acme-prod`. At large text sizes the panel scrolls to keep
+the focused action in view. For an older source copy, refresh
+`alert_dialog.rs`, include the `density` module and rebuild Tailwind.
+
 Content uses `role="alertdialog"` and `aria-modal="true"`. Destructive actions
 should be clearly labeled by the consuming app, and the cancel action should be
 available before committing the destructive operation.
