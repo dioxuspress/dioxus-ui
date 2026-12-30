@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 dioxus = { workspace = true, features = ["fullstack"] }
-dioxus-shadcn = { workspace = true, features = ["tabs", "select", "accordion", "code-tabs", "dialog", "avatar"] }
+dioxus-shadcn = { workspace = true, features = ["tabs", "select", "accordion", "code-tabs", "dialog", "avatar", "filter"] }
 
 # `dx serve` builds the server with `server` and the browser bundle with `web`.
 [features]

@@ -179,7 +179,7 @@ macro_rules! copy_setup {
   (marker_variants) => { CopySetup { imports: "use crate::components::ui::marker::{Marker, MarkerContent, MarkerIcon, MarkerVariant};", script: false } };
   (message_thread) => { CopySetup { imports: "use crate::components::ui::bubble::{Bubble, BubbleAlign, BubbleContent, BubbleVariant};\nuse crate::components::ui::message::{Message, MessageAlign, MessageAvatar, MessageContent, MessageFooter, MessageGroup, MessageHeader};", script: false } };
   (message_scroller_chat) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::message_scroller::{MessageScroller, MessageScrollerBottomAnchor, MessageScrollerContent, MessageScrollerIntent, MessageScrollerJumpButton, MessageScrollerUnreadMarker, MessageScrollerViewport};", script: false } };
-  (filter_pills) => { CopySetup { imports: "use crate::components::ui::filter::{Filter, FilterOption};", script: false } };
+  (filter_pills) => { CopySetup { imports: "use crate::components::ui::filter::{Filter, FilterOption};", script: true } };
   (link_variants) => { CopySetup { imports: "use crate::components::ui::link::{Link, LinkUnderline, LinkVariant};", script: false } };
   (loading_variants) => { CopySetup { imports: "use crate::components::ui::loading::{Loading, LoadingSize, LoadingVariant};", script: false } };
   (join_items) => { CopySetup { imports: "use crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::input::Input;\nuse crate::components::ui::join::{Join, JoinOrientation};", script: false } };

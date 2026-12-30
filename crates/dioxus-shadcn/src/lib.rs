@@ -100,6 +100,7 @@ pub mod dialog;
   feature = "drawer",
   feature = "dropdown",
   feature = "fab",
+  feature = "filter",
   feature = "hover-card",
   feature = "input-otp",
   feature = "megamenu",
@@ -292,6 +293,7 @@ mod layer;
 #[cfg(any(
   feature = "accordion",
   feature = "code-tabs",
+  feature = "filter",
   feature = "radio-group",
   feature = "tabs",
   feature = "toggle-group",
@@ -323,6 +325,7 @@ mod safe_url;
   feature = "dialog",
   feature = "drawer",
   feature = "dropdown",
+  feature = "filter",
   feature = "hover-card",
   feature = "input-otp",
   feature = "menubar",

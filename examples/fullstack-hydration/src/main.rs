@@ -7,8 +7,8 @@ use dioxus::prelude::*;
 use dioxus_shadcn::{
   Accordion, AccordionContent, AccordionItem, AccordionTrigger, Avatar, AvatarFallback,
   AvatarImage, CodeTabs, CodeTabsContent, CodeTabsList, CodeTabsTrigger, Dialog, DialogClose,
-  DialogContent, DialogOverlay, DialogTitle, DialogTrigger, Select, SelectContent, SelectItem,
-  SelectTrigger, SelectValue, Tabs, TabsContent, TabsList, TabsTrigger,
+  DialogContent, DialogOverlay, DialogTitle, DialogTrigger, Filter, FilterOption, Select,
+  SelectContent, SelectItem, SelectTrigger, SelectValue, Tabs, TabsContent, TabsList, TabsTrigger,
 };
 
 fn main() {
@@ -35,6 +35,11 @@ fn App() -> Element {
           SelectItem { key: "{theme}", value: theme, "{theme}" }
         }
       }
+    }
+    Filter {
+      label: Some("Topic".to_string()),
+      default_value: "wasm",
+      options: vec![FilterOption::new("rust", "Rust"), FilterOption::new("wasm", "WASM")],
     }
     LocalizedGroups {}
     Profile {}

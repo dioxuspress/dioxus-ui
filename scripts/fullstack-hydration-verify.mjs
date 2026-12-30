@@ -92,6 +92,15 @@ async function checkHydratedPage(browser) {
     }
 
     assert.deepEqual(await page.evaluate(localizedPairs), pairs);
+    const group = page.getByRole("radiogroup", { name: "Topic" });
+    assert.deepEqual(await page.evaluate((html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      return Array.from(doc.querySelectorAll('[role="radio"]'), (radio) => radio.tabIndex);
+    }, html), [-1, 0]);
+    await group.getByRole("radio", { name: "WASM" }).press("ArrowLeft");
+    await group.getByRole("radio", { name: "Rust", checked: true }).waitFor();
+    await group.getByRole("button").press("Space");
+    await page.waitForSelector('[role="radio"]:focus[aria-checked="false"]');
     // The first error can precede hydration. A new source must still load.
     const photo = page.locator('img[alt="Ada Lee"]');
     assert.ok(html.includes("data:image/png;base64,AA=="));
@@ -154,7 +163,7 @@ try {
   } finally {
     await browser.close();
   }
-  console.log(`fullstack hydration verification passed (${idCount} ids on 3 requests, 27 localized pairs through reorder, tabs, dialog and select after hydration)`);
+  console.log(`fullstack hydration verification passed (${idCount} ids on 3 requests, 27 localized pairs through reorder, tabs, filter, dialog and select after hydration)`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

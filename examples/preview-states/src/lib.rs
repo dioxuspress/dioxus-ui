@@ -68,6 +68,7 @@ use dioxus_shadcn::{
   DropdownSubContent, DropdownSubTrigger, DropdownTrigger,
 };
 use dioxus_shadcn::{Fab, FabAction};
+use dioxus_shadcn::{Filter, FilterOption};
 use dioxus_shadcn::{
   InputOtp, InputOtpGroup, InputOtpHiddenInput, InputOtpSlot, Pagination, PaginationContent,
   PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
@@ -1131,6 +1132,9 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
   let mut tag_query = use_signal(String::new);
   let mut tag_values = use_signal(Vec::<String>::new);
   let mut fab_action = use_signal(String::new);
+  let mut topic = use_signal(|| "wasm".to_string());
+  let mut topic_events = use_signal(|| 0_u32);
+  let mut topic_search = use_signal(|| None::<std::rc::Rc<MountedData>>);
   let mut locked_slider_changes = use_signal(|| 0_u32);
   let mut details_open = use_signal(|| false);
   let mut size_value = use_signal(|| "md".to_string());
@@ -2418,6 +2422,48 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
               "aria-label": "Pinned actions",
               icon: rsx! { "+" },
               FabAction { label: "Keep open", onclick: move |_| fab_action.set("pin".to_string()), "K" }
+            }
+          }
+          article {
+            class: "rounded-md border border-border p-4",
+            "data-interaction-target": "filter",
+            "data-events": "{topic_events}",
+            h2 { class: "text-sm font-medium", "Filter interaction" }
+            Filter {
+              label: Some("Topic".to_string()),
+              value: Some(topic()),
+              options: if topic().is_empty() {
+                vec![FilterOption::new("ssr", "SSR"), FilterOption::new("rust", "Rust")]
+              } else {
+                vec![FilterOption::new("rust", "Rust"), FilterOption::new("wasm", "WASM"), FilterOption::new("ssr", "SSR")]
+              },
+              on_change: move |value| {
+                topic_events += 1;
+                topic.set(value);
+              },
+            }
+            Filter {
+              label: Some("Pinned".to_string()),
+              value: Some("rust".to_string()),
+              options: vec![FilterOption::new("rust", "Rust"), FilterOption::new("wasm", "WASM")],
+              on_change: move |_| topic_events += 1,
+            }
+            Filter {
+              label: Some("Search topic".to_string()),
+              default_value: "rust",
+              options: vec![FilterOption::new("rust", "Rust")],
+              on_change: move |_| {
+                if let Some(search) = topic_search() {
+                  spawn(async move {
+                    let _ = search.set_focus(true).await;
+                  });
+                }
+              },
+            }
+            input {
+              class: "max-w-full",
+              "aria-label": "Search topics",
+              onmounted: move |event| topic_search.set(Some(event.data())),
             }
           }
           article {

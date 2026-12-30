@@ -1699,6 +1699,58 @@ async function runBrowserAssertions() {
     await fabFixture.getByRole("button", { name: "Note", exact: true }).click();
     await expect(fabFixture).toHaveAttribute("data-action", "note");
     await expect(fabFixture).toHaveAttribute("data-open", "false");
+
+    const filterFixture = page.locator('[data-interaction-target="filter"]');
+    const topicGroup = (name) => filterFixture.getByRole("radiogroup", { name, exact: true });
+    const topicRadio = (name) => topicGroup("Topic").getByRole("radio", { name });
+    const clearTopic = topicGroup("Topic").getByRole("button");
+    await clearTopic.press("Tab");
+    await expect(topicRadio("WASM")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(topicGroup("Pinned").getByRole("button")).toBeFocused();
+    await topicRadio("WASM").press("ArrowRight");
+    await expect(topicRadio("SSR")).toBeFocused();
+    await expect(topicRadio("SSR")).toBeChecked();
+    await topicRadio("SSR").dispatchEvent("keydown", { key: "Home", isComposing: true });
+    await topicRadio("SSR").dispatchEvent("keydown", { key: "ArrowLeft", ctrlKey: true });
+    await expect(topicRadio("SSR")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(topicRadio("Rust")).toBeChecked();
+    await expect(filterFixture).toHaveAttribute("data-events", "2");
+    // Clearing replaces and reorders options. Focus the new first radio without selecting it.
+    await clearTopic.press("Enter");
+    await expect(clearTopic).toHaveCount(0);
+    await expect(topicRadio("SSR")).toBeFocused();
+    await expect(topicGroup("Topic").getByRole("radio", { checked: true })).toHaveCount(0);
+    await page.keyboard.press("Space");
+    await expect(topicRadio("SSR")).toBeChecked();
+    await expect(filterFixture).toHaveAttribute("data-events", "4");
+    const pinnedTopic = topicGroup("Pinned");
+    await pinnedTopic.getByRole("radio", { name: "Rust" }).press("ArrowRight");
+    await expect(filterFixture).toHaveAttribute("data-events", "5");
+    await expect(pinnedTopic.getByRole("radio", { name: "Rust" })).toBeChecked();
+    await pinnedTopic.getByRole("button").press("Space");
+    await expect(filterFixture).toHaveAttribute("data-events", "6");
+    await expect(pinnedTopic.getByRole("button")).toBeFocused();
+    await expect(pinnedTopic.getByRole("radio", { name: "Rust" })).toHaveAttribute("tabindex", "0");
+    const clearSearch = topicGroup("Search topic").getByRole("button");
+    await clearSearch.press("Enter");
+    await expect(clearSearch).toHaveCount(0);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(filterFixture.getByRole("textbox")).toBeFocused();
+    await topicRadio("Rust").press("Space");
+    await expect(topicRadio("Rust")).toBeChecked();
+    await clearTopic.evaluate((button) => {
+      button.focus();
+      button.blur();
+      button.click();
+    });
+    await expect(clearTopic).toHaveCount(0);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    await expect(topicRadio("SSR")).toHaveAttribute("tabindex", "0");
+    await expect(topicRadio("Rust")).toHaveAttribute("tabindex", "-1");
+
     // A multiple Select stays open across choices, reports each value, checks
     // each chosen option, and still closes on Escape (RFC 0062).
     const multiFixture = page.locator('[data-interaction-target="multi-select"]');
@@ -3100,6 +3152,7 @@ async function runBrowserAssertions() {
     if (refused.length > 0) {
       throw new Error(`strict CSP: the browser refused:\n${refused.join("\n")}`);
     }
+    return await root.locator("[data-interaction-target]").count();
   } catch (error) {
     // A refused script usually surfaces as a later interaction timing out;
     // name what the browser refused alongside it.
@@ -3115,8 +3168,8 @@ async function runBrowserAssertions() {
 
 try {
   await server.ready();
-  await runBrowserAssertions();
-  console.log(`runtime interaction verification passed (59 fixtures${strictCsp ? ", strict CSP" : ""})`);
+  const count = await runBrowserAssertions();
+  console.log(`runtime interaction verification passed (${count} fixtures${strictCsp ? ", strict CSP" : ""})`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

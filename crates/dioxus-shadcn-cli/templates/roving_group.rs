@@ -29,13 +29,15 @@ export async function run(dioxus) {
   const selected = (item) =>
     ["aria-selected", "aria-checked", "aria-pressed"].some((name) => item.getAttribute(name) === "true");
   let lastFocused = null;
+  let focusedReset = null;
   // One Tab stop: where items carry a selection, the selected item comes
   // first; otherwise the item that last had focus does.
   const setTabStop = () => {
     if (!singleTabStop()) return;
     const enabled = enabledItems();
     const chosen = enabled.find(selected);
-    const last = enabled.includes(lastFocused) ? lastFocused : null;
+    // A cleared radio group starts at the first option on re-entry.
+    const last = root.getAttribute("role") !== "radiogroup" && enabled.includes(lastFocused) ? lastFocused : null;
     const stop = (hasSelection() ? chosen || last : last || chosen) || enabled[0];
     items().forEach((item) => {
       item.tabIndex = item === stop ? 0 : -1;
@@ -84,6 +86,10 @@ export async function run(dioxus) {
     if (item && !item.disabled && items().includes(item)) dioxus.send(item.dataset.value || "");
   };
   const onFocusIn = (event) => {
+    if (event.target.parentElement === root && event.target.hasAttribute("data-dxui-roving-reset")) {
+      focusedReset = event.target;
+      return;
+    }
     if (!items().includes(event.target)) return;
     lastFocused = event.target;
     if (!singleTabStop()) return;
@@ -95,6 +101,15 @@ export async function run(dioxus) {
   // Leaving the group moves the Tab stop back to its preferred item. The
   // browser has already picked the next focus target.
   const onFocusOut = (event) => {
+    if (event.target === focusedReset) {
+      // Chrome fires focusout before detaching the focused button. An
+      // explicit blur leaves it connected after this DOM operation.
+      queueMicrotask(() => {
+        if (focusedReset === event.target && focusedReset.isConnected && document.activeElement !== focusedReset) {
+          focusedReset = null;
+        }
+      });
+    }
     if (items().includes(event.target) && !items().includes(event.relatedTarget)) setTabStop();
   };
   let finish;
@@ -103,6 +118,11 @@ export async function run(dioxus) {
   });
   const observer = new MutationObserver(() => {
     if (!root.isConnected) return finish();
+    // A controlled filter can keep its reset button or move focus elsewhere.
+    if (focusedReset && !root.contains(focusedReset)) {
+      focusedReset = null;
+      if (document.activeElement === document.body) enabledItems()[0]?.focus();
+    }
     // Focus stays the Tab stop until selection catches up with it.
     if (!items().includes(document.activeElement)) setTabStop();
   });

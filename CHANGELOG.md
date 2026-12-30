@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Filter uses one Tab stop for its options, selects with arrow keys
+  and returns focus after clearing. Long labels wrap. For source
+  copies refresh Filter and its roving group helper, add the script
+  dependencies printed by `dxui add filter` and rebuild Tailwind.
 - Disabled Slider and RangeSlider tracks and thumbs now dim together.
   Keyboard focus stays above the other thumb and keeps an outline in
   forced colors. Refresh the Slider template and rebuild Tailwind to
