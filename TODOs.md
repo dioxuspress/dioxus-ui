@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M335).
-- Next: M335.1.
+- Active plan: 1 of 1 task complete (M335).
+- Next: No active tasks remain in M335. See the
+  [M336 candidate](docs/roadmap.md#next-candidate-for-m336).
 - Previous plan: 1 of 1 task complete (M334).
 - Previous plan: 1 of 1 task complete (M333).
 - Previous plan: 1 of 1 task complete (M332).
@@ -127,8 +128,9 @@
 Follow [RFC 0190](docs/rfcs/0190-attachment-action-focus.md) from
 `f877061c` and the [completion criteria](#completion-criteria).
 
-- TODO M335.1 Keep focus visible during removal and restoration and cover the Touch trigger corners.
+- DONE M335.1 Keep focus visible during removal and restoration and cover the Touch trigger corners.
   - Verify the tinted rows, both native buttons, motion, scoped CSS and both installs.
+  - DONE (`7a51653b`). The minimum ring contrast rose from 1.19:1 to 4.62:1 across 33 themes. All 795 workspace tests, 336 keyboard cases, 1,056 simulated taps, both installs locally and on 0.11.0, and the 117-route site check passed. See [browser results and verification](docs/rfcs/0190-attachment-action-focus.md#browser-results).
 
 ### M334 Sonner action focus
 
