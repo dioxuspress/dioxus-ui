@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M300).
-- Next: M300.1
+- Active plan: 1 of 2 tasks complete (M300).
+- Next: M300.2
 - Previous plan: 2 of 2 tasks complete (M299).
 - Previous plan: 3 of 3 tasks complete (M298).
 - Previous plan: 2 of 2 tasks complete (M297).
@@ -92,8 +92,9 @@
 Follow [RFC 0155](docs/rfcs/0155-marker-indicator-reflow.md) from
 `76922349` and the [completion criteria](#completion-criteria).
 
-- TODO M300.1 Keep Marker sentences readable in narrow columns.
+- DONE M300.1 Keep Marker sentences readable in narrow columns.
   - Check both languages, icons, separator and text bounds in both installation modes.
+  - DONE (`f9c306b8`). `checkMarker` caught both clipped sentences. Optimized Pages passed 108 layouts per engine and 33 themes in Chromium. `npm run verify:example-installs` with `--run`, `--copy --run` and both native checks passed for `marker_variants`. All four 0.11.0 apps passed in Chromium and WebKit. See [RFC 0155](docs/rfcs/0155-marker-indicator-reflow.md#marker-results) for CSS sizes.
 - TODO M300.2 Keep Indicator items visible and make the unread count interactive.
   - Check corner alignment, both directions, localized state, keyboard and touch on Pages and in both installs.
 
