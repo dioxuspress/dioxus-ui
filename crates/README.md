@@ -46,8 +46,10 @@ about the rest.
 you pass `--overwrite`, and says which files it kept. `dxui diff [<name>...]`
 shows how your copies, all of them unless you name some, differ from the
 templates of the installed CLI.
-`dxui list` prints the 102 components. Copied
-components depend only on `dioxus`.
+`dxui list` prints the 102 components. Copies use `dioxus` directly
+and need no `dioxus-shadcn` crates. If a component such as Dialog
+copies `script.rs`, add `serde` and, for Wasm, `serde_json` and
+`wasm-bindgen`. `dxui add` prints the missing Cargo entries.
 
 `dxui add` also takes a block, a whole screen such as `login`: it copies the
 block to `src/blocks/` with the components it uses. `dxui list blocks`
@@ -70,6 +72,12 @@ use components::ui::button::{Button, ButtonVariant};
 [dependencies]
 dioxus-shadcn = { version = "0.11", default-features = false, features = ["button", "dialog"] }
 ```
+
+In the development version, enabling just `button` skips
+`dioxus-shadcn-primitives`. Adding `dialog` brings it in automatically.
+Use `cargo tree -p dioxus-shadcn --edges normal --depth 1` in your
+app to see the resolved dependencies. Published 0.11.0 always
+includes the primitives crate.
 
 ```rust
 use dioxus::prelude::*;

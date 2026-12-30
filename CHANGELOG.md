@@ -378,6 +378,10 @@ for commit messages.
 
 ### Changed
 
+- `dioxus-shadcn` now builds `dioxus-shadcn-primitives` only when
+  selected components need it. For example, `toggle` skips the crate
+  and `toggle-group` enables it automatically. Existing feature lists
+  and source copies need no changes.
 - The core crate and new copies use a smaller class merge index. When
   updating a source copy, review `dxui diff button` and update
   `class_merge.rs` and `class_merge_table.rs` together. Both files from

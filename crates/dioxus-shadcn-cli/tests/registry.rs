@@ -375,17 +375,18 @@ fn parse_feature_check_features(script: &str) -> BTreeSet<String> {
   for line in script.lines() {
     let trimmed = line.trim();
 
-    if trimmed == "features=(" {
+    if matches!(trimmed, "independent=(" | "with_primitives=(") {
       in_features = true;
       continue;
     }
 
     if in_features && trimmed == ")" {
-      break;
+      in_features = false;
+      continue;
     }
 
     if in_features && !trimmed.is_empty() && !trimmed.starts_with('#') {
-      features.insert(trimmed.to_string());
+      assert!(features.insert(trimmed.to_string()), "duplicate feature: {trimmed}");
     }
   }
 

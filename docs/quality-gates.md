@@ -184,9 +184,15 @@ scripts/feature-check.sh
 This verifies:
 
 - every public `dioxus-shadcn` feature compiles independently.
-- static component feature combinations compile.
-- primitive-backed feature combinations compile.
+- all components in `independent` compile together without
+  `dioxus-shadcn-primitives` in their normal dependency graph.
+- all components in `with_primitives` compile together. The registry
+  test checks that each component appears in exactly one list.
 - all `dioxus-shadcn` features compile together.
+
+To check the Web graph and builds, run
+`CARGO_BUILD_TARGET=wasm32-unknown-unknown scripts/feature-check.sh`.
+See [RFC 0174](rfcs/0174-optional-primitives.md) for the measurements.
 
 This command invokes Cargo many times and is intentionally separated from the
 default local gate.

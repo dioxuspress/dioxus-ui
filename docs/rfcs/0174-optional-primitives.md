@@ -93,3 +93,46 @@ Adopt the optional dependency. The old manifest produced an unused
 dependency warning for Toggle on both targets. The candidate removes
 that build input while keeping the component choices unchanged.
 An app can still pull in primitives through another dependency.
+
+## Regression coverage
+
+[The feature check](../../scripts/feature-check.sh) asks Cargo for
+one combined normal dependency graph. Enabling any consumer in
+the independent group brings primitives into that graph and
+fails the check. The original manifest failed. Adding only
+`dep:dioxus-shadcn-primitives` to `toggle` in a temporary copy
+also failed on both targets. The two lists now drive both the
+individual and combined builds. The registry test rejects a
+missing, unexpected or duplicate component.
+
+Rust 1.88 checked the four published crates with all features
+and the styled crate with Toggle, Toggle Group, Dialog and
+Calendar individually. Clippy passed for each toggle feature
+on both targets with warnings denied. After offline packaging
+of the three libraries the normalized styled manifest still had
+102 component features. Six consumers compiled against the
+unpacked sources with the expected graph.
+
+| No primitives | Primitives enabled |
+| --- | --- |
+| `button` | `button,dialog` |
+| `toggle` | `toggle-group` |
+| `tree,rating,toggle` | `date-picker` |
+
+`npm run verify:delivery` measured 57 extra compressed code bytes
+with all features enabled and only Button rendered. Rendering
+Swap alongside Button added 2,643 bytes. The repeated links agreed.
+`npm run verify:scoped-css` matched computed styles in all five
+cases. Button CSS measured 18,708 bytes for the broad scan and
+5,129 for the scoped scan at gzip level 9. This saving comes
+from the existing Tailwind scan option.
+
+All 182 site examples compiled in isolated crate mode, including
+68 Wasm checks. Seven focused source copies also passed on both
+targets. The standalone and grouped Toggle examples exercise
+opposite sides of the dependency boundary. Both passed the English
+and Chinese clipboard checks and ran under strict CSP in both
+installation modes. `npm run verify:release` passed, including
+775 workspace tests, generated fixtures, hydration, 62 CSP
+fixtures and the three library API comparisons against `v0.11.0`.
+The feature script passed on the host and on Wasm.

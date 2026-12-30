@@ -1643,6 +1643,22 @@ include a feature that requires primitives as a control.
 [RFC 0174](rfcs/0174-optional-primitives.md) for the build comparison
 and the checks required to change feature wiring.
 
+### M319 results
+
+With the workspace manifest, 71 of 102 component features can
+skip `dioxus-shadcn-primitives`. The other 31 enable it automatically.
+[Clean Toggle builds](rfcs/0174-optional-primitives.md#clean-builds)
+compiled one fewer crate and changed the compressed download by
+only four bytes.
+
+### Next candidate for M320
+
+In Chromium 149 emulate forced colors on `/components/toolbar`.
+Move from Grid to Snap with Right. Grid remains pressed but has
+no visible mark. Snap has keyboard focus but no outline. Compare
+with [Toggle Group](rfcs/0173-forced-colors-choice-controls.md)
+and check both actions and toggles, including Touch targets.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
