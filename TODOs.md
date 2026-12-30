@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M328).
-- Next: M328.1.
+- Active plan: 1 of 1 task complete (M328).
+- Next: No active tasks remain in M328. See the
+  [M329 candidate](docs/roadmap.md#next-candidate-for-m329).
 - Previous plan: 1 of 1 task complete (M327).
 - Previous plan: 1 of 1 task complete (M326).
 - Previous plan: 1 of 1 task complete (M325).
@@ -120,8 +121,9 @@
 Follow [RFC 0183](docs/rfcs/0183-color-picker-focus.md) from
 `ae95c77f` and the [completion criteria](#completion-criteria).
 
-- TODO M328.1 Keep Color Picker focus, selection and sample colors distinct in both palettes.
+- DONE M328.1 Keep Color Picker focus, selection and sample colors distinct in both palettes.
   - Verify keyboard edits, motion opt-outs, Touch corners, scoped CSS and both installation modes.
+  - DONE (`7cabc1ea`). The baseline lost focus and color cues and missed four Touch corners. All 784 workspace tests, `npm run verify`, both installs, scoped CSS, controls, hydration, 62 runtime fixtures with and without strict CSP and the 117-route PR run passed. See [336 browser cases, tap coverage, the Chromium shell limitation and CSS cost](docs/rfcs/0183-color-picker-focus.md#checks-and-cost).
 
 ### M327 Number Input focus
 
