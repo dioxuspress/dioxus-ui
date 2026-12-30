@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M307).
-- Next: M307.2.
+- Active plan: 2 of 2 tasks complete (M307).
+- Next: No active tasks remain in M307. See the
+  [M308 candidate](docs/roadmap.md#next-candidate-for-m308).
 - Previous plan: 2 of 2 tasks complete (M306).
 - Previous plan: 2 of 2 tasks complete (M305).
 - Previous plan: 2 of 2 tasks complete (M304).
@@ -102,8 +103,9 @@ Follow [RFC 0162](docs/rfcs/0162-fab-speed-dial.md) from
 - DONE M307.1 Keep keyboard focus when a Fab action closes the dial and fit long labels.
   - Check focus transfers, refused closure, forced colors and CLI template parity.
   - DONE (`5afcc52d`). Both browsers passed focus and long-label checks. All 762 Rust tests, generated fixtures, `npm run verify` and 59 fixtures in `npm run verify:runtime-interactions -- --csp` passed. See the [component checks](docs/rfcs/0162-fab-speed-dial.md#shared-component).
-- TODO M307.2 Translate the speed dial and fit the actions and result at double text.
+- DONE M307.2 Translate the speed dial and fit the actions and result at double text.
   - Verify state across languages, touch, keyboard, scoped CSS and both installation modes.
+  - DONE (`9c5d1625`). Both engines passed 96 layouts and 192 taps each. `npm run verify:example-installs -- --run fab_speed_dial` and `--copy` passed, as did four published apps. All 117 routes fit in `npm run verify:site -- --navigation --webkit-search`. See [styles](docs/rfcs/0162-fab-speed-dial.md#styles) and [delivery](docs/rfcs/0162-fab-speed-dial.md#delivery).
 
 ### M306 Status and loading examples
 
