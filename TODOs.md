@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M336).
-- Next: M336.1.
+- Active plan: 1 of 1 task complete (M336).
+- Next: No active tasks remain in M336. See the
+  [M337 candidate](docs/roadmap.md#next-candidate-for-m337).
 - Previous plan: 1 of 1 task complete (M335).
 - Previous plan: 1 of 1 task complete (M334).
 - Previous plan: 1 of 1 task complete (M333).
@@ -128,8 +129,9 @@
 Follow [RFC 0191](docs/rfcs/0191-dock-item-focus.md) from
 `be78bec8` and the [completion criteria](#completion-criteria).
 
-- TODO M336.1 Separate keyboard focus from the current page and preserve target height above the safe area.
+- DONE M336.1 Separate keyboard focus from the current page and preserve target height above the safe area.
   - Verify both native controls, the phone example, motion, scoped CSS and both installs.
+  - DONE (`e4646e12`). The minimum contrast for both markers rose from 1.37:1 to 5.45:1 across 33 themes. A simulated 34 px inset now leaves a 63 px target. All 796 workspace tests, 224 keyboard cases, 256 simulated taps, both installs locally and on 0.11.0, and the 117-route site check passed. See [browser results and verification](docs/rfcs/0191-dock-item-focus.md#browser-results).
 
 ### M335 Attachment action focus
 
