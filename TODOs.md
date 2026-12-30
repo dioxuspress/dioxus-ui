@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M333).
-- Next: No active tasks remain in M333. See the
-  [M334 candidate](docs/roadmap.md#next-candidate-for-m334).
+- Active plan: 0 of 1 task complete (M334).
+- Next: M334.1.
+- Previous plan: 1 of 1 task complete (M333).
 - Previous plan: 1 of 1 task complete (M332).
 - Previous plan: 1 of 1 task complete (M331).
 - Previous plan: 1 of 1 task complete (M330).
@@ -120,6 +120,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M334 Sonner action focus
+
+Follow [RFC 0189](docs/rfcs/0189-sonner-action-focus.md) from
+`471b93b8` and the [completion criteria](#completion-criteria).
+
+- TODO M334.1 Keep Sonner actions reachable and preserve focus across deployment steps.
+  - Verify the native buttons, viewport, both demos, timer, scoped CSS and both installs.
 
 ### M333 Toast action focus
 

@@ -1862,6 +1862,10 @@ Both failures occur at ordinary and double text size. Check SonnerAction
 and SonnerClose, the deployment example's retry path and focus after
 manual dismissal. Preserve outside focus on timeout.
 
+[M334](../TODOs.md#m334-sonner-action-focus) follows
+[RFC 0189](rfcs/0189-sonner-action-focus.md) for the native controls,
+the viewport and both translated examples.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
