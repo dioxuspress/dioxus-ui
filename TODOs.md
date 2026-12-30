@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M323).
-- Next: M323.1.
+- Active plan: 1 of 1 task complete (M323).
+- Next: No active tasks remain in M323. See the
+  [M324 candidate](docs/roadmap.md#next-candidate-for-m324).
 - Previous plan: 1 of 1 task complete (M322).
 - Previous plan: 1 of 1 task complete (M321).
 - Previous plan: 1 of 1 task complete (M320).
@@ -115,8 +116,9 @@
 Follow [RFC 0178](docs/rfcs/0178-select-combobox-forced-colors.md) from
 `b9f07181` and the [completion criteria](#completion-criteria).
 
-- TODO M323.1 Distinguish focus, highlighted options and selected values in Select and Combobox.
+- DONE M323.1 Distinguish focus, highlighted options and selected values in Select and Combobox.
   - Verify input focus, single and multiple selection, search, groups, both languages and both install modes.
+  - DONE (`f442e69c`). Five Rust checks, four keyboard paths and the plain input check failed first. All 776 workspace tests, `npm run verify`, both installs, scoped CSS, hydration, 62 strict CSP fixtures and 117-route PR checks passed. Verified 672 browser cases, 96 captures and 33 themes in both languages. See [checks and cost](docs/rfcs/0178-select-combobox-forced-colors.md#checks-and-cost).
 
 ### M322 Native fields in forced colors
 
