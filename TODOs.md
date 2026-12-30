@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M302).
-- Next: M302.2
+- Active plan: 2 of 2 tasks complete (M302).
+- Next: No active tasks remain in M302. See the
+  [M303 candidate](docs/roadmap.md#next-candidate-for-m303).
 - Previous plan: 2 of 2 tasks complete (M301).
 - Previous plan: 2 of 2 tasks complete (M300).
 - Previous plan: 2 of 2 tasks complete (M299).
@@ -97,8 +98,9 @@ Follow [RFC 0157](docs/rfcs/0157-file-input-examples.md) from
 - DONE M302.1 Localize Documents and keep the current file list readable.
   - Check replacement, clearing, long and repeated names in both install modes.
   - DONE (`4419d411`). `npm run verify:example-installs -- --run file_input_upload` and `--copy` passed. Chrome and WebKit each passed 288 layouts. Four published 0.11.0 apps passed in Chromium and WebKit. See [Documents](docs/rfcs/0157-file-input-examples.md#documents).
-- TODO M302.2 Apply the same limits to dropped and picked files.
+- DONE M302.2 Apply the same limits to dropped and picked files.
   - Check localized feedback, mixed batches, size boundaries, disabled state and both installs.
+  - DONE (`ab09ff3b`). `npm run verify:example-installs -- --run file_input_dropzone` and `--copy` passed. Both engines passed 288 layouts and 288 taps each. All 117 routes passed `npm run verify:site -- --navigation --webkit-search` in both languages. See [delivery notes](docs/rfcs/0157-file-input-examples.md#delivery).
 
 ### M301 Badge labels and removable tags
 
