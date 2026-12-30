@@ -3711,6 +3711,9 @@
   .data-\[disabled\=true\]\:opacity-50[data-disabled="true"] {
     opacity: 50%;
   }
+  .data-\[disabled\=true\]\:opacity-75[data-disabled="true"] {
+    opacity: 75%;
+  }
   .data-\[dragging\=true\]\:border-primary[data-dragging="true"] {
     border-color: var(--primary);
   }

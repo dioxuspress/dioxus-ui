@@ -115,6 +115,14 @@ rsx! {
 - The root is a `group`; name it with `aria-label` or `aria-labelledby`.
 - Right-to-left horizontal range sliders are not included.
 
+When the thumbs overlap, Tab moves between them. The focused thumb
+appears above the other and keeps a visible outline in forced colors.
+Disabled sliders dim the whole track and its thumbs. Override the
+opacity on the root with `class: "data-[disabled=true]:opacity-75"`.
+On 0.11.0, set `class: "data-[disabled=true]:opacity-50"` and
+`thumb_class: "focus-visible:z-10 focus-visible:outline-hidden"`
+explicitly to get the current behavior.
+
 ## Accessibility Notes
 
 Slider renders `role="slider"` with its orientation and ARIA value

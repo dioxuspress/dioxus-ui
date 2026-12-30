@@ -76,6 +76,9 @@ rsx! {
 - 根元素具有 `group` 角色；请使用 `aria-label` 或 `aria-labelledby` 为其命名。
 - 暂不支持从右到左（RTL）的水平范围滑块。
 
+两个滑块重叠时，可以用 Tab 切换焦点。获得键盘焦点的滑块会显示在上层，在强制颜色模式下也会保留焦点轮廓。禁用后轨道和滑块一起变淡，可用根元素的 `class: "data-[disabled=true]:opacity-75"` 调整透明度。
+使用 0.11.0 时，显式设置 `class: "data-[disabled=true]:opacity-50"` 和 `thumb_class: "focus-visible:z-10 focus-visible:outline-hidden"` 可获得相同效果。
+
 ## 无障碍说明
 
 `Slider` 渲染 `role="slider"`，并根据限制范围且步进对齐后的数值生成方向与 ARIA 数值属性。请通过 `aria-labelledby` 或 `aria-label` 为其提供无障碍名称；带有 `for` 的 `Label` 无法为 `div` 命名。当纯数字不足以表达含义（例如 `"40 percent"`）时，请传入 `aria-valuetext`。

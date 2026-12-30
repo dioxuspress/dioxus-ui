@@ -77,10 +77,10 @@ export async function run(dioxus) {
 );
 
 const SLIDER_ROOT_BASE_CLASS: &str =
-  "relative flex touch-none select-none items-center disabled:opacity-50";
+  "relative isolate flex touch-none select-none items-center data-[disabled=true]:opacity-50";
 const SLIDER_TRACK_BASE_CLASS: &str = "relative grow overflow-hidden rounded-full bg-muted";
 const SLIDER_RANGE_BASE_CLASS: &str = "absolute rounded-full bg-primary";
-const SLIDER_THUMB_BASE_CLASS: &str = "block h-5 w-5 rounded-full border-2 border-primary bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const SLIDER_THUMB_BASE_CLASS: &str = "block h-5 w-5 rounded-full border-2 border-primary bg-background shadow transition-colors focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 fn slider_root_class(class: &str) -> String {
   merge_classes(classes([Some(SLIDER_ROOT_BASE_CLASS)]), class)
@@ -640,6 +640,21 @@ mod tests {
     assert_eq!(slider_key_move("Home"), Some(SliderKeyMove::Home));
     assert_eq!(slider_key_move("End"), Some(SliderKeyMove::End));
     assert_eq!(slider_key_move("Enter"), None);
+  }
+
+  #[test]
+  fn slider_disabled_and_focus_styles_allow_overrides() {
+    assert!(slider_root_class("").contains("data-[disabled=true]:opacity-50"));
+    let root = slider_root_class("data-[disabled=true]:opacity-75");
+    assert!(!root.contains("opacity-50"));
+    assert!(root.contains("data-[disabled=true]:opacity-75"));
+
+    let thumb = slider_thumb_class("");
+    assert!(thumb.contains("focus-visible:z-10"));
+    assert!(thumb.contains("focus-visible:outline-hidden"));
+    let custom = slider_thumb_class("focus-visible:z-20");
+    assert!(!custom.contains("focus-visible:z-10"));
+    assert!(custom.contains("focus-visible:z-20"));
   }
 
   #[test]

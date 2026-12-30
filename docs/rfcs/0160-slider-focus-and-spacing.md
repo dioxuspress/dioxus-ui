@@ -49,3 +49,17 @@ intentionally straddles the track endpoint. Check the Pages build,
 `npm run verify:site -- --navigation --webkit-search` and `npm run
 verify:example-installs -- --run slider_basic slider_range`. Repeat
 with `--copy` and check both modes with the published packages.
+
+## Shared styles
+
+The new disabled style test failed on the old selector. A div with
+`aria-disabled` never matched `:disabled`. Use the existing
+`data-disabled` flag on both roots. Keep the raised thumb inside
+the slider's stacking context. The override test covers opacity
+and stacking order.
+
+Repeating the baseline with the original examples in Chrome and
+WebKit gave opacity 1 for Volume and 0.5 for Locked. Minimum now
+paints above Maximum when focused by keyboard. Chrome in forced
+colors showed a 2 px solid outline. The endpoint still needed 250 px
+in the 206 px container, as expected before the example changes.

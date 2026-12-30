@@ -164,10 +164,10 @@ pub struct SliderAriaAttributes {
 }
 
 const SLIDER_ROOT_BASE_CLASS: &str =
-  "relative flex touch-none select-none items-center disabled:opacity-50";
+  "relative isolate flex touch-none select-none items-center data-[disabled=true]:opacity-50";
 const SLIDER_TRACK_BASE_CLASS: &str = "relative grow overflow-hidden rounded-full bg-muted";
 const SLIDER_RANGE_BASE_CLASS: &str = "absolute rounded-full bg-primary";
-const SLIDER_THUMB_BASE_CLASS: &str = "block h-5 w-5 rounded-full border-2 border-primary bg-background shadow transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const SLIDER_THUMB_BASE_CLASS: &str = "block h-5 w-5 rounded-full border-2 border-primary bg-background shadow transition-colors focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 fn slider_root_class(class: &str) -> String {
   merge_classes(classes([Some(SLIDER_ROOT_BASE_CLASS)]), class)

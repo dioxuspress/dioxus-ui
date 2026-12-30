@@ -1793,6 +1793,8 @@ async function runBrowserAssertions() {
       await expect(volume).toHaveAttribute("aria-valuenow", value);
     };
     await volume.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await expect(volume).toHaveCSS("opacity", "1");
+    await expect(locked).toHaveCSS("opacity", "0.5");
     await expect(volume).toHaveAttribute("data-step", "5");
     await expectVolume("40");
     await volume.focus();
@@ -2159,6 +2161,11 @@ async function runBrowserAssertions() {
     await expectRange(25, 80);
     await page.keyboard.press("End");
     await expectRange(70, 80);
+    await expect(lowThumb).toHaveCSS("z-index", "10");
+    await expect(highThumb).toHaveCSS("z-index", "auto");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(lowThumb).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: "none" });
     await page.keyboard.press("Home");
     await expectRange(0, 80);
     await highThumb.focus();

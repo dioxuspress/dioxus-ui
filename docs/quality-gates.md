@@ -713,7 +713,8 @@ items; and Radio Group, Progress, Select, and Combobox names; and dialog names
 and page-wide id references; and tab list, toggle group, menu bar, navigation,
 and calendar grid names; and the Checkbox mixed state and drawn marks; and
 Select and Combobox list widths; and the Slider thumb
-position and vertical sliders, all with compiled Tailwind and no conflicting
+position, vertical sliders, disabled opacity and RangeSlider keyboard
+focus in forced colors, all with compiled Tailwind and no conflicting
 utilities in any rendered class list; and text contrast of at least WCAG AA
 in the light and opt-in dark themes, measured on the RFC 0051 token colors,
 with the Checkbox tick switching to its dark stroke under `.dark`; and a 375px

@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Disabled Slider and RangeSlider tracks and thumbs now dim together.
+  Keyboard focus stays above the other thumb and keeps an outline in
+  forced colors. Refresh the Slider template and rebuild Tailwind to
+  pick up the new classes in copied components.
 - Empty Toast viewports let clicks through. Tall stacks scroll and Touch
   leaves room for the entire close button. Center placements stay on
   screen inside padded mobile layouts. Refresh `toast.rs` in source
