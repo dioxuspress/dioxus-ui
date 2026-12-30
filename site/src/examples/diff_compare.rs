@@ -27,7 +27,7 @@ pub fn DiffCompareDemo(#[props(default)] zh: bool) -> Element {
     figure { lang: if zh { "zh" } else { "en" }, class: "@container grid max-w-lg gap-2",
       Diff {
         // Keep the grip visible with the published 0.11.0 styles too.
-        class: "aspect-video border border-border [&>input+div+div]:left-[clamp(--spacing(4)_+_2px,var(--diff-position),100%_-_--spacing(4)_-_2px)] forced-colors:[&>input+div]:[background-color:CanvasText] forced-colors:[&>input:focus-visible+div+div]:[outline:2px_solid_Highlight]",
+        class: "aspect-video border border-border [&>input]:px-[8px] [&>input+div+div]:size-[28px] [&>input+div+div]:left-[clamp(16px,var(--diff-position),100%_-_16px)] forced-colors:[&>input+div]:[background-color:CanvasText] forced-colors:[&>input:focus-visible+div+div]:[outline:2px_solid_Highlight]",
         position: position(),
         label: if zh { "对比灯塔线稿和彩稿" } else { "Compare the lighthouse sketch and color illustration" },
         on_position_change: move |value| position.set(value),

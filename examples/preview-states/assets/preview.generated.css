@@ -410,8 +410,8 @@
   .left-\[8px\] {
     left: 8px;
   }
-  .left-\[clamp\(--spacing\(4\)_\+_2px\,var\(--diff-position\)\,100\%_-_--spacing\(4\)_-_2px\)\] {
-    left: clamp(calc(var(--spacing) * 4) + 2px, var(--diff-position), 100% - calc(var(--spacing) * 4) - 2px);
+  .left-\[clamp\(16px\,var\(--diff-position\)\,100\%_-_16px\)\] {
+    left: clamp(16px, var(--diff-position), 100% - 16px);
   }
   .isolate {
     isolation: isolate;
@@ -691,6 +691,10 @@
   .size-16 {
     width: calc(var(--spacing) * 16);
     height: calc(var(--spacing) * 16);
+  }
+  .size-\[28px\] {
+    width: 28px;
+    height: 28px;
   }
   .size-\[44px\] {
     width: 44px;
@@ -2317,6 +2321,9 @@
   }
   .px-10 {
     padding-inline: calc(var(--spacing) * 10);
+  }
+  .px-\[8px\] {
+    padding-inline: 8px;
   }
   .px-\[18px\] {
     padding-inline: 18px;

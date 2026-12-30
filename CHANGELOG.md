@@ -35,7 +35,9 @@ for commit messages.
 
 - Diff keeps the grip and its keyboard ring inside the frame at
   both limits. The divider and focus outline stay visible in forced
-  colors. Refresh `diff.rs` in source copies and rebuild Tailwind.
+  colors. The native track has 8 px of padding at each end to keep
+  the split steady when pressing the grip. Refresh `diff.rs` in
+  source copies and rebuild Tailwind.
 - Resizable handles keep a centered 44 px Touch strip across the
   full divider in both orientations. The divider and keyboard focus
   remain visible in forced colors. Refresh `resizable.rs` in source

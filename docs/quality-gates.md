@@ -830,8 +830,10 @@ the selection underline when focus moves to Clear. Run
 with `--copy`. The runtime check also covers a controlled refusal,
 a focus transfer and reordered options.
 
-On Diff, try Home and End at 320 px with double text. Both labels
-and the percentage must remain below the frame. Press Left after
+On Diff, try Home and End at 320 px with double text. Press the grip
+center and check that the value stays put until the pointer moves.
+Drag to the middle and check for 50%. Both labels and the percentage
+must remain below the frame. Press Left after
 End, change languages and check for 99% and a translated slider
 name. Run `npm run verify:example-installs -- --run diff_compare`
 and repeat with `--copy`.

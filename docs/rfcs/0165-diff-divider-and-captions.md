@@ -113,3 +113,35 @@ in the component, template and 0.11.0 example fallback. Test pressing
 the grip at both endpoints before moving, then dragging to halfway
 and clicking away from the grip. Verify both engines at double text.
 Revisit native input handling if these checks fail.
+
+## Final measurements
+
+The regression check failed at 14 instead of zero. With the revised
+track, pressing the grip at either limit leaves the value unchanged.
+Dragging to the middle gives 50% in Chrome 159 and WebKit 26.5.
+The grip is 28 CSS px wide even at double text. The native range
+still covers the frame. Its travel starts about 16 px from the edge.
+For an exact split, use the keys or set `position` directly.
+
+Both engines repeated the 96 layouts above with 192 additional
+touch taps and 192 mouse presses each at the two grip centers.
+The value stayed at the expected endpoint every time. In Chrome
+the 16 emulated touch drags also passed from the grip center.
+At 320 px and double text with reduced motion, both engines kept the
+grip and captions in bounds at both limits across all 33 presets in
+English and Chinese.
+
+The final CSS scans still agree on dimensions, clipping and colors
+for the three positions in both directions. The copied UI folder
+contains Diff and its shared helpers. No other component is required.
+
+| CSS scan | Bytes at gzip level 9 |
+| --- | ---: |
+| Full crate | 19,776 |
+| Scoped crate | 4,526 |
+| Copied source | 4,368 |
+
+The site's optimized JS, Wasm and CSS together grew from 1,797,636
+to 1,799,943 bytes at gzip level 9. CSS grew from 45,919 to 46,167
+bytes. The build succeeded despite the dx 0.7.12 warning for Dioxus
+0.7.10.

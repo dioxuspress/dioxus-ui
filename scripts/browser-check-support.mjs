@@ -375,6 +375,21 @@ export async function checkDiffLimits(slider) {
     expect(Math.abs(line.x + line.width / 2 - track.x - track.width * position / 100)).toBeLessThan(1);
     const inset = position === 0 ? knob.x - track.x : track.x + track.width - knob.x - knob.width;
     expect(inset).toBeCloseTo(2, 1);
+    // Pressing the inset grip must not count as a click on the track.
+    await slider.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const handle = await grip.boundingBox();
+    const y = handle.y + handle.height / 2;
+    await page.mouse.move(handle.x + handle.width / 2, y);
+    await page.mouse.down();
+    try {
+      expect(await slider.inputValue()).toBe(String(position));
+      await page.mouse.move(track.x + track.width / 2, y, { steps: 4 });
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(slider).toHaveValue("50");
+    await slider.press(key);
+    await expect(frame).toHaveCSS("--diff-position", position + "%");
   }
   if (page.context().browser()?.browserType().name() === "chromium") {
     try {
