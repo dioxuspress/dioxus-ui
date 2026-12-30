@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M318).
-- Next: M318.1.
+- Active plan: 1 of 1 task complete (M318).
+- Next: No active tasks remain in M318. See the
+  [M319 candidate](docs/roadmap.md#next-candidate-for-m319).
 - Previous plan: 2 of 2 tasks complete (M317).
 - Previous plan: 2 of 2 tasks complete (M316).
 - Previous plan: 2 of 2 tasks complete (M315).
@@ -110,8 +111,9 @@
 Follow [RFC 0173](docs/rfcs/0173-forced-colors-choice-controls.md)
 from `c1484026` and the [completion criteria](#completion-criteria).
 
-- TODO M318.1 Keep focus and selection visible on radios and toggles.
+- DONE M318.1 Keep focus and selection visible on radios and toggles.
   - Check standalone and grouped controls, CLI copies, Touch and strict CSP.
+  - DONE (`f2c1ead7`). Three tests reproduced the missing cues. All 15 focused tests, 775 workspace tests, `npm run verify`, template parity, fixtures, strict CSP, hydration and site checks passed. Verified both install modes and 168 display combinations. See [browser checks and dependency experiment](docs/rfcs/0173-forced-colors-choice-controls.md#checks-and-cost).
 
 ### M317 Aspect Ratio example
 
