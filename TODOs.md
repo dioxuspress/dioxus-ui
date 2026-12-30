@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M315).
-- Next: M315.1.
+- Active plan: 1 of 2 tasks complete (M315).
+- Next: M315.2.
 - Previous plan: 2 of 2 tasks complete (M314).
 - Previous plan: 2 of 2 tasks complete (M313).
 - Previous plan: 2 of 2 tasks complete (M312).
@@ -107,8 +107,9 @@
 Follow [RFC 0170](docs/rfcs/0170-stack-alignment.md) from
 `0fee0650` and the [completion criteria](#completion-criteria).
 
-- TODO M315.1 Keep background layers visible on the requested side.
+- DONE M315.1 Keep background layers visible on the requested side.
   - Check wide cards, nested directions, motion, overrides and CLI parity.
+  - DONE (`f6041e03`). Chrome and WebKit measured 8 and 16 px on 400 px cards in all four directions. `cargo test --workspace --all-features` passed 773 tests. CLI parity, generated fixtures, `npm run verify`, 62 strict CSP fixtures and hydration passed. See [shared behavior](docs/rfcs/0170-stack-alignment.md#shared-behavior).
 - TODO M315.2 Show all four alignments with only the Stack feature.
   - Verify bilingual guides, direction changes, layouts and both installs.
 
