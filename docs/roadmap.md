@@ -1305,6 +1305,11 @@ notification leaves focus on the body. Both previews remain in
 English after switching to Chinese. Check the shared close button,
 the trigger types and focus after dismissal, including timeout.
 
+[M304](../TODOs.md#m304-toast-targets-and-dismissal-focus) follows
+[RFC 0159](rfcs/0159-toast-targets-and-focus.md). Verify the shared
+defaults with the existing examples first, then check the updated
+recipes with both local builds and the published 0.11.0 components.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

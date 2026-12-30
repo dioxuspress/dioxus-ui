@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M303).
-- Next: No active tasks remain in M303. See the
-  [M304 candidate](docs/roadmap.md#next-candidate-for-m304).
+- Active plan: 0 of 2 tasks complete (M304).
+- Next: M304.1
+- Previous plan: 2 of 2 tasks complete (M303).
 - Previous plan: 2 of 2 tasks complete (M302).
 - Previous plan: 2 of 2 tasks complete (M301).
 - Previous plan: 2 of 2 tasks complete (M300).
@@ -90,6 +90,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M304 Toast targets and dismissal focus
+
+Follow [RFC 0159](docs/rfcs/0159-toast-targets-and-focus.md) from
+`9a60b05f` and the [completion criteria](#completion-criteria).
+
+- TODO M304.1 Keep empty viewports transparent to clicks and clear space for the Touch close control.
+  - Check the crate, template, overrides, long messages and preset hit targets.
+- TODO M304.2 Localize both Toast examples and return focus on explicit dismissal.
+  - Verify form safety, placement, language changes, timeout and both installation modes.
 
 ### M303 Alert examples and keyboard focus
 
