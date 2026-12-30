@@ -1819,8 +1819,12 @@ In Chromium 149 forced colors the 9.77 × 24 px target has no outline
 or shadow. All four sides show the same failure. At 320 × 568 in
 Touch with 200% text, the right panel is 240 px wide. Its code sample
 extends beyond the viewport and Close covers part of “Panel position”.
-Check all four placements, the filter form and the existing slide
-transitions with both motion opt-outs.
+Check all four placements, the filter form and the existing fade
+with both motion opt-outs.
+
+[M331](../TODOs.md#m331-sheet-close-focus) follows
+[RFC 0186](rfcs/0186-sheet-close-focus.md) for all four sides
+and keyboard access to the filter form on short screens.
 
 ## Fields and themes
 

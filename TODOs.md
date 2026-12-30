@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M330).
-- Next: No active tasks remain in M330. See the
-  [M331 candidate](docs/roadmap.md#next-candidate-for-m331).
+- Active plan: 0 of 1 task complete (M331).
+- Next: M331.1.
+- Previous plan: 1 of 1 task complete (M330).
 - Previous plan: 1 of 1 task complete (M329).
 - Previous plan: 1 of 1 task complete (M328).
 - Previous plan: 1 of 1 task complete (M327).
@@ -117,6 +117,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M331 Sheet close focus
+
+Follow [RFC 0186](docs/rfcs/0186-sheet-close-focus.md) from
+`6f3e7a77` and the [completion criteria](#completion-criteria).
+
+- TODO M331.1 Keep Sheet Close clear of the title and the focused control in view.
+  - Verify four sides, the filter form, Touch, keyboard order, motion, scoped CSS and both installs.
 
 ### M330 Dialog close focus
 
