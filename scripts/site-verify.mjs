@@ -6370,14 +6370,19 @@ async function checkAlertLanguage(page) {
 
 async function checkDialogHeaders(page) {
   await page.setViewportSize({ width: 320, height: 375 });
-  for (const component of ["dialog", "sheet"]) {
+  for (const [component, modules] of Object.entries({
+    dialog: ["dialog_form", "dialog_share"],
+    sheet: ["sheet_side", "sheet_filter"],
+    drawer: ["drawer_basic", "drawer_actions"],
+  })) {
     const article = await visit(page, `/components/${component}?lang=zh`);
-    const modules = component === "dialog" ? ["dialog_form", "dialog_share"] : ["sheet_side", "sheet_filter"];
+    if (component === "drawer") await page.locator("#site-theme").selectOption("acid");
     for (const module of modules) {
       const card = article.locator(`[data-example-module="${module}"]`);
       await card.locator("[data-site-density-controls] button").last().click();
       await checkDialogCloseFocus(card.locator("[data-site-example-preview]"), module);
     }
+    if (component === "drawer") await page.locator("#site-theme").selectOption("system");
   }
 }
 

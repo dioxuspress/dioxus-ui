@@ -1414,6 +1414,17 @@ frame. Verify that focus returns to the opener unless it was explicitly
 moved outside the panel. Both standalone installation modes repeat the
 early close and check that no scroll lock remains.
 
+Run `npm run verify:example-installs -- --run drawer_basic drawer_actions`
+and repeat with `--copy`. In Touch at 320 px, check nine points on
+each goal control at ordinary text size. Double the text size and
+Tab through both drawers, including the last action and back to the
+first. The entire goal value must still be visible when focus
+returns to Decrease. Reverse to Cancel and use Enter to return to the opener.
+Check the forced-color outline and verify that the panel needs no
+horizontal scroll. The site repeats this at 375 px height in Acid
+with Chromium and WebKit. `npm run verify:scoped-css` checks a direct
+Close, nested Close and panel focus using only the `drawer` feature.
+
 Run `npm run verify:example-installs -- --run sheet_side sheet_filter`
 and repeat with `--copy`. In Touch at 320 px, check that all nine
 points on each filter switch reach the intended control and the last

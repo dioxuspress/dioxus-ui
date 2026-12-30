@@ -39,6 +39,20 @@ The module also re-exports `DialogPrimitiveConfig` for users importing from
 Pass `open` and `on_open_change` to `Drawer` for controlled state.
 Use `default_open` for an initial value. The parts read that state from the root.
 
+In the development version, put `DrawerClose` in `DrawerFooter` for
+an inline Cancel action. For a corner button, put `DrawerTitle` first
+and `DrawerClose` last directly inside `DrawerContent`. They share
+the top row and the description below gets the full width. Label
+an icon-only button with `sr-only` text.
+
+Tall panels scroll internally up to 85% of the dynamic viewport
+height. In Touch density the default Close target measures at least
+44 × 44 CSS pixels. When updating a source copy, include the `density`
+module, refresh `drawer.rs` and rebuild Tailwind.
+
+The examples also work with 0.11.0. Keep their scroll and focus
+classes and `static opacity-100` on Cancel when using that release.
+
 While open, the drawer locks page scroll and pads the root element for the
 hidden scrollbar; nested modals share the lock, and the last to close
 restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).

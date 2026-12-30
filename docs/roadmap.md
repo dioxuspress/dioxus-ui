@@ -1839,6 +1839,16 @@ custom Cancel button, keeping draft cancellation and focus return.
 [RFC 0187](rfcs/0187-drawer-close-focus.md) for the footer, direct
 Close and keyboard access to the goal controls and action list.
 
+### Next candidate for M333
+
+On the Toast page activate Archive message and Tab to Undo.
+In Chromium 149 forced colors, at 320 × 568 in Touch with ordinary
+or double text, the existing 1 px border changes color but there
+is no outline or shadow. Check ToastAction and ToastClose separately.
+Both demos currently use a ghost Button for the close icon. Preserve
+the translated label, pause on focus, dismissal reason and focus
+return on manual dismissal. Leave focus alone on timeout.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

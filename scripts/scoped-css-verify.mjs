@@ -251,7 +251,7 @@ fn main() {
     } finally {
       await page.close();
     }
-  } else if (["alert-dialog", "dialog", "sheet"].includes(name)) {
+  } else if (["alert-dialog", "dialog", "drawer", "sheet"].includes(name)) {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     try {
       await page.setContent(`<!doctype html><style>${scoped}</style><main style="--radius: 1rem; --foreground: navy; --ring: white">${html}</main>`);
@@ -264,10 +264,12 @@ fn main() {
         assert.ok(heading.x + heading.width < close.x, "Close must leave the title readable");
         assert.ok(close.x - heading.x - heading.width <= 16, "Leave room for the title at double text size");
         assert.ok((await panel.locator("p").boundingBox()).width > heading.width);
-        if (name === "sheet") {
+        if (name === "sheet" || name === "drawer") {
           // WebKit's overlay scrollbar can intercept the last 17 px.
           assert.ok(320 - close.x - close.width >= 20);
-          // An explicit layout still controls the direct children.
+        }
+        if (name === "sheet") {
+          // Sheet sets grid via :where only when Close is present.
           await panel.evaluate((el) => el.classList.add("flex"));
           assert.equal(await panel.evaluate((el) => getComputedStyle(el).display), "flex");
           await panel.evaluate((el) => el.classList.remove("flex"));
@@ -295,6 +297,14 @@ fn main() {
           await page.locator("main").evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
           const shadow = await button.evaluate((el) => getComputedStyle(el).boxShadow);
           assert.ok(shadow.includes(color), shadow);
+        }
+        if (name === "drawer") {
+          // The site also supplies an outline for users of the published version.
+          await page.emulateMedia({ forcedColors: "active" });
+          assert.deepEqual(await button.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.outlineStyle, style.outlineWidth];
+          }), ["solid", "2px"]);
         }
       }
     } finally {
@@ -389,6 +399,17 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("drawer", ["drawer"], `
+    DensityProvider { density: UiDensity::Touch,
+      Drawer { default_open: true,
+        DrawerContent {
+          DrawerTitle { "A long project name" }
+          DrawerDescription { "Edit" }
+          DrawerClose { "X" }
+        }
+      }
+    }
+  `);
   await compare("sheet", ["sheet"], `
     DensityProvider { density: UiDensity::Touch,
       Sheet { default_open: true,

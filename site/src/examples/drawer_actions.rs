@@ -33,7 +33,8 @@ pub fn DrawerActionsDemo(#[props(default)] zh: bool) -> Element {
           if zh { "打开操作列表" } else { "Open action sheet" }
         }
         DrawerOverlay {}
-        DrawerContent { class: "max-h-[85dvh] auto-rows-max grid-cols-1 overflow-y-auto overscroll-contain p-[min(5%,1.5rem)] wrap-anywhere",
+        // Published 0.11.0 needs explicit scrolling, focus outlines and an inline Cancel.
+        DrawerContent { class: "max-h-[85dvh] auto-rows-max grid-cols-1 overflow-auto overscroll-contain scroll-py-6 wrap-anywhere p-[clamp(20px,5%,1.5rem)] [&_button:focus-visible]:outline-hidden",
           DrawerHeader {
             DrawerTitle { if zh { "项目操作" } else { "Project actions" } }
             DrawerDescription {
@@ -59,7 +60,7 @@ pub fn DrawerActionsDemo(#[props(default)] zh: bool) -> Element {
           }
           DrawerFooter { class: "mx-auto w-full max-w-md",
             DrawerClose {
-              class: button_class(ButtonVariant::Ghost, ButtonSize::Md, use_density(), "static opacity-100"),
+              class: button_class(ButtonVariant::Ghost, ButtonSize::Md, use_density(), "static opacity-100 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"),
               if zh { "取消" } else { "Cancel" }
             }
           }

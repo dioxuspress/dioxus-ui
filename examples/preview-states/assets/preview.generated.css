@@ -357,9 +357,6 @@
   .top-2 {
     top: calc(var(--spacing) * 2);
   }
-  .top-4 {
-    top: calc(var(--spacing) * 4);
-  }
   .top-16 {
     top: calc(var(--spacing) * 16);
   }
@@ -829,8 +826,8 @@
   .max-h-\[70vh\] {
     max-height: 70vh;
   }
-  .max-h-\[85vh\] {
-    max-height: 85vh;
+  .max-h-\[85dvh\] {
+    max-height: 85dvh;
   }
   .max-h-\[90dvh\] {
     max-height: 90dvh;
@@ -1371,6 +1368,9 @@
   }
   .grid-flow-row {
     grid-auto-flow: row;
+  }
+  .auto-rows-max {
+    grid-auto-rows: max-content;
   }
   .grid-cols-1 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -3781,6 +3781,9 @@
   .has-\[\>\[data-dialog-close\]\]\:grid-cols-\[minmax\(0\,1fr\)_fit-content\(40\%\)\]:has( > [data-dialog-close]) {
     grid-template-columns: minmax(0,1fr) fit-content(40%);
   }
+  .has-\[\>\[data-drawer-close\]\]\:grid-cols-\[minmax\(0\,1fr\)_fit-content\(40\%\)\]:has( > [data-drawer-close]) {
+    grid-template-columns: minmax(0,1fr) fit-content(40%);
+  }
   .has-\[\>\[data-sheet-close\]\]\:grid-cols-\[minmax\(0\,1fr\)_fit-content\(40\%\)\]:has( > [data-sheet-close]) {
     grid-template-columns: minmax(0,1fr) fit-content(40%);
   }
@@ -4631,6 +4634,9 @@
   .has-\[\>\[data-dialog-close\]\]\:\[\&\>\:not\(\:first-child\,\[data-dialog-close\]\)\]\:col-span-full:has( > [data-dialog-close]) > :not(:first-child, [data-dialog-close]) {
     grid-column: 1 / -1;
   }
+  .has-\[\>\[data-drawer-close\]\]\:\[\&\>\:not\(\:first-child\,\[data-drawer-close\]\)\]\:col-span-full:has( > [data-drawer-close]) > :not(:first-child, [data-drawer-close]) {
+    grid-column: 1 / -1;
+  }
   .has-\[\>\[data-sheet-close\]\]\:\[\&\>\:not\(\:first-child\,\[data-sheet-close\]\)\]\:col-span-full:has( > [data-sheet-close]) > :not(:first-child, [data-sheet-close]) {
     grid-column: 1 / -1;
   }
@@ -4641,6 +4647,12 @@
     display: none;
   }
   .\[\&\>\[data-dialog-close\]\]\:\[grid-area\:1\/2\] > [data-dialog-close] {
+    grid-area: 1/2;
+  }
+  .\[\&\>\[data-drawer-close\]\]\:self-start > [data-drawer-close] {
+    align-self: flex-start;
+  }
+  .\[\&\>\[data-drawer-close\]\]\:\[grid-area\:1\/2\] > [data-drawer-close] {
     grid-area: 1/2;
   }
   .\[\&\>\[data-sheet-close\]\]\:\[grid-area\:1\/2\] > [data-sheet-close] {
@@ -4678,6 +4690,9 @@
   }
   .\[\&\>div\]\:px-4 > div {
     padding-inline: calc(var(--spacing) * 4);
+  }
+  .has-\[\>\[data-drawer-close\]\]\:\[\&\>h2\]\:self-center:has( > [data-drawer-close]) > h2 {
+    align-self: center;
   }
   .has-\[\>\[data-sheet-close\]\]\:\[\&\>h2\]\:self-center:has( > [data-sheet-close]) > h2 {
     align-self: center;

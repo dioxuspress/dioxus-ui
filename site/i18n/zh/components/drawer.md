@@ -19,6 +19,12 @@
 
 在 `Drawer` 根组件上传入 `open` 和 `on_open_change` 来控制开关，或用 `default_open` 设置初始状态。各子组件从根组件读取状态。
 
+在开发版中，将 `DrawerClose` 放进 `DrawerFooter`，即可让“取消”与其他操作一起排列。若希望关闭按钮位于顶角，将 `DrawerTitle` 和 `DrawerClose` 分别作为 `DrawerContent` 的第一个和最后一个直接子元素。它们共用首行，下方的描述占满整行。纯图标按钮需加上带 `sr-only` 的文字标签。
+
+抽屉最高占动态视口高度的 85%，内容过长时可在面板内滚动。Touch 密度下关闭按钮的默认点击区域至少为 44 × 44 CSS 像素。更新源码副本时，请引入 `density` 模块，更新 `drawer.rs` 并重新构建 Tailwind。
+
+使用 0.11.0 时，请保留示例中的滚动和焦点样式，以及“取消”按钮上的 `static opacity-100`，让它留在页脚。
+
 打开期间，抽屉会锁定页面滚动，并为隐藏滚动条后的根元素补充内边距以防止布局抖动；嵌套模态层共享同一把滚动锁，当最后一个模态层关闭时恢复页面滚动（参见 [RFC 0068](../../../../docs/rfcs/0068-modal-scroll-lock.md)）。
 
 - 当启用了 `dismiss.escape_key` 时，在内容区域按下 `Escape` 会请求关闭。

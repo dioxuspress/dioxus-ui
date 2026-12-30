@@ -265,16 +265,31 @@ async function expectModalFocus(control) {
   })).toBe(true);
 }
 
-// Close comes last in both the dialog forms and the Sheet examples.
+// Close comes last, either beside the title or in the Drawer footer.
 export async function checkDialogCloseFocus(root, module) {
   const page = root.page();
   const engine = page.context().browser().browserType().name();
   const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
   const sides = module === "sheet_side";
+  const drawer = module.startsWith("drawer_");
   const triggers = sides ? root.getByRole("button") : root.locator("button[aria-expanded]");
   const panel = root.getByRole("dialog");
-  const first = sides ? panel.getByRole("button", { name: /^(Done|完成)$/ }) : panel.getByRole("textbox");
-  const close = panel.getByRole("button", { name: /^(Close|关闭)$/ });
+  const buttons = panel.getByRole("button");
+  const first = drawer ? buttons.first() :
+    sides ? panel.getByRole("button", { name: /^(Done|完成)$/ }) : panel.getByRole("textbox");
+  const close = panel.getByRole("button", { name: drawer ? /^(Cancel|取消)$/ : /^(Close|关闭)$/ });
+  if (module === "drawer_basic") {
+    // Double text makes the step buttons large enough to mask missed corners.
+    await triggers.press("Enter");
+    await expect(buttons).toHaveCount(4);
+    for (const button of await buttons.all()) {
+      await expectModalFocus(button);
+      expect((await button.evaluate(hitGrid, false)).misses).toEqual([]);
+      await page.keyboard.press(tab);
+    }
+    await page.keyboard.press("Escape");
+    await expect(triggers).toBeFocused();
+  }
   if (module === "sheet_filter") {
     // At normal text size the next switch can intercept the bottom edge.
     await triggers.press("Enter");
@@ -312,9 +327,10 @@ export async function checkDialogCloseFocus(root, module) {
           await page.keyboard.press(tab);
         }
       }
-      const actions = module === "sheet_filter" ? 2 : sides ? 0 : 1;
-      for (let index = 0; index < actions; index++) {
-        await expectModalFocus(panel.getByRole("button").nth(index));
+      const count = { drawer_basic: 4, drawer_actions: 5, sheet_filter: 3 }[module] ?? 2;
+      await expect(buttons).toHaveCount(count);
+      for (let index = drawer || sides ? 1 : 0; index < count - 1; index++) {
+        await expectModalFocus(buttons.nth(index));
         await page.keyboard.press(tab);
       }
       await expectModalFocus(close);
@@ -324,15 +340,20 @@ export async function checkDialogCloseFocus(root, module) {
         await expect(close).toHaveCSS("outline-width", "2px");
       }
       expect((await close.evaluate(hitGrid, false)).misses).toEqual([]);
-      expect(await close.evaluate((button) => {
+      expect(await close.evaluate((button, inFooter) => {
         const dialog = button.closest("[role=dialog]");
         const header = dialog.firstElementChild.getBoundingClientRect();
         const box = button.getBoundingClientRect();
-        return dialog.scrollWidth <= dialog.clientWidth &&
-          (getComputedStyle(dialog).direction === "rtl" ? box.right < header.left : header.right < box.left);
-      })).toBe(true);
+        if (dialog.scrollWidth > dialog.clientWidth) return false;
+        if (inFooter) return box.top >= header.bottom && getComputedStyle(button).position === "static";
+        return getComputedStyle(dialog).direction === "rtl" ? box.right < header.left : header.right < box.left;
+      }, drawer)).toBe(true);
       await page.keyboard.press(tab);
       await expectModalFocus(first);
+      if (module === "drawer_basic") {
+        // On short screens Tab can reach Decrease while the value stays clipped.
+        await expect(panel.locator("[aria-live=polite]")).toBeInViewport({ ratio: 0.99 });
+      }
       await page.keyboard.press("Shift+" + tab);
       await expectModalFocus(close);
       await page.keyboard.press("Enter");

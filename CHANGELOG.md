@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Drawer keeps Cancel in the footer and a direct Close beside the
+  title. Tall content scrolls inside the panel. Close honors Touch
+  density and shows keyboard focus in forced colors. Refresh
+  `drawer.rs`, include `density` in source copies and rebuild Tailwind.
 - Sheet keeps Close clear of the title, shows focus in forced colors
   and scrolls tall panels on all four sides. For a top corner button,
   put the title first and Close last directly inside the default

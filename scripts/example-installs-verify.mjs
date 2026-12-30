@@ -82,7 +82,7 @@ async function copiedExamples() {
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
             "accordion", "alert-dialog", "button", "button-group", "calendar", "card", "carousel", "checkbox", "code-tabs", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
-            "date-time-picker", "dropdown", "empty", "file-input", "input-group", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
+            "date-time-picker", "drawer", "dropdown", "empty", "file-input", "input-group", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
             "message-scroller", "resizable", "sheet", "slider", "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
@@ -227,7 +227,7 @@ async function runApp(cwd, module, features, recipe) {
     const csp = await watchCspViolations(page);
     const statusExample = ["status_presence", "status_sizes", "spinner_sizes", "loading_variants"].includes(module);
     await page.goto(server.url);
-    if (["dialog_form", "dialog_share", "sheet_side", "sheet_filter"].includes(module)) {
+    if (["dialog_form", "dialog_share", "drawer_basic", "drawer_actions", "sheet_side", "sheet_filter"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 568 });
       await checkDialogCloseFocus(page.locator("#main"), module);
     }
