@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M317).
-- Next: M317.1.
+- Active plan: 1 of 2 tasks complete (M317).
+- Next: M317.2.
 - Previous plan: 2 of 2 tasks complete (M316).
 - Previous plan: 2 of 2 tasks complete (M315).
 - Previous plan: 2 of 2 tasks complete (M314).
@@ -109,8 +109,9 @@
 Follow [RFC 0172](docs/rfcs/0172-aspect-ratio-example.md) from
 `24af37aa` and the [completion criteria](#completion-criteria).
 
-- TODO M317.1 Show image fitting with only Aspect Ratio.
+- DONE M317.1 Show image fitting with only Aspect Ratio.
   - Check fallback ratios and compile both guides with both install modes.
+  - DONE (`67dbae1f`). The original guides failed snippet extraction. Both now pass `cargo check --target wasm32-unknown-unknown` with only `aspect-ratio` in both install modes on the workspace and 0.11.0. SSR fallback checks, both component tests and `npm run verify:docs` passed.
 - TODO M317.2 Compare two crops of one image in English and Chinese.
   - Check narrow containers, captions, crop geometry, themes and installs.
 
