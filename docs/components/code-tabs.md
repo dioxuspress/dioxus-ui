@@ -65,6 +65,12 @@ rsx! {
   Enter, Space, or a click selects.
 - The active trigger renders an underline indicator (`border-primary text-primary`),
   while inactive triggers render muted text.
+- In the current source, buttons wrap onto another row and a long
+  label breaks inside its button. Use `class: "flex-nowrap"` on
+  `CodeTabsList` to keep a single scrollable row. Leave long lines
+  in a `pre` so only the code panel scrolls horizontally.
+- Keyboard focus uses an inset outline. In forced colors, the
+  selected tab keeps a text underline when focus moves to the panel.
 - `CodeTabs` links each trigger to its panel with `aria-controls` and
   `aria-labelledby`. A part outside a `CodeTabs` renders nothing, and Dioxus
   logs that it must be inside one.

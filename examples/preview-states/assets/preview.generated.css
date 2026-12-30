@@ -3645,6 +3645,9 @@
   .focus-visible\:-outline-offset-2:focus-visible {
     outline-offset: calc(2px * -1);
   }
+  .focus-visible\:-outline-offset-4:focus-visible {
+    outline-offset: calc(4px * -1);
+  }
   .focus-visible\:outline-foreground:focus-visible {
     outline-color: var(--foreground);
   }

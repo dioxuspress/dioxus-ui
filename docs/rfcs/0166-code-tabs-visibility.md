@@ -44,3 +44,21 @@ checks. Exercise both languages, both directions and double text on
 optimized Pages. Compare the full and scoped styles and check both
 install modes with `npm run verify:example-installs -- --run code_tabs_compare`
 and its `--copy` variant.
+
+## Shared component
+
+The new class test failed on the missing wrap default. The previous
+list also failed the browser width check at 172 px. Both engines
+now fit an unbroken label and navigate across rows. A 2 px outline
+sits 4 px inside the focused control, leaving the selection border
+visible. Chrome forced colors keeps an underline on the selected
+text even after Tab moves focus into the panel.
+
+In WebKit an immediate keydown and keyup produced no horizontal
+movement in either the panel or a plain scrollable div. Holding
+Right scrolled both. The test waits for movement before keyup.
+No new keyboard handler or dependency was needed.
+
+The workspace passed all 767 tests and Clippy with warnings denied.
+CLI template parity, generated fixtures and `npm run verify` passed.
+Hydration matched 136 IDs on three requests.

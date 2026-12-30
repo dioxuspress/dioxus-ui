@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { compilePreviewCss, utilityConflicts } from "./preview-tailwind.mjs";
 import {
   accessibilityViolations,
+  buttonLabelOverflow,
   checkDiffLimits,
   hitGrid,
   launchBrowser,
@@ -1155,6 +1156,32 @@ async function runBrowserAssertions() {
     await codeTab("Typst").click();
     await expect(codeTabs).toHaveAttribute("data-value", "typst");
     await expect(codeTabPanel("Typst")).toBeVisible();
+
+    // Check the list before a key press can scroll a clipped tab into view.
+    const codeList = codeTabs.getByRole("tablist");
+    await codeTabs.evaluate((el) => { el.style.width = "172px"; });
+    expect(await codeList.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await codeTab("Markdown").evaluate((el) => { el.textContent = "MarkdownWithALongLabel"; });
+    expect(await codeList.evaluate(buttonLabelOverflow)).toEqual([]);
+    await codeList.getByRole("tab").first().evaluate((el) => { el.textContent = "Markdown"; });
+    await page.emulateMedia({ forcedColors: "active" });
+    await codeTab("Typst").press("Home");
+    await expect(codeTab("Markdown")).toBeFocused();
+    await expect(codeTab("Markdown")).toHaveCSS("outline-style", "solid");
+    await expect(codeTab("Markdown")).toHaveCSS("text-decoration-line", "underline");
+    await expect(codeTab("Typst")).toHaveCSS("text-decoration-line", "none");
+    await page.keyboard.press("End");
+    await expect(codeTab("Typst")).toBeFocused();
+    await page.keyboard.press("Tab");
+    const codePanel = codeTabPanel("Typst");
+    await expect(codePanel).toBeFocused();
+    await expect(codePanel).toHaveCSS("outline-style", "solid");
+    await expect(codeTab("Typst")).toHaveCSS("text-decoration-line", "underline");
+    await page.keyboard.down("ArrowRight");
+    await expect.poll(() => codePanel.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.up("ArrowRight");
+    await page.emulateMedia({ forcedColors: null });
+    await codeTabs.evaluate((el) => { el.style.width = ""; });
 
     const verticalTabs = page.locator('[data-interaction-target="tabs-vertical"]');
     const verticalList = verticalTabs.getByRole("tablist");
