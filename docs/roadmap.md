@@ -1512,6 +1512,25 @@ or shadow. Switching to Chinese leaves all five labels in English.
 [RFC 0168](rfcs/0168-link-contrast.md) for theme contrast,
 keyboard focus and bilingual link destinations.
 
+### M313 results
+
+[Link](rfcs/0168-link-contrast.md) keeps text readable on all
+33 presets. The example shows nine variants, labels the new
+tab and keeps the language in each component guide URL.
+Of 182 live examples, 178 now have bilingual entry points.
+
+### Next candidate for M314
+
+Open `/components/hover-gallery?lang=zh` at 320 by 560 px with
+reduced motion enabled. Tab to the middle zone, move the pointer
+over it and move outside. Chrome 159 and WebKit 26.5 leave focus
+on the second button but mark the first as pressed. Neither
+engine shows a keyboard outline. The image still fades for
+200 ms, and all three images appear in the accessibility tree.
+Check how to separate pointer preview from keyboard selection,
+respect motion settings and localize the image names, controls
+and instructions in copied examples.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

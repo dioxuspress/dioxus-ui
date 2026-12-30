@@ -276,7 +276,7 @@ examples! {
   message_thread => MessageThreadDemo(zh), "message", "Thread", ["bubble"];
   message_scroller_chat => MessageScrollerChatDemo(zh), "message-scroller", "Follow new messages", ["button"];
   filter_pills => FilterPillsDemo(zh), "filter", "Filter pills";
-  link_variants => LinkVariantsDemo, "link", "Link variants";
+  link_variants => LinkVariantsDemo(zh), "link", "Link variants";
   loading_variants => LoadingVariantsDemo(zh), "loading", "Loading variants";
   join_items => JoinItemsDemo(zh), "join", "Joined controls", ["button", "input"];
   join_vertical => JoinVerticalDemo(zh), "join", "Vertical stack and filter bar", ["button", "input"];

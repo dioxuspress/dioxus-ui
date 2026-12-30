@@ -25,6 +25,7 @@ import {
   checkFilterExample,
   checkHero,
   checkIndicator,
+  checkLinkExample,
   checkMarker,
   checkMessageScrollerExample,
   checkNarrowAction,
@@ -88,7 +89,7 @@ const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", impor
   .map((file) => file.replace(/\.css$/, ""))
   .sort();
 // Pages with the most token pairs: the variants, status colors, and muted text.
-const presetPages = ["/", "/components/button", "/components/alert", "/components/attachment", "/components/badge", "/components/code-tabs", "/components/item", "/components/tabs", "/components/toast", "/blocks/dashboard"];
+const presetPages = ["/", "/components/button", "/components/alert", "/components/attachment", "/components/badge", "/components/code-tabs", "/components/item", "/components/link", "/components/tabs", "/components/toast", "/blocks/dashboard"];
 // The examples each page should show, from the site's example list.
 const examples = siteExamples();
 
@@ -6476,6 +6477,21 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkLinkLanguage(page) {
+  const article = await visit(page, "/components/link?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await checkLinkExample(root, "en");
+  await page.locator("[data-site-lang-toggle]").press("Enter");
+  await root.evaluate((el) => { el.dir = "rtl"; });
+  await checkLinkExample(root, "zh");
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  // At regular size the three-character Toast link needs a width floor too.
+  await checkLinkExample(root, "zh");
+  await page.setViewportSize(viewport);
+}
+
 async function checkMessageScrollerLanguage(page) {
   const article = await visit(page, "/components/message-scroller?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -7082,6 +7098,7 @@ async function run() {
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
       await checkFilterLanguage(navigation);
+      await checkLinkLanguage(navigation);
       await checkMessageScrollerLanguage(navigation);
       await checkCodeTabsLanguage(navigation);
       await checkDiffLanguage(navigation);

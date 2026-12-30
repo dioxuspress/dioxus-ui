@@ -402,6 +402,49 @@ export async function checkDiffLimits(slider) {
   }
 }
 
+export async function checkLinkExample(root, lang) {
+  const zh = lang === "zh";
+  const nav = root.getByRole("navigation", { name: zh ? "组件指南" : "Component guides" });
+  await expect(nav).toHaveAttribute("lang", lang);
+  const links = nav.getByRole("link");
+  const destinations = [
+    ["button", "Button examples", "按钮示例"],
+    ["card", "Card layouts", "卡片布局"],
+    ["badge", "Badge styles", "徽标样式"],
+    ["avatar", "Avatars", "用户头像"],
+    ["field", "Form fields", "表单字段"],
+    ["status", "Status indicators", "状态指示器"],
+    ["toast", "Toast messages", "轻提示"],
+    ["alert", "Error alerts", "错误警报"],
+  ];
+  await expect(links).toHaveCount(destinations.length + 1);
+  for (const [index, [slug, en, cn]] of destinations.entries()) {
+    const link = links.nth(index);
+    await expect(link).toHaveAccessibleName(zh ? cn : en);
+    await expect(link).toHaveAttribute("href", `https://ui.dioxuspress.dev/components/${slug}?lang=${lang}`);
+    expect(await link.getAttribute("target")).toBeNull();
+  }
+  const external = links.last();
+  await expect(external).toHaveAccessibleName(zh ? "DioxusPress（新标签页）" : "DioxusPress (new tab)");
+  await expect(external).toHaveAttribute("href", "https://dioxuspress.dev");
+  await expect(external).toHaveAttribute("target", "_blank");
+  await expect(external).toHaveAttribute("rel", "noopener noreferrer");
+
+  const page = root.page();
+  const tab = page.context().browser().browserType().name() === "webkit" ? "Alt+Tab" : "Tab";
+  await page.mouse.move(1, 1);
+  await expect(links.nth(2)).toHaveCSS("text-decoration-line", "none");
+  await links.first().press("Shift");
+  for (const [index, link] of (await links.all()).entries()) {
+    if (index) await page.keyboard.press(tab);
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS("outline-style", "solid");
+    await expect(link).toHaveCSS("text-decoration-line", index === 5 ? "none" : "underline");
+    expect((await link.evaluate(hitGrid)).misses).toEqual([]);
+  }
+  expect(await nav.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+}
+
 export async function checkMessageScrollerExample(root, lang) {
   const zh = lang === "zh";
   const frame = root.locator("[data-intent]");

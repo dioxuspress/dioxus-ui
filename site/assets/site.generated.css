@@ -4540,6 +4540,10 @@
     --tw-outline-style: none;
     outline-style: none;
   }
+  .focus-visible\:outline-solid:focus-visible {
+    --tw-outline-style: solid;
+    outline-style: solid;
+  }
   .focus-visible\:ring-inset:focus-visible {
     --tw-ring-inset: inset;
   }
@@ -5905,6 +5909,16 @@
       flex-direction: column;
     }
   }
+  @container (width >= 17rem) {
+    .\@min-\[17rem\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @container (width < 35rem) {
+      .\@min-\[17rem\]\:\@max-\[35rem\]\:col-span-2 {
+        grid-column: span 2 / span 2;
+      }
+    }
+  }
   @container (width >= 18rem) {
     .\@\[18rem\]\:hidden {
       display: none;
@@ -5957,6 +5971,11 @@
     }
     .\@\[30rem\]\/appearance\:pb-9 {
       padding-bottom: calc(var(--spacing) * 9);
+    }
+  }
+  @container (width >= 35rem) {
+    .\@min-\[35rem\]\:grid-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   @container example (width >= 36rem) {
@@ -6181,6 +6200,9 @@
   .\[\&_a\]\:underline-offset-4 a {
     text-underline-offset: 4px;
   }
+  .\[\&_a\:is\(\.text-primary\,\.text-secondary-foreground\,\[class\~\=\'text-foreground\/80\'\]\)\]\:text-foreground a:is(.text-primary, .text-secondary-foreground, [class~='text-foreground/80']) {
+    color: var(--foreground);
+  }
   .\[\&_button\]\:min-h-\[max\(2\.5rem\,48px\)\] button {
     min-height: max(2.5rem, 48px);
   }
@@ -6227,6 +6249,13 @@
   .\[\&_code\]\:text-sm code {
     font-size: var(--text-sm);
     line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+  .\[\&_code\]\:text-xs code {
+    font-size: var(--text-xs);
+    line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+  .\[\&_code\]\:text-muted-foreground code {
+    color: var(--muted-foreground);
   }
   .\[\&_figure\]\:grid figure {
     display: grid;

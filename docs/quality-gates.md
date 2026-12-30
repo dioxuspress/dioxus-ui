@@ -832,6 +832,13 @@ the selection underline when focus moves to Clear. Run
 with `--copy`. The runtime check also covers a controlled refusal,
 a focus transfer and reordered options.
 
+On Link, tab through all nine variants at 320 px with double
+text. Check the underline on Badge styles and the arrow on
+Status indicators. Switch languages and inspect the eight guide
+URLs, the new tab notice and the keyboard outlines. Run
+`npm run verify:example-installs -- --run link_variants` and
+repeat with `--copy`.
+
 On Code Tabs, select Touch at 320 px and double the text size.
 Typst should be visible before any key press. Try Home, End and
 both arrows. Select LaTeX and switch languages. Check that LaTeX
@@ -1461,9 +1468,9 @@ then repeat with `--copy` after `--`.
 
 For a focused theme regression run `npm run verify:site -- --contrast`.
 It visits Badge twice and checks the visible `9+` label with every preset.
-The full check covers all presets on ten routes, including the selected
-label on Code Tabs, selected contact on Item, tinted Attachment rows
-and the Info toast. Check the corners
+The full check covers all presets on eleven routes, including the
+nine Link variants, selected label on Code Tabs, selected contact
+on Item, tinted Attachment rows and the Info toast. Check the corners
 of a Touch action at each preset radius. Each preset gets up to
 three seconds for computed text and ancestor colors to settle. Two unchanged
 frames after the last transition are required. A timeout reports the path,
