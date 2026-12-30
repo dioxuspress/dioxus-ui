@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M329).
-- Next: M329.1.
+- Active plan: 1 of 1 task complete (M329).
+- Next: No active tasks remain in M329. See the
+  [M330 candidate](docs/roadmap.md#next-candidate-for-m330).
 - Previous plan: 1 of 1 task complete (M328).
 - Previous plan: 1 of 1 task complete (M327).
 - Previous plan: 1 of 1 task complete (M326).
@@ -121,8 +122,9 @@
 Follow [RFC 0184](docs/rfcs/0184-alert-dialog-focus.md) from
 `fe86f3a7` and the [completion criteria](#completion-criteria).
 
-- TODO M329.1 Keep both Alert Dialog actions visible and reachable with the keyboard and Touch.
+- DONE M329.1 Keep both Alert Dialog actions visible and reachable with the keyboard and Touch.
   - Verify safe focus, disabled transfer, scrolling, return focus, scoped CSS and both installs.
+  - DONE (`2dedf46c`). Both outlines disappeared in forced colors and Cancel fell outside the viewport at 200% text. All 786 workspace tests, `npm run verify`, `npm run verify:scoped-css`, both installs, hydration, motion, 62 fixtures with and without strict CSP and the 117-route PR run passed. See [the 672 keyboard cases, Touch checks and CSS cost](docs/rfcs/0184-alert-dialog-focus.md#checks-and-cost).
 
 ### M328 Color Picker focus
 
