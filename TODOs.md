@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M301).
-- Next: No active tasks remain in M301. See the
-  [M302 candidate](docs/roadmap.md#next-candidate-for-m302).
+- Active plan: 0 of 2 tasks complete (M302).
+- Next: M302.1
+- Previous plan: 2 of 2 tasks complete (M301).
 - Previous plan: 2 of 2 tasks complete (M300).
 - Previous plan: 2 of 2 tasks complete (M299).
 - Previous plan: 3 of 3 tasks complete (M298).
@@ -88,6 +88,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M302 File selection and drop feedback
+
+Follow [RFC 0157](docs/rfcs/0157-file-input-examples.md) from
+`c6c59e7e` and the [completion criteria](#completion-criteria).
+
+- TODO M302.1 Localize Documents and keep the current file list readable.
+  - Check replacement, clearing, long and repeated names in both install modes.
+- TODO M302.2 Apply the same limits to dropped and picked files.
+  - Check localized feedback, mixed batches, size boundaries, disabled state and both installs.
 
 ### M301 Badge labels and removable tags
 

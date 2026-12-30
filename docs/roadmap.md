@@ -1261,6 +1261,10 @@ two files named `sample.txt` despite the advertised PDF, PNG
 and JSON limit. Check the picker and drop paths together,
 including duplicate names, file sizes and localized feedback.
 
+[M302](../TODOs.md#m302-file-selection-and-drop-feedback) follows
+[RFC 0157](rfcs/0157-file-input-examples.md). Keep the basic
+picker small and check the dropzone limits on both input paths.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
