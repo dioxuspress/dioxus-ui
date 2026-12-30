@@ -1330,6 +1330,11 @@ text. Check actual dragged values as well as hit tests because the
 track selects the nearest thumb. The labels and accessible names
 stay in English after a language switch.
 
+[M305](../TODOs.md#m305-slider-focus-and-endpoint-spacing) follows
+[RFC 0160](rfcs/0160-slider-focus-and-spacing.md). The price text
+fits. Reserve space for the thumb at each end and check keyboard
+focus when the thumbs overlap.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

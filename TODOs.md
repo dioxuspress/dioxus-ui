@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M304).
-- Next: No active tasks remain in M304. See the
-  [M305 candidate](docs/roadmap.md#next-candidate-for-m305).
+- Active plan: 0 of 2 tasks complete (M305).
+- Next: M305.1
+- Previous plan: 2 of 2 tasks complete (M304).
 - Previous plan: 2 of 2 tasks complete (M303).
 - Previous plan: 2 of 2 tasks complete (M302).
 - Previous plan: 2 of 2 tasks complete (M301).
@@ -91,6 +91,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M305 Slider focus and endpoint spacing
+
+Follow [RFC 0160](docs/rfcs/0160-slider-focus-and-spacing.md) from
+`7c660ec8` and the [completion criteria](#completion-criteria).
+
+- TODO M305.1 Show the disabled state and keep keyboard focus visible on overlapping thumbs.
+  - Check shared styles, overrides, templates and forced colors under strict CSP.
+- TODO M305.2 Localize both Slider examples and reserve space at the track ends.
+  - Verify value changes, touch, keyboard bounds, narrow layouts and both installation modes.
 
 ### M304 Toast targets and dismissal focus
 

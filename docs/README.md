@@ -198,7 +198,8 @@ Read in this order:
 191. [RFC 0157: File selection and drop feedback](rfcs/0157-file-input-examples.md)
 192. [RFC 0158: Alert examples and keyboard focus](rfcs/0158-alert-examples.md)
 193. [RFC 0159: Toast targets and dismissal focus](rfcs/0159-toast-targets-and-focus.md)
-193. [TODO Plan](../TODOs.md)
+194. [RFC 0160: Slider focus and endpoint spacing](rfcs/0160-slider-focus-and-spacing.md)
+195. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
