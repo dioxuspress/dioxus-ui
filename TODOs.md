@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M313).
-- Next: M313.1.
+- Active plan: 1 of 2 tasks complete (M313).
+- Next: M313.2.
 - Previous plan: 2 of 2 tasks complete (M312).
 - Previous plan: 3 of 3 tasks complete (M311).
 - Previous plan: 3 of 3 tasks complete (M310).
@@ -105,8 +105,9 @@
 Follow [RFC 0168](docs/rfcs/0168-link-contrast.md) from
 `a4a168e3` and the [completion criteria](#completion-criteria).
 
-- TODO M313.1 Keep Link readable across themes and keyboard states.
+- DONE M313.1 Keep Link readable across themes and keyboard states.
   - Check all variants, underline modes, overrides, wrapping and CLI parity.
+  - DONE (`4caed349`). All nine variants passed both engines across 35 palettes. `cargo test --workspace --all-features` passed 769 tests. CLI parity, generated fixtures, `npm run verify`, strict CSP and hydration passed. See [shared styles](docs/rfcs/0168-link-contrast.md#shared-styles).
 - TODO M313.2 Give the example bilingual names and usable destinations.
   - Verify language changes, URLs, navigation, focus, presets and both installs.
 
