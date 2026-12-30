@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M324).
-- Next: M324.1.
+- Active plan: 1 of 1 task complete (M324).
+- Next: No active tasks remain in M324. See the
+  [M325 candidate](docs/roadmap.md#next-candidate-for-m325).
 - Previous plan: 1 of 1 task complete (M323).
 - Previous plan: 1 of 1 task complete (M322).
 - Previous plan: 1 of 1 task complete (M321).
@@ -116,8 +117,9 @@
 Follow [RFC 0179](docs/rfcs/0179-select-opening-keys.md) from
 `562691cc` and the [completion criteria](#completion-criteria).
 
-- TODO M324.1 Start early keys at the selected option and clear the highlight on immediate close.
+- DONE M324.1 Start early keys at the selected option and clear the highlight on immediate close.
   - Verify early and settled navigation, multiple selection, disabled rows, Combobox and both install modes.
+  - DONE (`97e2718c`). All four early dismissal checks failed on the baseline. Chromium, Chrome and WebKit passed all 144 rapid arrow pairs. All 776 workspace tests, `npm run verify`, both install modes, hydration, 62 runtime fixtures with and without strict CSP and the 117-route PR checks passed. See [checks and cost](docs/rfcs/0179-select-opening-keys.md#checks-and-cost).
 
 ### M323 Select and Combobox in forced colors
 
