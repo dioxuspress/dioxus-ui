@@ -1,7 +1,9 @@
 //! Color picker and swatch controls: a compact hex input paired with a native
 //! color picker trigger and optional preset swatches.
 
-use crate::density::{density_control_class, density_field_row_class, use_density, with_density};
+use crate::density::{
+  density_control_class, density_field_row_class, density_hit_area_class, use_density, with_density,
+};
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 
@@ -74,11 +76,11 @@ pub fn normalize_hex_color(raw: &str) -> Option<String> {
 }
 
 const COLOR_PICKER_ROOT_CLASS: &str = "flex min-w-0 flex-col gap-2";
-const COLOR_PICKER_ROW_BASE_CLASS: &str = "flex w-full items-center gap-[min(3%,0.5rem)] rounded-md border bg-background px-[min(3%,0.5rem)] transition-colors focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
+const COLOR_PICKER_ROW_BASE_CLASS: &str = "flex w-full items-center gap-[min(3%,0.5rem)] rounded-md border bg-background px-[min(3%,0.5rem)] transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-within:outline-hidden focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
 const COLOR_PICKER_INPUT_CLASS: &str = "min-w-0 flex-1 bg-transparent font-mono uppercase outline-none placeholder:normal-case placeholder:text-muted-foreground disabled:cursor-not-allowed";
 const COLOR_PICKER_NATIVE_CLASS: &str = "max-w-1/4 shrink-0 cursor-pointer rounded border border-border bg-transparent p-0.5 disabled:cursor-not-allowed";
 const COLOR_PICKER_SWATCH_GRID_CLASS: &str = "flex flex-wrap items-center gap-1.5";
-const COLOR_SWATCH_BASE_CLASS: &str = "inline-flex min-h-7 items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const COLOR_SWATCH_BASE_CLASS: &str = "inline-flex min-h-7 items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the [`ColorPicker`] input row: base layout, size, invalid border,
 /// then `class` merged over them.
@@ -86,7 +88,7 @@ pub fn color_picker_class(size: ColorPickerSize, invalid: bool, class: &str) -> 
   let border_class = if invalid {
     "border-destructive focus-within:ring-destructive"
   } else {
-    "border-input focus-within:ring-ring"
+    "border-input focus-within:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(
@@ -121,7 +123,10 @@ pub fn ColorSwatch(
 ) -> Element {
   let density = use_density();
   let swatch_color = normalize_hex_color(&color).unwrap_or_else(|| "#000000".to_string());
-  let class = color_swatch_class(selected, &with_density(density_control_class(density), &class));
+  // A standalone dot can be just 44 px wide. Keep its rounded corners tappable.
+  let target =
+    classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = color_swatch_class(selected, &merge_classes(target, &class));
 
   rsx! {
     button {
@@ -138,7 +143,8 @@ pub fn ColorSwatch(
       },
       ..attributes,
       span {
-        class: "h-3 w-3 shrink-0 rounded-full border border-border",
+        class: "size-3 shrink-0 rounded-full border border-border forced-color-adjust-none forced-colors:border-[ButtonText]",
+        class: if selected { "outline-2 outline-offset-1 forced-colors:outline-[ButtonText]" } else { "" },
         style: "background-color: {swatch_color};",
         "aria-hidden": "true",
       }
@@ -399,6 +405,46 @@ mod tests {
     assert!(selected.contains("border-primary") && selected.contains("bg-accent"));
     let idle = color_swatch_class(false, "");
     assert!(idle.contains("border-border") && idle.contains("bg-background"));
+  }
+
+  #[test]
+  fn focus_keeps_invalid_colors_and_class_overrides() {
+    for size in [ColorPickerSize::Sm, ColorPickerSize::Md] {
+      let row = color_picker_class(size, false, "");
+      let invalid = color_picker_class(size, true, "");
+      let custom = color_picker_class(size, false, "focus-within:ring-destructive");
+      assert!(row.contains("focus-within:outline-hidden") && row.contains("var(--dxui-focus"));
+      for field in [invalid, custom] {
+        assert!(field.contains("focus-within:ring-destructive") && !field.contains("--dxui-focus"));
+        assert!(
+          field.contains("focus-within:outline-hidden") && field.contains("focus-within:ring-2")
+        );
+      }
+    }
+    for selected in [false, true] {
+      let swatch = color_swatch_class(selected, "");
+      assert!(
+        swatch.contains("focus-visible:outline-hidden") && swatch.contains("var(--dxui-focus")
+      );
+      let custom = color_swatch_class(selected, "focus-visible:ring-ring");
+      assert!(!custom.contains("--dxui-focus") && custom.contains("focus-visible:ring-2"));
+    }
+  }
+
+  #[test]
+  fn touch_adds_a_square_hit_area_only_to_touch_swatches() {
+    fn app() -> Element {
+      rsx! {
+        ColorSwatch { color: "#000", "aria-label": "Black" }
+        crate::DensityProvider { density: UiDensity::Touch,
+          ColorSwatch { color: "#FFF", "aria-label": "White", class: "rounded-full" }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("after:size-11").count(), 1);
+    assert_eq!(html.matches("rounded-md").count(), 1);
+    assert_eq!(html.matches("rounded-full").count(), 3);
   }
 
   #[test]

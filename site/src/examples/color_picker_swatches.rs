@@ -31,7 +31,7 @@ pub fn ColorPickerSwatchesDemo(#[props(default)] zh: bool) -> Element {
         for (label, value) in [(preview, color()), (applied, committed())] {
           div { class: "grid gap-1 text-xs",
             span {
-              class: "mb-1 h-8 rounded-md border border-border",
+              class: "mb-1 h-8 rounded-md border border-border forced-color-adjust-none forced-colors:border-[CanvasText]",
               style: "background-color: {value}",
               "aria-hidden": "true",
             }

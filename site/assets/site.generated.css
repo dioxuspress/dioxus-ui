@@ -3548,6 +3548,13 @@
     outline-style: var(--tw-outline-style);
     outline-width: 1px;
   }
+  .outline-2 {
+    outline-style: var(--tw-outline-style);
+    outline-width: 2px;
+  }
+  .outline-offset-1 {
+    outline-offset: 1px;
+  }
   .blur {
     --tw-blur: blur(8px);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
@@ -6185,6 +6192,12 @@
       border-style: var(--tw-border-style);
       border-width: 1px;
     }
+    .forced-colors\:border-\[ButtonText\] {
+      border-color: ButtonText;
+    }
+    .forced-colors\:border-\[CanvasText\] {
+      border-color: CanvasText;
+    }
     .forced-colors\:\[background-color\:ButtonText\] {
       background-color: ButtonText;
     }
@@ -6210,6 +6223,9 @@
     }
     .forced-colors\:-outline-offset-2 {
       outline-offset: calc(2px * -1);
+    }
+    .forced-colors\:outline-\[ButtonText\] {
+      outline-color: ButtonText;
     }
     .forced-colors\:outline-\[CanvasText\] {
       outline-color: CanvasText;

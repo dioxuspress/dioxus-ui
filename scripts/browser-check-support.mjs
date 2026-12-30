@@ -290,6 +290,55 @@ export async function checkInputGroupFocus(root) {
   }
 }
 
+export async function checkColorPickerFocus(root) {
+  const page = root.page();
+  const engine = page.context().browser().browserType().name();
+  const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
+  const presets = root.getByRole("group").getByRole("button");
+  const blue = presets.first();
+  const green = presets.nth(1);
+  const field = root.locator("input[type=text]");
+  const samples = root.getByRole("status").locator("[aria-hidden=true]");
+  const dot = (button) => button.locator("[aria-hidden=true]");
+  if (engine === "chromium") await page.emulateMedia({ forcedColors: "active" });
+  try {
+    await blue.press(tab);
+    await expect(green).toBeFocused();
+    await expect(blue).toHaveAttribute("aria-pressed", "true");
+    await expect(dot(blue)).toHaveCSS("outline-style", "solid");
+    await expect(dot(blue)).toHaveCSS("outline-width", "2px");
+    await expect(dot(green)).toHaveCSS("outline-style", "none");
+    await expect(dot(blue)).toHaveCSS("background-color", "rgb(37, 99, 235)");
+    await expect(dot(green)).toHaveCSS("background-color", "rgb(5, 150, 105)");
+    if (engine === "chromium") {
+      await expect(green).toHaveCSS("outline-width", "2px");
+      await expect(green).toHaveCSS("outline-style", "solid");
+      await expect(blue).toHaveCSS("outline-style", "none");
+    }
+    await page.keyboard.press("Space");
+    await expect(green).toBeFocused();
+    await expect(green).toHaveAttribute("aria-pressed", "true");
+    await expect(dot(green)).toHaveCSS("outline-width", "2px");
+    await expect(dot(blue)).toHaveCSS("outline-style", "none");
+    // WebKit can skip the native color input in keyboard navigation.
+    await presets.last().press(tab);
+    if (await root.locator("input[type=color]:focus").count()) await page.keyboard.press(tab);
+    await expect(field).toBeFocused();
+    await field.fill("#ab");
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    if (engine === "chromium") await expect(field.locator("..")).toHaveCSS("outline-width", "2px");
+    await field.press("c");
+    await expect(samples.first()).toHaveCSS("background-color", "rgb(170, 187, 204)");
+    await expect(samples.last()).toHaveCSS("background-color", "rgb(5, 150, 105)");
+    await field.press("Enter");
+    await expect(samples.last()).toHaveCSS("background-color", "rgb(170, 187, 204)");
+    await blue.press("Space");
+    await expect(field).toHaveValue("#2563EB");
+  } finally {
+    if (engine === "chromium") await page.emulateMedia({ forcedColors: "none" });
+  }
+}
+
 export async function checkNumberInputFocus(root) {
   const page = root.page();
   const fields = root.getByRole("spinbutton");

@@ -1784,6 +1784,16 @@ overriding system colors on the rest of the controls.
 [RFC 0183](rfcs/0183-color-picker-focus.md) for keyboard focus,
 selected presets, sample colors and standalone Touch swatches.
 
+### Next candidate for M329
+
+Open the Alert Dialog confirmation in Chromium 149 with forced
+colors. Cancel gets focus. Press Tab to Delete, then Shift+Tab
+to return. At 320 and 1366 px, neither button has an outline
+or a shadow. Only Cancel has a border. On Delete the last clue
+to keyboard focus disappears. Check both actions, the disabled
+transfer action and focus return without changing the safe
+initial focus or the confirmation rules.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

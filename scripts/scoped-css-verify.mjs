@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { transform } from "lightningcss";
-import { launchBrowser } from "./browser-check-support.mjs";
+import { hitGrid, launchBrowser } from "./browser-check-support.mjs";
 import { compilePreviewCss } from "./preview-tailwind.mjs";
 
 const env = { ...process.env, CARGO_NET_OFFLINE: "true" };
@@ -251,6 +251,36 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "color-picker") {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--radius: 1rem; --foreground: navy; --ring: white">${html}</main>`);
+      const swatch = page.locator("button").first();
+      const fields = page.locator("input[type=text]");
+      for (const button of await page.locator("button").all()) {
+        assert.deepEqual((await button.evaluate(hitGrid)).misses, []);
+      }
+      for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+        await page.locator("main").evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+        for (const control of [swatch, fields.first()]) {
+          await control.press("Shift");
+          const shadow = await control.evaluate((el) => getComputedStyle(el.closest("button, div")).boxShadow);
+          assert.ok(shadow.includes(color), shadow);
+        }
+      }
+      await fields.last().focus();
+      assert.ok(await fields.last().evaluate((el) => {
+        const row = getComputedStyle(el.parentElement);
+        return row.boxShadow.includes(row.borderColor);
+      }));
+      await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+      const dots = page.locator("button span");
+      const colors = await dots.evaluateAll((nodes) => nodes.map((dot) =>
+        [getComputedStyle(dot).backgroundColor, getComputedStyle(dot).outlineStyle]));
+      assert.deepEqual(colors, [["rgb(255, 255, 255)", "solid"], ["rgb(0, 0, 0)", "none"]]);
+    } finally {
+      await page.close();
+    }
   } else if (name === "number-input") {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     try {
@@ -315,6 +345,14 @@ try {
     InputGroupControl { input { class: "h-11 w-full" } }
     InputGroupAction { "Clear" }
   }`);
+  await compare("color-picker", ["color-picker"], `
+    DensityProvider { density: UiDensity::Touch,
+      ColorSwatch { color: "#FFF", selected: true, "aria-label": "White" }
+      ColorSwatch { color: "#000", "aria-label": "Black" }
+    }
+    ColorPicker { value: "#ABC" }
+    ColorPicker { value: "#XYZ", size: ColorPickerSize::Sm }
+  `);
   await compare("number-input", ["number-input"], `
     NumberInput { value: 1.0 }
     NumberInput { value: 2.0, size: NumberInputSize::Sm, invalid: true }

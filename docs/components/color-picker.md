@@ -65,6 +65,17 @@ draft. Invalid non-empty text stays editable, and clearing without
 
 ## Accessibility Notes
 
+Tab from Blue to Green in the example. A circle around the blue dot
+marks the selection. The outer ring follows keyboard focus to Green.
+Press Space to select it. In forced colors, the dots and the preview
+and applied samples keep their colors. The controls use system colors.
+Give a standalone `ColorSwatch` an `aria-label` if you omit its caption.
+
+The default focus ring uses `--dxui-focus` or falls back to `--foreground`.
+Invalid fields keep the error color. The row and swatches respect reduced
+motion and `data-dxui-motion="off"`. These changes and the square Touch
+target for rounded swatches follow 0.11.0.
+
 With `UiDensity::Touch`, the field row is at least 48 px high. Both the
 native trigger and the hex input have a 44 px minimum target, including
 the small size. The trigger stays square as text grows. Row padding

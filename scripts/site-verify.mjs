@@ -18,6 +18,7 @@ import {
   checkButtonGroupEdges,
   checkChatComposer,
   checkCodeTabsExample,
+  checkColorPickerFocus,
   checkDiffExample,
   checkDirectionExample,
   checkDocumentPicker,
@@ -1001,6 +1002,7 @@ async function checkColorEdits(page) {
   await page.setViewportSize(viewport);
   const article = await visit(page, "/components/color-picker?lang=en");
   const preview = article.locator("[data-site-example-preview]");
+  await checkColorPickerFocus(preview);
   const group = preview.getByRole("group");
   const field = preview.locator("input[type=text]");
   const native = preview.locator("input[type=color]");
@@ -7239,6 +7241,7 @@ async function run() {
           await checkSearch(safari);
           await checkNativeSelectLanguage(await safari.newPage({ hasTouch: true }));
           await checkInputGroupLanguage(await safari.newPage({ hasTouch: true }));
+          await checkColorEdits(await safari.newPage({ hasTouch: true }));
           await checkCartEdits(await safari.newPage({ hasTouch: true }));
           await checkSwitchLanguage(await safari.newPage({ hasTouch: true }));
         } finally {

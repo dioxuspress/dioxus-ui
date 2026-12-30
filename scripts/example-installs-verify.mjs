@@ -196,7 +196,7 @@ async function checkTransitions(page, controls, module) {
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
-    checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkNumberInputFocus, emptyOverflow,
+    checkColorPickerFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkNumberInputFocus, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -606,8 +606,11 @@ async function runApp(cwd, module, features, recipe) {
       await page.setViewportSize({ width: 320, height: 640 });
       const status = page.getByRole("status");
       if (module === "color_picker_swatches") {
+        await checkColorPickerFocus(page.locator("#main"));
+        const parts = page.locator("div:has(> input[type=color]), button");
+        await expect(parts).toHaveCount(6);
+        await checkTransitions(page, parts, module);
         const field = page.getByRole("textbox", { name: "强调色十六进制值" });
-        await page.getByRole("button", { name: "蓝色" }).press("Space");
         await field.fill("#abc");
         await expect(status.locator("code")).toHaveText(["#AABBCC", "#2563EB"]);
         await field.press("Enter");

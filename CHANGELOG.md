@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Color Picker distinguishes keyboard focus from the selected swatch
+  and keeps sample colors visible in forced colors. Rounded Touch swatches
+  keep a square hit area. The input row and swatches honor both motion
+  opt-outs. Refresh `color_picker.rs` and `density.rs` in source copies
+  and rebuild Tailwind.
 - Number Input keeps an active edit focused when stepping, including
   at either bound. A click fires one commit. The row has a forced
   colors outline and a maximum default radius of 4 px in Touch.
