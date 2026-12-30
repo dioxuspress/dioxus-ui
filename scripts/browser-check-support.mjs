@@ -179,6 +179,63 @@ export async function checkDocumentPicker(root, lang) {
   await expect(root.getByRole("status")).toHaveText(lang === "zh" ? "尚未选择文件" : "No files selected");
 }
 
+export async function checkDropzone(root, lang) {
+  const zh = lang === "zh";
+  const input = root.locator('input[type="file"]');
+  const area = root.locator("[data-dragging]");
+  const toggle = root.locator("button");
+  const accepted = root.getByRole("list", { name: zh ? "已选择的文件" : "Selected files" }).locator("li");
+  const skipped = root.getByRole("list", { name: zh ? "已跳过的文件" : "Skipped files" }).locator("li");
+  const long = "x".repeat(72) + ".PDF";
+  // Construct the boundary files in the browser to avoid sending 20 MB over the wire.
+  const send = (target, files) => target.evaluate((el, files) => {
+    const data = new DataTransfer();
+    for (const [name, size] of files) data.items.add(new File([new Uint8Array(size)], name));
+    if (el instanceof HTMLInputElement) {
+      el.files = data.files;
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    } else {
+      for (const type of ["dragover", "drop"]) {
+        el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }));
+      }
+    }
+  }, files);
+  const names = [];
+  for (const path of [input, area]) {
+    await send(path, [[long, 10_000_000], ["extra.png", 10_000_001], ["x.pdf.txt", 1], ["a.JsOn", 0]]);
+    names.push(long, "a.JsOn");
+    await expect(accepted).toHaveText(names);
+    await expect(skipped).toHaveText(zh
+      ? [/extra\.png.*超过 10 MB/, /x\.pdf\.txt.*不支持的格式/]
+      : [/extra\.png.*Over 10 MB/, /x\.pdf\.txt.*Unsupported format/]);
+    expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  }
+  await expect(input).toHaveAccessibleName(zh ? "选择文件" : "Choose files");
+  await expect(area).toHaveAccessibleName(zh ? "拖放文件" : "Drop files here");
+  await expect(input).toHaveAccessibleDescription(/PDF.*PNG.*JSON.*10 MB/);
+  await expect(input).toHaveAttribute("accept", ".pdf,.png,.json");
+  await expect(toggle).toHaveAttribute("type", "button");
+  for (const control of [input, toggle]) expect((await control.evaluate(hitGrid)).misses).toEqual([]);
+  await toggle.press("Enter");
+  await expect(input).toBeDisabled();
+  await expect(toggle).toHaveText(zh ? "启用拖放区" : "Enable dropzone");
+  await send(area, [["blocked.png", 1]]);
+  await expect(accepted).toHaveText(names);
+  await expect(skipped).toHaveCount(2);
+  await toggle.press("Space");
+  await expect(input).toBeEnabled();
+  await input.focus();
+  await expect(root.locator("label")).toHaveCSS("outline-style", "solid");
+  const [picker] = await Promise.all([
+    root.page().waitForEvent("filechooser", { timeout: 5000 }),
+    input.press("Enter"),
+  ]);
+  await picker.setFiles({ name: "ok.png", mimeType: "image/png", buffer: Buffer.from("ok") });
+  await expect(accepted).toHaveText([...names, "ok.png"]);
+  await expect(skipped).toHaveCount(0);
+  expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
+}
+
 export async function checkBadgeLabels(root, module, lang) {
   const zh = lang === "zh";
   const labels = module === "badge_status"

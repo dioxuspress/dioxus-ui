@@ -15,6 +15,7 @@ import {
   checkButtonGroupEdges,
   checkChatComposer,
   checkDocumentPicker,
+  checkDropzone,
   checkEarlyDialogClose,
   checkHero,
   checkIndicator,
@@ -6367,19 +6368,36 @@ async function checkFileInputLanguage(page) {
   const card = article.locator('[data-example-module="file_input_upload"]');
   const documents = card.locator("[data-site-example-preview]");
   await card.locator("[data-site-density-controls] button").last().click();
+  const drop = article.locator('[data-example-module="file_input_dropzone"]');
+  const area = drop.locator("[data-site-example-preview]");
+  await drop.locator("[data-site-density-controls] button").last().click();
   for (const lang of ["en", "zh"]) {
     if (lang === "zh") {
       const input = documents.locator("input");
       await input.setInputFiles({ name: "文档.md", mimeType: "text/plain", buffer: Buffer.from("x") });
+      await area.locator("input").setInputFiles({ name: "notes.md", mimeType: "text/plain", buffer: Buffer.from("x") });
+      await expect(area.getByRole("list", { name: "Skipped files" })).toContainText("Unsupported format");
+      await area.locator("button").press("Space");
       await page.locator("[data-site-lang-toggle]").click();
       await expect(documents.getByRole("listitem")).toHaveText("文档.md");
       expect(await input.evaluate((el) => el.files[0]?.name)).toBe("文档.md");
+      await expect(area.getByRole("list", { name: "已跳过的文件" })).toContainText("不支持的格式");
+      await expect(area.getByRole("status")).toHaveText("已选择 5 个文件");
+      await expect(area.getByRole("list", { name: "已选择的文件" })).toContainText("ok.png");
+      await expect(area.locator("input")).toBeDisabled();
     }
     for (const [width, size] of [[viewport.width, "100%"], [320, "200%"]]) {
       await page.setViewportSize({ width, height: 560 });
       await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
       await checkDocumentPicker(documents, lang);
     }
+    if (lang === "zh") {
+      // Run the full batch again with a clean selection.
+      await visit(page, "/components/file-input?lang=zh");
+      await drop.locator("[data-site-density-controls] button").last().click();
+      await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    }
+    await checkDropzone(area, lang);
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   }
   await page.setViewportSize(viewport);

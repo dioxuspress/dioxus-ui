@@ -238,7 +238,7 @@ examples! {
   number_input_cart => NumberInputCartDemo(zh), "number-input", "Quantity and weight", ["label"];
   tags_input_topics => TagsInputTopicsDemo(zh), "tags-input", "Topics", ["label"];
   file_input_upload => FileInputUploadDemo(zh), "file-input", "Documents", ["label"];
-  file_input_dropzone => FileInputDropzoneDemo, "file-input", "Drag-and-drop dropzone", ["badge", "button", "label"];
+  file_input_dropzone => FileInputDropzoneDemo(zh), "file-input", "Drag-and-drop dropzone", ["badge", "button", "label"];
   swap_icons => SwapIconsDemo(zh), "swap", "Icons and text";
   dock_phone => DockPhoneDemo(zh), "dock", "Phone tabs";
   fab_speed_dial => FabSpeedDialDemo, "fab", "Speed dial";

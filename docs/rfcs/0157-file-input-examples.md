@@ -73,3 +73,60 @@ and off. Full, scoped and copy CSS matched at 19,421, 4,351 and
 4,286 bytes respectively at gzip level 9. Omitting `file_input.rs`
 from the scoped scan removed the border. The recipe needs only
 File Input and Label.
+
+## Dropzone
+
+The previous example accepted `x.txt` and `big.png` at 10,000,001
+bytes through a drop. It also showed two sample files before any
+interaction. The first mixed batch in `checkDropzone` failed on that
+build. The new list starts empty. One handler checks the picker
+and drop events against the same filter and size limit.
+
+| Name | Bytes | Expected on both paths |
+| --- | ---: | --- |
+| 72 x characters followed by `.PDF` | 10,000,000 | Keep |
+| `extra.png` | 10,000,001 | Over 10 MB |
+| `x.pdf.txt` | 1 | Unsupported format |
+| `a.JsOn` | 0 | Keep |
+
+Send this batch twice, once through each path. The list now has
+four files. Disable the area and drop a valid file. Neither list
+changes. Re-enable, press Enter and choose `ok.png`. The count is
+five and errors clear. Choose `notes.md`, disable and switch to
+Chinese. The accepted list, rejection and disabled state persist.
+Both engines also passed drops on the nested input, empty drops,
+Unicode names and a repeated name in a single batch.
+
+On a 320 px screen at double text, the Chinese title initially
+left the last character on its own line. The shorter title fits
+on one line. A wrapping label covers the native picker's action,
+so a name from a rejected batch cannot appear as the selection.
+Focus shows a 2 px outline on the label. Enter and Space opened
+the chooser in Chrome and WebKit. Tab and Shift+Tab kept both
+controls visible, using Alt+Tab in WebKit on macOS. Neither
+toggle key submitted the enclosing form.
+
+Repeat the [Documents](#documents) layout matrix. Each engine
+passed 288 layouts, 2,592 hit points and 288 simulated taps.
+Chromium passed contrast and axe checks for all 33 presets with
+duplicate names and a rejection in each language. The full,
+scoped and copy CSS scans matched at 19,438, 6,222 and 6,128
+bytes. The scoped scan without `file_input.rs` lost the dropzone
+border. Only Badge, Button and Label accompany File Input.
+
+## Delivery
+
+Both examples passed local native checks and the two install
+modes under strict CSP. Run each English and Chinese clipboard
+recipe against published 0.11.0 with the crate and source copy.
+All eight apps passed in Chromium 149 and WebKit 26.5. Both
+Rust snippets in the [guide](../components/file-input.md) also
+compiled against the published crate for native and Wasm.
+
+The optimized build passed `npm run verify:site-pages` and
+`npm run verify:site -- --navigation --webkit-search`. All
+117 routes fit at 320 and 375 px in both languages. At gzip
+level 9 the combined JS, CSS and Wasm grew from 1,772,346
+to 1,776,558 bytes. CSS grew from 45,469 to 45,558 bytes.
+The crate, CLI templates and dependencies are unchanged.
+Native WebViews and actual screen readers remain untested.

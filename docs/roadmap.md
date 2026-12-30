@@ -1265,6 +1265,24 @@ including duplicate names, file sizes and localized feedback.
 [RFC 0157](rfcs/0157-file-input-examples.md). Keep the basic
 picker small and check the dropzone limits on both input paths.
 
+### M302 results
+
+Documents mirrors the native selection and wraps long names.
+The dropzone applies the displayed limits to both input paths and
+explains each skipped file. Both examples keep their state when
+switching languages. See the [boundary cases and CSS sizes](rfcs/0157-file-input-examples.md#dropzone).
+
+### Next candidate for M303
+
+Open `/components/alert?lang=en` at 320 by 560 px and double
+text. Select Touch for the actions example. In Chrome 159 and
+WebKit 26.5 the three actions each pass nine hit points. Put
+the preview inside a form and count prevented submits. Enter
+on Retry submits once. Dismiss and Show update notice each
+leave focus on the page body. All three previews still use
+English after a switch to Chinese. Check the titles in both
+engines and preserve the retry count while changing languages.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

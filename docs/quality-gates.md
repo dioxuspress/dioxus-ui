@@ -811,6 +811,15 @@ picker, then switch languages with a new selection. Run
 `npm run verify:example-installs -- --run file_input_upload`
 and repeat with `--copy`.
 
+For the dropzone, send mixed batches through both the picker
+and drop area. Include a 10,000,000 byte PDF, a PNG one byte
+over, a double extension and an empty JSON file. Check the
+accepted order, the reason for each rejection and a disabled
+drop. Re-enable the picker, choose a valid file and check that
+old errors clear. Change languages with an error and the area
+disabled. Run `npm run verify:example-installs -- --run file_input_dropzone`
+and repeat with `--copy`.
+
 On Badge, compare both languages in the variants and status
 previews. Keep the four size codes and check label bounds in both
 directions at normal and double text. Run
