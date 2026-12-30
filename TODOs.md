@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M319).
-- Next: M319.1.
+- Active plan: 1 of 2 tasks complete (M319).
+- Next: M319.2.
 - Previous plan: 1 of 1 task complete (M318).
 - Previous plan: 2 of 2 tasks complete (M317).
 - Previous plan: 2 of 2 tasks complete (M316).
@@ -111,8 +111,9 @@
 Follow [RFC 0174](docs/rfcs/0174-optional-primitives.md) from
 `0084ab79` and the [completion criteria](#completion-criteria).
 
-- TODO M319.1 Measure the cost and check the candidate in isolation.
+- DONE M319.1 Measure the cost and check the candidate in isolation.
   - Compare clean Toggle builds and check every feature on native and Wasm.
+  - DONE (`381661e4`). All 216 isolated checks passed. Four clean Toggle builds confirmed one fewer input and a four-byte gzip difference. See the [measurements](docs/rfcs/0174-optional-primitives.md#clean-builds).
 - TODO M319.2 Apply the verified dependency boundary or document a blocker.
   - Check the public features, minimal and mixed consumers, packaging and install modes.
 
