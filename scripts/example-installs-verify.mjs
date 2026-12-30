@@ -196,7 +196,7 @@ async function checkTransitions(page, controls, module) {
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
-    checkForcedCommand, checkForcedListbox, checkInputGroupFocus, emptyOverflow,
+    checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkNumberInputFocus, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -614,7 +614,11 @@ async function runApp(cwd, module, features, recipe) {
         await expect(field).toHaveValue("#AABBCC");
         await expect(status.locator("code")).toHaveText(["#AABBCC", "#AABBCC"]);
       } else {
-        await page.getByRole("button", { name: "增加数量" }).click();
+        await expect(page.getByRole("button", { name: "增加数量" })).toBeEnabled();
+        await checkNumberInputFocus(page.locator("#main"));
+        const parts = page.locator("div:has(> [role=spinbutton]), button");
+        await expect(parts).toHaveCount(6);
+        await checkTransitions(page, parts, module);
         await page.getByRole("spinbutton", { name: "单件重量（千克）" }).press("ArrowUp");
         await expect(status).toContainText("5.2 千克");
       }

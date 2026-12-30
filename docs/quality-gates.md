@@ -1230,7 +1230,11 @@ text sizes. Tap presets and steppers. Keep the Chinese weight unit
 on one line. Compare short hex previews with applied colors, retain
 an invalid draft across a language change and commit valid input on
 blur. Check the four button names, composition, keyboard bounds,
-decimal steps and the cart total. Run
+decimal steps and the cart total. Type 9 and click Increase quantity.
+At 10 press ArrowDown without refocusing. Expect 9. Tab to Weight
+and check the outline in forced colors. `npm run verify:controls`
+counts commits and checks rounded Touch targets in all three sizes.
+Run
 `npm run verify:example-installs -- --run color_picker_swatches number_input_cart`
 and repeat with `--copy`. The published 0.11.0 picker still uses
 "Preset colors" for the group name in both languages.

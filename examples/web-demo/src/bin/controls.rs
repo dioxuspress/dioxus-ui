@@ -76,11 +76,12 @@ fn JoinedTargets() -> Element {
 #[component]
 fn TouchFields() -> Element {
   let mut quantity = use_signal(|| 0.0);
+  let mut steps = use_signal(|| 0);
   let mut touch = use_signal(|| false);
   let mut selected = use_signal(|| 1);
   rsx! {
     button { id: "touch", onclick: move |_| touch.toggle(), "Touch density" }
-    div { id: "targets", class: "grid gap-2 p-4",
+    div { id: "targets", class: "grid gap-2 p-4", "data-number-commits": "{steps}",
       DensityProvider { density: if touch() { UiDensity::Touch } else { UiDensity::Comfortable },
         for size in [ColorPickerSize::Sm, ColorPickerSize::Md] {
           ColorPicker {
@@ -96,6 +97,7 @@ fn TouchFields() -> Element {
             size,
             value: quantity(),
             on_value_change: move |next| quantity.set(next),
+            on_value_commit: move |_| steps += 1,
           }
         }
         Calendar {

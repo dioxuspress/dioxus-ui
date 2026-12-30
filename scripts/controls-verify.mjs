@@ -280,6 +280,15 @@ async function checkTouch(page) {
   }
   await spin.press("ArrowUp");
   await expect(spin).toHaveValue("3");
+  await expect(fields).toHaveAttribute("data-number-commits", "1");
+  await spin.fill("-");
+  await spin.locator("..").getByRole("button", { name: "Increase" }).tap();
+  await expect(spin).toHaveValue("4");
+  await expect(fields).toHaveAttribute("data-number-commits", "2");
+  await expect(spin).toBeFocused();
+  await spin.press("Tab");
+  await expect(fields).toHaveAttribute("data-number-commits", "3");
+  await expect(fields.getByRole("spinbutton").nth(1)).toBeFocused();
   const checkRows = async () => {
     const widths = await fields.evaluate((root) => {
       document.documentElement.style.fontSize = "200%";
@@ -298,6 +307,14 @@ async function checkTouch(page) {
   await page.locator("#touch").click();
   await expect(fields.locator("button").first()).toHaveCSS("min-height", /4[48]px/);
   await checkRows();
+  for (const field of await fields.getByRole("spinbutton").all()) {
+    const row = field.locator("..");
+    await row.evaluate((el) => el.style.setProperty("--radius", "1rem"));
+    await row.scrollIntoViewIfNeeded();
+    for (const button of await row.getByRole("button").all()) {
+      expect((await button.evaluate(hitGrid)).misses).toEqual([]);
+    }
+  }
   expect(await sizes()).toEqual([
     [44, 44], [44, 44], [44, 44], [64, 44], [44, 44], [44, 44], [64, 44],
   ]);

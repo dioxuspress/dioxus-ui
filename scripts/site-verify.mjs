@@ -37,6 +37,7 @@ import {
   checkMarker,
   checkMessageScrollerExample,
   checkNarrowAction,
+  checkNumberInputFocus,
   checkPhoneDock,
   checkResizableExample,
   checkSidebar,
@@ -1041,6 +1042,7 @@ async function checkCartEdits(page) {
   await page.setViewportSize(viewport);
   const article = await visit(page, "/components/number-input?lang=en");
   const preview = article.locator("[data-site-example-preview]");
+  await checkNumberInputFocus(preview);
   const fields = preview.getByRole("spinbutton");
   const [quantity, weight] = [fields.first(), fields.last()];
   const buttons = preview.getByRole("button");
@@ -7237,6 +7239,7 @@ async function run() {
           await checkSearch(safari);
           await checkNativeSelectLanguage(await safari.newPage({ hasTouch: true }));
           await checkInputGroupLanguage(await safari.newPage({ hasTouch: true }));
+          await checkCartEdits(await safari.newPage({ hasTouch: true }));
           await checkSwitchLanguage(await safari.newPage({ hasTouch: true }));
         } finally {
           await safari.close();

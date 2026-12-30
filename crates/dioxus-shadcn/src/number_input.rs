@@ -39,22 +39,14 @@ impl NumberInputSize {
 
 // Dim the field only when the input is disabled, not when a button is at a
 // bound.
-const NUMBER_INPUT_BASE_CLASS: &str = "flex h-10 w-full items-stretch overflow-hidden rounded-md border bg-background text-sm transition-colors focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
-const NUMBER_INPUT_CORE_CLASS: &str = "flex w-full items-stretch overflow-hidden rounded-md border bg-background transition-colors focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
+const NUMBER_INPUT_BASE_CLASS: &str = "flex w-full items-stretch overflow-hidden rounded-md border bg-background transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-within:outline-hidden focus-within:ring-2 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-50";
 const NUMBER_INPUT_FIELD_CLASS: &str = "min-w-0 flex-1 bg-transparent px-2 text-center tabular-nums outline-none disabled:cursor-not-allowed";
-const NUMBER_INPUT_BUTTON_CLASS: &str = "flex w-10 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50";
-const NUMBER_INPUT_BUTTON_CORE_CLASS: &str = "flex shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50";
+const NUMBER_INPUT_BUTTON_CLASS: &str = "flex max-w-1/4 shrink-0 items-center justify-center text-muted-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the field: base classes, the invalid or normal border and focus ring,
 /// then `class` merged over them.
 pub fn number_input_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-within:ring-destructive"
-  } else {
-    "border-input focus-within:ring-ring"
-  };
-
-  merge_classes(classes([Some(NUMBER_INPUT_BASE_CLASS), Some(invalid_class)]), class)
+  number_input_sized_class(NumberInputSize::Md, invalid, class)
 }
 
 /// Classes for a [`NumberInput`] with an explicit [`NumberInputSize`] and `invalid` state.
@@ -62,11 +54,11 @@ pub fn number_input_sized_class(size: NumberInputSize, invalid: bool, class: &st
   let invalid_class = if invalid {
     "border-destructive focus-within:ring-destructive"
   } else {
-    "border-input focus-within:ring-ring"
+    "border-input focus-within:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(
-    classes([Some(NUMBER_INPUT_CORE_CLASS), Some(size.class()), Some(invalid_class)]),
+    classes([Some(NUMBER_INPUT_BASE_CLASS), Some(size.class()), Some(invalid_class)]),
     class,
   )
 }
@@ -130,22 +122,15 @@ pub fn NumberInput(
 ) -> Element {
   let density = use_density();
   let class = with_density(density_field_row_class(density), &class);
-  let class = if size == NumberInputSize::Md {
-    number_input_class(invalid, &class)
+  // Large radii clip the corners of a 44 px target. Keep the app's radius if supplied.
+  let (class, width) = if density == UiDensity::Touch {
+    (with_density("rounded-[min(var(--radius-md),4px)]", &class), "w-11 min-w-[44px]")
   } else {
-    number_input_sized_class(size, invalid, &class)
+    (class, size.button_class())
   };
-  let button_base = if size == NumberInputSize::Md {
-    NUMBER_INPUT_BUTTON_CLASS.to_string()
-  } else {
-    classes([Some(NUMBER_INPUT_BUTTON_CORE_CLASS), Some(size.button_class())])
-  };
-  // Three rem-based minimums can clip the increment button at large text sizes.
-  let button_class = if density == UiDensity::Touch {
-    merge_classes(button_base, "w-11 min-w-[44px] max-w-1/4")
-  } else {
-    merge_classes(button_base, "max-w-1/4")
-  };
+  let class = number_input_sized_class(size, invalid, &class);
+  let button_class = classes([Some(NUMBER_INPUT_BUTTON_CLASS), Some(width)]);
+  let mut editing = use_signal(|| false);
   let mut text = use_signal(|| number_input_format(value));
 
   // Follow a new value from the app unless the text already means it, so
@@ -167,6 +152,21 @@ pub fn NumberInput(
       handler.call(next);
     }
   };
+  let draft = move || {
+    let typed = number_input_parse(&text.peek()).unwrap_or(value);
+    number_input_clamp(number_input_round(typed, step), min, max)
+  };
+  // Blurring on press would commit twice and lose focus when the button disables.
+  // Let a press from a different field blur that field normally.
+  let keep_focus = move |event: MouseEvent| {
+    if *editing.peek() {
+      event.prevent_default();
+    }
+  };
+  let mut click_step = move |direction| {
+    let start = if *editing.peek() { draft() } else { value };
+    commit(number_input_step(start, step, direction, min, max));
+  };
   let at_min = min.is_some_and(|min| value <= min);
   let at_max = max.is_some_and(|max| value >= max);
 
@@ -178,7 +178,8 @@ pub fn NumberInput(
         tabindex: "-1",
         "aria-label": decrement_label,
         disabled: disabled || at_min,
-        onclick: move |_| commit(number_input_step(value, step, -1.0, min, max)),
+        onmousedown: keep_focus,
+        onclick: move |_| click_step(-1.0),
         "−"
       }
       input {
@@ -193,6 +194,7 @@ pub fn NumberInput(
         "aria-valuemin": min.map(|min| min.to_string()),
         "aria-valuemax": max.map(|max| max.to_string()),
         "aria-invalid": invalid.then_some("true"),
+        onfocus: move |_| editing.set(true),
         oninput: move |event| {
           let typed = event.value();
           if let (Some(handler), Some(number)) = (on_value_change, number_input_parse(&typed)) {
@@ -201,8 +203,8 @@ pub fn NumberInput(
           text.set(typed);
         },
         onblur: move |_| {
-          let typed = number_input_parse(&text.peek()).unwrap_or(value);
-          commit(number_input_clamp(number_input_round(typed, step), min, max));
+          editing.set(false);
+          commit(draft());
         },
         onkeydown: move |event| {
           if event.is_composing() {
@@ -210,8 +212,7 @@ pub fn NumberInput(
           }
           if event.key() == Key::Enter {
             event.prevent_default();
-            let typed = number_input_parse(&text.peek()).unwrap_or(value);
-            commit(number_input_clamp(number_input_round(typed, step), min, max));
+            commit(draft());
             return;
           }
           let next = match event.key() {
@@ -234,7 +235,8 @@ pub fn NumberInput(
         tabindex: "-1",
         "aria-label": increment_label,
         disabled: disabled || at_max,
-        onclick: move |_| commit(number_input_step(value, step, 1.0, min, max)),
+        onmousedown: keep_focus,
+        onclick: move |_| click_step(1.0),
         "+"
       }
     }
@@ -269,6 +271,43 @@ mod tests {
     assert_eq!(html.matches("tabindex=\"-1\"").count(), 2);
     // At the minimum, only the decrement button is disabled.
     assert_eq!(html.matches("disabled=true").count(), 1);
+  }
+
+  #[test]
+  fn all_sizes_share_the_focus_ring_and_respect_overrides() {
+    let ring = "focus-within:ring-[color:var(--dxui-focus,var(--foreground))]";
+    assert_eq!(
+      number_input_class(false, ""),
+      number_input_sized_class(NumberInputSize::Md, false, "")
+    );
+    for size in [NumberInputSize::Xs, NumberInputSize::Sm, NumberInputSize::Md] {
+      let normal = number_input_sized_class(size, false, "");
+      assert!(normal.contains(ring) && normal.contains("focus-within:outline-hidden"));
+      let invalid = number_input_sized_class(size, true, "");
+      assert!(invalid.contains("focus-within:ring-destructive") && !invalid.contains(ring));
+      assert!(invalid.contains("focus-within:outline-hidden"));
+      let custom = number_input_sized_class(size, false, "focus-within:ring-destructive");
+      assert!(!custom.contains(ring) && custom.contains("focus-within:ring-2"));
+      assert!(custom.contains("focus-within:ring-destructive"));
+    }
+  }
+
+  #[test]
+  fn touch_limits_the_default_radius_but_keeps_explicit_classes() {
+    fn app() -> Element {
+      rsx! {
+        NumberInput { value: 1.0 }
+        crate::DensityProvider { density: UiDensity::Touch,
+          NumberInput { value: 1.0 }
+          NumberInput { value: 1.0, size: NumberInputSize::Xs, class: "rounded-none" }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("rounded-md").count(), 1);
+    assert_eq!(html.matches("rounded-[min(var(--radius-md),4px)]").count(), 1);
+    assert_eq!(html.matches("rounded-none").count(), 1);
+    assert_eq!(html.matches("min-h-12").count(), 2);
   }
 
   #[test]

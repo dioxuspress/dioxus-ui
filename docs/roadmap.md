@@ -1770,6 +1770,16 @@ Keep the existing single Tab stop per spinbutton.
 [RFC 0182](rfcs/0182-number-input-focus.md) for keyboard focus
 when stepping, forced colors and the Touch targets at both ends.
 
+### Next candidate for M328
+
+In Chromium 149 with forced colors, Tab between Blue and Green on
+the Color Picker page. The border changes color but there is no
+focus outline and both dots look white. The selected Blue button
+looks like the other options once focus moves away. The hex input
+also loses its ring. Check that focus, selection and the preview
+and applied colors stay distinguishable in both palettes without
+overriding system colors on the rest of the controls.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

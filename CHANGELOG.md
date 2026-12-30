@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Number Input keeps an active edit focused when stepping, including
+  at either bound. A click fires one commit. The row has a forced
+  colors outline and a maximum default radius of 4 px in Touch.
+  The row and step buttons respect both motion opt-outs. Refresh
+  `number_input.rs` in source copies and rebuild Tailwind.
 - Input Group keeps keyboard focus visible in forced colors and
   draws the action outline inside the button. Addons and actions
   fill the row height by default. Addon borders follow text direction.

@@ -251,6 +251,24 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "number-input") {
+    const page = await browser.newPage({ reducedMotion: "reduce" });
+    try {
+      await page.setContent(`<style>${scoped}</style><main style="--foreground: navy; --ring: white">${html}</main>`);
+      const rows = page.locator("main > div");
+      const shadow = (row) => row.evaluate((el) => getComputedStyle(el).boxShadow);
+      await page.keyboard.press("Tab");
+      assert.ok((await shadow(rows.first())).includes("rgb(0, 0, 128)"));
+      await page.locator("main").evaluate((el) => el.style.setProperty("--dxui-focus", "green"));
+      assert.ok((await shadow(rows.first())).includes("rgb(0, 128, 0)"));
+      await page.keyboard.press("Tab");
+      const invalid = await rows.last().evaluate((el) => getComputedStyle(el).borderColor);
+      assert.ok((await shadow(rows.last())).includes(invalid));
+      await page.emulateMedia({ forcedColors: "active" });
+      assert.equal(await rows.last().evaluate((el) => getComputedStyle(el).outlineStyle), "solid");
+    } finally {
+      await page.close();
+    }
   } else if (name === "panels") {
     await checkPanels(scoped, html);
   } else if (mixed) {
@@ -297,6 +315,10 @@ try {
     InputGroupControl { input { class: "h-11 w-full" } }
     InputGroupAction { "Clear" }
   }`);
+  await compare("number-input", ["number-input"], `
+    NumberInput { value: 1.0 }
+    NumberInput { value: 2.0, size: NumberInputSize::Sm, invalid: true }
+  `);
   await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
   await compare("panels", ["dropdown", "context-menu", "menubar", "select", "combobox", "date-picker",
     "date-time-picker", "hover-card", "popover", "alert-dialog", "drawer", "sheet"], panels);

@@ -290,6 +290,54 @@ export async function checkInputGroupFocus(root) {
   }
 }
 
+export async function checkNumberInputFocus(root) {
+  const page = root.page();
+  const fields = root.getByRole("spinbutton");
+  const quantity = fields.first();
+  const weight = fields.last();
+  const row = quantity.locator("..");
+  const buttons = row.getByRole("button");
+  const chromium = page.context().browser().browserType().name() === "chromium";
+  if (chromium) await page.emulateMedia({ forcedColors: "active" });
+  try {
+    await quantity.press("Tab");
+    await expect(weight).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    if (chromium) {
+      await expect(weight.locator("..")).toHaveCSS("outline-style", "solid");
+      await expect(weight.locator("..")).toHaveCSS("outline-width", "2px");
+      await expect(row).toHaveCSS("outline-style", "none");
+    }
+    await page.keyboard.press("Shift+Tab");
+    await expect(quantity).toBeFocused();
+    for (const [button, start, bound, key] of [
+      [buttons.last(), "9", "10", "ArrowDown"],
+      [buttons.first(), "2", "1", "ArrowUp"],
+    ]) {
+      await quantity.fill(start);
+      await button.click();
+      await expect(button).toBeDisabled();
+      await expect(quantity).toHaveValue(bound);
+      await expect(quantity).toBeFocused();
+      if (chromium) await expect(row).toHaveCSS("outline-offset", "2px");
+      await page.keyboard.press(key);
+      await expect(quantity).toHaveValue(start);
+    }
+    // A click still steps from the clamped draft, as after a real blur.
+    await quantity.fill("12");
+    await buttons.first().click();
+    await expect(quantity).toHaveValue("9");
+    await quantity.press("Home");
+    await weight.fill("-");
+    await buttons.last().click();
+    await expect(weight).toHaveValue("2.5");
+    await expect(quantity).not.toBeFocused();
+    await expect(quantity).toHaveValue("2");
+  } finally {
+    if (chromium) await page.emulateMedia({ forcedColors: "none" });
+  }
+}
+
 export async function checkForcedFieldFocus(root, count) {
   const page = root.page();
   if (page.context().browser().browserType().name() !== "chromium") return;
