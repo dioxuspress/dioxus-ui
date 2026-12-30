@@ -38,3 +38,18 @@ Test both languages at normal and double text size, LTR and RTL, on
 optimized Pages and in standalone installs. Run
 `npm run verify:example-installs -- --run diff_compare` and repeat
 with `--copy`. Compare full, scoped and copied CSS.
+
+## Shared divider
+
+The SSR check first found both elements using the exact split. The
+browser check measured the left side of the grip 16 px outside the
+frame at Home. The fix uses half the grip's Tailwind size plus 2 px
+for the ring. The divider and crop still use `--diff-position`
+directly. This leaves the public API and dependency list unchanged.
+
+Chrome 159 and WebKit 26.5 passed the endpoint checks, three steps
+to 53%, a click near 75% and a drag back to zero. Chrome showed
+a solid focus outline and a CanvasText divider in forced colors.
+All 766 workspace tests, Clippy with warnings denied, template parity,
+generated fixtures, `npm run verify` and 62 strict CSP interaction
+fixtures passed. The hydration check matched 136 IDs on three requests.

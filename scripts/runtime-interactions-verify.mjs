@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { compilePreviewCss, utilityConflicts } from "./preview-tailwind.mjs";
 import {
   accessibilityViolations,
+  checkDiffLimits,
   hitGrid,
   launchBrowser,
   lowContrastText,
@@ -1527,11 +1528,17 @@ async function runBrowserAssertions() {
     await expect(diffRange).toHaveValue("53");
     const diffAfter = diffFixture.getByText("After", { exact: true });
     await expect(diffAfter).toHaveCSS("clip-path", "inset(0px 0px 0px 53%)");
-    await diffRange.press("Home");
-    await expect(diffFixture).toHaveAttribute("data-position", "0");
+    await checkDiffLimits(diffRange);
+    await expect(diffFixture).toHaveAttribute("data-position", "100");
+    await diffRange.scrollIntoViewIfNeeded();
     const diffBox = await diffRange.boundingBox();
-    await page.mouse.click(diffBox.x + diffBox.width * 0.75, diffBox.y + diffBox.height / 2);
-    await expect.poll(async () => Number(await diffFixture.getAttribute("data-position"))).toBeGreaterThan(70);
+    const diffY = diffBox.y + diffBox.height / 2;
+    await page.mouse.click(diffBox.x + diffBox.width * 0.75, diffY);
+    await expect.poll(async () => Math.abs(Number(await diffFixture.getAttribute("data-position")) - 75)).toBeLessThan(5);
+    await page.mouse.down();
+    await page.mouse.move(diffBox.x - 1, diffY, { steps: 4 });
+    await page.mouse.up();
+    await expect(diffFixture).toHaveAttribute("data-position", "0");
     // Rating is a native radio group: the arrow keys move the value, a click
     // sets it, and the stars up to the value are filled (RFC 0060).
     const ratingFixture = page.locator('[data-interaction-target="rating"]');

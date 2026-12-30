@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Diff keeps the grip and its keyboard ring inside the frame at
+  both limits. The divider and focus outline stay visible in forced
+  colors. Refresh `diff.rs` in source copies and rebuild Tailwind.
 - Resizable handles keep a centered 44 px Touch strip across the
   full divider in both orientations. The divider and keyboard focus
   remain visible in forced colors. Refresh `resizable.rs` in source

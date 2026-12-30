@@ -12,8 +12,9 @@ const DIFF_AFTER_CLASS: &str = "[clip-path:inset(0_0_0_var(--diff-position))]";
 // arrow keys all move the divider; the handle after it shows its focus.
 const DIFF_INPUT_CLASS: &str =
   "peer absolute inset-0 z-20 size-full cursor-ew-resize appearance-none opacity-0";
-const DIFF_DIVIDER_CLASS: &str = "pointer-events-none absolute inset-y-0 left-(--diff-position) z-10 w-0.5 -translate-x-1/2 bg-background shadow-[0_0_0_1px_var(--color-border)]";
-const DIFF_HANDLE_CLASS: &str = "pointer-events-none absolute top-1/2 left-(--diff-position) z-10 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-background text-xs text-muted-foreground shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring";
+const DIFF_DIVIDER_CLASS: &str = "pointer-events-none absolute inset-y-0 left-(--diff-position) z-10 w-0.5 -translate-x-1/2 bg-background shadow-[0_0_0_1px_var(--color-border)] forced-colors:[background-color:CanvasText]";
+// Reserve half the grip and its 2px ring without shifting the actual split.
+const DIFF_HANDLE_CLASS: &str = "pointer-events-none absolute top-1/2 left-[clamp(--spacing(4)_+_2px,var(--diff-position),100%_-_--spacing(4)_-_2px)] z-10 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-border bg-background text-xs text-muted-foreground shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-ring forced-colors:peer-focus-visible:[outline:2px_solid_Highlight]";
 
 /// Classes for the frame: base classes with `class` merged over them.
 pub fn diff_class(class: &str) -> String {

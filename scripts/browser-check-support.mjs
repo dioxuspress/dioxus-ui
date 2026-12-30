@@ -357,6 +357,36 @@ async function checkExampleMotion(root, names) {
   }
 }
 
+export async function checkDiffLimits(slider) {
+  const page = slider.page();
+  const frame = slider.locator("..");
+  const divider = frame.locator("input + div");
+  const grip = frame.locator("input + div + div");
+  await expect(slider).toHaveAttribute("dir", "ltr");
+  for (const [key, position] of [["Home", 0], ["End", 100]]) {
+    await slider.press(key);
+    await expect(slider).toHaveValue(String(position));
+    await expect(frame).toHaveCSS("--diff-position", position + "%");
+    await expect(slider).toBeFocused();
+    // The divider follows the crop exactly. Only the grip moves inward.
+    const track = await slider.boundingBox();
+    const line = await divider.boundingBox();
+    const knob = await grip.boundingBox();
+    expect(Math.abs(line.x + line.width / 2 - track.x - track.width * position / 100)).toBeLessThan(1);
+    const inset = position === 0 ? knob.x - track.x : track.x + track.width - knob.x - knob.width;
+    expect(inset).toBeCloseTo(2, 1);
+  }
+  if (page.context().browser()?.browserType().name() === "chromium") {
+    try {
+      await page.emulateMedia({ forcedColors: "active" });
+      await expect(grip).toHaveCSS("outline-style", "solid");
+      await expect(divider).toHaveCSS("background-color", await grip.evaluate((el) => getComputedStyle(el).color));
+    } finally {
+      await page.emulateMedia({ forcedColors: null });
+    }
+  }
+}
+
 export async function checkResizableExample(root, lang) {
   const zh = lang === "zh";
   const handle = root.getByRole("separator");

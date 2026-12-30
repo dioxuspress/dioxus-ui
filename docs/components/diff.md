@@ -43,6 +43,11 @@ controlled: a move calls `on_position_change` and the app passes the value
 back. Images inside the layers fill the frame; give the frame a size, such as
 an aspect ratio.
 
+Home shows the entire after layer. End shows the entire before layer.
+The split is measured from the left even in a right-to-left layout.
+Near each edge the grip moves inward to keep its focus ring visible.
+The line and the image crop still follow the exact percentage.
+
 ## Accessibility Notes
 
 A native range input, transparent and covering the frame, moves the divider,
