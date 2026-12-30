@@ -259,7 +259,7 @@ examples! {
   typography_article => TypographyArticleDemo(zh), "typography", "Article";
   alert_variants => AlertVariantsDemo(zh), "alert", "Variants";
   alert_status => AlertStatusDemo(zh), "alert", "Status";
-  alert_actions => AlertActionsDemo, "alert", "With icons and actions", ["button"];
+  alert_actions => AlertActionsDemo(zh), "alert", "With icons and actions", ["button"];
   skeleton_card => SkeletonCardDemo(zh), "skeleton", "Loading profile", ["button"];
   skeleton_list => SkeletonListDemo(zh), "skeleton", "Feed and list placeholders";
   skeleton_table => SkeletonTableDemo(zh), "skeleton", "Table placeholder";

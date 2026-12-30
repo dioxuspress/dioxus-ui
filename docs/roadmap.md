@@ -1287,6 +1287,24 @@ engines and preserve the retry count while changing languages.
 [RFC 0158](rfcs/0158-alert-examples.md). Check wrapped titles and
 both install modes before testing keyboard actions inside a form.
 
+### M303 results
+
+All three Alert examples now follow the selected language.
+Retry, Dismiss and Show update notice work inside forms and
+keep a visible focus target. See the [keyboard and touch checks](rfcs/0158-alert-examples.md#keyboard-and-touch).
+Of 182 live examples, 163 now have bilingual entry points.
+
+### Next candidate for M304
+
+Open `/components/toast?lang=en` at 320 by 560 px and select Touch.
+In both examples, Chrome 159 and WebKit 26.5 miss three of nine
+points on the 44 px close button at normal text. At double text
+the 88 px button passes. Undo passes at both sizes. In a form,
+Enter on Archive message or Success submits once. Closing the
+notification leaves focus on the body. Both previews remain in
+English after switching to Chinese. Check the shared close button,
+the trigger types and focus after dismissal, including timeout.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

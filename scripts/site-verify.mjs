@@ -8,6 +8,7 @@ import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   buttonLabelOverflow,
+  checkAlertActions,
   checkAlertMessages,
   checkAttachmentGallery,
   checkAttachmentStates,
@@ -327,9 +328,13 @@ async function checkPresets(page, paths) {
     if (path === "/components/badge") {
       await expect(page.getByText("9+", { exact: true })).toBeVisible();
     }
-    const uploads = page.locator('[data-example-module="attachment_states"]');
-    if (path === "/components/attachment") {
-      await uploads.locator("[data-site-density-controls] button").last().click();
+    const example = {
+      "/components/alert": "alert_actions",
+      "/components/attachment": "attachment_states",
+    }[path];
+    const card = example && page.locator(`[data-example-module="${example}"]`);
+    if (card) {
+      await card.locator("[data-site-density-controls] button").last().click();
     }
     for (const preset of presets) {
       await themeMenu.selectOption(preset);
@@ -347,10 +352,11 @@ async function checkPresets(page, paths) {
         }
       }
       const label = `${path} (${preset} preset)`;
-      if (path === "/components/attachment") {
+      if (card) {
         // Large preset radii can cut into a short label's Touch target.
-        const remove = uploads.locator("[data-site-example-preview] button").first();
-        assert.deepEqual((await remove.evaluate(hitGrid)).misses, [], label);
+        const buttons = card.locator("[data-site-example-preview] button");
+        const target = example === "alert_actions" ? buttons.last() : buttons.first();
+        assert.deepEqual((await target.evaluate(hitGrid)).misses, [], label);
       }
       const failures = await page.evaluate(lowContrastText);
       if (failures.length > 0) {
@@ -6407,8 +6413,17 @@ async function checkFileInputLanguage(page) {
 async function checkAlertExamples(page) {
   const article = await visit(page, "/components/alert?lang=en");
   const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  const actions = preview("alert_actions");
+  await article.locator('[data-example-module="alert_actions"] [data-site-density-controls] button').last().click();
   for (const lang of ["en", "zh"]) {
-    if (lang === "zh") await page.locator("[data-site-lang-toggle]").click();
+    if (lang === "zh") {
+      await actions.getByRole("button", { name: "Dismiss" }).press("Space");
+      await page.locator("[data-site-lang-toggle]").click();
+      await expect(actions.getByRole("alert")).toHaveCount(1);
+      await expect(actions.getByRole("alert")).toContainText("第 2 次重试已排队。");
+      await actions.getByRole("button", { name: "显示更新通知" }).press("Enter");
+      await expect(actions.getByRole("button", { name: "关闭" })).toBeFocused();
+    }
     for (const [width, size] of [[viewport.width, "100%"], [320, "200%"]]) {
       await page.setViewportSize({ width, height: 560 });
       await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
@@ -6416,6 +6431,7 @@ async function checkAlertExamples(page) {
         await checkAlertMessages(preview(module), module, lang);
       }
     }
+    await checkAlertActions(actions, lang, lang === "zh" ? 2 : 0);
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   }
   await page.setViewportSize(viewport);

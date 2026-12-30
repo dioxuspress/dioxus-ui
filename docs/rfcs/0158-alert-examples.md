@@ -66,3 +66,60 @@ the full, scoped and source-copy scans produced the same computed
 styles in both directions with forced colors on and off. Gzip level
 9 sizes were 19,388, 3,742 and 3,500 bytes respectively. Removing
 `alert.rs` from the scoped scan lost the surface colors.
+
+## Action targets
+
+At 320 px, normal text and Touch density, Retry is 51.36 by 48 px.
+In 24 of 33 presets its 14 px radius cuts off two points in Chrome
+and one in WebKit. The default theme passes. With a 56 px minimum
+width both engines pass all 33 presets. Use more inline padding
+on these short buttons and test the targets during the preset scan.
+
+The new preset check failed on both lower corners of Retry in
+the acid theme before the change. The English button now measures
+67.36 by 48 px. The English and Chinese controls passed all nine
+points in all 33 presets in both engines, with the notice visible
+and dismissed. Chromium also passed contrast and axe checks for
+all 33 presets in each language.
+
+## Keyboard and touch
+
+The toggle renders in either the notice or the space it vacated.
+Set a focus request on activation and consume it when the new
+button mounts. Opening the page does not move focus. Enter and
+Space queue separate retries. Dismissing the notice, changing
+language and restoring it preserves the count and translates
+the feedback. No action submits an enclosing form.
+
+At 1366 px with normal text and 320 px with double text, each
+engine passed 64 focus checks across both directions and languages.
+Tab and Shift+Tab reach Retry and return to the current toggle.
+On macOS, WebKit uses Alt+Tab. Measure the target without scrolling
+it into view after each focus change.
+
+Repeat the static layout matrix at all three densities. Wait two
+frames after programmatic scrolling before sampling tap coordinates.
+An immediate sample was stale by 41 px after a direction change.
+Chrome and WebKit each passed 288 layouts, 2,592 Touch hit points
+and 288 simulated taps, with 96 retries and zero submissions.
+
+Only Button accompanies Alert. The full, scoped and source-copy
+styles matched before and after dismissal, at 19,407, 5,615 and
+5,546 gzip bytes respectively. Removing Alert from the scoped scan
+lost the tinted background.
+
+## Delivery
+
+All three examples passed native checks and both local install
+modes. The first clipboard run during concurrent debug builds
+found two copies of the Getting Started guide. A separate run
+passed with the original strict locator. Using the published
+0.11.0 crate and CLI, the 12 apps from the English and Chinese
+clipboard recipes ran under strict CSP in Chromium 149 and
+WebKit 26.5. Native WebViews and screen readers were not tested.
+
+The optimized build passed `npm run verify:site-pages` and
+`npm run verify:site -- --navigation --webkit-search`. All 117
+routes fit at 320 and 375 px in both languages. At gzip level 9,
+JS, CSS and Wasm together grew from 1,776,558 to 1,780,091 bytes.
+CSS stayed at 45,558 bytes. The library and templates are unchanged.

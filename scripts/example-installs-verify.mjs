@@ -78,7 +78,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = slug === "sidebar" || slug === "hero" || narrowActions.includes(module) || [
-            "attachment_states", "badge_composition", "chart_bar", "dialog_form", "footer_newsletter", "indicator_counts", "skeleton_card", "stat_actions",
+            "alert_actions", "attachment_states", "badge_composition", "chart_bar", "dialog_form", "footer_newsletter", "indicator_counts", "skeleton_card", "stat_actions",
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
@@ -241,10 +241,10 @@ async function runApp(cwd, module, features, recipe) {
         const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
-    } else if (["alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
+    } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || ["dock_phone", "indicator_counts", "marker_variants"].includes(module)) {
       const {
-        checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
+        checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
         checkDocumentPicker, checkDropzone, checkHero, checkIndicator, checkMarker, checkPhoneDock,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
@@ -261,7 +261,8 @@ async function runApp(cwd, module, features, recipe) {
         el.style.width = "206px";
         document.documentElement.style.fontSize = "200%";
       });
-      if (module.startsWith("alert_")) await checkAlertMessages(root, module, "zh");
+      if (module === "alert_actions") await checkAlertActions(root, "zh");
+      else if (module.startsWith("alert_")) await checkAlertMessages(root, module, "zh");
       else if (module === "attachment_gallery") await checkAttachmentGallery(root, "zh");
       else if (module === "attachment_states") await checkAttachmentStates(root, "zh");
       else if (module === "badge_composition") await checkBadgeComposition(root, "zh");

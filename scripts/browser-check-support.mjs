@@ -249,6 +249,41 @@ export async function checkAlertMessages(root, module, lang) {
   expect(await root.evaluate(previewTextOverflow), module).toEqual([]);
 }
 
+export async function checkAlertActions(root, lang, attempts = 0) {
+  const zh = lang === "zh";
+  const button = (name) => root.getByRole("button", { name, exact: true });
+  const dismiss = button(zh ? "关闭" : "Dismiss");
+  const show = button(zh ? "显示更新通知" : "Show update notice");
+  const retry = button(zh ? "重试" : "Retry");
+  const alerts = root.getByRole("alert");
+  const queued = (n) => zh ? `第 ${n} 次重试已排队。` : `Retry attempt #${n} queued.`;
+  await expect(alerts).toContainText(zh ? ["CLI 有新版本", "同步已暂停"] : ["CLI update available", "Sync paused"]);
+  const offline = zh ? "无法连接远程缓存。" : "Could not reach the remote cache.";
+  await expect(alerts.last()).toContainText(attempts ? queued(attempts) : offline);
+  if (!attempts) await expect(dismiss).not.toBeFocused();
+  for (const action of [dismiss, retry]) {
+    await expect(action).toHaveAttribute("type", "button");
+    expect((await action.evaluate(hitGrid)).misses).toEqual([]);
+  }
+  expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  for (const key of ["Enter", "Space"]) {
+    await retry.press(key);
+    attempts++;
+    await expect(alerts.last()).toContainText(queued(attempts));
+    await expect(retry).toBeFocused();
+  }
+  for (const [current, next, key] of [[dismiss, show, "Enter"], [show, dismiss, "Space"]]) {
+    await current.press(key);
+    await expect(current).toHaveCount(0);
+    await expect(next).toBeFocused();
+    await expect(next).toHaveAttribute("type", "button");
+    await expect.poll(async () => (await next.evaluate(hitGrid, false)).misses).toEqual([]);
+    await expect(alerts.last()).toContainText(queued(attempts));
+    expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
+    expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  }
+}
+
 export async function checkBadgeLabels(root, module, lang) {
   const zh = lang === "zh";
   const labels = module === "badge_status"
