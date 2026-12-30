@@ -586,6 +586,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0158: Alert examples and keyboard focus](docs/rfcs/0158-alert-examples.md)
 - [RFC 0159: Toast targets and dismissal focus](docs/rfcs/0159-toast-targets-and-focus.md)
 - [RFC 0160: Slider focus and endpoint spacing](docs/rfcs/0160-slider-focus-and-spacing.md)
+- [RFC 0161: Status and loading examples](docs/rfcs/0161-status-and-loading-examples.md)
 
 ## Verification Shortcuts
 

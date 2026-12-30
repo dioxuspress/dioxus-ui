@@ -1354,6 +1354,11 @@ the size captions against the rendered dots. All four examples
 keep English text or accessible names after a switch to Chinese.
 Verify both install modes and keep the motion preferences intact.
 
+[M306](../TODOs.md#m306-status-and-loading-examples) follows
+[RFC 0161](rfcs/0161-status-and-loading-examples.md). Check the
+published 0.11.0 installs separately since their loading indicators
+predate the shared motion rules.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

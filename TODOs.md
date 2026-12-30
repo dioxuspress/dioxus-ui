@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M305).
-- Next: No active tasks remain in M305. See the
-  [M306 candidate](docs/roadmap.md#next-candidate-for-m306).
+- Active plan: 0 of 2 tasks complete (M306).
+- Next: M306.1
+- Previous plan: 2 of 2 tasks complete (M305).
 - Previous plan: 2 of 2 tasks complete (M304).
 - Previous plan: 2 of 2 tasks complete (M303).
 - Previous plan: 2 of 2 tasks complete (M302).
@@ -92,6 +92,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M306 Status and loading examples
+
+Follow [RFC 0161](docs/rfcs/0161-status-and-loading-examples.md) from
+`4aacdb05` and the [completion criteria](#completion-criteria).
+
+- TODO M306.1 Localize both Status examples and respect motion preferences on the pulse.
+  - Verify size captions, decorative and named dots, reflow and single-feature installs.
+- TODO M306.2 Localize Spinner and Loading and show their labels at rest.
+  - Check rotation space, animation recovery, scoped CSS and both install modes on 0.11.0.
 
 ### M305 Slider focus and endpoint spacing
 

@@ -199,7 +199,8 @@ Read in this order:
 192. [RFC 0158: Alert examples and keyboard focus](rfcs/0158-alert-examples.md)
 193. [RFC 0159: Toast targets and dismissal focus](rfcs/0159-toast-targets-and-focus.md)
 194. [RFC 0160: Slider focus and endpoint spacing](rfcs/0160-slider-focus-and-spacing.md)
-195. [TODO Plan](../TODOs.md)
+195. [RFC 0161: Status and loading examples](rfcs/0161-status-and-loading-examples.md)
+196. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
