@@ -887,6 +887,9 @@
   .h-\[44rem\] {
     height: 44rem;
   }
+  .h-\[calc\(4rem_\+_env\(safe-area-inset-bottom\)\)\] {
+    height: calc(4rem + env(safe-area-inset-bottom));
+  }
   .h-\[calc\(100vh-3\.5rem\)\] {
     height: calc(100vh - 3.5rem);
   }
@@ -4092,9 +4095,9 @@
     content: var(--tw-content);
     inset-inline-end: calc(var(--spacing) * 2);
   }
-  .after\:top-0::after {
+  .after\:top-1::after {
     content: var(--tw-content);
-    top: 0px;
+    top: var(--spacing);
   }
   .after\:top-1\/2::after {
     content: var(--tw-content);
@@ -4213,6 +4216,10 @@
   .after\:bg-current::after {
     content: var(--tw-content);
     background-color: currentcolor;
+  }
+  .after\:bg-foreground::after {
+    content: var(--tw-content);
+    background-color: var(--foreground);
   }
   .after\:bg-primary::after {
     content: var(--tw-content);
@@ -4526,6 +4533,10 @@
   }
   .focus-visible\:opacity-100:focus-visible {
     opacity: 100%;
+  }
+  .focus-visible\:ring-0:focus-visible {
+    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .focus-visible\:ring-2:focus-visible {
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);

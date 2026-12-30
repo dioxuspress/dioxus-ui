@@ -4,12 +4,11 @@ use super::utils::{classes, merge_classes};
 use super::safe_url::safe_href;
 use dioxus::prelude::*;
 
-const DOCK_BASE_CLASS: &str = "z-40 flex h-16 items-stretch border-t border-border bg-background pb-[env(safe-area-inset-bottom)] text-foreground";
+const DOCK_BASE_CLASS: &str = "z-40 flex h-[calc(4rem_+_env(safe-area-inset-bottom))] items-stretch border-t border-border bg-background pb-[env(safe-area-inset-bottom)] text-foreground";
 const DOCK_FIXED_CLASS: &str = "fixed inset-x-0 bottom-0";
 const DOCK_STATIC_CLASS: &str = "relative w-full";
-// The active item shows a primary bar above its icon; the text stays the
-// foreground color, which every theme keeps readable.
-const DOCK_ITEM_BASE_CLASS: &str = "relative flex flex-1 flex-col items-center justify-center gap-1 transition-colors after:absolute after:top-0 after:h-0.5 after:w-8 after:rounded-full after:bg-primary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&_svg]:size-5";
+// Leave a gap between the current page bar and the keyboard outline.
+const DOCK_ITEM_BASE_CLASS: &str = "relative flex flex-1 flex-col items-center justify-center gap-1 transition-colors after:absolute after:w-8 after:rounded-full hover:text-foreground motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none after:top-1 after:h-0.5 after:bg-foreground forced-colors:after:[background-color:CanvasText] focus-visible:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] [&_svg]:size-5";
 const DOCK_ITEM_INACTIVE_CLASS: &str = "text-muted-foreground after:opacity-0";
 const DOCK_ITEM_ACTIVE_CLASS: &str = "text-foreground after:opacity-100";
 const DOCK_LABEL_CLASS: &str = "text-xs font-medium";

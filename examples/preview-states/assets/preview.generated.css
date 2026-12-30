@@ -781,6 +781,9 @@
   .h-\[6px\] {
     height: 6px;
   }
+  .h-\[calc\(4rem_\+_env\(safe-area-inset-bottom\)\)\] {
+    height: calc(4rem + env(safe-area-inset-bottom));
+  }
   .h-\[var\(--dxui-compact-height\,calc\(var\(--spacing\)\*10\)\)\] {
     height: var(--dxui-compact-height,calc(var(--spacing) * 10));
   }
@@ -3316,9 +3319,9 @@
     content: var(--tw-content);
     inset-inline-end: calc(var(--spacing) * 2);
   }
-  .after\:top-0::after {
+  .after\:top-1::after {
     content: var(--tw-content);
-    top: 0px;
+    top: var(--spacing);
   }
   .after\:top-1\/2::after {
     content: var(--tw-content);
@@ -3399,6 +3402,10 @@
   .after\:bg-current::after {
     content: var(--tw-content);
     background-color: currentcolor;
+  }
+  .after\:bg-foreground::after {
+    content: var(--tw-content);
+    background-color: var(--foreground);
   }
   .after\:bg-primary::after {
     content: var(--tw-content);

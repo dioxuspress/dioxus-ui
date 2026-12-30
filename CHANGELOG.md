@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Dock adds the bottom safe area to its height. DockItem shows the
+  current page separately from keyboard focus, including in forced
+  colors, and respects both motion preferences. Refresh `dock.rs` and
+  rebuild Tailwind. Reserve `calc(4rem + env(safe-area-inset-bottom))`
+  beneath content when using the fixed bar.
 - AttachmentAction and AttachmentTrigger show a keyboard outline in
   forced colors. The ring uses `--dxui-focus` or `--foreground`.
   Touch triggers keep their corners clickable. Rows and buttons respect

@@ -7038,7 +7038,14 @@ async function checkDockLanguage(page) {
   const dock = article.locator("[data-site-example-preview]");
   await checkPhoneDock(dock, "en");
   await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-  await checkPhoneDock(dock, "en");
+  const webkit = page.context().browser().browserType().name() === "webkit";
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: webkit ? "none" : "active" });
+  try {
+    await expect(dock.getByRole("button").first()).toHaveCSS("transition-property", "none");
+    await checkPhoneDock(dock, "en");
+  } finally {
+    await page.emulateMedia({ reducedMotion: null, forcedColors: null });
+  }
   await page.locator("[data-site-lang-toggle]").click();
   await expect(dock.locator('[aria-current="page"]')).toHaveText("我的");
   await expect(dock.getByRole("status")).toContainText("我的");
@@ -7272,6 +7279,7 @@ async function run() {
           await checkCartEdits(await safari.newPage({ hasTouch: true }));
           await checkAlertLanguage(await safari.newPage({ hasTouch: true }));
           await checkAttachmentLanguage(await safari.newPage({ hasTouch: true }));
+          await checkDockLanguage(await safari.newPage({ hasTouch: true }));
           await checkDialogHeaders(await safari.newPage({ hasTouch: true }));
           await checkSwitchLanguage(await safari.newPage({ hasTouch: true }));
         } finally {

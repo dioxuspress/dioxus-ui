@@ -251,6 +251,56 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "dock") {
+    const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
+    try {
+      // Simulate a home indicator with the real compiled height and padding rules.
+      const css = scoped.replaceAll("env(safe-area-inset-bottom)", "34px");
+      await page.setContent(`<!doctype html><style>${css}</style><main style="--foreground: navy; --ring: white; --primary: white">${html}</main>`);
+      const nav = page.getByRole("navigation");
+      const items = nav.locator("button, a");
+      assert.equal((await nav.boundingBox()).height, 98);
+      const marker = () => nav.getByRole("button").evaluate((el) => getComputedStyle(el, "::after").backgroundColor);
+      assert.equal(await marker(), "rgb(0, 0, 128)");
+      const motion = () => items.evaluateAll((nodes) => nodes.map((el) => getComputedStyle(el).transitionProperty !== "none"));
+      assert.deepEqual(await motion(), [true, true, true, true]);
+      await nav.evaluate((el) => el.dataset.dxuiMotion = "off");
+      assert.deepEqual(await motion(), [false, false, false, false]);
+      await nav.evaluate((el) => el.removeAttribute("data-dxui-motion"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.deepEqual(await motion(), [false, false, false, false]);
+      for (const item of [nav.getByRole("button"), nav.getByRole("link", { name: "Search" })]) {
+        await page.keyboard.press("Tab");
+        assert.ok(await item.evaluate((el) => el.matches(":focus-visible")));
+        const box = await item.boundingBox();
+        assert.equal(box.y + box.height, 568 - 34);
+        assert.equal((await item.locator("svg").boundingBox()).height, 20);
+        assert.deepEqual((await item.evaluate(hitGrid, false)).misses, []);
+        for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+          await nav.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+          assert.deepEqual(await item.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.outlineStyle, style.outlineWidth, style.outlineColor];
+          }), ["solid", "2px", color]);
+        }
+      }
+      // Keep the measured 75 px label width independent of the host font.
+      await nav.evaluate((el) => {
+        document.documentElement.style.fontSize = "200%";
+        el.querySelector("a:focus span").style.width = "75px";
+      });
+      assert.ok(await nav.locator("a:focus").evaluate((link) => {
+        const box = link.getBoundingClientRect();
+        const text = link.querySelector("span").getBoundingClientRect();
+        const inset = -parseFloat(getComputedStyle(link).outlineOffset);
+        return text.left >= box.left + inset && text.right <= box.right - inset;
+      }), "The inset outline must leave Search readable at double text size");
+      await page.emulateMedia({ forcedColors: "active" });
+      assert.notEqual(await marker(), await nav.evaluate((el) => getComputedStyle(el).backgroundColor));
+      assert.equal(await nav.locator("a:focus").evaluate((el) => getComputedStyle(el).outlineStyle), "solid");
+    } finally {
+      await page.close();
+    }
   } else if (["toast", "sonner", "attachment"].includes(name)) {
     // Exercise the native controls without the examples' compatibility styles.
     const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
@@ -444,6 +494,14 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("dock", ["dock"], `
+    Dock { "aria-label": "Main",
+      DockItem { active: true, svg { "aria-hidden": "true" } DockLabel { "Home" } }
+      DockItem { href: "#search", svg { "aria-hidden": "true" } DockLabel { "Search" } }
+      DockItem { href: "#inbox", svg { "aria-hidden": "true" } DockLabel { "Inbox" } }
+      DockItem { href: "#profile", svg { "aria-hidden": "true" } DockLabel { "Profile" } }
+    }
+  `);
   await compare("attachment", ["attachment"], `
     DensityProvider { density: UiDensity::Touch,
       AttachmentGroup {

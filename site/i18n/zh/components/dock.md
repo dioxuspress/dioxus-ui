@@ -17,7 +17,16 @@ rsx! {
 }
 ```
 
-`Dock` 默认固定在视口底部，并通过 `env(safe-area-inset-bottom)` 自动预留底部安全区内边距以避开系统手势条（home indicator）；请在页面底部内容处为其留出足够空间。设置 `fixed: false` 可使其保留在普通文档流中。`DockItem` 在传入 `href` 时渲染链接，未传入时渲染按钮；`active` 会使用主色调指示条标记当前所在页面。若与路由器搭配使用，可将 `dock_item_class(active, "")` 应用到 `Link` 组件上。
+`Dock` 默认固定在视口底部。请在页面内容下方预留
+`calc(4rem + env(safe-area-inset-bottom))`。当前源码把安全区加到
+导航栏高度上，避免系统手势条挤压图标。使用 0.11.0 时，可给 `Dock`
+传入 `class: "h-[calc(4rem_+_env(safe-area-inset-bottom))]"` 获得相同高度。
+设置 `fixed: false` 可让导航栏留在普通文档流中。
+
+`DockItem` 有 `href` 时渲染链接，省略时渲染按钮。`active` 用图标上方的短条
+标记当前页。按 Tab 键只移动内侧焦点框，当前页保持不变。搭配路由器时，
+可给 `Link` 添加 `dock_item_class(active, "")` 返回的样式，并给当前链接设置
+`aria-current="page"`。
 
 在窄面板中可用 `fixed: false`，并给面板加上 `@container`。
 手机示例给 Dock 设置 `grid h-auto grid-cols-2 @[12em]:grid-cols-4`，

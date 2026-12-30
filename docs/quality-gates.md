@@ -959,6 +959,15 @@ and both ways to turn off transitions.
 Run `npm run verify:example-installs -- --run attachment_states attachment_gallery`
 and repeat with `--copy` to exercise the standalone examples.
 
+On Dock at 320 px, Tab through all destinations. Check the inset
+outline and nine hit points before each activation. Use Enter and
+Space, then Shift+Tab. The short bar, current page and status must
+agree after changing languages. Repeat with double text, reduced
+motion and forced colors. Run `npm run verify:scoped-css` for the
+fixed link and button above a simulated 34 px bottom inset.
+Run `npm run verify:example-installs -- --run dock_phone` and repeat
+with `--copy` to check both installs.
+
 On Swap and Text Rotate at 320 px check all seven Touch targets.
 In Chromium, Tab to Like in forced colors and check its outline.
 Switch languages after pressing each toggle and pinning Mobile.

@@ -1641,16 +1641,41 @@ export async function checkPhoneDock(root, lang) {
   await expect(items).toHaveText(labels);
   const webkit = page.context().browser()?.browserType().name() === "webkit";
   const tab = webkit && process.platform === "darwin" ? "Alt+Tab" : "Tab";
-  await items.first().focus();
+  const current = root.locator('[aria-current="page"]');
+  // Match the phone frame so it cannot clip the outline at the bottom corners.
+  const radius = await root.getByRole("navigation").evaluate((nav) => getComputedStyle(nav.parentElement).borderBottomRightRadius);
+  // After a pointer language switch, WebKit needs a keyboard move for :focus-visible.
+  await items.nth(1).focus();
+  await page.keyboard.press("Shift+" + tab);
   for (const [i, item] of (await items.all()).entries()) {
-    if (i) await page.keyboard.press(tab);
+    if (i) {
+      await page.keyboard.press(tab);
+      await expect(current).toHaveText(labels[i - 1]);
+    }
     await expect(item).toBeFocused();
     await expect(item).toHaveAccessibleName(labels[i]);
-    await item.press("Enter");
-    await expect(root.locator('[aria-current="page"]')).toHaveText(labels[i]);
+    await expect(item).toHaveCSS("outline-style", "solid");
+    await expect(item).toHaveCSS("outline-width", "2px");
+    await expect(item).toHaveCSS("border-bottom-right-radius", radius);
+    await expect.poll(async () => (await item.evaluate(hitGrid, false)).misses).toEqual([]);
+    await page.keyboard.press(i === 2 ? "Space" : "Enter");
+    await expect(current).toHaveText(labels[i]);
     await expect(root.getByRole("status")).toContainText(labels[i]);
+    const bars = await items.evaluateAll((nodes) => nodes.map((el) => {
+      const bar = getComputedStyle(el, "::after");
+      return bar.opacity === "1" && parseFloat(bar.height) > 0 &&
+        bar.backgroundColor !== "rgba(0, 0, 0, 0)" && bar.backgroundColor !== getComputedStyle(el.parentElement).backgroundColor;
+    }));
+    expect(bars).toEqual(labels.map((_, index) => index === i));
+    expect(await item.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const inset = -parseFloat(style.outlineOffset);
+      return inset >= parseFloat(style.outlineWidth) && inset < parseFloat(getComputedStyle(el, "::after").top);
+    }), "Leave a gap between the focus outline and the current page bar").toBe(true);
   }
-  for (const item of await items.all()) expect((await item.evaluate(hitGrid)).misses).toEqual([]);
+  await page.keyboard.press("Shift+" + tab);
+  await expect(items.nth(2)).toBeFocused();
+  await expect(current).toHaveText(labels[3]);
 }
 
 export async function checkNarrowAction(root, module, lang) {

@@ -42,7 +42,8 @@ pub fn DockPhoneDemo(#[props(default)] zh: bool) -> Element {
         for (i, (label, path)) in tabs.into_iter().enumerate() {
           DockItem {
             key: "{i}",
-            class: "min-h-16 scroll-mt-20",
+            // Keep the indicator and inset outline visible with the 0.11.0 classes.
+            class: "min-h-16 scroll-mt-20 rounded-xl focus-visible:ring-0 focus-visible:outline-solid motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none after:top-1 after:h-0.5 after:bg-foreground forced-colors:after:[background-color:CanvasText] focus-visible:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]",
             active: current() == i,
             onclick: move |_| current.set(i),
             Icon { path }

@@ -1894,6 +1894,15 @@ from `aria-current`, including links, buttons and the fixed bar.
 [RFC 0191](rfcs/0191-dock-item-focus.md) for the item outline,
 current page marker and bottom safe area.
 
+### Next candidate for M337
+
+At 320 × 568, focus the horizontal lists on the English Stat
+page and press ArrowRight. In Chromium 149 with forced colors,
+both lists scroll but show neither an outline nor a shadow.
+At double text the 204 px viewport moves by one column in each
+list. Check the keyboard stop, focus on the nested actions and
+the vertical list's existing tab order from [M269](rfcs/0124-stat.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
