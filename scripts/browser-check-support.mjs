@@ -402,6 +402,67 @@ export async function checkDiffLimits(slider) {
   }
 }
 
+export async function checkMessageScrollerExample(root, lang) {
+  const zh = lang === "zh";
+  const frame = root.locator("[data-intent]");
+  const viewport = frame.getByRole("region", { name: zh ? "聊天记录" : "Chat history" });
+  const receive = root.getByRole("button", { name: zh ? "接收消息" : "Receive a message" });
+  const jump = frame.getByRole("button", { name: zh ? "跳到最新消息" : "Jump to latest" });
+  const marker = frame.getByRole("status");
+  const rows = viewport.getByRole("listitem");
+  const message = (n) => zh ? `消息 ${n}` : `Message ${n}`;
+  const atBottom = async () => {
+    await expect(frame).toHaveAttribute("data-following", "true");
+    await expect(frame).toHaveAttribute("data-unread", "false");
+    await expect(jump).toBeHidden();
+    await expect.poll(() => viewport.evaluate((el) =>
+      Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop))).toBeLessThanOrEqual(1);
+    const box = await viewport.boundingBox();
+    const last = await rows.last().boundingBox();
+    expect(last.y).toBeGreaterThanOrEqual(box.y - 1);
+    expect(last.y + last.height).toBeLessThanOrEqual(box.y + box.height + 1);
+  };
+
+  await expect(frame).toHaveAttribute("data-intent", "hold");
+  await expect(rows.first()).toHaveText(message(1));
+  const count = await rows.count();
+  await viewport.evaluate((el) => { el.scrollTop = 48; });
+  for (const key of ["Enter", "Space"]) await receive.press(key);
+  await expect(rows.last()).toHaveText(message(count + 2));
+  await expect(receive).toBeFocused();
+  expect(await viewport.evaluate((el) => el.scrollTop)).toBe(48);
+  await expect(frame).toHaveAttribute("data-unread", "true");
+  await expect(marker).toHaveText(zh ? "2 条未读" : "2 unread");
+  const page = root.page();
+  const tab = page.context().browser().browserType().name() === "webkit" ? "Alt+Tab" : "Tab";
+  await page.keyboard.press(tab);
+  await expect(viewport).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(jump).toBeFocused();
+  await expect(jump).toHaveCSS("outline-style", "solid");
+  expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
+  const a = await marker.boundingBox();
+  const b = await jump.boundingBox();
+  expect(a.y + a.height <= b.y || a.x + a.width <= b.x || b.x + b.width <= a.x).toBe(true);
+  await jump.press("Enter");
+  await atBottom();
+  await expect(rows.last()).toBeInViewport({ ratio: 0.99 });
+  await expect(viewport).toBeFocused();
+  await expect(viewport).toHaveCSS("outline-style", "solid");
+
+  await receive.press("Enter");
+  await expect(rows.last()).toHaveText(message(count + 3));
+  await atBottom();
+  await expect(receive).toBeFocused();
+  await viewport.evaluate((el) => { el.scrollTop = 0; });
+  await expect(frame).toHaveAttribute("data-intent", "hold");
+  await receive.press("Enter");
+  await expect(jump).toBeVisible();
+  await viewport.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  await atBottom();
+  await expect(receive).toBeFocused();
+}
+
 export async function checkCodeTabsExample(root, lang) {
   const zh = lang === "zh";
   const list = root.getByRole("tablist");

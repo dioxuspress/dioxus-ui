@@ -1488,6 +1488,26 @@ controlled scroll intent separate from the app's scroll policy.
 [RFC 0167](rfcs/0167-message-scroller-jump.md). Start with the
 shared controls, then wire the example to the actual viewport.
 
+### M312 results
+
+The [Message Scroller example](rfcs/0167-message-scroller-jump.md)
+holds the reader's place, counts unread messages and follows the
+latest message once the viewport reaches the bottom. The button
+returns focus to the transcript. Of 182 live examples, 177 now
+have bilingual entry points.
+
+### Next candidate for M313
+
+Open `/components/link?lang=en` and select Corporate. The secondary
+link labeled Hover underline has 1.00 to 1 contrast on the page.
+In Pastel the Primary link has 1.37 to 1. With transitions disabled
+to measure settled colors, Chrome 159 and WebKit 26.5 both found
+at least one low contrast label in 29 of 33 presets. Setting only
+the link text to the foreground token cleared those failures.
+Check how to retain variant cues, underlines and hover states.
+In Chrome forced colors the focused link has no visible outline
+or shadow. Switching to Chinese leaves all five labels in English.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

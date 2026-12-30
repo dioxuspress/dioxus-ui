@@ -83,7 +83,7 @@ async function copiedExamples() {
           ].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "code-tabs", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "empty", "file-input", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
-            "resizable", "slider", "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
+            "message-scroller", "resizable", "slider", "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -244,11 +244,11 @@ async function runApp(cwd, module, features, recipe) {
       }
     } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || module.startsWith("slider_") || module.startsWith("toast_") ||
-        statusExample || ["code_tabs_compare", "diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "indicator_counts", "marker_variants", "resizable_panels"].includes(module)) {
+        statusExample || ["code_tabs_compare", "diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "indicator_counts", "marker_variants", "message_scroller_chat", "resizable_panels"].includes(module)) {
       const {
         checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
         checkCodeTabsExample, checkDiffExample, checkDocumentPicker, checkDropzone, checkFabExample, checkFilterExample, checkHero, checkIndicator, checkMarker, checkPhoneDock,
-        checkResizableExample, checkSliderExample, checkStatusExample, checkToastExample,
+        checkMessageScrollerExample, checkResizableExample, checkSliderExample, checkStatusExample, checkToastExample,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("alert_")) await expect(root.getByRole("alert").first()).toHaveCSS("border-width", "1px");
@@ -262,6 +262,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module.startsWith("file_input_")) await expect(root.locator("input")).toHaveCSS("min-height", "44px");
       else if (module === "indicator_counts") await expect(root.getByRole("button").locator("..")).toHaveCSS("position", "relative");
       else if (module === "marker_variants") await expect(root.locator("[data-variant]").first()).toHaveCSS("display", "flex");
+      else if (module === "message_scroller_chat") await expect(root.locator("[data-intent]")).toHaveCSS("display", "flex");
       else if (module === "resizable_panels") await expect(root.getByRole("separator")).toHaveCSS("position", "relative");
       else if (module.startsWith("slider_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("position", "relative");
       else if (statusExample) await expect(root.locator(":scope > [lang]")).toHaveCSS("display", "grid");
@@ -287,6 +288,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "file_input_dropzone") await checkDropzone(root, "zh");
       else if (module === "indicator_counts") await checkIndicator(root, "zh");
       else if (module === "marker_variants") await checkMarker(root, "zh");
+      else if (module === "message_scroller_chat") await checkMessageScrollerExample(root, "zh");
       else if (module === "resizable_panels") await checkResizableExample(root, "zh");
       else if (module.startsWith("slider_")) await checkSliderExample(root, module, "zh");
       else if (statusExample) await checkStatusExample(root, module, "zh");

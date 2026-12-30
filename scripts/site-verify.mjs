@@ -26,6 +26,7 @@ import {
   checkHero,
   checkIndicator,
   checkMarker,
+  checkMessageScrollerExample,
   checkNarrowAction,
   checkPhoneDock,
   checkResizableExample,
@@ -6475,6 +6476,32 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkMessageScrollerLanguage(page) {
+  const article = await visit(page, "/components/message-scroller?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await article.locator("[data-site-density-controls] button").last().click();
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await checkMessageScrollerExample(root, "en");
+  const panel = root.getByRole("region");
+  await panel.evaluate((el) => { el.scrollTop = 0; });
+  await expect(root.locator("[data-intent]")).toHaveAttribute("data-intent", "hold");
+  await root.getByRole("button").first().press("Enter");
+  await page.locator("[data-site-lang-toggle]").press("Enter");
+  await expect(root.getByRole("status")).toHaveText("1 条未读");
+  await expect(root.getByRole("listitem").last()).toHaveText("消息 13");
+  await root.evaluate((el) => { el.dir = "rtl"; });
+  await root.getByRole("button", { name: "跳到最新消息" }).click();
+  await expect(panel).toBeFocused();
+  await expect(root.locator("[data-intent]")).toHaveAttribute("data-intent", "follow");
+  // At double text a large focus scroll margin can push the last row off a short screen.
+  await page.setViewportSize({ width: 568, height: 320 });
+  await panel.evaluate((el) => { el.scrollTop = 0; });
+  await checkMessageScrollerExample(root, "zh");
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkCodeTabsLanguage(page) {
   const article = await visit(page, "/components/code-tabs?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -7055,6 +7082,7 @@ async function run() {
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
       await checkFilterLanguage(navigation);
+      await checkMessageScrollerLanguage(navigation);
       await checkCodeTabsLanguage(navigation);
       await checkDiffLanguage(navigation);
       await checkResizableLanguage(navigation);
