@@ -159,6 +159,26 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkDocumentPicker(root, lang) {
+  const input = root.locator('input[type="file"]');
+  const rows = root.getByRole("listitem");
+  const file = (name) => ({ name, mimeType: "text/plain", buffer: Buffer.from("sample") });
+  const long = "x".repeat(72) + ".txt";
+  await input.setInputFiles(file("a.txt"));
+  await expect(rows).toHaveText(["a.txt"]);
+  expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  await input.setInputFiles([file(long), file("notes.md"), file("notes.md")]);
+  await expect(rows).toHaveText([long, "notes.md", "notes.md"]);
+  expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  await expect(input).toHaveAccessibleName(lang === "zh" ? "文档" : "Documents");
+  await expect(input).toHaveAccessibleDescription(/PDF.*Markdown/);
+  await expect(input).toHaveAttribute("accept", ".pdf,.md,.txt");
+  expect((await input.evaluate(hitGrid)).misses).toEqual([]);
+  await input.setInputFiles([]);
+  await expect(rows).toHaveCount(0);
+  await expect(root.getByRole("status")).toHaveText(lang === "zh" ? "尚未选择文件" : "No files selected");
+}
+
 export async function checkBadgeLabels(root, module, lang) {
   const zh = lang === "zh";
   const labels = module === "badge_status"

@@ -14,6 +14,7 @@ import {
   checkBadgeLabels,
   checkButtonGroupEdges,
   checkChatComposer,
+  checkDocumentPicker,
   checkEarlyDialogClose,
   checkHero,
   checkIndicator,
@@ -6361,6 +6362,29 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
+async function checkFileInputLanguage(page) {
+  const article = await visit(page, "/components/file-input?lang=en");
+  const card = article.locator('[data-example-module="file_input_upload"]');
+  const documents = card.locator("[data-site-example-preview]");
+  await card.locator("[data-site-density-controls] button").last().click();
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") {
+      const input = documents.locator("input");
+      await input.setInputFiles({ name: "文档.md", mimeType: "text/plain", buffer: Buffer.from("x") });
+      await page.locator("[data-site-lang-toggle]").click();
+      await expect(documents.getByRole("listitem")).toHaveText("文档.md");
+      expect(await input.evaluate((el) => el.files[0]?.name)).toBe("文档.md");
+    }
+    for (const [width, size] of [[viewport.width, "100%"], [320, "200%"]]) {
+      await page.setViewportSize({ width, height: 560 });
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      await checkDocumentPicker(documents, lang);
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkBadgeLanguage(page) {
   const article = await visit(page, "/components/badge?lang=en");
   const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
@@ -6793,6 +6817,7 @@ async function run() {
       await checkHeroLanguage(navigation);
       await checkAttachmentLanguage(navigation);
       await checkBadgeLanguage(navigation);
+      await checkFileInputLanguage(navigation);
       await checkMarkerAndIndicator(navigation, "marker");
       await checkMarkerAndIndicator(navigation, "indicator");
       await checkPaginationLanguage(navigation);

@@ -5355,6 +5355,21 @@
       justify-content: center;
     }
   }
+  @container (width < 18rem) {
+    .\@max-\[18rem\]\:pe-0 {
+      padding-inline-end: 0px;
+    }
+    .\@max-\[18rem\]\:file\:w-full::file-selector-button {
+      width: 100%;
+    }
+    .\@max-\[18rem\]\:file\:border-0::file-selector-button {
+      border-style: var(--tw-border-style);
+      border-width: 0px;
+    }
+    .\@max-\[18rem\]\:file\:px-1::file-selector-button {
+      padding-inline: var(--spacing);
+    }
+  }
   @container (width < 17.25rem) {
     .\@max-\[17\.25rem\]\:max-w-\[8\.5rem\] {
       max-width: 8.5rem;
@@ -5752,6 +5767,9 @@
     }
   }
   @container (width >= 18rem) {
+    .\@\[18rem\]\:hidden {
+      display: none;
+    }
     .\@\[18rem\]\:text-3xl {
       font-size: var(--text-3xl);
       line-height: var(--tw-leading, var(--text-3xl--line-height));

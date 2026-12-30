@@ -49,3 +49,27 @@ Repeat with `--copy`. Cover both languages, narrow and wide columns,
 both directions, normal and double text, the size boundary, mixed
 batches, repeated names, replacement and disabled input. Check the
 clipboard recipes against 0.11.0 under strict CSP.
+
+## Documents
+
+On the old artifact `checkDocumentPicker` passed the short name
+and failed the long name in both directions, even in a wide
+viewport. The picker now has a single flexible track. Below
+18 rem its native button gets the full width and the selection
+appears below it. The list uses positional keys because every
+change replaces the selection. Isolate the direction of each
+name with `bdi`. Switching to Chinese with `文档.md` selected
+kept both the list item and `input.files[0]` in both browsers.
+
+At 320, 375, 480, 640, 767, 768, 1024 and 1366 px, check both
+languages and directions, all densities and 100%, 150% and 200%
+text. Chrome and WebKit each passed 288 layouts and 864 Touch
+hit points. Each recorded 96 trusted clicks from simulated taps.
+The test cancels those clicks before the OS dialog opens.
+
+In 206 and 700 px columns compare the computed styles, including
+`::file-selector-button`, in both directions with forced colors on
+and off. Full, scoped and copy CSS matched at 19,421, 4,351 and
+4,286 bytes respectively at gzip level 9. Omitting `file_input.rs`
+from the scoped scan removed the border. The recipe needs only
+File Input and Label.

@@ -78,7 +78,7 @@ async function copiedExamples() {
           const card = page.locator(`[data-example-module="${module}"]`);
           const setup = card.locator("[data-example-cargo]");
           const touch = slug === "sidebar" || slug === "hero" || narrowActions.includes(module) || [
-            "attachment_states", "badge_composition", "chart_bar", "dialog_form", "footer_newsletter", "indicator_counts", "skeleton_card", "stat_actions",
+            "attachment_states", "badge_composition", "chart_bar", "dialog_form", "file_input_upload", "footer_newsletter", "indicator_counts", "skeleton_card", "stat_actions",
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
@@ -242,15 +242,16 @@ async function runApp(cwd, module, features, recipe) {
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
     } else if (module.startsWith("attachment_") || module.startsWith("hero_") ||
-        module.startsWith("badge_") || ["dock_phone", "indicator_counts", "marker_variants"].includes(module)) {
+        module.startsWith("badge_") || ["dock_phone", "file_input_upload", "indicator_counts", "marker_variants"].includes(module)) {
       const {
         checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
-        checkHero, checkIndicator, checkMarker, checkPhoneDock,
+        checkDocumentPicker, checkHero, checkIndicator, checkMarker, checkPhoneDock,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("attachment_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("display", "flex");
       else if (module.startsWith("badge_")) await expect(root.locator("span").first()).toHaveCSS("font-weight", "600");
       else if (module === "dock_phone") await expect(root.locator("nav")).toHaveCSS("position", "relative");
+      else if (module === "file_input_upload") await expect(root.locator("input")).toHaveCSS("min-height", "44px");
       else if (module === "indicator_counts") await expect(root.getByRole("button").locator("..")).toHaveCSS("position", "relative");
       else if (module === "marker_variants") await expect(root.locator("[data-variant]").first()).toHaveCSS("display", "flex");
       else await expect(root.locator("section")).toHaveCSS("display", "grid");
@@ -264,6 +265,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "badge_composition") await checkBadgeComposition(root, "zh");
       else if (module.startsWith("badge_")) await checkBadgeLabels(root, module, "zh");
       else if (module === "dock_phone") await checkPhoneDock(root, "zh");
+      else if (module === "file_input_upload") await checkDocumentPicker(root, "zh");
       else if (module === "indicator_counts") await checkIndicator(root, "zh");
       else if (module === "marker_variants") await checkMarker(root, "zh");
       else await checkHero(root, module, "zh");
