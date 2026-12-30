@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M304).
-- Next: M304.1
+- Active plan: 1 of 2 tasks complete (M304).
+- Next: M304.2
 - Previous plan: 2 of 2 tasks complete (M303).
 - Previous plan: 2 of 2 tasks complete (M302).
 - Previous plan: 2 of 2 tasks complete (M301).
@@ -96,8 +96,9 @@
 Follow [RFC 0159](docs/rfcs/0159-toast-targets-and-focus.md) from
 `9a60b05f` and the [completion criteria](#completion-criteria).
 
-- TODO M304.1 Keep empty viewports transparent to clicks and clear space for the Touch close control.
+- DONE M304.1 Keep empty viewports transparent to clicks and clear space for the Touch close control.
   - Check the crate, template, overrides, long messages and preset hit targets.
+  - DONE (`3a8c8020`). `cargo test --workspace --all-features` passed 760 tests. CLI parity, generated fixtures and 59 strict CSP interactions passed. Both browsers passed nine points on each close control across 33 presets. See [shared defaults](docs/rfcs/0159-toast-targets-and-focus.md#shared-defaults).
 - TODO M304.2 Localize both Toast examples and return focus on explicit dismissal.
   - Verify form safety, placement, language changes, timeout and both installation modes.
 
