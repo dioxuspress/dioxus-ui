@@ -69,6 +69,11 @@ rsx! {
   `min`, and `max`. Pass `aria-controls` with the panel's `id` and an
   `aria-label`.
 - A disabled handle reports nothing and leaves the Tab order.
+- Touch density reserves 22 CSS pixels on each side of the divider
+  for dragging. Leave that space clear of adjacent buttons. In 0.11.0
+  the strip scales with text and misses the right half of a vertical
+  group's divider. The updated crate and template center the strip
+  and keep the line and keyboard outline visible in forced colors.
 - Global and element attributes pass through the group, panels, and handle.
 
 ## Accessibility Notes

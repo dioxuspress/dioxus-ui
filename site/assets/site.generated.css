@@ -4045,9 +4045,9 @@
     content: var(--tw-content);
     width: calc(var(--spacing) * 8);
   }
-  .after\:w-11::after {
+  .after\:w-\[44px\]::after {
     content: var(--tw-content);
-    width: calc(var(--spacing) * 11);
+    width: 44px;
   }
   .after\:w-px::after {
     content: var(--tw-content);
@@ -4752,10 +4752,6 @@
   .data-\[orientation\=vertical\]\:pt-4[data-orientation="vertical"] {
     padding-top: calc(var(--spacing) * 4);
   }
-  .data-\[orientation\=vertical\]\:after\:inset-x-0[data-orientation="vertical"]::after {
-    content: var(--tw-content);
-    inset-inline: 0px;
-  }
   .data-\[orientation\=vertical\]\:after\:top-1\/2[data-orientation="vertical"]::after {
     content: var(--tw-content);
     top: calc(1 / 2 * 100%);
@@ -4764,9 +4760,9 @@
     content: var(--tw-content);
     height: var(--spacing);
   }
-  .data-\[orientation\=vertical\]\:after\:h-11[data-orientation="vertical"]::after {
+  .data-\[orientation\=vertical\]\:after\:h-\[44px\][data-orientation="vertical"]::after {
     content: var(--tw-content);
-    height: calc(var(--spacing) * 11);
+    height: 44px;
   }
   .data-\[orientation\=vertical\]\:after\:w-full[data-orientation="vertical"]::after {
     content: var(--tw-content);

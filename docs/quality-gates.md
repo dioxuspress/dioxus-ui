@@ -708,7 +708,8 @@ and Enter, provisional commas and both orders of the last input and
 composition end ([RFC 0132](rfcs/0132-tags-input.md)), plus
 Pagination keyboard focus in normal and forced colors, page changes
 and disabled anchors ([RFC 0133](rfcs/0133-pagination.md)), Carousel slide changes and
-arrow keys; and Resizable handle keys and drags; and Sidebar toggles and
+arrow keys, Resizable keyboard focus in forced colors and drags along
+both axes ([RFC 0164](rfcs/0164-resizable-handles-and-labels.md)), Sidebar toggles and
 items; and Radio Group, Progress, Select, and Combobox names; and dialog names
 and page-wide id references; and tab list, toggle group, menu bar, navigation,
 and calendar grid names; and the Checkbox mixed state and drawn marks; and

@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Resizable handles keep a centered 44 px Touch strip across the
+  full divider in both orientations. The divider and keyboard focus
+  remain visible in forced colors. Refresh `resizable.rs` in source
+  copies and rebuild Tailwind.
 - Filter uses one Tab stop for its options, selects with arrow keys
   and returns focus after clearing. Long labels wrap. For source
   copies refresh Filter and its roving group helper, add the script

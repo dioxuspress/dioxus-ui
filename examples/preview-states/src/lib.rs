@@ -1157,6 +1157,7 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
   let mut resizable_panels = use_signal(|| {
     (ResizablePanelState::new(30.0, 20.0, 80.0), ResizablePanelState::new(70.0, 20.0, 80.0))
   });
+  let mut preview_height = use_signal(|| 50.0_f64);
   let mut accordion_value = use_signal(String::new);
   let mut context_bookmarked = use_signal(|| false);
   let mut context_action = use_signal(|| "none");
@@ -2632,6 +2633,27 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
                 min_size: 20.0,
                 max_size: 80.0,
                 "Editor"
+              }
+            }
+            dioxus_shadcn::DensityProvider { density: UiDensity::Touch,
+              ResizablePanelGroup {
+                orientation: LayoutOrientation::Vertical,
+                width: "300px",
+                height: "160px",
+                ResizablePanel { id: "interaction-preview", size: preview_height(), "Preview" }
+                ResizableHandle {
+                  orientation: LayoutOrientation::Vertical,
+                  "aria-controls": "interaction-preview",
+                  "aria-label": "Resize preview",
+                  value: preview_height(),
+                  min: 20.0,
+                  max: 80.0,
+                  on_resize: move |delta: f64| {
+                    let next = (preview_height() + delta).clamp(20.0, 80.0);
+                    preview_height.set(next);
+                  },
+                }
+                ResizablePanel { size: 100.0 - preview_height(), "Console" }
               }
             }
           }

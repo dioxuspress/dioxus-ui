@@ -2158,6 +2158,24 @@ async function runBrowserAssertions() {
     await page.mouse.up();
     await expect(resizeHandle).toBeFocused();
 
+    const previewHandle = resizable.getByRole("separator", { name: "Resize preview" });
+    await expect(previewHandle).toHaveAttribute("aria-orientation", "horizontal");
+    await previewHandle.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    // Start off the line near the far end to catch a shifted Touch strip.
+    const line = await previewHandle.boundingBox();
+    const x = line.x + line.width * 0.9;
+    await page.mouse.move(x, line.y - 20);
+    await page.mouse.down();
+    await page.mouse.move(x, line.y - 4);
+    await page.mouse.up();
+    await expect(previewHandle).toHaveAttribute("aria-valuenow", "60");
+    await page.keyboard.press("ArrowUp");
+    await expect(previewHandle).toHaveAttribute("aria-valuenow", "50");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(previewHandle).toHaveCSS("outline-style", "solid");
+    await expect(previewHandle).toHaveCSS("background-color", await previewHandle.evaluate((el) => getComputedStyle(el).color));
+    await page.emulateMedia({ forcedColors: null });
+
     const menuFixture = page.locator('[data-interaction-target="menu"]');
     const menuNav = menuFixture.getByRole("navigation", { name: "Workspace pages", exact: true });
     const menuButton = (name) => menuNav.getByRole("button", { name, exact: true });

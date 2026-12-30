@@ -44,3 +44,21 @@ text bounds to its own panel at both limits. Include both languages,
 directions, narrow and wide layouts, forced colors and optimized Pages.
 Run `npm run verify:example-installs -- --run resizable_panels` and
 repeat with `--copy`. Check scoped CSS and 0.11.0 separately.
+
+## Shared handle
+
+The SSR test failed with the old relative widths. In a 300 by 160 px
+vertical group, dragging 16 px down from 20 px above the line at
+90% of its length left the value at 50. The horizontal drag passed.
+
+Removing the vertical strip's horizontal inset keeps the center
+aligned with the divider. Chrome 159 and WebKit 26.5 now reach 60
+on the same drag. Up returns to 50. At 10%, 50% and 90% along the
+divider, points 21 px on either side hit the handle and points 24 px
+away miss. The results hold at 100% and 200% text. A caller can
+still override the strip dimensions. Chrome shows a solid outline
+and a CanvasText divider in forced colors.
+
+The pointer script, features and dependencies are unchanged. Three
+server requests returned the same 136 generated identifiers. The
+workspace passed 765 tests and Clippy with warnings denied.
