@@ -809,6 +809,16 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Fab, open Create and tab through the three actions. Escape
+must preserve the previous result. Choose an action with Enter
+or Space and check the result and trigger focus. Reopen the
+dial and switch languages. At 320 px with double text, check
+both directions and tap the labels and icons. Run
+`npm run verify:example-installs -- --run fab_speed_dial` and
+repeat with `--copy`. For the shared component, also test an
+editor taking focus and a controlled dial staying open with
+`npm run verify:runtime-interactions -- --csp`.
+
 On Slider, select Touch and double the text size at 320 px.
 Check both orientations, the disabled value and the price limits.
 Drag the lower thumb away from the upper one and switch languages.

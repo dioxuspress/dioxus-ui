@@ -1380,6 +1380,24 @@ translated results, keyboard and touch input and both install modes.
 [RFC 0162](rfcs/0162-fab-speed-dial.md). Verify the shared focus
 behavior before changing the example and checking 0.11.0 installs.
 
+### M307 results
+
+The Fab group restores focus after closing and respects a caller's
+focus transfer. The live example and its copies preserve the result
+across language changes. See the [Fab measurements](rfcs/0162-fab-speed-dial.md#example).
+Of 182 live examples, 172 now have bilingual entry points.
+
+### Next candidate for M308
+
+At 320 by 560 px, focus Rust in the Filter example. Right Arrow
+leaves Rust checked. Tab followed by Space selects WASM. Pressing
+Enter on Clear filter removes the button and leaves focus on the
+document body in Chrome 159 and WebKit 26.5. At double text the
+group needs 151 px in 142 px. Switching to Chinese keeps the English
+group name, reset label and result. Check keyboard movement, focus
+after reset, controlled selections and compact layouts in both
+installation modes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

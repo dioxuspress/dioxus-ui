@@ -357,6 +357,42 @@ async function checkExampleMotion(root, names) {
   }
 }
 
+export async function checkFabExample(root, lang) {
+  const zh = lang === "zh";
+  const trigger = root.getByRole("button", { name: zh ? "新建" : "Create", exact: true });
+  const actions = root.getByRole("group").getByRole("button");
+  const status = root.getByRole("status");
+  const labels = zh ? ["照片", "笔记", "日程"] : ["Photo", "Note", "Event"];
+  const results = zh ? ["已创建照片", "已创建笔记", "已创建日程"] : ["Photo created", "Note created", "Event created"];
+  const page = root.page();
+  const webkit = page.context().browser()?.browserType().name() === "webkit";
+  const tab = webkit && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  await trigger.press("Enter");
+  await expect(actions).toHaveText(labels);
+  expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
+  await expect(root.locator(":scope > [lang]")).toHaveAttribute("lang", lang);
+  await expect(trigger.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  const previous = await status.innerText();
+  for (const [i, label] of labels.entries()) {
+    await page.keyboard.press(tab);
+    await expect(actions.nth(i)).toBeFocused();
+    await expect(actions.nth(i)).toHaveAccessibleName(label);
+  }
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(status).toHaveText(previous);
+  for (const [i, result] of results.entries()) {
+    await trigger.press("Space");
+    await actions.nth(i).press(i === 1 ? "Space" : "Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(actions).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(status).toHaveText(result);
+    expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  }
+}
+
 export async function checkSliderExample(root, module, lang) {
   const zh = lang === "zh";
   const sliders = root.getByRole("slider");

@@ -931,6 +931,9 @@
   .max-h-80 {
     max-height: calc(var(--spacing) * 80);
   }
+  .max-h-\[26px\] {
+    max-height: 26px;
+  }
   .max-h-\[32rem\] {
     max-height: 32rem;
   }
@@ -1053,6 +1056,9 @@
   }
   .min-h-\[min\(9rem\,60cqi\)\] {
     min-height: min(9rem, 60cqi);
+  }
+  .min-h-\[min\(20rem\,460px\)\] {
+    min-height: min(20rem, 460px);
   }
   .min-h-\[var\(--dxui-compact-height\,2\.5rem\)\] {
     min-height: var(--dxui-compact-height,2.5rem);
@@ -1269,6 +1275,9 @@
   }
   .max-w-80 {
     max-width: calc(var(--spacing) * 80);
+  }
+  .max-w-\[26px\] {
+    max-width: 26px;
   }
   .max-w-\[29\.75rem\] {
     max-width: 29.75rem;
@@ -6126,6 +6135,11 @@
     content: var(--tw-content);
     display: none;
   }
+  @media (forced-colors: active) {
+    .forced-colors\:\[\&_button\:focus-visible\]\:\[outline\:2px_solid_ButtonText\] button:focus-visible {
+      outline: 2px solid ButtonText;
+    }
+  }
   .\[\&_code\]\:font-mono code {
     font-family: var(--font-mono);
   }
@@ -6464,6 +6478,10 @@
       padding-inline: calc(var(--spacing) * 2);
     }
   }
+  .\[\&\>button\]\:size-\[min\(3\.5rem\,64px\)\] > button {
+    width: min(3.5rem, 64px);
+    height: min(3.5rem, 64px);
+  }
   .\[\&\>button\]\:justify-self-center > button {
     justify-self: center;
   }
@@ -6588,6 +6606,10 @@
     .forced-colors\:\[\&\>span\]\:\[background-color\:ButtonText\] > span {
       background-color: ButtonText;
     }
+  }
+  .\[\&\>span\:last-child\]\:size-\[min\(2\.75rem\,52px\)\] > span:last-child {
+    width: min(2.75rem, 52px);
+    height: min(2.75rem, 52px);
   }
   .\[\&\>svg\]\:mt-1 > svg {
     margin-top: var(--spacing);

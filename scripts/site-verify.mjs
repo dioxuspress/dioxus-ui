@@ -19,6 +19,7 @@ import {
   checkDocumentPicker,
   checkDropzone,
   checkEarlyDialogClose,
+  checkFabExample,
   checkHero,
   checkIndicator,
   checkMarker,
@@ -6470,6 +6471,27 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkFabLanguage(page) {
+  const article = await visit(page, "/components/fab?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await expect(root.getByRole("status")).toHaveText("Nothing yet");
+  await page.setViewportSize({ width: 320, height: 560 });
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") {
+      await root.getByRole("button", { name: "Create" }).press("Enter");
+      await page.locator("[data-site-lang-toggle]").press("Enter");
+      await expect(root.getByRole("status")).toHaveText("已创建日程");
+      await root.getByRole("button", { name: "照片" }).press("Escape");
+    }
+    for (const size of ["100%", "200%"]) {
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      await checkFabExample(root, lang);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkSliderExamples(page) {
   const article = await visit(page, "/components/slider?lang=en");
   const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
@@ -6960,6 +6982,7 @@ async function run() {
       await checkHeroLanguage(navigation);
       await checkAttachmentLanguage(navigation);
       await checkAlertExamples(navigation);
+      await checkFabLanguage(navigation);
       await checkSliderExamples(navigation);
       await checkStatusExamples(navigation);
       await checkToastExamples(navigation);

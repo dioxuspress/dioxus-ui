@@ -65,3 +65,58 @@ In a separate 0.11.0 app, passing a mounted listener through the
 trigger's attributes preserved Escape and allowed the example to
 focus the trigger after Enter and Space. Use that fallback in the
 example while supporting the published version.
+
+## Example
+
+On the old Pages build the new overflow check failed on all three
+labels in both directions. The frame now has a minimum height and
+can grow with the content. The icons stop growing before they crowd
+the text. The visible status and action names use the current language.
+Switching languages with the dial open keeps it open and translates
+the result of the previous selection.
+
+Chrome 159 and WebKit 26.5 each passed 96 layouts at 320, 375, 480,
+640, 767, 768, 1024 and 1366 px in English and Chinese, LTR and RTL,
+at 100%, 150% and 200% text. Each browser handled 192 taps on the
+trigger, action labels and icons. Each button was at least 44 px in
+both dimensions. At 320, 375 and 1366 px the focused button's center
+remained visible through 144 keyboard focus changes per browser.
+Chromium passed contrast and axe checks with the dial open in all
+33 presets in both languages.
+
+## Styles
+
+Full, scoped and copied styles gave the same computed styles and
+dimensions with the dial open at 206 and 700 px, in both directions,
+with forced colors on and off. Removing `fab.rs` from the scoped scan
+changed the column to a row. All three installs used only `fab`.
+
+| CSS scan | Bytes at gzip level 9 |
+| --- | ---: |
+| Full crate | 19,521 |
+| Scoped crate | 4,635 |
+| Copied source | 4,408 |
+
+The optimized site's JS, Wasm and CSS together grew from 1,790,276
+to 1,794,431 bytes at gzip level 9. CSS grew from 45,667 to 45,816
+bytes. The build succeeded with the dx 0.7.12 warning about Dioxus
+0.7.10.
+
+## Delivery
+
+Both translated guide snippets compiled for Wasm with the workspace
+and 0.11.0, in crate and source modes. The local example passed
+native compilation, clipboard checks and both strict CSP installs.
+The install check waits for the trigger's 56 px width at normal
+text size. A flex item with `inline-flex` computes to `flex` here.
+
+Copying both languages and both installation modes produced four
+apps with the published packages. Chromium 149 and WebKit 26.5
+passed the keyboard, label, result, width and forced color checks
+under strict CSP on all four. The live Fab route passed light and
+dark theme checks with the dial both open and closed. Native WebViews
+and screen readers were not tested.
+
+The optimized Pages build passed `npm run verify:site-pages` and
+`npm run verify:site -- --artifact <pages> --navigation --webkit-search`.
+All 117 routes fit in both languages at 320 and 375 px.
