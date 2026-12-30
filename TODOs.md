@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M332).
-- Next: M332.1.
+- Active plan: 1 of 1 task complete (M332).
+- Next: No active tasks remain in M332. See the
+  [M333 candidate](docs/roadmap.md#next-candidate-for-m333).
 - Previous plan: 1 of 1 task complete (M331).
 - Previous plan: 1 of 1 task complete (M330).
 - Previous plan: 1 of 1 task complete (M329).
@@ -124,8 +125,9 @@
 Follow [RFC 0187](docs/rfcs/0187-drawer-close-focus.md) from
 `c54df848` and the [completion criteria](#completion-criteria).
 
-- TODO M332.1 Keep Drawer Close in its layout and make the goal controls reachable.
+- DONE M332.1 Keep Drawer Close in its layout and make the goal controls reachable.
   - Verify both demos, direct Close, Touch, keyboard focus, motion, scoped CSS and both installs.
+  - DONE (`28e7ce65`). Cancel stays in the footer and the goal stays visible when Tab wraps. All 792 workspace tests, 672 keyboard cases, 792 simulated taps, scoped CSS, hydration, motion, 62 runtime fixtures with and without strict CSP and the 117-route PR check passed. Both installation modes passed locally and with 0.11.0. See [the browser results](docs/rfcs/0187-drawer-close-focus.md#browser-results).
 
 ### M331 Sheet close focus
 
