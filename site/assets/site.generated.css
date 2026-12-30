@@ -6186,6 +6186,9 @@
     .forced-colors\:outline-\[Highlight\] {
       outline-color: Highlight;
     }
+    .forced-colors\:transition-none {
+      transition-property: none;
+    }
     .forced-colors\:forced-color-adjust-none {
       forced-color-adjust: none;
     }
@@ -6215,6 +6218,10 @@
       content: var(--tw-content);
       border-bottom-style: var(--tw-border-style);
       border-bottom-width: 2px;
+    }
+    .forced-colors\:before\:\[background-color\:ButtonText\]::before {
+      content: var(--tw-content);
+      background-color: ButtonText;
     }
     @media (hover: hover) {
       .forced-colors\:not-disabled\:not-focus-visible\:hover\:outline-1:not(:disabled):not(:focus-visible):hover {

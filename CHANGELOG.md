@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Checkbox keeps the tick, mixed dash and keyboard outline visible
+  in forced colors. The default class helper now emits dimensions in
+  the same order as the sized helper. Refresh `checkbox.rs` in source
+  copies and rebuild Tailwind.
 - Code Tabs wraps its buttons and long labels on narrow screens.
   Use `flex-nowrap` on the list for a single scrollable row. The
   selected label and line use the foreground color. Focus and

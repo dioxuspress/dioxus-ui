@@ -1683,6 +1683,15 @@ with the keyboard and Touch.
 [RFC 0176](rfcs/0176-checkbox-forced-colors.md) for all three
 sizes and both installation modes.
 
+### Next candidate for M322
+
+In Chromium 149 with forced colors active, focus the first enabled
+field on the Input, Textarea, Native Select and File Input pages.
+Each matches `:focus-visible` but loses the ring and has no outline.
+Only the color of the 1 px border changes. Compare Switch, where the
+keyboard outline remains visible. Check the default and styled paths,
+invalid fields, user overrides and Touch sizes in both install modes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

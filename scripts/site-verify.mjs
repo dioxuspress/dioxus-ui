@@ -3754,6 +3754,33 @@ async function checkCheckboxLanguage(page) {
   const distance = childBox.y + childBox.height / 2 - (parentBox.y + parentBox.height / 2);
   assert.ok(distance >= 47, "Leave room between Select all and its indented items");
   await expect(all).toHaveJSProperty("indeterminate", true);
+  if (page.context().browser().browserType().name() === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    await article.locator("#checkbox-basic-lg").press("Tab");
+    await expect(all).toBeFocused();
+    const mark = (el) => {
+      const style = getComputedStyle(el, "::before");
+      return style.opacity === "1" && style.backgroundColor !== getComputedStyle(el).backgroundColor
+        ? style.maskImage : "none";
+    };
+    const tick = await email.evaluate(mark);
+    const dash = await all.evaluate(mark);
+    assert.notEqual(tick, "none", "Keep the check visible against the forced background");
+    assert.notEqual(dash, "none", "Keep the mixed mark visible against the forced background");
+    assert.notEqual(dash, tick);
+    assert.equal(await push.evaluate(mark), "none");
+    await expect(all).toHaveCSS("outline-style", "solid");
+    // Switching system palettes mid-transition can paint a dark fill behind the black dash.
+    await expect(all).toHaveCSS("transition-property", "none");
+    await page.keyboard.press("Space");
+    await expect(all).toHaveJSProperty("indeterminate", false);
+    await expect(all).toBeChecked();
+    assert.equal(await all.evaluate(mark), tick);
+    await push.press("Space");
+    await expect(all).toHaveJSProperty("indeterminate", true);
+    assert.equal(await all.evaluate(mark), dash);
+    await page.emulateMedia({ forcedColors: "none" });
+  }
   await clickLowerEdge(page, email);
   await expect(email).not.toBeChecked();
   await expect(push).not.toBeChecked();
