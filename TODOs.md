@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M311).
-- Next: M311.3.
+- Active plan: 3 of 3 tasks complete (M311).
+- Next: No active tasks remain in M311. See the
+  [M312 candidate](docs/roadmap.md#next-candidate-for-m312).
 - Previous plan: 3 of 3 tasks complete (M310).
 - Previous plan: 2 of 2 tasks complete (M309).
 - Previous plan: 2 of 2 tasks complete (M308).
@@ -109,8 +110,9 @@ Follow [RFC 0166](docs/rfcs/0166-code-tabs-visibility.md) from
 - DONE M311.2 Translate the comparison and verify the guide examples.
   - Check language changes, Touch, both directions, scoped CSS and both installs.
   - DONE (`b35dc6b9`). Each engine passed 288 layouts, 1,728 keys and 864 taps. The guides compiled in both modes with the workspace and 0.11.0. Both local Web installs passed clipboard and strict CSP checks. See the [line bounds](docs/rfcs/0166-code-tabs-visibility.md#bilingual-comparison).
-- TODO M311.3 Keep selected code tabs readable across theme presets.
+- DONE M311.3 Keep selected code tabs readable across theme presets.
   - Check the foreground and indicator, class overrides, both installs and all 33 themes.
+  - DONE (`46c48ba990948c84914cda167d59bae7a8db7de8`). The foreground change cleared 16 contrast failures. Both languages passed 33 presets and 117 routes. Both install modes passed with the workspace and 0.11.0. See [verification and size](docs/rfcs/0166-code-tabs-visibility.md#verification-and-size).
 
 ### M310 Diff divider and captions
 
