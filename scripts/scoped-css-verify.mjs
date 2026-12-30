@@ -251,6 +251,40 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "toast") {
+    // The translated examples supply their own Close and support the older crate.
+    const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--popover-foreground: navy; --ring: white">${html}</main>`);
+      const main = page.locator("main");
+      const controls = main.locator('[role="status"], button');
+      const transitions = () => controls.evaluateAll((nodes) =>
+        nodes.map((el) => getComputedStyle(el).transitionProperty !== "none"));
+      assert.deepEqual(await transitions(), [true, true, true]);
+      for (const button of await main.getByRole("button").all()) {
+        await page.keyboard.press("Tab");
+        assert.ok(await button.evaluate((el) => el.matches(":focus-visible")));
+        assert.deepEqual((await button.evaluate(hitGrid, false)).misses, []);
+        for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+          await main.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+          const shadow = await button.evaluate((el) => getComputedStyle(el).boxShadow);
+          assert.ok(shadow.includes(color), shadow);
+        }
+        await page.emulateMedia({ forcedColors: "active" });
+        assert.deepEqual(await button.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return [style.outlineStyle, style.outlineWidth];
+        }), ["solid", "2px"]);
+        await page.emulateMedia({ forcedColors: "none" });
+      }
+      await main.evaluate((el) => el.dataset.dxuiMotion = "off");
+      assert.deepEqual(await transitions(), [false, false, false]);
+      await main.evaluate((el) => el.removeAttribute("data-dxui-motion"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.deepEqual(await transitions(), [false, false, false]);
+    } finally {
+      await page.close();
+    }
   } else if (["alert-dialog", "dialog", "drawer", "sheet"].includes(name)) {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     try {
@@ -399,6 +433,18 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("toast", ["toast"], `
+    DensityProvider { density: UiDensity::Touch,
+      ToastViewport {
+        ToastRoot { duration_ms: 0,
+          ToastTitle { "Message archived" }
+          ToastDescription { "Find it in the archive." }
+          ToastAction { "Undo" }
+          ToastClose { "×" }
+        }
+      }
+    }
+  `);
   await compare("drawer", ["drawer"], `
     DensityProvider { density: UiDensity::Touch,
       Drawer { default_open: true,

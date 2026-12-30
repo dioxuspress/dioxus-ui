@@ -140,11 +140,14 @@ impl ToastQueue {
 
 const TOAST_VIEWPORT_BASE_CLASS: &str =
   "pointer-events-none fixed z-50 flex max-h-dvh w-full flex-col gap-2 overflow-y-auto p-[min(5%,1rem)] sm:max-w-sm";
-const TOAST_ROOT_BASE_CLASS: &str = "pointer-events-auto relative grid w-full shrink-0 gap-1 overflow-hidden wrap-anywhere rounded-md border bg-popover p-4 pr-10 text-popover-foreground shadow-lg transition-all data-[state=closed]:opacity-0 data-[state=open]:opacity-100";
+const TOAST_ROOT_BASE_CLASS: &str = "pointer-events-auto relative grid w-full shrink-0 gap-1 overflow-hidden wrap-anywhere rounded-md border bg-popover p-4 pr-10 text-popover-foreground shadow-lg transition-all motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[state=closed]:opacity-0 data-[state=open]:opacity-100";
 const TOAST_TITLE_BASE_CLASS: &str = "text-sm font-semibold leading-none tracking-normal";
 const TOAST_DESCRIPTION_BASE_CLASS: &str = "text-sm";
-const TOAST_ACTION_BASE_CLASS: &str = "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const TOAST_CLOSE_BASE_CLASS: &str = "absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOAST_BUTTON_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--popover-foreground))] disabled:pointer-events-none disabled:opacity-50";
+const TOAST_ACTION_CLASS: &str =
+  "h-8 shrink-0 border border-border bg-transparent px-3 text-sm font-medium";
+const TOAST_CLOSE_CLASS: &str =
+  "absolute right-2 top-2 h-7 w-7 text-muted-foreground hover:text-accent-foreground";
 
 /// The `data-placement` value for a placement, such as `top-center`.
 pub fn toast_placement_attribute(placement: ToastPlacement) -> &'static str {
@@ -262,12 +265,15 @@ fn toast_description_class(variant: ToastVariant, class: &str) -> String {
   merge_classes(classes([Some(TOAST_DESCRIPTION_BASE_CLASS), Some(variant_class)]), class)
 }
 
-fn toast_action_class(disabled: bool, class: &str) -> String {
-  merge_classes(classes([Some(TOAST_ACTION_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]), class)
-}
-
-fn toast_close_class(disabled: bool, class: &str) -> String {
-  merge_classes(classes([Some(TOAST_CLOSE_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]), class)
+fn toast_button_class(part: &str, disabled: bool, class: &str) -> String {
+  merge_classes(
+    classes([
+      Some(TOAST_BUTTON_BASE_CLASS),
+      Some(part),
+      disabled.then_some("pointer-events-none opacity-50"),
+    ]),
+    class,
+  )
 }
 
 fn toast_live_attribute(variant: ToastVariant) -> &'static str {
@@ -370,7 +376,8 @@ pub fn ToastAction(
   #[props(default)] on_dismiss: Option<EventHandler<ToastDismissReason>>,
   children: Element,
 ) -> Element {
-  let class = toast_action_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let class = with_density(density_control_class(use_density()), &class);
+  let class = toast_button_class(TOAST_ACTION_CLASS, disabled, &class);
 
   rsx! {
     button {
@@ -403,7 +410,7 @@ pub fn ToastClose(
   } else {
     ""
   };
-  let class = toast_close_class(disabled, &with_density(touch, &class));
+  let class = toast_button_class(TOAST_CLOSE_CLASS, disabled, &with_density(touch, &class));
 
   rsx! {
     button {

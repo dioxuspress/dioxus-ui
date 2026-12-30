@@ -86,7 +86,14 @@ The root exposes status semantics and `aria-live` based on variant urgency.
 Close and action controls are native buttons. The countdown pauses on hover and
 focus so the message stays readable. Apps own announcement wording, portal
 placement, escape-key behavior, and whether focus should move into a toast
-action. The live examples return focus to the opener after Undo or
+action.
+
+In the current source, both buttons use `--dxui-focus` for the keyboard
+ring, falling back to `--popover-foreground`. Forced colors show a 2px
+outline. The notification and its buttons skip transitions with reduced
+motion or an ancestor carrying `data-dxui-motion="off"`.
+
+The live examples return focus to the opener after Undo or
 Close. A timeout leaves focus alone. For a translated close label
 on 0.11.0, use a non-submit Button with a localized `aria-label`
 and pass `ToastDismissReason::Close` to the same handler.

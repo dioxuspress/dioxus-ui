@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- ToastAction and ToastClose show a keyboard outline in forced colors.
+  Their focus ring uses `--dxui-focus` or the popover foreground.
+  Toast transitions respect both motion preferences. Refresh `toast.rs`
+  in source copies and rebuild Tailwind.
 - Drawer keeps Cancel in the footer and a direct Close beside the
   title. Tall content scrolls inside the panel. Close honors Touch
   density and shows keyboard focus in forced colors. Refresh

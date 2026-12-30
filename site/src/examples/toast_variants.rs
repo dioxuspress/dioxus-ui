@@ -33,7 +33,7 @@ pub fn ToastVariantsDemo(#[props(default)] zh: bool) -> Element {
   let mut triggers = use_signal(move || vec![None::<Rc<MountedData>>; levels.len()]);
 
   rsx! {
-    div { lang: if zh { "zh" } else { "en" }, class: "grid grid-cols-1 gap-3 text-balance wrap-anywhere",
+    div { lang: if zh { "zh" } else { "en" }, class: "grid grid-cols-1 gap-3 text-balance wrap-anywhere [&_button:focus-visible]:outline-hidden",
       div { class: "flex flex-wrap gap-2",
         for (index, (label, variant, _, _)) in levels.into_iter().enumerate() {
           Button {

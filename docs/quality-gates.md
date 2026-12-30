@@ -880,7 +880,13 @@ direction. Run
 and repeat with `--copy`.
 
 On Toast, select Touch and double the text size at 320 px.
-Check Undo, explicit dismissal and all four severity levels.
+Tab from Archive message to Undo and Close. Check the focus
+ring and the 2 px outline in forced colors, then press Space
+and check the dismissal reason and restored focus. Repeat for
+all four severity levels. `npm run verify:scoped-css` also checks
+ToastAction and ToastClose without the example styles, including
+the popover foreground fallback, a custom focus token and both
+motion opt-outs.
 Choose Top center and switch languages with a warning open.
 Check the message stays centered and the same timer keeps running.
 Close it and check focus returns to Warning. Let an archive notice

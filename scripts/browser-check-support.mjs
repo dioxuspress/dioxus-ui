@@ -1324,6 +1324,9 @@ export async function checkSliderExample(root, module, lang) {
 }
 
 export async function checkToastExample(root, module, lang) {
+  const page = root.page();
+  const engine = page.context().browser().browserType().name();
+  const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
   const zh = lang === "zh";
   const undo = module === "toast_undo";
   const button = (name) => root.getByRole("button", { name, exact: true });
@@ -1362,8 +1365,22 @@ export async function checkToastExample(root, module, lang) {
     expect(await toast.evaluate(previewTextOverflow)).toEqual([]);
     expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
     const action = undo && i === 0 ? button(zh ? "撤销" : "Undo") : close;
+    // Reach the action from its opener, including the intervening placement controls.
+    const steps = undo ? i + 1 : labels.length - i + 3;
+    for (let step = 0; step < steps; step++) await page.keyboard.press(tab);
+    await expect(action).toBeFocused();
+    await expect(action).not.toHaveCSS("box-shadow", "none");
+    if (engine === "chromium") {
+      await page.emulateMedia({ forcedColors: "active" });
+      try {
+        await expect(action).toHaveCSS("outline-style", "solid");
+        await expect(action).toHaveCSS("outline-width", "2px");
+      } finally {
+        await page.emulateMedia({ forcedColors: "none" });
+      }
+    }
     expect((await action.evaluate(hitGrid, false)).misses).toEqual([]);
-    await action.press("Space");
+    await page.keyboard.press("Space");
     await expect(toast).toBeHidden();
     await expect(trigger).toBeFocused();
     if (undo) await expect(root.locator("p")).toContainText((zh ? ["已撤销归档", "手动关闭"] : ["Archive undone", "Closed manually"])[i]);

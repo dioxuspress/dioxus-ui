@@ -3655,6 +3655,9 @@
   .focus-visible\:ring-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\]:focus-visible {
     --tw-ring-color: var(--dxui-focus,var(--foreground));
   }
+  .focus-visible\:ring-\[color\:var\(--dxui-focus\,var\(--popover-foreground\)\)\]:focus-visible {
+    --tw-ring-color: var(--dxui-focus,var(--popover-foreground));
+  }
   .focus-visible\:ring-\[color\:var\(--dxui-focus\,var\(--ring\)\)\]:focus-visible {
     --tw-ring-color: var(--dxui-focus,var(--ring));
   }

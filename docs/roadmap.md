@@ -1853,6 +1853,15 @@ return on manual dismissal. Leave focus alone on timeout.
 [RFC 0188](rfcs/0188-toast-action-focus.md) for both default
 controls and the two translated examples.
 
+### Next candidate for M334
+
+On the Sonner page, press Enter on Error, Tab to Dismiss and press
+Space. In Chromium 149 forced colors at 320 × 568 in Touch, Dismiss
+has no outline or shadow. After dismissal focus lands on the body.
+Both failures occur at ordinary and double text size. Check SonnerAction
+and SonnerClose, the deployment example's retry path and focus after
+manual dismissal. Preserve outside focus on timeout.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

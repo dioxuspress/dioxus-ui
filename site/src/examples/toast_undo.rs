@@ -31,7 +31,7 @@ pub fn ToastUndoDemo(#[props(default)] zh: bool) -> Element {
   };
 
   rsx! {
-    div { lang: if zh { "zh" } else { "en" }, class: "grid grid-cols-1 gap-3 text-balance wrap-anywhere",
+    div { lang: if zh { "zh" } else { "en" }, class: "grid grid-cols-1 gap-3 text-balance wrap-anywhere [&_button:focus-visible]:outline-hidden",
       Button {
         r#type: "button",
         variant: ButtonVariant::Outline,
@@ -47,7 +47,11 @@ pub fn ToastUndoDemo(#[props(default)] zh: bool) -> Element {
         ToastRoot { open: open(), on_dismiss: dismiss, class: "shrink-0 pr-14",
           ToastTitle { class: "leading-tight", if zh { "消息已归档" } else { "Message archived" } }
           ToastDescription { if zh { "可在归档文件夹中找到。" } else { "Find it in the archive." } }
-          ToastAction { class: "mt-2", on_dismiss: dismiss, if zh { "撤销" } else { "Undo" } }
+          ToastAction {
+            class: "mt-2 focus-visible:ring-[color:var(--dxui-focus,var(--popover-foreground))]",
+            on_dismiss: dismiss,
+            if zh { "撤销" } else { "Undo" }
+          }
           Button {
             r#type: "button",
             variant: ButtonVariant::Ghost,
