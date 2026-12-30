@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M305).
-- Next: M305.2
+- Active plan: 2 of 2 tasks complete (M305).
+- Next: No active tasks remain in M305. See the
+  [M306 candidate](docs/roadmap.md#next-candidate-for-m306).
 - Previous plan: 2 of 2 tasks complete (M304).
 - Previous plan: 2 of 2 tasks complete (M303).
 - Previous plan: 2 of 2 tasks complete (M302).
@@ -100,8 +101,9 @@ Follow [RFC 0160](docs/rfcs/0160-slider-focus-and-spacing.md) from
 - DONE M305.1 Show the disabled state and keep keyboard focus visible on overlapping thumbs.
   - Check shared styles, overrides, templates and forced colors under strict CSP.
   - DONE (`57e4c315`). `cargo test --workspace --all-features` passed 761 tests. Registry, template parity, generated fixtures, `npm run verify` and 59 strict CSP fixtures passed. Both engines showed the focused thumb on top. See [shared styles](docs/rfcs/0160-slider-focus-and-spacing.md#shared-styles).
-- TODO M305.2 Localize both Slider examples and reserve space at the track ends.
+- DONE M305.2 Localize both Slider examples and reserve space at the track ends.
   - Verify value changes, touch, keyboard bounds, narrow layouts and both installation modes.
+  - DONE (`6cce1504`). `npm run verify:example-installs -- --run slider_basic slider_range` and `--copy` passed. Each browser passed 1,152 layouts and 276 taps. All 117 routes passed `npm run verify:site -- --navigation --webkit-search`. See [delivery](docs/rfcs/0160-slider-focus-and-spacing.md#delivery) for the eight 0.11.0 apps.
 
 ### M304 Toast targets and dismissal focus
 
