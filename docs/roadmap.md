@@ -1241,6 +1241,26 @@ page. Start with the example's own buttons and state.
 [RFC 0156](rfcs/0156-badge-tags.md) for bilingual labels, usable
 tag buttons and focus after removal and reset.
 
+### M301 results
+
+The three Badge examples follow the site's language selection.
+Removing a tag keeps focus on the next available action. Users
+can restore tags after any removal and toggle the unread count.
+Only the interactive example needs Button. See
+[RFC 0156](rfcs/0156-badge-tags.md#composition) for the keyboard
+and Touch checks and the scoped CSS measurements.
+
+### Next candidate for M302
+
+At 320 by 560 px in Chrome 159 and WebKit 26.5, open
+`/components/file-input?lang=en`. Select `a.txt` and then a file
+named with 72 consecutive x characters and `.txt`. The first
+preview fits the short name but scrolls to 559 px in a 262 px
+column for the long one. In the dropzone, the picker accepts
+two files named `sample.txt` despite the advertised PDF, PNG
+and JSON limit. Check the picker and drop paths together,
+including duplicate names, file sizes and localized feedback.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

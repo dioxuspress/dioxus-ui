@@ -811,6 +811,14 @@ directions at normal and double text. Run
 `npm run verify:example-installs -- --run badge_variants badge_status`
 and repeat with `--copy`. Both examples need only Badge.
 
+For the composition example, select Touch. Check the count with
+Enter and Space. Remove a middle tag, the last tag and the only
+tag. Probe the next focus target before scrolling. Restore with
+Space. Switch languages while one tag and the count are missing,
+then restore both. Run
+`npm run verify:example-installs -- --run badge_composition` and
+repeat with `--copy`. This example also uses Button.
+
 On Marker, check both sentences, the decorative icons and both
 separator rules. Measure text in both directions at 320 and 1280 px
 with normal and double text. Run

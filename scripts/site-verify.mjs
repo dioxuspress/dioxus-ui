@@ -10,6 +10,7 @@ import {
   buttonLabelOverflow,
   checkAttachmentGallery,
   checkAttachmentStates,
+  checkBadgeComposition,
   checkBadgeLabels,
   checkButtonGroupEdges,
   checkChatComposer,
@@ -6363,8 +6364,20 @@ async function checkExampleLayout(page) {
 async function checkBadgeLanguage(page) {
   const article = await visit(page, "/components/badge?lang=en");
   const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  const tags = preview("badge_composition");
+  await article.locator('[data-example-module="badge_composition"] [data-site-density-controls] button').last().click();
   for (const lang of ["en", "zh"]) {
-    if (lang === "zh") await page.locator("[data-site-lang-toggle]").click();
+    if (lang === "zh") {
+      await tags.getByRole("button", { name: /^Inbox/ }).press("Enter");
+      await tags.getByRole("button", { name: "Remove Dioxus 0.7" }).press("Space");
+      await page.locator("[data-site-lang-toggle]").click();
+      const inbox = tags.getByRole("button", { name: /^收件箱，全部已读/ });
+      await expect(inbox).toBeVisible();
+      await expect(tags.getByText("Dioxus 0.7")).toHaveCount(0);
+      await inbox.press("Space");
+      await tags.getByRole("button", { name: "重置标签" }).press("Enter");
+      await expect(tags.getByRole("button", { name: "移除 Dioxus 0.7" })).toBeFocused();
+    }
     for (const width of [320, viewport.width]) {
       await page.setViewportSize({ width, height: 560 });
       for (const size of ["100%", "200%"]) {
@@ -6372,6 +6385,7 @@ async function checkBadgeLanguage(page) {
         for (const module of ["badge_variants", "badge_status"]) {
           await checkBadgeLabels(preview(module), module, lang);
         }
+        await checkBadgeComposition(tags, lang);
       }
     }
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });

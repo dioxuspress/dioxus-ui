@@ -209,7 +209,7 @@ examples! {
   avatar_group => AvatarGroupDemo(zh), "avatar", "Avatar group and status";
   badge_variants => BadgeVariantsDemo(zh), "badge", "Variants";
   badge_status => BadgeStatusDemo(zh), "badge", "Status";
-  badge_composition => BadgeCompositionDemo, "badge", "Dots, counts, and removable", ["button"];
+  badge_composition => BadgeCompositionDemo(zh), "badge", "Dots, counts, and removable", ["button"];
   stat_revenue => StatRevenueDemo(zh), "stat", "Revenue";
   stat_vertical => StatVerticalDemo(zh), "stat", "Vertical KPI stack";
   stat_actions => StatActionsDemo(zh), "stat", "Stats with figures and actions", ["badge", "button"];

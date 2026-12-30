@@ -172,6 +172,50 @@ export async function checkBadgeLabels(root, module, lang) {
   expect(await root.evaluate(previewTextOverflow), module).toEqual([]);
 }
 
+export async function checkBadgeComposition(root, lang) {
+  const zh = lang === "zh";
+  const inbox = root.getByRole("button", { name: zh ? /^收件箱/ : /^Inbox/ });
+  const count = inbox.getByText("9+", { exact: true });
+  const reset = root.getByRole("button", { name: zh ? "重置标签" : "Reset tags" });
+  const tags = ["Rust", "Dioxus 0.7", "Tailwind v4"].map((name) =>
+    root.getByRole("button", { name: (zh ? "移除 " : "Remove ") + name, exact: true }));
+  const focused = async (target) => {
+    await expect(target).toBeFocused();
+    // Measure before Playwright has a chance to reveal a hidden focus target.
+    await expect.poll(async () => (await target.evaluate(hitGrid, false)).misses).toEqual([]);
+  };
+  for (const button of [...tags, inbox]) {
+    expect((await button.evaluate(hitGrid)).misses).toEqual([]);
+    await expect(button).toHaveAttribute("type", "button");
+  }
+  for (const label of zh ? ["运行正常", "性能下降"] : ["Operational", "Degraded"]) {
+    await expect(root.getByText(label, { exact: true })).toBeVisible();
+  }
+  expect(await root.evaluate(previewTextOverflow), "Badge composition").toEqual([]);
+  expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
+  await expect(count).toBeVisible();
+  await inbox.press("Enter");
+  await expect(count).toHaveCount(0);
+  await expect(inbox).toHaveAccessibleName(zh ? /^收件箱，全部已读/ : /^Inbox, all read/);
+  await expect(inbox).toBeFocused();
+  await inbox.press("Space");
+  await expect(count).toBeVisible();
+  await expect(inbox).toHaveAccessibleName(zh ? /9 条未读/ : /9 or more unread/);
+
+  for (const [i, next] of [[1, tags[2]], [2, tags[0]], [0, reset]]) {
+    await tags[i].press("Enter");
+    await expect(tags[i]).toHaveCount(0);
+    await focused(next);
+    await expect(reset).toBeEnabled();
+    expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  }
+  await expect(reset).toHaveAttribute("type", "button");
+  await reset.press("Space");
+  await focused(tags[0]);
+  await expect(reset).toHaveCount(0);
+  for (const tag of tags) await expect(tag).toBeVisible();
+}
+
 export async function checkIndicator(root, lang) {
   const zh = lang === "zh";
   const inbox = root.getByRole("button");
