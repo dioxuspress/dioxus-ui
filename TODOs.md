@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M322).
-- Next: M322.1.
+- Active plan: 1 of 1 task complete (M322).
+- Next: No active tasks remain in M322. See the
+  [M323 candidate](docs/roadmap.md#next-candidate-for-m323).
 - Previous plan: 1 of 1 task complete (M321).
 - Previous plan: 1 of 1 task complete (M320).
 - Previous plan: 2 of 2 tasks complete (M319).
@@ -114,8 +115,9 @@
 Follow [RFC 0177](docs/rfcs/0177-native-field-forced-colors.md) from
 `629f27e0` and the [completion criteria](#completion-criteria).
 
-- TODO M322.1 Keep keyboard focus visible on Input, Textarea, Native Select and File Input.
+- DONE M322.1 Keep keyboard focus visible on Input, Textarea, Native Select and File Input.
   - Verify default, styled and invalid fields, overrides, Touch, both languages and both install modes.
+  - DONE (`c511689c`). Four Rust and four keyboard checks reproduced the missing outlines. WebKit also suppressed the normal picker ring. All 776 workspace tests, `npm run verify`, both installs, scoped CSS, hydration, 62 CSP fixtures and the 117-route PR checks passed. The browser runs covered 840 cases and 33 themes in both languages. See [checks and cost](docs/rfcs/0177-native-field-forced-colors.md#checks-and-cost).
 
 ### M321 Checkbox in forced colors
 
