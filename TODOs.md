@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M319).
-- Next: No active tasks remain in M319. See the
-  [M320 candidate](docs/roadmap.md#next-candidate-for-m320).
+- Active plan: 0 of 1 task complete (M320).
+- Next: M320.1.
+- Previous plan: 2 of 2 tasks complete (M319).
 - Previous plan: 1 of 1 task complete (M318).
 - Previous plan: 2 of 2 tasks complete (M317).
 - Previous plan: 2 of 2 tasks complete (M316).
@@ -106,6 +106,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M320 Toolbar in forced colors
+
+Follow [RFC 0175](docs/rfcs/0175-toolbar-forced-colors.md) from
+`58c479a6` and the [completion criteria](#completion-criteria).
+
+- TODO M320.1 Distinguish toolbar focus from pressed toggles.
+  - Verify actions, multiple toggles, Touch targets, both languages and both install modes.
 
 ### M319 Optional primitives
 

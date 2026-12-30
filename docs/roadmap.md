@@ -1659,6 +1659,10 @@ no visible mark. Snap has keyboard focus but no outline. Compare
 with [Toggle Group](rfcs/0173-forced-colors-choice-controls.md)
 and check both actions and toggles, including Touch targets.
 
+[M320](../TODOs.md#m320-toolbar-in-forced-colors) follows
+[RFC 0175](rfcs/0175-toolbar-forced-colors.md) for the toolbar
+and its source copy.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
