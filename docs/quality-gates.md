@@ -832,6 +832,14 @@ the selection underline when focus moves to Clear. Run
 with `--copy`. The runtime check also covers a controlled refusal,
 a focus transfer and reordered options.
 
+On Code Tabs, select Touch at 320 px and double the text size.
+Typst should be visible before any key press. Try Home, End and
+both arrows. Select LaTeX and switch languages. Check that LaTeX
+remains active and that you can reach the end of every line even
+with right-to-left navigation. Run
+`npm run verify:example-installs -- --run code_tabs_compare` and
+repeat with `--copy`.
+
 On Diff, try Home and End at 320 px with double text. Press the grip
 center and check that the value stays put until the pointer moves.
 Drag to the middle and check for 50%. Both labels and the percentage

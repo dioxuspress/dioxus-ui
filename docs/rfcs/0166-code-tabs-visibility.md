@@ -62,3 +62,39 @@ No new keyboard handler or dependency was needed.
 The workspace passed all 767 tests and Clippy with warnings denied.
 CLI template parity, generated fixtures and `npm run verify` passed.
 Hydration matched 136 IDs on three requests.
+
+## Bilingual comparison
+
+Compiling each original guide failed with E0425. RSX interpreted
+`Heading`, `bold` and `code` as Rust variables. The guides now
+escape literal braces, preserve line breaks and compile for Wasm
+with both installation modes in this workspace and in 0.11.0.
+
+The first revision put `dir="ltr"` on the `pre`. In an RTL page
+the outer panel still scrolled to the left. In the Chinese Typst
+panel at double text, 101 px at the right remained unreachable.
+Set the direction on the scrollable element itself. The tabs keep
+the page direction. The browser check scrolls to the end of each
+sample and measures the actual text against the panel edge.
+
+Chrome 159 and WebKit 26.5 each passed 288 layouts, 1,728 key
+presses and 864 taps across eight widths, three densities, three
+text sizes, both directions and both languages. Changing language
+kept LaTeX selected. Both local install modes passed native and Wasm
+builds, clipboard checks and strict CSP. Removing `code_tabs.rs`
+from the scoped scan changed the root from a grid to a block.
+
+## Selected tab contrast
+
+The all-preset check failed on Acid at 2.95 to 1. Measuring all
+33 presets found 16 below 4.5 to 1, including Pastel at 1.37 to 1.
+The same run with the foreground token on the selected label and
+its border had no failures. Both were using the primary token on
+the page background. The primary token normally supplies a fill,
+with its own contrasting text color.
+
+Use the foreground token for both the text and the selection line
+in the component and CLI template. Keep class overrides and the
+forced colors underline. Include a fallback in the example for
+published 0.11.0. Add Code Tabs to the preset checks and repeat
+the measurements for the optimized site and installed examples.

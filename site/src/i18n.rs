@@ -531,7 +531,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Mega menu" => "多栏大菜单",
     "Pages" => "分页器",
     "Collapsible" => "可折叠侧边栏",
-    "Three-way syntax comparison" => "三语言语法对比",
+    "Three-way syntax comparison" => "三种标记语言的语法对比",
     "Account settings" => "账户设置选项卡",
     "Project files" => "项目文件树",
     "FAQ" => "常见问题手风琴",

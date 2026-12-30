@@ -19,17 +19,25 @@
 ```rust
 rsx! {
   CodeTabs { default_value: "typst",
-    CodeTabsList { "aria-label": "Markup syntax comparison",
+    CodeTabsList { class: "flex-wrap", "aria-label": "标记语言语法对比",
       CodeTabsTrigger { value: "markdown", "Markdown" }
       CodeTabsTrigger { value: "latex", "LaTeX" }
       CodeTabsTrigger { value: "typst", "Typst" }
     }
-    CodeTabsContent { value: "markdown", "# Heading\n\nUse **bold** and `code`." }
-    CodeTabsContent { value: "latex", "\\section{Heading}\nUse \\textbf{bold} and \\texttt{code}." }
-    CodeTabsContent { value: "typst", "= Heading\nUse *bold* and `code`." }
+    CodeTabsContent { value: "markdown", class: "[direction:ltr]",
+      pre { code { "# 标题\n\n使用**粗体**和`代码`。" } }
+    }
+    CodeTabsContent { value: "latex", class: "[direction:ltr]",
+      pre { code { "\\section{{标题}}\n\n使用\\textbf{{粗体}}和\\texttt{{代码}}。" } }
+    }
+    CodeTabsContent { value: "typst", class: "[direction:ltr]",
+      pre { code { "= 标题\n\n使用*粗体*和`代码`。" } }
+    }
   }
 }
 ```
+
+RSX 字符串中的双花括号会显示为单个花括号。例如，`{{标题}}` 会输出 `{标题}`。示例显式添加了 `flex-wrap`，以便在已发布的 0.11.0 中也能换行。将从左到右的书写方向设在滚动面板上，这样即使页面从右向左排版，仍可滚动到代码行尾。
 
 - 所有触发器共同组成单一的 `Tab` 停靠点（落在当前选中的触发器上）。在此按下 `Tab` 会将焦点移入带有 `tabindex="0"` 的当前可见代码面板。
 - 左右方向键（`ArrowLeft` / `ArrowRight`）在可用触发器之间循环移动焦点；`Home` 与 `End` 跳转到首项与末项。移动焦点的同时会自动选中获得焦点的触发器（自动激活模式）。

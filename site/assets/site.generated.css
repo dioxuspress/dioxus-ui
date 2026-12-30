@@ -3672,6 +3672,9 @@
   .\[counter-reset\:step\] {
     counter-reset: step;
   }
+  .\[direction\:ltr\] {
+    direction: ltr;
+  }
   .\[mask\:url\(data\:image\/svg\+xml\,\%3Csvg\%20xmlns\=\%27http\:\/\/www\.w3\.org\/2000\/svg\%27\%20viewBox\=\%270\%200\%2024\%2024\%27\%3E\%3Cpath\%20d\=\%27M12\%202l3\.09\%206\.26L22\%209\.27l-5\%204\.87\%201\.18\%206\.88L12\%2017\.77l-6\.18\%203\.25L7\%2014\.14\%202\%209\.27l6\.91-1\.01L12\%202z\%27\/\%3E\%3C\/svg\%3E\)_center\/contain_no-repeat\] {
     mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E) center/contain no-repeat;
   }
@@ -6110,6 +6113,12 @@
   .\[\&_\.truncate\]\:whitespace-normal .truncate {
     white-space: normal;
   }
+  .\[\&_\:focus-visible\]\:\[outline\:2px_solid_var\(--foreground\)\] :focus-visible {
+    outline: 2px solid var(--foreground);
+  }
+  .\[\&_\:focus-visible\]\:-outline-offset-4 :focus-visible {
+    outline-offset: calc(4px * -1);
+  }
   @media (width < 40rem) {
     .max-sm\:\[\&_\:is\(th\,td\)\]\:px-1 :is(th, td) {
       padding-inline: var(--spacing);
@@ -6136,6 +6145,11 @@
   .\[\&_\[aria-hidden\]\>span\]\:size-\[min\(2rem\,20cqi\)\] [aria-hidden] > span {
     width: min(2rem, 20cqi);
     height: min(2rem, 20cqi);
+  }
+  @media (forced-colors: active) {
+    .forced-colors\:\[\&_\[aria-selected\=true\]\]\:underline [aria-selected=true] {
+      text-decoration-line: underline;
+    }
   }
   .\[\&_\[data-dxui-tree-chevron\]\]\:rounded-none [data-dxui-tree-chevron] {
     border-radius: 0;
@@ -6545,8 +6559,14 @@
     width: min(3.5rem, 64px);
     height: min(3.5rem, 64px);
   }
+  .\[\&\>button\]\:grow > button {
+    flex-grow: 1;
+  }
   .\[\&\>button\]\:justify-self-center > button {
     justify-self: center;
+  }
+  .\[\&\>button\]\:px-1\.5 > button {
+    padding-inline: calc(var(--spacing) * 1.5);
   }
   .\[\&\>button\:not\(\:first-child\)\]\:rounded-s-none > button:not(:first-child) {
     border-start-start-radius: 0;

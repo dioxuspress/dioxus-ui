@@ -184,7 +184,7 @@ examples! {
   pagination_summary => PaginationSummaryDemo(zh), "pagination", "Item range and page size", ["button"];
   sidebar_collapsible => SidebarCollapsibleDemo(zh), "sidebar", "Collapsible";
   sidebar_right_rail => SidebarRightRailDemo(zh), "sidebar", "Right sidebar with rail";
-  code_tabs_compare => CodeTabsCompareDemo, "code-tabs", "Three-way syntax comparison";
+  code_tabs_compare => CodeTabsCompareDemo(zh), "code-tabs", "Three-way syntax comparison";
   tabs_account => TabsAccountDemo(zh), "tabs", "Account settings", ["input", "label"];
   tabs_vertical => TabsVerticalDemo(zh), "tabs", "Vertical sidebar tabs";
   tabs_underline => TabsUnderlineDemo(zh), "tabs", "Underline and badges", ["badge"];

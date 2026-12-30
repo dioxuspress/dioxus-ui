@@ -1466,6 +1466,24 @@ retaining horizontal scrolling for long code lines.
 [RFC 0166](rfcs/0166-code-tabs-visibility.md). Check the shared
 component and CLI template first, then the bilingual comparison.
 
+### M311 results
+
+Code Tabs wraps its labels while the code scrolls independently.
+The [example](rfcs/0166-code-tabs-visibility.md) compares the same
+release checklist in Markdown, LaTeX and Typst. Of 182 live examples,
+176 now have bilingual entry points.
+
+### Next candidate for M312
+
+At 320 by 560 px in Touch with double text, open Message Scroller
+and receive a message. Press Enter on Jump to latest. Chrome 159
+and WebKit 26.5 clear the unread state and move focus to the page
+body. The viewport stays at offset zero with Message 9 ending
+714 px below its bottom edge. Switching to Chinese leaves the
+messages and buttons in English. Check real scroll and focus in
+the demo, including when reading older messages. Keep the library's
+controlled scroll intent separate from the app's scroll policy.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

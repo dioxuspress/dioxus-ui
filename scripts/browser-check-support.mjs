@@ -402,6 +402,41 @@ export async function checkDiffLimits(slider) {
   }
 }
 
+export async function checkCodeTabsExample(root, lang) {
+  const zh = lang === "zh";
+  const list = root.getByRole("tablist");
+  await expect(list).toHaveAccessibleName(zh ? "标记语言语法对比" : "Compare markup syntax");
+  expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await list.evaluate(buttonLabelOverflow)).toEqual([]);
+  const heading = zh ? "发布清单" : "Release checklist";
+  const rtl = await list.evaluate((el) => getComputedStyle(el).direction === "rtl");
+  for (const [key, name, title] of [
+    ["End", "Typst", "= " + heading],
+    ["Home", "Markdown", "# " + heading],
+    [rtl ? "ArrowLeft" : "ArrowRight", "LaTeX", "\\section{" + heading + "}"],
+  ]) {
+    const tab = list.getByRole("tab", { name, exact: true });
+    await list.getByRole("tab", { selected: true }).press(key);
+    await expect(tab).toBeFocused();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    const panel = root.getByRole("tabpanel", { name, exact: true });
+    await expect(panel).toHaveAttribute("id", await tab.getAttribute("aria-controls"));
+    await expect(panel.locator("pre code")).toContainText(title);
+    await expect(panel.locator("pre code")).toContainText(zh ? "检查构建结果" : "Check the build");
+    await expect(panel).toHaveCSS("overflow-x", "auto");
+    // A left-to-right pre inside a right-to-left scroller can lose the end of each line.
+    const clipped = await panel.evaluate((el) => {
+      const range = new Range();
+      range.selectNodeContents(el.querySelector("code"));
+      el.scrollLeft = el.scrollWidth;
+      const overflow = range.getBoundingClientRect().right - el.getBoundingClientRect().right;
+      el.scrollLeft = 0;
+      return overflow;
+    });
+    expect(clipped).toBeLessThanOrEqual(1);
+  }
+}
+
 export async function checkDiffExample(root, lang) {
   const zh = lang === "zh";
   const slider = root.getByRole("slider");

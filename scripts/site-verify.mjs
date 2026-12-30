@@ -16,6 +16,7 @@ import {
   checkBadgeLabels,
   checkButtonGroupEdges,
   checkChatComposer,
+  checkCodeTabsExample,
   checkDiffExample,
   checkDocumentPicker,
   checkDropzone,
@@ -6474,6 +6475,24 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkCodeTabsLanguage(page) {
+  const article = await visit(page, "/components/code-tabs?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await article.locator("[data-site-density-controls] button").last().click();
+  await page.setViewportSize({ width: 320, height: 560 });
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").press("Enter");
+    await expect(root.getByRole("tab", { selected: true })).toHaveText(lang === "zh" ? "LaTeX" : "Typst");
+    await root.evaluate((el, dir) => { el.dir = dir; }, lang === "zh" ? "rtl" : "ltr");
+    for (const size of ["200%", "100%"]) {
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      await checkCodeTabsExample(root, lang);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkDiffLanguage(page) {
   const article = await visit(page, "/components/diff?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -7036,6 +7055,7 @@ async function run() {
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
       await checkFilterLanguage(navigation);
+      await checkCodeTabsLanguage(navigation);
       await checkDiffLanguage(navigation);
       await checkResizableLanguage(navigation);
       await checkSliderExamples(navigation);

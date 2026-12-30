@@ -81,7 +81,7 @@ async function copiedExamples() {
             "alert_actions", "attachment_states", "badge_composition", "chart_bar", "dialog_form", "footer_newsletter", "indicator_counts", "skeleton_card", "stat_actions",
             "steps_checkout", "steps_clickable", "tooltip_sides", "tooltip_shortcut",
           ].includes(module) || [
-            "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
+            "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "code-tabs", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "empty", "file-input", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
             "resizable", "slider", "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
           ].includes(slug);
@@ -244,16 +244,17 @@ async function runApp(cwd, module, features, recipe) {
       }
     } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || module.startsWith("slider_") || module.startsWith("toast_") ||
-        statusExample || ["diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "indicator_counts", "marker_variants", "resizable_panels"].includes(module)) {
+        statusExample || ["code_tabs_compare", "diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "indicator_counts", "marker_variants", "resizable_panels"].includes(module)) {
       const {
         checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
-        checkDiffExample, checkDocumentPicker, checkDropzone, checkFabExample, checkFilterExample, checkHero, checkIndicator, checkMarker, checkPhoneDock,
+        checkCodeTabsExample, checkDiffExample, checkDocumentPicker, checkDropzone, checkFabExample, checkFilterExample, checkHero, checkIndicator, checkMarker, checkPhoneDock,
         checkResizableExample, checkSliderExample, checkStatusExample, checkToastExample,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("alert_")) await expect(root.getByRole("alert").first()).toHaveCSS("border-width", "1px");
       else if (module.startsWith("attachment_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("display", "flex");
       else if (module.startsWith("badge_")) await expect(root.locator("span").first()).toHaveCSS("font-weight", "600");
+      else if (module === "code_tabs_compare") await expect(root.getByRole("tablist")).toHaveCSS("display", "flex");
       else if (module === "diff_compare") await expect(root.getByRole("slider")).toHaveCSS("position", "absolute");
       else if (module === "dock_phone") await expect(root.locator("nav")).toHaveCSS("position", "relative");
       else if (module === "fab_speed_dial") await expect(root.getByRole("button")).toHaveCSS("width", "56px");
@@ -277,6 +278,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "attachment_states") await checkAttachmentStates(root, "zh");
       else if (module === "badge_composition") await checkBadgeComposition(root, "zh");
       else if (module.startsWith("badge_")) await checkBadgeLabels(root, module, "zh");
+      else if (module === "code_tabs_compare") await checkCodeTabsExample(root, "zh");
       else if (module === "diff_compare") await checkDiffExample(root, "zh");
       else if (module === "dock_phone") await checkPhoneDock(root, "zh");
       else if (module === "fab_speed_dial") await checkFabExample(root, "zh");
