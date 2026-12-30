@@ -211,7 +211,8 @@ Read in this order:
 204. [RFC 0170: Stack alignment](rfcs/0170-stack-alignment.md)
 205. [RFC 0171: Direction example](rfcs/0171-direction-example.md)
 206. [RFC 0172: Aspect Ratio example](rfcs/0172-aspect-ratio-example.md)
-207. [TODO Plan](../TODOs.md)
+207. [RFC 0173: Choice controls in forced colors](rfcs/0173-forced-colors-choice-controls.md)
+208. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

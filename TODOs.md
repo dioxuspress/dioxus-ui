@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M317).
-- Next: No active tasks remain in M317. See the
-  [M318 candidate](docs/roadmap.md#next-candidate-for-m318).
+- Active plan: 0 of 1 task complete (M318).
+- Next: M318.1.
+- Previous plan: 2 of 2 tasks complete (M317).
 - Previous plan: 2 of 2 tasks complete (M316).
 - Previous plan: 2 of 2 tasks complete (M315).
 - Previous plan: 2 of 2 tasks complete (M314).
@@ -104,6 +104,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M318 Choice controls in forced colors
+
+Follow [RFC 0173](docs/rfcs/0173-forced-colors-choice-controls.md)
+from `c1484026` and the [completion criteria](#completion-criteria).
+
+- TODO M318.1 Keep focus and selection visible on radios and toggles.
+  - Check standalone and grouped controls, CLI copies, Touch and strict CSP.
 
 ### M317 Aspect Ratio example
 

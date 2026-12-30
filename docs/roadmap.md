@@ -1618,6 +1618,10 @@ pressed state also lose their visual cues. Tabs retains a system
 outline and a separate selection mark. Check whether the same
 approach works for radios, text toggles and icon-only toggles.
 
+[M318](../TODOs.md#m318-choice-controls-in-forced-colors) follows
+[RFC 0173](rfcs/0173-forced-colors-choice-controls.md) to distinguish
+keyboard focus from the current choice.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
