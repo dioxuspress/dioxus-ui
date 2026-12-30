@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M325).
-- Next: M325.1.
+- Active plan: 1 of 1 task complete (M325).
+- Next: No active tasks remain in M325. See the
+  [M326 candidate](docs/roadmap.md#next-candidate-for-m326).
 - Previous plan: 1 of 1 task complete (M324).
 - Previous plan: 1 of 1 task complete (M323).
 - Previous plan: 1 of 1 task complete (M322).
@@ -117,8 +118,9 @@
 Follow [RFC 0180](docs/rfcs/0180-command-forced-colors.md) from
 `a6209c17` and the [completion criteria](#completion-criteria).
 
-- TODO M325.1 Keep Command focus and the active option visible across palettes and site search.
+- DONE M325.1 Keep Command focus and the active option visible across palettes and site search.
   - Verify keyboard navigation, filtering, composition, dismissal, both languages and both install modes.
+  - DONE (`825778bd`). The three forced-color checks, center tap and result width tests failed before the fixes. All 392 browser cases, 777 workspace tests, `npm run verify`, both install modes, hydration, 62 fixtures with and without strict CSP and the 117-route PR checks passed. See [checks and cost](docs/rfcs/0180-command-forced-colors.md#checks-and-cost).
 
 ### M324 Select keys before the first frame
 
