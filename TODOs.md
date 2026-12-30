@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M318).
-- Next: No active tasks remain in M318. See the
-  [M319 candidate](docs/roadmap.md#next-candidate-for-m319).
+- Active plan: 0 of 2 tasks complete (M319).
+- Next: M319.1.
+- Previous plan: 1 of 1 task complete (M318).
 - Previous plan: 2 of 2 tasks complete (M317).
 - Previous plan: 2 of 2 tasks complete (M316).
 - Previous plan: 2 of 2 tasks complete (M315).
@@ -105,6 +105,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M319 Optional primitives
+
+Follow [RFC 0174](docs/rfcs/0174-optional-primitives.md) from
+`0084ab79` and the [completion criteria](#completion-criteria).
+
+- TODO M319.1 Measure the cost and check the candidate in isolation.
+  - Compare clean Toggle builds and check every feature on native and Wasm.
+- TODO M319.2 Apply the verified dependency boundary or document a blocker.
+  - Check the public features, minimal and mixed consumers, packaging and install modes.
 
 ### M318 Choice controls in forced colors
 

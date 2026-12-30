@@ -1639,6 +1639,10 @@ downloads for a minimal Toggle app. Before changing the manifest,
 run standalone native and Wasm builds for every feature and
 include a feature that requires primitives as a control.
 
+[M319](../TODOs.md#m319-optional-primitives) follows
+[RFC 0174](rfcs/0174-optional-primitives.md) for the build comparison
+and the checks required to change feature wiring.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

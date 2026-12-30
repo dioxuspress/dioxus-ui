@@ -599,6 +599,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0171: Direction example](docs/rfcs/0171-direction-example.md)
 - [RFC 0172: Aspect Ratio example](docs/rfcs/0172-aspect-ratio-example.md)
 - [RFC 0173: Choice controls in forced colors](docs/rfcs/0173-forced-colors-choice-controls.md)
+- [RFC 0174: Optional primitives](docs/rfcs/0174-optional-primitives.md)
 
 ## Verification Shortcuts
 
