@@ -99,7 +99,7 @@ Source preview routes: 102
 | [Spinner](spinner.md) | /components/spinner/source | crates/dioxus-shadcn-cli/templates/spinner.rs | src/components/ui/spinner.rs | rust | 51 | 1448 |
 | [Stack](stack.md) | /components/stack/source | crates/dioxus-shadcn-cli/templates/stack.rs | src/components/ui/stack.rs | rust | 61 | 2340 |
 | [Stat](stat.md) | /components/stat/source | crates/dioxus-shadcn-cli/templates/stat.rs | src/components/ui/stat.rs | rust | 158 | 5356 |
-| [Status](status.md) | /components/status/source | crates/dioxus-shadcn-cli/templates/status.rs | src/components/ui/status.rs | rust | 88 | 2422 |
+| [Status](status.md) | /components/status/source | crates/dioxus-shadcn-cli/templates/status.rs | src/components/ui/status.rs | rust | 88 | 2539 |
 | [Steps](steps.md) | /components/steps/source | crates/dioxus-shadcn-cli/templates/steps.rs | src/components/ui/steps.rs | rust | 161 | 6519 |
 | [Swap](swap.md) | /components/swap/source | crates/dioxus-shadcn-cli/templates/swap.rs | src/components/ui/swap.rs | rust | 92 | 3541 |
 | [Switch](switch.md) | /components/switch/source | crates/dioxus-shadcn-cli/templates/switch.rs | src/components/ui/switch.rs | rust | 127 | 4838 |

@@ -229,8 +229,8 @@ examples! {
   text_rotate_headline => TextRotateHeadlineDemo(zh), "text-rotate", "Rotating headline", ["button"];
   aura_spotlight => AuraSpotlightDemo(zh), "aura", "Sunrise and sunset", ["card"];
   aura_tones => AuraTonesDemo(zh), "aura", "Pier status", ["card"];
-  status_presence => StatusPresenceDemo, "status", "Service health";
-  status_sizes => StatusSizesDemo, "status", "Sizes and accessible labels";
+  status_presence => StatusPresenceDemo(zh), "status", "Service health";
+  status_sizes => StatusSizesDemo(zh), "status", "Sizes and accessible labels";
   radial_progress_usage => RadialProgressUsageDemo(zh), "radial-progress", "Sizes and labels", ["button"];
   countdown_sale => CountdownSaleDemo(zh), "countdown", "Sale timer", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
   diff_compare => DiffCompareDemo, "diff", "Design comparison";

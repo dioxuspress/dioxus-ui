@@ -46,3 +46,18 @@ Check both published installation modes under strict CSP. Verify
 normal animation, each stop condition and recovery, accessible names,
 both directions and text up to 200%. Compare full and scoped CSS
 against source installs.
+
+## Status
+
+The old page failed the language check. In Chinese, the first
+named dot still read “API healthy”. Its name had no visible text.
+The five service states now use decorative dots. The three named
+dots have matching visible captions with `aria-hidden="true"` on
+the duplicate text. The size row uses names and checks the ratio
+of each diameter to the root font size.
+
+At 320 px in Chrome and WebKit the pulse count was 1, 0, 1, 0, 1
+as the preview switched motion off and back on, then the browser
+requested reduced motion and returned to normal. Both languages
+passed at 100% and 200%. The crate and template only needed a
+clarification of the default spacing in their size documentation.

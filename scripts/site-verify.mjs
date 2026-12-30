@@ -26,6 +26,7 @@ import {
   checkPhoneDock,
   checkSidebar,
   checkSliderExample,
+  checkStatusExample,
   checkToastExample,
   emptyOverflow,
   focusEarlyDialogAction,
@@ -6449,6 +6450,20 @@ async function checkAlertExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkStatusExamples(page) {
+  const article = await visit(page, "/components/status?lang=en");
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").press("Enter");
+    for (const module of ["status_presence", "status_sizes"]) {
+      await checkStatusExample(article.locator(`[data-example-module="${module}"] [data-site-example-preview]`), module, lang);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkSliderExamples(page) {
   const article = await visit(page, "/components/slider?lang=en");
   const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
@@ -6940,6 +6955,7 @@ async function run() {
       await checkAttachmentLanguage(navigation);
       await checkAlertExamples(navigation);
       await checkSliderExamples(navigation);
+      await checkStatusExamples(navigation);
       await checkToastExamples(navigation);
       await checkBadgeLanguage(navigation);
       await checkFileInputLanguage(navigation);

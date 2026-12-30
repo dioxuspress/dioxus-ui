@@ -284,6 +284,60 @@ export async function checkAlertActions(root, lang, attempts = 0) {
   }
 }
 
+export async function checkStatusExample(root, module, lang) {
+  const zh = lang === "zh";
+  if (module === "status_presence") {
+    await expect(root.getByRole("listitem")).toHaveText(zh
+      ? ["所有系统运行正常", "性能下降", "严重故障", "计划维护", "未监控"]
+      : ["All systems operational", "Degraded performance", "Major outage", "Scheduled maintenance", "Not monitored"]);
+    await expect(root.locator('li [aria-hidden="true"]')).toHaveCount(5);
+    await expect(root.getByRole("img")).toHaveCount(0);
+  } else {
+    const dotLabels = zh ? ["API 正常", "任务积压", "副本同步中"] : ["API healthy", "Queue backlog", "Syncing replica"];
+    const dots = root.getByRole("img");
+    await expect(dots).toHaveCount(3);
+    for (const [i, label] of dotLabels.entries()) {
+      await expect(dots.nth(i)).toHaveAccessibleName(label);
+      const caption = root.getByText(label, { exact: true });
+      await expect(caption).toBeVisible();
+      await expect(caption).toHaveAttribute("aria-hidden", "true");
+    }
+    const sizes = root.locator('span[aria-hidden="true"]:empty');
+    await expect(sizes.locator("..")).toHaveText(zh ? ["小号", "中号", "大号"] : ["Small", "Medium", "Large"]);
+    expect(await sizes.evaluateAll((nodes) => nodes.map((node) =>
+      node.offsetWidth / parseFloat(getComputedStyle(document.documentElement).fontSize)))).toEqual([0.375, 0.5, 0.75]);
+    await checkExampleMotion(root, ["pulse"]);
+  }
+  await expect(root.locator(":scope > [lang]")).toHaveAttribute("lang", lang);
+  expect(await root.evaluate(previewTextOverflow), module).toEqual([]);
+}
+
+async function checkExampleMotion(root, names) {
+  const animations = () => root.evaluate((el) => el.getAnimations({ subtree: true })
+    .filter((a) => a instanceof CSSAnimation && a.playState === "running").map((a) => a.animationName).sort());
+  const page = root.page();
+  const previous = await root.getAttribute("data-dxui-motion");
+  const setMotion = (value) => root.evaluate((el, setting) => {
+    if (setting === null) el.removeAttribute("data-dxui-motion");
+    else el.setAttribute("data-dxui-motion", setting);
+  }, value);
+  try {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(animations).toEqual(names);
+    await setMotion("off");
+    await expect.poll(animations).toEqual([]);
+    await setMotion(previous);
+    await expect.poll(animations).toEqual(names);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(animations).toEqual([]);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(animations).toEqual(names);
+  } finally {
+    await setMotion(previous);
+    await page.emulateMedia({ reducedMotion: null });
+  }
+}
+
 export async function checkSliderExample(root, module, lang) {
   const zh = lang === "zh";
   const sliders = root.getByRole("slider");
