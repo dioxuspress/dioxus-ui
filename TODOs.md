@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M309).
-- Next: M309.2.
+- Active plan: 2 of 2 tasks complete (M309).
+- Next: No active tasks remain in M309. See the
+  [M310 candidate](docs/roadmap.md#next-candidate-for-m310).
 - Previous plan: 2 of 2 tasks complete (M308).
 - Previous plan: 2 of 2 tasks complete (M307).
 - Previous plan: 2 of 2 tasks complete (M306).
@@ -104,8 +105,9 @@ Follow [RFC 0164](docs/rfcs/0164-resizable-handles-and-labels.md) from
 - DONE M309.1 Center the Touch strip and keep the separator visible in forced colors.
   - Test both orientations, keyboard focus, real drags, overrides and CLI parity.
   - DONE (`ed933408`). Both engines passed the far-edge drag at 90% along the divider. Chrome kept focus visible in forced colors. All 765 workspace tests, CLI parity, generated fixtures, hydration, `npm run verify` and 62 strict CSP fixtures passed. See the [handle checks](docs/rfcs/0164-resizable-handles-and-labels.md#shared-handle).
-- TODO M309.2 Translate Resizable and keep panel labels readable at both limits.
+- DONE M309.2 Translate Resizable and keep panel labels readable at both limits.
   - Verify language changes, double text, keyboard and touch, scoped CSS and both installs.
+  - DONE (`b4ee3216`). Chrome and WebKit each passed 120 layouts, 360 key checks, 192 taps and 48 drags. All 33 themes and 117 routes passed in both languages. `npm run verify:example-installs -- --run resizable_panels` and its `--copy` variant passed. See [delivery checks](docs/rfcs/0164-resizable-handles-and-labels.md#delivery) for 0.11.0, scoped CSS and size measurements.
 
 ### M308 Filter keyboard and reset
 
