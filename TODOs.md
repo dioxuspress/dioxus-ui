@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M316).
-- Next: M316.2.
+- Active plan: 2 of 2 tasks complete (M316).
+- Next: No active tasks remain in M316. See the
+  [M317 candidate](docs/roadmap.md#next-candidate-for-m317).
 - Previous plan: 2 of 2 tasks complete (M315).
 - Previous plan: 2 of 2 tasks complete (M314).
 - Previous plan: 2 of 2 tasks complete (M313).
@@ -111,8 +112,9 @@ Follow [RFC 0171](docs/rfcs/0171-direction-example.md) from
 - DONE M316.1 Show nested reading directions using only Direction.
   - Compile both language guides with the workspace and published installs.
   - DONE (`e401fed8`). The original guides lacked a Rust snippet. Both now pass `cargo check --target wasm32-unknown-unknown` with `direction` alone in both install modes on the workspace and 0.11.0. Both Direction unit tests and `npm run verify:docs` passed.
-- TODO M316.2 Demonstrate arrow keys and selection across direction changes.
+- DONE M316.2 Demonstrate arrow keys and selection across direction changes.
   - Check bilingual previews, layouts, keyboard, touch and both install modes.
+  - DONE (`95b6a8bc`). Chrome and WebKit each passed 48 layouts and 240 taps. Fixed Tabs focus and selection in forced colors. Both pages passed 33 presets in both languages. Workspace tests (774), `npm run verify`, CSP, hydration, Pages and both install modes on the workspace and 0.11.0 passed. See [checks and cost](docs/rfcs/0171-direction-example.md#checks-and-cost).
 
 ### M315 Stack alignment
 
