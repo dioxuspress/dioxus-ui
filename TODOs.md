@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M321).
-- Next: M321.1.
+- Active plan: 1 of 1 task complete (M321).
+- Next: No active tasks remain in M321. See the
+  [M322 candidate](docs/roadmap.md#next-candidate-for-m322).
 - Previous plan: 1 of 1 task complete (M320).
 - Previous plan: 2 of 2 tasks complete (M319).
 - Previous plan: 1 of 1 task complete (M318).
@@ -113,8 +114,9 @@
 Follow [RFC 0176](docs/rfcs/0176-checkbox-forced-colors.md) from
 `00e83e1d` and the [completion criteria](#completion-criteria).
 
-- TODO M321.1 Keep checked and mixed marks and keyboard focus visible.
+- DONE M321.1 Keep checked and mixed marks and keyboard focus visible.
   - Verify all sizes, native transitions, Touch targets, both languages and both install modes.
+  - DONE (`dce67baf`). The helper and keyboard checks failed on the original marks. Palette changes exposed a second failure in 27 of 50 captures. All 200 final samples, 168 browser cases and 33 themes in both languages passed. All 776 tests, `npm run verify`, both install modes, scoped CSS, hydration, 62 CSP fixtures and the 117-route PR checks passed. See [checks and cost](docs/rfcs/0176-checkbox-forced-colors.md#checks-and-cost).
 
 ### M320 Toolbar in forced colors
 
