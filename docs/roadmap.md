@@ -1310,6 +1310,26 @@ the trigger types and focus after dismissal, including timeout.
 defaults with the existing examples first, then check the updated
 recipes with both local builds and the published 0.11.0 components.
 
+### M304 results
+
+Toast leaves the page clickable between messages. The two examples
+now preserve focus on manual dismissal and leave outside focus alone
+on timeout. Both recipes use Toast and Button. See the [example
+checks](rfcs/0159-toast-targets-and-focus.md#examples). Of 182 live
+examples, 165 now have bilingual entry points.
+
+### Next candidate for M305
+
+Open `/components/slider?lang=en` at 320 by 560 px and select Touch.
+In Chrome 159 and WebKit 26.5 the basic controls pass nine hit points
+at normal and double text. The range preview fits at normal text.
+At 200%, `previewTextOverflow` reports overflow in RTL at `$20–$80`
+and in LTR after End on the upper and then the lower thumb (`$190–$200`).
+Three of nine points initially miss the lower thumb at double
+text. Check actual dragged values as well as hit tests because the
+track selects the nearest thumb. The labels and accessible names
+stay in English after a language switch.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

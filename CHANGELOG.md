@@ -34,7 +34,8 @@ for commit messages.
 ### Fixed
 
 - Empty Toast viewports let clicks through. Tall stacks scroll and Touch
-  leaves room for the entire close button. Refresh `toast.rs` in source
+  leaves room for the entire close button. Center placements stay on
+  screen inside padded mobile layouts. Refresh `toast.rs` in source
   copies and rebuild Tailwind. Use `pointer-events-auto` on custom
   interactive children outside `ToastRoot`.
 - Attachment descriptions and actions use the foreground color on

@@ -284,6 +284,53 @@ export async function checkAlertActions(root, lang, attempts = 0) {
   }
 }
 
+export async function checkToastExample(root, module, lang) {
+  const zh = lang === "zh";
+  const undo = module === "toast_undo";
+  const button = (name) => root.getByRole("button", { name, exact: true });
+  const region = root.getByRole("region");
+  const toast = region.getByRole("status");
+  const close = button(zh ? "关闭通知" : "Close notification");
+  const labels = zh ? ["成功", "提示", "警告", "错误"] : ["Success", "Info", "Warning", "Error"];
+  const titles = zh ? ["构建成功", "有新版本", "配额即将用尽", "同步失败"]
+    : ["Build passed", "Update ready", "Quota low", "Sync failed"];
+  await expect(region).toHaveAccessibleName(undo
+    ? (zh ? "归档通知" : "Archive notifications")
+    : (zh ? "系统通知" : "System notifications"));
+  for (const trigger of await root.getByRole("button").all()) {
+    await expect(trigger).toHaveAttribute("type", "button");
+    expect((await trigger.evaluate(hitGrid)).misses).toEqual([]);
+  }
+  if (!undo) {
+    const placements = root.locator("button[aria-pressed]");
+    await expect(placements).toHaveText(zh ? ["右下角", "右上角", "顶部居中"] : ["Bottom right", "Top right", "Top center"]);
+    for (const [i, position] of ["bottom-right", "top-right", "top-center"].entries()) {
+      await placements.nth(i).press("Space");
+      await expect(placements.nth(i)).toHaveAttribute("aria-pressed", "true");
+      await expect(root.locator('[aria-pressed="true"]')).toHaveCount(1);
+      await expect(region).toHaveAttribute("data-placement", position);
+    }
+  }
+  const archive = button(zh ? "归档消息" : "Archive message");
+  for (let i = 0; i < (undo ? 2 : labels.length); i++) {
+    const trigger = undo ? archive : button(labels[i]);
+    await trigger.press("Enter");
+    await expect(toast).toHaveAttribute("data-variant", undo ? "default" : ["success", "info", "warning", "error"][i]);
+    await expect(toast).toHaveAttribute("aria-live", i < 2 ? "polite" : "assertive");
+    await expect(toast).toContainText(undo ? (zh ? "消息已归档" : "Message archived") : titles[i]);
+    await expect(trigger).toBeFocused();
+    await expect(toast).toBeInViewport({ ratio: 0.99 });
+    expect(await toast.evaluate(previewTextOverflow)).toEqual([]);
+    expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
+    const action = undo && i === 0 ? button(zh ? "撤销" : "Undo") : close;
+    expect((await action.evaluate(hitGrid, false)).misses).toEqual([]);
+    await action.press("Space");
+    await expect(toast).toBeHidden();
+    await expect(trigger).toBeFocused();
+    if (undo) await expect(root.locator("p")).toContainText((zh ? ["已撤销归档", "手动关闭"] : ["Archive undone", "Closed manually"])[i]);
+  }
+}
+
 export async function checkBadgeLabels(root, module, lang) {
   const zh = lang === "zh";
   const labels = module === "badge_status"

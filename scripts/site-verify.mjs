@@ -25,6 +25,7 @@ import {
   checkNarrowAction,
   checkPhoneDock,
   checkSidebar,
+  checkToastExample,
   emptyOverflow,
   focusEarlyDialogAction,
   hitGrid,
@@ -79,7 +80,7 @@ const presets = readdirSync(new URL("../crates/dioxus-shadcn-cli/themes/", impor
   .map((file) => file.replace(/\.css$/, ""))
   .sort();
 // Pages with the most token pairs: the variants, status colors, and muted text.
-const presetPages = ["/", "/components/button", "/components/alert", "/components/attachment", "/components/badge", "/components/item", "/components/tabs", "/blocks/dashboard"];
+const presetPages = ["/", "/components/button", "/components/alert", "/components/attachment", "/components/badge", "/components/item", "/components/tabs", "/components/toast", "/blocks/dashboard"];
 // The examples each page should show, from the site's example list.
 const examples = siteExamples();
 
@@ -331,6 +332,7 @@ async function checkPresets(page, paths) {
     const example = {
       "/components/alert": "alert_actions",
       "/components/attachment": "attachment_states",
+      "/components/toast": "toast_variants",
     }[path];
     const card = example && page.locator(`[data-example-module="${example}"]`);
     if (card) {
@@ -355,8 +357,17 @@ async function checkPresets(page, paths) {
       if (card) {
         // Large preset radii can cut into a short label's Touch target.
         const buttons = card.locator("[data-site-example-preview] button");
-        const target = example === "alert_actions" ? buttons.last() : buttons.first();
-        assert.deepEqual((await target.evaluate(hitGrid)).misses, [], label);
+        if (example === "toast_variants") {
+          const info = buttons.nth(1);
+          assert.deepEqual((await info.evaluate(hitGrid)).misses, [], label);
+          await info.press("Enter");
+          const close = card.locator('[data-site-example-preview] [role="status"] button');
+          await close.focus();
+          assert.deepEqual((await close.evaluate(hitGrid, false)).misses, [], label);
+        } else {
+          const target = example === "alert_actions" ? buttons.last() : buttons.first();
+          assert.deepEqual((await target.evaluate(hitGrid)).misses, [], label);
+        }
       }
       const failures = await page.evaluate(lowContrastText);
       if (failures.length > 0) {
@@ -6437,6 +6448,42 @@ async function checkAlertExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkToastExamples(page) {
+  const article = await visit(page, "/components/toast?lang=en");
+  const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  const undo = preview("toast_undo");
+  const variants = preview("toast_variants");
+  for (const controls of await article.locator("[data-site-density-controls]").all()) {
+    await controls.getByRole("button").last().click();
+  }
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") {
+      await variants.getByRole("button", { name: "Warning" }).press("Enter");
+      const message = variants.getByRole("status");
+      const timer = await message.getAttribute("data-dxui-dismiss-timer");
+      await page.locator("[data-site-lang-toggle]").press("Enter");
+      await expect(message).toContainText("配额即将用尽");
+      await expect(message).toHaveAttribute("data-dxui-dismiss-timer", timer);
+      await expect(variants.getByRole("region")).toHaveAttribute("data-placement", "top-center");
+      await variants.getByRole("button", { name: "关闭通知" }).press("Enter");
+      await expect(variants.getByRole("button", { name: "警告" })).toBeFocused();
+      await expect(undo.locator("p")).toContainText("手动关闭");
+    }
+    await checkToastExample(undo, "toast_undo", lang);
+    await checkToastExample(variants, "toast_variants", lang);
+  }
+  await page.mouse.move(1, 1);
+  await undo.getByRole("button", { name: "归档消息" }).press("Enter");
+  const outside = variants.getByRole("button", { name: "成功" });
+  await outside.focus();
+  await expect(undo.locator("p")).toContainText("自动关闭", { timeout: 8500 });
+  await expect(outside).toBeFocused();
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkBadgeLanguage(page) {
   const article = await visit(page, "/components/badge?lang=en");
   const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
@@ -6869,6 +6916,7 @@ async function run() {
       await checkHeroLanguage(navigation);
       await checkAttachmentLanguage(navigation);
       await checkAlertExamples(navigation);
+      await checkToastExamples(navigation);
       await checkBadgeLanguage(navigation);
       await checkFileInputLanguage(navigation);
       await checkMarkerAndIndicator(navigation, "marker");

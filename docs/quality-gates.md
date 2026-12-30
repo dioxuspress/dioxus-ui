@@ -808,6 +808,15 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Toast, select Touch and double the text size at 320 px.
+Check Undo, explicit dismissal and all four severity levels.
+Choose Top center and switch languages with a warning open.
+Check the message stays centered and the same timer keeps running.
+Close it and check focus returns to Warning. Let an archive notice
+expire while a different trigger has focus. Run
+`npm run verify:example-installs -- --run toast_undo toast_variants`
+and repeat with `--copy`.
+
 On File Input, pick a short name and then a long name with
 two identically named files. Check both directions, clear the
 picker, then switch languages with a new selection. Run
@@ -1397,8 +1406,8 @@ then repeat with `--copy` after `--`.
 
 For a focused theme regression run `npm run verify:site -- --contrast`.
 It visits Badge twice and checks the visible `9+` label with every preset.
-The full check covers all presets on eight routes, including the
-selected contact on Item and tinted Attachment rows. Check the corners
+The full check covers all presets on nine routes, including the
+selected contact on Item, tinted Attachment rows and the Info toast. Check the corners
 of a Touch action at each preset radius. Each preset gets up to
 three seconds for computed text and ancestor colors to settle. Two unchanged
 frames after the last transition are required. A timeout reports the path,

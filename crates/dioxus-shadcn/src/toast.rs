@@ -23,10 +23,10 @@ const TOAST_CLOSE_BASE_CLASS: &str = "absolute right-2 top-2 inline-flex h-7 w-7
 fn toast_viewport_class(placement: ToastPlacement, class: &str) -> String {
   let placement_class = match placement {
     ToastPlacement::TopLeft => "left-0 top-0 sm:left-0",
-    ToastPlacement::TopCenter => "top-0 sm:left-1/2 sm:-translate-x-1/2",
+    ToastPlacement::TopCenter => "left-0 top-0 sm:left-1/2 sm:-translate-x-1/2",
     ToastPlacement::TopRight => "right-0 top-0 sm:right-0",
     ToastPlacement::BottomLeft => "bottom-0 left-0 sm:left-0",
-    ToastPlacement::BottomCenter => "bottom-0 sm:left-1/2 sm:-translate-x-1/2",
+    ToastPlacement::BottomCenter => "bottom-0 left-0 sm:left-1/2 sm:-translate-x-1/2",
     ToastPlacement::BottomRight => "bottom-0 right-0 sm:right-0",
   };
 
@@ -237,8 +237,10 @@ mod tests {
     let actual = toast_viewport_class(ToastPlacement::TopCenter, "max-w-md");
 
     assert!(actual.contains(TOAST_VIEWPORT_BASE_CLASS));
-    assert!(actual.contains("top-0 sm:left-1/2 sm:-translate-x-1/2"));
+    assert!(actual.contains("left-0 top-0 sm:left-1/2 sm:-translate-x-1/2"));
     assert!(actual.ends_with("max-w-md"));
+    let bottom = toast_viewport_class(ToastPlacement::BottomCenter, "");
+    assert!(bottom.contains("bottom-0 left-0 sm:left-1/2 sm:-translate-x-1/2"));
   }
 
   #[test]

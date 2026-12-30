@@ -223,10 +223,10 @@ pub const fn toast_is_expired(elapsed_ms: u64, duration_ms: u64) -> bool {
 fn toast_viewport_class(placement: ToastPlacement, class: &str) -> String {
   let placement_class = match placement {
     ToastPlacement::TopLeft => "left-0 top-0 sm:left-0",
-    ToastPlacement::TopCenter => "top-0 sm:left-1/2 sm:-translate-x-1/2",
+    ToastPlacement::TopCenter => "left-0 top-0 sm:left-1/2 sm:-translate-x-1/2",
     ToastPlacement::TopRight => "right-0 top-0 sm:right-0",
     ToastPlacement::BottomLeft => "bottom-0 left-0 sm:left-0",
-    ToastPlacement::BottomCenter => "bottom-0 sm:left-1/2 sm:-translate-x-1/2",
+    ToastPlacement::BottomCenter => "bottom-0 left-0 sm:left-1/2 sm:-translate-x-1/2",
     ToastPlacement::BottomRight => "bottom-0 right-0 sm:right-0",
   };
 

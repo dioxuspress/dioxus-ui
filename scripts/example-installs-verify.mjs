@@ -83,7 +83,7 @@ async function copiedExamples() {
           ].includes(module) || [
             "accordion", "button", "button-group", "calendar", "card", "carousel", "checkbox", "collapsible", "color-picker", "combobox", "command", "context-menu", "date-picker",
             "date-time-picker", "dropdown", "empty", "file-input", "item", "join", "menu", "menubar", "native-select", "navbar", "number-input", "pagination", "popover", "radial-progress", "rating", "select", "toggle", "toggle-group",
-            "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toolbar", "tree",
+            "swap", "switch", "tabs", "tags-input", "text-rotate", "theme-controller", "toast", "toolbar", "tree",
           ].includes(slug);
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
@@ -242,10 +242,11 @@ async function runApp(cwd, module, features, recipe) {
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
     } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
-        module.startsWith("badge_") || module.startsWith("file_input_") || ["dock_phone", "indicator_counts", "marker_variants"].includes(module)) {
+        module.startsWith("badge_") || module.startsWith("file_input_") || module.startsWith("toast_") ||
+        ["dock_phone", "indicator_counts", "marker_variants"].includes(module)) {
       const {
         checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
-        checkDocumentPicker, checkDropzone, checkHero, checkIndicator, checkMarker, checkPhoneDock,
+        checkDocumentPicker, checkDropzone, checkHero, checkIndicator, checkMarker, checkPhoneDock, checkToastExample,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("alert_")) await expect(root.getByRole("alert").first()).toHaveCSS("border-width", "1px");
@@ -255,6 +256,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module.startsWith("file_input_")) await expect(root.locator("input")).toHaveCSS("min-height", "44px");
       else if (module === "indicator_counts") await expect(root.getByRole("button").locator("..")).toHaveCSS("position", "relative");
       else if (module === "marker_variants") await expect(root.locator("[data-variant]").first()).toHaveCSS("display", "flex");
+      else if (module.startsWith("toast_")) await expect(root.getByRole("region")).toHaveCSS("position", "fixed");
       else await expect(root.locator("section")).toHaveCSS("display", "grid");
       await page.setViewportSize({ width: 320, height: 560 });
       await root.evaluate((el) => {
@@ -272,6 +274,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "file_input_dropzone") await checkDropzone(root, "zh");
       else if (module === "indicator_counts") await checkIndicator(root, "zh");
       else if (module === "marker_variants") await checkMarker(root, "zh");
+      else if (module.startsWith("toast_")) await checkToastExample(root, module, "zh");
       else await checkHero(root, module, "zh");
     } else if (module === "sidebar_collapsible" || module === "sidebar_right_rail") {
       const { checkSidebar } = await import("./browser-check-support.mjs");

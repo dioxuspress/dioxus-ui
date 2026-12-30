@@ -4832,6 +4832,9 @@
     .max-sm\:px-1 {
       padding-inline: var(--spacing);
     }
+    .max-sm\:data-\[placement\=top-center\]\:left-0[data-placement="top-center"] {
+      left: 0px;
+    }
   }
   @media (width >= 40rem) {
     .sm\:right-0 {
