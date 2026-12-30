@@ -3193,6 +3193,15 @@ async function runBrowserAssertions() {
     // The jump button is a plain button, so its form was never submitted.
     await expect(actionPart("Jump to latest")).toHaveAttribute("type", "button");
     await expect(actionParts).toHaveAttribute("data-submits", "0");
+    const jump = actionPart("Jump to latest");
+    const jumpForm = jump.locator("..");
+    await jumpForm.evaluate((form) => { form.style.width = "92px"; });
+    await page.emulateMedia({ forcedColors: "active" });
+    await jump.press("Shift");
+    await expect(jump).toHaveCSS("outline-style", "solid");
+    expect(await jumpForm.evaluate(buttonLabelOverflow)).toEqual([]);
+    await page.emulateMedia({ forcedColors: null });
+    await jumpForm.evaluate((form) => { form.style.width = ""; });
     // A FieldLabel names its input and focuses it on a click.
     const contactEmail = actionParts.getByRole("textbox", { name: "Contact email", exact: true });
     await actionParts.getByText("Contact email", { exact: true }).click();

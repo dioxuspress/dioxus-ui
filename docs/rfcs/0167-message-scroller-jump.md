@@ -44,3 +44,23 @@ Touch, double text, forced colors and the published install paths.
 Run template parity, generated fixtures, strict CSP interactions,
 hydration, workspace and site checks. Document the example's
 policy in both guides and compare full and scoped CSS.
+
+## Shared controls
+
+The new regression test failed on the fixed button height.
+`min-h-9` keeps the default height and yields to the Touch floor.
+A long word can break inside the button. Both controls now draw
+a 2 px keyboard outline 4 px inside the clipped frame. An app can
+still override the minimum height and outline offset.
+
+With the shared classes alone, Chrome 159 and WebKit 26.5 each
+passed 36 cases at widths of 140, 206 and 310 px, with ordinary
+and double text, English, Chinese and an unbroken label. Chrome
+also ran with forced colors. The runtime check constrains the
+button to a 92 px form and checks both label bounds and focus.
+The generated site and preview stylesheets stayed unchanged.
+
+`cargo test --workspace --all-features` passed 768 tests.
+`npm run verify:runtime-interactions -- --csp` passed 62 fixtures
+and `npm run verify:fullstack-hydration` matched 136 IDs on three
+requests. The component still leaves scroll commands to the app.

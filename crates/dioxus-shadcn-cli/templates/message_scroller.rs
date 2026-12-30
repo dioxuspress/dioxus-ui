@@ -52,12 +52,12 @@ pub enum MessageScrollerIntent {
 
 const MESSAGE_SCROLLER_BASE_CLASS: &str =
   "relative flex min-h-0 w-full flex-col overflow-hidden";
-const MESSAGE_SCROLLER_VIEWPORT_BASE_CLASS: &str = "min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const MESSAGE_SCROLLER_VIEWPORT_BASE_CLASS: &str = "min-h-0 flex-1 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground";
 const MESSAGE_SCROLLER_CONTENT_BASE_CLASS: &str = "flex min-h-full flex-col gap-4";
 const MESSAGE_SCROLLER_BOTTOM_ANCHOR_BASE_CLASS: &str = "h-px w-full shrink-0 scroll-mb-4";
 const MESSAGE_SCROLLER_UNREAD_MARKER_BASE_CLASS: &str =
   "pointer-events-none absolute inset-x-0 bottom-4 z-10 justify-center";
-const MESSAGE_SCROLLER_JUMP_BUTTON_BASE_CLASS: &str = "h-9 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const MESSAGE_SCROLLER_JUMP_BUTTON_BASE_CLASS: &str = "min-h-9 max-w-full shrink-0 items-center justify-center wrap-anywhere rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-50";
 
 const fn message_scroller_intent_attribute(intent: MessageScrollerIntent) -> &'static str {
   match intent {
@@ -143,7 +143,7 @@ pub fn message_scroller_class(class: &str) -> String {
   merge_classes(classes([Some(MESSAGE_SCROLLER_BASE_CLASS)]), class)
 }
 
-/// Classes for the scrolling viewport and its focus ring, with `class` merged over them.
+/// Classes for the scrolling viewport and its focus outline, with `class` merged over them.
 pub fn message_scroller_viewport_class(class: &str) -> String {
   merge_classes(classes([Some(MESSAGE_SCROLLER_VIEWPORT_BASE_CLASS)]), class)
 }
