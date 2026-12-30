@@ -947,10 +947,15 @@ Run `npm run verify:example-installs -- --run indicator_counts` and
 repeat with `--copy` to exercise both standalone installs.
 
 On Attachment, measure text inside each row and card at normal and
-double text. In Touch, check each action at both sizes. Remove a
-middle file, the last file, the first file and the only file with
-Enter. Check the newly focused button before scrolling. Restore with
-Space. Switch languages with one file removed and restore it.
+double text. In Touch, check each action at both sizes. In WebKit at
+320 × 375, check that the header leaves Restore visible. Press Enter
+to remove a middle file, the last file, the first file and the only
+file. Check the newly focused button before scrolling. Tab to Restore
+and back after the first removal. Verify the ring, forced-color outline
+and all nine hit points. Restore with Space. Switch languages with one
+file removed and restore it. Run `npm run verify:scoped-css` for the
+standalone buttons, single-character Touch targets, custom focus color
+and both ways to turn off transitions.
 Run `npm run verify:example-installs -- --run attachment_states attachment_gallery`
 and repeat with `--copy` to exercise the standalone examples.
 

@@ -27,19 +27,30 @@ pub fn AttachmentStatesDemo(#[props(default)] zh: bool) -> Element {
     {
       pending.set(None);
       spawn(async move {
+        use dioxus::html::{ScrollBehavior, ScrollLogicalPosition, ScrollToOptions};
         let _ = button.set_focus(true).await;
+        // After a row disappears WebKit can leave the new focus behind a sticky header.
+        let _ = button
+          .scroll_to_with_options(ScrollToOptions {
+            behavior: ScrollBehavior::Instant,
+            horizontal: ScrollLogicalPosition::Nearest,
+            vertical: ScrollLogicalPosition::Nearest,
+          })
+          .await;
       });
     }
   });
 
   let remove = if zh { "移除" } else { "Remove" };
+  // Keep the copied example usable with the published 0.11.0 buttons.
+  let focus = "focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]";
   let rows = files().into_iter().map(|i| (i, FILES[i]));
   rsx! {
     div {
       lang: if zh { "zh" } else { "en" },
       role: "group",
       "aria-label": if zh { "附件" } else { "Attachments" },
-      class: "@container mx-auto max-w-xl wrap-anywhere",
+      class: "@container mx-auto max-w-xl wrap-anywhere [&_button:focus-visible]:outline-hidden motion-reduce:**:transition-none in-[[data-dxui-motion=off]]:**:transition-none",
       AttachmentGroup { class: "flex-col",
         for (i, (name, en, cn, state)) in rows {
           Attachment {
@@ -57,8 +68,7 @@ pub fn AttachmentStatesDemo(#[props(default)] zh: bool) -> Element {
             }
             AttachmentActions {
               AttachmentAction {
-                // Keep the rounded corners clickable with the published 0.11.0 button too.
-                class: "relative min-w-14 scroll-mt-20 bg-background text-foreground after:absolute after:inset-0 @max-[13em]:w-full",
+                class: "{focus} relative min-w-14 scroll-mt-20 scroll-mb-2 bg-background text-foreground after:absolute after:inset-0 @max-[13em]:w-full",
                 attributes: vec![dioxus::html::onmounted(move |event: MountedEvent| {
                   buttons.write()[i] = Some(event.data());
                 })],
@@ -77,7 +87,7 @@ pub fn AttachmentStatesDemo(#[props(default)] zh: bool) -> Element {
         }
       }
       AttachmentTrigger {
-        class: "mt-3 w-full scroll-mt-20 text-balance",
+        class: "{focus} mt-3 w-full scroll-mt-20 scroll-mb-2 text-balance",
         disabled: files.read().len() == FILES.len(),
         attributes: vec![dioxus::html::onmounted(move |event: MountedEvent| {
           buttons.write()[RESTORE] = Some(event.data());

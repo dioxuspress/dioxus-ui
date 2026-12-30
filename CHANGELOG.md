@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- AttachmentAction and AttachmentTrigger show a keyboard outline in
+  forced colors. The ring uses `--dxui-focus` or `--foreground`.
+  Touch triggers keep their corners clickable. Rows and buttons respect
+  both motion preferences. Refresh `attachment.rs` and rebuild Tailwind.
 - SonnerAction and SonnerClose show keyboard focus in forced colors
   and keep the corners of their Touch targets clickable. Empty
   viewports pass clicks through and centered stacks stay on screen

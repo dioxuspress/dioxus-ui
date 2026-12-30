@@ -6969,7 +6969,7 @@ async function checkAttachmentLanguage(page) {
         assert.deepEqual(await states.evaluate(previewTextOverflow), []);
       }
     }
-    await page.setViewportSize({ width: 320, height: 560 });
+    await page.setViewportSize({ width: 320, height: 375 });
     for (const density of await card.locator("[data-site-density-controls] button").all()) {
       await density.click();
       assert.deepEqual(await states.evaluate(previewTextOverflow), []);
@@ -7271,6 +7271,7 @@ async function run() {
           await checkColorEdits(await safari.newPage({ hasTouch: true }));
           await checkCartEdits(await safari.newPage({ hasTouch: true }));
           await checkAlertLanguage(await safari.newPage({ hasTouch: true }));
+          await checkAttachmentLanguage(await safari.newPage({ hasTouch: true }));
           await checkDialogHeaders(await safari.newPage({ hasTouch: true }));
           await checkSwitchLanguage(await safari.newPage({ hasTouch: true }));
         } finally {

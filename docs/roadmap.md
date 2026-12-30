@@ -1881,6 +1881,15 @@ focus order on removal and restoration.
 [RFC 0190](rfcs/0190-attachment-action-focus.md) for the two buttons,
 the tinted rows and the translated file list.
 
+### Next candidate for M336
+
+At 320 × 568, activate Home in the phone Dock. Tab to Search,
+Inbox and Profile. In Chromium 149 with forced colors the four
+buttons have no outline or shadow. The active bar turns white
+on white. Color transitions remain enabled under reduced motion.
+Both text sizes reproduce the problem. Check focus separately
+from `aria-current`, including links, buttons and the fixed bar.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

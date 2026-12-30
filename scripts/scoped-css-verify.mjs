@@ -251,21 +251,24 @@ fn main() {
     } finally {
       await page.close();
     }
-  } else if (name === "toast" || name === "sonner") {
+  } else if (["toast", "sonner", "attachment"].includes(name)) {
     // Exercise the native controls without the examples' compatibility styles.
     const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
     try {
-      await page.setContent(`<!doctype html><style>${scoped}</style><main style="padding:44px; --radius:1rem; --popover-foreground: navy; --ring: white">${html}</main>`);
+      const foreground = name === "attachment" ? "--foreground" : "--popover-foreground";
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="padding:44px; --radius:1rem; ${foreground}: navy; --ring: white">${html}</main>`);
       const main = page.locator("main");
-      const region = main.getByRole("region");
-      assert.equal((await region.boundingBox()).x, 0);
-      assert.ok(await region.evaluate((el) => {
-        const { x, y } = el.getBoundingClientRect();
-        return !el.contains(document.elementFromPoint(x + 2, y + 2));
-      }));
-      const controls = main.locator('[role="status"], button');
-      // Integer edges expose the last border pixel lost by an inset-0 hit area.
-      await main.getByRole("status").evaluate((el) => el.style.padding = "16px");
+      if (name !== "attachment") {
+        const region = main.getByRole("region");
+        assert.equal((await region.boundingBox()).x, 0);
+        assert.ok(await region.evaluate((el) => {
+          const { x, y } = el.getBoundingClientRect();
+          return !el.contains(document.elementFromPoint(x + 2, y + 2));
+        }));
+        // Integer edges expose the last border pixel lost by an inset-0 hit area.
+        await main.getByRole("status").evaluate((el) => el.style.padding = "16px");
+      }
+      const controls = main.locator(name === "attachment" ? "[data-state], button" : '[role="status"], button');
       const transitions = () => controls.evaluateAll((nodes) =>
         nodes.map((el) => getComputedStyle(el).transitionProperty !== "none"));
       assert.deepEqual(await transitions(), [true, true, true]);
@@ -441,6 +444,20 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("attachment", ["attachment"], `
+    DensityProvider { density: UiDensity::Touch,
+      AttachmentGroup {
+        Attachment { state: AttachmentState::Error,
+          AttachmentContent {
+            AttachmentTitle { "report.pdf" }
+            AttachmentDescription { "Upload failed" }
+          }
+          AttachmentActions { AttachmentAction { "×" } }
+        }
+      }
+      AttachmentTrigger { "+" }
+    }
+  `);
   await compare("toast", ["toast"], `
     DensityProvider { density: UiDensity::Touch,
       ToastViewport {

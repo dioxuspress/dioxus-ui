@@ -1323,7 +1323,7 @@ export async function checkSliderExample(root, module, lang) {
   await prices(40, 200);
 }
 
-async function checkNotificationAction(action) {
+async function checkFocusedAction(action) {
   const page = action.page();
   await expect(action).toBeFocused();
   await expect(action).not.toHaveCSS("box-shadow", "none");
@@ -1384,7 +1384,7 @@ export async function checkToastExample(root, module, lang) {
     // Reach the action from its opener, including the intervening placement controls.
     const steps = undo ? i + 1 : labels.length - i + 3;
     for (let step = 0; step < steps; step++) await page.keyboard.press(tab);
-    await checkNotificationAction(action);
+    await checkFocusedAction(action);
     await page.keyboard.press("Space");
     await expect(toast).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -1542,14 +1542,9 @@ export async function checkAttachmentStates(root, lang) {
   }));
   const restore = root.getByRole("button", { name: zh ? "恢复文件" : "Restore files" });
   const rows = root.locator("[data-state]");
-  const focused = async (button) => {
-    await expect(button).toBeFocused();
-    // Scrolling the button into view here would hide a focus move under the site header.
-    await expect.poll(() => button.evaluate((el) => {
-      const box = el.getBoundingClientRect();
-      return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
-    })).toBe(true);
-  };
+  const page = root.page();
+  const webkit = page.context().browser().browserType().name() === "webkit";
+  const tab = process.platform === "darwin" && webkit ? "Alt+Tab" : "Tab";
   expect(await root.evaluate(previewTextOverflow), "Attachment states").toEqual([]);
   expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
   await expect(rows).toContainText(names);
@@ -1565,12 +1560,25 @@ export async function checkAttachmentStates(root, lang) {
   for (const [i, next] of [[1, remove[2]], [3, remove[2]], [0, remove[2]], [2, restore]]) {
     await remove[i].press("Enter");
     await expect(remove[i]).toHaveCount(0);
-    await focused(next);
+    // Check the new focus before scrolling could reveal an obscured button.
+    await checkFocusedAction(next);
+    if (i === 1) {
+      await page.keyboard.press(tab);
+      await checkFocusedAction(remove[3]);
+      await page.keyboard.press(tab);
+      await checkFocusedAction(restore);
+      await page.keyboard.press(`Shift+${tab}`);
+      await checkFocusedAction(remove[3]);
+    }
   }
   await expect(rows).toHaveCount(0);
-  expect((await restore.evaluate(hitGrid)).misses).toEqual([]);
+  // With double text the header can cover the top edge while all nine points still pass.
+  await expect.poll(() => restore.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.x + box.width / 2, box.top + 1));
+  })).toBe(true);
   await restore.press("Space");
-  await focused(remove[0]);
+  await checkFocusedAction(remove[0]);
   await expect(rows).toContainText(names);
   await expect(restore).toBeDisabled();
 }
@@ -1687,7 +1695,7 @@ export async function checkNarrowAction(root, module, lang) {
       expect(await toast.evaluate(buttonLabelOverflow)).toEqual([]);
     };
     const close = async (opener) => {
-      await checkNotificationAction(dismiss);
+      await checkFocusedAction(dismiss);
       await page.keyboard.press("Space");
       await expect(toast).toHaveCount(0);
       await expect(opener).toBeFocused();
@@ -1705,7 +1713,7 @@ export async function checkNarrowAction(root, module, lang) {
       await page.keyboard.press("Enter");
       await check("error", start);
       await page.keyboard.press(tab);
-      await checkNotificationAction(button("Retry", "重试"));
+      await checkFocusedAction(button("Retry", "重试"));
       await page.keyboard.press("Enter");
       await check("loading", success);
       await page.keyboard.press("Enter");

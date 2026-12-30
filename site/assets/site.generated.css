@@ -4690,6 +4690,9 @@
   :is(:where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:\*\*\:animate-none *) {
     animation: none;
   }
+  :is(:where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:\*\*\:transition-none *) {
+    transition-property: none;
+  }
   .has-\[input\:disabled\]\:cursor-not-allowed:has(:is(input:disabled)) {
     cursor: not-allowed;
   }
@@ -5018,6 +5021,9 @@
     }
     :is(.motion-reduce\:\*\*\:animate-none *) {
       animation: none;
+    }
+    :is(.motion-reduce\:\*\*\:transition-none *) {
+      transition-property: none;
     }
   }
   @media (width < 40rem) {
