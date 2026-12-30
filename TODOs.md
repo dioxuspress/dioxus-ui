@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M306).
-- Next: No active tasks remain in M306. See the
-  [M307 candidate](docs/roadmap.md#next-candidate-for-m307).
+- Active plan: 0 of 2 tasks complete (M307).
+- Next: M307.1.
+- Previous plan: 2 of 2 tasks complete (M306).
 - Previous plan: 2 of 2 tasks complete (M305).
 - Previous plan: 2 of 2 tasks complete (M304).
 - Previous plan: 2 of 2 tasks complete (M303).
@@ -93,6 +93,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M307 Fab speed dial
+
+Follow [RFC 0162](docs/rfcs/0162-fab-speed-dial.md) from
+`4d7c2e9a` and the [completion criteria](#completion-criteria).
+
+- TODO M307.1 Keep keyboard focus when a Fab action closes the dial and fit long labels.
+  - Check focus transfers, refused closure, forced colors and CLI template parity.
+- TODO M307.2 Translate the speed dial and fit the actions and result at double text.
+  - Verify state across languages, touch, keyboard, scoped CSS and both installation modes.
 
 ### M306 Status and loading examples
 

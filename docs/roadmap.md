@@ -1376,6 +1376,10 @@ document body at both normal and double text. Check focus after
 an action that deliberately moves it elsewhere as well. Verify
 translated results, keyboard and touch input and both install modes.
 
+[M307](../TODOs.md#m307-fab-speed-dial) follows
+[RFC 0162](rfcs/0162-fab-speed-dial.md). Verify the shared focus
+behavior before changing the example and checking 0.11.0 installs.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

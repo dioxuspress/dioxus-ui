@@ -200,6 +200,7 @@ Read in this order:
 193. [RFC 0159: Toast targets and dismissal focus](rfcs/0159-toast-targets-and-focus.md)
 194. [RFC 0160: Slider focus and endpoint spacing](rfcs/0160-slider-focus-and-spacing.md)
 195. [RFC 0161: Status and loading examples](rfcs/0161-status-and-loading-examples.md)
+196. [RFC 0162: Fab speed dial](rfcs/0162-fab-speed-dial.md)
 196. [TODO Plan](../TODOs.md)
 
 ## Project Principles
