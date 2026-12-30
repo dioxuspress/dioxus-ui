@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M300).
-- Next: M300.2
+- Active plan: 2 of 2 tasks complete (M300).
+- Next: No active tasks remain in M300. See the
+  [M301 candidate](docs/roadmap.md#next-candidate-for-m301).
 - Previous plan: 2 of 2 tasks complete (M299).
 - Previous plan: 3 of 3 tasks complete (M298).
 - Previous plan: 2 of 2 tasks complete (M297).
@@ -95,8 +96,9 @@ Follow [RFC 0155](docs/rfcs/0155-marker-indicator-reflow.md) from
 - DONE M300.1 Keep Marker sentences readable in narrow columns.
   - Check both languages, icons, separator and text bounds in both installation modes.
   - DONE (`f9c306b8`). `checkMarker` caught both clipped sentences. Optimized Pages passed 108 layouts per engine and 33 themes in Chromium. `npm run verify:example-installs` with `--run`, `--copy --run` and both native checks passed for `marker_variants`. All four 0.11.0 apps passed in Chromium and WebKit. See [RFC 0155](docs/rfcs/0155-marker-indicator-reflow.md#marker-results) for CSS sizes.
-- TODO M300.2 Keep Indicator items visible and make the unread count interactive.
+- DONE M300.2 Keep Indicator items visible and make the unread count interactive.
   - Check corner alignment, both directions, localized state, keyboard and touch on Pages and in both installs.
+  - DONE (`dc947aa4`). `checkIndicator` caught the overlapping count and a one-pixel scroll. Chrome and WebKit each passed 192 layouts and 128 taps. `npm run verify:site -- --navigation --webkit-search` passed on optimized Pages. Both `verify:example-installs` modes passed for `indicator_counts`, as did all four published 0.11.0 apps. See [RFC 0155](docs/rfcs/0155-marker-indicator-reflow.md#indicator-results).
 
 ### M299 Chat attachment focus
 
