@@ -1877,6 +1877,10 @@ remain enabled under reduced motion. Check AttachmentAction and
 AttachmentTrigger across the tinted states. Preserve the current
 focus order on removal and restoration.
 
+[M335](../TODOs.md#m335-attachment-action-focus) follows
+[RFC 0190](rfcs/0190-attachment-action-focus.md) for the two buttons,
+the tinted rows and the translated file list.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

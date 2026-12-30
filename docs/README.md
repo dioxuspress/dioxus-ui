@@ -228,7 +228,8 @@ Read in this order:
 221. [RFC 0187: Drawer close focus and layout](rfcs/0187-drawer-close-focus.md)
 222. [RFC 0188: Toast action focus](rfcs/0188-toast-action-focus.md)
 223. [RFC 0189: Sonner action focus](rfcs/0189-sonner-action-focus.md)
-224. [TODO Plan](../TODOs.md)
+224. [RFC 0190: Attachment action focus](rfcs/0190-attachment-action-focus.md)
+225. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

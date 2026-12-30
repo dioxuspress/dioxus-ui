@@ -615,6 +615,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0187: Drawer close focus and layout](docs/rfcs/0187-drawer-close-focus.md)
 - [RFC 0188: Toast action focus](docs/rfcs/0188-toast-action-focus.md)
 - [RFC 0189: Sonner action focus](docs/rfcs/0189-sonner-action-focus.md)
+- [RFC 0190: Attachment action focus](docs/rfcs/0190-attachment-action-focus.md)
 
 ## Verification Shortcuts
 

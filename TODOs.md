@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M334).
-- Next: No active tasks remain in M334. See the
-  [M335 candidate](docs/roadmap.md#next-candidate-for-m335).
+- Active plan: 0 of 1 task complete (M335).
+- Next: M335.1.
+- Previous plan: 1 of 1 task complete (M334).
 - Previous plan: 1 of 1 task complete (M333).
 - Previous plan: 1 of 1 task complete (M332).
 - Previous plan: 1 of 1 task complete (M331).
@@ -121,6 +121,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M335 Attachment action focus
+
+Follow [RFC 0190](docs/rfcs/0190-attachment-action-focus.md) from
+`f877061c` and the [completion criteria](#completion-criteria).
+
+- TODO M335.1 Keep focus visible during removal and restoration and cover the Touch trigger corners.
+  - Verify the tinted rows, both native buttons, motion, scoped CSS and both installs.
 
 ### M334 Sonner action focus
 
