@@ -3,7 +3,7 @@
 use super::default_attribute::default_attribute;
 use super::density::{density_control_class, use_density, with_density};
 use super::dismiss_timer::use_dismiss_timer;
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use dioxus::prelude::*;
 
 /// Which viewport corner or edge toasts stack in.
@@ -139,8 +139,8 @@ impl ToastQueue {
 }
 
 const TOAST_VIEWPORT_BASE_CLASS: &str =
-  "fixed z-50 flex max-h-screen w-full flex-col gap-2 p-4 sm:max-w-sm";
-const TOAST_ROOT_BASE_CLASS: &str = "pointer-events-auto relative grid w-full gap-1 overflow-hidden rounded-md border bg-popover p-4 pr-10 text-popover-foreground shadow-lg transition-all data-[state=closed]:opacity-0 data-[state=open]:opacity-100";
+  "pointer-events-none fixed z-50 flex max-h-dvh w-full flex-col gap-2 overflow-y-auto p-[min(5%,1rem)] sm:max-w-sm";
+const TOAST_ROOT_BASE_CLASS: &str = "pointer-events-auto relative grid w-full shrink-0 gap-1 overflow-hidden wrap-anywhere rounded-md border bg-popover p-4 pr-10 text-popover-foreground shadow-lg transition-all data-[state=closed]:opacity-0 data-[state=open]:opacity-100";
 const TOAST_TITLE_BASE_CLASS: &str = "text-sm font-semibold leading-none tracking-normal";
 const TOAST_DESCRIPTION_BASE_CLASS: &str = "text-sm";
 const TOAST_ACTION_BASE_CLASS: &str = "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
@@ -315,7 +315,9 @@ pub fn ToastRoot(
   #[props(default)] on_dismiss: Option<EventHandler<ToastDismissReason>>,
   children: Element,
 ) -> Element {
-  let class = toast_root_class(variant, &class);
+  // Leave space for the 44 px Touch close button, its inset and the focus ring.
+  let padding = if use_density() == UiDensity::Touch { "pr-14" } else { "" };
+  let class = toast_root_class(variant, &with_density(padding, &class));
   let dismiss_timer = use_dismiss_timer(open, duration_ms, on_dismiss, ToastDismissReason::Timeout);
 
   rsx! {
@@ -395,7 +397,13 @@ pub fn ToastClose(
   #[props(default)] on_dismiss: Option<EventHandler<ToastDismissReason>>,
   children: Element,
 ) -> Element {
-  let class = toast_close_class(disabled, &with_density(density_control_class(use_density()), &class));
+  // Keep the rounded icon's entire hit area inside its own box.
+  let touch = if use_density() == UiDensity::Touch {
+    "min-h-11 min-w-11 after:absolute after:inset-0"
+  } else {
+    ""
+  };
+  let class = toast_close_class(disabled, &with_density(touch, &class));
 
   rsx! {
     button {

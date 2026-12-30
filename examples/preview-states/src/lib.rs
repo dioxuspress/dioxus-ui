@@ -2801,27 +2801,29 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
               "Show toast"
             }
             ToastViewport {
-              ToastRoot {
-                open: toast_open(),
-                duration_ms: 1500,
-                on_dismiss: move |reason| {
-                  toast_reason.set(toast_dismiss_reason_attribute(reason));
-                  toast_open.set(false);
-                },
-                ToastTitle { "Changes saved" }
-                ToastAction {
+              dioxus_shadcn::DensityProvider { density: UiDensity::Touch,
+                ToastRoot {
+                  open: toast_open(),
+                  duration_ms: 1500,
                   on_dismiss: move |reason| {
                     toast_reason.set(toast_dismiss_reason_attribute(reason));
                     toast_open.set(false);
                   },
-                  "Undo"
-                }
-                ToastClose {
-                  on_dismiss: move |reason| {
-                    toast_reason.set(toast_dismiss_reason_attribute(reason));
-                    toast_open.set(false);
-                  },
-                  "×"
+                  ToastTitle { "Changes saved" }
+                  ToastAction {
+                    on_dismiss: move |reason| {
+                      toast_reason.set(toast_dismiss_reason_attribute(reason));
+                      toast_open.set(false);
+                    },
+                    "Undo"
+                  }
+                  ToastClose {
+                    on_dismiss: move |reason| {
+                      toast_reason.set(toast_dismiss_reason_attribute(reason));
+                      toast_open.set(false);
+                    },
+                    "×"
+                  }
                 }
               }
             }

@@ -61,7 +61,14 @@ rsx! {
   which suits loading toasts.
 - `ToastAction` runs `onclick`, then calls `on_dismiss(Action)`.
 - `ToastClose` calls `on_dismiss(Close)`. It is a 28px icon button named
-  "Close notification", so give it a glyph or icon rather than a word.
+  "Close notification". At Touch density the target is at least 44px
+  square. If you override right padding, leave room for the button and
+  its focus ring.
+
+Empty space in `ToastViewport` lets clicks reach the page. `ToastRoot`
+receives pointer events and long messages wrap. Tall stacks scroll
+inside the viewport. Set `pointer-events-auto` on any custom interactive
+children placed directly in the viewport.
 
 The countdown runs through `document::eval`, so it works in the Web, Desktop,
 and Mobile renderers. The Web renderer is covered by `npm run verify:runtime-interactions` and the

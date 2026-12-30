@@ -43,3 +43,23 @@ check at 100% and 200% in both directions. Run `npm run verify`,
 `npm run verify:example-installs -- --run toast_undo toast_variants`.
 Repeat the installs with `--copy`. Test both languages under strict
 CSP with the published crate and CLI, including pause and timeout.
+
+## Shared defaults
+
+The new SSR test failed on the old viewport. The crate and template
+now keep the 28 px close button at default density and add a square
+hit area inside the rounded 44 px button at Touch density. The
+content column ends 4 px before the button, or 8 px at double text.
+Custom padding and target classes still win.
+
+With the original examples and updated defaults, Chrome and WebKit
+each accepted all nine points on both close buttons in 33 themes and
+18 simulated taps on the default theme. The empty region let the
+bottom hit through. Info still missed a corner in 24 presets.
+
+For a scrolling control, duplicate the message in the DOM and set
+each title to an unbroken 240 characters. Both messages still fit
+within 560 px. At 1,200 characters the stack scrolls vertically
+without horizontal overflow and focusing its last button brings it
+into view. `npm run verify:runtime-interactions -- --csp` passed
+all 59 fixtures, including the Touch title and close target check.

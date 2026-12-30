@@ -670,7 +670,10 @@ Dialog, Alert Dialog, Popover, and Tooltip components. It checks Escape and
 outside dismissal, initial focus, Tab wrap, focus restore and anchored
 placement with flip. Toast and Sonner checks cover focus before the first
 frame, focus moving between actions, hover, timeout after focus leaves,
-dismiss reasons and viewport live regions. Select and Combobox checks cover
+dismiss reasons and viewport live regions. The Toast fixture checks
+that an empty viewport lets clicks through and the Touch close button
+accepts nine hit points without overlapping the title.
+Select and Combobox checks cover
 anchored listbox placement, arrow and typeahead navigation, and selection
 with focus kept on the trigger or input. The checks also cover a Date Picker
 with Calendar: focus entry, day keyboard movement across months, Tab wrap,

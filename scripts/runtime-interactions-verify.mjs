@@ -3,6 +3,7 @@ import { expect } from "@playwright/test";
 import { compilePreviewCss, utilityConflicts } from "./preview-tailwind.mjs";
 import {
   accessibilityViolations,
+  hitGrid,
   launchBrowser,
   lowContrastText,
   serveDioxusWeb,
@@ -2690,6 +2691,7 @@ async function runBrowserAssertions() {
     const toastViewport = toast.locator('[role="region"]');
     await expect(toastViewport).toHaveAttribute("aria-live", "polite");
     await expect(toastViewport).toHaveAttribute("aria-label", "Notifications");
+    await expect(toastViewport).toHaveCSS("pointer-events", "none");
     await expect(toastRoot).toBeHidden();
     await toastTrigger.click();
     await expect(toastRoot).toBeVisible();
@@ -2704,6 +2706,9 @@ async function runBrowserAssertions() {
     await toastRoot.getByRole("button", { name: "Undo" }).focus();
     await toastTrigger.hover();
     const closeToast = toastRoot.getByRole("button", { name: "Close notification" });
+    expect((await closeToast.evaluate(hitGrid, false)).misses).toEqual([]);
+    const titleBox = await toastRoot.getByText("Changes saved").boundingBox();
+    expect(titleBox.x + titleBox.width).toBeLessThan((await closeToast.boundingBox()).x);
     await closeToast.focus();
     await page.waitForTimeout(1800);
     await expect(closeToast).toBeFocused();
