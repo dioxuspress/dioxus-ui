@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M327).
-- Next: M327.1.
+- Active plan: 1 of 1 task complete (M327).
+- Next: No active tasks remain in M327. See the
+  [M328 candidate](docs/roadmap.md#next-candidate-for-m328).
 - Previous plan: 1 of 1 task complete (M326).
 - Previous plan: 1 of 1 task complete (M325).
 - Previous plan: 1 of 1 task complete (M324).
@@ -119,8 +120,9 @@
 Follow [RFC 0182](docs/rfcs/0182-number-input-focus.md) from
 `b4e80521` and the [completion criteria](#completion-criteria).
 
-- TODO M327.1 Keep Number Input focus visible and preserve editing when a step reaches a bound.
+- DONE M327.1 Keep Number Input focus visible and preserve editing when a step reaches a bound.
   - Verify keyboard and pointer steps, commit counts, forced colors, Touch corners and both installation modes.
+  - DONE (`19ae1a54`). The baseline failed focus, commit count, scoped CSS and Touch checks. All 782 workspace tests, `npm run verify`, `npm run verify:controls`, both installs, hydration, generated fixtures, 62 runtime fixtures with and without strict CSP and the 117-route PR run passed. See [336 browser cases, 528 corner taps and CSS cost](docs/rfcs/0182-number-input-focus.md#checks-and-cost).
 
 ### M326 Input Group focus
 
