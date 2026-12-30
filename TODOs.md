@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M312).
-- Next: M312.1.
+- Active plan: 1 of 2 tasks complete (M312).
+- Next: M312.2.
 - Previous plan: 3 of 3 tasks complete (M311).
 - Previous plan: 3 of 3 tasks complete (M310).
 - Previous plan: 2 of 2 tasks complete (M309).
@@ -104,8 +104,9 @@
 Follow [RFC 0167](docs/rfcs/0167-message-scroller-jump.md) from
 `c360006a` and the [completion criteria](#completion-criteria).
 
-- TODO M312.1 Keep keyboard focus and wrapped jump labels visible.
+- DONE M312.1 Keep keyboard focus and wrapped jump labels visible.
   - Verify the shared viewport, jump control, overrides, Touch and CLI parity.
+  - DONE (`125a4893`). Both engines passed 36 layouts each. Workspace tests, CLI parity, generated fixtures, `npm run verify`, strict CSP and hydration passed. See [shared controls](docs/rfcs/0167-message-scroller-jump.md#shared-controls).
 - TODO M312.2 Make the bilingual example scroll and follow new messages.
   - Check actual offsets, unread state, focus, language changes and both installs.
 
