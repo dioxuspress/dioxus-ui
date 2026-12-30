@@ -1849,6 +1849,10 @@ Both demos currently use a ghost Button for the close icon. Preserve
 the translated label, pause on focus, dismissal reason and focus
 return on manual dismissal. Leave focus alone on timeout.
 
+[M333](../TODOs.md#m333-toast-action-focus) follows
+[RFC 0188](rfcs/0188-toast-action-focus.md) for both default
+controls and the two translated examples.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

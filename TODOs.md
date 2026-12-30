@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M332).
-- Next: No active tasks remain in M332. See the
-  [M333 candidate](docs/roadmap.md#next-candidate-for-m333).
+- Active plan: 0 of 1 task complete (M333).
+- Next: M333.1.
+- Previous plan: 1 of 1 task complete (M332).
 - Previous plan: 1 of 1 task complete (M331).
 - Previous plan: 1 of 1 task complete (M330).
 - Previous plan: 1 of 1 task complete (M329).
@@ -119,6 +119,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M333 Toast action focus
+
+Follow [RFC 0188](docs/rfcs/0188-toast-action-focus.md) from
+`ec13e0d2` and the [completion criteria](#completion-criteria).
+
+- TODO M333.1 Make keyboard focus visible on Toast actions and close buttons.
+  - Verify both demos and default buttons, dismissal, motion, scoped CSS and both installs.
 
 ### M332 Drawer close focus
 

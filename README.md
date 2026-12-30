@@ -613,6 +613,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0185: Dialog close focus and layout](docs/rfcs/0185-dialog-close-focus.md)
 - [RFC 0186: Sheet close focus and layout](docs/rfcs/0186-sheet-close-focus.md)
 - [RFC 0187: Drawer close focus and layout](docs/rfcs/0187-drawer-close-focus.md)
+- [RFC 0188: Toast action focus](docs/rfcs/0188-toast-action-focus.md)
 
 ## Verification Shortcuts
 
