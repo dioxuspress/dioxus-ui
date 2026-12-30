@@ -45,3 +45,23 @@ Exercise the optimized Pages build in both languages and directions,
 up to 200% text, with keyboard and touch. Run `npm run
 verify:example-installs -- --run fab_speed_dial` and repeat with
 `--copy`. Check published installs and compare scoped and full CSS.
+
+## Shared component
+
+The new Rust width test failed on the old inline wrapper. The new
+runtime check also failed after Space removed Photo. Track focus
+entering and leaving the action group and restore it on an actual
+close. Both Chrome and WebKit returned focus to Create after Escape
+and Space, let Note focus an editor and kept focus on a pinned action.
+An unbroken 30-character label fit at 206 px and double text in both
+directions. Chrome showed solid keyboard outlines in forced colors.
+
+The Rust workspace passed 762 tests, including the registry and
+template parity tests. The generated fixtures, `npm run verify` and
+59 runtime interaction fixtures under strict CSP passed. The fix uses
+the existing Dioxus events and mounted trigger, with no new dependency.
+
+In a separate 0.11.0 app, passing a mounted listener through the
+trigger's attributes preserved Escape and allowed the example to
+focus the trigger after Enter and Space. Use that fallback in the
+example while supporting the published version.

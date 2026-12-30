@@ -1126,6 +1126,7 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
   let mut chosen_files = use_signal(String::new);
   let mut menu_swapped = use_signal(|| false);
   let mut fab_open = use_signal(|| false);
+  let mut note_editor = use_signal(|| None::<std::rc::Rc<MountedData>>);
   let mut fruits = use_signal(Vec::<String>::new);
   let mut tag_query = use_signal(String::new);
   let mut tag_values = use_signal(Vec::<String>::new);
@@ -2393,7 +2394,30 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
               on_open_change: move |open| fab_open.set(open),
               icon: rsx! { "+" },
               FabAction { label: "Photo", onclick: move |_| fab_action.set("photo".to_string()), "P" }
-              FabAction { label: "Note", onclick: move |_| fab_action.set("note".to_string()), "N" }
+              FabAction {
+                label: "Note",
+                onclick: move |_| {
+                  fab_action.set("note".to_string());
+                  if let Some(editor) = note_editor() {
+                    spawn(async move {
+                      let _ = editor.set_focus(true).await;
+                    });
+                  }
+                },
+                "N"
+              }
+            }
+            input {
+              class: "max-w-full",
+              "aria-label": "Note editor",
+              onmounted: move |event| note_editor.set(Some(event.data())),
+            }
+            Fab {
+              fixed: false,
+              open: true,
+              "aria-label": "Pinned actions",
+              icon: rsx! { "+" },
+              FabAction { label: "Keep open", onclick: move |_| fab_action.set("pin".to_string()), "K" }
             }
           }
           article {
