@@ -251,13 +251,21 @@ fn main() {
     } finally {
       await page.close();
     }
-  } else if (name === "toast") {
-    // The translated examples supply their own Close and support the older crate.
+  } else if (name === "toast" || name === "sonner") {
+    // Exercise the native controls without the examples' compatibility styles.
     const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
     try {
-      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--popover-foreground: navy; --ring: white">${html}</main>`);
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="padding:44px; --radius:1rem; --popover-foreground: navy; --ring: white">${html}</main>`);
       const main = page.locator("main");
+      const region = main.getByRole("region");
+      assert.equal((await region.boundingBox()).x, 0);
+      assert.ok(await region.evaluate((el) => {
+        const { x, y } = el.getBoundingClientRect();
+        return !el.contains(document.elementFromPoint(x + 2, y + 2));
+      }));
       const controls = main.locator('[role="status"], button');
+      // Integer edges expose the last border pixel lost by an inset-0 hit area.
+      await main.getByRole("status").evaluate((el) => el.style.padding = "16px");
       const transitions = () => controls.evaluateAll((nodes) =>
         nodes.map((el) => getComputedStyle(el).transitionProperty !== "none"));
       assert.deepEqual(await transitions(), [true, true, true]);
@@ -441,6 +449,20 @@ try {
           ToastDescription { "Find it in the archive." }
           ToastAction { "Undo" }
           ToastClose { "×" }
+        }
+      }
+    }
+  `);
+  await compare("sonner", ["sonner"], `
+    DensityProvider { density: UiDensity::Touch,
+      SonnerViewport { placement: SonnerPlacement::TopCenter,
+        SonnerToast { duration_ms: 0,
+          SonnerContent {
+            SonnerTitle { "Deploy failed" }
+            SonnerDescription { "No response." }
+          }
+          SonnerAction { "X" }
+          SonnerClose { "×" }
         }
       }
     }

@@ -1323,6 +1323,22 @@ export async function checkSliderExample(root, module, lang) {
   await prices(40, 200);
 }
 
+async function checkNotificationAction(action) {
+  const page = action.page();
+  await expect(action).toBeFocused();
+  await expect(action).not.toHaveCSS("box-shadow", "none");
+  if (page.context().browser().browserType().name() === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    try {
+      await expect(action).toHaveCSS("outline-style", "solid");
+      await expect(action).toHaveCSS("outline-width", "2px");
+    } finally {
+      await page.emulateMedia({ forcedColors: "none" });
+    }
+  }
+  await expect.poll(async () => (await action.evaluate(hitGrid, false)).misses).toEqual([]);
+}
+
 export async function checkToastExample(root, module, lang) {
   const page = root.page();
   const engine = page.context().browser().browserType().name();
@@ -1368,18 +1384,7 @@ export async function checkToastExample(root, module, lang) {
     // Reach the action from its opener, including the intervening placement controls.
     const steps = undo ? i + 1 : labels.length - i + 3;
     for (let step = 0; step < steps; step++) await page.keyboard.press(tab);
-    await expect(action).toBeFocused();
-    await expect(action).not.toHaveCSS("box-shadow", "none");
-    if (engine === "chromium") {
-      await page.emulateMedia({ forcedColors: "active" });
-      try {
-        await expect(action).toHaveCSS("outline-style", "solid");
-        await expect(action).toHaveCSS("outline-width", "2px");
-      } finally {
-        await page.emulateMedia({ forcedColors: "none" });
-      }
-    }
-    expect((await action.evaluate(hitGrid, false)).misses).toEqual([]);
+    await checkNotificationAction(action);
     await page.keyboard.press("Space");
     await expect(toast).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -1668,27 +1673,61 @@ export async function checkNarrowAction(root, module, lang) {
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
   } else {
-    const toast = root.getByRole("status");
-    const check = async (variant) => {
+    const page = root.page();
+    const webkit = page.context().browser().browserType().name() === "webkit";
+    const tab = process.platform === "darwin" && webkit ? "Alt+Tab" : "Tab";
+    const region = root.getByRole("region");
+    const toast = region.getByRole("status");
+    const dismiss = button("Dismiss", "关闭通知");
+    const check = async (variant, target) => {
       await expect(toast).toHaveAttribute("data-variant", variant);
+      await expect(toast).toHaveAttribute("aria-live", ["error", "warning"].includes(variant) ? "assertive" : "polite");
+      await expect(target).toBeFocused();
       expect(await toast.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       expect(await toast.evaluate(buttonLabelOverflow)).toEqual([]);
     };
-    if (module === "sonner_async") {
-      await button("Start deploy", "开始部署").press("Enter");
-      await check("loading");
-      await button("Simulate failure", "模拟失败").press("Enter");
-      await check("error");
-      await button("Retry", "重试").press("Enter");
-      await check("loading");
-      await button("Mark succeeded", "标记成功").press("Enter");
-      await check("success");
-    } else {
-      await button("Warning", "警告").press("Enter");
-      await check("warning");
+    const close = async (opener) => {
+      await checkNotificationAction(dismiss);
+      await page.keyboard.press("Space");
+      await expect(toast).toHaveCount(0);
+      await expect(opener).toBeFocused();
+    };
+    for (const trigger of await root.getByRole("button").all()) {
+      await expect(trigger).toHaveAttribute("type", "button");
     }
-    await button("Dismiss", "关闭通知").press("Enter");
-    await expect(toast).toHaveCount(0);
+    if (module === "sonner_async") {
+      const start = button("Start deploy", "开始部署");
+      const success = button("Mark succeeded", "标记成功");
+      await start.press("Enter");
+      await check("loading", success);
+      await page.keyboard.press(tab);
+      await expect(button("Simulate failure", "模拟失败")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await check("error", start);
+      await page.keyboard.press(tab);
+      await checkNotificationAction(button("Retry", "重试"));
+      await page.keyboard.press("Enter");
+      await check("loading", success);
+      await page.keyboard.press("Enter");
+      await check("success", start);
+      await page.keyboard.press(tab);
+      await close(start);
+    } else {
+      await expect(region).toHaveCSS("pointer-events", "none");
+      for (const [i, variant] of ["success", "info", "warning", "error"].entries()) {
+        const trigger = button(["Success", "Info", "Warning", "Error"][i], ["成功", "提示", "警告", "错误"][i]);
+        await trigger.press("Enter");
+        await check(variant, trigger);
+        // A fixed toast can cover the remaining Tab stops at double text size.
+        for (let step = i; step < 4; step++) {
+          const stop = root.getByRole("button").nth(step);
+          await expect(stop).toBeFocused();
+          await expect.poll(async () => (await stop.evaluate(hitGrid, false)).misses).toEqual([]);
+          await page.keyboard.press(tab);
+        }
+        await close(trigger);
+      }
+    }
   }
 }
 

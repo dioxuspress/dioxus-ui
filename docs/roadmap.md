@@ -1866,6 +1866,17 @@ manual dismissal. Preserve outside focus on timeout.
 [RFC 0189](rfcs/0189-sonner-action-focus.md) for the native controls,
 the viewport and both translated examples.
 
+### Next candidate for M335
+
+In the Attachment states example, select Touch and press Enter
+on Remove report.pdf. Focus moves to the next Remove button.
+Tab through the remaining files to Restore files. Chromium 149
+shows no outline or shadow on any of those buttons in forced
+colors at 320 × 568 with ordinary or double text. Transitions
+remain enabled under reduced motion. Check AttachmentAction and
+AttachmentTrigger across the tinted states. Preserve the current
+focus order on removal and restoration.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

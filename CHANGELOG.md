@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- SonnerAction and SonnerClose show keyboard focus in forced colors
+  and keep the corners of their Touch targets clickable. Empty
+  viewports pass clicks through and centered stacks stay on screen
+  in narrow layouts. Refresh `sonner.rs` and rebuild Tailwind.
 - ToastAction and ToastClose show a keyboard outline in forced colors.
   Their focus ring uses `--dxui-focus` or the popover foreground.
   Toast transitions respect both motion preferences. Refresh `toast.rs`

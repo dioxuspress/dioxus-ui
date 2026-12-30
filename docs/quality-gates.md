@@ -879,6 +879,16 @@ direction. Run
 `npm run verify:example-installs -- --run slider_basic slider_range`
 and repeat with `--copy`.
 
+On Sonner, select Touch and double the text size at 320 px.
+Start a deploy and Tab from Mark succeeded to Simulate failure.
+After failure, Tab from Start deploy to Retry. Retry, mark the
+deploy successful and Tab to Dismiss. Check focus after Space
+and let a second success expire with focus elsewhere. Repeat
+manual dismissal for all four variants. Check forced colors,
+the empty viewport and both buttons with `npm run verify:scoped-css`.
+Run `npm run verify:example-installs -- --run sonner_async sonner_variants`
+and repeat with `--copy`.
+
 On Toast, select Touch and double the text size at 320 px.
 Tab from Archive message to Undo and Close. Check the focus
 ring and the 2 px outline in forced colors, then press Space

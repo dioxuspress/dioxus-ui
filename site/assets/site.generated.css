@@ -1603,6 +1603,9 @@
   .scroll-m-20 {
     scroll-margin: calc(var(--spacing) * 20);
   }
+  .scroll-my-2 {
+    scroll-margin-block: calc(var(--spacing) * 2);
+  }
   .scroll-mt-2 {
     scroll-margin-top: calc(var(--spacing) * 2);
   }
@@ -1620,6 +1623,9 @@
   }
   .scroll-mt-32 {
     scroll-margin-top: calc(var(--spacing) * 32);
+  }
+  .scroll-mb-2 {
+    scroll-margin-bottom: calc(var(--spacing) * 2);
   }
   .scroll-mb-4 {
     scroll-margin-bottom: calc(var(--spacing) * 4);
@@ -5285,6 +5291,20 @@
     }
     .lg\:py-4 {
       padding-block: calc(var(--spacing) * 4);
+    }
+  }
+  @container (width < 40em) {
+    .\@max-\[40em\]\:static {
+      position: static;
+    }
+    .\@max-\[40em\]\:z-auto {
+      z-index: auto;
+    }
+    .\@max-\[40em\]\:max-w-none {
+      max-width: none;
+    }
+    .\@max-\[40em\]\:p-0 {
+      padding: 0px;
     }
   }
   @container (width < 36em) {

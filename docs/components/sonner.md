@@ -48,8 +48,9 @@ receives a `SonnerDismissReason`, usually followed by `sonner_queue_dismiss`.
 - `open` defaults to `true`; set it to `false` to hide a toast without
   unmounting it.
 - `SonnerAction` runs `onclick`, then calls `on_dismiss(Action)`.
-- `SonnerClose` calls `on_dismiss(Close)`. It is a 28px icon button named
-  "Close notification", so give it a glyph or icon rather than a word.
+- `SonnerClose` calls `on_dismiss(Close)`. It is a 28 px icon button named
+  "Close notification". Pass an icon or glyph. For a translated text
+  button, use `SonnerAction` and handle `Action`.
 
 Sonner shares the Toast countdown script; only the Web renderer is covered by
 `npm run verify:runtime-interactions`.
@@ -69,6 +70,21 @@ on `SonnerToast` for a single column and `class: "overflow-y-auto"`
 on `SonnerViewport` for long stacks.
 
 ## Accessibility Notes
+
+In the development version, the empty viewport lets clicks pass through
+to the page. Both buttons keep a 44 px square target in Touch. Their
+keyboard ring uses `--dxui-focus` or the popover foreground, with a
+2 px outline in forced colors.
+
+The variants example places notifications below the buttons in
+containers narrower than 40 em so a fixed message cannot cover
+the next Tab stop. The default viewport stays fixed.
+
+Tab to Retry or Dismiss and press Space. After a manual dismissal,
+return focus to the control that opened the message. When a step
+disables that control, wait for the next enabled button to render.
+The deployment example focuses Mark succeeded on Start or Retry and
+Start deploy after either outcome. A timeout leaves focus alone.
 
 `SonnerViewport` is a persistent `role="region"` labelled `Notifications` by default (overridable via `aria-label` attributes) with
 `aria-live="polite"`. Render it once and add toasts inside it, so assistive
