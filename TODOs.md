@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M311).
-- Next: M311.1.
+- Active plan: 1 of 2 tasks complete (M311).
+- Next: M311.2.
 - Previous plan: 3 of 3 tasks complete (M310).
 - Previous plan: 2 of 2 tasks complete (M309).
 - Previous plan: 2 of 2 tasks complete (M308).
@@ -103,8 +103,9 @@
 Follow [RFC 0166](docs/rfcs/0166-code-tabs-visibility.md) from
 `921e54f4` and the [completion criteria](#completion-criteria).
 
-- TODO M311.1 Keep Code Tabs labels, selection and keyboard focus visible.
+- DONE M311.1 Keep Code Tabs labels, selection and keyboard focus visible.
   - Check wrapping, long labels, forced colors, code scrolling and CLI parity.
+  - DONE (`2c0b0dd7`). The wrapped list and long label fit in Chrome and WebKit. All 767 workspace tests, 62 strict CSP fixtures, generated installs, hydration and `npm run verify` passed. See the [shared checks](docs/rfcs/0166-code-tabs-visibility.md#shared-component).
 - TODO M311.2 Translate the comparison and verify the guide examples.
   - Check language changes, Touch, both directions, scoped CSS and both installs.
 
