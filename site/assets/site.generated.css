@@ -3291,6 +3291,42 @@
   .whitespace-pre-wrap {
     white-space: pre-wrap;
   }
+  .text-\[color-mix\(in_oklab\,var\(--foreground\)\,var\(--muted-foreground\)\)\] {
+    color: var(--foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab,var(--foreground),var(--muted-foreground));
+    }
+  }
+  .text-\[color-mix\(in_oklab\,var\(--foreground\)_80\%\,var\(--primary\)\)\] {
+    color: var(--foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab,var(--foreground) 80%,var(--primary));
+    }
+  }
+  .text-\[color-mix\(in_oklab\,var\(--foreground\)_80\%\,var\(--secondary\)\)\] {
+    color: var(--foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab,var(--foreground) 80%,var(--secondary));
+    }
+  }
+  .text-\[color-mix\(in_oklab\,var\(--foreground\)_90\%\,var\(--accent\)\)\] {
+    color: var(--foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab,var(--foreground) 90%,var(--accent));
+    }
+  }
+  .text-\[color-mix\(in_oklab\,var\(--foreground\)_90\%\,var\(--success\)\)\] {
+    color: var(--foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab,var(--foreground) 90%,var(--success));
+    }
+  }
+  .text-\[color-mix\(in_oklab\,var\(--foreground\)_90\%\,var\(--warning\)\)\] {
+    color: var(--foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      color: color-mix(in oklab,var(--foreground) 90%,var(--warning));
+    }
+  }
   .text-accent-foreground {
     color: var(--accent-foreground);
   }
@@ -3329,12 +3365,6 @@
   }
   .text-foreground {
     color: var(--foreground);
-  }
-  .text-foreground\/80 {
-    color: var(--foreground);
-    @supports (color: color-mix(in lab, red, red)) {
-      color: color-mix(in oklab, var(--foreground) 80%, transparent);
-    }
   }
   .text-info-foreground {
     color: var(--info-foreground);
@@ -3403,9 +3433,6 @@
   .underline {
     text-decoration-line: underline;
   }
-  .decoration-accent {
-    text-decoration-color: var(--accent);
-  }
   .decoration-current\/40 {
     text-decoration-color: currentcolor;
     @supports (color: color-mix(in lab, red, red)) {
@@ -3414,12 +3441,6 @@
   }
   .decoration-primary {
     text-decoration-color: var(--primary);
-  }
-  .decoration-success {
-    text-decoration-color: var(--success);
-  }
-  .decoration-warning {
-    text-decoration-color: var(--warning);
   }
   .underline-offset-4 {
     text-underline-offset: 4px;
@@ -4355,27 +4376,19 @@
     .hover\:bg-sidebar-accent:hover {
       background-color: var(--sidebar-accent);
     }
+    .hover\:text-\[color-mix\(in_oklab\,var\(--foreground\)_80\%\,var\(--primary\)\)\]:hover {
+      color: var(--foreground);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .hover\:text-\[color-mix\(in_oklab\,var\(--foreground\)_80\%\,var\(--primary\)\)\]:hover {
+        color: color-mix(in oklab,var(--foreground) 80%,var(--primary));
+      }
+    }
     .hover\:text-accent-foreground:hover {
       color: var(--accent-foreground);
     }
-    .hover\:text-destructive\/80:hover {
-      color: var(--destructive);
-    }
-    @supports (color: color-mix(in lab, red, red)) {
-      .hover\:text-destructive\/80:hover {
-        color: color-mix(in oklab, var(--destructive) 80%, transparent);
-      }
-    }
     .hover\:text-foreground:hover {
       color: var(--foreground);
-    }
-    .hover\:text-foreground\/80:hover {
-      color: var(--foreground);
-    }
-    @supports (color: color-mix(in lab, red, red)) {
-      .hover\:text-foreground\/80:hover {
-        color: color-mix(in oklab, var(--foreground) 80%, transparent);
-      }
     }
     .hover\:text-muted-foreground:hover {
       color: var(--muted-foreground);
@@ -4383,27 +4396,14 @@
     .hover\:text-primary:hover {
       color: var(--primary);
     }
-    .hover\:text-primary\/80:hover {
-      color: var(--primary);
-    }
-    @supports (color: color-mix(in lab, red, red)) {
-      .hover\:text-primary\/80:hover {
-        color: color-mix(in oklab, var(--primary) 80%, transparent);
-      }
-    }
-    .hover\:text-secondary-foreground\/80:hover {
-      color: var(--secondary-foreground);
-    }
-    @supports (color: color-mix(in lab, red, red)) {
-      .hover\:text-secondary-foreground\/80:hover {
-        color: color-mix(in oklab, var(--secondary-foreground) 80%, transparent);
-      }
-    }
     .hover\:underline:hover {
       text-decoration-line: underline;
     }
     .hover\:decoration-current:hover {
       text-decoration-color: currentcolor;
+    }
+    .hover\:decoration-2:hover {
+      text-decoration-thickness: 2px;
     }
     .hover\:underline-offset-4:hover {
       text-underline-offset: 4px;

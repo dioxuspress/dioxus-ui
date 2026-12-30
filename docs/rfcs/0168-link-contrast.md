@@ -45,3 +45,33 @@ tests, template parity, generated fixtures and `npm run verify`.
 Test the optimized site and both languages. Check both install
 modes with `npm run verify:example-installs -- --run link_variants`
 and its `--copy` variant. Compare full and scoped styles.
+
+## Shared styles
+
+The first two assertions failed against the old classes. With
+`text-[color:color-mix(...)]`, an app's `text-foreground` still
+left the original color in the class list. The class merger
+recognizes the literal `color-mix` function directly. Omitting
+the type hint fixed the override without changing the merger.
+The isolated `link` feature builds for `wasm32-unknown-unknown`.
+
+Primary and Secondary mix 80% page foreground into their fill
+colors. Accent, Success and Warning use 90%. Neutral sits halfway
+between foreground and muted foreground. The underline uses the
+text color and thickens on hover. Muted and Destructive keep
+their solid colors until hover. Each link draws a 2 px focus
+outline with 2 px clearance. The page's motion preference and
+`prefers-reduced-motion` both turn off the color transition.
+
+With the generated CSS in Chrome 159 and WebKit 26.5, all nine
+variants passed 4.5 to 1 for regular and hovered text on the
+33 presets and both default themes. Each engine passed keyboard
+focus checks for all 27 combinations of variant and underline
+mode. Chrome also checked forced colors. Use a mouse context
+for hover checks. In WebKit the touch context leaves the
+hover-only thickness at `auto`.
+
+The label `DioxusPressComponents/MessageScroller` previously
+occupied 315 px inside a 140 px parent. It now fits. Each engine
+passed 48 bounds checks across four widths, both directions, two
+text sizes and three labels, including Chinese.

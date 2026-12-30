@@ -67,7 +67,7 @@ Source preview routes: 102
 | [Join](join.md) | /components/join/source | crates/dioxus-shadcn-cli/templates/join.rs | src/components/ui/join.rs | rust | 70 | 2141 |
 | [Kbd](kbd.md) | /components/kbd/source | crates/dioxus-shadcn-cli/templates/kbd.rs | src/components/ui/kbd.rs | rust | 50 | 1363 |
 | [Label](label.md) | /components/label/source | crates/dioxus-shadcn-cli/templates/label.rs | src/components/ui/label.rs | rust | 34 | 1059 |
-| [Link](link.md) | /components/link/source | crates/dioxus-shadcn-cli/templates/link.rs | src/components/ui/link.rs | rust | 107 | 3260 |
+| [Link](link.md) | /components/link/source | crates/dioxus-shadcn-cli/templates/link.rs | src/components/ui/link.rs | rust | 121 | 3908 |
 | [Loading](loading.md) | /components/loading/source | crates/dioxus-shadcn-cli/templates/loading.rs | src/components/ui/loading.rs | rust | 148 | 5280 |
 | [Marker](marker.md) | /components/marker/source | crates/dioxus-shadcn-cli/templates/marker.rs | src/components/ui/marker.rs | rust | 107 | 2890 |
 | [Mask](mask.md) | /components/mask/source | crates/dioxus-shadcn-cli/templates/mask.rs | src/components/ui/mask.rs | rust | 165 | 5138 |
