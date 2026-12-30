@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M301).
-- Next: M301.1
+- Active plan: 1 of 2 tasks complete (M301).
+- Next: M301.2
 - Previous plan: 2 of 2 tasks complete (M300).
 - Previous plan: 2 of 2 tasks complete (M299).
 - Previous plan: 3 of 3 tasks complete (M298).
@@ -93,8 +93,9 @@
 Follow [RFC 0156](docs/rfcs/0156-badge-tags.md) from
 `9f74ed3a` and the [completion criteria](#completion-criteria).
 
-- TODO M301.1 Localize Badge variants and status labels.
+- DONE M301.1 Localize Badge variants and status labels.
   - Check both languages, size codes, text bounds and Badge-only installs.
+  - DONE (`4ed57a9d`). `npm run verify:example-installs -- --run badge_variants badge_status` and `--copy` passed under strict CSP. Chrome and WebKit each passed 192 layouts. See [CSS sizes](docs/rfcs/0156-badge-tags.md#static-labels).
 - TODO M301.2 Restore focus after removing and resetting tags and make Inbox interactive.
   - Check language changes, keyboard, Touch, contrast and both install modes.
 
