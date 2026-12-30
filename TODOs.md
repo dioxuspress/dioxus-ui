@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M331).
-- Next: No active tasks remain in M331. See the
-  [M332 candidate](docs/roadmap.md#next-candidate-for-m332).
+- Active plan: 0 of 1 task complete (M332).
+- Next: M332.1.
+- Previous plan: 1 of 1 task complete (M331).
 - Previous plan: 1 of 1 task complete (M330).
 - Previous plan: 1 of 1 task complete (M329).
 - Previous plan: 1 of 1 task complete (M328).
@@ -118,6 +118,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M332 Drawer close focus
+
+Follow [RFC 0187](docs/rfcs/0187-drawer-close-focus.md) from
+`c54df848` and the [completion criteria](#completion-criteria).
+
+- TODO M332.1 Keep Drawer Close in its layout and make the goal controls reachable.
+  - Verify both demos, direct Close, Touch, keyboard focus, motion, scoped CSS and both installs.
 
 ### M331 Sheet close focus
 

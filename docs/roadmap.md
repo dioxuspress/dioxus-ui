@@ -1835,6 +1835,10 @@ At 200% text it overlaps “Move goal” and Increase starts at x = 339 px,
 outside the screen. Check the default footer and the action list's
 custom Cancel button, keeping draft cancellation and focus return.
 
+[M332](../TODOs.md#m332-drawer-close-focus) follows
+[RFC 0187](rfcs/0187-drawer-close-focus.md) for the footer, direct
+Close and keyboard access to the goal controls and action list.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
