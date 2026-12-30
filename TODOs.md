@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M331).
-- Next: M331.1.
+- Active plan: 1 of 1 task complete (M331).
+- Next: No active tasks remain in M331. See the
+  [M332 candidate](docs/roadmap.md#next-candidate-for-m332).
 - Previous plan: 1 of 1 task complete (M330).
 - Previous plan: 1 of 1 task complete (M329).
 - Previous plan: 1 of 1 task complete (M328).
@@ -123,8 +124,9 @@
 Follow [RFC 0186](docs/rfcs/0186-sheet-close-focus.md) from
 `6f3e7a77` and the [completion criteria](#completion-criteria).
 
-- TODO M331.1 Keep Sheet Close clear of the title and the focused control in view.
+- DONE M331.1 Keep Sheet Close clear of the title and the focused control in view.
   - Verify four sides, the filter form, Touch, keyboard order, motion, scoped CSS and both installs.
+  - DONE (`c7a27fee`). Close now clears the heading and shows focus on every side. The filter switches and Apply button have separate targets. All 790 workspace tests, both installs, scoped CSS, hydration, motion, 62 runtime fixtures with and without strict CSP and the 117-route PR check passed. See [the keyboard and Touch results](docs/rfcs/0186-sheet-close-focus.md#browser-results).
 
 ### M330 Dialog close focus
 
