@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M329).
-- Next: No active tasks remain in M329. See the
-  [M330 candidate](docs/roadmap.md#next-candidate-for-m330).
+- Active plan: 0 of 1 task complete (M330).
+- Next: M330.1.
+- Previous plan: 1 of 1 task complete (M329).
 - Previous plan: 1 of 1 task complete (M328).
 - Previous plan: 1 of 1 task complete (M327).
 - Previous plan: 1 of 1 task complete (M326).
@@ -116,6 +116,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M330 Dialog close focus
+
+Follow [RFC 0185](docs/rfcs/0185-dialog-close-focus.md) from
+`7d3155e3` and the [completion criteria](#completion-criteria).
+
+- TODO M330.1 Keep Dialog Close visible and reachable without covering the header.
+  - Verify keyboard order, title and badge clearance, Touch, nested layers, scoped CSS and both installs.
 
 ### M329 Alert Dialog focus
 

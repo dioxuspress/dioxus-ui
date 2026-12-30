@@ -610,6 +610,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0182: Number Input focus](docs/rfcs/0182-number-input-focus.md)
 - [RFC 0183: Color Picker focus and selection](docs/rfcs/0183-color-picker-focus.md)
 - [RFC 0184: Alert Dialog focus and reachability](docs/rfcs/0184-alert-dialog-focus.md)
+- [RFC 0185: Dialog close focus and layout](docs/rfcs/0185-dialog-close-focus.md)
 
 ## Verification Shortcuts
 

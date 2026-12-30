@@ -1808,6 +1808,10 @@ Chinese Touch preview at 320 × 568 with double text the close
 target overlaps the end of the title by 30 px. Check focus, title clearance
 and short screens without changing form submission or Escape.
 
+[M330](../TODOs.md#m330-dialog-close-focus) follows
+[RFC 0185](rfcs/0185-dialog-close-focus.md) for Close, the share
+header and keyboard access on short screens.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

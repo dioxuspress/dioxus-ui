@@ -223,7 +223,8 @@ Read in this order:
 216. [RFC 0182: Number Input focus](rfcs/0182-number-input-focus.md)
 217. [RFC 0183: Color Picker focus and selection](rfcs/0183-color-picker-focus.md)
 218. [RFC 0184: Alert Dialog focus and reachability](rfcs/0184-alert-dialog-focus.md)
-219. [TODO Plan](../TODOs.md)
+219. [RFC 0185: Dialog close focus and layout](rfcs/0185-dialog-close-focus.md)
+220. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
