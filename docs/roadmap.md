@@ -1552,6 +1552,10 @@ the translation makes it peek out on the left as expected.
 The transform transition still lasts 200 ms. Check both inline
 directions, motion preferences and the English-only card labels.
 
+[M315](../TODOs.md#m315-stack-alignment) follows
+[RFC 0170](rfcs/0170-stack-alignment.md) for consistent offsets,
+motion preferences and a bilingual example using only `stack`.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

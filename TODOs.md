@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M314).
-- Next: No active tasks remain in M314. See the
-  [M315 candidate](docs/roadmap.md#next-candidate-for-m315).
+- Active plan: 0 of 2 tasks complete (M315).
+- Next: M315.1.
+- Previous plan: 2 of 2 tasks complete (M314).
 - Previous plan: 2 of 2 tasks complete (M313).
 - Previous plan: 2 of 2 tasks complete (M312).
 - Previous plan: 3 of 3 tasks complete (M311).
@@ -101,6 +101,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M315 Stack alignment
+
+Follow [RFC 0170](docs/rfcs/0170-stack-alignment.md) from
+`0fee0650` and the [completion criteria](#completion-criteria).
+
+- TODO M315.1 Keep background layers visible on the requested side.
+  - Check wide cards, nested directions, motion, overrides and CLI parity.
+- TODO M315.2 Show all four alignments with only the Stack feature.
+  - Verify bilingual guides, direction changes, layouts and both installs.
 
 ### M314 Hover Gallery selection
 

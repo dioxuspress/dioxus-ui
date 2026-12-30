@@ -595,6 +595,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0167: Message Scroller jump](docs/rfcs/0167-message-scroller-jump.md)
 - [RFC 0168: Link contrast and destinations](docs/rfcs/0168-link-contrast.md)
 - [RFC 0169: Hover Gallery selection](docs/rfcs/0169-hover-gallery-selection.md)
+- [RFC 0170: Stack alignment](docs/rfcs/0170-stack-alignment.md)
 
 ## Verification Shortcuts
 

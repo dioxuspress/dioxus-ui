@@ -208,7 +208,8 @@ Read in this order:
 201. [RFC 0167: Message Scroller jump](rfcs/0167-message-scroller-jump.md)
 202. [RFC 0168: Link contrast and destinations](rfcs/0168-link-contrast.md)
 203. [RFC 0169: Hover Gallery selection](rfcs/0169-hover-gallery-selection.md)
-204. [TODO Plan](../TODOs.md)
+204. [RFC 0170: Stack alignment](rfcs/0170-stack-alignment.md)
+205. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
