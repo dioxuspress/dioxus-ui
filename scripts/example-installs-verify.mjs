@@ -242,11 +242,12 @@ async function runApp(cwd, module, features, recipe) {
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
     } else if (module.startsWith("attachment_") || module.startsWith("hero_") ||
-        ["dock_phone", "indicator_counts", "marker_variants"].includes(module)) {
-      const { checkAttachmentGallery, checkAttachmentStates, checkHero, checkIndicator, checkMarker, checkPhoneDock } =
+        ["badge_status", "badge_variants", "dock_phone", "indicator_counts", "marker_variants"].includes(module)) {
+      const { checkAttachmentGallery, checkAttachmentStates, checkBadgeLabels, checkHero, checkIndicator, checkMarker, checkPhoneDock } =
         await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("attachment_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("display", "flex");
+      else if (module.startsWith("badge_")) await expect(root.locator("span").first()).toHaveCSS("font-weight", "600");
       else if (module === "dock_phone") await expect(root.locator("nav")).toHaveCSS("position", "relative");
       else if (module === "indicator_counts") await expect(root.getByRole("button").locator("..")).toHaveCSS("position", "relative");
       else if (module === "marker_variants") await expect(root.locator("[data-variant]").first()).toHaveCSS("display", "flex");
@@ -258,6 +259,7 @@ async function runApp(cwd, module, features, recipe) {
       });
       if (module === "attachment_gallery") await checkAttachmentGallery(root, "zh");
       else if (module === "attachment_states") await checkAttachmentStates(root, "zh");
+      else if (module.startsWith("badge_")) await checkBadgeLabels(root, module, "zh");
       else if (module === "dock_phone") await checkPhoneDock(root, "zh");
       else if (module === "indicator_counts") await checkIndicator(root, "zh");
       else if (module === "marker_variants") await checkMarker(root, "zh");

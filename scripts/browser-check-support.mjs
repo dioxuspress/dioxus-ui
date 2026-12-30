@@ -159,6 +159,19 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+export async function checkBadgeLabels(root, module, lang) {
+  const zh = lang === "zh";
+  const labels = module === "badge_status"
+    ? (zh ? ["已付款", "待处理", "新增"] : ["Paid", "Pending", "New"])
+    : [
+      ...(zh ? ["默认", "次要", "危险", "描边", "主色浅底", "成功浅底", "警告描边", "提示虚线"]
+        : ["Default", "Secondary", "Destructive", "Outline", "Soft primary", "Soft success", "Outline warning", "Dash info"]),
+      "XS", "SM", "MD", "LG",
+    ];
+  await expect(root.locator("span")).toHaveText(labels);
+  expect(await root.evaluate(previewTextOverflow), module).toEqual([]);
+}
+
 export async function checkIndicator(root, lang) {
   const zh = lang === "zh";
   const inbox = root.getByRole("button");

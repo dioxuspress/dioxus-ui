@@ -805,6 +805,12 @@ At 768, 896, 1024 and 1152 px check that the theme selector and
 language control fit in both languages.
 Include `--webkit-search` for the WebKit header check.
 
+On Badge, compare both languages in the variants and status
+previews. Keep the four size codes and check label bounds in both
+directions at normal and double text. Run
+`npm run verify:example-installs -- --run badge_variants badge_status`
+and repeat with `--copy`. Both examples need only Badge.
+
 On Marker, check both sentences, the decorative icons and both
 separator rules. Measure text in both directions at 320 and 1280 px
 with normal and double text. Run

@@ -43,3 +43,22 @@ Repeat the installs with `--copy`. Check narrow and wide layouts,
 both directions, normal and double text, Enter, Space and Touch.
 Compare the installs with published 0.11.0 and check contrast
 across all presets. No new features or browser scripts are needed.
+
+## Static labels
+
+The new `checkBadgeLabels` passed both English previews on the
+old build in Chrome and WebKit. Both Chinese checks failed.
+The examples now use `zh` and set `lang` on their root elements
+so the standalone apps also declare the language of the labels.
+
+At 320, 375, 480, 640, 767, 768, 1024 and 1366 px check both
+languages and directions with 100%, 150% and 200% text. Both
+engines passed 192 layouts across the two examples.
+
+Compare computed styles in 206 and 700 px columns with forced
+colors on and off and both text directions. Full, scoped and
+source copy CSS give matching results. For variants the CSS
+sizes are 19,320, 3,810 and 3,566 bytes at gzip level 9. For
+status they are 19,320, 3,795 and 3,551 bytes. Removing
+`badge.rs` from the scoped scan breaks both layouts. Neither
+source install includes Button.

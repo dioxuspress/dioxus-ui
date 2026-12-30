@@ -10,6 +10,7 @@ import {
   buttonLabelOverflow,
   checkAttachmentGallery,
   checkAttachmentStates,
+  checkBadgeLabels,
   checkButtonGroupEdges,
   checkChatComposer,
   checkEarlyDialogClose,
@@ -6359,6 +6360,25 @@ async function checkExampleLayout(page) {
   console.log("Dialog preview, copy modes, density, localization, links and narrow layouts passed");
 }
 
+async function checkBadgeLanguage(page) {
+  const article = await visit(page, "/components/badge?lang=en");
+  const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").click();
+    for (const width of [320, viewport.width]) {
+      await page.setViewportSize({ width, height: 560 });
+      for (const size of ["100%", "200%"]) {
+        await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+        for (const module of ["badge_variants", "badge_status"]) {
+          await checkBadgeLabels(preview(module), module, lang);
+        }
+      }
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkMarkerAndIndicator(page, slug) {
   const article = await visit(page, "/components/" + slug + "?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -6758,6 +6778,7 @@ async function run() {
       await checkDockLanguage(navigation);
       await checkHeroLanguage(navigation);
       await checkAttachmentLanguage(navigation);
+      await checkBadgeLanguage(navigation);
       await checkMarkerAndIndicator(navigation, "marker");
       await checkMarkerAndIndicator(navigation, "indicator");
       await checkPaginationLanguage(navigation);

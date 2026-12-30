@@ -207,8 +207,8 @@ examples! {
   avatar_basic => AvatarBasicDemo(zh), "avatar", "Image and fallback";
   avatar_sizes => AvatarSizesDemo(zh), "avatar", "Sizes and shapes";
   avatar_group => AvatarGroupDemo(zh), "avatar", "Avatar group and status";
-  badge_variants => BadgeVariantsDemo, "badge", "Variants";
-  badge_status => BadgeStatusDemo, "badge", "Status";
+  badge_variants => BadgeVariantsDemo(zh), "badge", "Variants";
+  badge_status => BadgeStatusDemo(zh), "badge", "Status";
   badge_composition => BadgeCompositionDemo, "badge", "Dots, counts, and removable", ["button"];
   stat_revenue => StatRevenueDemo(zh), "stat", "Revenue";
   stat_vertical => StatVerticalDemo(zh), "stat", "Vertical KPI stack";
