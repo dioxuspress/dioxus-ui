@@ -1237,6 +1237,10 @@ body. Check the next and previous tags and Reset tags after
 removal. The status labels also stay in English on the Chinese
 page. Start with the example's own buttons and state.
 
+[M301](../TODOs.md#m301-badge-labels-and-removable-tags) follows
+[RFC 0156](rfcs/0156-badge-tags.md) for bilingual labels, usable
+tag buttons and focus after removal and reset.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

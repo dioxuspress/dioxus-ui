@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M300).
-- Next: No active tasks remain in M300. See the
-  [M301 candidate](docs/roadmap.md#next-candidate-for-m301).
+- Active plan: 0 of 2 tasks complete (M301).
+- Next: M301.1
+- Previous plan: 2 of 2 tasks complete (M300).
 - Previous plan: 2 of 2 tasks complete (M299).
 - Previous plan: 3 of 3 tasks complete (M298).
 - Previous plan: 2 of 2 tasks complete (M297).
@@ -87,6 +87,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M301 Badge labels and removable tags
+
+Follow [RFC 0156](docs/rfcs/0156-badge-tags.md) from
+`9f74ed3a` and the [completion criteria](#completion-criteria).
+
+- TODO M301.1 Localize Badge variants and status labels.
+  - Check both languages, size codes, text bounds and Badge-only installs.
+- TODO M301.2 Restore focus after removing and resetting tags and make Inbox interactive.
+  - Check language changes, keyboard, Touch, contrast and both install modes.
 
 ### M300 Marker and Indicator reflow
 

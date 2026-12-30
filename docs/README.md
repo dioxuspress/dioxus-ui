@@ -194,7 +194,8 @@ Read in this order:
 187. [RFC 0153: Attachment preview reflow and focus](rfcs/0153-attachment-preview-reflow.md)
 188. [RFC 0154: Chat attachment focus](rfcs/0154-chat-attachment-focus.md)
 189. [RFC 0155: Marker and Indicator reflow](rfcs/0155-marker-indicator-reflow.md)
-176. [TODO Plan](../TODOs.md)
+190. [RFC 0156: Badge labels and removable tags](rfcs/0156-badge-tags.md)
+191. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

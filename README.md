@@ -581,6 +581,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0153: Attachment preview reflow and focus](docs/rfcs/0153-attachment-preview-reflow.md)
 - [RFC 0154: Chat attachment focus](docs/rfcs/0154-chat-attachment-focus.md)
 - [RFC 0155: Marker and Indicator reflow](docs/rfcs/0155-marker-indicator-reflow.md)
+- [RFC 0156: Badge labels and removable tags](docs/rfcs/0156-badge-tags.md)
 
 ## Verification Shortcuts
 
