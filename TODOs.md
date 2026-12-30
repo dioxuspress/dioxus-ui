@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M316).
-- Next: No active tasks remain in M316. See the
-  [M317 candidate](docs/roadmap.md#next-candidate-for-m317).
+- Active plan: 0 of 2 tasks complete (M317).
+- Next: M317.1.
+- Previous plan: 2 of 2 tasks complete (M316).
 - Previous plan: 2 of 2 tasks complete (M315).
 - Previous plan: 2 of 2 tasks complete (M314).
 - Previous plan: 2 of 2 tasks complete (M313).
@@ -103,6 +103,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M317 Aspect Ratio example
+
+Follow [RFC 0172](docs/rfcs/0172-aspect-ratio-example.md) from
+`24af37aa` and the [completion criteria](#completion-criteria).
+
+- TODO M317.1 Show image fitting with only Aspect Ratio.
+  - Check fallback ratios and compile both guides with both install modes.
+- TODO M317.2 Compare two crops of one image in English and Chinese.
+  - Check narrow containers, captions, crop geometry, themes and installs.
 
 ### M316 Direction example
 

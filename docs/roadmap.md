@@ -1597,6 +1597,10 @@ visible, captions reflow and the copied example needs only
 `aspect-ratio`. Confirm invalid inputs fall back to 16:9 before
 considering a change to the component.
 
+[M317](../TODOs.md#m317-aspect-ratio-example) follows
+[RFC 0172](rfcs/0172-aspect-ratio-example.md) for the image guides
+and a responsive comparison of two crops.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
