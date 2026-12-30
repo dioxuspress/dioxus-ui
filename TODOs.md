@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M314).
-- Next: M314.2.
+- Active plan: 2 of 2 tasks complete (M314).
+- Next: No active tasks remain in M314. See the
+  [M315 candidate](docs/roadmap.md#next-candidate-for-m315).
 - Previous plan: 2 of 2 tasks complete (M313).
 - Previous plan: 2 of 2 tasks complete (M312).
 - Previous plan: 3 of 3 tasks complete (M311).
@@ -109,8 +110,9 @@ Follow [RFC 0169](docs/rfcs/0169-hover-gallery-selection.md) from
 - DONE M314.1 Preserve selection across pointer previews.
   - Check focus, accessible frames, motion, edge cases and CLI parity.
   - DONE (`5755c2ec`). Chrome and WebKit restored the selected frame on exit. `cargo test --workspace --all-features` passed 771 tests. CLI parity, generated fixtures, `npm run verify`, 62 strict CSP fixtures and hydration passed. See [shared behavior](docs/rfcs/0169-hover-gallery-selection.md#shared-behavior).
-- TODO M314.2 Show the same product from three angles in both languages.
+- DONE M314.2 Show the same product from three angles in both languages.
   - Verify language changes, keyboard and touch, layouts and both installs.
+  - DONE (`1dceac95`). Chrome and WebKit each passed 48 layouts, 144 taps and 99 previews. Pages passed 117 routes and Hover Gallery passed 33 presets in both languages. Both install modes passed on the workspace and 0.11.0 with the [published limitations](docs/rfcs/0169-hover-gallery-selection.md#installs-and-size).
 
 ### M313 Link contrast and destinations
 
