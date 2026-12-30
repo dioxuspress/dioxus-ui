@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M322).
-- Next: No active tasks remain in M322. See the
-  [M323 candidate](docs/roadmap.md#next-candidate-for-m323).
+- Active plan: 0 of 1 task complete (M323).
+- Next: M323.1.
+- Previous plan: 1 of 1 task complete (M322).
 - Previous plan: 1 of 1 task complete (M321).
 - Previous plan: 1 of 1 task complete (M320).
 - Previous plan: 2 of 2 tasks complete (M319).
@@ -109,6 +109,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M323 Select and Combobox in forced colors
+
+Follow [RFC 0178](docs/rfcs/0178-select-combobox-forced-colors.md) from
+`b9f07181` and the [completion criteria](#completion-criteria).
+
+- TODO M323.1 Distinguish focus, highlighted options and selected values in Select and Combobox.
+  - Verify input focus, single and multiple selection, search, groups, both languages and both install modes.
 
 ### M322 Native fields in forced colors
 

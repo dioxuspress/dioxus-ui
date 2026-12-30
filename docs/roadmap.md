@@ -1708,6 +1708,10 @@ with no visible distinction. The grouped Combobox loses the check
 on Gemini 2.5 Pro. Check focus, selection and the active option
 separately in both install modes.
 
+[M323](../TODOs.md#m323-select-and-combobox-in-forced-colors) follows
+[RFC 0178](rfcs/0178-select-combobox-forced-colors.md) for both
+listboxes and the default search field.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
