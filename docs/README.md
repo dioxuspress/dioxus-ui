@@ -196,7 +196,8 @@ Read in this order:
 189. [RFC 0155: Marker and Indicator reflow](rfcs/0155-marker-indicator-reflow.md)
 190. [RFC 0156: Badge labels and removable tags](rfcs/0156-badge-tags.md)
 191. [RFC 0157: File selection and drop feedback](rfcs/0157-file-input-examples.md)
-192. [TODO Plan](../TODOs.md)
+192. [RFC 0158: Alert examples and keyboard focus](rfcs/0158-alert-examples.md)
+193. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

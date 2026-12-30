@@ -1283,6 +1283,10 @@ leave focus on the page body. All three previews still use
 English after a switch to Chinese. Check the titles in both
 engines and preserve the retry count while changing languages.
 
+[M303](../TODOs.md#m303-alert-examples-and-keyboard-focus) follows
+[RFC 0158](rfcs/0158-alert-examples.md). Check wrapped titles and
+both install modes before testing keyboard actions inside a form.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

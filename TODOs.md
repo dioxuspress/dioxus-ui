@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M302).
-- Next: No active tasks remain in M302. See the
-  [M303 candidate](docs/roadmap.md#next-candidate-for-m303).
+- Active plan: 0 of 2 tasks complete (M303).
+- Next: M303.1
+- Previous plan: 2 of 2 tasks complete (M302).
 - Previous plan: 2 of 2 tasks complete (M301).
 - Previous plan: 2 of 2 tasks complete (M300).
 - Previous plan: 2 of 2 tasks complete (M299).
@@ -89,6 +89,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M303 Alert examples and keyboard focus
+
+Follow [RFC 0158](docs/rfcs/0158-alert-examples.md) from
+`96820437` and the [completion criteria](#completion-criteria).
+
+- TODO M303.1 Localize Alert variants and status messages and fit wrapped titles.
+  - Check both directions, double text and Alert-only installs in both modes.
+- TODO M303.2 Keep Alert actions safe inside forms and preserve keyboard focus.
+  - Verify both languages, retry counts, dismissal, restoration and installed examples.
 
 ### M302 File selection and drop feedback
 
