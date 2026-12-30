@@ -49,3 +49,27 @@ browsers. Compare narrow and wide layouts in both directions
 and styles from full, scoped and copied sources. Run workspace
 tests, CLI parity, generated fixtures, `npm run verify` and
 the optimized Pages checks under strict CSP.
+
+## Shared behavior
+
+Run `cargo test -p dioxus-shadcn --no-default-features --features hover-gallery --lib hover_gallery`.
+The empty and single-image cases passed on the baseline. Two tests
+failed on the missing frame names and hidden states. All three
+passed with the fix. The isolated feature also built for Wasm.
+Cargo warned that the existing primitives dependency was unused
+in this configuration.
+
+The position in the list identifies each frame. The active index
+is clamped to the available range. The inactive images use
+`aria-hidden="true"` for both the opacity rule and accessibility.
+The selected indicator is twice as tall as the others. It changes
+immediately, including when motion is on.
+
+In the original example with the updated component, Chrome 159
+and WebKit 26.5 returned to the first frame after a hover, the
+second after a Tab selection and the third after a click. Each
+step exposed one image and one pressed button. The two-tone
+focus outline remained visible inside the clipped image. Chrome
+kept its outline and distinct indicator heights in forced colors.
+Both engines disabled opacity transitions for reduced motion
+and for a parent with `data-dxui-motion="off"`.

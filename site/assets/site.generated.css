@@ -878,6 +878,12 @@
   .h-\[1em\] {
     height: 1em;
   }
+  .h-\[3px\] {
+    height: 3px;
+  }
+  .h-\[6px\] {
+    height: 6px;
+  }
   .h-\[44rem\] {
     height: 44rem;
   }
@@ -2409,22 +2415,10 @@
   .bg-background {
     background-color: var(--background);
   }
-  .bg-background\/40 {
-    background-color: var(--background);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--background) 40%, transparent);
-    }
-  }
   .bg-background\/60 {
     background-color: var(--background);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--background) 60%, transparent);
-    }
-  }
-  .bg-background\/90 {
-    background-color: var(--background);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--background) 90%, transparent);
     }
   }
   .bg-black\/50 {
@@ -2471,6 +2465,12 @@
   }
   .bg-foreground {
     background-color: var(--foreground);
+  }
+  .bg-foreground\/60 {
+    background-color: var(--foreground);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--foreground) 60%, transparent);
+    }
   }
   .bg-foreground\/85 {
     background-color: var(--foreground);
@@ -3511,12 +3511,22 @@
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .ring-1 {
+    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .ring-2 {
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring-background {
     --tw-ring-color: var(--background);
+  }
+  .ring-background\/60 {
+    --tw-ring-color: var(--background);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--background) 60%, transparent);
+    }
   }
   .ring-destructive {
     --tw-ring-color: var(--destructive);
@@ -4465,6 +4475,10 @@
     --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .focus-visible\:inset-ring-4:focus-visible {
+    --tw-inset-ring-shadow: inset 0 0 0 4px var(--tw-inset-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .focus-visible\:ring-\[color\:var\(--dxui-focus\,transparent\)\]:focus-visible {
     --tw-ring-color: var(--dxui-focus,transparent);
   }
@@ -4492,6 +4506,9 @@
   .focus-visible\:ring-sidebar-ring:focus-visible {
     --tw-ring-color: var(--sidebar-ring);
   }
+  .focus-visible\:inset-ring-foreground:focus-visible {
+    --tw-inset-ring-color: var(--foreground);
+  }
   .focus-visible\:ring-offset-2:focus-visible {
     --tw-ring-offset-width: 2px;
     --tw-ring-offset-shadow: var(--tw-ring-inset,) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
@@ -4518,6 +4535,9 @@
   .focus-visible\:-outline-offset-2:focus-visible {
     outline-offset: calc(2px * -1);
   }
+  .focus-visible\:-outline-offset-3:focus-visible {
+    outline-offset: calc(3px * -1);
+  }
   .focus-visible\:-outline-offset-4:focus-visible {
     outline-offset: calc(4px * -1);
   }
@@ -4526,6 +4546,9 @@
   }
   .focus-visible\:outline-offset-4:focus-visible {
     outline-offset: 4px;
+  }
+  .focus-visible\:outline-background:focus-visible {
+    outline-color: var(--background);
   }
   .focus-visible\:outline-foreground:focus-visible {
     outline-color: var(--foreground);
@@ -4620,6 +4643,9 @@
   .aria-expanded\:after\:rotate-225[aria-expanded="true"]::after {
     content: var(--tw-content);
     rotate: 225deg;
+  }
+  .aria-hidden\:opacity-0[aria-hidden="true"] {
+    opacity: 0%;
   }
   .aria-pressed\:bg-accent[aria-pressed="true"] {
     background-color: var(--accent);
@@ -6136,6 +6162,9 @@
     }
     .forced-colors\:focus-visible\:\[outline\:2px_solid_Highlight\]:focus-visible {
       outline: 2px solid Highlight;
+    }
+    .forced-colors\:focus-visible\:outline-\[Highlight\]:focus-visible {
+      outline-color: Highlight;
     }
     .forced-colors\:aria-pressed\:underline[aria-pressed="true"] {
       text-decoration-line: underline;
