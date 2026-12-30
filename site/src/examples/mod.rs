@@ -275,7 +275,7 @@ examples! {
   marker_variants => MarkerVariantsDemo(zh), "marker", "Variants";
   message_thread => MessageThreadDemo(zh), "message", "Thread", ["bubble"];
   message_scroller_chat => MessageScrollerChatDemo, "message-scroller", "Follow new messages", ["button"];
-  filter_pills => FilterPillsDemo, "filter", "Filter pills";
+  filter_pills => FilterPillsDemo(zh), "filter", "Filter pills";
   link_variants => LinkVariantsDemo, "link", "Link variants";
   loading_variants => LoadingVariantsDemo(zh), "loading", "Loading variants";
   join_items => JoinItemsDemo(zh), "join", "Joined controls", ["button", "input"];

@@ -69,3 +69,65 @@ one CLI test failed to start `dxui`. The fixture script, the isolated
 test and the full workspace passed in sequence. Registry and template
 parity passed. Three server requests produced the same 136 IDs.
 After hydration the Filter accepted Left and Space to select and clear.
+
+## Example verification
+
+The first double-text check failed on the old page in both directions.
+The new example fits, but a second check in forced colors showed four
+identical white options with black borders and text. Moving focus to
+Clear left the result text as the only visible selection cue. Keep the
+focus outline and underline the checked label in forced colors, both
+in the shared style and in the example for 0.11.0.
+
+The new check failed when SSR was checked but had no underline.
+With the revised classes, Clear had a solid outline, SSR had an
+underline and WASM had neither. The 62 strict CSP interaction
+fixtures passed. The count now comes from the rendered targets.
+The previous fixed total missed two fixtures before adding Filter.
+
+The demo retains the selected ID on a language switch and announces
+its display label. Both guides compiled for Wasm with local and
+published packages in crate and source modes. Local installs passed
+`npm run verify:example-installs -- --run filter_pills` and the
+`--copy` variant, including EN/ZH clipboard and strict CSP checks.
+The page passed contrast and axe checks in all 33 presets in English
+and Chinese. Native WebViews and screen readers were not tested.
+
+Chrome 159 and WebKit 26.5 each passed 96 layouts at 320, 375,
+480, 640, 767, 768, 1024 and 1366 px, in both languages and
+directions at 100%, 150% and 200% text. All targets were at
+least 44 px in each dimension. Each engine completed 192 taps
+and 216 keyboard checks. At 320, 375 and 1366 px the center of
+the focused button stayed visible.
+
+The optimized build passed `npm run verify:site-pages` and
+`npm run verify:site -- --artifact <pages> --navigation --webkit-search`.
+All 117 routes fit in both languages at 320 and 375 px. The isolated
+example compiled for native and Wasm targets in both installation
+modes. The copied source passed `dxui doctor`.
+
+Copying both languages in both modes yielded four standalone apps
+with published 0.11.0 packages. Chromium 149 and WebKit 26.5 passed
+the localized names, Space, click, status and reflow checks under
+strict CSP. Chromium also displayed the forced colors underline.
+On all four apps Right left Rust selected and Clear left focus on
+the body. The new keyboard behavior requires the updated crate or
+the updated CLI templates.
+
+## Size and styling
+
+Full, scoped and copied CSS gave identical computed styles and
+dimensions at 206 and 700 px in LTR and RTL, with forced colors
+on and off. Removing `filter.rs` from the scoped scan changed the
+group from flex to block. Only the `filter` feature was enabled.
+
+| CSS scan | Bytes at gzip level 9 |
+| --- | ---: |
+| Full crate | 19,484 |
+| Scoped crate | 4,352 |
+| Copied source | 4,103 |
+
+The optimized site's JS, Wasm and CSS together grew from 1,794,431
+to 1,796,328 bytes at gzip level 9. CSS grew from 45,816 to 45,860
+bytes. The build succeeded despite the dx 0.7.12 warning about
+Dioxus 0.7.10.

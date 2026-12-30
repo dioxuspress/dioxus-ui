@@ -20,6 +20,7 @@ import {
   checkDropzone,
   checkEarlyDialogClose,
   checkFabExample,
+  checkFilterExample,
   checkHero,
   checkIndicator,
   checkMarker,
@@ -6471,6 +6472,22 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkFilterLanguage(page) {
+  const article = await visit(page, "/components/filter?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await page.setViewportSize({ width: 320, height: 560 });
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").press("Enter");
+    await expect(root.getByRole("status")).toHaveText(lang === "zh" ? "已选 SSR" : "Selected Rust");
+    for (const size of ["100%", "200%"]) {
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      await checkFilterExample(root, lang);
+    }
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  await page.setViewportSize(viewport);
+}
+
 async function checkFabLanguage(page) {
   const article = await visit(page, "/components/fab?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -6983,6 +7000,7 @@ async function run() {
       await checkAttachmentLanguage(navigation);
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
+      await checkFilterLanguage(navigation);
       await checkSliderExamples(navigation);
       await checkStatusExamples(navigation);
       await checkToastExamples(navigation);

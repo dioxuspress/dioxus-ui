@@ -53,7 +53,7 @@ Source preview routes: 102
 | [Fab](fab.md) | /components/fab/source | crates/dioxus-shadcn-cli/templates/fab.rs | src/components/ui/fab.rs | rust | 157 | 6621 |
 | [Field](field.md) | /components/field/source | crates/dioxus-shadcn-cli/templates/field.rs | src/components/ui/field.rs | rust | 124 | 3255 |
 | [File Input](file-input.md) | /components/file-input/source | crates/dioxus-shadcn-cli/templates/file_input.rs | src/components/ui/file_input.rs | rust | 104 | 4281 |
-| [Filter](filter.md) | /components/filter/source | crates/dioxus-shadcn-cli/templates/filter.rs | src/components/ui/filter.rs | rust | 118 | 4777 |
+| [Filter](filter.md) | /components/filter/source | crates/dioxus-shadcn-cli/templates/filter.rs | src/components/ui/filter.rs | rust | 118 | 4801 |
 | [Footer](footer.md) | /components/footer/source | crates/dioxus-shadcn-cli/templates/footer.rs | src/components/ui/footer.rs | rust | 86 | 2501 |
 | [Hero](hero.md) | /components/hero/source | crates/dioxus-shadcn-cli/templates/hero.rs | src/components/ui/hero.rs | rust | 65 | 1983 |
 | [Hover 3d](hover-3d.md) | /components/hover-3d/source | crates/dioxus-shadcn-cli/templates/hover_3d.rs | src/components/ui/hover_3d.rs | rust | 147 | 4950 |

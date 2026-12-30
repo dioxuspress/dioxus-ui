@@ -1706,6 +1706,11 @@ async function runBrowserAssertions() {
     const clearTopic = topicGroup("Topic").getByRole("button");
     await clearTopic.press("Tab");
     await expect(topicRadio("WASM")).toBeFocused();
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(topicRadio("WASM")).toHaveCSS("text-decoration-line", "underline");
+    await expect(topicRadio("Rust")).toHaveCSS("text-decoration-line", "none");
+    await expect(topicRadio("WASM")).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: null });
     await page.keyboard.press("Tab");
     await expect(topicGroup("Pinned").getByRole("button")).toBeFocused();
     await topicRadio("WASM").press("ArrowRight");

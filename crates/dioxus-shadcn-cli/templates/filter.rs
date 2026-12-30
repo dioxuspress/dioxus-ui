@@ -26,7 +26,7 @@ const FILTER_BUTTON_CLASS: &str = "inline-flex min-h-8 max-w-full cursor-pointer
 const FILTER_ITEM_UNSELECTED_CLASS: &str =
   "border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground";
 const FILTER_ITEM_SELECTED_CLASS: &str =
-  "border-primary bg-primary text-primary-foreground shadow-xs";
+  "border-primary bg-primary text-primary-foreground shadow-xs forced-colors:underline";
 const FILTER_RESET_BASE_CLASS: &str = "min-w-8 border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground";
 
 /// Classes for the `Filter` container.

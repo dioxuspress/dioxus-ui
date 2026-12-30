@@ -4280,6 +4280,9 @@
     .forced-colors\:\[background-color\:Highlight\] {
       background-color: Highlight;
     }
+    .forced-colors\:underline {
+      text-decoration-line: underline;
+    }
     .forced-colors\:outline {
       outline-style: var(--tw-outline-style);
       outline-width: 1px;

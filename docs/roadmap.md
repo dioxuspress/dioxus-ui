@@ -1402,6 +1402,22 @@ installation modes.
 [RFC 0163](rfcs/0163-filter-keyboard-and-reset.md). Verify the shared
 keyboard behavior first, then check both languages and delivery paths.
 
+### M308 results
+
+Filter now shares RadioGroup navigation and returns focus to an
+option after a keyboard reset. The [example](rfcs/0163-filter-keyboard-and-reset.md#example-verification)
+keeps the topic when switching languages. Of 182 live examples, 173
+now have bilingual entry points.
+
+### Next candidate for M309
+
+At 320 by 560 px on the Resizable page, double the text size and
+press Home on the separator. Chrome 159 and WebKit 26.5 both clip
+Files inside the 20% panel. End clips Editor. Switching to Chinese
+keeps the English panel labels and separator name. Check the labels
+at both limits, the drag target and visible keyboard focus in both
+installation modes. Keep the existing RTL key decision separate.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

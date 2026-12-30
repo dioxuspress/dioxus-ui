@@ -819,6 +819,15 @@ repeat with `--copy`. For the shared component, also test an
 editor taking focus and a controlled dial staying open with
 `npm run verify:runtime-interactions -- --csp`.
 
+On Filter, clear the selection with Enter and press Space to
+select the first topic. Use the arrows to reach SSR, switch
+languages and check the result. At 320 px with double text, check
+both directions and all five targets. In forced colors, keep
+the selection underline when focus moves to Clear. Run
+`npm run verify:example-installs -- --run filter_pills` and repeat
+with `--copy`. The runtime check also covers a controlled refusal,
+a focus transfer and reordered options.
+
 On Slider, select Touch and double the text size at 320 px.
 Check both orientations, the disabled value and the price limits.
 Drag the lower thumb away from the upper one and switch languages.

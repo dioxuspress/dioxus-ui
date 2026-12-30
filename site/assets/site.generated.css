@@ -6027,6 +6027,9 @@
     .forced-colors\:\[background-color\:Highlight\] {
       background-color: Highlight;
     }
+    .forced-colors\:underline {
+      text-decoration-line: underline;
+    }
     .forced-colors\:outline {
       outline-style: var(--tw-outline-style);
       outline-width: 1px;
@@ -6112,8 +6115,14 @@
   .\[\&_button\]\:min-h-\[max\(2\.5rem\,48px\)\] button {
     min-height: max(2.5rem, 48px);
   }
+  .\[\&_button\]\:min-h-\[max\(2rem\,44px\)\] button {
+    min-height: max(2rem, 44px);
+  }
   .\[\&_button\]\:min-w-\[48px\] button {
     min-width: 48px;
+  }
+  .\[\&_button\]\:min-w-\[max\(2rem\,44px\)\] button {
+    min-width: max(2rem, 44px);
   }
   .\[\&_button\]\:shrink-0 button {
     flex-shrink: 0;
@@ -6138,6 +6147,9 @@
   @media (forced-colors: active) {
     .forced-colors\:\[\&_button\:focus-visible\]\:\[outline\:2px_solid_ButtonText\] button:focus-visible {
       outline: 2px solid ButtonText;
+    }
+    .forced-colors\:\[\&_button\[aria-checked\=true\]\]\:underline button[aria-checked=true] {
+      text-decoration-line: underline;
     }
   }
   .\[\&_code\]\:font-mono code {

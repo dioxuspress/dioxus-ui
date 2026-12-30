@@ -357,6 +357,51 @@ async function checkExampleMotion(root, names) {
   }
 }
 
+export async function checkFilterExample(root, lang) {
+  const zh = lang === "zh";
+  const group = root.getByRole("radiogroup");
+  const clear = group.getByRole("button");
+  const radio = (name) => group.getByRole("radio", { name, exact: true });
+  const status = root.getByRole("status");
+  const selected = async (name) => {
+    await expect(group.getByRole("radio", { checked: true })).toHaveText(name);
+    await expect(radio(name)).toBeFocused();
+    await expect(status).toHaveText(zh ? `已选 ${name}` : `Selected ${name}`);
+  };
+  expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
+  await expect(root.locator(":scope > [lang]")).toHaveAttribute("lang", lang);
+  await expect(group).toHaveAccessibleName(zh ? "按主题筛选" : "Filter by topic");
+  await expect(clear).toHaveAccessibleName(zh ? "清空筛选" : "Clear filter");
+  const shortTargets = await group.locator("button").evaluateAll((buttons) => buttons
+    .filter((b) => b.offsetWidth < 44 || b.offsetHeight < 44).map((b) => b.textContent));
+  expect(shortTargets).toEqual([]);
+  await clear.press("Enter");
+  await expect(clear).toHaveCount(0);
+  await expect(radio("Rust")).toBeFocused();
+  await expect(group.getByRole("radio", { checked: true })).toHaveCount(0);
+  await expect(status).toHaveText(zh ? "全部主题" : "All topics");
+  expect(await root.evaluate(previewTextOverflow)).toEqual([]);
+  await root.page().keyboard.press("Space");
+  await selected("Rust");
+  for (const [key, name] of [["End", "Tailwind"], ["ArrowDown", "Rust"], ["ArrowRight", "WASM"], ["ArrowDown", "SSR"]]) {
+    await root.page().keyboard.press(key);
+    await selected(name);
+  }
+  const page = root.page();
+  if (page.context().browser()?.browserType().name() === "chromium") {
+    try {
+      await page.emulateMedia({ forcedColors: "active" });
+      await clear.focus();
+      await expect(clear).toHaveCSS("outline-style", "solid");
+      await expect(radio("SSR")).toHaveCSS("text-decoration-line", "underline");
+      await expect(radio("WASM")).toHaveCSS("text-decoration-line", "none");
+    } finally {
+      await page.emulateMedia({ forcedColors: null });
+    }
+  }
+}
+
 export async function checkFabExample(root, lang) {
   const zh = lang === "zh";
   const trigger = root.getByRole("button", { name: zh ? "新建" : "Create", exact: true });

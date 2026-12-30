@@ -27,6 +27,8 @@ let mut selected = use_signal(|| "rust".to_string());
 
 rsx! {
   Filter {
+    label: Some("Filter by topic".to_string()),
+    reset_aria_label: "Clear filter",
     options: vec![
       FilterOption::new("rust", "Rust"),
       FilterOption::new("wasm", "WASM"),
