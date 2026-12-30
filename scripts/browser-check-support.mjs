@@ -292,24 +292,39 @@ export async function checkStatusExample(root, module, lang) {
       : ["All systems operational", "Degraded performance", "Major outage", "Scheduled maintenance", "Not monitored"]);
     await expect(root.locator('li [aria-hidden="true"]')).toHaveCount(5);
     await expect(root.getByRole("img")).toHaveCount(0);
-  } else {
+  } else if (module === "status_sizes") {
     const dotLabels = zh ? ["API 正常", "任务积压", "副本同步中"] : ["API healthy", "Queue backlog", "Syncing replica"];
-    const dots = root.getByRole("img");
-    await expect(dots).toHaveCount(3);
-    for (const [i, label] of dotLabels.entries()) {
-      await expect(dots.nth(i)).toHaveAccessibleName(label);
-      const caption = root.getByText(label, { exact: true });
-      await expect(caption).toBeVisible();
-      await expect(caption).toHaveAttribute("aria-hidden", "true");
-    }
+    await checkCaptions(root.getByRole("img"), dotLabels);
     const sizes = root.locator('span[aria-hidden="true"]:empty');
     await expect(sizes.locator("..")).toHaveText(zh ? ["小号", "中号", "大号"] : ["Small", "Medium", "Large"]);
     expect(await sizes.evaluateAll((nodes) => nodes.map((node) =>
       node.offsetWidth / parseFloat(getComputedStyle(document.documentElement).fontSize)))).toEqual([0.375, 0.5, 0.75]);
     await checkExampleMotion(root, ["pulse"]);
+  } else if (module === "spinner_sizes") {
+    const spinners = root.getByRole("status");
+    await checkCaptions(spinners, zh ? ["加载中", "保存中", "上传中"] : ["Loading", "Saving", "Uploading"]);
+    expect(await spinners.evaluateAll((nodes) => nodes.map((node) =>
+      node.offsetWidth / parseFloat(getComputedStyle(document.documentElement).fontSize)))).toEqual([1, 1.25, 1.5]);
+    await checkExampleMotion(root, ["spin", "spin", "spin"]);
+  } else {
+    const variants = ["Spinner", "Dots", "Ring", "Ball", "Bars", "Infinity"];
+    const loaders = root.getByRole("status");
+    await checkCaptions(loaders, zh ? ["旋转", "圆点", "圆环", "弹球", "竖条", "无限"] : variants, zh ? "正在加载，" : "Loading, ");
+    expect(await loaders.evaluateAll((nodes) => nodes.map((node) => node.dataset.variant))).toEqual(variants.map((v) => v.toLowerCase()));
+    await checkExampleMotion(root, ["bounce", "bounce", "bounce", "bounce", "pulse", "pulse", "pulse", "pulse", "spin", "spin"]);
   }
   await expect(root.locator(":scope > [lang]")).toHaveAttribute("lang", lang);
   expect(await root.evaluate(previewTextOverflow), module).toEqual([]);
+
+  async function checkCaptions(indicators, labels, prefix = "") {
+    await expect(indicators).toHaveCount(labels.length);
+    for (const [i, label] of labels.entries()) {
+      await expect(indicators.nth(i)).toHaveAccessibleName(prefix + label);
+      const caption = root.getByText(label, { exact: true });
+      await expect(caption).toBeVisible();
+      await expect(caption).toHaveAttribute("aria-hidden", "true");
+    }
+  }
 }
 
 async function checkExampleMotion(root, names) {
@@ -324,12 +339,16 @@ async function checkExampleMotion(root, names) {
   try {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect.poll(animations).toEqual(names);
+    const labels = () => Promise.all([root.innerText(), root.ariaSnapshot()]);
+    const moving = await labels();
     await setMotion("off");
     await expect.poll(animations).toEqual([]);
+    expect(await labels()).toEqual(moving);
     await setMotion(previous);
     await expect.poll(animations).toEqual(names);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(animations).toEqual([]);
+    expect(await labels()).toEqual(moving);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect.poll(animations).toEqual(names);
   } finally {

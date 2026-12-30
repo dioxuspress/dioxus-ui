@@ -6451,13 +6451,19 @@ async function checkAlertExamples(page) {
 }
 
 async function checkStatusExamples(page) {
-  const article = await visit(page, "/components/status?lang=en");
   await page.setViewportSize({ width: 320, height: 560 });
-  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-  for (const lang of ["en", "zh"]) {
-    if (lang === "zh") await page.locator("[data-site-lang-toggle]").press("Enter");
-    for (const module of ["status_presence", "status_sizes"]) {
-      await checkStatusExample(article.locator(`[data-example-module="${module}"] [data-site-example-preview]`), module, lang);
+  for (const [slug, modules] of [
+    ["status", ["status_presence", "status_sizes"]],
+    ["spinner", ["spinner_sizes"]],
+    ["loading", ["loading_variants"]],
+  ]) {
+    const article = await visit(page, "/components/" + slug + "?lang=en");
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    for (const lang of ["en", "zh"]) {
+      if (lang === "zh") await page.locator("[data-site-lang-toggle]").press("Enter");
+      for (const module of modules) {
+        await checkStatusExample(article.locator(`[data-example-module="${module}"] [data-site-example-preview]`), module, lang);
+      }
     }
   }
   await page.evaluate(() => { document.documentElement.style.fontSize = ""; });

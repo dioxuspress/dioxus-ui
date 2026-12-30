@@ -448,6 +448,9 @@
   .order-last {
     order: 9999;
   }
+  .col-span-3 {
+    grid-column: span 3 / span 3;
+  }
   .col-span-full {
     grid-column: 1 / -1;
   }
@@ -4540,6 +4543,9 @@
   :where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:\[--animate-pulse\:none\] {
     --animate-pulse: none;
   }
+  :is(:where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:\*\*\:animate-none *) {
+    animation: none;
+  }
   .has-\[input\:disabled\]\:cursor-not-allowed:has(:is(input:disabled)) {
     cursor: not-allowed;
   }
@@ -4838,6 +4844,9 @@
     }
     .motion-reduce\:\[--animate-pulse\:none\] {
       --animate-pulse: none;
+    }
+    :is(.motion-reduce\:\*\*\:animate-none *) {
+      animation: none;
     }
   }
   @media (width < 40rem) {
@@ -5821,6 +5830,14 @@
   @container (width >= 15rem) {
     .\@\[15rem\]\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @container (width >= 16rem) {
+    .\@min-\[16rem\]\:col-span-1 {
+      grid-column: span 1 / span 1;
+    }
+    .\@min-\[16rem\]\:flex-col {
+      flex-direction: column;
     }
   }
   @container (width >= 18rem) {

@@ -1359,6 +1359,23 @@ Verify both install modes and keep the motion preferences intact.
 published 0.11.0 installs separately since their loading indicators
 predate the shared motion rules.
 
+### M306 results
+
+The four examples now have captions in both languages. In the site
+and copied code, motion can stop without losing the visible text or
+accessible names. See the [CSS comparison](rfcs/0161-status-and-loading-examples.md#styles).
+Of 182 live examples, 171 now have bilingual entry points.
+
+### Next candidate for M307
+
+Open the Fab speed dial at 320 by 560 px on the English page.
+At double text, the Photo label starts 46 px outside the clipped
+206 px frame in Chrome 159 and WebKit 26.5. Escape returns focus
+to Create. Choosing Photo with Enter or Space leaves focus on the
+document body at both normal and double text. Check focus after
+an action that deliberately moves it elsewhere as well. Verify
+translated results, keyboard and touch input and both install modes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

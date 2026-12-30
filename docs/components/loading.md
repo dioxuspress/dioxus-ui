@@ -23,12 +23,16 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["loadi
 
 ```rust
 rsx! {
-  Loading { variant: LoadingVariant::Dots, size: LoadingSize::Lg, class: "text-primary" }
+  span { class: "inline-flex items-center gap-2 motion-reduce:**:animate-none in-[[data-dxui-motion=off]]:**:animate-none",
+    Loading { variant: LoadingVariant::Dots, size: LoadingSize::Lg, label: "Saving changes" }
+    span { aria_hidden: "true", "Saving changes" }
+  }
 }
 ```
 
 ## Accessibility Notes
 
+Keep the two motion classes on the wrapper for 0.11.0.
 In the development version all six variants, Spinner, Skeleton and Sonner's
 loading dot stop moving under reduced motion or inside
 `data-dxui-motion="off"`. Keep a visible message such as “Saving changes”

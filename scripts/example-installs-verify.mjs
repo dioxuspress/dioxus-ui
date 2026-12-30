@@ -219,6 +219,7 @@ async function runApp(cwd, module, features, recipe) {
     await server.ready();
     const page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
     const csp = await watchCspViolations(page);
+    const statusExample = ["status_presence", "status_sizes", "spinner_sizes", "loading_variants"].includes(module);
     await page.goto(server.url);
     if (module === "chat") {
       await checkChatComposer(page.locator("#main"));
@@ -243,7 +244,7 @@ async function runApp(cwd, module, features, recipe) {
       }
     } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || module.startsWith("slider_") || module.startsWith("toast_") ||
-        ["dock_phone", "indicator_counts", "marker_variants", "status_presence", "status_sizes"].includes(module)) {
+        statusExample || ["dock_phone", "indicator_counts", "marker_variants"].includes(module)) {
       const {
         checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
         checkDocumentPicker, checkDropzone, checkHero, checkIndicator, checkMarker, checkPhoneDock, checkSliderExample, checkStatusExample, checkToastExample,
@@ -257,7 +258,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "indicator_counts") await expect(root.getByRole("button").locator("..")).toHaveCSS("position", "relative");
       else if (module === "marker_variants") await expect(root.locator("[data-variant]").first()).toHaveCSS("display", "flex");
       else if (module.startsWith("slider_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("position", "relative");
-      else if (module.startsWith("status_")) await expect(root.locator(":scope > [lang]")).toHaveCSS("display", "grid");
+      else if (statusExample) await expect(root.locator(":scope > [lang]")).toHaveCSS("display", "grid");
       else if (module.startsWith("toast_")) await expect(root.getByRole("region")).toHaveCSS("position", "fixed");
       else await expect(root.locator("section")).toHaveCSS("display", "grid");
       await page.setViewportSize({ width: 320, height: 560 });
@@ -277,7 +278,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "indicator_counts") await checkIndicator(root, "zh");
       else if (module === "marker_variants") await checkMarker(root, "zh");
       else if (module.startsWith("slider_")) await checkSliderExample(root, module, "zh");
-      else if (module.startsWith("status_")) await checkStatusExample(root, module, "zh");
+      else if (statusExample) await checkStatusExample(root, module, "zh");
       else if (module.startsWith("toast_")) await checkToastExample(root, module, "zh");
       else await checkHero(root, module, "zh");
     } else if (module === "sidebar_collapsible" || module === "sidebar_right_rail") {

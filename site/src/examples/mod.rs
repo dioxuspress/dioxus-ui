@@ -265,7 +265,7 @@ examples! {
   skeleton_table => SkeletonTableDemo(zh), "skeleton", "Table placeholder";
   sonner_variants => SonnerVariantsDemo(zh), "sonner", "Variants", ["button"];
   sonner_async => SonnerAsyncDemo(zh), "sonner", "Loading and status updates", ["button"];
-  spinner_sizes => SpinnerSizesDemo, "spinner", "Sizes";
+  spinner_sizes => SpinnerSizesDemo(zh), "spinner", "Sizes";
   toast_undo => ToastUndoDemo(zh), "toast", "Undo action", ["button"];
   toast_variants => ToastVariantsDemo(zh), "toast", "Severity and placement", ["button"];
   attachment_states => AttachmentStatesDemo(zh), "attachment", "Upload states";
@@ -277,7 +277,7 @@ examples! {
   message_scroller_chat => MessageScrollerChatDemo, "message-scroller", "Follow new messages", ["button"];
   filter_pills => FilterPillsDemo, "filter", "Filter pills";
   link_variants => LinkVariantsDemo, "link", "Link variants";
-  loading_variants => LoadingVariantsDemo, "loading", "Loading variants";
+  loading_variants => LoadingVariantsDemo(zh), "loading", "Loading variants";
   join_items => JoinItemsDemo(zh), "join", "Joined controls", ["button", "input"];
   join_vertical => JoinVerticalDemo(zh), "join", "Vertical stack and filter bar", ["button", "input"];
   navbar_slots => NavbarSlotsDemo(zh), "navbar", "Navbar slots", ["button"];
