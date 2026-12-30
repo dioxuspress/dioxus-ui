@@ -1743,6 +1743,16 @@ edges, filtering, IME composition and focus return in both languages.
 [RFC 0180](rfcs/0180-command-forced-colors.md) for the input and
 the active option across these three surfaces.
 
+### Next candidate for M326
+
+In Chromium 149 with forced colors active, focus Search components
+on the Input Group page and press Tab. Clear receives focus but
+the group, input and button have no outline or shadow. The caret
+disappears. In ordinary colors the group keeps its ring but clips
+three sides of the button's ring. Check that the action and field
+remain distinguishable, including focus return after clearing and
+an invalid field with an addon.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

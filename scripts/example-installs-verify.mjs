@@ -192,7 +192,7 @@ async function checkCustomization(page, module) {
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
-    checkForcedListbox, emptyOverflow,
+    checkForcedCommand, checkForcedListbox, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -478,6 +478,7 @@ async function runApp(cwd, module, features, recipe) {
     } else if (module === "command_palette") {
       const input = page.getByRole("combobox", { name: "筛选命令" });
       await expect(input).toHaveCSS("min-height", "44px");
+      await checkForcedCommand(input, "command-palette-calendar", "command-palette-search");
       await input.click();
       await expect(input).toBeFocused();
       await page.keyboard.type("bill");
@@ -490,6 +491,7 @@ async function runApp(cwd, module, features, recipe) {
       await trigger.press("Enter");
       const field = page.getByRole("combobox", { name: "筛选安装命令" });
       await expect(field).toBeFocused();
+      await checkForcedCommand(field, "command-dialog-command", "command-dialog-dialog");
       await field.fill("示例");
       await expect(page.getByRole("option")).toHaveCount(1);
       await page.keyboard.press("Enter");

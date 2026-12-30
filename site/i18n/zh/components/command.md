@@ -75,4 +75,6 @@ Web 渲染器的交互行为已由 `npm run verify:runtime-interactions` 覆盖�
 
 ## 无障碍说明
 
+下一版会在 `CommandInput` 内侧显示键盘焦点。强制颜色模式下，另一条轮廓线会标出按回车将执行的命令。若整个面板已有焦点环，给输入框添加 `focus-visible:outline-transparent`，普通配色下就只保留外圈。使用 0.11.0 源码副本的项目需要更新 `command.rs` 并重新构建 Tailwind。
+
 输入框采用 `combobox` 语义，列表采用 `listbox` 语义，子项采用 `option` 语义。`CommandStatus` 会播报应用传入的状态文本（参见 [RFC 0027](../../../../docs/rfcs/0027-combobox-and-command-result-announcements.md)）。用 `label` 包裹 `CommandInput` 可以给输入框命名。`CommandShortcut` 仅展示按键提示，应用需要自行注册快捷键并处理与浏览器的冲突。如需模糊排序，可在渲染前用 `command_fuzzy_score` 计算分数。

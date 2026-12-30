@@ -74,11 +74,6 @@ pub fn Search() -> Element {
             crate::focus_section("site-main");
           } }
         }
-        DialogClose {
-          class: "end-1 top-1 inline-flex size-10 items-center justify-center text-xl",
-          span { class: "sr-only", if zh { "关闭搜索" } else { "Close search" } }
-          span { "aria-hidden": "true", "×" }
-        }
       }
     }
   }
@@ -133,28 +128,35 @@ fn Results(lang: SiteLang, on_choose: EventHandler<Route>) -> Element {
           on_choose.call(route);
         }
       },
-      label { class: "border-b border-border",
-        span { class: "sr-only", if zh { "搜索" } else { "Search" } }
-        CommandInput {
-          class: "h-12 pe-12 text-base",
-          placeholder: if zh { "搜索组件和区块…" } else { "Search components and blocks…" },
-          value: query(),
-          oninput: move |event: FormEvent| query.set(event.value()),
+      div { class: "flex border-b border-border",
+        label { class: "min-w-0 flex-1",
+          span { class: "sr-only", if zh { "搜索" } else { "Search" } }
+          CommandInput {
+            class: "h-12 text-base",
+            placeholder: if zh { "搜索组件和区块…" } else { "Search components and blocks…" },
+            value: query(),
+            oninput: move |event: FormEvent| query.set(event.value()),
+          }
+        }
+        DialogClose {
+          class: "static inline-flex size-12 shrink-0 items-center justify-center text-xl focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-inset",
+          span { class: "sr-only", if zh { "关闭搜索" } else { "Close search" } }
+          span { "aria-hidden": "true", "×" }
         }
       }
       CommandStatus { if zh { "{count} 个结果" } else { "{count} results" } }
       if count == 0 {
         CommandEmpty { if zh { "没有匹配结果" } else { "No results" } }
       }
-      CommandList { class: "max-h-[min(55dvh,24rem)] p-1",
+      CommandList { class: "@container max-h-[min(55dvh,24rem)] p-1",
         for (_, kind, slug, title, group) in hits {
           CommandItem {
             key: "{kind}-{slug}",
             id: "search-{kind}-{slug}",
             value: "/{kind}s/{slug}",
-            class: "min-h-11 cursor-pointer justify-between gap-3",
+            class: "min-h-11 cursor-pointer flex-col items-start justify-between gap-x-3 gap-y-1 wrap-anywhere @[16em]:flex-row @[16em]:items-center",
             span { "{title}" }
-            span { class: "text-end text-xs", "{group}" }
+            span { class: "text-xs @[16em]:text-end", "{group}" }
           }
         }
       }

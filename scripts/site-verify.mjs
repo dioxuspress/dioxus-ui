@@ -25,6 +25,7 @@ import {
   checkEarlyDialogClose,
   checkFabExample,
   checkFilterExample,
+  checkForcedCommand,
   checkForcedFieldFocus,
   checkForcedListbox,
   checkHero,
@@ -2113,6 +2114,27 @@ async function checkHeaderLinks(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkCommandHeader(dialog) {
+  const page = dialog.page();
+  const previous = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 860 });
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  await expect(dialog).toHaveCSS("opacity", "1");
+  const field = dialog.getByRole("combobox");
+  const close = dialog.getByRole("button");
+  const input = await field.boundingBox();
+  const button = await close.boundingBox();
+  const list = dialog.getByRole("listbox");
+  assert.ok(await list.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), "Clipped command results");
+  await page.touchscreen.tap(input.x + input.width / 2, input.y + input.height / 2);
+  await expect(field).toBeFocused();
+  assert.ok(input.x + input.width <= button.x, "The close button overlaps the Command input");
+  await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+  await expect(dialog).toBeHidden();
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
+  await page.setViewportSize(previous);
+}
+
 async function checkSearch(browser) {
   const page = await browser.newPage({ hasTouch: true, viewport });
   const errors = await watchSite(page);
@@ -2197,6 +2219,10 @@ async function checkSearch(browser) {
   await openPalette.press("Enter");
   const field = demo.getByRole("combobox");
   await expect(field).toBeFocused();
+  await checkCommandHeader(demo.getByRole("dialog"));
+  await expect(openPalette).toBeFocused();
+  await openPalette.press("Enter");
+  await expect(field).toBeFocused();
   await field.fill("theme");
   await expect(field).toHaveAttribute("aria-activedescendant", /themes/);
   for (const key of ["ArrowDown", "Enter", "Escape"]) {
@@ -2215,6 +2241,10 @@ async function checkSearch(browser) {
   const trigger = page.locator("#site-search");
   const search = page.getByRole("dialog");
   const query = search.getByRole("combobox");
+  await trigger.press("Enter");
+  await expect(query).toBeFocused();
+  await checkCommandHeader(search);
+  await expect(trigger).toBeFocused();
   await editor.press("Control+k");
   await expect(editor).toBeFocused();
   await expect(search).toBeHidden();
@@ -2236,6 +2266,7 @@ async function checkSearch(browser) {
   await start.press("Meta+k");
   await expect(query).toBeFocused();
   await expect(query).toHaveValue("");
+  await checkForcedCommand(query, "search-component-button", "search-component-button-group");
   const results = search.getByRole("option");
   await query.press("End");
   await expect(results.last()).toBeInViewport({ ratio: 1 });
@@ -5248,6 +5279,7 @@ async function checkCommandLanguage(page) {
   const input = inline.getByRole("combobox");
   const language = page.locator("[data-site-lang-toggle]");
   await expect(input).toHaveAccessibleName("Filter commands");
+  await checkForcedCommand(input, "command-palette-calendar", "command-palette-search");
   await input.click();
   await page.keyboard.type(" se ");
   await expect(inline.getByRole("option")).toHaveCount(2);
@@ -5279,6 +5311,7 @@ async function checkCommandLanguage(page) {
   await page.evaluate(() => navigator.clipboard.writeText("pending"));
   await trigger.press("Enter");
   await expect(field).toBeFocused();
+  await checkForcedCommand(field, "command-dialog-command", "command-dialog-dialog");
   await field.fill("zzz");
   await expect(dialog.getByRole("status")).toHaveText("No results");
   await expect(dialog).toHaveCSS("opacity", "1");

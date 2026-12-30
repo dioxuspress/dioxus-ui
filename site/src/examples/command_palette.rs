@@ -36,7 +36,7 @@ pub fn CommandPaletteDemo(#[props(default)] zh: bool) -> Element {
           path { d: "m15 15 6 6" }
         }
         CommandInput {
-          class: "min-w-0 text-base",
+          class: "min-w-0 text-base focus-visible:outline-transparent",
           value: search,
           placeholder: if zh { "搜索…" } else { "Search…" },
           oninput: move |event: FormEvent| query.set(event.value()),

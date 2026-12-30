@@ -3670,6 +3670,9 @@
   .focus-visible\:outline-foreground:focus-visible {
     outline-color: var(--foreground);
   }
+  .focus-visible\:outline-transparent:focus-visible {
+    outline-color: transparent;
+  }
   .focus-visible\:transition-none:focus-visible {
     transition-property: none;
   }

@@ -111,6 +111,13 @@ The Web renderer is covered by `npm run verify:runtime-interactions`.
 
 ## Accessibility Notes
 
+In the upcoming release, the outline inside `CommandInput` shows
+keyboard focus. In forced colors a second outline marks the action
+that Enter will run. If the whole palette already has a focus ring,
+use `focus-visible:outline-transparent` on the input to keep just
+the outer ring in ordinary colors. For a 0.11.0 source copy, update
+`command.rs` and rebuild Tailwind.
+
 Input uses combobox semantics, list uses listbox semantics, and items use option
 semantics. `CommandStatus` announces the text the app gives it (see
 [RFC 0027](../rfcs/0027-combobox-and-command-result-announcements.md)).

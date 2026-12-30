@@ -180,6 +180,32 @@ export async function checkEarlyListboxClose(trigger, highlighted) {
   await expect(trigger).toBeFocused();
 }
 
+export async function checkForcedCommand(field, first, next) {
+  const page = field.page();
+  if (page.context().browser().browserType().name() !== "chromium") return;
+  const list = page.locator("#" + await field.getAttribute("aria-controls"));
+  const active = list.locator("[data-highlighted]");
+  await page.emulateMedia({ forcedColors: "active" });
+  try {
+    await expect(field).toHaveAttribute("aria-activedescendant", first);
+    await field.press("ArrowDown");
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute("aria-activedescendant", next);
+    await expect(active).toHaveAttribute("id", next);
+    await expect(list.getByRole("option").first()).toHaveCSS("outline-style", "none");
+    for (const target of [field, active]) {
+      await expect(target).toHaveCSS("outline-style", "solid");
+      await expect(target).toHaveCSS("outline-width", "2px");
+      await expect(target).toHaveCSS("outline-offset", "-2px");
+    }
+    await field.press("Home");
+    await expect(active).toHaveAttribute("id", first);
+    await expect(active).toHaveCSS("outline-style", "solid");
+  } finally {
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+}
+
 export async function checkForcedListbox(trigger, selected, highlighted) {
   const page = trigger.page();
   if (page.context().browser().browserType().name() !== "chromium") return;

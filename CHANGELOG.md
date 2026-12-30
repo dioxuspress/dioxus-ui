@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- CommandInput draws keyboard focus inside the field. Forced colors
+  also outline the highlighted CommandItem. Refresh `command.rs`
+  in source copies and rebuild Tailwind.
 - Select starts rapid keyboard navigation at the selected option
   even before the popup is positioned. Closing a list immediately
   clears the active option and its ARIA reference. Refresh

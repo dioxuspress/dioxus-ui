@@ -89,13 +89,20 @@ pub fn CommandDialogDemo(#[props(default)] zh: bool) -> Element {
               pending.set(None);
             })));
           },
-          label { class: "border-b border-border focus-within:border-ring",
-            span { class: "sr-only", if zh { "筛选安装命令" } else { "Filter installs" } }
-            CommandInput {
-              class: "h-12 pe-12 text-base",
-              value: search,
-              placeholder: if zh { "搜索…" } else { "Search…" },
-              oninput: move |event: FormEvent| query.set(event.value()),
+          div { class: "flex border-b border-border",
+            label { class: "min-w-0 flex-1",
+              span { class: "sr-only", if zh { "筛选安装命令" } else { "Filter installs" } }
+              CommandInput {
+                class: "h-12 text-base",
+                value: search,
+                placeholder: if zh { "搜索…" } else { "Search…" },
+                oninput: move |event: FormEvent| query.set(event.value()),
+              }
+            }
+            DialogClose {
+              class: "static inline-flex size-12 shrink-0 items-center justify-center text-xl focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-inset",
+              span { class: "sr-only", if zh { "关闭" } else { "Close" } }
+              span { "aria-hidden": "true", "×" }
             }
           }
           CommandStatus {
@@ -123,11 +130,6 @@ pub fn CommandDialogDemo(#[props(default)] zh: bool) -> Element {
               }
             }
           }
-        }
-        DialogClose {
-          class: "end-0 top-0 inline-flex size-12 items-center justify-center text-xl",
-          span { class: "sr-only", if zh { "关闭" } else { "Close" } }
-          span { "aria-hidden": "true", "×" }
         }
       }
     }
