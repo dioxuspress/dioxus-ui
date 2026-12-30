@@ -562,6 +562,9 @@
   .ms-auto {
     margin-inline-start: auto;
   }
+  .me-1 {
+    margin-inline-end: var(--spacing);
+  }
   .me-1\.5 {
     margin-inline-end: calc(var(--spacing) * 1.5);
   }
@@ -6017,6 +6020,9 @@
     }
   }
   @container (width >= 28rem) {
+    .\@\[28rem\]\:grid-cols-\[16fr_9fr\] {
+      grid-template-columns: 16fr 9fr;
+    }
     .\@md\:has-\[li\>div\[data-state\=open\]\]\:min-h-72:has(:is(li > div[data-state=open])) {
       min-height: calc(var(--spacing) * 72);
     }

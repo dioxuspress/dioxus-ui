@@ -1601,6 +1601,23 @@ considering a change to the component.
 [RFC 0172](rfcs/0172-aspect-ratio-example.md) for the image guides
 and a responsive comparison of two crops.
 
+### M317 results
+
+Both [Aspect Ratio guides](components/aspect-ratio.md) show how
+to size the image and keep its caption outside the frame. One
+landscape illustrates both crops with only `aspect-ratio`.
+All 182 example entry points now support English and Chinese.
+
+### Next candidate for M318
+
+In Chromium 149 emulate forced colors on `/components/radio-group`.
+The Pro option is checked but its dot and button both render white.
+Focus Free with the keyboard. It has neither an outline nor a shadow.
+On `/components/toggle` and `/components/toggle-group`, focus and
+pressed state also lose their visual cues. Tabs retains a system
+outline and a separate selection mark. Check whether the same
+approach works for radios, text toggles and icon-only toggles.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -244,14 +244,15 @@ async function runApp(cwd, module, features, recipe) {
       }
     } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || module.startsWith("slider_") || module.startsWith("toast_") ||
-        statusExample || ["code_tabs_compare", "diff_compare", "direction_rtl", "dock_phone", "fab_speed_dial", "filter_pills", "hover_gallery_product", "indicator_counts", "link_variants", "marker_variants", "message_scroller_chat", "resizable_panels", "stack_cards"].includes(module)) {
+        statusExample || ["aspect_ratio_basic", "code_tabs_compare", "diff_compare", "direction_rtl", "dock_phone", "fab_speed_dial", "filter_pills", "hover_gallery_product", "indicator_counts", "link_variants", "marker_variants", "message_scroller_chat", "resizable_panels", "stack_cards"].includes(module)) {
       const {
-        checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
+        checkAlertActions, checkAlertMessages, checkAspectRatioExample, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
         checkCodeTabsExample, checkDiffExample, checkDirectionExample, checkDocumentPicker, checkDropzone, checkFabExample, checkFilterExample, checkHero, checkIndicator, checkMarker, checkPhoneDock,
         checkHoverGalleryExample, checkLinkExample, checkMessageScrollerExample, checkResizableExample, checkSliderExample, checkStackExample, checkStatusExample, checkToastExample,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("alert_")) await expect(root.getByRole("alert").first()).toHaveCSS("border-width", "1px");
+      else if (module === "aspect_ratio_basic") await expect(root.getByRole("img").first()).toHaveCSS("object-fit", "cover");
       else if (module.startsWith("attachment_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("display", "flex");
       else if (module.startsWith("badge_")) await expect(root.locator("span").first()).toHaveCSS("font-weight", "600");
       else if (module === "code_tabs_compare") await expect(root.getByRole("tablist")).toHaveCSS("display", "flex");
@@ -278,6 +279,7 @@ async function runApp(cwd, module, features, recipe) {
       });
       if (module === "alert_actions") await checkAlertActions(root, "zh");
       else if (module.startsWith("alert_")) await checkAlertMessages(root, module, "zh");
+      else if (module === "aspect_ratio_basic") await checkAspectRatioExample(root, "zh");
       else if (module === "attachment_gallery") await checkAttachmentGallery(root, "zh");
       else if (module === "attachment_states") await checkAttachmentStates(root, "zh");
       else if (module === "badge_composition") await checkBadgeComposition(root, "zh");

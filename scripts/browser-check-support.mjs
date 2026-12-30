@@ -402,6 +402,43 @@ export async function checkDiffLimits(slider) {
   }
 }
 
+export async function checkAspectRatioExample(root, lang, layout = "stacked") {
+  const zh = lang === "zh";
+  const images = root.getByRole("img");
+  const captions = root.locator("figure > figcaption");
+  await expect(images).toHaveCount(2);
+  await expect(images.first()).toHaveAccessibleName(zh ? "条纹灯塔旁升起的太阳" : "Sun rising beside a striped lighthouse");
+  await expect(images.last()).toHaveAccessibleName(zh ? "岩石岬角上的条纹灯塔" : "Striped lighthouse on a rocky cape");
+  await expect(captions).toHaveText(zh ? ["16:9 全景", "1:1 居中裁切"] : ["16:9 Full view", "1:1 Center crop"]);
+  const [wide, square] = await images.evaluateAll((nodes) => Promise.all(nodes.map(async (img) => {
+    await img.decode();
+    const style = getComputedStyle(img);
+    const box = img.getBoundingClientRect();
+    const caption = img.closest("figure").querySelector("figcaption");
+    return {
+      src: img.currentSrc, ratio: img.naturalWidth / img.naturalHeight,
+      fit: style.objectFit, position: style.objectPosition, width: box.width, height: box.height,
+      captionBelow: caption.getBoundingClientRect().top >= box.bottom && caption.scrollWidth <= caption.clientWidth,
+    };
+  })));
+  expect(wide.src).toBe(square.src);
+  expect(wide.ratio).toBeCloseTo(16 / 9);
+  for (const [image, ratio] of [[wide, 16 / 9], [square, 1]]) {
+    expect(image.fit).toBe("cover");
+    expect(image.position).toBe("50% 50%");
+    expect(image.captionBelow).toBe(true);
+    expect(image.width).toBeGreaterThan(0);
+    expect(Math.abs(image.height - image.width / ratio)).toBeLessThan(1);
+  }
+  if (layout === "stacked") {
+    const width = await root.evaluate((el) => el.clientWidth);
+    expect(wide.width).toBe(width);
+    expect(square.width).toBe(width);
+  } else {
+    expect(Math.abs(wide.height - square.height)).toBeLessThan(1);
+  }
+}
+
 export async function checkDirectionExample(root, lang) {
   const zh = lang === "zh";
   const buttons = root.getByRole("button");

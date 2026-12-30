@@ -39,3 +39,39 @@ in Chromium and WebKit. Check double text, RTL, all presets,
 strict CSP and scoped CSS. Run `npm run verify:example-installs
 -- --run aspect_ratio_basic` and its `--copy` variant, check
 published 0.11.0 installs and compare the optimized Pages build.
+
+## Checks and cost
+
+The guide check failed on the missing Rust block and the preview
+check found zero images instead of two. Both guides now compile
+with the workspace and published 0.11.0 in both install modes.
+The example uses `aspect-ratio` alone, with no component script.
+
+Chrome 159 and WebKit 26.5 each passed 48 layouts across six
+viewport widths from 320 to 1366 px, two languages, LTR and RTL,
+and normal and double text. At 206 px inside a desktop viewport
+both images now use the full width. At 1366 px the two images
+share a horizon. In screenshots at that width both browsers
+showed the red lighthouse stripes in both crops and the yellow
+sun only in the wide one. All 33 themes passed contrast and axe
+checks in both languages.
+
+The example's full, scoped and copied CSS measured 19,858, 3,406
+and 3,195 bytes at gzip level 9. All 12 elements matched across
+scans in both directions at 206 and 700 px, with forced colors on
+and off. Omitting `aspect_ratio.rs` from the scoped scan changed
+both frames from clipped to visible overflow.
+
+The optimized site's combined JS, Wasm and CSS grew from 1,818,830
+to 1,822,328 bytes at gzip level 9. CSS grew by 28 bytes. The
+build reported dx 0.7.12 alongside Dioxus 0.7.10. It passed
+the static checks on 117 routes and the 404. Workspace tests
+(774), Clippy, `npm run verify`, isolated native builds, the
+source-copy Wasm check and both strict CSP clipboard installs
+passed. Both languages and both installation paths also ran
+under strict CSP on published 0.11.0 in Chromium 149 and WebKit
+26.5. Changing the fit to `fill`, moving the crop to the left,
+forcing a 123 px height or reducing image width to 45% each
+failed the browser check. Restoring the styles passed in both
+Chrome and WebKit. Native WebViews and screen readers were not
+tested.

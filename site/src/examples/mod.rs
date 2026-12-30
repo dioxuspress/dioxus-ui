@@ -192,7 +192,7 @@ examples! {
   accordion_faq => AccordionFaqDemo(zh), "accordion", "FAQ";
   accordion_multiple => AccordionMultipleDemo(zh), "accordion", "Multiple open items", ["button"];
   accordion_bordered => AccordionBorderedDemo(zh), "accordion", "Bordered cards", ["badge"];
-  aspect_ratio_basic => AspectRatioBasicDemo, "aspect-ratio", "Ratios";
+  aspect_ratio_basic => AspectRatioBasicDemo(zh), "aspect-ratio", "One image, two crops";
   card_basic => CardBasicDemo(zh), "card", "Form card", ["button", "input", "label"];
   card_variants => CardVariantsDemo(zh), "card", "Border, dash, and sizes", ["button"];
   card_media => CardMediaDemo(zh), "card", "Media, side, and overlay", ["button"];

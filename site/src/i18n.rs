@@ -535,7 +535,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Account settings" => "账户设置选项卡",
     "Project files" => "项目文件树",
     "FAQ" => "常见问题手风琴",
-    "Ratios" => "固定宽高比",
+    "One image, two crops" => "同一张图的两种裁切",
     "Form card" => "表单卡片",
     "Border, dash, and sizes" => "边框、虚线与尺寸",
     "Media, side, and overlay" => "图文、侧栏与遮罩叠加",

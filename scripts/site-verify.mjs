@@ -10,6 +10,7 @@ import {
   buttonLabelOverflow,
   checkAlertActions,
   checkAlertMessages,
+  checkAspectRatioExample,
   checkAttachmentGallery,
   checkAttachmentStates,
   checkBadgeComposition,
@@ -6480,6 +6481,23 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkAspectRatioLanguage(page) {
+  const article = await visit(page, "/components/aspect-ratio?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  await checkAspectRatioExample(root, "en", "side-by-side");
+  // Exercise a narrow embed without changing the desktop viewport.
+  await root.evaluate((el) => { el.style.width = "206px"; });
+  await checkAspectRatioExample(root, "en");
+  await page.locator("[data-site-lang-toggle]").press("Enter");
+  await root.evaluate((el) => { el.dir = "rtl"; });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  try {
+    await checkAspectRatioExample(root, "zh");
+  } finally {
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+}
+
 async function checkDirectionLanguage(page) {
   const article = await visit(page, "/components/direction?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -7169,6 +7187,7 @@ async function run() {
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
       await checkFilterLanguage(navigation);
+      await checkAspectRatioLanguage(navigation);
       await checkDirectionLanguage(navigation);
       await checkStackLanguage(navigation);
       await checkHoverGalleryLanguage(navigation);
