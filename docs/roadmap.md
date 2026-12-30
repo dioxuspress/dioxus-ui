@@ -1445,6 +1445,23 @@ and keep both installation modes usable.
 grip and focus in both delivery modes, then move bilingual captions
 out of the comparison layers.
 
+### M310 results
+
+Diff keeps the grip in view at both endpoints and the split at its
+actual position. The [lighthouse example](rfcs/0165-diff-divider-and-captions.md)
+keeps both labels outside the crop. Of 182 live examples, 175 now
+have bilingual entry points.
+
+### Next candidate for M311
+
+Open Code Tabs at 320 by 560 px with 200% text. In Chrome 159 and
+WebKit 26.5 the selected Typst tab starts 316 px into a 206 px list
+at scroll offset zero. Home and End scroll to the focused tab, but
+in Chrome forced colors neither the tab nor its panel shows focus.
+Switching to Chinese keeps the list name and sample text in English.
+Check the initial selection, focus and bilingual example while
+retaining horizontal scrolling for long code lines.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

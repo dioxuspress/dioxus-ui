@@ -244,16 +244,17 @@ async function runApp(cwd, module, features, recipe) {
       }
     } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || module.startsWith("slider_") || module.startsWith("toast_") ||
-        statusExample || ["dock_phone", "fab_speed_dial", "filter_pills", "indicator_counts", "marker_variants", "resizable_panels"].includes(module)) {
+        statusExample || ["diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "indicator_counts", "marker_variants", "resizable_panels"].includes(module)) {
       const {
         checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
-        checkDocumentPicker, checkDropzone, checkFabExample, checkFilterExample, checkHero, checkIndicator, checkMarker, checkPhoneDock,
+        checkDiffExample, checkDocumentPicker, checkDropzone, checkFabExample, checkFilterExample, checkHero, checkIndicator, checkMarker, checkPhoneDock,
         checkResizableExample, checkSliderExample, checkStatusExample, checkToastExample,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("alert_")) await expect(root.getByRole("alert").first()).toHaveCSS("border-width", "1px");
       else if (module.startsWith("attachment_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("display", "flex");
       else if (module.startsWith("badge_")) await expect(root.locator("span").first()).toHaveCSS("font-weight", "600");
+      else if (module === "diff_compare") await expect(root.getByRole("slider")).toHaveCSS("position", "absolute");
       else if (module === "dock_phone") await expect(root.locator("nav")).toHaveCSS("position", "relative");
       else if (module === "fab_speed_dial") await expect(root.getByRole("button")).toHaveCSS("width", "56px");
       else if (module === "filter_pills") await expect(root.getByRole("radio").first()).toHaveCSS("min-height", "44px");
@@ -276,6 +277,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "attachment_states") await checkAttachmentStates(root, "zh");
       else if (module === "badge_composition") await checkBadgeComposition(root, "zh");
       else if (module.startsWith("badge_")) await checkBadgeLabels(root, module, "zh");
+      else if (module === "diff_compare") await checkDiffExample(root, "zh");
       else if (module === "dock_phone") await checkPhoneDock(root, "zh");
       else if (module === "fab_speed_dial") await checkFabExample(root, "zh");
       else if (module === "filter_pills") await checkFilterExample(root, "zh");

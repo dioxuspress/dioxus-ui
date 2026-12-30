@@ -830,6 +830,12 @@ the selection underline when focus moves to Clear. Run
 with `--copy`. The runtime check also covers a controlled refusal,
 a focus transfer and reordered options.
 
+On Diff, try Home and End at 320 px with double text. Both labels
+and the percentage must remain below the frame. Press Left after
+End, change languages and check for 99% and a translated slider
+name. Run `npm run verify:example-installs -- --run diff_compare`
+and repeat with `--copy`.
+
 On Resizable, select Touch and double the text size at 320 px.
 Press Home and End and check each label against its own panel.
 Press Left, switch languages and check that the split stays at 70%.

@@ -387,6 +387,33 @@ export async function checkDiffLimits(slider) {
   }
 }
 
+export async function checkDiffExample(root, lang) {
+  const zh = lang === "zh";
+  const slider = root.getByRole("slider");
+  await expect(slider).toHaveAccessibleName(zh ? "对比灯塔线稿和彩稿" : "Compare the lighthouse sketch and color illustration");
+  await expect(root.locator("figure")).toHaveAttribute("lang", lang);
+  await checkDiffLimits(slider);
+  const caption = root.locator("figcaption");
+  const labels = (value) => zh ? ["线稿", value, "彩稿"] : ["Sketch", value, "Color"];
+  await expect(caption.locator("span")).toHaveText(labels("100%"));
+  await expect(caption).toHaveCSS("direction", "ltr");
+  const frame = await slider.boundingBox();
+  expect((await caption.boundingBox()).y).toBeGreaterThanOrEqual(frame.y + frame.height);
+  expect(await caption.evaluate(previewTextOverflow)).toEqual([]);
+  // The widest readout needs a visible gap or its own row at double text size.
+  const [left, value, right] = await caption.locator("span").evaluateAll((items) => items.map((item) => {
+    const range = new Range();
+    range.selectNodeContents(item);
+    return range.getBoundingClientRect().toJSON();
+  }));
+  if (value.top < left.bottom) {
+    expect(Math.min(value.left - left.right, right.left - value.right)).toBeGreaterThanOrEqual(4);
+  }
+  await slider.press("ArrowLeft");
+  await expect(slider).toHaveValue("99");
+  await expect(caption.locator("span")).toHaveText(labels("99%"));
+}
+
 export async function checkResizableExample(root, lang) {
   const zh = lang === "zh";
   const handle = root.getByRole("separator");

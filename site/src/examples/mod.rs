@@ -233,7 +233,7 @@ examples! {
   status_sizes => StatusSizesDemo(zh), "status", "Sizes and accessible labels";
   radial_progress_usage => RadialProgressUsageDemo(zh), "radial-progress", "Sizes and labels", ["button"];
   countdown_sale => CountdownSaleDemo(zh), "countdown", "Sale timer", web = ["gloo-timers = { version = \"0.3\", features = [\"futures\"] }"];
-  diff_compare => DiffCompareDemo, "diff", "Design comparison";
+  diff_compare => DiffCompareDemo(zh), "diff", "Design comparison";
   rating_review => RatingReviewDemo(zh), "rating", "Review";
   number_input_cart => NumberInputCartDemo(zh), "number-input", "Quantity and weight", ["label"];
   tags_input_topics => TagsInputTopicsDemo(zh), "tags-input", "Topics", ["label"];

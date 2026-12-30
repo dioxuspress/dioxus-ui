@@ -53,3 +53,42 @@ a solid focus outline and a CanvasText divider in forced colors.
 All 766 workspace tests, Clippy with warnings denied, template parity,
 generated fixtures, `npm run verify` and 62 strict CSP interaction
 fixtures passed. The hydration check matched 136 IDs on three requests.
+
+## Example and captions
+
+Both versions of the lighthouse use the same inline SVG. The sketch
+uses theme colors and the painted version keeps its own palette.
+Only the artwork gets cropped. The slider has a localized name and
+the captions retain the physical left and right order in RTL.
+Changing language after End and Left keeps the value at 99%.
+
+The old example failed the accessible name check. In the first
+revision the caption fit, but the text bounds of Sketch and 100%
+touched at 206 px and double text. The test now checks their gap.
+Below 9 rem the percentage gets its own row.
+
+On optimized Pages, Chrome 159 and WebKit 26.5 each passed 96 layouts,
+384 key presses, 192 taps and 96 drags. The matrix covered eight
+widths from 320 to 1366 px, both languages, both text directions and
+100%, 150% and 200% text. In Chrome, 16 touch drags beyond the maximum
+and back reached 50% without scrolling. All 33 themes passed contrast
+and axe checks for Diff in both languages. The Pages build passed
+`npm run verify:site-pages` and
+`npm run verify:site -- --artifact <pages> --webkit-search --pr`,
+including all 117 routes at 320 and 375 px in English and Chinese.
+
+## Installation checks
+
+The demo uses only `diff` without scripts or extra dependencies.
+Local crate and copy installs passed native, Wasm, clipboard and
+strict CSP checks. Both guide snippets compiled for Wasm in both
+modes with the workspace and published 0.11.0 packages. The example
+also includes styles for the older grip. Chromium 149 and WebKit
+26.5 ran all four published apps under strict CSP. Native WebViews
+and screen readers were not tested.
+
+Full, scoped and copied CSS produced matching styles at 0%, 50% and
+100% in 206 and 700 px containers, LTR and RTL, with forced colors
+on and off. Removing `diff.rs` from the scoped scan halved the height
+of each layer at 206 px. The example's style overrides alone cannot
+stand in for the component scan.

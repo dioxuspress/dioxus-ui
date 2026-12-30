@@ -29,10 +29,11 @@ let mut position = use_signal(|| 50.0);
 rsx! {
   Diff {
     class: "aspect-video",
+    label: "Compare the original and retouched photo",
     position: position(),
     on_position_change: move |value| position.set(value),
-    DiffBefore { img { src: "/before.jpg", alt: "Before retouching" } }
-    DiffAfter { img { src: "/after.jpg", alt: "After retouching" } }
+    DiffBefore { img { src: "/before.jpg", alt: "Original photo of a lighthouse in fog" } }
+    DiffAfter { img { src: "/after.jpg", alt: "Lighthouse with the fog removed" } }
   }
 }
 ```
@@ -47,6 +48,12 @@ Home shows the entire after layer. End shows the entire before layer.
 The split is measured from the left even in a right-to-left layout.
 Near each edge the grip moves inward to keep its focus ring visible.
 The line and the image crop still follow the exact percentage.
+
+Keep captions outside the layers so they remain readable at any split.
+The live example puts the sketch label on the left, the percentage
+in the middle and the color label on the right. In a narrow container
+the percentage gets its own row. The labels stay on their respective
+sides in both text directions.
 
 ## Accessibility Notes
 
