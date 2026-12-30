@@ -257,8 +257,8 @@ examples! {
   table_striped => TableStripedDemo(zh), "table", "Striped and compact";
   table_status => TableStatusDemo(zh), "table", "Users with avatars and actions", ["avatar", "badge", "button"];
   typography_article => TypographyArticleDemo(zh), "typography", "Article";
-  alert_variants => AlertVariantsDemo, "alert", "Variants";
-  alert_status => AlertStatusDemo, "alert", "Status";
+  alert_variants => AlertVariantsDemo(zh), "alert", "Variants";
+  alert_status => AlertStatusDemo(zh), "alert", "Status";
   alert_actions => AlertActionsDemo, "alert", "With icons and actions", ["button"];
   skeleton_card => SkeletonCardDemo(zh), "skeleton", "Loading profile", ["button"];
   skeleton_list => SkeletonListDemo(zh), "skeleton", "Feed and list placeholders";

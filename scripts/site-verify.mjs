@@ -8,6 +8,7 @@ import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   buttonLabelOverflow,
+  checkAlertMessages,
   checkAttachmentGallery,
   checkAttachmentStates,
   checkBadgeComposition,
@@ -6403,6 +6404,23 @@ async function checkFileInputLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkAlertExamples(page) {
+  const article = await visit(page, "/components/alert?lang=en");
+  const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
+  for (const lang of ["en", "zh"]) {
+    if (lang === "zh") await page.locator("[data-site-lang-toggle]").click();
+    for (const [width, size] of [[viewport.width, "100%"], [320, "200%"]]) {
+      await page.setViewportSize({ width, height: 560 });
+      await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
+      for (const module of ["alert_variants", "alert_status"]) {
+        await checkAlertMessages(preview(module), module, lang);
+      }
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  }
+  await page.setViewportSize(viewport);
+}
+
 async function checkBadgeLanguage(page) {
   const article = await visit(page, "/components/badge?lang=en");
   const preview = (module) => article.locator(`[data-example-module="${module}"] [data-site-example-preview]`);
@@ -6834,6 +6852,7 @@ async function run() {
       await checkDockLanguage(navigation);
       await checkHeroLanguage(navigation);
       await checkAttachmentLanguage(navigation);
+      await checkAlertExamples(navigation);
       await checkBadgeLanguage(navigation);
       await checkFileInputLanguage(navigation);
       await checkMarkerAndIndicator(navigation, "marker");

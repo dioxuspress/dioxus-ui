@@ -241,14 +241,15 @@ async function runApp(cwd, module, features, recipe) {
         const tops = await terms.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
         assert.equal(new Set(tops).size, 1, "The four metrics should fit in one row at 1280px");
       }
-    } else if (module.startsWith("attachment_") || module.startsWith("hero_") ||
+    } else if (["alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || ["dock_phone", "indicator_counts", "marker_variants"].includes(module)) {
       const {
-        checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
+        checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
         checkDocumentPicker, checkDropzone, checkHero, checkIndicator, checkMarker, checkPhoneDock,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
-      if (module.startsWith("attachment_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("display", "flex");
+      if (module.startsWith("alert_")) await expect(root.getByRole("alert").first()).toHaveCSS("border-width", "1px");
+      else if (module.startsWith("attachment_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("display", "flex");
       else if (module.startsWith("badge_")) await expect(root.locator("span").first()).toHaveCSS("font-weight", "600");
       else if (module === "dock_phone") await expect(root.locator("nav")).toHaveCSS("position", "relative");
       else if (module.startsWith("file_input_")) await expect(root.locator("input")).toHaveCSS("min-height", "44px");
@@ -260,7 +261,8 @@ async function runApp(cwd, module, features, recipe) {
         el.style.width = "206px";
         document.documentElement.style.fontSize = "200%";
       });
-      if (module === "attachment_gallery") await checkAttachmentGallery(root, "zh");
+      if (module.startsWith("alert_")) await checkAlertMessages(root, module, "zh");
+      else if (module === "attachment_gallery") await checkAttachmentGallery(root, "zh");
       else if (module === "attachment_states") await checkAttachmentStates(root, "zh");
       else if (module === "badge_composition") await checkBadgeComposition(root, "zh");
       else if (module.startsWith("badge_")) await checkBadgeLabels(root, module, "zh");

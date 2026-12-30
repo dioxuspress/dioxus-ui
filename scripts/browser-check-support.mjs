@@ -236,6 +236,19 @@ export async function checkDropzone(root, lang) {
   expect(await root.evaluate(buttonLabelOverflow)).toEqual([]);
 }
 
+export async function checkAlertMessages(root, module, lang) {
+  const zh = lang === "zh";
+  const messages = module === "alert_status"
+    ? (zh ? ["款项已收到", "存储空间即将用尽", "计划维护"] : ["Payment received", "Storage almost full", "Service update"])
+    : (zh ? ["提示", "登录已过期", "迁移预览", "版本已发布"] : ["Heads up!", "Session expired", "Migration preview", "Release published"]);
+  const alerts = root.getByRole("alert");
+  await expect(alerts).toHaveCount(messages.length);
+  await expect(alerts.locator("..").first()).toHaveAttribute("lang", lang);
+  await expect(alerts).toContainText(messages);
+  await expect(alerts.last()).toContainText(module === "alert_status" ? "02:00" : "0.7.0");
+  expect(await root.evaluate(previewTextOverflow), module).toEqual([]);
+}
+
 export async function checkBadgeLabels(root, module, lang) {
   const zh = lang === "zh";
   const labels = module === "badge_status"

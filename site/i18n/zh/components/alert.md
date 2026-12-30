@@ -1,8 +1,8 @@
 ## API 概览
 
 - `Alert`（`variant`、`style`、`class`）
-- `AlertTitle`
-- `AlertDescription`
+- `AlertTitle`（`class`）
+- `AlertDescription`（`variant`、`class`）
 - `AlertVariant`（`Default`、`Destructive`、`Success`、`Warning`、`Info`）
 - `AlertStyle`（`Default`、`Soft`、`Outline`、`Dash`、`Solid`）
 - `alert_class`
@@ -10,7 +10,9 @@
 - `alert_title_class`
 - `alert_description_class`
 
-`AlertVariant` 包含 `Default`、`Destructive` 以及状态变体 `Success`、`Warning` 和 `Info`。由于状态颜色直接作为正文文本时对比度偏浅，状态提示框会对背景表面与边框着色并保留前景色文本（参见 [RFC 0058](../../../../docs/rfcs/0058-status-variants.md)）。可通过 `AlertStyle` 在默认、柔和（`Soft`）、描边（`Outline`）、虚线（`Dash`）与实心高对比度（`Solid`）外观间切换，`AlertDescription` 会通过上下文自动适配文字颜色。
+`AlertVariant` 包含 `Default`、`Destructive` 以及状态变体 `Success`、`Warning` 和 `Info`。状态色用于背景和边框，正文保留前景色，以保证对比度（参见 [RFC 0058](../../../../docs/rfcs/0058-status-variants.md)）。通过 `AlertStyle` 可切换默认、柔和（`Soft`）、描边（`Outline`）、虚线（`Dash`）和实心高对比度（`Solid`）样式。
+
+使用默认样式时，为 `AlertDescription` 和 `Alert` 传入相同的 `variant`，让浅色背景上的正文更易读。其他样式下，`AlertDescription` 会根据 `Alert` 的样式自动选择文字颜色。在窄栏中，可以给 `AlertTitle` 设置 `class: "leading-tight"`，增加多行标题的行距。
 
 ## 无障碍说明
 
