@@ -605,6 +605,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0177: Native fields in forced colors](docs/rfcs/0177-native-field-forced-colors.md)
 - [RFC 0178: Select and Combobox in forced colors](docs/rfcs/0178-select-combobox-forced-colors.md)
 - [RFC 0179: Select keys before the first frame](docs/rfcs/0179-select-opening-keys.md)
+- [RFC 0180: Command in forced colors](docs/rfcs/0180-command-forced-colors.md)
 
 ## Verification Shortcuts
 

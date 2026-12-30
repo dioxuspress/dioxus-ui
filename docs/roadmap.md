@@ -1739,6 +1739,10 @@ inline palette shows a return symbol next to Search, but none of
 the three inputs has a visible focus outline. Check the clipped
 edges, filtering, IME composition and focus return in both languages.
 
+[M325](../TODOs.md#m325-command-in-forced-colors) follows
+[RFC 0180](rfcs/0180-command-forced-colors.md) for the input and
+the active option across these three surfaces.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

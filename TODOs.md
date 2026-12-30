@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M324).
-- Next: No active tasks remain in M324. See the
-  [M325 candidate](docs/roadmap.md#next-candidate-for-m325).
+- Active plan: 0 of 1 task complete (M325).
+- Next: M325.1.
+- Previous plan: 1 of 1 task complete (M324).
 - Previous plan: 1 of 1 task complete (M323).
 - Previous plan: 1 of 1 task complete (M322).
 - Previous plan: 1 of 1 task complete (M321).
@@ -111,6 +111,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M325 Command in forced colors
+
+Follow [RFC 0180](docs/rfcs/0180-command-forced-colors.md) from
+`a6209c17` and the [completion criteria](#completion-criteria).
+
+- TODO M325.1 Keep Command focus and the active option visible across palettes and site search.
+  - Verify keyboard navigation, filtering, composition, dismissal, both languages and both install modes.
 
 ### M324 Select keys before the first frame
 

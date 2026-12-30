@@ -218,7 +218,8 @@ Read in this order:
 211. [RFC 0177: Native fields in forced colors](rfcs/0177-native-field-forced-colors.md)
 212. [RFC 0178: Select and Combobox in forced colors](rfcs/0178-select-combobox-forced-colors.md)
 213. [RFC 0179: Select keys before the first frame](rfcs/0179-select-opening-keys.md)
-214. [TODO Plan](../TODOs.md)
+214. [RFC 0180: Command in forced colors](rfcs/0180-command-forced-colors.md)
+215. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
