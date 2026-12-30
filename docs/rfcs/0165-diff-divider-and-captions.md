@@ -92,3 +92,24 @@ Full, scoped and copied CSS produced matching styles at 0%, 50% and
 on and off. Removing `diff.rs` from the scoped scan halved the height
 of each layer at 206 px. The example's style overrides alone cannot
 stand in for the component scan.
+
+## Picking up the grip
+
+An extra check on the 206 px example at 200% text found a new
+problem. At Home, pressing the middle of the inset grip changed the
+value to 14 before the drag started. At End it changed to 86. The
+original drag test started near the line and missed this case.
+
+In Chrome and WebKit, scaling the invisible native thumb fixed the
+mouse press but still moved the value on a touch tap. Making the
+native thumb 68 px wide mapped a quarter click to 12%. A 28 px grip
+with 8 px of horizontal padding on the range held both endpoints on
+press and tap and reached 50% on a drag to the middle. At the
+narrowest size a quarter click mapped to 20%. The thumb travels a
+shorter distance than the line, as with other native range inputs.
+
+Keep the whole frame interactive. Change only the control geometry
+in the component, template and 0.11.0 example fallback. Test pressing
+the grip at both endpoints before moving, then dragging to halfway
+and clicking away from the grip. Verify both engines at double text.
+Revisit native input handling if these checks fail.

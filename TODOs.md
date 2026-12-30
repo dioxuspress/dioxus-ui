@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M310).
-- Next: M310.2.
+- Active plan: 2 of 3 tasks complete (M310).
+- Next: M310.3.
 - Previous plan: 2 of 2 tasks complete (M309).
 - Previous plan: 2 of 2 tasks complete (M308).
 - Previous plan: 2 of 2 tasks complete (M307).
@@ -105,8 +105,11 @@ Follow [RFC 0165](docs/rfcs/0165-diff-divider-and-captions.md) from
 - DONE M310.1 Keep the Diff grip and focus visible at both limits.
   - Check actual clip and divider positions, forced colors, drags and CLI parity.
   - DONE (`29904f57`). Chrome and WebKit passed both limits, keyboard steps, clicks and drags. All 766 workspace tests, CLI parity, generated fixtures, hydration, `npm run verify` and 62 strict CSP fixtures passed. See the [divider checks](docs/rfcs/0165-diff-divider-and-captions.md#shared-divider).
-- TODO M310.2 Translate the example and keep captions outside the clipped layers.
+- DONE M310.2 Translate the example and keep captions outside the clipped layers.
   - Check double text, language changes, both directions, scoped CSS and both installs.
+  - DONE (`18d7b181`). Each browser passed 96 layouts, 384 key presses, 192 taps and 96 drags. Both languages passed 33 themes and 117 routes. `npm run verify:example-installs -- --run diff_compare` and its `--copy` variant passed. See [installation checks](docs/rfcs/0165-diff-divider-and-captions.md#installation-checks).
+- TODO M310.3 Keep the split steady when picking up the grip at either endpoint.
+  - Check mouse and touch presses, midpoint drags and track clicks on narrow frames.
 
 ### M309 Resizable handles and panel labels
 
