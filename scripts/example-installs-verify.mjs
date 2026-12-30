@@ -244,11 +244,11 @@ async function runApp(cwd, module, features, recipe) {
       }
     } else if (["alert_actions", "alert_variants", "alert_status"].includes(module) || module.startsWith("attachment_") || module.startsWith("hero_") ||
         module.startsWith("badge_") || module.startsWith("file_input_") || module.startsWith("slider_") || module.startsWith("toast_") ||
-        statusExample || ["code_tabs_compare", "diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "hover_gallery_product", "indicator_counts", "link_variants", "marker_variants", "message_scroller_chat", "resizable_panels"].includes(module)) {
+        statusExample || ["code_tabs_compare", "diff_compare", "dock_phone", "fab_speed_dial", "filter_pills", "hover_gallery_product", "indicator_counts", "link_variants", "marker_variants", "message_scroller_chat", "resizable_panels", "stack_cards"].includes(module)) {
       const {
         checkAlertActions, checkAlertMessages, checkAttachmentGallery, checkAttachmentStates, checkBadgeComposition, checkBadgeLabels,
         checkCodeTabsExample, checkDiffExample, checkDocumentPicker, checkDropzone, checkFabExample, checkFilterExample, checkHero, checkIndicator, checkMarker, checkPhoneDock,
-        checkHoverGalleryExample, checkLinkExample, checkMessageScrollerExample, checkResizableExample, checkSliderExample, checkStatusExample, checkToastExample,
+        checkHoverGalleryExample, checkLinkExample, checkMessageScrollerExample, checkResizableExample, checkSliderExample, checkStackExample, checkStatusExample, checkToastExample,
       } = await import("./browser-check-support.mjs");
       const root = page.locator("#main");
       if (module.startsWith("alert_")) await expect(root.getByRole("alert").first()).toHaveCSS("border-width", "1px");
@@ -267,6 +267,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "message_scroller_chat") await expect(root.locator("[data-intent]")).toHaveCSS("display", "flex");
       else if (module === "resizable_panels") await expect(root.getByRole("separator")).toHaveCSS("position", "relative");
       else if (module.startsWith("slider_")) await expect(root.locator("[data-orientation]").first()).toHaveCSS("position", "relative");
+      else if (module === "stack_cards") await expect(root.getByRole("button").first()).toHaveCSS("min-height", "44px");
       else if (statusExample) await expect(root.locator(":scope > [lang]")).toHaveCSS("display", "grid");
       else if (module.startsWith("toast_")) await expect(root.getByRole("region")).toHaveCSS("position", "fixed");
       else await expect(root.locator("section")).toHaveCSS("display", "grid");
@@ -295,6 +296,7 @@ async function runApp(cwd, module, features, recipe) {
       else if (module === "message_scroller_chat") await checkMessageScrollerExample(root, "zh");
       else if (module === "resizable_panels") await checkResizableExample(root, "zh");
       else if (module.startsWith("slider_")) await checkSliderExample(root, module, "zh");
+      else if (module === "stack_cards") await checkStackExample(root, "zh");
       else if (statusExample) await checkStatusExample(root, module, "zh");
       else if (module.startsWith("toast_")) await checkToastExample(root, module, "zh");
       else await checkHero(root, module, "zh");

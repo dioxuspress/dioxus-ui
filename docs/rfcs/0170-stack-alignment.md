@@ -72,3 +72,63 @@ default transform transition remained enabled. Reduced motion
 and the local opt-out on the stack or an ancestor each disabled
 it on all three cards. The original site demo passed the same
 checks on Bottom and End.
+
+## Postcard example
+
+The new browser check failed on the original page because
+there were no direction controls. Building the old guide
+with just `stack` failed with E0425 for `Card` and `CardBody`.
+Both guides now compile for Wasm with only `stack` in the
+workspace and in 0.11.0, using the crate and copied source.
+
+The optimized preview shows four postcard stacks and two
+direction buttons. Chrome 159 and WebKit 26.5 each passed 96
+taps across 48 layouts with two languages, two outer directions,
+normal and double text and six widths from 320 to 1366 px.
+The tests measured the exposed edges after each switch.
+The site check also removes End's own `dir` to exercise inheritance
+without the controls. Contrast and axe checks passed on all 33
+presets in both languages. These browser checks did not cover
+native WebViews or screen readers.
+
+## Installs and size
+
+Both workspace install commands passed the English and Chinese
+clipboard checks and strict CSP. The example needs no component
+script, Card source or external artwork. Its 53 elements had
+matching computed styles across all three CSS scans at 206 and
+700 px in both directions with and without forced colors.
+Removing `stack.rs` from the scoped scan broke the layout.
+
+| CSS scan | Bytes at gzip level 9 | With `card` added |
+| --- | ---: | ---: |
+| Full crate | 19,965 | Same full scan |
+| Scoped crate | 4,783 | 5,776 |
+| Copied source | 4,603 | 5,529 |
+
+The last column holds the example code fixed and adds only the
+former `card` dependency. Omitting it also saves 12,505 bytes of
+Rust source under `src/components/ui`, including the module list.
+The site itself gained 3,544 bytes of JS, Wasm and CSS combined
+at gzip level 9, from 1,811,602 to 1,815,146. CSS grew from
+46,700 to 46,994 bytes. The build retained the existing warning
+for dx 0.7.12 with Dioxus 0.7.10.
+
+## Published compatibility and verification
+
+The example recognizes the physical End offset in 0.11.0. Only
+that version needs the example to swap Start and End in RTL
+and add transform origins and motion rules. Remove this fallback
+when the published crate and CLI both pass `checkStackExample`
+with the fallback disabled. The four clipboard apps from the
+published tools (both languages and install modes) passed that
+check with the fallback, reduced motion and strict CSP in
+Chromium 149 and WebKit 26.5.
+
+In Chromium, forced colors preserved the focus outline and
+underlined the selected direction. The accessibility tree
+contained two buttons and four named figures in both modes.
+`npm run verify:site-pages` passed 117 routes and the 404.
+The PR site checks with `--webkit-search` passed both languages
+on all 117 routes at 320 and 375 px. The workspace passed 773
+tests, Clippy with warnings denied and `npm run verify`.

@@ -126,7 +126,7 @@ macro_rules! copy_setup {
   (indicator_counts) => { CopySetup { imports: "use crate::components::ui::avatar::{Avatar, AvatarFallback};\nuse crate::components::ui::badge::{Badge, BadgeVariant};\nuse crate::components::ui::button::{Button, ButtonVariant};\nuse crate::components::ui::indicator::{Indicator, IndicatorItem, IndicatorPlacement};\nuse crate::components::ui::status::{Status, StatusSize, StatusVariant};", script: false } };
   (mask_shapes) => { CopySetup { imports: "use crate::components::ui::mask::{Mask, MaskHalf, MaskShape};", script: false } };
   (mask_shapes_gallery) => { CopySetup { imports: "use crate::components::ui::mask::{Mask, MaskHalf, MaskShape};", script: false } };
-  (stack_cards) => { CopySetup { imports: "use crate::components::ui::card::{Card, CardBody, CardTitle};\nuse crate::components::ui::stack::{Stack, StackAlign};", script: false } };
+  (stack_cards) => { CopySetup { imports: "use crate::components::ui::stack::{Stack, StackAlign};", script: false } };
   (hover_gallery_product) => { CopySetup { imports: "use crate::components::ui::hover_gallery::{HoverGallery, HoverGalleryImage};", script: false } };
   (hover_3d_card) => { CopySetup { imports: "use crate::components::ui::card::{Card, CardBody, CardTitle};\nuse crate::components::ui::hover_3d::{Hover3D, Hover3dIntensity};", script: false } };
   (hover_3d_intensity) => { CopySetup { imports: "use crate::components::ui::card::{Card, CardBody, CardTitle};\nuse crate::components::ui::hover_3d::{Hover3D, Hover3dIntensity};", script: false } };

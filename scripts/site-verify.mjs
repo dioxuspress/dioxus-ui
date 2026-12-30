@@ -25,6 +25,7 @@ import {
   checkFilterExample,
   checkHero,
   checkHoverGalleryExample,
+  checkStackExample,
   checkIndicator,
   checkLinkExample,
   checkMarker,
@@ -6478,6 +6479,34 @@ async function checkStatusExamples(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkStackLanguage(page) {
+  const article = await visit(page, "/components/stack?lang=en");
+  const root = article.locator("[data-site-example-preview]");
+  const layers = root.locator("figure > .inline-grid > *");
+  await root.evaluate((el) => { el.dir = "rtl"; });
+  await checkStackExample(root, "en");
+  await root.evaluate((el) => { el.dataset.dxuiMotion = "off"; });
+  await expect(layers.last()).toHaveCSS("transition-property", "none");
+  // Bypass the demo controls to exercise inherited direction in the bundled CSS.
+  const end = root.locator("figure > .inline-grid").last();
+  await end.evaluate((el) => el.removeAttribute("dir"));
+  await expect(layers.last()).toHaveCSS("translate", /^-/);
+  await end.evaluate((el) => { el.dir = "ltr"; });
+  await root.evaluate((el) => { delete el.dataset.dxuiMotion; });
+  await page.locator("[data-site-lang-toggle]").press("Enter");
+  await page.setViewportSize({ width: 320, height: 560 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  try {
+    await checkStackExample(root, "zh");
+    await expect(layers.last()).toHaveCSS("transition-property", "none");
+  } finally {
+    await page.emulateMedia({ reducedMotion: null });
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.setViewportSize(viewport);
+  }
+}
+
 async function checkHoverGalleryLanguage(page) {
   const article = await visit(page, "/components/hover-gallery?lang=en");
   const root = article.locator("[data-site-example-preview]");
@@ -7119,6 +7148,7 @@ async function run() {
       await checkAlertExamples(navigation);
       await checkFabLanguage(navigation);
       await checkFilterLanguage(navigation);
+      await checkStackLanguage(navigation);
       await checkHoverGalleryLanguage(navigation);
       await checkLinkLanguage(navigation);
       await checkMessageScrollerLanguage(navigation);

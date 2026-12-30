@@ -402,6 +402,31 @@ export async function checkDiffLimits(slider) {
   }
 }
 
+export async function checkStackExample(root, lang) {
+  const zh = lang === "zh";
+  const buttons = root.getByRole("button");
+  const decks = root.locator("figure > .inline-grid");
+  await expect(buttons).toHaveText(zh ? ["从左到右", "从右到左"] : ["Left to right", "Right to left"]);
+  await expect(root.locator("figcaption")).toHaveText(zh ? ["上方", "下方", "行首", "行尾"] : ["Top", "Bottom", "Start", "End"]);
+  await expect(decks).toHaveCount(4);
+  await expect(decks.locator(':scope > [aria-hidden="true"]')).toHaveCount(8);
+  const step = await root.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) / 2);
+  for (const rtl of [false, true, false]) {
+    const button = buttons.nth(rtl ? 1 : 0);
+    await button.press(rtl ? "Enter" : "Space");
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(root.getByRole("button", { pressed: true })).toHaveCount(1);
+    await expect(decks.first()).toHaveCSS("direction", rtl ? "rtl" : "ltr");
+    const edges = rtl ? ["top", "bottom", "right", "left"] : ["top", "bottom", "left", "right"];
+    await expect.poll(() => decks.evaluateAll((nodes, edges) => nodes.map((deck, i) => {
+      const edge = edges[i];
+      const sign = edge === "top" || edge === "left" ? -1 : 1;
+      const front = deck.firstElementChild.getBoundingClientRect()[edge];
+      return [...deck.children].slice(1).map((layer) => Math.round((layer.getBoundingClientRect()[edge] - front) * sign));
+    }), edges)).toEqual(edges.map(() => [step, step * 2]));
+  }
+}
+
 export async function checkHoverGalleryExample(root, lang) {
   const page = root.page();
   const figure = root.getByRole("figure");

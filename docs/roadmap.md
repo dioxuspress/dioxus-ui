@@ -1556,6 +1556,24 @@ directions, motion preferences and the English-only card labels.
 [RFC 0170](rfcs/0170-stack-alignment.md) for consistent offsets,
 motion preferences and a bilingual example using only `stack`.
 
+### M315 results
+
+[Stack](rfcs/0170-stack-alignment.md) keeps the exposed edge
+visible on large cards and follows explicit HTML direction.
+The guides and the interactive postcard example need only
+`stack`. Bilingual entry points now cover 180 of 182 examples.
+
+### Next candidate for M316
+
+Open `/components/direction?lang=en` at 320 by 560 px with double
+text and switch to Chinese. In Chrome 159 and WebKit 26.5 the
+toggle still reads “Right to left”. The English explanation
+about arrow keys takes 320 px of height in a 206 px preview,
+but there is no group to navigate. Check whether a bilingual
+example can demonstrate the key behavior with the smallest
+install that supports it. The other example without a language
+prop, Aspect Ratio, currently shows only `16:9` and `1:1`.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -222,7 +222,7 @@ examples! {
   indicator_counts => IndicatorCountsDemo(zh), "indicator", "Counts and presence", ["avatar", "badge", "button", "status"];
   mask_shapes => MaskShapesDemo(zh), "mask", "Geometric shapes";
   mask_shapes_gallery => MaskShapesGalleryDemo(zh), "mask", "Shape gallery and halves";
-  stack_cards => StackCardsDemo, "stack", "Stacked cards", ["card"];
+  stack_cards => StackCardsDemo(zh), "stack", "Stacked cards";
   hover_gallery_product => HoverGalleryProductDemo(zh), "hover-gallery", "Product angles";
   hover_3d_card => Hover3dCardDemo(zh), "hover-3d", "3D tilt card", ["card"];
   hover_3d_intensity => Hover3dIntensityDemo(zh), "hover-3d", "Tilt intensity comparison", ["card"];
