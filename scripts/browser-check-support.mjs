@@ -159,6 +159,27 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
+// Deliver both keys before placement without racing separate browser commands.
+export async function checkEarlyListboxClose(trigger, highlighted) {
+  const result = await trigger.evaluate(async (el) => {
+    el.focus();
+    el.click();
+    await new Promise(requestAnimationFrame);
+    const list = document.getElementById(el.getAttribute("aria-controls"));
+    const panel = list?.closest("[data-dxui-listbox]");
+    if (!panel || panel.hidden || panel.style.position === "fixed") throw new Error("Missed the opening frame");
+    const press = (key) => el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    press("ArrowDown");
+    const value = list.querySelector("[data-highlighted]")?.dataset.value;
+    press("Escape");
+    await new Promise(requestAnimationFrame);
+    return { value, closed: panel.hidden, marked: !!list.querySelector("[data-highlighted]"),
+      active: el.getAttribute("aria-activedescendant") };
+  });
+  expect(result).toEqual({ value: highlighted, closed: true, marked: false, active: null });
+  await expect(trigger).toBeFocused();
+}
+
 export async function checkForcedListbox(trigger, selected, highlighted) {
   const page = trigger.page();
   if (page.context().browser().browserType().name() !== "chromium") return;
@@ -167,6 +188,7 @@ export async function checkForcedListbox(trigger, selected, highlighted) {
   const value = (el) => el instanceof HTMLInputElement ? el.value : el.innerText;
   const before = await trigger.evaluate(value);
   await page.emulateMedia({ forcedColors: "active" });
+  await checkEarlyListboxClose(trigger, highlighted);
   await trigger.press("ArrowDown");
   await expect(panel).toHaveAttribute("data-side", /.+/);
   // Select initially highlights its selection. Combobox opens without a highlight.

@@ -78,9 +78,9 @@ export async function run(dioxus) {
       anchor.removeAttribute("aria-activedescendant");
     }
   };
-  const initial = () => {
+  const initial = (enabledOptions) => {
     if (mode === "combobox") return null;
-    const list = options();
+    const list = enabledOptions ?? options();
     const selected = isMenu ? null : list.find((option) => option.getAttribute("aria-selected") === "true");
     return selected || list[0] || null;
   };
@@ -131,6 +131,8 @@ export async function run(dioxus) {
       return;
     }
     const list = options();
+    // Keys can arrive before the first frame paints the selected row.
+    if (mode === "select" && !highlighted) highlighted = initial(list);
     const index = list.indexOf(highlighted);
     const last = list.length - 1;
     let handled = true;
@@ -263,6 +265,7 @@ export async function run(dioxus) {
   await new Promise((resolve) => requestAnimationFrame(resolve));
   if (closed()) {
     if (keySource) keySource.removeEventListener("keydown", onKeyDown);
+    if (highlighted) highlight(null);
     return;
   }
   wasHidden = hidden();

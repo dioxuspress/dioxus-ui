@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Select starts rapid keyboard navigation at the selected option
+  even before the popup is positioned. Closing a list immediately
+  clears the active option and its ARIA reference. Refresh
+  `listbox.rs` in source copies for Select and Combobox.
 - Select and Combobox keep keyboard focus, the highlighted row and
   selected check marks visible in forced colors. A plain ComboboxInput
   now uses the theme focus ring by default. Refresh `select.rs` and

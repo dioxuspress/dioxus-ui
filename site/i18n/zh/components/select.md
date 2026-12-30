@@ -53,6 +53,7 @@ rsx! {
 - 列表默认放置在 `side`（默认 `Bottom`）方向，采用 `align`（默认 `Start`）对齐与 `side_offset`（默认 `4`）偏移，并像 `Popover` 一样自动翻转与偏移。通常列表宽度至少与触发器等宽，且不小于 `8rem`（参见 [RFC 0046](../../../../docs/rfcs/0046-listbox-width-follows-trigger.md)）。
 - 开发版优先适配视口，四周预留 8 像素。长选项可以换行，列表高度上限为 24rem，超出后可纵向滚动。按 Home 和 End 时只滚动列表。使用源码复制时请更新 `select.rs` 与 `listbox.rs` 并重新构建 Tailwind。
 - 焦点始终保留在触发器上。当前选中项（或第一个可用选项）会添加 `data-highlighted` 高亮属性，并由触发器的 `aria-activedescendant` 引用。`ArrowDown` 与 `ArrowUp` 在可用选项间移动且不循环，`Home` 与 `End` 跳转到首尾选项，输入字符前缀会高亮下一个匹配项。
+- 开发版在弹层定位完成前也从同一个选项开始响应方向键。即使立刻按 `Escape` 关闭列表，触发器上的 `aria-activedescendant` 也会清除。
 - 按下 `Enter`、`Space` 或点击选项会选中该项并关闭列表。禁用选项会被跳过且无法选中。
 - `Escape` 与外部交互会根据 `dismiss`（默认 `DismissBehavior::popover_default()`）关闭列表。
 - `SelectValue` 会显示当前选中的值、以逗号连接的多个选中值或 `placeholder`，为空时附带 `data-placeholder="true"`。

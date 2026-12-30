@@ -681,7 +681,10 @@ that an empty viewport lets clicks through and the Touch close button
 accepts nine hit points without overlapping the title.
 Select and Combobox checks cover
 anchored listbox placement, arrow and typeahead navigation, and selection
-with focus kept on the trigger or input. The checks also cover a Date Picker
+with focus kept on the trigger or input. Before placement, send Arrow Down
+and Escape to single and multiple Select. Verify the destination and
+that both the highlight and active descendant clear on close.
+The checks also cover a Date Picker
 with Calendar: focus entry, day keyboard movement across months, Tab wrap,
 and focus return; and real Dropdown and Context Menu components: focus entry,
 wrapping navigation, typeahead, activation with focus return, and point

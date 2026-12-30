@@ -1729,6 +1729,16 @@ directly and preserve the different initial behavior of Combobox.
 [RFC 0179](rfcs/0179-select-opening-keys.md) for the early arrow
 and dismissal paths in the shared listbox script.
 
+### Next candidate for M325
+
+In Chromium 149 with forced colors active, open the site's search
+and press Arrow Down. The active descendant changes to Button Group,
+but the row still looks like its neighbors. The same key in the
+Command dialog points to Dialog with no visible row change. The
+inline palette shows a return symbol next to Search, but none of
+the three inputs has a visible focus outline. Check the clipped
+edges, filtering, IME composition and focus return in both languages.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

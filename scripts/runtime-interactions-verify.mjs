@@ -5,6 +5,7 @@ import {
   accessibilityViolations,
   buttonLabelOverflow,
   checkDiffLimits,
+  checkEarlyListboxClose,
   hitGrid,
   launchBrowser,
   lowContrastText,
@@ -366,6 +367,7 @@ async function runBrowserAssertions() {
     };
     await selectTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(selectContent).toBeHidden();
+    await checkEarlyListboxClose(selectTrigger, "blueberry");
     await selectTrigger.click();
     await expectAnchoredReady(select);
     await expectAccessibleOpen(page, "open select");
@@ -1821,11 +1823,10 @@ async function runBrowserAssertions() {
     const multiFixture = page.locator('[data-interaction-target="multi-select"]');
     const multiTrigger = multiFixture.getByRole("combobox", { name: "Fruits", exact: true });
     const multiList = page.locator("#interaction-multi-select-trigger-content");
+    await checkEarlyListboxClose(multiTrigger, "banana");
     await multiTrigger.click();
     await expect(multiList).toBeVisible();
     await expect(multiList).toHaveAttribute("aria-multiselectable", "true");
-    // As with the single Select, keys go to the list once its scripts run,
-    // which placement shows; a key pressed in the frame before that is lost.
     await expectAnchoredReady(multiFixture);
     await multiTrigger.press("Enter");
     await expect(multiFixture).toHaveAttribute("data-values", "apple");

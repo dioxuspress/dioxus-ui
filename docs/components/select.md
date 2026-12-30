@@ -85,6 +85,9 @@ rsx! {
   `aria-activedescendant`. ArrowDown and ArrowUp move between enabled options
   without wrapping, Home and End jump to the ends, and typing a prefix
   highlights the next matching option.
+- In development builds, pressing an arrow before the popup is
+  positioned starts from the same option. Closing the popup clears
+  `aria-activedescendant` even if you press Escape immediately.
 - Enter, Space, or a click chooses the option and closes the list. Disabled
   options are skipped and cannot be chosen.
 - Escape and outside interactions close the list per `dismiss` (default
