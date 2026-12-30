@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M306).
-- Next: M306.2
+- Active plan: 2 of 2 tasks complete (M306).
+- Next: No active tasks remain in M306. See the
+  [M307 candidate](docs/roadmap.md#next-candidate-for-m307).
 - Previous plan: 2 of 2 tasks complete (M305).
 - Previous plan: 2 of 2 tasks complete (M304).
 - Previous plan: 2 of 2 tasks complete (M303).
@@ -101,8 +102,9 @@ Follow [RFC 0161](docs/rfcs/0161-status-and-loading-examples.md) from
 - DONE M306.1 Localize both Status examples and respect motion preferences on the pulse.
   - Verify size captions, decorative and named dots, reflow and single-feature installs.
   - DONE (`c9518011`). Both browsers passed 192 layouts each. Removing the two motion rules restored the unwanted pulse. The 761 Rust tests, template parity, fixtures, `npm run verify` and `npm run verify:example-installs` with `--run` and `--copy --run` passed. See [Status](docs/rfcs/0161-status-and-loading-examples.md#status).
-- TODO M306.2 Localize Spinner and Loading and show their labels at rest.
+- DONE M306.2 Localize Spinner and Loading and show their labels at rest.
   - Check rotation space, animation recovery, scoped CSS and both install modes on 0.11.0.
+  - DONE (`d8d7c53e`). `npm run verify:site` passed all 117 routes and 182 examples. Both engines passed 384 layouts each. All 16 published apps passed both browsers under strict CSP. See [CSS sizes](docs/rfcs/0161-status-and-loading-examples.md#styles) and [delivery](docs/rfcs/0161-status-and-loading-examples.md#delivery).
 
 ### M305 Slider focus and endpoint spacing
 
