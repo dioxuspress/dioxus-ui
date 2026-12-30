@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 2 tasks complete (M303).
-- Next: M303.1
+- Active plan: 1 of 2 tasks complete (M303).
+- Next: M303.2
 - Previous plan: 2 of 2 tasks complete (M302).
 - Previous plan: 2 of 2 tasks complete (M301).
 - Previous plan: 2 of 2 tasks complete (M300).
@@ -95,8 +95,9 @@
 Follow [RFC 0158](docs/rfcs/0158-alert-examples.md) from
 `96820437` and the [completion criteria](#completion-criteria).
 
-- TODO M303.1 Localize Alert variants and status messages and fit wrapped titles.
+- DONE M303.1 Localize Alert variants and status messages and fit wrapped titles.
   - Check both directions, double text and Alert-only installs in both modes.
+  - DONE (`e86f19e6`). `npm run verify:example-installs -- --run alert_variants alert_status` and `--copy` passed. Each browser passed 192 layouts. The scoped scan used 3,742 gzip bytes and matched the full scan. See [variants and status](docs/rfcs/0158-alert-examples.md#variants-and-status).
 - TODO M303.2 Keep Alert actions safe inside forms and preserve keyboard focus.
   - Verify both languages, retry counts, dismissal, restoration and installed examples.
 
