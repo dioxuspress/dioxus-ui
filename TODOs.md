@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M326).
-- Next: M326.1.
+- Active plan: 1 of 1 task complete (M326).
+- Next: No active tasks remain in M326. See the
+  [M327 candidate](docs/roadmap.md#next-candidate-for-m327).
 - Previous plan: 1 of 1 task complete (M325).
 - Previous plan: 1 of 1 task complete (M324).
 - Previous plan: 1 of 1 task complete (M323).
@@ -118,8 +119,9 @@
 Follow [RFC 0181](docs/rfcs/0181-input-group-focus.md) from
 `72519f3c` and the [completion criteria](#completion-criteria).
 
-- TODO M326.1 Keep the focused field and action distinct and leave room to edit beside addons.
+- DONE M326.1 Keep the focused field and action distinct and leave room to edit beside addons.
   - Verify focus return, validation, forced colors, large text, both directions and both install modes.
+  - DONE (`270cac88`). The keyboard, scoped height, contrast and Touch tests caught missing outlines, short actions and clipped corners. All 780 workspace tests, `npm run verify`, both install modes, hydration, 62 runtime fixtures with and without strict CSP and the 117-route PR run passed. See [336 browser cases and CSS cost](docs/rfcs/0181-input-group-focus.md#checks-and-cost).
 
 ### M325 Command in forced colors
 
