@@ -2047,6 +2047,9 @@ Check their contrast, keyboard return and custom focus color in
 both installation modes. Preserve the photo fallback, clipboard
 retry, outside press and the two menus' touch behavior.
 
+[M346](../TODOs.md#m346-example-control-focus) follows
+[RFC 0201](rfcs/0201-example-control-focus.md) for the five outlines.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M345).
-- Next: No active tasks remain in M345. See the
-  [M346 candidate](docs/roadmap.md#next-candidate-for-m346).
+- Active plan: 0 of 1 task complete (M346).
+- Next: M346.1
+- Previous plan: 1 of 1 task complete (M345).
 - Previous plan: 1 of 1 task complete (M344).
 - Previous plan: 1 of 1 task complete (M343).
 - Previous plan: 1 of 1 task complete (M342).
@@ -132,6 +132,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M346 Example control focus
+
+Follow [RFC 0201](docs/rfcs/0201-example-control-focus.md) from
+`44ffb059` and the [completion criteria](#completion-criteria).
+
+- TODO M346.1 Make keyboard focus visible in Avatar, Tooltip and both Context Menu examples.
+  - Verify contrast, photo fallback, clipboard retry, menu focus return, touch and both bilingual installation paths.
 
 ### M345 Breadcrumb link focus
 
