@@ -2094,6 +2094,9 @@ navigation, selection, disable and re-enable. Preserve command
 highlighting, file validation and the forced colors indicators.
 Run copied examples with both installation paths and 0.11.0.
 
+[M349](../TODOs.md#m349-example-container-focus) follows
+[RFC 0204](rfcs/0204-example-container-focus.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

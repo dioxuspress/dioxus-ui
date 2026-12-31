@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M348).
-- Next: No active tasks remain in M348. See the
-  [M349 candidate](docs/roadmap.md#next-candidate-for-m349).
+- Active plan: 0 of 1 task complete (M349).
+- Next: M349.1
+- Previous plan: 1 of 1 task complete (M348).
 - Previous plan: 1 of 1 task complete (M347).
 - Previous plan: 1 of 1 task complete (M346).
 - Previous plan: 1 of 1 task complete (M345).
@@ -135,6 +135,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M349 Example container focus
+
+Follow [RFC 0204](docs/rfcs/0204-example-container-focus.md) from
+`432a54db` and the [completion criteria](#completion-criteria).
+
+- TODO M349.1 Show focus around the command palette and the dropzone picker label.
+  - Verify contrast, blur, command selection, file validation and both bilingual installation paths.
 
 ### M348 Example installation focus
 
