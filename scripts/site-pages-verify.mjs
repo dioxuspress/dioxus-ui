@@ -159,8 +159,9 @@ async function mounted(browser, url) {
     const lead = await page.locator("#site-main > article h1 + p").first().textContent();
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", lead);
     await expect(page.locator("main")).toHaveCount(1);
-    const assets = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
-    for (const ext of [".wasm", ".css"]) {
+    const assets = await page.evaluate(() => performance.getEntriesByType("resource")
+      .map((entry) => new URL(entry.name).pathname));
+    for (const ext of [".wasm", ".css", ".js"]) {
       assert.equal(assets.filter((name) => name.endsWith(ext)).length, 1, "one " + ext + " request per document");
     }
     assert.deepEqual(await csp.violations(), []);
@@ -220,8 +221,8 @@ async function timings(browser, url, width, height) {
       });
       if (i === 0 && set === runs.cold) {
         const sizes = await page.evaluate(() => performance.getEntriesByType("resource")
-          .filter((entry) => /\.(css|js|wasm)$/.test(entry.name))
-          .map((entry) => [new URL(entry.name).pathname, entry.encodedBodySize]));
+          .map((entry) => [new URL(entry.name).pathname, entry.encodedBodySize])
+          .filter(([path]) => /\.(css|js|wasm)$/.test(path)));
         console.log("gzip asset bytes", JSON.stringify(sizes));
       }
       set.push(result);

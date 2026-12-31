@@ -1644,7 +1644,7 @@ npm run verify:example-installs -- --copy --run "${demos[@]}"
 
 Run `npm run verify:site-pages -- "$SITE_DIR"` on the actual Pages
 directory after `npm run site:pages -- "$SITE_DIR"`. Use the output path
-reported by `dx build --release --package dioxus-ui-site --platform web`.
+reported by the [Pages build](#ci-plan) with `--profile site-release`.
 Repeat with `--base-path showcase` on the build to exercise a subdirectory.
 The writer reads the prefix and follows the JS, WASM and stylesheet
 references even if the directory still contains older hashed files.
@@ -1656,7 +1656,8 @@ under strict CSP and delays Wasm at 375 px. Compare the title, language,
 summary and navigation before and after mount on Home, both guides,
 the block index, a component, a block and a missing page. Cover explicit
 language overrides, invalid tags, blocked storage and browser preferences.
-Then check history, language switching and Dialog focus. Append
+Then check history, language switching, Dialog focus and a single
+request each for JS, CSS and Wasm, including URLs with a query. Append
 `--timings` for five cold and warm pairs at 1280 and 375 px, with gzip
 bytes per asset. These local runs use no network or CPU throttling.
 
@@ -1863,7 +1864,7 @@ custom domain. To reproduce, set `SITE_DIR` to the public directory
 printed by the build. Run the remaining commands in the same checkout.
 
 ```bash
-dx build --release --package dioxus-ui-site --platform web
+dx build --release --package dioxus-ui-site --platform web --profile site-release
 for wasm in "$SITE_DIR"/assets/*.wasm; do
   wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals -o "$wasm" "$wasm"
 done

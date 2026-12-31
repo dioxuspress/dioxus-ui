@@ -168,3 +168,45 @@ The 102 component and 11 block translations match the 0.12.0 strings.
 With JavaScript disabled all 117 routes and the 404 keep English links.
 Both the original and translated builds also requested a missing
 `/favicon.ico` in Chrome. Inlining the header mark removes that request.
+
+## M364.3 Smaller Pages build
+
+Use `--profile site-release` in the [Pages build](../quality-gates.md#ci-plan).
+The default Web release in `dx` 0.7.12 sets Cargo's optimization level to
+`s`. An explicit site profile inherits the workspace's `z` level. The
+library, examples and CLI keep their existing build settings.
+
+First hold the M364.2 binary fixed and change only Binaryen 134 flags.
+Relative to `-Oz`, `--converge` added 166 gzip bytes and
+`--reorder-functions` added 44,847. Merging similar functions saved
+nothing. The best alternative, `-Os`, saved just 32 bytes. Keep `-Oz`.
+
+Then change only the Cargo profile. Two builds gave identical JS and
+Wasm files. Dialog still requests one stylesheet, one module and one
+Wasm binary. The profile saves 196,056 cold bytes (10.5%) over M364.2.
+The new shell costs 730 warm bytes over M364.1 including the site icon.
+Inserting a second script with a query string passed the old asset check.
+The updated check counts URL paths and rejects that control.
+
+| Build | Wasm gzip | JS gzip | CSS gzip | Cold transfer | Warm transfer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M364.1 | 1,789,951 | 26,436 | 50,162 | 1,868,850 | 1,401 |
+| M364.2 | 1,788,837 | 26,436 | 50,162 | 1,868,466 | 2,131 |
+| Site profile | 1,592,389 | 26,828 | 50,162 | 1,672,410 | 2,131 |
+
+Median ms to focus in Dialog across two sets of five pairs on loopback
+were within normal variation. The last two columns use a separate cold
+test in Chrome 159 with 10 Mbps download and 40 ms latency via
+`Network.emulateNetworkConditions`. Alternate build order over five
+pairs per width with a fresh context per visit. Keep the same trigger,
+focus and transfer checks as M364.1.
+
+| Width | Cache | M364.1 | M364.2 | Site profile | M364.2 limited | Site profile limited |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1280 | Cold | 130.0 | 123.2 | 123.6 | 1,687.1 | 1,531.7 |
+| 1280 | Warm | 130.6 | 123.4 | 121.3 | — | — |
+| 375 | Cold | 126.6 | 116.2 | 112.9 | 1,675.4 | 1,517.5 |
+| 375 | Warm | 121.1 | 113.8 | 113.6 | — | — |
+
+All ten limited pairs reached the focused field sooner, by 141–176 ms.
+Repeat the comparison after M365–M368 and when upgrading `dx`.

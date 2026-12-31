@@ -43,3 +43,7 @@ debug = false
 opt-level = "z"
 lto = true
 codegen-units = 1
+
+# An explicit profile keeps dx from overriding opt-level with "s" for Pages.
+[profile.site-release]
+inherits = "release"

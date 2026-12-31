@@ -59,7 +59,7 @@ jobs:
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
         run: |
-          dx build --release --package dioxus-ui-site --platform web
+          dx build --release --package dioxus-ui-site --platform web --profile site-release
           # dx may include a workspace hash between dx/ and the package.
           shopt -s nullglob globstar
           sites=("$CARGO_TARGET_DIR"/dx/**/dioxus-ui-site/release/web/public)
