@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 22 tasks complete (M362–M370).
-- Next: [M362.1](#m362-release-audit) Align the roadmap and release guidance with v0.12.0.
+- Active plan: 1 of 22 tasks complete (M362–M370).
+- Next: [M363.1](#m363-consumer-upgrades) Verify the DioxusPress upgrade from 0.10 to 0.12.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -170,12 +170,15 @@ and deployment are separate operations.
 
 ### M362 Release audit
 
-- TODO M362.1 Reconcile the roadmap, release guide and feedback criteria.
+- DONE M362.1 Reconcile the roadmap, release guide and feedback criteria.
   - Link the four published crates, tag and [Pages run](https://github.com/dioxuspress/dioxus-ui/actions/runs/52953762146)
     to the same revision. Check current installation commands in both languages.
     Separate shipped work such as middle-slot OTP editing from open items.
     Preserve historical tasks and use the current repository for feedback
     queries. Run `npm run verify:docs` and `npm run verify:release-docs`.
+  - DONE (`2d4637dc`). Both checks passed. The [four archives](docs/release.md#package-set),
+    release tag and Pages build agree on `a8ea651f`. Chrome verified both
+    live guides and Data Table manifests. Only the closed test issue matched.
 
 ### M363 Consumer upgrades
 
