@@ -27,6 +27,10 @@ for commit messages.
 
 ### Fixed
 
+- Input OTP keeps its native field at normal opacity so iPhone Safari
+  can show the Paste menu. The slots still draw the digits, caret and
+  selection. For source copies, review `dxui diff input-otp`, update
+  `input_otp.rs` and rebuild Tailwind.
 - Dialog, AlertDialog, Sheet and Drawer return focus to the opening
   button after a tap in Safari. Reopening a scrollable modal now brings
   its initially focused field into view. For copied components, review

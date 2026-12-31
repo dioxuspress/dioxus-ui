@@ -3517,6 +3517,9 @@
   .underline-offset-4 {
     text-underline-offset: 4px;
   }
+  .caret-transparent {
+    caret-color: transparent;
+  }
   .opacity-0 {
     opacity: 0%;
   }
@@ -3946,6 +3949,18 @@
   }
   .peer-disabled\:opacity-70:is(:where(.peer):disabled ~ *) {
     opacity: 70%;
+  }
+  .selection\:bg-transparent ::selection {
+    background-color: transparent;
+  }
+  .selection\:bg-transparent::selection {
+    background-color: transparent;
+  }
+  .selection\:text-transparent ::selection {
+    color: transparent;
+  }
+  .selection\:text-transparent::selection {
+    color: transparent;
   }
   .file\:me-3::file-selector-button {
     margin-inline-end: calc(var(--spacing) * 3);

@@ -22,6 +22,11 @@ export async function checkExampleOutline(control, offset = "0px", indicator = c
 // The input is transparent. Check the actual slot colors as well as the
 // characters the browser replaces, including across the group separator.
 export async function checkOtpSelection(field, group, selectLast = "Shift+ArrowLeft") {
+  // iOS can suppress the native edit menu on a zero-opacity input.
+  // Only the slots should paint the digits and caret.
+  await expect(field).toHaveCSS("opacity", "1");
+  await expect(field).toHaveCSS("color", "rgba(0, 0, 0, 0)");
+  await expect(field).toHaveCSS("caret-color", "rgba(0, 0, 0, 0)");
   const selected = group.locator("[data-otp-selected]");
   const caret = group.locator("[data-otp-caret]");
   const at = async (index, side) => {

@@ -4022,7 +4022,10 @@ async function checkOtpLanguage(page) {
   const last = preview.locator('[data-index="5"]');
   await last.scrollIntoViewIfNeeded();
   const box = await last.boundingBox();
-  await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
+  const x = box.x + box.width - 2;
+  const y = box.y + box.height / 2;
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
   await expect(code).toBeFocused();
   await code.blur();
   await preview.getByText("Verification code").click();
@@ -7749,6 +7752,7 @@ async function run() {
           await checkTextFieldVisibility(await safari.newPage({ hasTouch: true }));
           await checkNativeSelectLanguage(await safari.newPage({ hasTouch: true }));
           await checkInputGroupLanguage(await safari.newPage({ hasTouch: true }));
+          await checkOtpLanguage(await safari.newPage({ hasTouch: true }));
           await checkTagsInputLanguage(await safari.newPage({ hasTouch: true }));
           await checkColorEdits(await safari.newPage({ hasTouch: true }));
           await checkCartEdits(await safari.newPage({ hasTouch: true }));

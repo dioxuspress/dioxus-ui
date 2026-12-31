@@ -21,8 +21,10 @@ revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
   for 1.0 remain unmet.
 
 Input OTP already supports [middle edits](rfcs/0214-input-otp-filtered-edits.md)
-and [click or tap placement](rfcs/0215-input-otp-pointer.md). M369 covers
-physical phone keyboards and screen readers.
+and [click or tap placement](rfcs/0215-input-otp-pointer.md). On iPhone
+the numeric keyboard left the field visible, but the published version
+did not show Paste on tap. The [input style change](rfcs/0216-optimization-plan.md#native-otp-editing-menu)
+needs a manual retest in ordinary Safari.
 
 ## Overlays and motion
 

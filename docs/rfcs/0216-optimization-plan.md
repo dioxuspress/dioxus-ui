@@ -670,8 +670,10 @@ and Safari 27.3.1. The viewport measured 393 × 695 CSS px. Four
 
 SafariDriver delivered key events but inserted no text in either
 the OTP or a plain HTML input. The visual viewport stayed at 695 px.
-System paste and the software keyboard still need a manual check.
-The published and candidate OTP example and input sources match.
+In ordinary Safari on the published site, the tester confirmed that the
+numeric keyboard opened and left the input visible. Tapping after copying
+digits did not show Paste. The published example and the candidate at
+`eed7e38f` used the same OTP input.
 The phone was locked when SafariDriver tried to reopen the session
 after the Ctrl+K correction. Repeat Rename, Sheet filters, Drawer
 and AlertDialog on the revised build before signing off on iOS.
@@ -687,6 +689,33 @@ and passed the keyboard checks. Both the Dialog and four-side Sheet
 standalone source copies passed under strict CSP. Relative to the
 M370.1 rehearsal, the site added 2,305 gzip bytes of Wasm and three
 bytes of JavaScript. CSS stayed the same size.
+
+### Native OTP editing menu
+
+The 0.12.0 input covers all six slots but has zero opacity. On iOS,
+[WebKit suppresses the selection assistant](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/ios/WKContentViewInteraction.mm)
+when the selection is transparent or fully clipped. Check the rendered
+input in the site and both install modes. Keep the native control at
+normal opacity and hide only the duplicate paint. The slots and group
+still own the digits, selection, caret and focus outline. Keep the same
+keyboard, autofill and pointer behavior without requesting clipboard
+access.
+
+Compare the old and new controls with text selected and in forced
+colors. In ordinary iPhone Safari, clear the example, tap the focused
+field again and paste `012345` using the system menu. Confirm all six
+digits including the leading zero. A browser style check or a scripted
+text insertion cannot establish that the iOS menu appeared.
+
+On the earlier build, WebKit 26.5 and Chromium 149 both reported
+zero opacity. With the revised styles both reported one and passed
+the English and Chinese site checks, including RTL, double text and
+editing a selection. WebKit tapped the far edge of slot six. Chromium
+clicked it. In both engines, the caret and full-selection screenshots
+matched the same field with zero opacity pixel for pixel. Chromium
+also matched in forced colors. Both fresh install modes passed the
+same input and selection checks under strict CSP. The candidate was
+served to the phone for a separate manual paste check.
 
 ## M370.1 Release rehearsal
 
