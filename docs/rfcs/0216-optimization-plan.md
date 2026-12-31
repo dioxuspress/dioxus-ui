@@ -515,3 +515,32 @@ the app and its sibling library together invalidated an absolute path.
 Adding Label again restored the path and kept the edit. With the
 unsupported 0.14 fixture, incomplete or stacked gates, bare lists of
 conditions and missing lockfile, the snapshot checks found no writes.
+
+## M368.1 Motion demand
+
+The [issue query](../roadmap.md#motion-demand) returned two issues
+across all states and no motion matches on 2026-12-31. Including
+reordering, counters and loading terms also returned no matches.
+The eleven blocks provide these checks against real interactions.
+
+| Interaction | Existing use | Decision |
+| --- | --- | --- |
+| Enter and exit | Schedule opens a Dialog. Dashboard has a mobile sidebar. | Keep the existing overlay transitions and focus management. |
+| List order | Dashboard sorts five orders by amount. Schedule sorts by time. | Keep the new order immediate. Neither surface requests coordinated movement of rows. |
+| Changing numbers | Pricing switches periods. Checkout recalculates its total. Inbox updates unread counts. | Show the final amount and unit together. Interpolated amounts would be misleading. |
+| Loading and progress | Signup updates a strength meter on each edit. The upload example can add and remove files. | Keep Loading and Spinner for indeterminate work. Exercise a reversible, timed fill on bounded Progress. |
+
+In the existing English upload example in Chrome 159, set
+`--dxui-duration-fast: 2s` and `--dxui-ease: linear` on its preview.
+The Add button picked up both values. The progress fill stayed at
+150 ms with the default cubic Bézier curve. Pressing Enter moved the
+count from three to four of five and kept focus. The untested case is
+what happens to that fill when the user immediately removes a file.
+
+Try the two timing utilities on the example's `indicator_class`.
+Keep the existing width transition and both motion opt-outs. Verify
+the actual example in the visual demo with keyboard input, mid-flight
+reversal, unmount, local opt-out and live changes to the system
+preference. Recheck the Button build. Revisit a separate primitive
+if the [block criteria](0082-blocks-and-block-driven-components.md#when-a-block-adds-a-component)
+are met and this experiment cannot deliver the requested behavior.
