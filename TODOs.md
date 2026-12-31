@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 16 of 22 tasks complete (M362–M370).
-- Next: [M368.2](#m368-motion) Verify an opt-in example for the selected interaction.
+- Active plan: 17 of 22 tasks complete (M362–M370).
+- Next: [M369.1](#m369-visual-and-accessibility-review) Review the integrated site and exported examples.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -320,12 +320,16 @@ Build on the existing example source, install picker and clipboard flow.
   - DONE (`c0c6ae6f`). [Motion review](docs/rfcs/0216-optimization-plan.md#m3681-motion-demand)
     found no matching issues. The upload fill ignored both timing
     overrides. Select that reversible case for the CSS trial.
-- TODO M368.2 Verify an opt-in example for the selected interaction.
+- DONE M368.2 Verify an opt-in example for the selected interaction.
   - Extend an existing example where coverage is missing. Add a primitive
     only if a CSS recipe cannot deliver the interaction. Run
     `npm run verify:motion` in Chromium and WebKit. Check reversal,
     unmount, keyboard focus, local and system motion preferences, and no
     added cost in the unrelated M367 Button build beyond measured noise.
+  - DONE (`5a468599`). [Upload timing](docs/rfcs/0216-optimization-plan.md#m3682-reversible-upload-feedback)
+    passed Chromium and WebKit reversal, preference, focus and unmount
+    checks. Both fresh installs passed. All 12 release sizes matched
+    M367.2 and all 813 workspace tests passed.
 
 ### M369 Visual and accessibility review
 
