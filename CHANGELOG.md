@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Rating uses solid and hollow stars in interactive and read-only
+  scores. Focus stays visible in forced colors. Refresh `rating.rs`
+  and rebuild Tailwind. Set `--dxui-focus` to override the outline.
 - Horizontal Stat groups keep a visible inset outline when scrolling
   with the keyboard, including in forced colors. Use `--dxui-focus`
   to override the card foreground. Refresh `stat.rs` and rebuild Tailwind.

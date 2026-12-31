@@ -411,6 +411,36 @@ export async function checkAlertDialogFocus(root, transfer) {
   }
 }
 
+// The star mask clips input outlines. Its label must carry focus, even
+// when the browser drops shadows and maps both star colors to Canvas.
+export async function checkRatingStars(root) {
+  const page = root.page();
+  const focused = root.locator("label:focus-within");
+  await expect(focused).toHaveCSS("outline-style", "solid");
+  await expect(focused).toHaveCSS("outline-width", "2px");
+  const stars = root.locator("[data-filled]");
+  const masks = await stars.evaluateAll((nodes) => nodes.map((node) =>
+    [node.dataset.filled, getComputedStyle(node).maskImage]));
+  const shapes = new Map(masks);
+  expect(shapes.size).toBe(2);
+  expect(shapes.get("true")).not.toBe("none");
+  expect(shapes.get("false")).toContain("stroke-width");
+  expect(shapes.get("true")).not.toEqual(shapes.get("false"));
+  for (const [state, mask] of masks) expect(mask).toBe(shapes.get(state));
+  if (page.context().browser().browserType().name() !== "chromium") return;
+  try {
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ forcedColors: "active", colorScheme });
+      await expect(focused).toHaveCSS("outline-style", "solid");
+      const ink = await focused.evaluate((label) => getComputedStyle(label).color);
+      expect(await stars.evaluateAll((nodes, ink) =>
+        nodes.every((star) => getComputedStyle(star).backgroundColor === ink), ink)).toBe(true);
+    }
+  } finally {
+    await page.emulateMedia({ forcedColors: null, colorScheme: null });
+  }
+}
+
 export async function checkInputGroupFocus(root) {
   const page = root.page();
   const engine = page.context().browser().browserType().name();

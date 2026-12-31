@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { transform } from "lightningcss";
-import { hitGrid, launchBrowser } from "./browser-check-support.mjs";
+import { checkRatingStars, hitGrid, launchBrowser } from "./browser-check-support.mjs";
 import { compilePreviewCss } from "./preview-tailwind.mjs";
 
 const env = { ...process.env, CARGO_NET_OFFLINE: "true" };
@@ -248,6 +248,26 @@ fn main() {
         assert.equal(outline, color);
         assert.ok(shadow.includes(color));
       }
+    } finally {
+      await page.close();
+    }
+  } else if (name === "rating") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--foreground: navy; --ring: white">${html}</main>`);
+      const main = page.locator("main");
+      await page.keyboard.press("Tab");
+      await checkRatingStars(main);
+      assert.equal(await main.locator("input:disabled").count(), 2);
+      await main.evaluate((el) => el.style.setProperty("--warning", "oklch(0.9 0.1 70)"));
+      const fill = () => main.locator("input:checked").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert.equal(await fill(), "oklch(0.55 0.1 70)");
+      await main.evaluate((el) => { el.style.colorScheme = "dark"; });
+      assert.equal(await fill(), "oklch(0.9 0.1 70)");
+      const color = () => main.locator("label:focus-within").evaluate((el) => getComputedStyle(el).outlineColor);
+      assert.equal(await color(), "rgb(0, 0, 128)");
+      await main.evaluate((el) => el.style.setProperty("--dxui-focus", "green"));
+      assert.equal(await color(), "rgb(0, 128, 0)");
     } finally {
       await page.close();
     }
@@ -516,6 +536,11 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("rating", ["rating"], `
+    Rating { "aria-label": "Score", value: 3 }
+    Rating { value: 4, read_only: true, size: RatingSize::Sm }
+    Rating { "aria-label": "Disabled", value: 1, max: 2, disabled: true }
+  `);
   await compare("stat", ["stat"], `
     StatGroup { "aria-label": "Metrics",
       for title in ["Sales", "Subscribers", "Cancellations"] {

@@ -1320,6 +1320,11 @@ and repeat with `--copy`.
 In Rating, change both scores, switch density and language, then
 change just the service score. Verify translated radio names,
 the two rows of five at 320 px in Touch and the static average.
+Move from five to six with ArrowDown and back with ArrowUp.
+The outline follows the focused radio and disappears on blur.
+In both forced palettes, check for solid and hollow stars in
+each score. Use `npm run verify:scoped-css` to repeat the checks
+without example styles and with disabled stars.
 Run `npm run verify:example-installs -- --run rating_review` and
 repeat with `--copy`.
 

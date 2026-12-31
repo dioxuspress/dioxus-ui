@@ -1920,6 +1920,16 @@ average and the existing Touch targets.
 [RFC 0193](rfcs/0193-rating-contrast.md) for solid and hollow stars
 and a focus indicator that survives forced colors.
 
+### Next candidate for M339
+
+At 320 × 568, open Menu in Chromium 149 with forced colors.
+From Setup, press Tab twice. Themes and then UI kit receive
+keyboard focus without an outline or shadow. The current page
+loses its accent background and the UI kit chevron blends into
+the canvas. Its transition still lasts 150 ms with reduced
+motion. Check the current item, focus, expanded state and
+motion preferences separately.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

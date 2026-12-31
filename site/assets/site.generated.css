@@ -3727,6 +3727,12 @@
   .\[--accent\:var\(--info\)\] {
     --accent: var(--info);
   }
+  .\[--dxui-rating-empty\:url\(data\:image\/svg\+xml\,\%3Csvg\%20xmlns\=\%27http\:\/\/www\.w3\.org\/2000\/svg\%27\%20viewBox\=\%270\%200\%2024\%2024\%27\%3E\%3Cpath\%20fill\=\%27none\%27\%20stroke\=\%27black\%27\%20stroke-width\=\%272\%27\%20stroke-linejoin\=\%27round\%27\%20d\=\%27M12\%202l3\.09\%206\.26L22\%209\.27l-5\%204\.87\%201\.18\%206\.88L12\%2017\.77l-6\.18\%203\.25L7\%2014\.14\%202\%209\.27l6\.91-1\.01L12\%202z\%27\/\%3E\%3C\/svg\%3E\)\] {
+    --dxui-rating-empty: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linejoin=%27round%27%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E);
+  }
+  .\[--dxui-rating-solid\:url\(data\:image\/svg\+xml\,\%3Csvg\%20xmlns\=\%27http\:\/\/www\.w3\.org\/2000\/svg\%27\%20viewBox\=\%270\%200\%2024\%2024\%27\%3E\%3Cpath\%20d\=\%27M12\%202l3\.09\%206\.26L22\%209\.27l-5\%204\.87\%201\.18\%206\.88L12\%2017\.77l-6\.18\%203\.25L7\%2014\.14\%202\%209\.27l6\.91-1\.01L12\%202z\%27\/\%3E\%3C\/svg\%3E\)\] {
+    --dxui-rating-solid: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E);
+  }
   .\[--primary\:var\(--chart-3\)\] {
     --primary: var(--chart-3);
   }
@@ -3766,8 +3772,8 @@
   .\[direction\:ltr\] {
     direction: ltr;
   }
-  .\[mask\:url\(data\:image\/svg\+xml\,\%3Csvg\%20xmlns\=\%27http\:\/\/www\.w3\.org\/2000\/svg\%27\%20viewBox\=\%270\%200\%2024\%2024\%27\%3E\%3Cpath\%20d\=\%27M12\%202l3\.09\%206\.26L22\%209\.27l-5\%204\.87\%201\.18\%206\.88L12\%2017\.77l-6\.18\%203\.25L7\%2014\.14\%202\%209\.27l6\.91-1\.01L12\%202z\%27\/\%3E\%3C\/svg\%3E\)_center\/contain_no-repeat\] {
-    mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E) center/contain no-repeat;
+  .\[mask\:var\(--dxui-rating-solid\)_center\/contain_no-repeat\] {
+    mask: var(--dxui-rating-solid) center/contain no-repeat;
   }
   .\[perspective\:600px\] {
     perspective: 600px;
@@ -4314,13 +4320,6 @@
   .focus-within\:ring-ring:focus-within {
     --tw-ring-color: var(--ring);
   }
-  .focus-within\:ring-offset-2:focus-within {
-    --tw-ring-offset-width: 2px;
-    --tw-ring-offset-shadow: var(--tw-ring-inset,) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
-  }
-  .focus-within\:ring-offset-background:focus-within {
-    --tw-ring-offset-color: var(--background);
-  }
   .focus-within\:outline-hidden:focus-within {
     --tw-outline-style: none;
     outline-style: none;
@@ -4333,8 +4332,14 @@
     outline-style: var(--tw-outline-style);
     outline-width: 2px;
   }
+  .focus-within\:outline-offset-1:focus-within {
+    outline-offset: 1px;
+  }
   .focus-within\:outline-offset-2:focus-within {
     outline-offset: 2px;
+  }
+  .focus-within\:outline-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\]:focus-within {
+    outline-color: var(--dxui-focus,var(--foreground));
   }
   .focus-within\:outline-ring:focus-within {
     outline-color: var(--ring);
@@ -4838,8 +4843,14 @@
   .data-\[dragging\=true\]\:text-foreground[data-dragging="true"] {
     color: var(--foreground);
   }
-  .data-\[filled\=true\]\:bg-warning[data-filled="true"] {
-    background-color: var(--warning);
+  .data-\[filled\=false\]\:\[mask-image\:var\(--dxui-rating-empty\)\][data-filled="false"] {
+    mask-image: var(--dxui-rating-empty);
+  }
+  .data-\[filled\=true\]\:bg-\[color\:var\(--dxui-rating-fill\,var\(--warning\)\)\][data-filled="true"] {
+    background-color: var(--dxui-rating-fill,var(--warning));
+  }
+  .data-\[filled\=true\]\:bg-primary[data-filled="true"] {
+    background-color: var(--primary);
   }
   .data-\[invalid\=true\]\:text-destructive[data-invalid="true"] {
     color: var(--destructive);
@@ -5016,6 +5027,11 @@
   .data-\[state\=open\]\:after\:rotate-180[data-state="open"]::after {
     content: var(--tw-content);
     rotate: 180deg;
+  }
+  @supports (color:light-dark(oklch(from red l c h),red)) {
+    .supports-\[color\:light-dark\(oklch\(from_red_l_c_h\)\,red\)\]\:\[--dxui-rating-fill\:light-dark\(oklch\(from_var\(--warning\)_min\(l\,0\.55\)_c_h\)\,var\(--warning\)\)\] {
+      --dxui-rating-fill: light-dark(oklch(from var(--warning) min(l, 0.55) c h),var(--warning));
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .motion-reduce\:hidden {
@@ -6298,6 +6314,9 @@
     .forced-colors\:\[background-color\:CanvasText\] {
       background-color: CanvasText;
     }
+    .forced-colors\:\[background-color\:CanvasText\]\! {
+      background-color: CanvasText !important;
+    }
     .forced-colors\:\[background-color\:Highlight\] {
       background-color: Highlight;
     }
@@ -6455,6 +6474,22 @@
     width: max(44px, 1.25rem);
     height: max(44px, 1.25rem);
   }
+  .\[\&_\[data-filled\=false\]\]\:bg-muted-foreground [data-filled=false] {
+    background-color: var(--muted-foreground);
+  }
+  .\[\&_\[data-filled\=false\]\]\:\[mask-image\:url\(data\:image\/svg\+xml\,\%3Csvg\%20xmlns\=\%27http\:\/\/www\.w3\.org\/2000\/svg\%27\%20viewBox\=\%270\%200\%2024\%2024\%27\%3E\%3Cpath\%20fill\=\%27none\%27\%20stroke\=\%27black\%27\%20stroke-width\=\%272\%27\%20stroke-linejoin\=\%27round\%27\%20d\=\%27M12\%202l3\.09\%206\.26L22\%209\.27l-5\%204\.87\%201\.18\%206\.88L12\%2017\.77l-6\.18\%203\.25L7\%2014\.14\%202\%209\.27l6\.91-1\.01L12\%202z\%27\/\%3E\%3C\/svg\%3E\)\] [data-filled=false] {
+    mask-image: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linejoin=%27round%27%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E);
+  }
+  @supports (color:light-dark(oklch(from red l c h),red)) {
+    .supports-\[color\:light-dark\(oklch\(from_red_l_c_h\)\,red\)\]\:\[\&_\[data-filled\=true\]\]\:bg-\[color\:light-dark\(oklch\(from_var\(--warning\)_min\(l\,0\.55\)_c_h\)\,var\(--warning\)\)\] [data-filled=true] {
+      background-color: light-dark(oklch(from var(--warning) min(l, 0.55) c h),var(--warning));
+    }
+  }
+  @media (forced-colors: active) {
+    .forced-colors\:\[\&_\[data-filled\]\]\:\[background-color\:CanvasText\]\! [data-filled] {
+      background-color: CanvasText !important;
+    }
+  }
   .\[\&_\[role\=group\]\]\:mt-2 [role=group] {
     margin-top: calc(var(--spacing) * 2);
   }
@@ -6604,6 +6639,19 @@
   .\[\&_label\]\:after\:hidden label::after {
     content: var(--tw-content);
     display: none;
+  }
+  .\[\&_label\:focus-within\]\:\[box-shadow\:none\] label:focus-within {
+    box-shadow: none;
+  }
+  .\[\&_label\:focus-within\]\:outline-2 label:focus-within {
+    outline-style: var(--tw-outline-style);
+    outline-width: 2px;
+  }
+  .\[\&_label\:focus-within\]\:outline-offset-1 label:focus-within {
+    outline-offset: 1px;
+  }
+  .\[\&_label\:focus-within\]\:outline-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\] label:focus-within {
+    outline-color: var(--dxui-focus,var(--foreground));
   }
   .\[\&_li\]\:mt-1\.5 li {
     margin-top: calc(var(--spacing) * 1.5);

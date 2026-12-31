@@ -196,7 +196,7 @@ async function checkTransitions(page, controls, module) {
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
-    checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkNumberInputFocus, emptyOverflow,
+    checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkNumberInputFocus, checkRatingStars, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -746,6 +746,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(five).toBeChecked();
       await five.press("ArrowDown");
       await expect(page.getByText("6 / 10", { exact: true })).toBeVisible();
+      await checkRatingStars(page.locator("#main"));
       await quality.getByRole("radio").first().click();
       await expect(page.getByText("1 / 5", { exact: true })).toBeVisible();
       await expect(service.getByRole("radio").nth(5)).toBeChecked();
