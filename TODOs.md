@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M354).
-- Next: M354.1
+- Active plan: 1 of 1 task complete (M354).
+- Next: No active tasks remain in M354. See the
+  [M355 candidate](docs/roadmap.md#next-candidate-for-m355).
 - Previous plan: 1 of 1 task complete (M353).
 - Previous plan: 1 of 1 task complete (M352).
 - Previous plan: 1 of 1 task complete (M351).
@@ -146,8 +147,9 @@
 Follow [RFC 0209](docs/rfcs/0209-file-and-tag-input-focus.md) from
 `73656b33` and the [completion criteria](#completion-criteria).
 
-- TODO M354.1 Improve focus contrast on FileInput and TagsInput in both installation modes.
+- DONE M354.1 Improve focus contrast on FileInput and TagsInput in both installation modes.
   - Verify scoped CSS, invalid colors, file selection, tag editing and bilingual 0.11.0 examples.
+  - DONE (`7766f8df`). All 264 preview samples reached 3:1. Both modes passed `npm run verify:example-installs`, as did eight standalone 0.11.0 apps in two browsers. All 811 workspace tests and 117 routes passed. See [focus and removal results](docs/rfcs/0209-file-and-tag-input-focus.md#browser-results).
 
 ### M353 Command input focus
 
