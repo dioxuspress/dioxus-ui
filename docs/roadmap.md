@@ -2232,6 +2232,9 @@ offset, 1,476 pixels per image change by more than 100 levels.
 Check the perimeter contrast and bounds directly. A difference
 between PNG files alone would pass the invisible state.
 
+[M356](../TODOs.md#m356-input-otp-focus) follows
+[RFC 0211](rfcs/0211-input-otp-focus.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

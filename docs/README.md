@@ -249,7 +249,8 @@ Read in this order:
 242. [RFC 0208: Command input focus](rfcs/0208-command-input-focus.md)
 243. [RFC 0209: File and tag input focus](rfcs/0209-file-and-tag-input-focus.md)
 244. [RFC 0210: Tag removal focus](rfcs/0210-tag-removal-focus.md)
-245. [TODO Plan](../TODOs.md)
+245. [RFC 0211: Input OTP focus](rfcs/0211-input-otp-focus.md)
+246. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

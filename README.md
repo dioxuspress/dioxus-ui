@@ -636,6 +636,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0208: Command input focus](docs/rfcs/0208-command-input-focus.md)
 - [RFC 0209: File and tag input focus](docs/rfcs/0209-file-and-tag-input-focus.md)
 - [RFC 0210: Tag removal focus](docs/rfcs/0210-tag-removal-focus.md)
+- [RFC 0211: Input OTP focus](docs/rfcs/0211-input-otp-focus.md)
 
 ## Verification Shortcuts
 

@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M355).
-- Next: No active tasks remain in M355. See the
-  [M356 candidate](docs/roadmap.md#next-candidate-for-m356).
+- Active plan: 0 of 1 task complete (M356).
+- Next: M356.1
+- Previous plan: 1 of 1 task complete (M355).
 - Previous plan: 1 of 1 task complete (M354).
 - Previous plan: 1 of 1 task complete (M353).
 - Previous plan: 1 of 1 task complete (M352).
@@ -142,6 +142,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M356 Input OTP focus
+
+Follow [RFC 0211](docs/rfcs/0211-input-otp-focus.md) from
+`7f0866f3` and the [completion criteria](#completion-criteria).
+
+- TODO M356.1 Show focus around InputOtp independently of the active slot.
+  - Verify perimeter contrast, scoped styles, both installs and the bilingual site.
 
 ### M355 Tag removal focus
 
