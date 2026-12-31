@@ -236,7 +236,8 @@ Read in this order:
 229. [RFC 0195: Sidebar focus](rfcs/0195-sidebar-focus.md)
 230. [RFC 0196: Calendar focus](rfcs/0196-calendar-focus.md)
 231. [RFC 0197: Date picker focus](rfcs/0197-date-picker-focus.md)
-232. [TODO Plan](../TODOs.md)
+232. [RFC 0198: Picker reselection](rfcs/0198-picker-reselection.md)
+233. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

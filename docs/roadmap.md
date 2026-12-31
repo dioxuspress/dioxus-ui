@@ -1995,6 +1995,9 @@ value is unchanged. Keep the draft when browsing, pressing Escape
 or switching languages. Preserve [typed input](rfcs/0064-typed-date-input.md)
 and verify both installation paths on 0.11.0.
 
+[M343](../TODOs.md#m343-picker-reselection) follows
+[RFC 0198](rfcs/0198-picker-reselection.md) for both typed examples.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

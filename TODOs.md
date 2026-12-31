@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M342).
-- Next: No active tasks remain in M342. See the
-  [M343 candidate](docs/roadmap.md#next-candidate-for-m343).
+- Active plan: 0 of 1 task complete (M343).
+- Next: M343.1
+- Previous plan: 1 of 1 task complete (M342).
 - Previous plan: 1 of 1 task complete (M341).
 - Previous plan: 1 of 1 task complete (M340).
 - Previous plan: 1 of 1 task complete (M339).
@@ -129,6 +129,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M343 Picker reselection
+
+Follow [RFC 0198](docs/rfcs/0198-picker-reselection.md) from
+`795ab180` and the [completion criteria](#completion-criteria).
+
+- TODO M343.1 Restore a valid date or date-time when the user picks the current selection again.
+  - Verify invalid drafts, cancellation, repeated edits, keyboard return and bilingual installation paths.
 
 ### M342 Date picker focus
 
