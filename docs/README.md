@@ -241,7 +241,8 @@ Read in this order:
 234. [RFC 0200: Breadcrumb link focus](rfcs/0200-breadcrumb-link-focus.md)
 235. [RFC 0201: Example control focus](rfcs/0201-example-control-focus.md)
 236. [RFC 0202: Context Menu button clearance](rfcs/0202-context-menu-button-clearance.md)
-237. [TODO Plan](../TODOs.md)
+237. [RFC 0203: Example installation focus](rfcs/0203-example-installation-focus.md)
+238. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

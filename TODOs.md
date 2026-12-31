@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M347).
-- Next: No active tasks remain in M347. See the
-  [M348 candidate](docs/roadmap.md#next-candidate-for-m348).
+- Active plan: 0 of 1 task complete (M348).
+- Next: M348.1
+- Previous plan: 1 of 1 task complete (M347).
 - Previous plan: 1 of 1 task complete (M346).
 - Previous plan: 1 of 1 task complete (M345).
 - Previous plan: 1 of 1 task complete (M344).
@@ -134,6 +134,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M348 Example installation focus
+
+Follow [RFC 0203](docs/rfcs/0203-example-installation-focus.md) from
+`67fa7ae4` and the [completion criteria](#completion-criteria).
+
+- TODO M348.1 Improve keyboard focus on Dependencies, framework search and the regional metrics table.
+  - Verify contrast, keyboard copy, filtering, horizontal scrolling and both bilingual installation paths.
 
 ### M347 Context Menu button clearance
 

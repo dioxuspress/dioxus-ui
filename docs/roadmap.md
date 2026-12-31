@@ -2080,6 +2080,9 @@ buttons in both installation modes and the effect of switching
 languages. Check forced colors, search and horizontal scrolling
 before changing the two example rings.
 
+[M348](../TODOs.md#m348-example-installation-focus) follows
+[RFC 0203](rfcs/0203-example-installation-focus.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
