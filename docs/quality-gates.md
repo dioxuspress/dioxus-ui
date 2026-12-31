@@ -1404,6 +1404,13 @@ more. The ring should now match the destructive border. Run
 `npm run verify:example-installs -- --run input_states textarea_basic`
 in both modes. See [RFC 0205](rfcs/0205-text-field-focus.md).
 
+On the same pages, set Touch and 200% text at 320 × 568. Center
+only the first field, then Tab forward and back. Check that the
+field clears both the sticky header and the bottom edge by 4 px
+before any pointer interaction. Use `--webkit-search` with the
+site navigation checks to include WebKit. See
+[RFC 0206](rfcs/0206-text-field-visibility.md).
+
 In Tooltip, read the copied guide URL, deny write permission,
 verify the read-only fallback and retry. Toggle the right border.
 Try B, I, U and M within the formatting group and B outside it.

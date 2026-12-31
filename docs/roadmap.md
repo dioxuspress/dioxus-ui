@@ -2138,6 +2138,22 @@ after this.
 [M351](../TODOs.md#m351-text-field-visibility) follows
 [RFC 0206](rfcs/0206-text-field-visibility.md).
 
+### Next candidate for M352
+
+Measure keyboard focus on Select, Native Select and Combobox.
+In Chromium 149 at 375 × 660, focus `#select-basic-trigger`,
+`#native-select-basic` and `#combobox-groups-trigger` in each
+preset. Compare the left edge with the background 6 px away.
+All three fell below 3:1 in 11 of 33 presets per language.
+Pastel measured 1.37:1. Setting `--dxui-focus: var(--foreground)`
+on each control raised the minimum to 5.45:1 in Valentine.
+
+Check the independent CLI templates and scoped CSS, including
+ComboboxInput without example overrides. Keep the Native Select
+outline for WebKit, invalid colors and the active option distinct.
+Verify disabled options, selection, focus after closing, both
+forced palettes and both published 0.11.0 installation paths.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -83,15 +83,27 @@ export function focusSection(id) {
 }
 export function revealPreviewField() {
   const field = document.activeElement;
-  if (!field?.matches("form :is(input, textarea, select, button)")) return;
-  // WebKit can finish native validation or Tab scrolling under the sticky header.
+  const textField = field?.matches('[data-component="input"] input, [data-component="textarea"] textarea');
+  if (!textField && !field?.matches("form :is(input, textarea, select, button)")) return;
+  // Wait for native validation or Tab scrolling before measuring the field.
   requestAnimationFrame(() => {
     if (field !== document.activeElement) return;
     const header = document.querySelector("[data-site-root] > header");
+    if (!header) return;
     const box = field.getBoundingClientRect();
-    if (!header || box.bottom <= 0 || box.top >= header.getBoundingClientRect().bottom) return;
+    const edge = header.getBoundingClientRect().bottom;
+    if (textField) {
+      // Reserve the forced outline and gap. Let the browser track the caret in tall editors.
+      const top = edge + 4;
+      const bottom = innerHeight - 4;
+      if (box.height > bottom - top) return;
+      if (box.top < top) window.scrollBy(0, Math.floor(box.top - top));
+      else if (box.bottom > bottom) window.scrollBy(0, Math.ceil(box.bottom - bottom));
+      return;
+    }
+    if (box.bottom <= 0 || box.top >= edge) return;
     const hit = document.elementFromPoint(box.left + box.width / 2, Math.max(0, box.top));
-    if (header.contains(hit)) window.scrollBy(0, box.top - header.getBoundingClientRect().bottom - 4);
+    if (header.contains(hit)) window.scrollBy(0, box.top - edge - 4);
   });
 }
 export function jumpTo(id) {

@@ -3161,6 +3161,36 @@ async function checkEmptyLanguage(page) {
   await page.setViewportSize(viewport);
 }
 
+async function checkTextFieldVisibility(page) {
+  const tab = process.platform === "darwin" && page.context().browser().browserType() === webkit
+    ? "Alt+Tab" : "Tab";
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const [slug, module, count] of [["textarea", "textarea_basic", 3], ["input", "input_states", 4]]) {
+    const article = await visit(page, "/components/" + slug + "?lang=zh");
+    const card = article.locator(`[data-example-module="${module}"]`);
+    await card.locator("[data-site-density-controls] button").last().click();
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    const fields = card.locator("[data-site-example-preview] :is(input, textarea):enabled");
+    await expect(fields).toHaveCount(count);
+    const stops = await fields.all();
+    await stops[0].press("ArrowLeft");
+    await stops[0].evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    // Only center the starting point. Check the actual Tab scroll before any hit test.
+    const path = stops.slice(1).concat(stops.slice(0, -1).reverse());
+    for (const [index, field] of path.entries()) {
+      await page.keyboard.press(index < count - 1 ? tab : "Shift+" + tab);
+      await expect(field).toBeFocused();
+      await expect.poll(() => field.evaluate((el) => {
+        const header = document.querySelector("[data-site-root] > header").getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return Math.min(box.top - header.bottom, innerHeight - box.bottom);
+      }), { message: `${slug} Tab stop ${index + 1} needs room for the outline` }).toBeGreaterThanOrEqual(4);
+    }
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await page.setViewportSize(viewport);
+}
+
 async function checkTextareaLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/textarea?lang=en");
@@ -7402,6 +7432,7 @@ async function run() {
         const safari = await webkit.launch();
         try {
           await checkSearch(safari);
+          await checkTextFieldVisibility(await safari.newPage({ hasTouch: true }));
           await checkNativeSelectLanguage(await safari.newPage({ hasTouch: true }));
           await checkInputGroupLanguage(await safari.newPage({ hasTouch: true }));
           await checkColorEdits(await safari.newPage({ hasTouch: true }));
@@ -7425,6 +7456,7 @@ async function run() {
       await checkPanelLanguage(navigation);
       await checkDataTableLanguage(navigation);
       await checkTableLanguage(navigation);
+      await checkTextFieldVisibility(navigation);
       await checkTextareaLanguage(navigation);
       await checkInputLanguage(navigation);
       await checkFieldLanguage(navigation);
