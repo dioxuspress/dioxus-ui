@@ -82,3 +82,26 @@ each theme. All ten labels fit a 247 px tree at a 320 px viewport.
 Use the app's loopback port for this comparison. The dx 0.7.12 proxy
 produced a 403 on the baseline content request due to an origin mismatch.
 Direct same-origin requests passed with server protections unchanged.
+
+## M363.2 Fullstack dependency alignment
+
+Updating just the app from 0.10.0 to 0.12.0 left both versions of each
+UI library in `cargo metadata --format-version 1`. The framework still
+required 0.10.0. A source scanner taking the first matching package
+could then choose the wrong styles.
+
+In a temporary checkout, pin all framework dependencies in `Cargo.toml`
+to the same local revision from M363.1 and align the direct requirement.
+Regenerate `Cargo.lock`, check the resolved versions and run `npm run build`
+for Tailwind. The graph contained one version of each library, 0.12.0,
+and the generated scan selected the corresponding styled sources.
+Rollback restores the previous revision and requirement together with
+the original lockfile, then rebuilds CSS.
+
+Chrome opened a server-rendered documentation deep link, hydrated the
+tree and navigated to another article without a reload. On both pages
+an email form submitted an invalid domain to the local server. The app
+returned HTTP 500 with a validation message. The dialog displayed the
+error in an alert, cleared it on edit and restored focus on Escape. This exercise
+covered the rejection path only. The isolated database and loopback
+mail configuration kept external services out of the trial.
