@@ -16,16 +16,21 @@ pub fn SidebarRightRailDemo(#[props(default)] zh: bool) -> Element {
   ];
   let selected = tabs[tab()].0;
 
+  // Keep both indicators in copies using the published 0.11.0 styles.
+  let focus = "focus-visible:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,currentColor)]";
+  let item = format!("{focus} py-1 text-start data-[active=true]:font-semibold @max-[5em]:justify-center @max-[5em]:px-0");
+  let current = format!("{item} relative before:absolute before:start-1 before:h-4 before:w-0.5 before:rounded-full before:bg-current forced-colors:before:[background-color:CanvasText]");
+
   rsx! {
     SidebarProvider {
       div { lang: if zh { "zh" } else { "en" },
-        class: "flex flex-wrap justify-end rounded-xl border border-border wrap-anywhere",
+        class: "flex flex-wrap justify-end rounded-xl border border-border wrap-anywhere motion-reduce:**:transition-none in-[[data-dxui-motion=off]]:**:transition-none",
         div { class: "min-w-0 grow basis-44 p-[min(5%,1rem)]",
           div { class: "flex flex-wrap items-center justify-between gap-2",
             p { class: "text-sm font-semibold", "{inspector}" }
             SidebarTrigger {
               // Preserve the full hit target at the rounded corners.
-              class: "relative after:absolute after:inset-0",
+              class: "{focus} focus-visible:ring-0 focus-visible:outline-solid relative after:absolute after:inset-0",
               "aria-label": if zh { "切换检查器侧栏" } else { "Toggle inspector sidebar" },
               svg { class: "size-5", "aria-hidden": "true", view_box: "0 0 24 24",
                 fill: "none", stroke: "currentColor", stroke_width: "2",
@@ -68,7 +73,7 @@ pub fn SidebarRightRailDemo(#[props(default)] zh: bool) -> Element {
                   key: "{i}",
                   active: tab() == i,
                   title: label,
-                  class: "py-1 text-start data-[active=true]:font-semibold @max-[5em]:justify-center @max-[5em]:px-0",
+                  class: if tab() == i { current.as_str() } else { item.as_str() },
                   onclick: move |_| tab.set(i),
                   svg {
                     class: "size-4 shrink-0 @[5em]:@max-[10em]:hidden",

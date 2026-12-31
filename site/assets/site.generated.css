@@ -4587,9 +4587,6 @@
   .focus-visible\:ring-secondary-foreground:focus-visible {
     --tw-ring-color: var(--secondary-foreground);
   }
-  .focus-visible\:ring-sidebar-ring:focus-visible {
-    --tw-ring-color: var(--sidebar-ring);
-  }
   .focus-visible\:inset-ring-foreground:focus-visible {
     --tw-inset-ring-color: var(--foreground);
   }

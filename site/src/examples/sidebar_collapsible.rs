@@ -17,6 +17,11 @@ pub fn SidebarCollapsibleDemo(#[props(default)] zh: bool) -> Element {
   ];
   let selected = items[section()].0;
 
+  // Keep both indicators in copies using the published 0.11.0 styles.
+  let focus = "focus-visible:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,currentColor)]";
+  let item = format!("{focus} py-1 text-start data-[active=true]:font-semibold @max-[5em]:justify-center @max-[5em]:px-0");
+  let current = format!("{item} relative before:absolute before:start-1 before:h-4 before:w-0.5 before:rounded-full before:bg-current forced-colors:before:[background-color:CanvasText]");
+
   rsx! {
     // Choosing a folder closes the mobile panel without changing desktop collapse.
     SidebarProvider {
@@ -24,7 +29,7 @@ pub fn SidebarCollapsibleDemo(#[props(default)] zh: bool) -> Element {
       mobile_open: mobile_open(),
       on_mobile_open_change: move |next| mobile_open.set(next),
       div { lang: if zh { "zh" } else { "en" },
-        class: "@container flex flex-wrap rounded-xl border border-border wrap-anywhere",
+        class: "@container flex flex-wrap rounded-xl border border-border wrap-anywhere motion-reduce:**:transition-none in-[[data-dxui-motion=off]]:**:transition-none",
         Sidebar {
           class: "@container h-auto data-[mobile=false]:max-w-[100cqi] data-[mobile=false]:rounded-l-xl @[16em]:data-[mobile=false]:max-w-[50cqi]",
           "aria-label": if zh { "邮件" } else { "Mail" },
@@ -41,7 +46,7 @@ pub fn SidebarCollapsibleDemo(#[props(default)] zh: bool) -> Element {
                   active: section() == i,
                   disabled: i == 3,
                   title: label,
-                  class: "py-1 text-start data-[active=true]:font-semibold @max-[5em]:justify-center @max-[5em]:px-0",
+                  class: if section() == i { current.as_str() } else { item.as_str() },
                   onclick: move |_| {
                     section.set(i);
                     mobile_open.set(false);
@@ -65,7 +70,7 @@ pub fn SidebarCollapsibleDemo(#[props(default)] zh: bool) -> Element {
           div { class: "flex flex-wrap items-center gap-2",
             SidebarTrigger {
               // Preserve the full hit target at the rounded corners.
-              class: "relative after:absolute after:inset-0",
+              class: "{focus} focus-visible:ring-0 focus-visible:outline-solid relative after:absolute after:inset-0",
               "aria-label": if zh { "切换邮件侧栏" } else { "Toggle sidebar" },
               svg { class: "size-5", "aria-hidden": "true", view_box: "0 0 24 24",
                 fill: "none", stroke: "currentColor", stroke_width: "2",

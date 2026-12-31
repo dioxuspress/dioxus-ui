@@ -48,6 +48,8 @@ rsx! {
 
 `SidebarRail` 仅用于标示边缘。将它放在设置了 `relative` 的侧栏内，右侧栏可用 `left-0` 将导轨定位在内侧。使用 `SidebarTrigger` 控制展开与折叠。
 
+用键盘操作时，触发器和菜单项会显示 2 像素的内描边。焦点移走后，当前页旁的短竖线会保留，折叠到只显示图标时也能辨认。可用 `--dxui-focus` 自定义描边颜色。侧栏遵循系统的减少动态效果设置，也可在祖先元素上设置 `data-dxui-motion="off"` 来关闭过渡。已有源码副本请更新 `sidebar.rs` 并重新构建 Tailwind，以获得这些样式和完整的触控热区。
+
 ## 抽屉模式与快捷键
 
 在 `SidebarProvider` 上设置 `off_canvas` 可使侧边栏在视口宽度小于 `SIDEBAR_MOBILE_QUERY`（768px）时切换为抽屉（off-canvas）面板；向 `Sidebar` 传入 `shortcut` 可绑定 `Ctrl` 或 `Command` 加指定按键的全局快捷键（参见 [RFC 0069](../../../../docs/rfcs/0069-off-canvas-sidebar.md)）：

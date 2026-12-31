@@ -103,6 +103,14 @@ export async function checkSidebar(root, module, lang) {
   const trigger = root.locator("button[aria-expanded]");
   const name = left ? (zh ? "草稿" : "Drafts") : (zh ? "布局" : "Layout");
   const item = panel.getByRole("button", { name, exact: true });
+  const engine = page.context().browser().browserType().name();
+  const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
+  const checkFocus = async (control) => {
+    await expect(control).toBeFocused();
+    await expect(control).toHaveCSS("outline-style", "solid");
+    await expect(control).toHaveCSS("outline-width", "2px");
+    await expect(control).toHaveCSS("outline-offset", "-2px");
+  };
   const fits = async () => {
     await panel.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     expect(await root.evaluate(buttonLabelOverflow), module).toEqual([]);
@@ -115,14 +123,37 @@ export async function checkSidebar(root, module, lang) {
   await expect(trigger).toHaveAttribute("aria-controls", await panel.getAttribute("id"));
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
   await fits();
+  // Ctrl+B preserves the current input modality. Tab to the trigger first.
+  await panel.getByRole("button").nth(left ? 2 : 0).press(left ? tab : "Shift+" + tab);
+  await checkFocus(trigger);
   await trigger.press(left ? "Control+b" : "Enter");
   await expect(panel).toHaveAttribute("data-collapsed", "true");
-  await expect(trigger).toBeFocused();
+  await checkFocus(trigger);
   await fits();
   await expect(item.locator("svg")).toBeVisible();
   await item.press("Enter");
   await expect(item).toHaveAttribute("aria-current", "page");
   await expect(root.getByRole("status")).toContainText(name);
+  try {
+    for (const scheme of engine === "chromium" ? ["light", "dark"] : [null]) {
+      await page.emulateMedia({ reducedMotion: "reduce", forcedColors: scheme ? "active" : null, colorScheme: scheme });
+      await item.press(tab);
+      await checkFocus(panel.getByRole("button").nth(2));
+      await expect(panel).toHaveCSS("transition-property", "none");
+      await expect(trigger).toHaveCSS("transition-property", "none");
+      if (!left) await expect(panel.locator("[aria-hidden][data-collapsed]")).toHaveCSS("transition-property", "none");
+      expect(await item.evaluate((el) => {
+        const marker = getComputedStyle(el, "::before");
+        return parseFloat(marker.width) > 0 && marker.backgroundColor === getComputedStyle(el).color;
+      })).toBe(true);
+      // Mail ends at the trigger. Inspector starts there.
+      if (left) await page.keyboard.press(tab);
+      else await panel.getByRole("button").first().press("Shift+" + tab);
+      await checkFocus(trigger);
+    }
+  } finally {
+    await page.emulateMedia({ forcedColors: null, colorScheme: null, reducedMotion: null });
+  }
   if (left) {
     await page.setViewportSize({ width: 320, height: 640 });
     await expect(panel).toBeHidden();
@@ -138,7 +169,7 @@ export async function checkSidebar(root, module, lang) {
     await trigger.press("Control+b");
     await expect(dialog.getByRole("button").first()).toBeFocused();
     await page.keyboard.press("Escape");
-    await expect(trigger).toBeFocused();
+    await checkFocus(trigger);
     await trigger.press("Enter");
     await expect(dialog.getByRole("button").first()).toBeFocused();
     await root.locator('.fixed[aria-hidden="true"]').click({ position: { x: 308, y: 250 } });

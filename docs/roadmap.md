@@ -1949,6 +1949,16 @@ focus return and Touch behavior.
 [RFC 0195](rfcs/0195-sidebar-focus.md) for Sidebar keyboard focus,
 current page visibility, Touch corners and motion preferences.
 
+### Next candidate for M341
+
+At 320 × 640 in Chromium 149, enable forced colors and reduced
+motion on Calendar. Press ArrowRight on October 15. The 16th takes
+focus while the 15th stays selected. Both look like ordinary dates
+and the color transition still takes 150 ms. Tab to the second wheel
+column. Its outline and shadow also compute to `none` in both forced
+palettes. Check the shared Calendar controls, including grids inside
+pickers, without losing the [narrow layout](#calendar-reflow).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

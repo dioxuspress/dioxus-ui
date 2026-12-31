@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Sidebar keeps keyboard focus and the current page visible in forced
+  colors, respects both motion preferences and covers the corners of
+  the Touch trigger. Refresh `sidebar.rs` and rebuild Tailwind. To keep
+  a custom trigger ring color, set `--dxui-focus: var(--sidebar-ring)`
+  on the trigger and check the contrast against its background.
 - Menu separates keyboard focus from the current page marker and
   keeps the group arrow visible in forced colors. Both motion
   preferences stop transitions. Refresh `menu.rs` and rebuild Tailwind.

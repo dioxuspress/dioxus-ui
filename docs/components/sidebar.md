@@ -89,6 +89,13 @@ show labels again when the mobile drawer opens after a desktop collapse.
 sidebar and position it at the inner edge, such as `left-0` for a
 right sidebar. Use `SidebarTrigger` for the interactive control.
 
+Keyboard focus draws a two-pixel inset outline on the trigger and
+items. A short bar stays on the current page when focus moves,
+even with only icons visible. Set `--dxui-focus` to override the
+outline color. The sidebar respects reduced motion and an ancestor
+with `data-dxui-motion="off"`. For these styles and the full Touch
+trigger target, refresh `sidebar.rs` and rebuild Tailwind.
+
 ## Off-Canvas And Shortcut
 
 Set `off_canvas` on the provider to make the sidebar off-canvas below

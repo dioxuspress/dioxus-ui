@@ -1128,6 +1128,14 @@ Check both arrow directions with reduced motion and with a
 Run `npm run verify:example-installs -- --run select_basic select_multiple native_select_basic menu_docs`
 and repeat with `--copy`.
 
+In Sidebar, collapse Mail and Inspector. Select the second icon,
+then Tab to the third in both forced palettes. Check that the outline
+moves while the bar stays on the second icon. At 320 px, open Mail
+and press Escape. Verify visible focus on the trigger. Check the
+Touch corners with `npm run verify:scoped-css` and both demos with
+`npm run verify:example-installs -- --run sidebar_collapsible sidebar_right_rail`
+and `--copy`.
+
 For Combobox, switch languages after choosing a model and entering
 `missing`. Reopen the search, check the empty hint and result counts,
 choose Yew by keyboard and switch back. Check the open empty state

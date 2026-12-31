@@ -251,6 +251,39 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "sidebar") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="color: navy; --sidebar-foreground: navy; --sidebar-accent-foreground: maroon; --sidebar-ring: white">${html}</main>`);
+      const main = page.locator("main");
+      const trigger = main.locator("[aria-expanded]");
+      const link = main.locator("a[href]");
+      assert.deepEqual((await trigger.evaluate(hitGrid, false)).misses, []);
+      const transitions = () => main.locator("aside,button,a[href]").evaluateAll((nodes) =>
+        nodes.map((el) => getComputedStyle(el).transitionProperty !== "none"));
+      assert.deepEqual(await transitions(), [true, true, true, true]);
+      await main.evaluate((el) => el.dataset.dxuiMotion = "off");
+      assert.deepEqual(await transitions(), [false, false, false, false]);
+      await main.evaluate((el) => el.removeAttribute("data-dxui-motion"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.deepEqual(await transitions(), [false, false, false, false]);
+      for (const control of [trigger, link, main.locator("aside button")]) {
+        await page.keyboard.press("Tab");
+        assert.ok(await control.evaluate((el) => el.matches(":focus-visible")));
+        const ink = control === link ? "rgb(128, 0, 0)" : "rgb(0, 0, 128)";
+        for (const [token, color] of [["", ink], ["green", "rgb(0, 128, 0)"]]) {
+          await main.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+          assert.deepEqual(await control.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return [s.outlineStyle, s.outlineWidth, s.outlineOffset, s.outlineColor];
+          }), ["solid", "2px", "-2px", color]);
+        }
+      }
+      await page.emulateMedia({ forcedColors: "active" });
+      assert.ok(await link.evaluate((el) => getComputedStyle(el, "::before").backgroundColor !== getComputedStyle(el).backgroundColor));
+    } finally {
+      await page.close();
+    }
   } else if (name === "menu") {
     const page = await browser.newPage();
     try {
@@ -576,6 +609,20 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("sidebar", ["sidebar"], `
+    DensityProvider { density: UiDensity::Touch,
+      SidebarProvider {
+        SidebarTrigger { "UI" }
+        Sidebar {
+          SidebarContent {
+            SidebarItem { active: true, href: "/docs", "Setup" }
+            SidebarItem { disabled: true, href: "/old", "Disabled" }
+            SidebarItem { onclick: move |_| {}, "Themes" }
+          }
+        }
+      }
+    }
+  `);
   await compare("menu", ["menu"], `
     Menu {
       MenuItem { active: true, href: "/docs", "Setup" }

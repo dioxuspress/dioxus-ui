@@ -3,7 +3,7 @@
 //! with the app.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 pub use dioxus_shadcn_primitives::{SidebarState, sidebar_toggle};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -67,19 +67,21 @@ pub enum SidebarSide {
   Right,
 }
 
-const SIDEBAR_BASE_CLASS: &str = "flex h-full flex-col border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] data-[side=left]:border-r data-[side=right]:border-l";
-const SIDEBAR_RAIL_BASE_CLASS: &str = "absolute inset-y-0 z-10 w-3 -translate-x-1/2 transition-colors hover:bg-sidebar-accent data-[collapsed=true]:block";
+const SIDEBAR_BASE_CLASS: &str = "flex h-full flex-col border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[side=left]:border-r data-[side=right]:border-l";
+const SIDEBAR_RAIL_BASE_CLASS: &str = "absolute inset-y-0 z-10 w-3 -translate-x-1/2 transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-sidebar-accent data-[collapsed=true]:block";
 const SIDEBAR_HEADER_BASE_CLASS: &str =
   "flex min-h-14 items-center gap-2 border-b border-sidebar-border px-3";
 const SIDEBAR_CONTENT_BASE_CLASS: &str = "flex-1 overflow-auto p-2";
 const SIDEBAR_FOOTER_BASE_CLASS: &str = "border-t border-sidebar-border p-2";
 const SIDEBAR_GROUP_BASE_CLASS: &str = "grid gap-1 py-2";
 const SIDEBAR_GROUP_LABEL_BASE_CLASS: &str = "px-2 py-1 text-xs font-medium text-muted-foreground";
-const SIDEBAR_ITEM_BASE_CLASS: &str = "flex min-h-9 items-center gap-2 rounded-md px-2 text-sm transition-colors hover:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
+const SIDEBAR_CONTROL_CLASS: &str = "transition-colors hover:bg-sidebar-accent motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,currentColor)]";
+const SIDEBAR_CURRENT_CLASS: &str = "bg-sidebar-accent text-sidebar-accent-foreground relative before:absolute before:start-1 before:h-4 before:w-0.5 before:rounded-full before:bg-current forced-colors:before:[background-color:CanvasText]";
+const SIDEBAR_ITEM_BASE_CLASS: &str = "flex min-h-9 items-center gap-2 rounded-md px-2 text-sm data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
 const SIDEBAR_MOBILE_PANEL_CLASS: &str =
   "fixed inset-y-0 z-50 flex w-72 max-w-[85vw] shadow-lg outline-none";
 const SIDEBAR_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-40 bg-black/50";
-const SIDEBAR_TRIGGER_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-md text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:pointer-events-none disabled:opacity-50";
+const SIDEBAR_TRIGGER_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-md text-sm disabled:pointer-events-none disabled:opacity-50";
 
 fn sidebar_side_attribute(side: SidebarSide) -> &'static str {
   match side {
@@ -162,15 +164,25 @@ fn sidebar_item_class(active: bool, disabled: bool, class: &str) -> String {
   merge_classes(
     classes([
       Some(SIDEBAR_ITEM_BASE_CLASS),
-      active.then_some("bg-sidebar-accent text-sidebar-accent-foreground"),
+      Some(SIDEBAR_CONTROL_CLASS),
+      active.then_some(SIDEBAR_CURRENT_CLASS),
       disabled.then_some("pointer-events-none opacity-50"),
     ]),
     class,
   )
 }
 
-fn sidebar_trigger_class(class: &str) -> String {
-  merge_classes(classes([Some(SIDEBAR_TRIGGER_BASE_CLASS)]), class)
+fn sidebar_trigger_class(density: UiDensity, class: &str) -> String {
+  // Cover the rounded corners without extending into adjacent controls.
+  merge_classes(
+    classes([
+      Some(SIDEBAR_TRIGGER_BASE_CLASS),
+      Some(SIDEBAR_CONTROL_CLASS),
+      Some(density_control_class(density)),
+      (density == UiDensity::Touch).then_some("relative after:absolute after:inset-0"),
+    ]),
+    class,
+  )
 }
 
 #[derive(Clone, Copy)]
@@ -529,7 +541,7 @@ pub fn SidebarTrigger(
   children: Element,
 ) -> Element {
   let sidebar = use_sidebar("SidebarTrigger");
-  let class = sidebar_trigger_class(&with_density(density_control_class(use_density()), &class));
+  let class = sidebar_trigger_class(use_density(), &class);
   let (mobile, media_scope) = use_media_query(SIDEBAR_MOBILE_QUERY, sidebar.off_canvas);
   let modal = mobile && sidebar.off_canvas;
   let collapsed = sidebar.collapsed.get();
@@ -652,6 +664,21 @@ mod tests {
     assert!(actual.contains("bg-sidebar-accent text-sidebar-accent-foreground"));
     assert!(actual.contains("pointer-events-none opacity-50"));
     assert!(actual.ends_with("font-medium"));
+  }
+
+  #[test]
+  fn sidebar_focus_and_current_page_can_be_styled_independently() {
+    let trigger = sidebar_trigger_class(UiDensity::Comfortable, "");
+    assert!(!trigger.contains("after:inset-0"));
+    for control in [trigger, sidebar_item_class(false, false, "")] {
+      assert!(control.contains("focus-visible:outline-2"));
+      assert!(control.contains("var(--dxui-focus,currentColor)"));
+      assert!(!control.contains("before:bg-current"));
+    }
+    let custom = sidebar_item_class(true, false, "focus-visible:outline-foreground");
+    assert!(custom.contains("before:bg-current"));
+    assert!(custom.contains("focus-visible:outline-2"));
+    assert!(!custom.contains("var(--dxui-focus,"));
   }
 
   #[test]
