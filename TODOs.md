@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 5 of 22 tasks complete (M362–M370).
-- Next: [M364.2](#m364-site-startup) Resolve the boot language before Wasm mounts.
+- Active plan: 6 of 22 tasks complete (M362–M370).
+- Next: [M364.3](#m364-site-startup) Reduce Wasm transfer and recheck first interaction.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -218,11 +218,14 @@ Use the optimized Pages build from the M362 baseline. Recheck after M365–M368.
     transferred bytes and gzip sizes by asset. Include a narrow-screen trace.
   - DONE (`5a0f9c00`). [Paired measurements](docs/rfcs/0216-optimization-plan.md#m3641-startup-measurements)
     put Wasm at 95.9% of compressed assets on both builds and widths.
-- TODO M364.2 Resolve the boot language before Wasm mounts.
+- DONE M364.2 Resolve the boot language before Wasm mounts.
   - Delay Wasm on Home, Installation, a component, a block and 404. Check
     heading, summary, links, title and HTML language before and after mount.
     Cover query over storage over browser language, invalid values and blocked
     storage. Preserve usable script-free HTML, history and strict CSP.
+  - DONE (`1240fd10`). [Delayed Wasm](docs/rfcs/0216-optimization-plan.md#m3642-language-during-startup)
+    passed 11 cases at root and under `/showcase/`. The PR sample passed
+    on the Pages build, including EN/ZH layout on all 117 routes at 320 and 375 px.
 - TODO M364.3 Reduce the largest measured startup cost.
   - Compare one change at a time against M364.1. Keep a repeatable gain
     above run-to-run variation with no extra asset fetches or slower first
