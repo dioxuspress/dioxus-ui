@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 4 of 4 tasks complete (M360).
-- Next: Local work complete. See the [release review](docs/roadmap.md#m360-release-review).
+- Active plan: 0 of 1 task complete (M361).
+- Next: Prepare 0.12.0 for publication.
+- Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
 - Previous plan: 1 of 1 task complete (M358).
 - Previous plan: 1 of 1 task complete (M357).
@@ -146,6 +147,16 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M361 Release 0.12.0
+
+Follow the [release plan](docs/release.md#0120-release-plan).
+
+- TODO M361.1 Prepare all four packages, migration notes and installation guides for 0.12.0.
+  - Verify the versioned release gate, API comparisons and registry dry run.
+
+After the local checks, record the merged revision, crates.io publication,
+tag, GitHub release and consumer checks on the delivery thread.
 
 ### M360 Input OTP and release review
 

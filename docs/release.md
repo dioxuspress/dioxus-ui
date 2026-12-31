@@ -31,6 +31,24 @@ Publishing order:
 3. `dioxus-shadcn`
 4. `dioxus-shadcn-cli`
 
+## 0.12.0 release plan
+
+Follow the [M360 review](roadmap.md#m360-release-review). Keep Dioxus 0.7
+and Rust 1.88. Release the four packages together. Update internal dependency
+requirements, the lockfile, installation examples, bilingual site, plugin
+metadata and migration notes. Preserve workarounds labeled for 0.11.0.
+
+Compare all three libraries with `v0.11.0` using the minor lints below.
+Run the full release gate on the versioned tree, then verify all four
+packages with `cargo publish --workspace --dry-run`. Merge through a
+reviewed build and check the main branch release gate before uploading.
+If an upload times out, check the index and resume only missing packages.
+
+Tag the merged commit as `v0.12.0` once all four versions appear in the
+registry. Verify fresh crate and source-copy consumers with the published
+CLI, confirm the installation commands on the deployed site and include
+the migration notes in the GitHub release.
+
 ## Feature Policy
 
 The styled crate should keep `default = []`.
