@@ -11,7 +11,9 @@ revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
   startup and take a configured example and theme into both install modes.
 - M367–M369 measure the cost of the first component and check motion,
   visual quality, physical devices and assistive technology.
-- M370 reviews the evidence before choosing a version. The
+- The [M370 review](rfcs/0216-optimization-plan.md#m3702-release-recommendation)
+  recommends 0.13.0 for the changed scoped CLI workflow. Physical
+  devices and screen readers still need testing. The
   [external feedback criteria](release.md#release-candidate-feedback)
   for 1.0 remain unmet.
 

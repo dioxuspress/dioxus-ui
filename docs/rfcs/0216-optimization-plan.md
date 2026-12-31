@@ -724,3 +724,41 @@ The first Button copy still takes 105,247 source bytes. Dialog adds
 bytes over a full scan in this fixture. With application scanning
 enabled, `npm run verify:scoped-css` matched all 279 SSR elements across
 27 cases. Keep the scan choice explicit.
+
+## M370.2 Release recommendation
+
+**Target 0.13.0 for the combined changes.** Keep the current release
+and site at 0.12.0 during review. The three Rust APIs passed, but
+the CLI now resolves scoped scans with a locked offline graph and
+refreshes them on explicit component and theme writes. A script that
+previously relied on init to populate its lockfile must fetch first.
+That change exceeds the [patch scope](../release.md#versioning-policy).
+A site update alone would leave existing CLI users with the stale
+scan reproduced in M367.3.
+
+| Evidence | Consequence for users |
+| --- | --- |
+| M363 upgrades from 0.10 and 0.11 | Align framework and app requirements, regenerate Tailwind and check custom shadows. Updating only one dependency left duplicate UI versions. |
+| M364–M366 startup and authoring | Keep bilingual boot, editable examples and scoped theme exports. The final cold page saves 9.5% against M364.1. |
+| M367 selective delivery | Keep explicit features and scoped CSS. The first Button copy shrank by 20,632 bytes and adding Dialog reused its helpers. |
+| M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
+| M369–M370.1 validation | Keep the narrow-screen fixes. Both fresh app modes and rollback passed. Physical input and spoken feedback remain unverified. |
+
+For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
+Review customized modules with `dxui diff` before adopting the compact
+table. Restore the original CLI, Cargo files, local helpers and CSS on
+rollback, then regenerate Tailwind.
+
+Before publishing, resolve the [two open checks](../../TODOs.md#m369-visual-and-accessibility-review)
+or document which device and screen reader risks the release owner
+accepts. The current rehearsal used existing versions. After choosing
+new versions, repeat the release gate, strict API checks, locked dry
+run and both fresh installs with the versioned instructions.
+
+The [feedback queries](../release.md#release-candidate-feedback) on
+2026-12-31 returned zero open reports and only the closed
+[intake test](https://github.com/dioxuspress/dioxus-ui/issues/1).
+The other issue concerns a plugin. There is no qualifying outside
+candidate report. Reassess 1.0 when the query yields a verified app
+report from an external developer and all candidate issues have a
+recorded disposition.

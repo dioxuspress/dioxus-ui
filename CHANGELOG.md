@@ -8,6 +8,32 @@ for commit messages.
 
 ## [Unreleased]
 
+### Migration
+
+- Scoped scans now use locked, offline Cargo metadata. Run `cargo fetch`
+  in the app first, or `cargo fetch --offline` with a populated cache.
+  After changing features, run `dxui init --crate --scoped` before
+  rebuilding Tailwind. Use `dxui init --crate` for a broad scan.
+- Existing 0.12 source copies can keep their merge helpers. To adopt
+  the smaller table, review `dxui diff button` or another installed
+  component and preserve local edits when refreshing the generated file.
+
+### Changed
+
+- The shared class merge table is 20,632 bytes smaller in copied apps.
+- The site opens in the selected language while Wasm loads. The Button,
+  feedback and rename examples export configured Rust code. The theme
+  preview exports scoped CSS and its Rust wrapper.
+
+### Fixed
+
+- In projects with scoped scans, `dxui add` and `dxui theme add` refresh
+  managed sources. Unsupported layouts fail before writing. `dxui doctor`
+  remains read-only.
+- The home gallery, installation controls and copied settings form
+  fit narrow screens at double text size. The upload example honors
+  custom motion timing and reduced motion.
+
 ## [0.12.0] - 2026-12-31
 
 This release adds scoped Tailwind scans, project diagnostics, optional
