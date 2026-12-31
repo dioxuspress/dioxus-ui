@@ -2008,6 +2008,9 @@ and shadow compute to `none` in either forced palette. At 100%,
 Tab goes directly to Project details. Preserve that path and
 check the link and summary contrast in Pastel.
 
+[M344](../TODOs.md#m344-hover-card-focus) follows
+[RFC 0199](rfcs/0199-hover-card-focus.md) for the panel and profile example.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

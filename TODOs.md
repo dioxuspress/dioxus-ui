@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M343).
-- Next: No active tasks remain in M343. See the
-  [M344 candidate](docs/roadmap.md#next-candidate-for-m344).
+- Active plan: 0 of 1 task complete (M344).
+- Next: M344.1
+- Previous plan: 1 of 1 task complete (M343).
 - Previous plan: 1 of 1 task complete (M342).
 - Previous plan: 1 of 1 task complete (M341).
 - Previous plan: 1 of 1 task complete (M340).
@@ -130,6 +130,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M344 Hover Card focus
+
+Follow [RFC 0199](docs/rfcs/0199-hover-card-focus.md) from
+`68dbf708` and the [completion criteria](#completion-criteria).
+
+- TODO M344.1 Keep focus visible on a scrolling Hover Card, its profile link and Project details.
+  - Verify native Tab order, scrolling, forced colors, scoped CSS and both bilingual installation paths.
 
 ### M343 Picker reselection
 
