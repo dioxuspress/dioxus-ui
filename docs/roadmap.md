@@ -2222,7 +2222,15 @@ after Tab into `#input-otp-basic`. For empty, partial and complete
 codes, the 12 pairs in normal colors were identical in Chrome 159
 and WebKit 26.5 across both languages. The highlighted digit shows
 the next position even without focus. A trial 2 px group outline
-changed all 12 pairs. Check forced colors separately.
+changed all 12 pairs.
+
+In Chrome 159 on M355, repeat the three values in light forced
+colors in English and dark forced colors in Chinese. The screenshots
+differ, but only 47 to 128 pixels change and each RGB channel moves
+by at most one level out of 255. With the trial outline and a 2 px
+offset, 1,476 pixels per image change by more than 100 levels.
+Check the perimeter contrast and bounds directly. A difference
+between PNG files alone would pass the invisible state.
 
 ## Fields and themes
 

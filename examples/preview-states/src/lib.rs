@@ -1124,6 +1124,9 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
   let mut rating = use_signal(|| 3_u8);
   let mut quantity = use_signal(|| 5.0);
   let mut topics = use_signal(Vec::<String>::new);
+  let mut topics_editor = use_signal(|| None::<std::rc::Rc<MountedData>>);
+  let mut topics_mounts = use_signal(|| 0_u32);
+  let mut managed_tags = use_signal(|| vec!["Pinned".to_string(), "Edit".to_string()]);
   let mut chosen_files = use_signal(String::new);
   let mut menu_swapped = use_signal(|| false);
   let mut fab_open = use_signal(|| false);
@@ -2346,6 +2349,7 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
           article {
             class: "rounded-md border border-border p-4",
             "data-interaction-target": "tags-input",
+            "data-editor-mounts": "{topics_mounts}",
             "data-tags": "{topics().join(\"|\")}",
             h2 { class: "text-sm font-medium", "Tags input interaction" }
             TagsInput {
@@ -2353,6 +2357,29 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
               "aria-label": "Topics",
               tags: topics(),
               on_tags_change: move |tags| topics.set(tags),
+              attributes: vec![dioxus::html::onmounted(move |event: MountedEvent| {
+                topics_mounts += 1;
+                topics_editor.set(Some(event.data()));
+              })],
+            }
+            TagsInput {
+              class: "mt-3",
+              "aria-label": "Managed tags",
+              tags: managed_tags(),
+              on_tags_change: move |tags: Vec<String>| {
+                if !tags.iter().any(|tag| tag == "Pinned") {
+                  return;
+                }
+                if managed_tags.peek().iter().any(|tag| tag == "Edit")
+                  && !tags.iter().any(|tag| tag == "Edit")
+                  && let Some(editor) = topics_editor()
+                {
+                  spawn(async move {
+                    let _ = editor.set_focus(true).await;
+                  });
+                }
+                managed_tags.set(tags);
+              },
             }
           }
           article {

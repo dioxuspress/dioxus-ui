@@ -1645,6 +1645,7 @@ async function runBrowserAssertions() {
     // Tags Input adds on Enter and commas, removes the last tag with
     // Backspace in an empty input, and removes a tag by its button (RFC 0060).
     const tagsFixture = page.locator('[data-interaction-target="tags-input"]');
+    await expect(tagsFixture).toHaveAttribute("data-editor-mounts", "1");
     const topicsInput = tagsFixture.getByRole("textbox", { name: "Topics", exact: true });
     await topicsInput.fill("rust");
     await topicsInput.press("Enter");
@@ -1658,7 +1659,7 @@ async function runBrowserAssertions() {
     await expect(tagsFixture).toHaveAttribute("data-tags", "rust|ui");
     await tagsFixture.getByRole("button", { name: "Remove rust", exact: true }).click();
     await expect(tagsFixture).toHaveAttribute("data-tags", "ui");
-    await expect(tagsFixture.getByRole("listitem")).toHaveCount(1);
+    await expect(topicsInput.locator("..").getByRole("listitem")).toHaveCount(1);
     const composingKey = (key, isComposing = true) => topicsInput.evaluate((input, { key, isComposing }) =>
       input.dispatchEvent(new KeyboardEvent("keydown", {
         key, isComposing, bubbles: true, cancelable: true,
@@ -1694,6 +1695,20 @@ async function runBrowserAssertions() {
     await topicsInput.fill("案例,文档");
     await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音|草|案例");
     await expect(topicsInput).toHaveValue("文档");
+    const pinnedTag = tagsFixture.getByRole("button", { name: "Remove Pinned" });
+    await pinnedTag.press("Space");
+    await expect(pinnedTag).toBeFocused();
+    const editTag = tagsFixture.getByRole("button", { name: "Remove Edit" });
+    await editTag.press("Enter");
+    await expect(editTag).toHaveCount(0);
+    await expect(topicsInput).toBeFocused();
+    for (const [tag, key] of [["ui", "Space"], ["草", "Enter"], ["案例", "Enter"], ["拼音", "Space"]]) {
+      const remove = tagsFixture.getByRole("button", { name: `Remove ${tag}`, exact: true });
+      await remove.press(key);
+      await expect(remove).toHaveCount(0);
+      await expect(topicsInput).toBeFocused();
+      await expect(topicsInput).toHaveValue("文档");
+    }
     await topicsInput.fill("");
     // File Input passes the change event, whose files the app reads
     // (RFC 0060).

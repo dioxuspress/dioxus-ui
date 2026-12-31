@@ -56,8 +56,13 @@ foreground. Invalid groups keep a destructive ring. Tab to a
 remove button to see its own focus indicator. The Topics example
 includes these focus styles for 0.11.0.
 
-For the built-in styles and IME fixes, use the development version.
-In 0.11.0 a composing
-Enter can commit the draft and adjacent Touch targets can overlap.
+In the development version, press Enter or Space on a remove button
+to return to the input with your draft intact. Focus moves only when
+the parent removes that tag and leaves focus on the button. A click
+or tap keeps the browser's normal focus behavior.
+
+In 0.11.0, focus can fall back to the page after keyboard removal,
+a composing Enter can commit the draft and adjacent Touch targets can overlap.
 Update `tags_input.rs` in existing source copies and rebuild Tailwind.
-See [RFC 0132](../rfcs/0132-tags-input.md) for the checks.
+See [RFC 0132](../rfcs/0132-tags-input.md) and
+[RFC 0210](../rfcs/0210-tag-removal-focus.md) for the checks.

@@ -6124,19 +6124,25 @@ async function checkTagsInputLanguage(page) {
   await remove("移除 a").click();
   await expect(remove("移除 b")).toBeVisible();
   await expect(count).toHaveText("11 个话题");
-  await field.press("Enter");
+  await expect(field).not.toBeFocused();
+  await remove("移除 b").press("Enter");
+  await expect(count).toHaveText("10 个话题");
+  await checkExampleRing(field, field.locator(".."));
+  await expect(field).toHaveValue("草稿");
+  await page.keyboard.press("Enter");
   await expect(remove("移除 草稿")).toBeVisible();
   await checkExampleRing(field, field.locator(".."));
   await view.evaluate((node) => node.removeAttribute("dir"));
   await page.evaluate(() => document.documentElement.style.fontSize = "");
   await page.locator("[data-site-lang-toggle]").click();
-  await expect(count).toHaveText("12 topics");
+  await expect(count).toHaveText("11 topics");
   await expect(remove("Remove 草稿")).toBeVisible();
-  for (let i = 0; i < 11; i++) await field.press("Backspace");
+  for (let i = 0; i < 10; i++) await field.press("Backspace");
   await expect(count).toHaveText("1 topic");
   await remove("Remove dioxus").press("Space");
   await expect(count).toHaveText("0 topics");
   await expect(view.getByRole("list")).toHaveCount(0);
+  await checkExampleRing(field, field.locator(".."));
   await page.setViewportSize(viewport);
 }
 
@@ -7437,6 +7443,7 @@ async function run() {
           await checkTextFieldVisibility(await safari.newPage({ hasTouch: true }));
           await checkNativeSelectLanguage(await safari.newPage({ hasTouch: true }));
           await checkInputGroupLanguage(await safari.newPage({ hasTouch: true }));
+          await checkTagsInputLanguage(await safari.newPage({ hasTouch: true }));
           await checkColorEdits(await safari.newPage({ hasTouch: true }));
           await checkCartEdits(await safari.newPage({ hasTouch: true }));
           await checkAlertLanguage(await safari.newPage({ hasTouch: true }));

@@ -1284,8 +1284,18 @@ async function runApp(cwd, module, features, recipe) {
         assert.deepEqual((await button.evaluate(hitGrid)).misses, []);
       }
       await page.getByRole("button", { name: "移除 设计" }).click();
+      await expect(field).not.toBeFocused();
       await field.press("Backspace");
       await expect(page.getByRole("status")).toHaveText("3 个话题");
+      await field.fill("草稿");
+      await field.press("Shift+Tab");
+      await expect(page.getByRole("button").last()).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.getByRole("status")).toHaveText("2 个话题");
+      await checkExampleRing(field, field.locator(".."));
+      await page.keyboard.press("End");
+      await page.keyboard.type("!");
+      await expect(field).toHaveValue("草稿!");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
     } else if (module === "button_group_basic") {
       await checkButtonGroupEdges(page.getByRole("group", { name: "文本对齐" }));

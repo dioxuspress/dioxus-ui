@@ -2,7 +2,9 @@
 //! shown as removable chips.
 use super::utils::{UiDensity, classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
+use dioxus::core::AttributeValue;
 use dioxus::prelude::*;
+use std::rc::Rc;
 
 const TAGS_INPUT_BASE_CLASS: &str = "flex min-h-10 w-full min-w-0 flex-wrap items-center gap-1.5 rounded-md border bg-background px-2 py-1.5 text-sm transition-colors focus-within:ring-2";
 const TAGS_INPUT_LIST_CLASS: &str = "flex max-w-full min-w-0 flex-wrap gap-1.5";
@@ -54,6 +56,7 @@ fn tags_input_remove(tags: &[String], index: usize) -> Vec<String> {
 /// Tags as removable chips before a text input. Enter or a comma adds the
 /// draft, Backspace in an empty input removes the last tag, and changes call
 /// `on_tags_change`. Each remove button is named "{remove_label} {tag}".
+/// After keyboard removal, focus returns to the input when the parent drops the tag.
 /// While an IME is composing, the draft and editing keys stay with the IME.
 /// Other attributes, such as `id`, `placeholder`, and `aria-label`, go to
 /// the input.
@@ -76,8 +79,46 @@ pub fn TagsInput(
   );
   let mut draft = use_signal(String::new);
   let mut composing = use_signal(|| false);
+  let mut editor = use_hook(|| CopyValue::new(None::<Rc<MountedData>>));
+  // Dioxus queues a mount per listener. Share one so the caller runs only once.
+  let mut attributes = attributes;
+  let caller = attributes
+    .iter()
+    .position(|attr| attr.name == "onmounted")
+    .map(|index| attributes.remove(index).value);
+  attributes.push(Attribute::new(
+    "onmounted",
+    AttributeValue::listener(move |event: Event<dioxus::html::PlatformEventData>| {
+      editor.set(Some(Rc::new(event.data.as_ref().into())));
+      if let Some(AttributeValue::Listener(handler)) = &caller {
+        handler.call(event.into_any());
+      }
+    }),
+    None,
+    false,
+  ));
+
+  let mut keyboard = use_hook(|| CopyValue::new(false));
+  let mut pending = use_hook(|| CopyValue::new(None::<String>));
+  let mut cancel = move || {
+    keyboard.set(false);
+    pending.set(None);
+  };
+  // A parent can keep the tag, drop a different one or move focus elsewhere.
+  let removed = pending.peek().as_ref().filter(|tag| !tags.contains(tag)).cloned();
+  use_effect(use_reactive((&removed,), move |(removed,)| {
+    if removed.is_none() || pending.take() != removed || disabled {
+      return;
+    }
+    if let Some(input) = editor.cloned() {
+      spawn(async move {
+        let _ = input.set_focus(true).await;
+      });
+    }
+  }));
+
   // Share one snapshot across all the remove handlers.
-  let tags = std::rc::Rc::new(tags);
+  let tags = Rc::new(tags);
   let emit = move |next: Vec<String>| {
     if let Some(handler) = on_tags_change {
       handler.call(next);
@@ -98,6 +139,16 @@ pub fn TagsInput(
     div { class,
       if !tags.is_empty() {
         ul { class: TAGS_INPUT_LIST_CLASS,
+          onkeydown: move |event| {
+            let activate = match event.key() {
+              Key::Enter => true,
+              Key::Character(key) => key == " ",
+              _ => false,
+            };
+            keyboard.set(activate && !event.is_composing());
+          },
+          onpointerdown: move |_| cancel(),
+          onfocusout: move |_| cancel(),
           for (index, tag) in tags.iter().enumerate() {
             li { key: "{tag}", class: TAGS_INPUT_TAG_CLASS,
               span { class: "min-w-0 wrap-anywhere", "{tag}" }
@@ -108,7 +159,12 @@ pub fn TagsInput(
                 "aria-label": "{remove_label} {tag}",
                 onclick: {
                   let tags = tags.clone();
-                  move |_| emit(tags_input_remove(&tags, index))
+                  move |_| {
+                    if keyboard.replace(false) {
+                      pending.set(Some(tags[index].clone()));
+                    }
+                    emit(tags_input_remove(&tags, index));
+                  }
                 },
                 "×"
               }

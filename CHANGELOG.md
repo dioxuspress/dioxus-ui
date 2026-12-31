@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- TagsInput returns focus to the editor after the parent accepts a
+  keyboard removal. The draft stays intact. Update `tags_input.rs`
+  in source copies.
 - FileInput and TagsInput now use the foreground color for focus
   unless `--dxui-focus` is set. Invalid fields keep their destructive
   rings. Set `--dxui-focus: var(--ring)` to retain the previous color.
