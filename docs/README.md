@@ -252,7 +252,8 @@ Read in this order:
 245. [RFC 0211: Input OTP focus](rfcs/0211-input-otp-focus.md)
 246. [RFC 0212: Input OTP selection](rfcs/0212-input-otp-selection.md)
 247. [RFC 0213: Input OTP caret](rfcs/0213-input-otp-caret.md)
-248. [TODO Plan](../TODOs.md)
+248. [RFC 0214: Input OTP filtered edits](rfcs/0214-input-otp-filtered-edits.md)
+249. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

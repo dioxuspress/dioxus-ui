@@ -2288,6 +2288,9 @@ Keep the existing filtering and length limit. Check middle edits,
 replacement, truncation and text mode with a non-BMP letter.
 Preserve the direction of any surviving selection.
 
+[M359](../TODOs.md#m359-input-otp-filtered-edits) follows
+[RFC 0214](rfcs/0214-input-otp-filtered-edits.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

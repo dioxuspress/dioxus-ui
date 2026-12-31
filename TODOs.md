@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M358).
-- Next: No active tasks remain in M358. See the
-  [M359 candidate](docs/roadmap.md#next-candidate-for-m359).
+- Active plan: 0 of 1 task complete (M359).
+- Next: M359.1
+- Previous plan: 1 of 1 task complete (M358).
 - Previous plan: 1 of 1 task complete (M357).
 - Previous plan: 1 of 1 task complete (M356).
 - Previous plan: 1 of 1 task complete (M355).
@@ -145,6 +145,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M359 Input OTP filtered edits
+
+Follow [RFC 0214](docs/rfcs/0214-input-otp-filtered-edits.md) from
+`e9fc865a` and the [completion criteria](#completion-criteria).
+
+- TODO M359.1 Keep the native editing position when cleaning an InputOtp value.
+  - Verify rejection, paste, truncation, Unicode ranges, both installs and the bilingual site.
 
 ### M358 Input OTP caret
 
