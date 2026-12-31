@@ -2486,8 +2486,8 @@ CSS changes so existing consumers can compare or roll back independently.
 The 2026-12-27 checks use the local crate and CLI, the workspace lockfile
 and Dioxus 0.7.10. For reproduction see [consumer projects](quality-gates.md#isolated-site-examples),
 [delivery](quality-gates.md#selective-delivery) and the [Pages checks](quality-gates.md#ci-plan).
-The published 0.11.0 CLI supports the site's `dxui init` instructions.
-Use the development CLI for `doctor` and explicit initialization modes.
+CLI 0.11.0 supports automatic detection through `dxui init`.
+Use CLI 0.12 for `doctor` and explicit initialization modes.
 
 `npm run verify:delivery` linked ten Web apps twice. The numbers below
 sum optimized WASM and JS gzip bytes, excluding CSS. Both builds agreed.

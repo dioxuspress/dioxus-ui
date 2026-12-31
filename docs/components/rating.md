@@ -12,7 +12,7 @@ dxui add rating
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["rating"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["rating"] }
 ```
 
 ## API Surface
@@ -49,14 +49,14 @@ the arrow keys move between stars, and the value submits with a form. Each
 star is named "{n} of {max}"; name the group with `aria-label` or
 `aria-labelledby`. The focused star shows an outline around its label.
 
-On the development branch, empty stars are hollow, including in a
+On 0.12, empty stars are hollow, including in a
 read-only score. Filled stars use `--warning` with reduced lightness
 on light surfaces. In forced colors the shapes use the system text
 color. Set `--dxui-focus` to override the default `--foreground`
 outline. For 0.11.0, copy the review example with its `focus` and
 `stars` classes. See [RFC 0193](../rfcs/0193-rating-contrast.md).
 
-Set `lang: "zh"` on the development version for score names
+Set `lang: "zh"` on 0.12 for score names
 such as “4 分，共 5 分”. This also sets the default read-only name.
 An explicit `aria-label` or `aria-labelledby` still names the image.
 The component reads its own `lang` during rendering, including SSR.

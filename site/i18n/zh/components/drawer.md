@@ -19,7 +19,7 @@
 
 在 `Drawer` 根组件上传入 `open` 和 `on_open_change` 来控制开关，或用 `default_open` 设置初始状态。各子组件从根组件读取状态。
 
-在开发版中，将 `DrawerClose` 放进 `DrawerFooter`，即可让“取消”与其他操作一起排列。若希望关闭按钮位于顶角，将 `DrawerTitle` 和 `DrawerClose` 分别作为 `DrawerContent` 的第一个和最后一个直接子元素。它们共用首行，下方的描述占满整行。纯图标按钮需加上带 `sr-only` 的文字标签。
+在 0.12 版中，将 `DrawerClose` 放进 `DrawerFooter`，即可让“取消”与其他操作一起排列。若希望关闭按钮位于顶角，将 `DrawerTitle` 和 `DrawerClose` 分别作为 `DrawerContent` 的第一个和最后一个直接子元素。它们共用首行，下方的描述占满整行。纯图标按钮需加上带 `sr-only` 的文字标签。
 
 抽屉最高占动态视口高度的 85%，内容过长时可在面板内滚动。Touch 密度下关闭按钮的默认点击区域至少为 44 × 44 CSS 像素。更新源码副本时，请引入 `density` 模块，更新 `drawer.rs` 并重新构建 Tailwind。
 
@@ -36,10 +36,10 @@
 
 ## 立体外观
 
-使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+使用 0.12 版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
 `DrawerContent` 仅在顶部使用圆角。
 
-开发版面板和遮罩默认淡入 200 毫秒、淡出 135 毫秒。关闭时立即释放焦点和滚动锁，退场期间不接收点击。系统减少动态效果设置或祖先元素上的 `data-dxui-motion="off"` 均可关闭过渡。
+0.12 版面板和遮罩默认淡入 200 毫秒、淡出 135 毫秒。关闭时立即释放焦点和滚动锁，退场期间不接收点击。系统减少动态效果设置或祖先元素上的 `data-dxui-motion="off"` 均可关闭过渡。
 
 ## 无障碍说明
 

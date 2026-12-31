@@ -12,7 +12,7 @@ dxui add menubar
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["menubar"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["menubar"] }
 ```
 
 ## API Surface
@@ -53,7 +53,7 @@ In the workspace, open Orbit from Project and choose Grid under Layout.
 Reset returns to the Atlas list. Both examples keep their state when
 the language changes. They only change local sample data.
 
-The development version wraps the bar when its triggers need another
+Version 0.12 wraps the bar when its triggers need another
 row. Left and Right still follow the menu order. The bar grows with
 Touch targets and long labels. Changing the enabled triggers leaves
 one Tab stop whenever a trigger is available. Menu navigation ignores
@@ -146,7 +146,7 @@ rsx! {
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `MenubarContent` uses the control radius.
 

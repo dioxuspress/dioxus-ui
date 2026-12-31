@@ -13,7 +13,7 @@ dxui add collapsible
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["collapsible"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["collapsible"] }
 ```
 
 ## API Surface
@@ -48,7 +48,7 @@ attributes, such as `aria-label` and `data-*`, to their element. The trigger
 and content must be inside `Collapsible`. Otherwise they render nothing and
 log which root they are missing.
 
-The development version applies changes to the root's `disabled`
+Version 0.12 applies changes to the root's `disabled`
 prop without remounting the panel or changing its open state. When
 providing your own content `id`, also set the trigger's `aria-controls`
 to the same value while the content is mounted. The default pair is

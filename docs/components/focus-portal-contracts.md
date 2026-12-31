@@ -68,7 +68,7 @@ composition parts without runtime contracts.
 Future `dioxus-shadcn` feature wiring can be explicit, for example:
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["dialog", "runtime"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["dialog", "runtime"] }
 ```
 
 That should wait until contracts have tests and examples.

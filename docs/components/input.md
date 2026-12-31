@@ -11,7 +11,7 @@ dxui add input
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["input"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["input"] }
 ```
 
 ## API Surface
@@ -24,7 +24,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["input
 
 ## Density
 
-With the development stylesheet and `data-dxui-surface="raised"` on a
+With the 0.12 stylesheet and `data-dxui-surface="raised"` on a
 wrapper, `DensityProvider` set to `UiDensity::Compact` makes a medium
 Input 32 px high. This includes an omitted size. Sm and Lg stay 32 and
 48 px. The standalone class helpers do not read the provider.
@@ -67,7 +67,7 @@ Pair inputs with `Label` and set `invalid` when the field is invalid; it renders
 `Input` changes color immediately when the system requests reduced
 motion or an ancestor sets `data-dxui-motion="off"`.
 
-In development builds, the 2 px focus ring uses `--foreground`.
+In 0.12, the 2 px focus ring uses `--foreground`.
 To keep a custom theme ring, set `--dxui-focus: var(--ring)` on
 the field. Invalid fields keep the destructive ring. Include a
 text error message so users can identify the problem in forced

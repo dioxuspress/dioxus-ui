@@ -12,7 +12,7 @@ dxui add timeline
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["timeline"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["timeline"] }
 ```
 
 ## API Surface
@@ -47,7 +47,7 @@ the markers and labels below. The line joins adjacent markers. Pass
 an icon to `TimelineMarker` to replace the dot. A 1 rem icon fits the
 marker column. Use `text-success` for a completed event.
 
-In the development version, lists narrower than 24 em show the date
+In 0.12, lists narrower than 24 em show the date
 above its description in both orientations. The layout follows the
 list width, including inside sidebars. Version 0.11.0 keeps the
 requested orientation at every width. To update a source copy, review

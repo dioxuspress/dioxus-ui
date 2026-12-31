@@ -12,7 +12,7 @@ dxui add radio-group
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["radio-group"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["radio-group"] }
 ```
 
 ## API Surface
@@ -60,11 +60,11 @@ render their own items.
 
 ## Accessibility Notes
 
-In forced colors the development version draws a system outline for
+In forced colors 0.12 draws a system outline for
 keyboard focus and a dot in the system button text color for the checked
 option. In 0.11.0, both cues can disappear.
 
-In the development version, Touch uses `gap-7` for the default grid in
+In 0.12, Touch uses `gap-7` for the default grid in
 either direction. The 16 px items stay 44 px apart from center to
 center. Compact and Comfortable keep `gap-2`. An explicit gap still
 wins. For 0.11.0, pass `class: "gap-7"` under Touch for direct items.

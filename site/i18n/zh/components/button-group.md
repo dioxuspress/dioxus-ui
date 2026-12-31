@@ -17,10 +17,10 @@
 段落会显示当前对齐方式。每个图标按钮最小宽度为 48 像素，请为三个按钮留足空间，
 空间不足时可使用竖排按钮组。
 
-开发版的键盘焦点环使用 2 像素前景色，显示在相邻按钮上方。强制颜色模式下使用轮廓线。
+0.12 版的键盘焦点环使用 2 像素前景色，显示在相邻按钮上方。强制颜色模式下使用轮廓线。
 请在按钮组周围预留 4 像素。使用 0.11.0 时，可以在各按钮的 `class` 中加入
 `focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background`
 来获得相同的焦点提示。
 
-开发版横向拼接按钮的边框和圆角会跟随文字方向。已复制源码的项目请更新 `button_group.rs` 并重新构建 Tailwind。
+0.12 版横向拼接按钮的边框和圆角会跟随文字方向。已复制源码的项目请更新 `button_group.rs` 并重新构建 Tailwind。
 竖排按钮和设置了 `attached: false` 的分离按钮保持原有间距与边框。

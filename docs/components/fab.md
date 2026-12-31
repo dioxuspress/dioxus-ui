@@ -12,7 +12,7 @@ dxui add fab
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["fab"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["fab"] }
 ```
 
 ## API Surface
@@ -66,7 +66,7 @@ assistive technology. The trigger exposes `aria-expanded` and
 reach the actions in source order. The visible `label` names each
 action. Escape closes the dial. Closed actions leave the tab order.
 
-In the development version, closing the dial returns focus to the
+In 0.12, closing the dial returns focus to the
 trigger if an action still has focus. An action can focus another
 control, such as a note editor. A controlled dial that stays open
 keeps focus on the action. In 0.11.0 Escape returns focus, but

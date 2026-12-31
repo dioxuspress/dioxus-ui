@@ -11,7 +11,7 @@ dxui add loading
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["loading"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["loading"] }
 ```
 
 ## API Surface
@@ -33,7 +33,7 @@ rsx! {
 ## Accessibility Notes
 
 Keep the two motion classes on the wrapper for 0.11.0.
-In the development version all six variants, Spinner, Skeleton and Sonner's
+In 0.12 all six variants, Spinner, Skeleton and Sonner's
 loading dot stop moving under reduced motion or inside
 `data-dxui-motion="off"`. Keep a visible message such as “Saving changes”
 alongside the indicator. The accessible status remains available at rest.

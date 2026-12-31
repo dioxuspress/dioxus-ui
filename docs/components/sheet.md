@@ -13,7 +13,7 @@ dxui add sheet
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["sheet"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["sheet"] }
 ```
 
 ## API Surface
@@ -45,7 +45,7 @@ The module also re-exports `DialogPrimitiveConfig`, `DismissBehavior`,
 Pass `open` and `on_open_change` to `Sheet` for controlled state.
 Use `default_open` for an initial value. The parts read that state from the root.
 
-In the development version, put `SheetTitle` first and `SheetClose`
+In 0.12, put `SheetTitle` first and `SheetClose`
 last inside `SheetContent`. They share the top row. A description
 after the title spans the panel. Keep Close last to focus the first
 field on entry. Give an icon-only button a text label with `sr-only`.
@@ -74,11 +74,11 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `SheetContent` keeps square corners against the screen edge.
 
-In the development version the panel and backdrop fade in over 200 ms
+In 0.12 the panel and backdrop fade in over 200 ms
 and out over 135 ms. Focus and scroll release immediately on close.
 The fading panel ignores clicks. System reduced motion or an ancestor
 with `data-dxui-motion="off"` disables the effect. Keep the current

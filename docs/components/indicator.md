@@ -12,7 +12,7 @@ dxui add indicator
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["indicator"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["indicator"] }
 ```
 
 ## API Surface

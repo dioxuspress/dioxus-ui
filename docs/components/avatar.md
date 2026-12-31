@@ -12,7 +12,7 @@ dxui add avatar
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["avatar"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["avatar"] }
 ```
 
 ## API Surface
@@ -33,7 +33,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["avata
 
 Place `AvatarImage` and `AvatarFallback` directly inside the same
 `Avatar`. The current source shows the initials on error and the
-photo again after a successful load. With published 0.11.0, render
+photo again after a successful load. With 0.11.0, render
 only the fallback when a photo is unavailable.
 
 Use meaningful `alt` text when the avatar communicates identity. Use an empty

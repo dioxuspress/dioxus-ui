@@ -8,13 +8,36 @@ for commit messages.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-31
+
+This release adds scoped Tailwind scans, project diagnostics, optional
+raised surfaces and local motion control. The bilingual site includes
+182 live examples with installation instructions for both modes.
+
+### Migration
+
+- Upgrade the crate requirement and the CLI to `0.12`. Keep Dioxus 0.7
+  and Rust 1.88 or newer. Run `dxui init` again to refresh crate paths,
+  then rebuild Tailwind. Use `dxui init --crate --scoped` for a smaller
+  default build and run `dxui doctor` after fetching dependencies.
+- Compare customized copies with `dxui diff`. Update `class_merge.rs` and
+  `class_merge_table.rs` together. Keep local edits when refreshing the
+  optional surface and motion rules in an existing stylesheet.
+- Check snapshots that compare utility strings and focus colors. Use
+  `--dxui-focus: var(--ring)` to keep the old field focus color.
+- Newly copied Dashboard and Landing blocks take props. Use RSX
+  (`DashboardBlock {}` and `LandingBlock {}`) for the original layout.
+  Use `embedded: true` inside a page that already has a main landmark.
+- Data Table copies only its own dependencies. To keep all the components
+  copied by 0.11, run `dxui add data-table table pagination checkbox command`.
+
 ### Added
 
 - `dxui init --copy` initializes local modules offline. `dxui init --crate`
   checks the selected app dependency and refreshes the Tailwind scan.
   Plain `dxui init` keeps automatic detection.
 - `dxui init --crate --scoped` limits Tailwind to the default build's
-  resolved modules and shared helpers on 0.11 and the planned 0.12 line.
+  resolved modules and shared helpers on 0.11 and 0.12.
   Refresh after feature changes.
 - `dxui doctor` checks the selected app, copied modules, script dependencies
   and stylesheet scan with locked, offline Cargo metadata.

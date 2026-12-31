@@ -12,7 +12,7 @@ dxui add alert-dialog
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["alert-dialog"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["alert-dialog"] }
 ```
 
 ## API Surface
@@ -85,18 +85,18 @@ focus. Only the Web renderer is covered by `npm run verify:runtime-interactions`
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `AlertDialogContent` uses the same corners and depth as Dialog.
 
-In the development version the panel and backdrop fade in over 200 ms
+In 0.12 the panel and backdrop fade in over 200 ms
 and out over 135 ms. Focus and scroll release immediately on close.
 The fading panel ignores clicks. System reduced motion or an ancestor
 with `data-dxui-motion="off"` disables the effect.
 
 ## Accessibility Notes
 
-In the development version, try opening Delete project with Enter.
+In 0.12, try opening Delete project with Enter.
 Cancel gets focus first. Tab moves the ring to Delete. In forced
 colors, look for the outer outline around the focused button. Use
 `--dxui-focus` to change the ring color. With Touch density, both

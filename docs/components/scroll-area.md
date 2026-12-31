@@ -12,7 +12,7 @@ dxui add scroll-area
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["scroll-area"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["scroll-area"] }
 ```
 
 ## API Surface
@@ -41,7 +41,7 @@ rsx! {
 }
 ```
 
-Keep `max-w-full` on 0.11.0. The development version includes it
+Keep `max-w-full` on 0.11.0. Version 0.12 includes it
 by default. Put `w-max` on the content to keep the steps on one
 line. The viewport scrolls when its content overflows. `orientation`
 sets `data-orientation` for styling. Both axes remain available.

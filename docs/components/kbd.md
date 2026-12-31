@@ -11,7 +11,7 @@ dxui add kbd
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["kbd"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["kbd"] }
 ```
 
 ## API Surface
@@ -25,7 +25,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["kbd"]
 Use one Kbd per key. Group a chord with `dir="ltr"` to keep its key
 order in RTL, and let the group wrap below its label. A long key name
 can wrap inside its border. The small size uses 0.6875 rem, equivalent
-to 11 px at the default 16 px root size. On published 0.11.0 add
+to 11 px at the default 16 px root size. On 0.11.0 add
 `max-w-full wrap-anywhere` to long keys and `text-[0.6875rem]` to small keys.
 
 ## Accessibility Notes

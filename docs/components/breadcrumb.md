@@ -18,7 +18,7 @@ src/components/ui/breadcrumb.rs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["breadcrumb"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["breadcrumb"] }
 ```
 
 ## API Surface
@@ -36,7 +36,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["bread
 
 - `Breadcrumb` renders a navigation region with a default `aria-label="breadcrumb"` that can be overridden via attributes when multiple breadcrumbs appear on one page.
 - `BreadcrumbList` renders an ordered list.
-- The development version lets `BreadcrumbItem` break long words to
+- Version 0.12 lets `BreadcrumbItem` break long words to
   fit. Pass `class: "wrap-normal"` to keep normal line breaking. With
   0.11.0, pass `class: "wrap-anywhere"` to opt into breaking long words.
 - `BreadcrumbSeparator` renders a decorative list item between two
@@ -46,7 +46,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["bread
   `aria-current="page"`.
 - `BreadcrumbLink` passes through anchor attributes such as `title` and
   `target`.
-- In the development version, links show a 2 px outline as soon as
+- In 0.12, links show a 2 px outline as soon as
   they receive keyboard focus. Set `--dxui-focus` to change the color.
   Hover transitions respect reduced motion and `data-dxui-motion="off"`.
   For source copies, refresh `breadcrumb.rs` and rebuild Tailwind.

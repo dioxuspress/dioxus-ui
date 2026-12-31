@@ -297,7 +297,7 @@ pub fn GettingStarted() -> Element {
           code { class: INLINE_CODE, "src/components/ui" }
           " 目录。0.11.0 版 CLI 生成的代码需要在应用的 Cargo.toml 中设置 "
           code { class: INLINE_CODE, "edition = \"2024\"" }
-          "。开发版 CLI 新生成的组件也支持 2021 版。"
+          "。0.12 版 CLI 新生成的组件也支持 2021 版。"
         }
       } else {
         p { class: P,
@@ -305,7 +305,7 @@ pub fn GettingStarted() -> Element {
           code { class: INLINE_CODE, "src/components/ui" }
           ". Source copied by CLI 0.11.0 requires "
           code { class: INLINE_CODE, "edition = \"2024\"" }
-          " in your app’s Cargo.toml. Fresh copies from the development CLI also support edition 2021."
+          " in your app’s Cargo.toml. Fresh copies from CLI 0.12 also support edition 2021."
         }
       }
       CodeBlock {
@@ -348,9 +348,9 @@ pub fn GettingStarted() -> Element {
       h2 { class: H2, if zh { "样式表与令牌扫描" } else { "Stylesheet" } }
       p { class: P,
         if zh {
-          "已发布的 0.11.0 CLI 使用 dxui init 自动识别。开发版也可显式选择模式。用 dxui init --copy 离线创建本地模块，或用 dxui init --crate 检查当前应用的依赖并刷新扫描路径。两者都保留已有副本。"
+          "dxui init 自动识别安装模式。0.12 版 CLI 也可显式选择模式。用 dxui init --copy 离线创建本地模块，或用 dxui init --crate 检查当前应用的依赖并刷新扫描路径。两者都保留已有副本。"
         } else {
-          "The published 0.11.0 CLI detects the mode with dxui init. The development CLI also supports dxui init --copy for offline setup and dxui init --crate to check the app dependency and refresh the scan. Both preserve local copies."
+          "Run dxui init to detect the mode. CLI 0.12 also supports dxui init --copy for offline setup and dxui init --crate to check the app dependency and refresh the scan. Both preserve local copies."
         }
       }
       if zh {
@@ -400,16 +400,16 @@ pub fn GettingStarted() -> Element {
       }
       p { class: P,
         if zh {
-          "开发版可用 dxui init --crate --scoped 只扫描默认构建解析到的组件和辅助模块。按提示移除旧的整库扫描行，修改特性或升级后重新运行。非默认构建请用 dxui init --crate 恢复整库扫描。"
+          "可用 dxui init --crate --scoped 只扫描默认构建解析到的组件和辅助模块。按提示移除旧的整库扫描行，修改特性或升级后重新运行。非默认构建请用 dxui init --crate 恢复整库扫描。"
         } else {
-          "For smaller CSS with the development CLI, run dxui init --crate --scoped for the default build. Remove the old library scan line if prompted. Rerun after feature or version changes. Use dxui init --crate for non-default builds."
+          "For smaller CSS, run dxui init --crate --scoped for the default build. Remove the old library scan line if prompted. Rerun after feature or version changes. Use dxui init --crate for non-default builds."
         }
       }
       p { class: P,
         if zh {
-          "用开发版 dxui doctor 只读检查组件、依赖和扫描路径。请先准备好 Cargo.lock 和本地依赖缓存。"
+          "用 dxui doctor 只读检查组件、依赖和扫描路径。请先准备好 Cargo.lock 和本地依赖缓存。"
         } else {
-          "Run dxui doctor with the development CLI to check modules, dependencies and scan paths without editing files. Prepare Cargo.lock and cache the dependencies first."
+          "Run dxui doctor to check modules, dependencies and scan paths without editing files. Prepare Cargo.lock and cache the dependencies first."
         }
       }
       h2 { class: H2, if zh { "运行 Web 示例" } else { "Run a Web example" } }

@@ -12,7 +12,7 @@ dxui add popover
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["popover"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["popover"] }
 ```
 
 ## API Surface
@@ -75,7 +75,7 @@ Paused and press Escape to discard the change. To see only paused
 campaigns, choose Reset, check Paused and choose Apply. Applying
 an empty selection shows all campaigns.
 
-## Development version
+## Version 0.12
 
 With the current components and stylesheet, the panel wraps long words
 and scrolls within the viewport. Placement follows changes to the size
@@ -97,7 +97,7 @@ Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `PopoverContent` uses the same corners and depth as Dialog.
 

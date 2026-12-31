@@ -69,14 +69,14 @@ DatePickerInput {
 
 ## 立体外观
 
-使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+使用 0.12 版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
 `DatePickerContent` 使用控件圆角。
 
 ## 无障碍说明
 
-开发版中，按 Escape 关闭日历后，实线焦点框会回到触发按钮。依次输入 `02/29/2027` 和 `02/29/2028`，在强制配色下只有无效日期会显示虚线边框。可在父元素上设置 `--dxui-focus` 调整焦点框颜色。示例为 0.11.0 补上了这些样式。源码安装时请更新 `date_picker.rs` 并重新构建 Tailwind。
+0.12 版中，按 Escape 关闭日历后，实线焦点框会回到触发按钮。依次输入 `02/29/2027` 和 `02/29/2028`，在强制配色下只有无效日期会显示虚线边框。可在父元素上设置 `--dxui-focus` 调整焦点框颜色。示例为 0.11.0 补上了这些样式。源码安装时请更新 `date_picker.rs` 并重新构建 Tailwind。
 
-开发版的面板与视口边缘预留 8px 间距，内容过高时可以在面板内滚动。使用 0.11.0 时，可给 `DatePickerContent` 传入 `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`。
+0.12 版的面板与视口边缘预留 8px 间距，内容过高时可以在面板内滚动。使用 0.11.0 时，可给 `DatePickerContent` 传入 `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`。
 
 触发器通过 `aria-haspopup="dialog"` 标明会打开对话框，并提供展开和校验状态。对话框支持焦点进入、内部 `Tab` 循环与关闭时归还焦点，通过 `aria-labelledby` 继承触发器的名称（参见 [RFC 0055](../../../../docs/rfcs/0055-open-state-accessibility-audit.md)）。`DatePickerInput` 负责解析日期。应用可传入 `invalid: true` 标记超出预约期限等错误。
 

@@ -29,7 +29,7 @@ copied app. The source tab imports the calendar parts from `calendar`,
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["calendar"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["calendar"] }
 ```
 
 ```rust
@@ -75,7 +75,7 @@ Primitive helpers:
 
 ## Keyboard Behavior
 
-In the development version, move from October 15 to 16 with
+In 0.12, move from October 15 to 16 with
 ArrowRight. The outline follows focus. The 15th stays selected
 until you press Enter or Space. A short bar marks the selection,
 even in forced colors or when the outline is on the same day.
@@ -84,7 +84,7 @@ outline. It uses `--foreground` by default. Set `--dxui-focus`
 on the calendar to change it. Leave 2 px of room around each
 control. The examples supply these styles for 0.11.0.
 
-The development version of `CalendarWheelColumn` uses vertical swipes
+The 0.12 version of `CalendarWheelColumn` uses vertical swipes
 for selection. Start a page scroll outside the wheel. Dragging two
 steps and releasing keeps both steps. A new tap still picks an option.
 
@@ -94,7 +94,7 @@ in a column the same height. Reduced motion or an ancestor with
 `data-dxui-motion="off"` makes a change immediate. This applies to
 `CalendarWheel`, `TimePicker` and `DateTimeWheel`. The published
 0.11.0 implementation assumes 32 px rows in a 192 px column.
-The development `CalendarWheel` shrinks with its parent and keeps
+The 0.12 `CalendarWheel` shrinks with its parent and keeps
 at least 2.5rem for the year. Use `grid-cols-1` when placing it in
 a single-column grid so the track can shrink too. Refresh `calendar.rs`
 and rebuild Tailwind in source copies.
@@ -135,7 +135,7 @@ rsx! {
   Changing `focused` from app code without a key press does not move focus,
   so a calendar never steals focus on render.
 - Click, Enter, and Space call `on_select` with the day's date.
-- In the development version each `CalendarGrid` handles its own key
+- In 0.12 each `CalendarGrid` handles its own key
   requests. Repeating Home or End leaves no pending move for a later
   dropdown or wheel change. Standalone days share one fallback per app.
 - `CalendarNavButton` accepts `onclick` for month navigation.
@@ -147,10 +147,10 @@ rsx! {
 
 ## Accessibility Notes
 
-In the development version, Touch days are 44 px high at the default
+In 0.12, Touch days are 44 px high at the default
 root size. The bordered calendar needs 358 px for seven 44 px days,
 six gaps and padding. In less room each day narrows to its column.
-The development grid reserves 1.125rem per date plus six 4 px
+The 0.12 grid reserves 1.125rem per date plus six 4 px
 gaps. Below that width, weekdays and dates scroll horizontally
 together. A focused date scrolls just far enough to show the
 whole button. Leave the grid

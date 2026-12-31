@@ -10,7 +10,7 @@
 - a packaged crate for users who prefer dependency-based usage
 
 It ships 102 components, the `dxui` CLI, and a
-[component site](https://ui.dioxuspress.dev/). Version 0.11.0 is
+[component site](https://ui.dioxuspress.dev/). Version 0.12.0 is
 on crates.io as [`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) and
 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli). For
 commercial Arc-grade OKLCH skins, SaaS blocks, and complete Web + Desktop
@@ -69,35 +69,35 @@ For a runnable example, open [Dialog](https://ui.dioxuspress.dev/components/dial
 choose **Crate** or **Source copy**, then expand **Dependencies** under
 the form. Copy the setup, the Code tab and the Web entry point for that
 example. Its button, input and label are optional for a bare Dialog.
-On the development branch, the Chinese Web entry uses
+The Chinese Web entry uses
 `DialogFormDemo { zh: true }`. Omit `zh` to use English.
 
 ### Source-Copy Mode
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.11"
+cargo install dioxus-shadcn-cli --version "0.12"
 
 dxui init
 dxui add button dialog input
 ```
 
 Source copied by `dxui` 0.11.0 uses Rust 2024 let chains. Check that
-the app's `Cargo.toml` uses `edition = "2024"`. Fresh development CLI
+the app's `Cargo.toml` uses `edition = "2024"`. Fresh 0.12 CLI
 copies also compile with edition 2021. Running `dxui add` again keeps
 the old syntax in existing files.
 
-The development CLI adds two explicit choices. `dxui init --copy` creates
+The 0.12 CLI adds two explicit choices. `dxui init --copy` creates
 local modules offline, even before Cargo can resolve the project.
 `dxui init --crate` requires the app's dependency and refreshes its
 Tailwind scan without creating empty modules. Both keep existing copies.
-Use `dxui init` for automatic detection with the published 0.11.0 CLI.
+Use `dxui init` for automatic detection on either version.
 
-For smaller Tailwind builds the development CLI offers
+For smaller Tailwind builds, use
 `dxui init --crate --scoped`. It follows Cargo's resolved default features.
 See [scoped scanning](crates/README.md#scoped-scanning) for refresh and
 migration steps.
 
-Run `dxui doctor` with the development CLI to check the mode, resolved
+Run `dxui doctor` to check the mode, resolved
 features, copied modules and scan without editing the project. It needs
 a current Cargo lockfile and cached dependencies.
 
@@ -235,9 +235,9 @@ The token blocks in `examples/web-demo/assets/preview.css`, after its
 repository-relative `@source` lines, match the generated stylesheet;
 `npm run verify:css-inputs` checks that.
 
-#### Raised surfaces (development version)
+#### Raised surfaces
 
-Use the matching development crate or copies and the current `dxui init`
+Use the matching 0.12 crate or copies and the current `dxui init`
 stylesheet. Put the switch on a wrapper inside the theme you want.
 
 ```rust
@@ -261,7 +261,7 @@ from [the current input](examples/web-demo/assets/preview.css) into your
 Tailwind input, refresh any copied components and rebuild CSS. `dxui init`
 preserves existing token edits. See [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md).
 
-#### Motion preferences (development version)
+#### Motion preferences
 
 Button, Switch, Dialog, AlertDialog, Drawer, Sheet, TextRotate, Swap, Carousel, Hover3D, Skeleton,
 Spinner, Loading and Sonner honor system reduced motion. To stop their
@@ -275,7 +275,7 @@ for timing variables, a copyable fade and measured cost.
 
 ```toml
 [dependencies]
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["button", "input", "dialog"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "input", "dialog"] }
 ```
 
 ```rust
@@ -381,7 +381,7 @@ format!("bg-{}-500", color)
 
 ## Component Site
 
-On the development site, open **Theming** to compare the 33 presets
+On the component site, open **Theming** to compare the 33 presets
 on one editable form. Try the draft in a bottom Drawer or a side Sheet.
 Choose corners, density, finish and motion, then copy the theme command and
 Rust component for your installation mode. Turn off **Raised** and

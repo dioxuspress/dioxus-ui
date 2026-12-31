@@ -11,7 +11,7 @@ dxui add button
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["button"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["button"] }
 ```
 
 ## API Surface
@@ -28,7 +28,7 @@ on a tinted fill or with a dashed border ([RFC 0057](../rfcs/0057-theme-presets.
 Setting `loading: true` disables the button, sets `aria-busy="true"`, and prepends an
 inline spinner (`size-3` at `Xs` and `IconSm`, `size-4` otherwise).
 
-In the development version, Primary, Secondary and Destructive stay
+In 0.12, Primary, Secondary and Destructive stay
 opaque on hover. Look for an inner edge on flat buttons and a deeper
 shadow on raised buttons. Soft goes from 10% to 12% primary. Test
 contrast again if you change `--dxui-fill`, `--dxui-tint` or `hover:bg-*`.
@@ -65,7 +65,7 @@ button. Inside a form the button keeps the native `submit` type; pass
 
 ## Density
 
-In the development version, put `data-dxui-surface="raised"` on a wrapper
+In 0.12, put `data-dxui-surface="raised"` on a wrapper
 with the current token stylesheet to try the density changes. Compact
 uses 32 px for Md and Icon. Touch uses a 48 px minimum in both dimensions
 so even a small rounded icon button keeps a 44 px hit area. Xs stays 28 px
@@ -91,14 +91,14 @@ interactive component follows the provider the same way.
 
 ## Accessibility Notes
 
-In the development version, keyboard focus draws a 2 px foreground
+In 0.12, keyboard focus draws a 2 px foreground
 ring outside a 2 px background gap. Forced colors use an outline.
 Set `--dxui-focus` and `--dxui-offset` to customize the ring color
 and gap. Leave space around buttons so a parent cannot clip the ring.
 For 0.11.0, add `focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden`
 to `class` for the same treatment.
 
-In the development version, a raised button changes depth over 135 ms.
+In 0.12, a raised button changes depth over 135 ms.
 Set `--dxui-duration-fast` and `--dxui-ease` to change the timing.
 Set `data-dxui-motion="off"` on an ancestor to stop transitions and the
 spinner. The system reduced motion setting does the same. Keep a label

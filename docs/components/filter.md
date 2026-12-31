@@ -11,7 +11,7 @@ dxui add filter
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["filter"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["filter"] }
 ```
 
 ## API Surface
@@ -46,7 +46,7 @@ Give the group a `label` and translate `reset_aria_label`. Use distinct
 option values. Clearing sends an empty string to `on_change`. Set
 `default_value` for an initial selection or pass `value` to control it.
 
-In the development version, Tab reaches the checked option or the
+In 0.12, Tab reaches the checked option or the
 first one. The clear button has its own Tab stop. Arrows wrap and
 select, with Left and Right reversed in RTL. Home and End select
 the first and last options. Clearing from the keyboard returns focus

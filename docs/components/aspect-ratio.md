@@ -12,7 +12,7 @@ dxui add aspect-ratio
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["aspect-ratio"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["aspect-ratio"] }
 ```
 
 ## API Surface

@@ -12,7 +12,7 @@ dxui add aura
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["aura"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["aura"] }
 ```
 
 ## API Surface
@@ -40,7 +40,7 @@ open pier uses `Secondary` and `Sm`. The closed pier uses
 
 On 0.11.0 leave `p-2`, `p-4` or `p-8` around Sm, Md or Lg
 respectively. The examples reset the backdrop inset for narrow
-containers. In the development version the blur paints outside
+containers. In 0.12 the blur paints outside
 the wrapper without increasing the scroll area. Refresh the source
 copy and rebuild Tailwind to pick up the new colors and spread.
 

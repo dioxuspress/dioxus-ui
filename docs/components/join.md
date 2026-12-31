@@ -11,7 +11,7 @@ dxui add join
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["join"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["join"] }
 ```
 
 ## API Surface
@@ -48,7 +48,7 @@ direction with CSS, change the inner corners and shared border too.
 and label each field. Tab follows DOM order. The focused child sits above
 its neighbors so its focus ring stays visible.
 
-The development version keeps the inner border on the preceding item.
+Version 0.12 keeps the inner border on the preceding item.
 Horizontal joins follow the text direction. Vertical joins remove the top
 border from each following item. Allow up to one extra pixel per seam
 when updating from 0.11.0. For existing source copies, update `join.rs`

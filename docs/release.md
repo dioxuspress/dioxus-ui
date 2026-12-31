@@ -56,7 +56,7 @@ The styled crate should keep `default = []`.
 Users opt into components:
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["button", "dialog"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "dialog"] }
 ```
 
 Feature names should match registry names where possible:
@@ -835,7 +835,7 @@ recorded here until 0.7.0 moves to Dioxus 0.8.
   (see RFC 0030), and `RangeSlider` has two thumbs (see RFC 0070); right-to-left sliders are not included. Collapsible and Native Select report changes through
   `on_open_change` and `on_value_change` (see RFC 0031); multiple selection is
   not included. Input OTP reports the cleaned code through `on_value_change`
-  (see RFC 0032); editing a slot in the middle is not included. Pagination
+  (see RFC 0032); direct clicks and taps place the caret within the code (see RFC 0215). Pagination
   controls report clicks through `onclick` and render buttons without an
   `href` (see RFC 0033); `pagination_range` lays out page numbers and
   ellipses. Carousel shows

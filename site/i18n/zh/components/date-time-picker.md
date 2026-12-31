@@ -34,17 +34,17 @@
 
 每个滚轮列（`CalendarWheelColumn`）均支持鼠标滚轮滚动、触摸/指针滑动、点击选项以及 `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown` / `Home` / `End` 键盘步进。
 
-开发版的 `DateTimeWheel` 将年月日放在同一行，宽度不足时把时间移到下一行。`TimePicker` 会将时、分和可选的秒放在同一行。在窄栏网格中可以使用 `grid-cols-1` 让列宽随容器收窄。源码安装时请更新 `calendar.rs` 和 `date_time_picker.rs`，再重新构建 Tailwind。
+0.12 版的 `DateTimeWheel` 将年月日放在同一行，宽度不足时把时间移到下一行。`TimePicker` 会将时、分和可选的秒放在同一行。在窄栏网格中可以使用 `grid-cols-1` 让列宽随容器收窄。源码安装时请更新 `calendar.rs` 和 `date_time_picker.rs`，再重新构建 Tailwind。
 
 ## 立体外观
 
-使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
+使用 0.12 版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`，增强面板的边框与阴影。
 `DateTimePickerContent` 使用控件圆角。
 
 ## 无障碍说明
 
-开发版中，按 Escape 关闭面板后，实线焦点框会回到会议时间按钮。输入不存在的日期 `2027-02-29 18:07` 或超出示例范围的 `2040-10-15 18:07`，强制配色下会出现虚线边框，焦点框仍为实线。可在父元素上设置 `--dxui-focus` 调整焦点框颜色。示例为 0.11.0 的输入框和触发按钮补上了这些样式。
+0.12 版中，按 Escape 关闭面板后，实线焦点框会回到会议时间按钮。输入不存在的日期 `2027-02-29 18:07` 或超出示例范围的 `2040-10-15 18:07`，强制配色下会出现虚线边框，焦点框仍为实线。可在父元素上设置 `--dxui-focus` 调整焦点框颜色。示例为 0.11.0 的输入框和触发按钮补上了这些样式。
 
-开发版在较矮的屏幕上允许在面板内滚动。使用 0.11.0 时，可给 `DateTimePickerContent` 传入 `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`，以便滚动到“重置”和“完成”按钮。
+0.12 版在较矮的屏幕上允许在面板内滚动。使用 0.11.0 时，可给 `DateTimePickerContent` 传入 `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`，以便滚动到“重置”和“完成”按钮。
 
 `DateTimePickerTrigger` 暴露 `aria-expanded` 与 `aria-haspopup="dialog"` 属性。`DateTimePickerContent` 渲染 `role="dialog"`，通过 `aria-labelledby` 关联触发器，并在打开时捕获 `Tab` 焦点循环。每个滚轮列均暴露 `role="listbox"` 与 `aria-label`，内部选项暴露 `role="option"` 与 `aria-selected`。

@@ -13,7 +13,7 @@ dxui add hover-card
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["hover-card"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["hover-card"] }
 ```
 
 ## API Surface
@@ -52,7 +52,7 @@ open; `on_open_change` hears every change in both modes.
 - Hovering the trigger opens it after `open_delay_ms` (default `700`).
   Keyboard focus on the trigger opens it at once.
 - Move from the trigger to the card within `close_delay_ms` (default
-  `300`) to reach links inside it. With the development version, leaving
+  `300`) to reach links inside it. With 0.12, leaving
   both with the pointer keeps the card open while either has focus.
 - A press on the trigger follows the link and keeps the card open.
 - Touch pointers do not open the card.
@@ -70,7 +70,7 @@ open; `on_open_change` hears every change in both modes.
 
 The Web renderer is covered by `npm run verify:runtime-interactions`.
 
-## Development version
+## Version 0.12
 
 The card keeps an 8 px viewport inset and wraps long words. Above or
 below the link it scrolls within the larger available space. Placement
@@ -95,7 +95,7 @@ custom `max-w-*`, `max-h-*`, `wrap-*` or `overflow-*` classes.
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `HoverCardContent` uses the same corners and depth as Dialog.
 

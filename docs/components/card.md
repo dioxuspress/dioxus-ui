@@ -12,7 +12,7 @@ dxui add card
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["card"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["card"] }
 ```
 
 ## API Surface
@@ -40,7 +40,7 @@ buttons in `CardFooter` with `class: "gap-2"`. For media, put
 on a vertical image for a padded frame. `ImageFull` puts the body
 over the image.
 
-In the development version `Side` stacks below 24 rem of available
+In 0.12 `Side` stacks below 24 rem of available
 card width. Wider cards reserve 12 rem for the image. Footers wrap
 unless you set `flex-nowrap`. In 0.11.0 the side layout follows the
 viewport. For narrow columns in that version, add `@container/card
@@ -54,8 +54,7 @@ Cards do not add landmarks or interactive semantics. `CardTitle` renders a
 `div`, as in shadcn/ui v4. When the title should be a heading, wrap its text in
 a heading at the level the page outline needs.
 
-Check text over both light and dark parts of the image. The development
-version uses opaque descriptions on Primary and ImageFull and an 85%
+Check text over both light and dark parts of the image. Version 0.12 uses opaque descriptions on Primary and ImageFull and an 85%
 scrim. With 0.11.0 use `class: "text-current"` on these descriptions
 and `class: "[&>div]:bg-foreground/85!"` on `CardMedia` with an image
 or SVG child. Keep decorative illustrations hidden from assistive technology.
