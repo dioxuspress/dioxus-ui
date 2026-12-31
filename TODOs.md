@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 6 of 22 tasks complete (M362–M370).
-- Next: [M364.3](#m364-site-startup) Reduce Wasm transfer and recheck first interaction.
+- Active plan: 7 of 22 tasks complete (M362–M370).
+- Next: [M365.1](#m365-component-playground) Configure Button and copy the selected RSX.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -226,10 +226,13 @@ Use the optimized Pages build from the M362 baseline. Recheck after M365–M368.
   - DONE (`1240fd10`). [Delayed Wasm](docs/rfcs/0216-optimization-plan.md#m3642-language-during-startup)
     passed 11 cases at root and under `/showcase/`. The PR sample passed
     on the Pages build, including EN/ZH layout on all 117 routes at 320 and 375 px.
-- TODO M364.3 Reduce the largest measured startup cost.
+- DONE M364.3 Reduce the largest measured startup cost.
   - Compare one change at a time against M364.1. Keep a repeatable gain
     above run-to-run variation with no extra asset fetches or slower first
     interaction. Record rejected experiments. Recheck all routes and 404.
+  - DONE (`3d257d13`). The [site profile](docs/rfcs/0216-optimization-plan.md#m3643-smaller-pages-build)
+    saved 196,056 cold bytes. Focus arrived 141–176 ms earlier at 10 Mbps.
+    The 404, 117 routes, 182 examples and 33 presets on 11 pages passed.
 
 ### M365 Component playground
 
