@@ -2307,6 +2307,10 @@ Preserve keyboard and label focus, drag selection, long presses
 and the native mobile keyboard. Keep the single input and avoid
 measuring slot geometry on every keystroke.
 
+[M360](../TODOs.md#m360-input-otp-and-release-review) follows
+[RFC 0215](rfcs/0215-input-otp-pointer.md) and closes the review
+of the component library and site before integration.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

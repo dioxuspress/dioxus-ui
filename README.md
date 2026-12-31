@@ -640,6 +640,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0212: Input OTP selection](docs/rfcs/0212-input-otp-selection.md)
 - [RFC 0213: Input OTP caret](docs/rfcs/0213-input-otp-caret.md)
 - [RFC 0214: Input OTP filtered edits](docs/rfcs/0214-input-otp-filtered-edits.md)
+- [RFC 0215: Input OTP pointer placement](docs/rfcs/0215-input-otp-pointer.md)
 
 ## Verification Shortcuts
 

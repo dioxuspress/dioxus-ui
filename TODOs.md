@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M359).
-- Next: No active tasks remain in M359. See the
-  [M360 candidate](docs/roadmap.md#next-candidate-for-m360).
+- Active plan: 0 of 3 tasks complete (M360).
+- Next: M360.1
+- Previous plan: 1 of 1 task complete (M359).
 - Previous plan: 1 of 1 task complete (M358).
 - Previous plan: 1 of 1 task complete (M357).
 - Previous plan: 1 of 1 task complete (M356).
@@ -146,6 +146,21 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M360 Input OTP and release review
+
+Follow [RFC 0215](docs/rfcs/0215-input-otp-pointer.md) from
+`46485b0e` and the [completion criteria](#completion-criteria).
+
+- TODO M360.1 Place the InputOtp caret at the pressed slot boundary.
+  - Verify native editing, both installs, Unicode, RTL, touch and the bilingual site.
+- TODO M360.2 Review delivery, visual quality, motion and the complete site.
+  - Measure selective builds and review real browser interactions and layouts.
+- TODO M360.3 Run the full release gate and assess the next minor version.
+  - Record compatibility, migration needs and any remaining release conditions.
+
+After these local checks, merge through a pull request and validate
+the deployed revision. Record remote results on the delivery thread.
 
 ### M359 Input OTP filtered edits
 
