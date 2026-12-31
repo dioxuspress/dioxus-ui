@@ -425,3 +425,53 @@ Button and 43 extra with Dialog rendered. Rendering Dialog added
 31,431 bytes with selected features and 31,208 in the copy. Both
 clickable controls have the same JS size and differ by 35,599 Wasm
 bytes. Keep the feature boundary and measure shared code separately.
+
+## M367.2 Compact class merge data
+
+On 0.12.0, 1,100 directional longhands occur in only 553 distinct
+combinations of the 654 slot sets. If two longhands always appear in
+exactly the same sets, keeping one ID for both preserves every subset
+decision. Compute those IDs at generation time. Keep the row order,
+sorted IDs and the existing Rust lookup. Shorten the repeated enum
+paths in the generated root rules with module-local imports.
+
+Compare all ordered pairs of sets with the original table, including
+partial overlaps and unequal logical sides. Check identical crate and
+template output, the browser cascade, SSR, CSS and the M367.1 release
+renders. Keep the change only if source and transfer both shrink beyond
+the repeat variation. Use the locked Playwright Chromium for table
+generation because its supported CSS properties are part of the input.
+
+Chromium 149 reproduced the original table. Chrome 159 generated
+different data before the experiment. With Chromium 149, the generator
+now checks all 427,716 ordered subset decisions. Substituting a different
+row or assigning one ID to every slot failed the comparison. The two
+generated files are identical. The rule list matched the original
+after removing the enum prefixes. No change to the lookup or public
+API is needed.
+
+`npm run verify:class-merge` covered 1,280 component and 9,316 user
+utilities before and after. All 67,547 browser decisions agreed with
+the model. Both runs found zero false removals, lost classifiable
+overrides or dropped user tokens. The same 393 unclassified overrides
+remain outside [RFC 0076](0076-user-class-overrides.md).
+
+Keep the smaller table. It fell from 104,355 to 83,723 bytes.
+The first Button copy fell to 105,247 bytes (16.4% smaller) and the
+copy with Dialog to 144,541. The incremental Dialog cost stayed at
+39,294 bytes. Existing copies can keep their helpers or update the
+generated table from the matching CLI after reviewing `dxui diff`.
+
+The same release settings with `npm run verify:delivery` produced
+the following combined gzip bytes. Repeat variation was zero.
+JS and CSS sizes stayed the same. The native controls matched M367.1.
+This run shared a Cargo target, so compare sizes only.
+
+| Render | M367.1 | Compact | Wasm saved |
+| --- | ---: | ---: | ---: |
+| Selected Button | 211328 | 209971 | 1357 |
+| All, Button | 211373 | 210014 | 1359 |
+| Copied Button | 210983 | 209545 | 1438 |
+| Selected Button + Dialog | 242759 | 241479 | 1280 |
+| All, Button + Dialog | 242802 | 241492 | 1310 |
+| Copied Button + Dialog | 242191 | 240812 | 1379 |

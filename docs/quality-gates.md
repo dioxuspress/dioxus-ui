@@ -566,7 +566,11 @@ Tailwind does not know must not conflict. A constant used as another
 element's whole `class` is not paired with the base class. It does not
 validate user-provided classes or conflicts between two state classes.
 
-`npm run verify:class-merge-table` fails when the class merge table in
+Run `npm run verify:class-merge-table` with the Chromium revision pinned
+by Playwright. Clear `DIOXUS_UI_BROWSER_EXECUTABLE` when it points to
+another version. The generator reads the browser's supported properties.
+The check compares every pair of slot sets before and after compaction.
+It fails when the class merge table in
 `dioxus-shadcn-core` or the template copy differs from what
 `node scripts/class-merge-table.mjs` generates from Tailwind, or when
 Tailwind would generate a utility for a name in the copied helpers. `npm run
