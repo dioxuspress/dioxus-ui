@@ -1916,6 +1916,10 @@ ArrowRight. The fourth radio receives focus and the score reads
 palettes. Check the five and ten star controls, the read-only
 average and the existing Touch targets.
 
+[M338](../TODOs.md#m338-rating-contrast) follows
+[RFC 0193](rfcs/0193-rating-contrast.md) for solid and hollow stars
+and a focus indicator that survives forced colors.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

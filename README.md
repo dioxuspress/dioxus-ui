@@ -618,6 +618,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0190: Attachment action focus](docs/rfcs/0190-attachment-action-focus.md)
 - [RFC 0191: Dock item focus](docs/rfcs/0191-dock-item-focus.md)
 - [RFC 0192: Stat group focus](docs/rfcs/0192-stat-group-focus.md)
+- [RFC 0193: Rating contrast](docs/rfcs/0193-rating-contrast.md)
 
 ## Verification Shortcuts
 
