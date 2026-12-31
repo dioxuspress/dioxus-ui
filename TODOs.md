@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M341).
-- Next: M341.1
+- Active plan: 1 of 1 task complete (M341).
+- Next: No active tasks remain in M341. See the
+  [M342 candidate](docs/roadmap.md#next-candidate-for-m342).
 - Previous plan: 1 of 1 task complete (M340).
 - Previous plan: 1 of 1 task complete (M339).
 - Previous plan: 1 of 1 task complete (M338).
@@ -133,8 +134,9 @@
 Follow [RFC 0196](docs/rfcs/0196-calendar-focus.md) from
 `f44a68a2` and the [completion criteria](#completion-criteria).
 
-- TODO M341.1 Keep Calendar keyboard focus distinct from selection on days, month controls and wheel columns.
+- DONE M341.1 Keep Calendar keyboard focus distinct from selection on days, month controls and wheel columns.
   - Verify narrow grids, shared picker controls, Touch targets, motion, scoped CSS and both bilingual installation paths.
+  - DONE (`cf8ef3c0`). Minimum day focus contrast rose from 1.37:1 to 5.45:1 across 33 themes. All 802 workspace tests, `npm run verify`, both install modes and 117 Pages routes passed. See [browser results](docs/rfcs/0196-calendar-focus.md#browser-results).
 
 ### M340 Sidebar focus
 
