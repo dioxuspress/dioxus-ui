@@ -52,7 +52,7 @@ Source preview routes: 102
 | [Empty](empty.md) | /components/empty/source | crates/dioxus-shadcn-cli/templates/empty.rs | src/components/ui/empty.rs | rust | 114 | 3099 |
 | [Fab](fab.md) | /components/fab/source | crates/dioxus-shadcn-cli/templates/fab.rs | src/components/ui/fab.rs | rust | 157 | 6621 |
 | [Field](field.md) | /components/field/source | crates/dioxus-shadcn-cli/templates/field.rs | src/components/ui/field.rs | rust | 124 | 3255 |
-| [File Input](file-input.md) | /components/file-input/source | crates/dioxus-shadcn-cli/templates/file_input.rs | src/components/ui/file_input.rs | rust | 104 | 4283 |
+| [File Input](file-input.md) | /components/file-input/source | crates/dioxus-shadcn-cli/templates/file_input.rs | src/components/ui/file_input.rs | rust | 104 | 4322 |
 | [Filter](filter.md) | /components/filter/source | crates/dioxus-shadcn-cli/templates/filter.rs | src/components/ui/filter.rs | rust | 118 | 4801 |
 | [Footer](footer.md) | /components/footer/source | crates/dioxus-shadcn-cli/templates/footer.rs | src/components/ui/footer.rs | rust | 86 | 2501 |
 | [Hero](hero.md) | /components/hero/source | crates/dioxus-shadcn-cli/templates/hero.rs | src/components/ui/hero.rs | rust | 65 | 1983 |
@@ -105,7 +105,7 @@ Source preview routes: 102
 | [Switch](switch.md) | /components/switch/source | crates/dioxus-shadcn-cli/templates/switch.rs | src/components/ui/switch.rs | rust | 127 | 4838 |
 | [Table](table.md) | /components/table/source | crates/dioxus-shadcn-cli/templates/table.rs | src/components/ui/table.rs | rust | 190 | 5260 |
 | [Tabs](tabs.md) | /components/tabs/source | crates/dioxus-shadcn-cli/templates/tabs.rs | src/components/ui/tabs.rs | rust | 280 | 10527 |
-| [Tags Input](tags-input.md) | /components/tags-input/source | crates/dioxus-shadcn-cli/templates/tags_input.rs | src/components/ui/tags_input.rs | rust | 170 | 6537 |
+| [Tags Input](tags-input.md) | /components/tags-input/source | crates/dioxus-shadcn-cli/templates/tags_input.rs | src/components/ui/tags_input.rs | rust | 170 | 6576 |
 | [Text Rotate](text-rotate.md) | /components/text-rotate/source | crates/dioxus-shadcn-cli/templates/text_rotate.rs | src/components/ui/text_rotate.rs | rust | 133 | 4750 |
 | [Textarea](textarea.md) | /components/textarea/source | crates/dioxus-shadcn-cli/templates/textarea.rs | src/components/ui/textarea.rs | rust | 172 | 6398 |
 | [Theme Controller](theme-controller.md) | /components/theme-controller/source | crates/dioxus-shadcn-cli/templates/theme_controller.rs | src/components/ui/theme_controller.rs | rust | 187 | 6974 |

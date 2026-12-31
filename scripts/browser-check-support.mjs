@@ -851,7 +851,7 @@ export async function checkFieldFocus(root, count) {
     await picker.press("Shift");
     await checkExampleOutline(picker);
   }
-  for (const field of await root.locator(":is(input:not([type=file]), textarea):enabled").all()) {
+  for (const field of await root.locator(":is(input, textarea):enabled").all()) {
     await field.press("ArrowLeft");
     if (await field.getAttribute("aria-invalid") === "true") {
       await expect.poll(() => field.evaluate((el) => {

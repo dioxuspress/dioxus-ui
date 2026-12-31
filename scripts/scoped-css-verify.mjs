@@ -254,6 +254,24 @@ fn main() {
     assert.ok(broad.includes("var(--shadow-lg)") && !scoped.includes("var(--shadow-lg)"));
   } else if (name === "fields") {
     await checkFields(scoped, html);
+  } else if (name === "file-and-tag-inputs") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<style>${scoped}</style><main style="--dxui-focus: navy">${html}</main>`);
+      for (const type of ["file", "text"]) {
+        const [normal, invalid] = await page.locator(`input[type=${type}]`).all();
+        const ring = (field) => type === "file" ? field : field.locator("..");
+        await normal.press("Shift");
+        await checkExampleRing(normal, ring(normal));
+        await invalid.press("Shift");
+        assert.ok(await ring(invalid).evaluate((el) => {
+          const style = getComputedStyle(el);
+          return style.boxShadow.includes(style.borderColor + " 0px 0px 0px 2px");
+        }));
+      }
+    } finally {
+      await page.close();
+    }
   } else if (name === "command") {
     const page = await browser.newPage();
     try {
@@ -942,6 +960,12 @@ try {
     NumberInput { value: 2.0, size: NumberInputSize::Sm, invalid: true }
   `);
   await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
+  await compare("file-and-tag-inputs", ["file-input", "tags-input"], `
+    FileInput {}
+    FileInput { invalid: true }
+    TagsInput { tags: vec![] }
+    TagsInput { tags: vec![], invalid: true }
+  `);
   await compare("command", ["command"], `Command { CommandInput {} CommandList {} }`);
   await compare("breadcrumb", ["breadcrumb"], `
     Breadcrumb {

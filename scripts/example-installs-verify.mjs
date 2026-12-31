@@ -1278,6 +1278,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(field).toHaveValue("组件");
       await field.press("Enter");
       await expect(page.getByRole("status")).toHaveText("5 个话题");
+      await checkExampleRing(field, field.locator(".."));
       await page.evaluate(() => document.documentElement.style.fontSize = "200%");
       for (const button of await page.getByRole("button").all()) {
         assert.deepEqual((await button.evaluate(hitGrid)).misses, []);

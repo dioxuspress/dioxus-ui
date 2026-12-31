@@ -15,7 +15,7 @@ pub fn file_input_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-input focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(classes([Some(FILE_INPUT_BASE_CLASS), Some(invalid_class)]), class)
@@ -111,6 +111,19 @@ mod tests {
     let mut dom = VirtualDom::new(app);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
+  }
+
+  #[test]
+  fn file_input_focus_respects_state_and_color_overrides() {
+    let normal = file_input_class(false, "");
+    assert!(normal.contains("focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"));
+    let invalid = file_input_class(true, "");
+    assert!(
+      invalid.contains("focus-visible:ring-destructive") && !invalid.contains("--dxui-focus")
+    );
+    let custom = file_input_class(false, "focus-visible:ring-destructive");
+    assert!(custom.contains("focus-visible:ring-2"));
+    assert!(custom.ends_with("focus-visible:ring-destructive") && !custom.contains("--dxui-focus"));
   }
 
   #[test]

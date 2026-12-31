@@ -14,7 +14,7 @@ pub fn file_input_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-input focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(classes([Some(FILE_INPUT_BASE_CLASS), Some(invalid_class)]), class)

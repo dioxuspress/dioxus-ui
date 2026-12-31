@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- FileInput and TagsInput now use the foreground color for focus
+  unless `--dxui-focus` is set. Invalid fields keep their destructive
+  rings. Set `--dxui-focus: var(--ring)` to retain the previous color.
+  Refresh `file_input.rs` or `tags_input.rs` and rebuild Tailwind.
 - Select, Native Select and Combobox default to the foreground color
   for keyboard focus. Native Select applies its outline immediately.
   Set `--dxui-focus: var(--ring)` to retain the previous color.

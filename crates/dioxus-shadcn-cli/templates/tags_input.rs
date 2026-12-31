@@ -16,7 +16,7 @@ pub fn tags_input_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-within:ring-destructive"
   } else {
-    "border-input focus-within:ring-ring"
+    "border-input focus-within:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(classes([Some(TAGS_INPUT_BASE_CLASS), Some(invalid_class)]), class)

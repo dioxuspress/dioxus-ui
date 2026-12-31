@@ -6502,6 +6502,14 @@
   .\[\&_\.truncate\]\:whitespace-normal .truncate {
     white-space: normal;
   }
+  .\[\&_\:focus-visible\]\:outline-hidden :focus-visible {
+    --tw-outline-style: none;
+    outline-style: none;
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
   .\[\&_\:focus-visible\]\:\[outline\:2px_solid_var\(--foreground\)\] :focus-visible {
     outline: 2px solid var(--foreground);
   }
@@ -6613,6 +6621,9 @@
   .\[\&_button\.relative\]\:after\:hidden button.relative::after {
     content: var(--tw-content);
     display: none;
+  }
+  .\[\&_button\:focus-visible\]\:ring-secondary-foreground button:focus-visible {
+    --tw-ring-color: var(--secondary-foreground);
   }
   .\[\&_button\:focus-visible\]\:outline-hidden button:focus-visible {
     --tw-outline-style: none;

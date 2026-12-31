@@ -6107,6 +6107,7 @@ async function checkTagsInputLanguage(page) {
   await expect(field).toHaveAccessibleDescription("Press Enter or type a comma to add a topic.");
   await expect(field).toHaveAttribute("placeholder", "Add topic");
   await field.fill("a,b,c,d,e,f,g,h,i,dioxuspresscomponentlibrary,草稿");
+  await checkExampleRing(field, field.locator(".."));
   await expect(count).toHaveText("12 topics");
   await article.locator("[data-site-density-controls] button").last().click();
   await checkTargets();
@@ -6125,6 +6126,7 @@ async function checkTagsInputLanguage(page) {
   await expect(count).toHaveText("11 个话题");
   await field.press("Enter");
   await expect(remove("移除 草稿")).toBeVisible();
+  await checkExampleRing(field, field.locator(".."));
   await view.evaluate((node) => node.removeAttribute("dir"));
   await page.evaluate(() => document.documentElement.style.fontSize = "");
   await page.locator("[data-site-lang-toggle]").click();

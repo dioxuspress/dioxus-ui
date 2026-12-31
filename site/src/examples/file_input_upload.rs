@@ -8,11 +8,11 @@ pub fn FileInputUploadDemo(#[props(default)] zh: bool) -> Element {
   rsx! {
     div {
       lang: if zh { "zh" } else { "en" },
-      class: "@container grid w-full max-w-sm grid-cols-1 gap-2 wrap-anywhere",
+      class: "@container grid w-full max-w-sm grid-cols-1 gap-2 px-1 wrap-anywhere",
       Label { r#for: "file-input-documents", if zh { "文档" } else { "Documents" } }
       FileInput {
         id: "file-input-documents",
-        class: "@max-[18rem]:pe-0 @max-[18rem]:file:w-full @max-[18rem]:file:border-0 @max-[18rem]:file:px-1",
+        class: "focus-visible:outline-hidden focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] @max-[18rem]:pe-0 @max-[18rem]:file:w-full @max-[18rem]:file:border-0 @max-[18rem]:file:px-1",
         multiple: true,
         accept: ".pdf,.md,.txt",
         "aria-describedby": "file-input-hint",

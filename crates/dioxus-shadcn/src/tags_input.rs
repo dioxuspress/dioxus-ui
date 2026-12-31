@@ -17,7 +17,7 @@ pub fn tags_input_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-within:ring-destructive"
   } else {
-    "border-input focus-within:ring-ring"
+    "border-input focus-within:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(classes([Some(TAGS_INPUT_BASE_CLASS), Some(invalid_class)]), class)
@@ -181,6 +181,17 @@ mod tests {
 
   fn strings(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| value.to_string()).collect()
+  }
+
+  #[test]
+  fn tags_input_focus_respects_state_and_color_overrides() {
+    let normal = tags_input_class(false, "");
+    assert!(normal.contains("focus-within:ring-[color:var(--dxui-focus,var(--foreground))]"));
+    let invalid = tags_input_class(true, "");
+    assert!(invalid.contains("focus-within:ring-destructive") && !invalid.contains("--dxui-focus"));
+    let custom = tags_input_class(false, "focus-within:ring-destructive");
+    assert!(custom.contains("focus-within:ring-2"));
+    assert!(custom.ends_with("focus-within:ring-destructive") && !custom.contains("--dxui-focus"));
   }
 
   #[test]

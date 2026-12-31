@@ -2196,6 +2196,29 @@ remains a single indicator.
 [M354](../TODOs.md#m354-file-and-tag-input-focus) follows
 [RFC 0209](rfcs/0209-file-and-tag-input-focus.md).
 
+### Next candidate for M355
+
+Keep focus in TagsInput after keyboard removal. Type `draft` into
+`#tags-input-topics`, move back to the last remove button with
+Shift+Tab (Shift+Option+Tab in macOS WebKit) and press Space or
+Enter. The draft survives but focus lands on `body` in all eight
+cases across English, Chinese, Chrome 159 and WebKit 26.5. Tab
+then moves to the editor in Chrome and the remaining button in
+WebKit. Backspace in the editor keeps focus.
+
+Test the first, middle and final tag. Check that a parent rejecting
+a removal or moving focus elsewhere stays in control. Preserve the
+draft, composition and pointer behavior. Verify the independent
+template without adding a script dependency.
+
+Also check Input OTP separately. At 375 × 660 in Pastel, compare
+screenshots of the group with 6 px of surrounding space before and
+after Tab into `#input-otp-basic`. For empty, partial and complete
+codes, the 12 pairs in normal colors were identical in Chrome 159
+and WebKit 26.5 across both languages. The highlighted digit shows
+the next position even without focus. A trial 2 px group outline
+changed all 12 pairs. Check forced colors separately.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

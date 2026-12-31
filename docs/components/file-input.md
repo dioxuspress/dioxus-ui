@@ -97,6 +97,9 @@ Dropping needs a pointer, so put a `FileInput` or another picker inside or
 beside a `FileDropzone`. Name the area with `aria-label` and, when it
 stands alone, `role: "region"`.
 
-Keyboard focus uses the theme ring. In forced colors, `FileInput`
-shows a system outline. If the picker is transparent, put a visible
+In the development version, keyboard focus uses `--dxui-focus` or
+the theme foreground. Invalid fields keep a destructive ring. In
+forced colors, `FileInput` shows a system outline. The Documents
+example includes the focus styles for 0.11.0. Leave 4 px around
+the picker for the outline. If the picker is transparent, put a visible
 `focus-within` outline on its label as in the drop area example.
