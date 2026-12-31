@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M340).
-- Next: M340.1
+- Active plan: 1 of 1 task complete (M340).
+- Next: No active tasks remain in M340. See the
+  [M341 candidate](docs/roadmap.md#next-candidate-for-m341).
 - Previous plan: 1 of 1 task complete (M339).
 - Previous plan: 1 of 1 task complete (M338).
 - Previous plan: 1 of 1 task complete (M337).
@@ -132,8 +133,9 @@
 Follow [RFC 0195](docs/rfcs/0195-sidebar-focus.md) from
 `9c63bae8` and the [completion criteria](#completion-criteria).
 
-- TODO M340.1 Keep Sidebar keyboard focus and the current item visible through collapse and mobile dismissal.
+- DONE M340.1 Keep Sidebar keyboard focus and the current item visible through collapse and mobile dismissal.
   - Verify motion preferences, Touch corners, scoped CSS and both bilingual installation paths.
+  - DONE (`1ec7b9f4`). Minimum trigger focus contrast reached 5.45:1 across 33 themes. All 801 workspace tests, `npm run verify`, both install modes and 117 Pages routes passed. See [browser results](docs/rfcs/0195-sidebar-focus.md#browser-results).
 
 ### M339 Menu focus
 
