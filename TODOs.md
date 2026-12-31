@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M344).
-- Next: No active tasks remain in M344. See the
-  [M345 candidate](docs/roadmap.md#next-candidate-for-m345).
+- Active plan: 0 of 1 task complete (M345).
+- Next: M345.1
+- Previous plan: 1 of 1 task complete (M344).
 - Previous plan: 1 of 1 task complete (M343).
 - Previous plan: 1 of 1 task complete (M342).
 - Previous plan: 1 of 1 task complete (M341).
@@ -131,6 +131,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M345 Breadcrumb link focus
+
+Follow [RFC 0200](docs/rfcs/0200-breadcrumb-link-focus.md) from
+`16aa05b7` and the [completion criteria](#completion-criteria).
+
+- TODO M345.1 Show immediate focus on Breadcrumb links and make rounded example targets fully tappable.
+  - Verify both motion preferences, themes, navigation, wrapping, scoped CSS and bilingual installation paths.
 
 ### M344 Hover Card focus
 

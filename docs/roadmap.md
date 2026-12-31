@@ -2030,6 +2030,9 @@ supply. Keep the six destinations, the three trail names and
 the wrapping at double text. Test both motion preferences,
 forced colors and custom focus colors in both install modes.
 
+[M345](../TODOs.md#m345-breadcrumb-link-focus) follows
+[RFC 0200](rfcs/0200-breadcrumb-link-focus.md) for Breadcrumb links.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

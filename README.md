@@ -625,6 +625,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0197: Date picker focus](docs/rfcs/0197-date-picker-focus.md)
 - [RFC 0198: Picker reselection](docs/rfcs/0198-picker-reselection.md)
 - [RFC 0199: Hover Card focus](docs/rfcs/0199-hover-card-focus.md)
+- [RFC 0200: Breadcrumb link focus](docs/rfcs/0200-breadcrumb-link-focus.md)
 
 ## Verification Shortcuts
 
