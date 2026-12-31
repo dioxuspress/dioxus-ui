@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 10 of 22 tasks complete (M362–M370).
-- Next: [M366.1](#m366-theme-editor) Extend the local theme draft with color and shadow controls.
+- Active plan: 11 of 22 tasks complete (M362–M370).
+- Next: [M366.2](#m366-theme-editor) Export reproducible CSS and Rust for both install modes.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -264,10 +264,13 @@ Build on the existing example source, install picker and clipboard flow.
 
 ### M366 Theme editor
 
-- TODO M366.1 Extend the local theme draft with color and shadow controls.
+- DONE M366.1 Extend the local theme draft with color and shadow controls.
   - Edit foreground/background pairs and elevation alongside radius,
     density and motion. Show contrast feedback for readable and failing
     pairs. Reject invalid values. Reset must leave the site theme intact.
+  - DONE (`adb0d3f0`). [Theme edits](docs/rfcs/0216-optimization-plan.md#m3661-local-color-and-shadow-edits)
+    passed in Chrome and WebKit across 33 presets. At 320 px and 200%
+    text both languages now fit. All 812 tests and Pages PR checks passed.
 - TODO M366.2 Export reproducible CSS and Rust for both install modes.
   - Apply the copied preset command, scoped CSS and wrapper to the M365
     examples. Compare computed colors, focus, shadows and corners in light
