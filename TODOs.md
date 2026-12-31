@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 19 of 22 tasks complete (M362–M370).
-- Next: [M370.2](#m370-release-review) Review the release options. M369.2 and M369.3 remain open.
+- Active plan: 20 of 22 tasks complete (M362–M370).
+- Next: [M369.2 and M369.3](#m369-visual-and-accessibility-review) Complete physical device and screen reader testing.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -373,10 +373,13 @@ Build on the existing example source, install picker and clipboard flow.
     passed `verify:release`, strict API checks, locked packaging,
     both customized installs and both rollback comparisons. Two Pages
     builds matched. All 12 render pairs reproduced the M367.2 sizes.
-- TODO M370.2 Recommend a site update, patch, minor release or hold.
+- DONE M370.2 Recommend a site update, patch, minor release or hold.
   - Summarize M363–M370.1 evidence, missing device results, migration
     notes and blockers. Check the [version policy](docs/release.md#versioning-policy)
     and external feedback before revisiting 1.0. Leave versions unchanged.
+  - DONE (`cf0ae386`). [Recommend 0.13.0](docs/rfcs/0216-optimization-plan.md#m3702-release-recommendation)
+    for the scoped CLI workflow. The migration and release docs passed.
+    The sole feedback report was a closed test. Versions are unchanged.
 
 ## Previous plan
 
