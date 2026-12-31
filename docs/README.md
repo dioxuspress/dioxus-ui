@@ -240,7 +240,8 @@ Read in this order:
 233. [RFC 0199: Hover Card focus](rfcs/0199-hover-card-focus.md)
 234. [RFC 0200: Breadcrumb link focus](rfcs/0200-breadcrumb-link-focus.md)
 235. [RFC 0201: Example control focus](rfcs/0201-example-control-focus.md)
-236. [TODO Plan](../TODOs.md)
+236. [RFC 0202: Context Menu button clearance](rfcs/0202-context-menu-button-clearance.md)
+237. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

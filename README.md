@@ -627,6 +627,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0199: Hover Card focus](docs/rfcs/0199-hover-card-focus.md)
 - [RFC 0200: Breadcrumb link focus](docs/rfcs/0200-breadcrumb-link-focus.md)
 - [RFC 0201: Example control focus](docs/rfcs/0201-example-control-focus.md)
+- [RFC 0202: Context Menu button clearance](docs/rfcs/0202-context-menu-button-clearance.md)
 
 ## Verification Shortcuts
 

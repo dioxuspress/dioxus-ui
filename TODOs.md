@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M346).
-- Next: No active tasks remain in M346. See the
-  [M347 candidate](docs/roadmap.md#next-candidate-for-m347).
+- Active plan: 0 of 1 task complete (M347).
+- Next: M347.1
+- Previous plan: 1 of 1 task complete (M346).
 - Previous plan: 1 of 1 task complete (M345).
 - Previous plan: 1 of 1 task complete (M344).
 - Previous plan: 1 of 1 task complete (M343).
@@ -133,6 +133,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M347 Context Menu button clearance
+
+Follow [RFC 0202](docs/rfcs/0202-context-menu-button-clearance.md) from
+`df7fb540` and the [completion criteria](#completion-criteria).
+
+- TODO M347.1 Keep both Context Menu buttons reachable at double text.
+  - Check repeated taps, menu scrolling, context events and both bilingual installation paths.
 
 ### M346 Example control focus
 

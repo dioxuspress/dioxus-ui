@@ -2063,6 +2063,9 @@ side. Check both installation paths including 0.11.0. Keep the
 existing coordinates on Shift+F10 and right-click. Test submenu
 navigation, Home and End, outside presses and repeated taps.
 
+[M347](../TODOs.md#m347-context-menu-button-clearance) follows
+[RFC 0202](rfcs/0202-context-menu-button-clearance.md) for both menus.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
