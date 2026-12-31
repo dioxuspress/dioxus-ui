@@ -296,3 +296,34 @@ the check against M365.1 caught the missing note in the Web entry.
 All six Web apps matched their previews at both widths. The large Button
 with a multiline label needed 50 px, so check for the 48 px minimum and
 preserved line breaks. The browser tests emulate touch on a desktop.
+
+## M366.1 Local color and shadow edits
+
+The 0.12.0 guide shows a CSS rebranding example below the preview.
+Trying it on the form requires editing styles outside the page. Add a
+disclosure next to density and radius. Reuse ColorPicker for the page
+and primary button text pairs. Seed its hex fields at catalog generation
+with the same sRGB conversion as the preset checks. Keep original OKLCH
+tokens until edited. Changing presets clears color edits. Reset also
+clears incomplete input without losing project text or the site theme.
+
+Show both contrast ratios against the 4.5 threshold for normal text.
+Use the unrounded ratio for the decision. A weak pair should produce a
+warning in the surrounding site theme. Invalid hex input should leave
+the last valid preview and export intact. Offer fixed shadow values for
+actions and surfaces using the existing depth tokens.
+
+In the first build, choosing another preset while keeping a custom
+shadow left the previous primary color in place. Dioxus 0.7.10 restores
+omitted properties when updating the inline style string. Replacing a
+rule scoped to the preview clears them. Reset also recreates the four
+pickers so that even an invalid draft with no committed change clears.
+
+Run `npm run verify:theme-presets` and the `checkThemeEdits` section of
+`verify:site`. Chrome and WebKit passed all 33 presets, the four shadow
+options and the text threshold on white (`#777777` fails at 4.48 and
+`#767676` passes at 4.54). In Chrome, custom Nord and Dracula previews
+passed axe and text contrast checks. The swatches, inline code and
+preset list made both languages 441 px wide on a 320 px screen with
+200% text before this task. Both now fit 320 px. The editor adds 9,619
+gzip bytes of Wasm, 1 of JS and 10 of CSS to the M365 Pages build.

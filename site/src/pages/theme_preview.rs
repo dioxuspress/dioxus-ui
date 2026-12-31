@@ -1,8 +1,8 @@
 //! Preview a local palette without persisting it through the header controller.
 use dioxus::prelude::*;
 use dioxus_shadcn::{
-  Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, DensityProvider, Drawer,
-  DrawerContent, DrawerOverlay, DrawerTrigger, Dropdown, DropdownAlign, DropdownContent,
+  Badge, BadgeVariant, Button, ButtonSize, ButtonVariant, Card, ColorPicker, DensityProvider,
+  Drawer, DrawerContent, DrawerOverlay, DrawerTrigger, Dropdown, DropdownAlign, DropdownContent,
   DropdownRadioGroup, DropdownRadioItem, DropdownTrigger, Input, Label, NativeSelect,
   NativeSelectOption, Sheet, SheetContent, SheetOverlay, SheetTrigger, Switch, Textarea,
   TextareaSize, UiDensity, button_class, use_density,
@@ -11,9 +11,114 @@ use dioxus_shadcn::{
 use super::{CodeBlock, InstallMode, InstallPicker};
 use crate::themes::THEMES;
 
+const TOKENS: [&str; 4] = ["background", "foreground", "primary", "primary-foreground"];
+
+#[derive(Clone)]
+pub(super) struct Palette {
+  preset: &'static str,
+  colors: [Option<String>; 4],
+}
+
+impl Palette {
+  pub(super) fn new(preset: &'static str) -> Self {
+    Self { preset, colors: Default::default() }
+  }
+
+  fn css(&self, shadow: &str) -> String {
+    let mut rules = Vec::new();
+    for (token, value) in TOKENS.iter().zip(&self.colors) {
+      if let Some(hex) = value {
+        rules.push(format!("--{token}: {hex}"));
+      }
+    }
+    let shadows = match shadow {
+      "flat" => Some(("0 0 transparent", "0 0 transparent")),
+      "soft" => Some(("0 1px 3px #0002", "0 4px 12px -3px #0002")),
+      "deep" => Some(("0 3px 0 #0003, 0 6px 10px -3px #0003", "0 16px 36px -10px #0005")),
+      _ => None,
+    };
+    if let Some((action, surface)) = shadows {
+      rules.push(format!("--dxui-depth-action: {action}"));
+      rules.push(format!("--dxui-depth-surface: {surface}"));
+    }
+    rules.join("; ")
+  }
+}
+
+// Both catalog values and ColorPicker changes are canonical #RRGGBB.
+fn luminance(hex: &str) -> f64 {
+  let Some(rgb) = hex.strip_prefix('#').and_then(|s| u32::from_str_radix(s, 16).ok()) else {
+    unreachable!("only normalized colors reach the theme preview");
+  };
+  let linear = |shift: u32| {
+    let c = f64::from((rgb >> shift) & 255) / 255.0;
+    if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+  };
+  0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0)
+}
+
 #[component]
-pub(super) fn ThemePreview(zh: bool, mut preset: Signal<&'static str>) -> Element {
+fn ColorEdits(zh: bool, mut palette: Signal<Palette>, reset: u32) -> Element {
+  let draft = palette.read();
+  let Some(theme) = THEMES.iter().find(|theme| theme.name == draft.preset) else {
+    unreachable!("the preview selects a preset from the generated catalog");
+  };
+  let labels = if zh {
+    ["页面背景", "页面文字", "主按钮背景", "主按钮文字"]
+  } else {
+    ["Page background", "Page text", "Button background", "Button text"]
+  };
+  let value = |i: usize| draft.colors[i].as_deref().unwrap_or(theme.colors[i]);
+
+  rsx! {
+    for start in [0, 2] {
+      fieldset { class: "grid min-w-0 grid-cols-1 gap-3 border-t border-border pt-3",
+        for i in start..start + 2 {
+          div { key: "{theme.name}-{reset}-{i}", class: "grid min-w-0 gap-1.5",
+            Label { r#for: "preview-{TOKENS[i]}", "{labels[i]}" }
+            ColorPicker {
+              id: "preview-{TOKENS[i]}", value: value(i),
+              picker_label: if zh { format!("选择{}颜色", labels[i]) } else { format!("Pick {}", labels[i].to_lowercase()) },
+              on_value_change: move |color: String| {
+                palette.write().colors[i] = (color != theme.colors[i]).then_some(color);
+              },
+            }
+          }
+        }
+        {
+          let a = luminance(value(start));
+          let b = luminance(value(start + 1));
+          let ratio = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+          let status = match (zh, ratio >= 4.5) {
+            (true, true) => "通过",
+            (true, false) => "对比度低",
+            (false, true) => "Pass",
+            (false, false) => "Low contrast",
+          };
+          rsx! {
+            p {
+              role: "status", class: "flex flex-wrap items-center gap-2 text-xs font-medium tabular-nums wrap-anywhere",
+              span {
+                class: "rounded-md border border-border px-2 py-1 text-sm",
+                style: "background: {value(start)}; color: {value(start + 1)}",
+                "aria-hidden": "true", "Aa"
+              }
+              span { class: "sr-only", "{labels[start + 1]} " }
+              "{ratio:.2}∶1 · {status}"
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+#[component]
+pub(super) fn ThemePreview(zh: bool, mut palette: Signal<Palette>) -> Element {
   let local = use_context::<Signal<InstallMode>>()() == InstallMode::Source;
+  let preset = palette.read().preset;
+  let mut reset = use_signal(|| 0_u32);
+  let mut shadow = use_signal(|| "auto");
   let mut density = use_signal(|| UiDensity::Comfortable);
   let mut raised = use_signal(|| true);
   let mut reduce = use_signal(|| false);
@@ -28,22 +133,39 @@ pub(super) fn ThemePreview(zh: bool, mut preset: Signal<&'static str>) -> Elemen
     }
   });
 
-  let wrapper = theme_wrapper(preset(), density(), raised(), reduce(), corners.as_deref(), local);
+  let edits = palette.read().css(shadow());
+  let style = [corners, (!edits.is_empty()).then_some(edits)]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join("; ");
+  // Dioxus 0.7 merges style attributes, which would retain a cleared color
+  // while a shadow is still set. Replacing the rule drops stale overrides.
+  let rule = format!("[data-site-theme-preview][data-theme] {{ {style} }}");
+  let wrapper = theme_wrapper(
+    preset,
+    density(),
+    raised(),
+    reduce(),
+    (!style.is_empty()).then_some(style.as_str()),
+    local,
+  );
   rsx! {
     div { class: "@container/appearance mt-6",
+      style { "{rule}" }
       div { class: "grid items-center gap-5 @[42rem]/appearance:grid-cols-[14rem_1fr] @[42rem]/appearance:gap-8",
-        div { class: "grid min-w-0 grid-cols-2 items-end gap-4 @[42rem]/appearance:grid-cols-1 @[42rem]/appearance:gap-6",
+        div { class: "grid min-w-0 grid-cols-1 items-end gap-4 @[17rem]/appearance:grid-cols-2 @[42rem]/appearance:grid-cols-1 @[42rem]/appearance:gap-6",
           div { class: "grid min-w-0 gap-2",
             Label { r#for: "preview-preset", if zh { "预设主题" } else { "Preset" } }
             NativeSelect {
               id: "preview-preset", class: "scroll-mt-32",
               on_value_change: move |value: String| {
                 if let Some(theme) = THEMES.iter().find(|theme| theme.name == value) {
-                  preset.set(theme.name);
+                  palette.set(Palette::new(theme.name));
                 }
               },
               for theme in THEMES {
-                NativeSelectOption { key: "{theme.name}", value: theme.name, selected: preset() == theme.name,
+                NativeSelectOption { key: "{theme.name}", value: theme.name, selected: preset == theme.name,
                   "{theme.title}"
                 }
               }
@@ -91,11 +213,44 @@ pub(super) fn ThemePreview(zh: bool, mut preset: Signal<&'static str>) -> Elemen
             Label { r#for: "preview-reduce", if zh { "减少动效" } else { "Reduce motion" } }
             Switch { id: "preview-reduce", checked: reduce(), on_checked_change: move |on| reduce.set(on) }
           }
+          details {
+            class: "col-span-full min-w-0 rounded-lg border border-border px-3 text-sm", "data-theme-edits": "",
+            summary { class: "cursor-pointer py-3 font-medium wrap-anywhere",
+              if zh { "颜色与阴影" } else { "Colors and shadows" }
+            }
+            div { class: "grid min-w-0 grid-cols-1 gap-4 pb-4",
+              p { class: "text-xs leading-5 text-muted-foreground wrap-anywhere",
+                if zh { "输入十六进制颜色。正文对比度至少为 4.5∶1。切换预设将还原配色。" }
+                else { "Enter hex colors. Aim for 4.5∶1 or higher for text. Switching presets resets colors." }
+              }
+              ColorEdits { zh, palette, reset: reset() }
+              div { class: "grid min-w-0 gap-2",
+                Label { r#for: "preview-shadow", if zh { "阴影" } else { "Shadow" } }
+                NativeSelect {
+                  id: "preview-shadow",
+                  on_value_change: move |value: String| match value.as_str() {
+                    "auto" => shadow.set("auto"),
+                    "flat" => shadow.set("flat"),
+                    "soft" => shadow.set("soft"),
+                    "deep" => shadow.set("deep"),
+                    _ => {}
+                  },
+                  for (value, en, cn) in [("auto", "Auto", "自动"), ("flat", "Flat", "平面"), ("soft", "Soft", "柔和"), ("deep", "Deep", "深邃")] {
+                    NativeSelectOption { value, selected: shadow() == value,
+                      if zh { "{cn}" } else { "{en}" }
+                    }
+                  }
+                }
+              }
+            }
+          }
           Button {
             variant: ButtonVariant::Outline,
             class: "col-span-full",
             onclick: move |_| {
-              preset.set("nord");
+              palette.set(Palette::new("nord"));
+              reset += 1;
+              shadow.set("auto");
               density.set(UiDensity::Comfortable);
               raised.set(true);
               reduce.set(false);
@@ -108,15 +263,14 @@ pub(super) fn ThemePreview(zh: bool, mut preset: Signal<&'static str>) -> Elemen
         div {
           class: "min-w-0 rounded-2xl border border-border bg-background px-3 pt-4 pb-6 text-foreground @[30rem]/appearance:px-8 @[30rem]/appearance:pb-9",
           "data-site-theme-preview": "",
-          "data-theme": preset(),
+          "data-theme": preset,
           "data-dxui-surface": raised().then_some("raised"),
           "data-dxui-motion": reduce().then_some("off"),
-          style: corners,
-          div { class: "mb-4 flex items-center justify-between gap-3",
+          div { class: "mb-4 flex flex-wrap items-center justify-between gap-2",
             h2 { class: "text-lg font-semibold capitalize", "{preset}" }
-            div { class: "flex gap-1", "aria-hidden": "true",
+            div { class: "flex max-w-full gap-1", "aria-hidden": "true",
               for color in ["bg-primary", "bg-secondary", "bg-chart-3", "bg-success", "bg-warning", "bg-destructive"] {
-                span { class: "size-5 rounded-full border border-border {color}" }
+                span { class: "aspect-square w-5 rounded-full border border-border {color}" }
               }
             }
           }
@@ -177,7 +331,7 @@ fn theme_wrapper(
   density: UiDensity,
   raised: bool,
   reduce: bool,
-  corners: Option<&str>,
+  overrides: Option<&str>,
   local: bool,
 ) -> String {
   let imports = if local {
@@ -187,7 +341,7 @@ fn theme_wrapper(
   };
   let surface = if raised { "\n      \"data-dxui-surface\": \"raised\"," } else { "" };
   let motion = if reduce { "\n      \"data-dxui-motion\": \"off\"," } else { "" };
-  let style = corners.map(|css| format!("\n      style: \"{css}\",")).unwrap_or_default();
+  let style = overrides.map(|css| format!("\n      style: \"{css}\",")).unwrap_or_default();
   format!(
     r#"use dioxus::prelude::*;
 {imports}

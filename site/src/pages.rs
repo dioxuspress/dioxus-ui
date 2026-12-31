@@ -454,10 +454,10 @@ pub fn GettingStarted() -> Element {
 #[component]
 pub fn Theming() -> Element {
   let zh = use_site_lang()() == SiteLang::Zh;
-  let mut preset = use_signal(|| "nord");
+  let mut palette = use_signal(|| theme_preview::Palette::new("nord"));
 
   rsx! {
-    article { "data-site-page": "theming",
+    article { "data-site-page": "theming", class: "wrap-anywhere",
       h1 { class: H1, if zh { "主题定制" } else { "Theming" } }
       p { class: LEAD,
         if zh {
@@ -466,7 +466,7 @@ pub fn Theming() -> Element {
           "Try 33 presets on one form. Your edits stay in place and the rest of the site keeps its theme."
         }
       }
-      theme_preview::ThemePreview { zh, preset }
+      theme_preview::ThemePreview { zh, palette }
       h2 { class: H2, if zh { "语义化颜色令牌" } else { "Tokens" } }
       if zh {
         p { class: P,
@@ -547,20 +547,20 @@ pub fn Theming() -> Element {
         code: "// main.rs\nlet mut theme = use_signal(|| Theme::System);\nrsx! {\n  ThemeController { theme: theme(), on_theme_change: move |stored| theme.set(stored) }\n  // theme.set(Theme::Preset(\"nord\".into())) from any control\n  App {}\n}"
           .to_string()
       }
-      ul { class: "mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3", "data-site-presets": "",
+      ul { class: "mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3", "data-site-presets": "",
         for theme in crate::themes::THEMES {
           li {
             key: "{theme.name}",
             "data-theme": theme.name,
             class: "rounded-lg border border-border bg-background p-4 text-foreground",
-            div { class: "flex items-baseline justify-between gap-2",
+            div { class: "flex flex-wrap items-baseline justify-between gap-2",
               h3 {
                 button {
                   class: "min-h-9 font-semibold underline decoration-current/40 underline-offset-4 hover:decoration-current",
                   r#type: "button",
                   "aria-label": if zh { "预览 {theme.title}" } else { "Preview {theme.title}" },
                   onclick: move |_| {
-                    preset.set(theme.name);
+                    palette.set(theme_preview::Palette::new(theme.name));
                     #[cfg(target_arch = "wasm32")]
                     crate::focus_section("preview-preset");
                   },
@@ -580,7 +580,7 @@ pub fn Theming() -> Element {
                 span { key: "{swatch}", class: "h-6 flex-1 rounded-sm border border-border {swatch}" }
               }
             }
-            div { class: "mt-3 flex items-center gap-2",
+            div { class: "mt-3 flex flex-wrap items-center gap-2",
               span { class: "rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground",
                 if zh { "主色" } else { "Primary" }
               }

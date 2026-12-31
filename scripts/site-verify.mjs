@@ -2457,6 +2457,89 @@ async function checkThemeExport(page, article) {
   }
 }
 
+async function checkThemeEdits(page) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const article = await visit(page, "/docs/theming?lang=en");
+  const header = page.locator("#site-theme");
+  await header.selectOption("dark");
+  const preview = article.locator("[data-site-theme-preview]");
+  const editor = article.locator("[data-theme-edits]");
+  await expect(editor).toBeAttached();
+  await editor.locator("summary").press("Enter");
+  const ratios = editor.getByRole("status");
+  const field = (id) => editor.locator("#preview-" + id);
+  const action = preview.getByRole("button", { name: /^(Preview project|预览项目)$/ });
+  const primary = (target) => target.evaluate((el) => getComputedStyle(el).getPropertyValue("--primary").trim());
+  const original = await primary(preview);
+  const shadow = () => action.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished.catch(() => {})));
+    return getComputedStyle(el).boxShadow;
+  });
+  const initialShadow = await shadow();
+  const project = preview.locator("#project-name");
+  await project.fill("Retain me");
+  for (const preset of presets) {
+    await article.locator("#preview-preset").selectOption(preset);
+    await expect(preview).toHaveAttribute("data-theme", preset);
+    await expect(ratios).toHaveText([/Pass/, /Pass/]);
+    const reference = article.locator(`[data-site-presets] [data-theme="${preset}"]`);
+    assert.equal(await primary(preview), await primary(reference));
+  }
+  await article.locator("#preview-preset").selectOption("nord");
+  await expect(preview).toHaveAttribute("data-theme", "nord");
+  await field("background").fill("#fff");
+  await field("foreground").fill("#777");
+  await expect(ratios.first()).toContainText("4.48");
+  await expect(ratios.first()).toContainText("Low");
+  await field("foreground").fill("#767676");
+  await expect(ratios.first()).toContainText("Pass");
+  await field("primary").fill("#123");
+  await field("primary-foreground").fill("#fff");
+  await expect(action).toHaveCSS("background-color", "rgb(17, 34, 51)");
+  await expect(action).toHaveCSS("color", "rgb(255, 255, 255)");
+  await field("primary").fill("#fff");
+  await expect(ratios.last()).toContainText("1.00");
+  await expect(ratios.last()).toContainText("Low");
+  await field("primary").fill("#000");
+  await expect(ratios.last()).toContainText("21.00");
+  await field("primary").fill("#abc;display:none");
+  await expect(field("primary")).toHaveAttribute("aria-invalid", "true");
+  assert.equal(await primary(preview), "#000000");
+  await expect(article.locator("[data-theme-wrapper]")).not.toContainText("display:none");
+  await field("shadow").selectOption("soft");
+  const soft = await shadow();
+  await field("shadow").selectOption("deep");
+  const deep = await shadow();
+  await field("shadow").selectOption("flat");
+  assert.equal(new Set([initialShadow, soft, deep, await shadow()]).size, 4);
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(ratios.last()).toContainText("通过");
+  await expect(field("shadow")).toHaveValue("flat");
+  await article.locator("#preview-preset").selectOption("dracula");
+  await expect(preview).toHaveAttribute("data-theme", "dracula");
+  assert.equal(await primary(preview), await primary(article.locator('[data-site-presets] [data-theme="dracula"]')));
+  await article.locator("#preview-preset").selectOption("nord");
+  await expect(preview).toHaveAttribute("data-theme", "nord");
+  assert.equal(await primary(preview), original);
+  await field("foreground").fill("bad");
+  await expect(field("foreground")).toHaveAttribute("aria-invalid", "true");
+  await article.getByRole("button", { name: "重置外观" }).press("Enter");
+  await expect(field("foreground")).toHaveAttribute("aria-invalid", "false");
+  await expect(field("shadow")).toHaveValue("auto");
+  await expect.poll(shadow).toBe(initialShadow);
+  await expect(project).toHaveValue("Retain me");
+  await expect(header).toHaveValue("dark");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(editor.locator("summary")).toHaveText("Colors and shadows");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
+  await header.selectOption("system");
+  await page.setViewportSize(viewport);
+}
+
 async function checkThemePreview(page) {
   for (const zh of [false, true]) {
     await page.setViewportSize(zh ? { width: 320, height: 740 } : viewport);
@@ -7632,6 +7715,7 @@ async function run() {
       const navigation = await context.newPage();
       const navErrors = await watchSite(navigation);
       await checkThemePreview(navigation);
+      await checkThemeEdits(navigation);
       await checkDialogHeaders(navigation);
       await checkDialogLanguage(navigation);
       await checkAlertLanguage(navigation);
