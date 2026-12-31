@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M358).
-- Next: M358.1
+- Active plan: 1 of 1 task complete (M358).
+- Next: No active tasks remain in M358. See the
+  [M359 candidate](docs/roadmap.md#next-candidate-for-m359).
 - Previous plan: 1 of 1 task complete (M357).
 - Previous plan: 1 of 1 task complete (M356).
 - Previous plan: 1 of 1 task complete (M355).
@@ -150,8 +151,9 @@
 Follow [RFC 0213](docs/rfcs/0213-input-otp-caret.md) from
 `1221b36c` and the [completion criteria](#completion-criteria).
 
-- TODO M358.1 Show the native insertion point in InputOtp slots.
+- DONE M358.1 Show the native insertion point in InputOtp slots.
   - Verify editing, RTL, Unicode, scoped styles, both installs and the bilingual site.
+  - DONE (`89205e71`). The M357 site had no visible insertion point. Both installs passed `npm run verify:example-installs`, the two logical edges and center passed `npm run verify:scoped-css` and Unicode positions passed `npm run verify:csp`. All 812 workspace tests and 117 routes passed. See [browser results](docs/rfcs/0213-input-otp-caret.md#browser-results) and [installation and size](docs/rfcs/0213-input-otp-caret.md#installation-and-size).
 
 ### M357 Input OTP selection
 
