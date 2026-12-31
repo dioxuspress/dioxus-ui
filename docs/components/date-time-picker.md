@@ -20,7 +20,7 @@ src/components/ui/calendar.rs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["date-time-picker"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["date-time-picker"] }
 ```
 
 ```rust
@@ -86,7 +86,7 @@ Each wheel column (`CalendarWheelColumn`) responds to mouse wheel scrolling,
 pointer swipe, option click, and `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown`
 / `Home` / `End` keys.
 
-In the development version, `DateTimeWheel` keeps the date together
+In 0.12, `DateTimeWheel` keeps the date together
 and moves the time to a second row when needed. `TimePicker` keeps
 the hours, minutes and optional seconds on one row. In a narrow
 grid, use `grid-cols-1` to let the track shrink. For copied source,
@@ -94,20 +94,20 @@ refresh `calendar.rs` and `date_time_picker.rs` and rebuild Tailwind.
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `DateTimePickerContent` uses the control radius.
 
 ## Accessibility Notes
 
-In the development version, press Escape to see the keyboard outline
+In 0.12, press Escape to see the keyboard outline
 return to the meeting trigger. In forced colors both an impossible
 date (`2027-02-29 18:07`) and an out-of-range year (`2040-10-15 18:07`)
 give the text field a dashed border. The solid focus outline stays
 visible. Set `--dxui-focus` on a parent to customize its color. The
 examples include these field and trigger styles for 0.11.0.
 
-The development version allows scrolling inside the dialog on short
+Version 0.12 allows scrolling inside the dialog on short
 screens. On 0.11.0, pass `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`
 to `DateTimePickerContent` so that Reset and Done stay reachable.
 

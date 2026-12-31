@@ -10,14 +10,14 @@ fetching, filtering, or virtualization.
 dxui add data-table
 ```
 
-The development CLI writes `src/components/ui/data_table.rs`, the shared
+The 0.12 CLI writes `src/components/ui/data_table.rs`, the shared
 class helpers and module declarations. A fresh copy needs only Dioxus.
 Adding Data Table again preserves previously copied components.
 
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["data-table"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["data-table"] }
 ```
 
 ```rust
@@ -30,9 +30,9 @@ use dioxus_shadcn::{DataTable, DataTableHeaderCell, DataTableSortDirection};
 the standalone Pagination component. To reproduce the 0.11.0 bundle,
 run `dxui add data-table table pagination checkbox command`.
 
-The release example includes `serde`, `serde_json` and `wasm-bindgen`
-in its source setup for the scripts copied by CLI 0.11.0. With the
-development CLI, a fresh `dxui add data-table button` needs only Dioxus.
+The Releases example needs only Dioxus with a fresh `dxui add data-table button`
+on 0.12. CLI 0.11.0 also copies scripts that require `serde`, `serde_json`
+and `wasm-bindgen`.
 
 - `DataTable { class, children }`
 - `DataTableToolbar { class, children }`

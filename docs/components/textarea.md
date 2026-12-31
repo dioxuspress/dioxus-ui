@@ -12,7 +12,7 @@ dxui add textarea
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["textarea"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["textarea"] }
 ```
 
 ## API Surface
@@ -49,7 +49,7 @@ local receipt. It never sends your text over the network.
 
 ## Raised fields
 
-With the development components and stylesheet, put
+With the 0.12 components and stylesheet, put
 `data-dxui-surface="raised"` on a wrapper.
 Textarea uses the same corner radius, border and focus colors as Input.
 Invalid fields retain destructive colors. Across all finishes and densities,
@@ -61,7 +61,7 @@ replaced these with 44 px. Use `class: "min-h-11"` to request that minimum.
 Pair textareas with `Label` and set `invalid` when the field is invalid; it
 renders `aria-invalid` and the destructive border.
 
-In development builds, the 2 px focus ring uses `--foreground`.
+In 0.12, the 2 px focus ring uses `--foreground`.
 To keep a custom theme ring, set `--dxui-focus: var(--ring)` on
 the field. Invalid fields keep the destructive ring. Include a
 text error message so users can identify the problem in forced

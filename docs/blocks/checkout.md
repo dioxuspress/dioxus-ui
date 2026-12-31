@@ -27,7 +27,7 @@ Separator.
 
 ## Accessibility Notes
 
-In the development version the shipping rows use `density_control_class`
+In 0.12 the shipping rows use `density_control_class`
 to reserve 44 px of height under Touch. When adapting a copied block,
 keep enough space for adjacent radio targets even if a label wraps.
 

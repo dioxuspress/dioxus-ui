@@ -12,7 +12,7 @@ dxui add file-input
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["file-input"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["file-input"] }
 ```
 
 ## API Surface
@@ -97,7 +97,7 @@ Dropping needs a pointer, so put a `FileInput` or another picker inside or
 beside a `FileDropzone`. Name the area with `aria-label` and, when it
 stands alone, `role: "region"`.
 
-In the development version, keyboard focus uses `--dxui-focus` or
+In 0.12, keyboard focus uses `--dxui-focus` or
 the theme foreground. Invalid fields keep a destructive ring. In
 forced colors, `FileInput` shows a system outline. The Documents
 example includes the focus styles for 0.11.0. Leave 4 px around

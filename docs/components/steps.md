@@ -12,7 +12,7 @@ dxui add steps
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["steps"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["steps"] }
 ```
 
 ## API Surface

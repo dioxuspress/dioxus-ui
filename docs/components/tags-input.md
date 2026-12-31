@@ -12,7 +12,7 @@ dxui add tags-input
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["tags-input"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["tags-input"] }
 ```
 
 ## API Surface
@@ -56,7 +56,7 @@ foreground. Invalid groups keep a destructive ring. Tab to a
 remove button to see its own focus indicator. The Topics example
 includes these focus styles for 0.11.0.
 
-In the development version, press Enter or Space on a remove button
+In 0.12, press Enter or Space on a remove button
 to return to the input with your draft intact. Focus moves only when
 the parent removes that tag and leaves focus on the button. A click
 or tap keeps the browser's normal focus behavior.

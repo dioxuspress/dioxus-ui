@@ -12,7 +12,7 @@ dxui add countdown
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["countdown"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["countdown"] }
 ```
 
 ## API Surface
@@ -40,7 +40,7 @@ value until the app supplies its own clock. For a real sale, recompute time
 left from the deadline after background tabs resume.
 
 Keep numeric fields in time order on RTL pages with `dir: "ltr"`.
-The development version supplies this default unless you set `dir`.
+Version 0.12 supplies this default unless you set `dir`.
 When updating a source copy, include the shared `default_attribute`
 module that ships with the matching CLI.
 

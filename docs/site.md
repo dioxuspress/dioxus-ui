@@ -2,7 +2,7 @@
 
 ## Current site and proposed changes
 
-The development site has 102 components, 182 live examples, 11 blocks,
+The component site has 102 components, 182 live examples, 11 blocks,
 33 theme presets and 117 routes including the guides and indexes. The
 [example list](../site/src/examples/mod.rs) pairs each preview with its
 source. [The build script](../site/build.rs) renders both English and Chinese

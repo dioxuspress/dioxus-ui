@@ -12,7 +12,7 @@ dxui add toggle
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["toggle"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["toggle"] }
 ```
 
 ## API Surface
@@ -44,7 +44,7 @@ with the requested state, `!pressed`, and the app passes it back as
 
 ## Accessibility Notes
 
-In forced colors the development version draws an outline for keyboard
+In forced colors 0.12 draws an outline for keyboard
 focus and a short line below the pressed label or icon with `::before`.
 In 0.11.0, both cues can disappear.
 
@@ -54,7 +54,7 @@ the pressed state changes the command itself, not for navigation between views.
 Let a visible label like “Bold” name the button. For a single letter or
 an icon, give the command a stable accessible name as in the example.
 
-In the development version, Touch reserves a centered 44 px square
+In 0.12, Touch reserves a centered 44 px square
 with `::after`. Put decorative pseudo-elements on a child to preserve
 the hit area. On 0.11.0, give short labels extra width so the rounded
 corners clear the target.

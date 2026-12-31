@@ -27,12 +27,12 @@ primitive types its components take ([RFC 0079](https://github.com/dioxuspress/d
 ## Copy the source
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.11"
+cargo install dioxus-shadcn-cli --version "0.12"
 dxui init
 dxui add button dialog
 ```
 
-With the development CLI, use `dxui init --copy` to bypass Cargo entirely
+Use `dxui init --copy` to bypass Cargo entirely
 and keep existing CSS. Use `dxui init --crate --root path/to/app` to check
 a member's dependency (including aliases) and refresh the scan. The flags
 are mutually exclusive. Plain `dxui init` retains the 0.11.0 behavior.
@@ -70,13 +70,13 @@ use components::ui::button::{Button, ButtonVariant};
 
 ```toml
 [dependencies]
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["button", "dialog"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "dialog"] }
 ```
 
-In the development version, enabling just `button` skips
+In 0.12, enabling just `button` skips
 `dioxus-shadcn-primitives`. Adding `dialog` brings it in automatically.
 Use `cargo tree -p dioxus-shadcn --edges normal --depth 1` in your
-app to see the resolved dependencies. Published 0.11.0 always
+app to see the resolved dependencies. Version 0.11.0 always
 includes the primitives crate.
 
 ```rust
@@ -98,7 +98,7 @@ also writes an `@source` line for the crate's source, after the import, from
 
 ```css
 @import "tailwindcss";
-@source "/home/me/.cargo/registry/src/index.crates.io-…/dioxus-shadcn-0.11.0/src";
+@source "/home/me/.cargo/registry/src/index.crates.io-…/dioxus-shadcn-0.12.0/src";
 ```
 
 The path names one version, so run `dxui init` again after upgrading the
@@ -121,7 +121,7 @@ link under `--root`, such as a linked `src/components`, and names it.
 
 ### Scoped scanning
 
-The development CLI supports the 0.11 and planned 0.12 module layouts.
+The 0.12 CLI supports both the 0.11 and 0.12 module layouts.
 It can scan just the resolved component files,
 including shared helpers and transitive features such as Calendar for
 DatePicker. For the default build, after saving the app dependency run
@@ -148,7 +148,7 @@ then the selected files are added back.
 
 ### Check a project
 
-Run `dxui doctor --root path/to/app` with the development CLI. The default
+Run `dxui doctor --root path/to/app`. The default
 root is the current directory. Pick a package in a workspace. Cargo metadata
 runs locked and offline, so prepare the lockfile and dependency cache first
 with `cargo fetch`. The command makes no repairs.
@@ -160,7 +160,7 @@ repair. Copied scripts are checked for the Web target. Customized files
 are allowed. Use `dxui diff` to compare their content, and `cargo check`
 to validate your application code.
 
-When updating an older copy to the development version, keep
+When updating an older copy to 0.12, keep
 `src/components/ui/class_merge.rs` and `class_merge_table.rs` from the
 same CLI version. The compact index changed their internal interface.
 Review `dxui diff button` (or another installed component) and reconcile

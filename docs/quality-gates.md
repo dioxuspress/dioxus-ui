@@ -243,8 +243,8 @@ For a focused source check, pass component or block slugs and demo
 module names together. Each builds in a separate package on the host
 and on Wasm with `dioxus/web` enabled. The check then runs `dxui doctor`
 on each package. This uses the local registry to generate the manifest.
-The clipboard recipe also supports CLI 0.11.0 and can include extra
-dependencies.
+The 0.12 Data Table clipboard recipe omits the script dependencies
+that CLI 0.11.0 needed.
 
 ```bash
 npm run verify:example-installs -- --copy data-table dashboard files data_table_users data_table_states

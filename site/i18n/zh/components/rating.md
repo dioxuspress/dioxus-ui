@@ -25,8 +25,8 @@ rsx! {
 
 `Rating` 使用原生单选框组成 `role="radiogroup"`。按 `Tab` 聚焦，用方向键切换星级，评分可随表单提交。每颗星默认命名为 `"{n} of {max}"`。请用 `aria-label` 或 `aria-labelledby` 为整组评分命名。
 
-开发版用实心星和空心星区分评分，只读评分也保留这两种形状。实心星取色自 `--warning`，在浅色背景下降低亮度。强制配色下，两种星形都使用系统文字色。焦点轮廓画在星标外层，默认使用 `--foreground`，可用 `--dxui-focus` 覆盖。使用 0.11.0 时，请一并复制示例中的 `focus` 和 `stars` 样式。详见 [RFC 0193](../../../../docs/rfcs/0193-rating-contrast.md)。
+0.12 版用实心星和空心星区分评分，只读评分也保留这两种形状。实心星取色自 `--warning`，在浅色背景下降低亮度。强制配色下，两种星形都使用系统文字色。焦点轮廓画在星标外层，默认使用 `--foreground`，可用 `--dxui-focus` 覆盖。使用 0.11.0 时，请一并复制示例中的 `focus` 和 `stars` 样式。详见 [RFC 0193](../../../../docs/rfcs/0193-rating-contrast.md)。
 
-开发版支持在 `Rating` 上设置 `lang: "zh"`，让每颗星和只读评分使用“4 分，共 5 分”这样的中文名称。只读评分优先采用你指定的 `aria-label` 或 `aria-labelledby`。服务端和客户端渲染都读取组件自身的 `lang`。
+0.12 版支持在 `Rating` 上设置 `lang: "zh"`，让每颗星和只读评分使用“4 分，共 5 分”这样的中文名称。只读评分优先采用你指定的 `aria-label` 或 `aria-labelledby`。服务端和客户端渲染都读取组件自身的 `lang`。
 
 空间不足时星标自动换行，触控模式为每颗星单独留出点击区域。宽度足够时可用 `class: "flex-nowrap"` 保持单行。复制源码的项目请更新 `rating.rs` 并重新构建 Tailwind。已发布的 0.11.0 仍使用英文星标名称。该版本可添加 `flex-wrap`，并在触控模式下加上 `[&_label]:after:hidden [&_input]:min-h-11 [&_input]:min-w-11 [&_input]:[mask-size:1.5rem]`，适用于中号星标。小号和大号请将 `1.5rem` 分别改为 `1rem` 和 `2rem`。

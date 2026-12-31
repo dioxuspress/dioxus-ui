@@ -83,7 +83,7 @@ Rules:
 Crate feature:
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["input-otp"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["input-otp"] }
 ```
 
 Source-copy command:

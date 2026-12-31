@@ -9,7 +9,7 @@
 `ButtonVariant::Link` 使用前景色渲染文本并在悬停时显示主色下划线。`ButtonVariant::Soft` 与 `ButtonVariant::Dash` 以 `text-foreground` 搭配浅底或虚线边框（参见 [RFC 0057](../../../../docs/rfcs/0057-theme-presets.md)）。
 设置 `loading: true` 会自动禁用按钮、添加 `aria-busy="true"` 并在内容前渲染旋转指示器。
 
-开发版的 Primary、Secondary 和 Destructive 悬停时保持不透明。默认外观显示内描边，
+0.12 版的 Primary、Secondary 和 Destructive 悬停时保持不透明。默认外观显示内描边，
 立体外观加深阴影。Soft 悬停时主色占比从 10% 增至 12%。自定义 `--dxui-fill`、
 `--dxui-tint` 或 `hover:bg-*` 后，请复查文字对比度。已复制源码的项目请更新
 `button.rs` 并重新构建 Tailwind。
@@ -40,7 +40,7 @@ rsx! {
 
 ## 触控密度
 
-在开发版中，使用当前令牌样式表并在外层设置 `data-dxui-surface="raised"` 后，
+在 0.12 版中，使用当前令牌样式表并在外层设置 `data-dxui-surface="raised"` 后，
 Compact 下的 Md 和 Icon 为 32 像素。Touch 下按钮宽高至少为 48 像素，
 让圆角图标按钮也能提供 44 像素的点击区域。Xs 在非 Touch 模式下仍高 28 像素。
 移除属性即可恢复原有尺寸。
@@ -59,12 +59,12 @@ rsx! {
 
 ## 无障碍说明
 
-开发版使用主题前景色绘制 2 像素的键盘焦点环，与按钮之间留出 2 像素的背景色间隔。
+0.12 版使用主题前景色绘制 2 像素的键盘焦点环，与按钮之间留出 2 像素的背景色间隔。
 强制颜色模式下改用轮廓线。可设置 `--dxui-focus` 和 `--dxui-offset` 调整颜色与间距。
 请在按钮周围留出空间，避免父容器裁切焦点环。使用 0.11.0 时，可在 `class` 中添加
 `focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden`。
 
-开发版的浮起按钮用 135 毫秒过渡阴影。可用 `--dxui-duration-fast` 和
+0.12 版的浮起按钮用 135 毫秒过渡阴影。可用 `--dxui-duration-fast` 和
 `--dxui-ease` 调整时长与缓动。在祖先元素设置 `data-dxui-motion="off"`
 或开启系统减少动态效果后，过渡和图标旋转都会停止。加载时请保留“正在保存”等文字。
 

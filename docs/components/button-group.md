@@ -11,7 +11,7 @@ dxui add button-group
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["button-group"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["button-group"] }
 ```
 
 ## API Surface
@@ -43,12 +43,12 @@ reports the selected alignment. The example uses a 48 px minimum
 width per icon. Keep enough room for all three buttons or choose
 a vertical group.
 
-In the development version, keyboard focus draws a 2 px foreground
+In 0.12, keyboard focus draws a 2 px foreground
 ring above adjacent items and an outline in forced colors. Leave
 4 px around the group. In 0.11.0 add `focus-visible:z-10 focus-visible:outline-hidden focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background`
 to each item's `class` for the same focus treatment.
 
-The development version follows the surrounding text direction for
+Version 0.12 follows the surrounding text direction for
 horizontal attached borders and corners. For existing copies, update
 `button_group.rs` and rebuild Tailwind. Vertical groups and groups
 with `attached: false` keep their spacing and edges.

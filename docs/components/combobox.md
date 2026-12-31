@@ -12,7 +12,7 @@ dxui add combobox
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["combobox"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["combobox"] }
 ```
 
 ## API Surface
@@ -88,7 +88,7 @@ them, or `default_value` (`default_values`) and `default_open` to start them;
 - Escape and outside interactions close it per `dismiss` (default
   `DismissBehavior::popover_default()`).
 
-In development builds, ArrowDown and ArrowUp also open a closed
+In 0.12, ArrowDown and ArrowUp also open a closed
 `ComboboxTrigger`. With the list open, the button supports Home, End,
 prefix search and Space to choose a highlighted option. The text input
 keeps its native editing keys. The popup scrolls above or below the
@@ -134,7 +134,7 @@ show a check mark (see [RFC 0062](../rfcs/0062-multi-select.md)).
 
 ## Raised fields
 
-With the development components and stylesheet, put
+With the 0.12 components and stylesheet, put
 `data-dxui-surface="raised"` on a wrapper.
 ComboboxTrigger and ComboboxInput match Input at 32 px under
 `UiDensity::Compact`. The search input stays borderless by default.
@@ -144,7 +144,7 @@ Omit explicit rounding classes to inherit the local radius.
 
 ## Accessibility Notes
 
-In development builds, the trigger and input use the foreground
+In 0.12, the trigger and input use the foreground
 color for keyboard focus by default. Set `--dxui-focus: var(--ring)`
 to keep the previous color. Invalid triggers keep their destructive ring.
 In forced colors, keyboard focus stays visible on the input or

@@ -12,7 +12,7 @@ dxui add dropdown
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["dropdown"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["dropdown"] }
 ```
 
 ## API Surface
@@ -41,7 +41,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["dropd
 
 ## Behavior
 
-The development version leaves 8 px on each side of menus and
+Version 0.12 leaves 8 px on each side of menus and
 submenus. Long labels wrap. Tall menus scroll internally to reveal
 the focused item, including after Home or End. Custom size and
 overflow classes can change this behavior. In 0.11.0, use
@@ -145,7 +145,7 @@ Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `DropdownContent` uses the control radius.
 

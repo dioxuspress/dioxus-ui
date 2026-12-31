@@ -12,7 +12,7 @@ dxui add marker
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["marker"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["marker"] }
 ```
 
 ## API Surface

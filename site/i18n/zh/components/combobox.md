@@ -54,7 +54,7 @@ rsx! {
 - 按下 `Enter` 或点击选项会选中该项（使其成为当前值），并关闭列表。
 - `Escape` 与外部交互会根据 `dismiss`（默认 `DismissBehavior::popover_default()`）关闭列表。
 
-开发版还支持在 `ComboboxTrigger` 上按上下方向键展开列表。展开后，按钮支持 `Home`、`End`、按前缀查找和按空格选中高亮项。输入框保留原生文本编辑快捷键。弹层在控件上方或下方独立滚动，随搜索结果调整位置。源码模式请同步更新 `combobox.rs`、`anchored_overlay.rs` 和 `listbox.rs`，并重新构建 CSS。
+0.12 版还支持在 `ComboboxTrigger` 上按上下方向键展开列表。展开后，按钮支持 `Home`、`End`、按前缀查找和按空格选中高亮项。输入框保留原生文本编辑快捷键。弹层在控件上方或下方独立滚动，随搜索结果调整位置。源码模式请同步更新 `combobox.rs`、`anchored_overlay.rs` 和 `listbox.rs`，并重新构建 CSS。
 
 将 `ComboboxEmpty` 与 `ComboboxList` 并列放在 `ComboboxContent` 内。保留列表供 `aria-controls` 引用，列表内部只放选项和分组。
 
@@ -86,14 +86,14 @@ rsx! {
 
 ## 立体外观
 
-使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。
+使用 0.12 版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。
 在 `UiDensity::Compact` 下，ComboboxTrigger 和 ComboboxInput 均高 32 像素。搜索框默认无边框，省略圆角工具类即可继承局部圆角。
 
 `ComboboxContent` 使用控件圆角并加深阴影。
 
 ## 无障碍说明
 
-开发版的触发器和输入框默认用前景色标出键盘焦点。设置 `--dxui-focus: var(--ring)` 可沿用原来的颜色。触发器校验失败时，焦点环保持错误色。
+0.12 版的触发器和输入框默认用前景色标出键盘焦点。设置 `--dxui-focus: var(--ring)` 可沿用原来的颜色。触发器校验失败时，焦点环保持错误色。
 
 在强制颜色模式下，输入框或触发器的外框标出键盘焦点，内框跟随当前高亮项移动。只有选择发生变化时，已选项旁的勾号才会改变。使用源码安装时，请更新 `combobox.rs` 并重新构建 Tailwind。
 

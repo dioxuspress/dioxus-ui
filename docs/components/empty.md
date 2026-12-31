@@ -19,7 +19,7 @@ src/components/ui/empty.rs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["empty"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["empty"] }
 ```
 
 ## API Surface
@@ -34,7 +34,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["empty
 
 ## Narrow containers
 
-The development version keeps 2 rem above and below the content.
+Version 0.12 keeps 2 rem above and below the content.
 Each side uses 6% of the container width up to 2 rem. Long words
 wrap when necessary. On 0.11.0, pass
 `class: "px-[min(6%,2rem)] wrap-anywhere"` to `Empty` for the same

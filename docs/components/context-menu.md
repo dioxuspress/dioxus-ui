@@ -12,7 +12,7 @@ dxui add context-menu
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["context-menu"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["context-menu"] }
 ```
 
 ## API Surface
@@ -56,13 +56,13 @@ right-click or Shift+F10 uses its own coordinates. While expanded,
 the button passes pointer presses through to the trigger area so
 a second press dismisses the menu.
 
-With the development version, right-click the file again while
+With 0.12, right-click the file again while
 its menu is open. The panel moves to the new point without
 closing, even inside a focusable tab panel. Live point updates
 include the current `side_offset`. Update `anchored_overlay.rs`
 alongside `context_menu.rs` when refreshing source copies.
 
-With the development version, a positive `side_offset` on a
+With 0.12, a positive `side_offset` on a
 top or bottom menu also limits its height to the larger space
 above or below the point. This keeps the example button reachable
 at double text. The height limit leaves at least 4 rem for menu
@@ -72,7 +72,7 @@ Submenus measure their own space. Update `listbox.rs` too so
 Home and End reveal the focused item, then rebuild Tailwind.
 See [RFC 0202](../rfcs/0202-context-menu-button-clearance.md).
 
-In the development version, menus and submenus reserve 8 px on each
+In 0.12, menus and submenus reserve 8 px on each
 side of the viewport. Long labels wrap and taller lists scroll to
 reveal the focused item, including after Home or End. Custom size or
 overflow classes can change that behavior. In RTL, marks use the
@@ -113,7 +113,7 @@ rsx! {
   `overflow-hidden` or CSS-transformed canvas container (see
   [RFC 0085](../rfcs/0085-canvas-workbench-overlay-and-input-ergonomics.md)).
   Shift+F10 dispatches a `contextmenu` event at the center of the focused
-  element. In the development version the shortcut ignores IME composition,
+  element. In 0.12 the shortcut ignores IME composition,
   including key code 229. The ContextMenu key uses the browser event.
   The trigger has no Tab stop by default. Give it a focusable child.
 - Opening focuses the first enabled item. ArrowDown and ArrowUp move focus and
@@ -160,7 +160,7 @@ rsx! {
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `ContextMenuContent` uses the control radius.
 

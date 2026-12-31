@@ -13,7 +13,7 @@ dxui add sonner
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["sonner"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["sonner"] }
 ```
 
 ## API Surface
@@ -57,7 +57,7 @@ Sonner shares the Toast countdown script; only the Web renderer is covered by
 
 ## Narrow notifications
 
-In the development version, `SonnerContent` wraps long identifiers
+In 0.12, `SonnerContent` wraps long identifiers
 and the actions can move below the message. The viewport scrolls
 when a stack gets taller than the screen. Group multiple buttons
 in a `div` with `class: "flex flex-wrap gap-1"`. The toast uses
@@ -71,7 +71,7 @@ on `SonnerViewport` for long stacks.
 
 ## Accessibility Notes
 
-In the development version, the empty viewport lets clicks pass through
+In 0.12, the empty viewport lets clicks pass through
 to the page. Both buttons keep a 44 px square target in Touch. Their
 keyboard ring uses `--dxui-focus` or the popover foreground, with a
 2 px outline in forced colors.

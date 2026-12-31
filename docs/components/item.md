@@ -19,7 +19,7 @@ src/components/ui/item.rs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["item"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["item"] }
 ```
 
 ## API Surface
@@ -41,7 +41,7 @@ to keep a single row when you know the slots fit.
 
 Titles truncate and descriptions show up to two lines. For contact
 details, pass `class: "whitespace-normal"` to ItemTitle and
-`class: "line-clamp-none"` to ItemDescription. With published 0.11.0,
+`class: "line-clamp-none"` to ItemDescription. With 0.11.0,
 also set `flex-wrap wrap-anywhere` on Item and `basis-36` on ItemContent.
 
 ## Accessibility Notes

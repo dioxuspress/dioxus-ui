@@ -13,7 +13,7 @@ dxui add drawer
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["drawer"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["drawer"] }
 ```
 
 ## API Surface
@@ -39,7 +39,7 @@ The module also re-exports `DialogPrimitiveConfig` for users importing from
 Pass `open` and `on_open_change` to `Drawer` for controlled state.
 Use `default_open` for an initial value. The parts read that state from the root.
 
-In the development version, put `DrawerClose` in `DrawerFooter` for
+In 0.12, put `DrawerClose` in `DrawerFooter` for
 an inline Cancel action. For a corner button, put `DrawerTitle` first
 and `DrawerClose` last directly inside `DrawerContent`. They share
 the top row and the description below gets the full width. Label
@@ -73,11 +73,11 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
 
 ## Raised panels
 
-With the development components and stylesheet, set
+With the 0.12 components and stylesheet, set
 `data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
 `DrawerContent` rounds only the upper corners.
 
-In the development version the panel and backdrop fade in over 200 ms
+In 0.12 the panel and backdrop fade in over 200 ms
 and out over 135 ms. Focus and scroll release immediately on close.
 The fading panel ignores clicks. System reduced motion or an ancestor
 with `data-dxui-motion="off"` disables the effect.

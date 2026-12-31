@@ -12,7 +12,7 @@ dxui add diff
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["diff"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["diff"] }
 ```
 
 ## API Surface

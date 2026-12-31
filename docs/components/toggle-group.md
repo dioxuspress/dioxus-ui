@@ -12,7 +12,7 @@ dxui add toggle-group
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["toggle-group"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["toggle-group"] }
 ```
 
 ## API Surface
@@ -67,7 +67,7 @@ across lines. Keep values stable when translating their labels.
 
 ## Accessibility Notes
 
-In forced colors the development version outlines the focused button
+In forced colors 0.12 outlines the focused button
 and uses `::before` to draw a short line under each pressed label or
 icon. Move focus with an arrow key to see the lines stay on the pressed
 items. In 0.11.0, both cues can disappear.
@@ -82,7 +82,7 @@ direction (see [RFC 0025](../rfcs/0025-right-to-left-arrow-mirroring.md)).
 The group reports its orientation as `data-orientation` only, since
 `role="group"` does not support `aria-orientation`.
 
-In the development version, Touch reserves a centered 44 px square
+In 0.12, Touch reserves a centered 44 px square
 on each button with `::after`. Apply custom decorations to a child to
 preserve the hit area. On 0.11.0, give short labels extra width so the
 rounded corners clear the target.

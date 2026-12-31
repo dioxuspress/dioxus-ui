@@ -9,7 +9,7 @@
 - **源码拷贝 CLI（`dxui`）**：按需将组件源码复制到你的应用仓库中，支持自由深度定制
 - **Cargo Crate 依赖模式**：偏好通过 Cargo 管理版本更新的项目也可直接按特性（feature）引入
 
-当前共提供 **102 个组件**、`dxui` 命令行工具以及在线交互预览站 [`ui.dioxuspress.dev`](https://ui.dioxuspress.dev/)。最新版本 `0.11.0` 已发布至 crates.io：[`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) 与 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli)。如需基于未修改 `dioxus-shadcn` 的商业化 OKLCH 皮肤、SaaS 区块与 Web + Desktop 同源整屏模板，请参阅 [DxCraft](https://dxcraft.dev/)。
+当前共提供 **102 个组件**、`dxui` 命令行工具以及在线交互预览站 [`ui.dioxuspress.dev`](https://ui.dioxuspress.dev/)。最新版本 `0.12.0` 已发布至 crates.io：[`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) 与 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli)。如需基于未修改 `dioxus-shadcn` 的商业化 OKLCH 皮肤、SaaS 区块与 Web + Desktop 同源整屏模板，请参阅 [DxCraft](https://dxcraft.dev/)。
 
 ## 产品定位与架构形态
 
@@ -58,27 +58,27 @@ dioxus-ui/
 选择 **Crate** 或 **拷贝源码**，在表单示例下展开 **示例依赖**。
 复制该示例的配置、「代码」和 Web 入口。单独安装 Dialog 时无需引入表单用到的
 Button、Input 和 Label。
-开发分支的中文 Web 入口使用 `DialogFormDemo { zh: true }`。
+中文 Web 入口使用 `DialogFormDemo { zh: true }`。
 省略 `zh` 就能切换到英文，无需添加语言包。
 
 ### 方式一：源码拷贝模式（Source-Copy Mode）
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.11"
+cargo install dioxus-shadcn-cli --version "0.12"
 
 dxui init
 dxui add button dialog input
 ```
 
-开发版 CLI 支持显式选择模式。`dxui init --copy` 可在 Cargo 解析项目之前离线创建本地模块。
+0.12 版 CLI 支持显式选择模式。新复制的组件兼容 Rust 2021 和 2024 版。`dxui init --copy` 可在 Cargo 解析项目之前离线创建本地模块。
 `dxui init --crate` 要求当前应用依赖组件库，只刷新 Tailwind 扫描路径。两种模式都保留已有副本。
-使用已发布的 0.11.0 CLI 时，继续用 `dxui init` 自动识别。
+也可以继续用 `dxui init` 自动识别。
 
-开发版可用 `dxui init --crate --scoped`，让 Tailwind 只扫描 Cargo 默认构建解析出的组件及其辅助模块。
+可用 `dxui init --crate --scoped`，让 Tailwind 只扫描 Cargo 默认构建解析出的组件及其辅助模块。
 修改特性、升级依赖或移动项目后请重新运行。已有未标记的整库扫描行时，按提示检查并移除对应行。
 非默认特性构建请用 `dxui init --crate` 恢复整库扫描。详见[扫描说明](crates/README.md#scoped-scanning)。
 
-开发版还可运行 `dxui doctor`，只读检查安装模式、已解析的特性、源码模块及扫描路径。
+还可运行 `dxui doctor`，只读检查安装模式、已解析的特性、源码模块及扫描路径。
 需有最新的 Cargo.lock 和本地依赖缓存。工作区内用 `--root` 指定应用目录。
 
 从 0.11.0 升级源码副本时，先用 `dxui diff` 检查差异，再一起更新 `class_merge.rs` 和
@@ -164,9 +164,9 @@ div { class: "dark min-h-screen bg-background text-foreground", App {} }
 div { "data-theme": "nord", class: "min-h-screen bg-background text-foreground", App {} }
 ```
 
-#### 试用立体外观（开发版）
+#### 试用立体外观
 
-使用开发版 crate 或同版本的组件副本，以及配套的 `dxui init` 样式表。在所选主题内为一组组件加上作用域。
+使用 0.12 版 crate 或同版本的组件副本，以及配套的 `dxui init` 样式表。在所选主题内为一组组件加上作用域。
 
 ```rust
 div { "data-dxui-surface": "raised",
@@ -186,7 +186,7 @@ Touch 按钮的宽高至少为 48 像素。
 复制 `Optional raised surfaces` 区块到 Tailwind 输入文件，同步使用到的组件副本后重新编译 CSS。
 详见 [RFC 0089](docs/rfcs/0089-control-behavior-and-visual-design.md)。
 
-#### 动效偏好（开发版）
+#### 动效偏好
 
 Button、Switch、Dialog、AlertDialog、Drawer、Sheet、TextRotate、Swap、Carousel、Hover3D、Skeleton、
 Spinner、Loading 和 Sonner 遵循系统减少动态效果设置。在祖先元素设置
@@ -199,7 +199,7 @@ Spinner、Loading 和 Sonner 遵循系统减少动态效果设置。在祖先元
 
 ```toml
 [dependencies]
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["button", "input", "dialog"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "input", "dialog"] }
 ```
 
 ```rust
@@ -265,7 +265,7 @@ claude plugin install dioxus-ui@dioxuspress --scope user
 
 ## 在线组件预览站（Component Site）
 
-在开发版站点打开**主题定制**，可以在同一张表单上比较 33 套预设，调整密度、圆角和立体外观。
+在组件站点打开**主题定制**，可以在同一张表单上比较 33 套预设，调整密度、圆角和立体外观。
 在底部抽屉或侧边面板中预览草稿。选择 Crate 或拷贝源码后，复制对应的主题命令和 Rust 组件。
 使用 0.11.0 时请先关闭「立体外观」和「减少动效」。
 版本说明与浏览器验证见 [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)。

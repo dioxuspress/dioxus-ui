@@ -11,7 +11,7 @@
 或直接用 `class: "h-[1em]"` 让竖线随字号缩放。只起视觉提示作用的分隔线
 可设置 `decorative: true`，让读屏软件跳过。
 
-开发版在强制颜色模式下使用系统文字色 `CanvasText`，装饰线省略
+0.12 版在强制颜色模式下使用系统文字色 `CanvasText`，装饰线省略
 `aria-orientation`。更新本地源码后请重新生成 Tailwind 样式。
 使用 0.11.0 时，可给分隔线的 `class` 添加
 `forced-colors:[background-color:CanvasText]`。

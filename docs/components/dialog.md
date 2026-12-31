@@ -12,7 +12,7 @@ dxui add dialog
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["dialog"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["dialog"] }
 ```
 
 ## API Surface
@@ -96,7 +96,7 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
   that was focused before opening, unless focus had already moved to a control
   outside the content.
 
-In the development version, put the title or a wrapping header first in
+In 0.12, put the title or a wrapping header first in
 `DialogContent`. A direct `DialogClose` shares that row at the inline end
 even when it comes last in the Tab order. Place it inside your own header
 or footer to control its position yourself. Give an icon a name with
@@ -108,7 +108,7 @@ Tall panels scroll. To pin a search panel near the top, use
 Remove old translation utilities so a fixed Popover inside can still
 use viewport coordinates.
 
-In the development version the panel and overlay fade in over 200 ms and
+In 0.12 the panel and overlay fade in over 200 ms and
 out over 135 ms where the browser supports discrete display transitions.
 Closing sets `hidden` and `inert` immediately. Keep the parts mounted
 to see the exit. Removing them immediately is safe. Set

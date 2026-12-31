@@ -8,7 +8,7 @@
 
 ## 触控密度
 
-开发版配合当前令牌样式表使用时，在外层设置 `data-dxui-surface="raised"`，
+0.12 版配合当前令牌样式表使用时，在外层设置 `data-dxui-surface="raised"`，
 并将 `DensityProvider` 设为 `UiDensity::Compact`，即可让 Md 输入框降至 32 像素高。
 省略尺寸时同样生效。Sm、Lg 仍为 32、48 像素。单独调用类名函数不会读取密度上下文。
 
@@ -44,7 +44,7 @@ Web 示例使用 `type="email"`，并通过 `pattern` 要求域名包含点号�
 
 系统开启“减少动态效果”或祖先元素设置 `data-dxui-motion="off"` 时，`Input` 的颜色变化会立即生效。
 
-开发版的 2 像素焦点环默认使用 `--foreground`。要沿用自定义主题的焦点色，
+0.12 版的 2 像素焦点环默认使用 `--foreground`。要沿用自定义主题的焦点色，
 可在字段上设置 `--dxui-focus: var(--ring)`。校验失败时焦点环保留错误色。
 强制颜色模式由系统绘制轮廓，请同时提供文字错误提示。
 

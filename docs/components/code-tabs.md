@@ -14,7 +14,7 @@ dxui add code-tabs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["code-tabs"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["code-tabs"] }
 ```
 
 ## API Surface
@@ -64,7 +64,7 @@ rsx! {
 
 Double the braces in RSX strings to display literal LaTeX braces.
 For example, `{{Heading}}` renders as `{Heading}`. The example sets
-`flex-wrap` explicitly so it also wraps on published 0.11.0.
+`flex-wrap` explicitly so it also wraps on 0.11.0.
 Set the direction on the scrolling panel so the ends of these
 left-to-right lines stay reachable in a right-to-left layout.
 
@@ -76,7 +76,7 @@ left-to-right lines stay reachable in a right-to-left layout.
 - With `activation: CodeTabsActivation::Manual`, keys only move focus, and
   Enter, Space, or a click selects.
 - The current source uses `border-foreground text-foreground` for
-  the active tab and muted text for the others. The published 0.11.0
+  the active tab and muted text for the others. The 0.11.0
   styles use the primary color. On light or saturated presets, use
   `[&>[aria-selected=true]]:text-foreground [&>[aria-selected=true]]:border-foreground`
   on the list for readable selection.

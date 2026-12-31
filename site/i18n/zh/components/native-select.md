@@ -35,7 +35,7 @@ rsx! {
 
 ## 立体外观
 
-使用开发版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。
+使用 0.12 版组件及配套样式表，在外层容器设置 `data-dxui-surface="raised"`。
 在 `UiDensity::Compact` 下，中号 NativeSelect 和 Input 均高 32 像素。选项菜单仍由系统绘制。
 WebKit 也可能沿用系统圆角。如需精确控制触发器的圆角，请使用 Select。
 
@@ -45,6 +45,6 @@ WebKit 也可能沿用系统圆角。如需精确控制触发器的圆角，请�
 
 对于少量选项、简单设置项以及移动端表单，建议优先选用 `NativeSelect` 而非自定义 `Select` 或 `Combobox`；当用户在选择前需要搜索或过滤选项时，则优先选用 `Combobox`。
 
-WebKit 可能会隐藏原生下拉框的阴影。开发版在键盘聚焦时立即显示 2 像素的轮廓，默认使用前景色，在强制颜色模式下还会留出间距。设置 `--dxui-focus: var(--ring)` 可沿用原来的颜色。校验失败时，轮廓保持错误色，请同时提供文字提示。
+WebKit 可能会隐藏原生下拉框的阴影。0.12 版在键盘聚焦时立即显示 2 像素的轮廓，默认使用前景色，在强制颜色模式下还会留出间距。设置 `--dxui-focus: var(--ring)` 可沿用原来的颜色。校验失败时，轮廓保持错误色，请同时提供文字提示。
 
 如需自定义颜色，请将 `focus-visible:ring-primary` 改为 `focus-visible:outline-primary` 并重新构建 Tailwind。

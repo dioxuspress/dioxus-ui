@@ -12,7 +12,7 @@ dxui add attachment
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["attachment"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["attachment"] }
 ```
 
 ## API Surface
@@ -46,9 +46,9 @@ When the extension or status matters, use `class: "whitespace-normal"` on
 `AttachmentTitle` and `class: "line-clamp-none"` on `AttachmentDescription`.
 Add `wrap-anywhere` to their container so long names can wrap in narrow cards.
 On 0.11.0, add `text-foreground` to descriptions and actions on tinted
-rows for contrast. The current development version includes it by default.
+rows for contrast. Version 0.12 includes it by default.
 
-In the development version, both buttons use `--dxui-focus` for the
+In 0.12, both buttons use `--dxui-focus` for the
 keyboard ring and fall back to `--foreground`. A 2 px outline remains
 visible in forced colors. Check custom colors against every row tint.
 Rows and buttons skip color transitions under reduced motion or inside

@@ -11,7 +11,7 @@ dxui add text-rotate
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["text-rotate"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["text-rotate"] }
 ```
 
 ## API Surface
@@ -34,7 +34,7 @@ rsx! {
 
 ## Accessibility Notes
 
-In the development version all phrases wrap within the available
+In 0.12 all phrases wrap within the available
 width and share the height of the tallest phrase. Allow the heading
 to grow when readers enlarge text.
 
@@ -44,7 +44,7 @@ selection. The example disables hover pause to keep Auto working
 on 0.11.0 after hovering over a pinned phrase. Manual selection
 also works with reduced motion.
 
-In the development version, set `interval_ms` to `0` to pause without
+In 0.12, set `interval_ms` to `0` to pause without
 losing the current position. Published 0.11.0 treats zero as 2500 ms
 and lacks the automatic motion and visibility checks below.
 

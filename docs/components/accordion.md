@@ -13,7 +13,7 @@ dxui add accordion
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["accordion"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["accordion"] }
 ```
 
 ## API Surface
@@ -69,7 +69,7 @@ rsx! {
 
 The Web renderer is covered by `npm run verify:runtime-interactions`.
 
-In the development build, long words wrap in both the trigger and
+In 0.12, long words wrap in both the trigger and
 the panel. The trigger aligns with the start of the line and keeps
 a visible keyboard outline in forced colors. Its color transition
 respects reduced motion and `data-dxui-motion="off"`. Navigation

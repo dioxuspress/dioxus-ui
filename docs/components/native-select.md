@@ -20,7 +20,7 @@ src/components/ui/native_select.rs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["native-select"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["native-select"] }
 ```
 
 ```rust
@@ -68,7 +68,7 @@ city names change. The form field `timezone` keeps the sample value
 
 ## Raised fields
 
-With the development components and stylesheet, put
+With the 0.12 components and stylesheet, put
 `data-dxui-surface="raised"` on a wrapper.
 A medium NativeSelect matches Input at 32 px under `UiDensity::Compact`.
 The native option picker still belongs to the platform. WebKit may also
@@ -84,7 +84,7 @@ Prefer Native Select over custom Select or Combobox for small option sets,
 simple settings, and mobile forms. Prefer Combobox when the user needs search or
 filtering before choosing.
 
-WebKit can hide shadows on native pickers. The development version
+WebKit can hide shadows on native pickers. Version 0.12
 uses a 2 px outline for keyboard focus, with a gap in forced colors.
 It appears immediately in the foreground color by default.
 Set `--dxui-focus: var(--ring)` to keep the previous color.

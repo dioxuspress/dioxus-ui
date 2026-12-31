@@ -12,7 +12,7 @@ dxui add hover-3d
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.11", default-features = false, features = ["hover-3d"] }
+dioxus-shadcn = { version = "0.12", default-features = false, features = ["hover-3d"] }
 ```
 
 ## API Surface
@@ -36,13 +36,13 @@ rsx! {
 The maximum angle on each axis is 5° for `Subtle`, 10° for `Default`
 and 15° for `Strong`. Set `shine: false` to hide the highlight.
 Leave space around the wrapper for the tilted corners. Keep
-`max-w-full wrap-anywhere` on 0.11.0. The development version
+`max-w-full wrap-anywhere` on 0.11.0. Version 0.12
 includes both classes by default.
 
 ## Accessibility Notes
 
 On 0.11.0 a mouse grid covers the child. Use static content and
-keep controls outside the wrapper. The development version lets
+keep controls outside the wrapper. Version 0.12 lets
 links and buttons receive pointer and keyboard input directly.
 Touch skips tilt. System reduced motion or an ancestor with
 `data-dxui-motion="off"` suppresses both tilt and shine in that version.
