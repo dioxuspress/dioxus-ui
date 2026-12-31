@@ -633,6 +633,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0205: Text field focus](docs/rfcs/0205-text-field-focus.md)
 - [RFC 0206: Text field visibility](docs/rfcs/0206-text-field-visibility.md)
 - [RFC 0207: Selection field focus](docs/rfcs/0207-selection-field-focus.md)
+- [RFC 0208: Command input focus](docs/rfcs/0208-command-input-focus.md)
 
 ## Verification Shortcuts
 

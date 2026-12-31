@@ -2172,6 +2172,9 @@ outline. Check the independent template and the published
 0.11.0 dialog, including composition, keyboard selection,
 clipboard denial, dismissal and focus return in both languages.
 
+[M353](../TODOs.md#m353-command-input-focus) follows
+[RFC 0208](rfcs/0208-command-input-focus.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
