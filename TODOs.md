@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M351).
-- Next: M351.1
+- Active plan: 1 of 1 task complete (M351).
+- Next: No active tasks remain in M351. See the
+  [M352 candidate](docs/roadmap.md#next-candidate-for-m352).
 - Previous plan: 1 of 1 task complete (M350).
 - Previous plan: 1 of 1 task complete (M349).
 - Previous plan: 1 of 1 task complete (M348).
@@ -143,8 +144,9 @@
 Follow [RFC 0206](docs/rfcs/0206-text-field-visibility.md) from
 `5b85073a` and the [completion criteria](#completion-criteria).
 
-- TODO M351.1 Keep text fields and their focus indicators visible in the site previews.
+- DONE M351.1 Keep text fields and their focus indicators visible in the site previews.
   - Verify both Tab directions, large text, oversized editors and rapid focus changes.
+  - DONE (`32730687`). All 1,600 Tab stops kept at least 4 px clear. Chrome and WebKit passed 400 additional scroll checks. All 806 workspace tests and 117 routes passed. See [browser results](docs/rfcs/0206-text-field-visibility.md#browser-results).
 
 ### M350 Text field focus
 
