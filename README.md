@@ -638,6 +638,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0210: Tag removal focus](docs/rfcs/0210-tag-removal-focus.md)
 - [RFC 0211: Input OTP focus](docs/rfcs/0211-input-otp-focus.md)
 - [RFC 0212: Input OTP selection](docs/rfcs/0212-input-otp-selection.md)
+- [RFC 0213: Input OTP caret](docs/rfcs/0213-input-otp-caret.md)
 
 ## Verification Shortcuts
 

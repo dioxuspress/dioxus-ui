@@ -2272,6 +2272,9 @@ Compare LTR and RTL, forced colors and a two-unit letter in text
 mode. Preserve the single tab stop and the unchanged SSR markup
 for a blurred input.
 
+[M358](../TODOs.md#m358-input-otp-caret) follows
+[RFC 0213](rfcs/0213-input-otp-caret.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
