@@ -327,3 +327,40 @@ passed axe and text contrast checks. The swatches, inline code and
 preset list made both languages 441 px wide on a 320 px screen with
 200% text before this task. Both now fit 320 px. The editor adds 9,619
 gzip bytes of Wasm, 1 of JS and 10 of CSS to the M365 Pages build.
+
+## M366.2 Reusing the preview in an app
+
+Show the preset command and a Rust component with mode-specific imports.
+When the user edits tokens, add a CSS block for the end of the Tailwind
+input. Scope the rule to the selected preset and the project wrapper.
+Use the same rule for the preview. Keep CSS out of the Rust component
+so a designer can update colors without editing the component.
+
+Install the three M365 examples in fresh Web apps in both modes. Run
+the copied preset commands, append each rule and use the corresponding
+wrapper. Compare a light and a dark preset on the same form and dialog.
+Keep a sibling with just the preset to detect any leaked overrides.
+
+The `verify:site` clipboard check failed on M366.1 with no CSS block.
+It now matches the displayed CSS byte for byte with the active rule
+and checks both imports. Reset removes the CSS block. For the Web trial,
+copy the Button body and both form demos with their configured props
+into one binary. Declare `components::ui` only once for source copies.
+Use `button`, `textarea`, `dialog`, `input` and `label` with default
+features off for the published 0.12.0 crate. Repeat with the local
+0.12.0 CLI and no styled crate. Run `dxui doctor`, compile the
+Tailwind v4 input and launch each `dx build --web` output under strict CSP.
+
+| Preset | Page and text | Button and text | Shadow |
+| --- | --- | --- | --- |
+| Nord | `#FAFAFB` and `#141E36` | `#1D4ED8` and `#FFFFFF` | Deep |
+| Dracula | `#171622` and `#F3F5FF` | `#A5F3FC` and `#042F2E` | Soft |
+
+Chrome 159 at 375 × 820 px matched the preview in all four cases.
+Compare computed colors or normalize hex first. The CSS build shortened
+`#FFFFFF` to `#fff`. The primary Button matched the preview action.
+The feedback error cleared on a valid submission. The open dialog used
+the selected surface shadow and 28 px corners. Its focused field matched
+the preview Input's 14 px corners and 2 px ring. Escape restored focus.
+The sibling's colors and depth tokens matched the unedited preset.
+Screenshots of each open dialog were byte-identical across installs.

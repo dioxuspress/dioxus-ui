@@ -24,11 +24,20 @@ impl Palette {
     Self { preset, colors: Default::default() }
   }
 
-  fn css(&self, shadow: &str) -> String {
+  fn css(&self, shadow: &str, raised: bool, radius: Option<u8>) -> String {
     let mut rules = Vec::new();
     for (token, value) in TOKENS.iter().zip(&self.colors) {
       if let Some(hex) = value {
         rules.push(format!("--{token}: {hex}"));
+      }
+    }
+    if let Some(px) = radius {
+      if raised {
+        rules.push(format!("--dxui-radius-control: {px}px"));
+        rules.push(format!("--dxui-radius-surface: {}px", px * 2));
+      } else {
+        // The medium corner subtracts 2 px from the palette radius.
+        rules.push(format!("--radius: {}px", px + 2));
       }
     }
     let shadows = match shadow {
@@ -41,7 +50,14 @@ impl Palette {
       rules.push(format!("--dxui-depth-action: {action}"));
       rules.push(format!("--dxui-depth-surface: {surface}"));
     }
-    rules.join("; ")
+    if rules.is_empty() {
+      return String::new();
+    }
+    format!(
+      "[data-dxui-project][data-theme=\"{}\"] {{\n  {};\n}}",
+      self.preset,
+      rules.join(";\n  ")
+    )
   }
 }
 
@@ -124,32 +140,10 @@ pub(super) fn ThemePreview(zh: bool, mut palette: Signal<Palette>) -> Element {
   let mut reduce = use_signal(|| false);
   let mut sheet = use_signal(|| false);
   let mut radius = use_signal(|| None::<u8>);
-  let corners = radius().map(|px| {
-    if raised() {
-      format!("--dxui-radius-control: {px}px; --dxui-radius-surface: {}px", px * 2)
-    } else {
-      // The standard medium corner subtracts 2 px from the palette radius.
-      format!("--radius: {}px", px + 2)
-    }
-  });
-
-  let edits = palette.read().css(shadow());
-  let style = [corners, (!edits.is_empty()).then_some(edits)]
-    .into_iter()
-    .flatten()
-    .collect::<Vec<_>>()
-    .join("; ");
   // Dioxus 0.7 merges style attributes, which would retain a cleared color
   // while a shadow is still set. Replacing the rule drops stale overrides.
-  let rule = format!("[data-site-theme-preview][data-theme] {{ {style} }}");
-  let wrapper = theme_wrapper(
-    preset,
-    density(),
-    raised(),
-    reduce(),
-    (!style.is_empty()).then_some(style.as_str()),
-    local,
-  );
+  let rule = palette.read().css(shadow(), raised(), radius());
+  let wrapper = theme_wrapper(preset, density(), raised(), reduce(), !rule.is_empty(), local);
   rsx! {
     div { class: "@container/appearance mt-6",
       style { "{rule}" }
@@ -263,6 +257,7 @@ pub(super) fn ThemePreview(zh: bool, mut palette: Signal<Palette>) -> Element {
         div {
           class: "min-w-0 rounded-2xl border border-border bg-background px-3 pt-4 pb-6 text-foreground @[30rem]/appearance:px-8 @[30rem]/appearance:pb-9",
           "data-site-theme-preview": "",
+          "data-dxui-project": (!rule.is_empty()).then_some(""),
           "data-theme": preset,
           "data-dxui-surface": raised().then_some("raised"),
           "data-dxui-motion": reduce().then_some("off"),
@@ -287,22 +282,22 @@ pub(super) fn ThemePreview(zh: bool, mut palette: Signal<Palette>) -> Element {
       }
       p { class: "mt-3 leading-7",
         if zh {
-          "在已初始化的项目中添加预设，重新构建 Tailwind CSS。将 Rust 代码保存到 "
+          "在已初始化的项目中添加预设。将 Rust 代码保存到 "
           code { class: super::INLINE_CODE, "src/theme.rs" }
           "，在入口声明 "
           code { class: super::INLINE_CODE, "mod theme;" }
           "，用 "
           code { class: super::INLINE_CODE, "theme::ProjectTheme" }
-          " 包裹需要应用主题的内容。"
+          " 包裹需要应用主题的内容，最后重新构建 Tailwind CSS。"
           if local { "源码模式需要已拷贝支持密度的组件，例如 Input。" }
         } else {
-          "Add the preset to an initialized project and rebuild Tailwind. Save the Rust code as "
+          "Add the preset to an initialized project. Save the Rust code as "
           code { class: super::INLINE_CODE, "src/theme.rs" }
           ", declare "
           code { class: super::INLINE_CODE, "mod theme;" }
           " and wrap your content in "
           code { class: super::INLINE_CODE, "theme::ProjectTheme" }
-          "."
+          ". Rebuild Tailwind after saving the files."
           if local { " Copy a component with density support, such as Input, first." }
         }
       }
@@ -317,8 +312,20 @@ pub(super) fn ThemePreview(zh: bool, mut palette: Signal<Palette>) -> Element {
         copy_label: if zh { "复制主题命令" } else { "Copy theme command" },
         "data-theme-command": "",
       }
+      if !rule.is_empty() {
+        p { key: "{rule}", class: "mt-4 text-sm leading-6",
+          if zh { "将下面的规则放到 " } else { "Place this rule at the end of " }
+          code { class: super::INLINE_CODE, "assets/dioxus-shadcn.css" }
+          if zh { " 末尾。再次调整时替换同名规则。" } else { ". Replace the previous rule when updating this preset." }
+        }
+        CodeBlock {
+          code: rule.clone(), lang: "css",
+          copy_label: if zh { "复制主题 CSS" } else { "Copy theme CSS" },
+          "data-theme-css": "",
+        }
+      }
       CodeBlock {
-        code: wrapper, lang: "rust".to_string(),
+        key: "{wrapper}", code: wrapper.clone(), lang: "rust".to_string(),
         copy_label: if zh { "复制主题组件" } else { "Copy theme component" },
         "data-theme-wrapper": "",
       }
@@ -331,7 +338,7 @@ fn theme_wrapper(
   density: UiDensity,
   raised: bool,
   reduce: bool,
-  overrides: Option<&str>,
+  custom: bool,
   local: bool,
 ) -> String {
   let imports = if local {
@@ -341,7 +348,7 @@ fn theme_wrapper(
   };
   let surface = if raised { "\n      \"data-dxui-surface\": \"raised\"," } else { "" };
   let motion = if reduce { "\n      \"data-dxui-motion\": \"off\"," } else { "" };
-  let style = overrides.map(|css| format!("\n      style: \"{css}\",")).unwrap_or_default();
+  let scope = if custom { "\n      \"data-dxui-project\": \"\"," } else { "" };
   format!(
     r#"use dioxus::prelude::*;
 {imports}
@@ -351,7 +358,7 @@ pub fn ProjectTheme(children: Element) -> Element {{
   rsx! {{
     div {{
       class: "bg-background text-foreground",
-      "data-theme": "{preset}",{surface}{motion}{style}
+      "data-theme": "{preset}",{scope}{surface}{motion}
       DensityProvider {{ density: UiDensity::{density:?}, {{children}} }}
     }}
   }}

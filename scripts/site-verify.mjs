@@ -2434,6 +2434,7 @@ async function checkSearch(browser) {
 
 async function checkThemeExport(page, article) {
   const code = article.locator("[data-theme-wrapper]");
+  const css = article.locator("[data-theme-css]");
   const command = article.locator("[data-theme-command]");
   const copy = async (snippet) => {
     const shown = await snippet.textContent();
@@ -2452,7 +2453,12 @@ async function checkThemeExport(page, article) {
     assert.match(rust, /"data-dxui-surface": "raised"/);
     assert.match(rust, /"data-dxui-motion": "off"/);
     assert.match(rust, /UiDensity::Compact/);
-    assert.match(rust, /--dxui-radius-control: 14px/);
+    assert.match(rust, /"data-dxui-project": ""/);
+    assert.doesNotMatch(rust, /style:|--dxui-radius/);
+    const rule = await copy(css);
+    assert.match(rule, /^\[data-dxui-project\]\[data-theme="acid"\] \{/);
+    assert.match(rule, /--dxui-radius-control: 14px;/);
+    assert.match(rule, /--dxui-radius-surface: 28px;/);
     assert.doesNotMatch(rust, /Egret|Notes/);
   }
 }
@@ -2505,11 +2511,15 @@ async function checkThemeEdits(page) {
   await field("primary").fill("#abc;display:none");
   await expect(field("primary")).toHaveAttribute("aria-invalid", "true");
   assert.equal(await primary(preview), "#000000");
-  await expect(article.locator("[data-theme-wrapper]")).not.toContainText("display:none");
+  const css = article.locator("[data-theme-css]");
+  await expect(css).toContainText("--primary: #000000;");
+  await expect(css).not.toContainText("display:none");
   await field("shadow").selectOption("soft");
   const soft = await shadow();
   await field("shadow").selectOption("deep");
   const deep = await shadow();
+  await expect(css).toContainText("--dxui-depth-surface:");
+  assert.equal(await css.textContent(), await article.locator("style").textContent());
   await field("shadow").selectOption("flat");
   assert.equal(new Set([initialShadow, soft, deep, await shadow()]).size, 4);
   await page.locator("[data-site-lang-toggle]").click();
@@ -2526,6 +2536,7 @@ async function checkThemeEdits(page) {
   await article.getByRole("button", { name: "重置外观" }).press("Enter");
   await expect(field("foreground")).toHaveAttribute("aria-invalid", "false");
   await expect(field("shadow")).toHaveValue("auto");
+  await expect(css).toHaveCount(0);
   await expect.poll(shadow).toBe(initialShadow);
   await expect(project).toHaveValue("Retain me");
   await expect(header).toHaveValue("dark");
@@ -2626,7 +2637,7 @@ async function checkThemePreview(page) {
     await raised.press("Space");
     const wrapper = article.locator("[data-theme-wrapper]");
     await expect(wrapper).not.toContainText("data-dxui-surface");
-    await expect(wrapper).toContainText("--radius: 16px");
+    await expect(article.locator("[data-theme-css]")).toContainText("--radius: 16px;");
     await expect(name).toHaveCSS("height", "40px");
     await expect(name).toHaveCSS("border-radius", "14px");
     await expect(preview.locator("textarea")).toHaveValue("Notes");
