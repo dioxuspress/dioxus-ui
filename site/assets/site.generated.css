@@ -1476,6 +1476,9 @@
   .basis-44 {
     flex-basis: calc(var(--spacing) * 44);
   }
+  .basis-48 {
+    flex-basis: calc(var(--spacing) * 48);
+  }
   .basis-52 {
     flex-basis: calc(var(--spacing) * 52);
   }

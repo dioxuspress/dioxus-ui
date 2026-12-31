@@ -2,11 +2,24 @@ use dioxus::prelude::*;
 use dioxus_shadcn::{Button, ButtonSize, ButtonVariant, Label, Textarea};
 
 #[component]
-pub fn TextareaFormDemo(#[props(default)] zh: bool) -> Element {
-  let mut note = use_signal(String::new);
-  let mut attempted = use_signal(|| false);
-  let mut submitted = use_signal(|| None::<String>);
+pub fn TextareaFormDemo(
+  #[props(default)] zh: bool,
+  #[props(default)] note: String,
+  #[props(default)] attempted: bool,
+  submitted: Option<String>,
+) -> Element {
+  let note = use_signal(|| note);
+  let attempted = use_signal(|| attempted);
+  let submitted = use_signal(|| submitted);
+  feedback_form(zh, note, attempted, submitted)
+}
 
+pub(crate) fn feedback_form(
+  zh: bool,
+  mut note: Signal<String>,
+  mut attempted: Signal<bool>,
+  mut submitted: Signal<Option<String>>,
+) -> Element {
   let is_short = move || note.read().trim().chars().count() < 12;
   let too_short = attempted() && is_short();
   let prompts = if zh {
@@ -83,7 +96,7 @@ pub fn TextareaFormDemo(#[props(default)] zh: bool) -> Element {
         Button {
           variant: ButtonVariant::Ghost,
           size: ButtonSize::Sm,
-          disabled: note.read().is_empty(),
+          disabled: note.read().is_empty() && !attempted() && submitted.read().is_none(),
           onclick: move |_| {
             note.set(String::new());
             attempted.set(false);

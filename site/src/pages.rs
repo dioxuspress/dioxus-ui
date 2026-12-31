@@ -7,7 +7,7 @@ use dioxus_shadcn::{
 use crate::Route;
 use crate::blocks::BLOCKS;
 use crate::catalog::{CATEGORIES, Category, Component};
-use crate::examples::EXAMPLES;
+use crate::examples::{EXAMPLES, FormDraft};
 use crate::highlight::highlight_html;
 use crate::i18n::{self, SiteLang, use_site_lang};
 
@@ -938,25 +938,7 @@ fn ExampleCard(index: usize) -> Element {
   let local = mode() == InstallMode::Source;
   let commands = format!("dxui init\ndxui add {}", example.features.join(" "));
   let demo_zh = zh && example.bilingual;
-  let props = if demo_zh { " zh: true " } else { "" };
-  let demo = format!("{} {{{props}}}", example.demo);
-  let content = match density() {
-    UiDensity::Comfortable => demo,
-    value => {
-      let (provider, kind) = if local {
-        (
-          "crate::components::ui::density::DensityProvider",
-          "crate::components::ui::utils::UiDensity",
-        )
-      } else {
-        ("dioxus_shadcn::DensityProvider", "dioxus_shadcn::UiDensity")
-      };
-      format!("{provider} {{ density: {kind}::{value:?},\n      {demo}\n    }}")
-    }
-  };
-  let entry = format!(
-    "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {content}\n  }});\n}}"
-  );
+  let draft = use_hook(|| FormDraft::new(example.module));
   let manifest = example.manifest((!local).then_some(version_requirement()));
   let source = if local { example.local_source() } else { example.source.to_string() };
 
@@ -1016,7 +998,19 @@ fn ExampleCard(index: usize) -> Element {
               #[cfg(target_arch = "wasm32")]
               crate::reveal_preview_field();
             },
-            DensityProvider { density: density(), ExampleRender { index, zh: demo_zh } }
+            DensityProvider { density: density(), ExampleRender { index, zh: demo_zh, draft } }
+          }
+          if let Some(form) = draft {
+            div { class: "mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3",
+              p { class: "min-w-0 flex-1 basis-48 text-sm text-muted-foreground wrap-anywhere",
+                if zh { "下方「示例依赖」中的 Web 入口会包含当前表单内容。" }
+                else { "The Web entry point under Dependencies includes your current form values." }
+              }
+              Button { variant: ButtonVariant::Ghost, size: ButtonSize::Sm, class: "min-h-10",
+                onclick: move |_| form.reset(),
+                if zh { "重置" } else { "Reset" }
+              }
+            }
           }
         }
         TabsContent { value: "code",
@@ -1099,12 +1093,9 @@ fn ExampleCard(index: usize) -> Element {
               if zh { "运行步骤" } else { "Setup guide" }
             }
           }
-          CopyButton {
-            text: entry.clone(),
+          WebEntry {
+            demo: example.demo, zh: demo_zh, local, density: density(), draft,
             label: if zh { format!("复制{shown_title}的 Web 入口") } else { format!("Copy Web entry for {shown_title}") },
-          }
-          pre { class: "rounded-b-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
-            code { class: "language-rust", dangerous_inner_html: highlight_html(&entry, "rust") }
           }
         }
       }
@@ -1114,10 +1105,57 @@ fn ExampleCard(index: usize) -> Element {
 
 /// Renders an example in its own scope, so its hooks belong to it.
 #[component]
-fn ExampleRender(index: usize, zh: bool) -> Element {
+fn ExampleRender(index: usize, zh: bool, draft: Option<FormDraft>) -> Element {
+  if let Some(form) = draft {
+    return form.render(zh);
+  }
   match EXAMPLES.get(index) {
     Some(example) => (example.render)(zh),
     None => rsx! {},
+  }
+}
+
+/// Editing a field should only re-highlight the entry, not the entire demo.
+#[component]
+fn WebEntry(
+  demo: &'static str,
+  zh: bool,
+  local: bool,
+  density: UiDensity,
+  draft: Option<FormDraft>,
+  label: String,
+) -> Element {
+  let mut props = Vec::new();
+  if zh {
+    props.push("zh: true".to_string());
+  }
+  if let Some(form) = draft {
+    form.props(&mut props);
+  }
+  let props = if props.is_empty() { String::new() } else { format!(" {} ", props.join(", ")) };
+  let demo = format!("{demo} {{{props}}}");
+  let content = match density {
+    UiDensity::Comfortable => demo,
+    value => {
+      let (provider, kind) = if local {
+        (
+          "crate::components::ui::density::DensityProvider",
+          "crate::components::ui::utils::UiDensity",
+        )
+      } else {
+        ("dioxus_shadcn::DensityProvider", "dioxus_shadcn::UiDensity")
+      };
+      format!("{provider} {{ density: {kind}::{value:?},\n      {demo}\n    }}")
+    }
+  };
+  let entry = format!(
+    "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {content}\n  }});\n}}"
+  );
+  rsx! {
+    CopyButton { key: "{entry}", text: entry.clone(), label }
+    pre { class: "rounded-b-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+      code { class: "language-rust", dangerous_inner_html: highlight_html(&entry, "rust") }
+    }
   }
 }
 

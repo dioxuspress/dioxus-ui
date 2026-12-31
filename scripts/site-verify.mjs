@@ -276,7 +276,9 @@ async function expectExamples(page, route) {
     const source = section.locator("[data-site-example-source]");
     await expect(source).toBeVisible();
     const args = bilingual ? "#[props(default)] zh: bool" : "";
-    if (!(await source.textContent())?.includes(`fn ${demo}(${args})`)) {
+    const signature = (await source.textContent())?.split(`fn ${demo}(`)[1]?.split(") -> Element")[0]?.trim();
+    const configurable = module === "textarea_form" || module === "dialog_form";
+    if (configurable ? !signature?.startsWith(args + ",") : signature !== args) {
       throw new Error(`${route.path}: the ${title} example has no source`);
     }
     await expectReadable(page, `${route.path} ${title} source`);
@@ -4454,6 +4456,74 @@ async function checkButtonHover(page) {
   await page.mouse.move(0, 0);
 }
 
+async function checkFormDrafts(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const lang = page.locator("[data-site-lang-toggle]");
+  const mode = (name) => page.locator(`[data-example-mode="${name}"]`);
+  const entry = (card) => card.locator("[data-example-entry] code");
+  const reset = (card) => card.getByRole("button", { name: "重置", exact: true });
+  const draft = '白 "A" {user} \\ <b>';
+  const article = await visit(page, "/components/dialog?lang=en");
+  const rename = article.locator('[data-example-module="dialog_form"]');
+  const trigger = rename.locator('button[aria-haspopup="dialog"]');
+  const field = rename.getByRole("textbox");
+  const terms = article.locator('[data-example-module="dialog_scrollable"]');
+  await terms.getByRole("button", { name: "Review release terms" }).press("Enter");
+  await terms.getByRole("button", { name: "Accept & publish" }).press("Enter");
+  await trigger.press("Enter");
+  await expect(field).toBeFocused();
+  await field.fill(draft);
+  await field.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(rename.getByText("Project: dioxus-shadcn", { exact: true })).toBeVisible();
+  await lang.click();
+  await mode("source").click();
+  await expect(entry(rename)).toContainText(JSON.stringify(draft));
+  await trigger.press("Enter");
+  await expect(field).toHaveValue(draft);
+  await rename.getByRole("button", { name: "保存" }).press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(rename.getByText("项目：" + draft, { exact: true })).toBeVisible();
+  await reset(rename).click();
+  await expect(entry(rename)).toContainText("DialogFormDemo { zh: true }");
+  await expect(terms.getByRole("status")).toHaveText("已接受条款。");
+  await trigger.press("Enter");
+  await expect(field).toHaveValue("dioxus-shadcn");
+  await field.press("Escape");
+  await expect(trigger).toBeFocused();
+
+  const text = await visit(page, "/components/textarea?lang=en");
+  const form = text.locator('[data-example-module="textarea_form"]');
+  const note = form.getByRole("textbox");
+  const message = text.getByLabel("Message", { exact: true });
+  await message.fill("independent");
+  await note.fill("𠮷\n{x}");
+  await form.getByRole("button", { name: "Submit feedback" }).click();
+  await form.getByRole("tab", { name: "Code" }).click();
+  await mode("source").click();
+  await lang.click();
+  await mode("crate").click();
+  await expect(entry(form)).toContainText(JSON.stringify("𠮷\n{x}"));
+  await expect(entry(form)).toContainText("attempted: true");
+  await form.getByRole("tab", { name: "预览" }).click();
+  await expect(note).toHaveValue("𠮷\n{x}");
+  await expect(note).toHaveAttribute("aria-invalid", "true");
+  await reset(form).click();
+  await expect(note).toHaveValue("");
+  await expect(note).toHaveAttribute("aria-invalid", "false");
+  await expect(text.getByLabel("留言", { exact: true })).toHaveValue("independent");
+  await form.getByRole("button", { name: "提交反馈" }).click();
+  await form.getByRole("button", { name: "清空" }).click();
+  await expect(note).toHaveAttribute("aria-invalid", "false");
+  await note.fill(draft);
+  await form.getByRole("button", { name: "提交反馈" }).click();
+  await expect(entry(form)).toContainText(JSON.stringify(draft));
+  await form.getByRole("button", { name: "清空" }).click();
+  await expect(form.locator("[data-site-example-preview]").getByRole("status")).toHaveCount(0);
+  await expect(entry(form)).toContainText("TextareaFormDemo { zh: true }");
+  await page.setViewportSize(viewport);
+}
+
 async function checkButtonPlayground(page) {
   await page.setViewportSize({ width: 320, height: 740 });
   const article = await visit(page, "/components/button?lang=en");
@@ -6771,7 +6841,7 @@ async function checkExampleLayout(page) {
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await block.locator("code").textContent());
     }
     await expect(entry).toContainText("UiDensity::Touch");
-    await expect(entry).toContainText("DialogFormDemo { zh: true }");
+    await expect(entry).toContainText('DialogFormDemo { zh: true, name: "Example".to_string() }');
   }
   await card.getByRole("button", { name: "紧凑", exact: true }).click();
   await expect(entry).toContainText("UiDensity::Compact");
@@ -7580,6 +7650,7 @@ async function run() {
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
       await checkButtonPlayground(navigation);
+      await checkFormDrafts(navigation);
       await checkButtonLanguage(navigation);
       await checkButtonHover(navigation);
       await checkButtonProject(navigation);

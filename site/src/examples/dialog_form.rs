@@ -4,10 +4,21 @@ use dioxus_shadcn::{
   DialogOverlay, DialogTitle, DialogTrigger, Input, Label, button_class, use_density,
 };
 
+pub(crate) const PROJECT: &str = "dioxus-shadcn";
+
 #[component]
-pub fn DialogFormDemo(#[props(default)] zh: bool) -> Element {
+pub fn DialogFormDemo(
+  #[props(default)] zh: bool,
+  #[props(default = PROJECT.to_string())] name: String,
+  draft: Option<String>,
+) -> Element {
+  let draft = use_signal(|| draft.unwrap_or_else(|| name.clone()));
+  let name = use_signal(|| name);
+  rename_dialog(zh, name, draft)
+}
+
+pub(crate) fn rename_dialog(zh: bool, mut name: Signal<String>, mut draft: Signal<String>) -> Element {
   let mut open = use_signal(|| false);
-  let mut name = use_signal(|| "dioxus-shadcn".to_string());
 
   rsx! {
     Dialog { open: open(), on_open_change: move |next| open.set(next),
@@ -26,10 +37,16 @@ pub fn DialogFormDemo(#[props(default)] zh: bool) -> Element {
         }
         div { class: "grid gap-2",
           Label { r#for: "dialog-form-name", if zh { "项目名称" } else { "Name" } }
-          Input { id: "dialog-form-name", value: name(), on_value_change: move |value| name.set(value) }
+          Input { id: "dialog-form-name", value: draft(), on_value_change: move |value| draft.set(value) }
         }
         div { class: "flex justify-end",
-          Button { onclick: move |_| open.set(false), if zh { "保存" } else { "Save" } }
+          Button {
+            onclick: move |_| {
+              name.set(draft());
+              open.set(false);
+            },
+            if zh { "保存" } else { "Save" }
+          }
         }
         DialogClose {
           span { class: "sr-only", if zh { "关闭" } else { "Close" } }

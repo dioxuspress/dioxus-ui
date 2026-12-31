@@ -242,3 +242,32 @@ apps rendered the exact preview text, classes, disabled state and
 `aria-busy` through SSR. One enabled only the crate's `button` feature.
 The other declared `components::ui` after `dxui init` and `dxui add button`
 with the 0.12.0 CLI. M365.3 covers running the resulting apps in browsers.
+
+## M365.2 Taking a form draft into an app
+
+Keep the two existing examples and their imports. Put the starting
+values in the Web entry point alongside language and density. A clean
+example still uses the short call. Treat text as Rust string expressions
+to preserve quotes, braces, newlines and Unicode.
+
+- Feedback carries the note, validation attempt and last receipt. Clear
+  should work after an empty submission and after success.
+- Rename keeps the saved name and the next edit separate. Escape and
+  Close return focus and keep the draft for reopening. Only Save changes
+  the name outside the dialog. Start the copied app with the dialog closed.
+- Each preview owns its state. Switch tabs, language and installation
+  method without clearing it. Reset restores that example's initial
+  values and leaves the selected density and neighboring previews alone.
+
+At 0.12.0 typing in Rename immediately changed the saved label, even
+on Escape. The new `checkFormDrafts` case in `npm run verify:site`
+failed there before the change. It passed in Chrome and WebKit at
+320 px after separating the two values. The reset checks preserve a
+neighboring message and an accepted terms dialog. The existing density
+test now checks the saved name in both copies of the entry.
+
+Run `npm run verify:example-installs -- textarea_form dialog_form` and
+repeat with `--copy` to compile each demo in isolation. Also check the
+actual Web entries against the published 0.12.0 crate with
+`cargo check --target wasm32-unknown-unknown`. Samples included an
+invalid note, a feedback receipt and a saved name with a pending edit.
