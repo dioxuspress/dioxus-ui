@@ -17,6 +17,9 @@ const browser = await launchBrowser("scripts/scoped-css-verify.mjs");
 const root = mkdtempSync(join(tmpdir(), "dxui-styles-"));
 const input = join(root, "assets/dioxus-shadcn.css");
 const run = (command, ...args) => execFileSync(command, args, { cwd: root, env, encoding: "utf8" });
+const resolveApp = () => execFileSync("cargo", ["metadata", "--format-version=1"], {
+  cwd: root, env, stdio: ["ignore", "ignore", "inherit"],
+});
 const size = (css) => gzipSync(transform({ filename: "app.css", code: Buffer.from(css), minify: true }).code, { level: 9 }).length;
 
 async function styles(css, html) {
@@ -223,7 +226,10 @@ fn main() {
   print!("{}", dioxus_ssr::render(&dom));
 }
 `);
-  if (mixed) run(cli, "add", "login");
+  if (mixed) {
+    resolveApp();
+    run(cli, "add", "login");
+  }
   const html = run("cargo", "run", "--quiet");
   run(cli, "init", "--crate");
   const broad = await compilePreviewCss(input, root);
@@ -834,6 +840,22 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  // A newly enabled Dialog builds with stale CSS until the scoped
+  // directives include dialog.rs. Test a write without calling init.
+  const app = join(root, "Cargo.toml");
+  const original = readFileSync(input, "utf8");
+  const buttonOnly = readFileSync(app, "utf8");
+  const hasDialog = async () => (await compilePreviewCss(input, root)).includes(".overscroll-contain {");
+  writeFileSync(app, buttonOnly.replace('["button"]', '["button", "dialog"]'));
+  resolveApp();
+  assert.equal(await hasDialog(), false);
+  run(cli, "theme", "add", "nord");
+  assert.equal(await hasDialog(), true, "theme add left the Dialog scan stale");
+  writeFileSync(app, buttonOnly);
+  resolveApp();
+  run(cli, "theme", "add", "nord");
+  assert.equal(await hasDialog(), false, "removed Dialog still scanned");
+  writeFileSync(input, original);
   await compare("date-pickers", ["date-picker", "date-time-picker"], `
     DensityProvider { density: UiDensity::Touch,
       DatePicker { default_open: true,
@@ -1053,6 +1075,7 @@ try {
     .replace("version.workspace = true", 'version = "0.11.1"'));
   const manifestPath = join(root, "Cargo.toml");
   writeFileSync(manifestPath, readFileSync(manifestPath, "utf8").replace("crates/dioxus-shadcn", "crates/ui-next"));
+  resolveApp();
   const report = run(cli, "init", "--crate", "--scoped");
   const upgraded = readFileSync(input, "utf8");
   assert.ok(report.includes("0.11.1") && upgraded.includes("/ui-next/src/button.rs") && !upgraded.includes("/dioxus-shadcn/src"));

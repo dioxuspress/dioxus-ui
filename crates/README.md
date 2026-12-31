@@ -121,12 +121,14 @@ link under `--root`, such as a linked `src/components`, and names it.
 
 ### Scoped scanning
 
-The 0.12 CLI supports both the 0.11 and 0.12 module layouts.
+The published 0.12.0 CLI supports the 0.11 and 0.12 module layouts.
+The development CLI also accepts the same validated layout on 0.13.
 It can scan just the resolved component files,
 including shared helpers and transitive features such as Calendar for
 DatePicker. For the default build, after saving the app dependency run
 
 ```bash
+cargo fetch
 dxui init --crate --scoped
 ```
 
@@ -134,6 +136,12 @@ Check the printed feature list. Cargo can unify extra features from the
 workspace. Use `--root path/to/member` to select an app. Refresh after a
 feature change, checkout move or upgrade and before compiling CSS in CI.
 Plain `dxui init` refreshes an existing managed scan in its current mode.
+The development CLI resolves scoped scans offline with a locked graph.
+If Cargo needs to update the lockfile, run `cargo fetch` first. Use
+`cargo fetch --offline` when all dependencies are already cached.
+After opting into scoped scanning, `dxui add` and `dxui theme add`
+also refresh that region in the development CLI. If you only edited
+Cargo.toml, run the commands above before compiling CSS.
 Use `dxui init --crate` to return to a broad scan for other versions,
 target-specific dependencies or non-default feature selections.
 

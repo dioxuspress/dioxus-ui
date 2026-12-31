@@ -89,8 +89,10 @@ Run `cargo test -p dioxus-shadcn-cli --test setup` and
 `npm run verify:scoped-css` with Chromium after changing feature gates,
 module layout or CLI sources. The browser test compiles real SSR apps
 with an in-tree path dependency, switches between broad and scoped
-scans and compares computed styles. It also removes the density input to
-check for an accidentally broad scan and simulates a local patch upgrade.
+scans and compares computed styles. It also adds and removes Dialog in
+a Button app, verifies that a theme write repairs the stale CSS, removes
+the density input to check for an accidentally broad scan and simulates
+a local patch upgrade.
 
 The setup tests snapshot the complete app directory around `dxui doctor`.
 They check copy, crate and mixed installations, stale CSS, a missing lock,

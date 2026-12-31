@@ -475,3 +475,43 @@ This run shared a Cargo target, so compare sizes only.
 | Selected Button + Dialog | 242759 | 241479 | 1280 |
 | All, Button + Dialog | 242802 | 241492 | 1310 |
 | Copied Button + Dialog | 242191 | 240812 | 1379 |
+
+## M367.3 Refresh scoped scans on explicit writes
+
+In a 0.12.0 Button app, enabling Dialog left the stylesheet without
+`dialog.rs` after both `dxui theme add nord` and `dxui add button`.
+`doctor` correctly reported the stale scan. An unfinished helper gate
+at the end of the library went undetected. Trying an unsupported
+version with no lockfile created a Cargo.lock before the error.
+
+Use locked, offline Cargo resolution for scoped scans. An app without
+a current lock and cache must run `cargo fetch` or build first. Keep
+plain setup, broad mode and explicit copy setup available independently.
+Use the same selection as scoped init when adding copies or themes to
+an existing scoped app. Validate before writing, replace only the
+managed region and leave doctor read-only. Reject ambiguous gates
+and unknown versions. Try the existing layout under 0.13 in a temporary
+app without changing package versions.
+
+Compare each automatic result with manual repair, including removal
+of Dialog. Check actual Tailwind output, custom rules, moved paths,
+edited modules and full tree snapshots on errors. Keep the automatic
+refresh only if it fixes the stale build and leaves user CSS intact.
+
+Keep the refresh. In `npm run verify:scoped-css`, enabling Dialog and
+adding Nord on the previous CLI left the built stylesheet without
+`.overscroll-contain`. The updated CLI included it. After removing
+Dialog, adding the already installed preset removed that selector.
+All 27 SSR comparisons still passed. The setup tests compare the result
+of adding a Label or a theme with two successive manual repairs.
+Removing Dialog restored the exact Button stylesheet, including the
+extra source, CRLF and custom rule. Doctor detected drift without
+changing any file.
+
+Separate offline apps used the published 0.11.0 and 0.12.0 crates and
+a temporary path dependency with the current sources labeled 0.13.0.
+Each passed both feature changes with a locally edited Label. Moving
+the app and its sibling library together invalidated an absolute path.
+Adding Label again restored the path and kept the edit. With the
+unsupported 0.14 fixture, incomplete or stacked gates, bare lists of
+conditions and missing lockfile, the snapshot checks found no writes.

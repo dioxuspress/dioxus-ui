@@ -27,7 +27,7 @@ pub(super) fn features<'a>(
   Ok(features)
 }
 
-// Only accept the flat module layout in 0.11 and 0.12. A new gate syntax must fail
+// Only accept the flat module layout in 0.11–0.13. A new gate syntax must fail
 // closed, since guessing here silently removes styles in consumers.
 fn modules(
   lib: &str,
@@ -39,6 +39,9 @@ fn modules(
   let mut gate = String::new();
   for line in lib.lines().map(str::trim) {
     if line.starts_with("#[cfg(") {
+      if !gate.is_empty() {
+        return Err("stacked or incomplete module gate".into());
+      }
       gate = line.to_string();
       continue;
     }
@@ -72,7 +75,11 @@ fn modules(
       }
       public.insert(feature);
     }
-    let any = condition.strip_prefix("any(").and_then(|s| s.strip_suffix(')')).unwrap_or(condition);
+    let any = match condition.strip_prefix("any(").and_then(|s| s.strip_suffix(')')) {
+      Some(clauses) => clauses,
+      None if condition.contains(',') => return Err("unsupported module gate".into()),
+      None => condition,
+    };
     for clause in any.split(',') {
       let feature = clause
         .trim()
@@ -84,6 +91,9 @@ fn modules(
         files.insert(format!("{name}.rs"));
       }
     }
+  }
+  if !gate.is_empty() {
+    return Err("incomplete module gate".into());
   }
   let expected = declared
     .as_object()
@@ -106,10 +116,9 @@ pub(super) fn scoped(
   features: &[&str],
   source: &str,
 ) -> Result<String, Box<dyn Error>> {
-  if !package["version"]
-    .as_str()
-    .is_some_and(|version| version.starts_with("0.11.") || version.starts_with("0.12."))
-  {
+  if !package["version"].as_str().is_some_and(|version| {
+    ["0.11.", "0.12.", "0.13."].iter().any(|prefix| version.starts_with(prefix))
+  }) {
     return Err(format!("unsupported dioxus-shadcn version {}", package["version"]).into());
   }
   if source.contains(['*', '?', '[', ']', '{', '}']) {

@@ -401,9 +401,9 @@ pub fn GettingStarted() -> Element {
       }
       p { class: P,
         if zh {
-          "可用 dxui init --crate --scoped 只扫描默认构建解析到的组件和辅助模块。按提示移除旧的整库扫描行，修改特性或升级后重新运行。非默认构建请用 dxui init --crate 恢复整库扫描。"
+          "先用 cargo fetch 准备依赖，再运行 dxui init --crate --scoped，只扫描默认构建需要的组件和辅助模块。按提示移除旧的整库扫描行，修改特性或升级后重复这两步。非默认构建请用 dxui init --crate 恢复整库扫描。"
         } else {
-          "For smaller CSS, run dxui init --crate --scoped for the default build. Remove the old library scan line if prompted. Rerun after feature or version changes. Use dxui init --crate for non-default builds."
+          "For smaller CSS in the default build, run cargo fetch and then dxui init --crate --scoped. Remove the old library scan line if prompted. Repeat both steps after feature or version changes. Use dxui init --crate for non-default builds."
         }
       }
       p { class: P,

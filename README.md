@@ -92,7 +92,7 @@ local modules offline, even before Cargo can resolve the project.
 Tailwind scan without creating empty modules. Both keep existing copies.
 Use `dxui init` for automatic detection on either version.
 
-For smaller Tailwind builds, use
+For smaller Tailwind builds, run `cargo fetch` and then
 `dxui init --crate --scoped`. It follows Cargo's resolved default features.
 See [scoped scanning](crates/README.md#scoped-scanning) for refresh and
 migration steps.
