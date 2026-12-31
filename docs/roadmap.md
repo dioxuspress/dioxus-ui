@@ -2083,6 +2083,17 @@ before changing the two example rings.
 [M348](../TODOs.md#m348-example-installation-focus) follows
 [RFC 0203](rfcs/0203-example-installation-focus.md).
 
+### Next candidate for M349
+
+At 375 × 660 with Pastel, focus Filter commands in Command and
+Choose files in the File Input dropzone. The outer indicators
+on the palette and label measure 1.37:1 against their surroundings
+in English and Chinese. Both use `focus-within`. The file input
+itself is transparent. Check the visible parent during keyboard
+navigation, selection, disable and re-enable. Preserve command
+highlighting, file validation and the forced colors indicators.
+Run copied examples with both installation paths and 0.11.0.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -1032,7 +1032,7 @@ fn ExampleCard(index: usize) -> Element {
         class: "group mt-1 rounded-lg text-sm open:ring-1 open:ring-border",
         "data-example-cargo": "",
         summary {
-          class: "grid min-h-11 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1 gap-y-0.5 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring @[16em]/example:flex @[16em]/example:gap-3 @[16em]/example:px-2",
+          class: "grid min-h-11 cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1 gap-y-0.5 rounded-md px-1 py-2 hover:bg-muted focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] @[16em]/example:flex @[16em]/example:gap-3 @[16em]/example:px-2",
           svg {
             view_box: "0 0 16 16",
             fill: "none",

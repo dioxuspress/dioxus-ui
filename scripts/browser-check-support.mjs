@@ -16,13 +16,29 @@ export async function checkExampleOutline(control, offset = "0px") {
   await expect(control).toHaveCSS("outline-style", "solid");
   await expect(control).toHaveCSS("outline-width", "2px");
   await expect(control).toHaveCSS("outline-offset", offset);
-  const color = await control.evaluate((el) => {
+  await checkExampleFocusColors(control, "outlineColor");
+}
+
+export async function checkExampleRing(control) {
+  await expect(control).toBeFocused();
+  await checkExampleFocusColors(control, "boxShadow");
+}
+
+// The default theme can give --ring and --foreground similar colors.
+async function checkExampleFocusColors(control, property) {
+  const [fallback, custom] = await control.evaluate((el, key) => {
+    const original = el.style.cssText;
+    el.style.setProperty("--foreground", "teal");
+    el.style.setProperty("--dxui-focus", "initial");
+    const fallback = getComputedStyle(el)[key];
     el.style.setProperty("--dxui-focus", "navy");
-    const result = getComputedStyle(el).outlineColor;
-    el.style.removeProperty("--dxui-focus");
-    return result;
-  });
-  expect(color).toBe("rgb(0, 0, 128)");
+    const custom = getComputedStyle(el)[key];
+    el.style.cssText = original;
+    return [fallback, custom];
+  }, property);
+  const spread = property === "boxShadow" ? " 0px 0px 0px 2px" : "";
+  expect(fallback).toContain("rgb(0, 128, 128)" + spread);
+  expect(custom).toContain("rgb(0, 0, 128)" + spread);
 }
 
 // Both forms put an input before the action. Move to the action before

@@ -14,7 +14,7 @@ pub fn TableStripedDemo(#[props(default)] zh: bool) -> Element {
 
   rsx! {
     div {
-      class: "grid w-full min-w-0 grid-cols-[minmax(max-content,1fr)] overflow-x-auto rounded-md border border-border focus-visible:ring-2 focus-visible:ring-ring",
+      class: "m-1 grid min-w-0 grid-cols-[minmax(max-content,1fr)] overflow-x-auto rounded-md border border-border focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]",
       role: "region",
       "aria-label": title,
       tabindex: "0",

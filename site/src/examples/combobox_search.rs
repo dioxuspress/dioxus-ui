@@ -33,7 +33,7 @@ pub fn ComboboxSearchDemo(#[props(default)] zh: bool) -> Element {
           query.set(label.to_string());
         }
       },
-      div { class: "grid w-full max-w-xs grid-cols-1 gap-2",
+      div { class: "grid w-full max-w-xs grid-cols-1 gap-2 p-1",
         Label { r#for: "combobox-search-input", if zh { "框架" } else { "Framework" } }
         div { class: "relative", onclick: move |_| open.set(true),
           svg { class: "pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground",
@@ -43,7 +43,7 @@ pub fn ComboboxSearchDemo(#[props(default)] zh: bool) -> Element {
             path { d: "m15 15 6 6" }
           }
           ComboboxInput {
-            class: "border border-input bg-background ps-8 pe-2 focus-visible:ring-ring",
+            class: "border border-input bg-background ps-8 pe-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]",
             value: query(),
             placeholder: if zh { "搜索…" } else { "Search…" },
             oninput: move |event: FormEvent| query.set(event.value()),

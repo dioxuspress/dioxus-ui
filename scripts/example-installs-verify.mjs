@@ -39,7 +39,7 @@ const examples = all.filter(({ module, slug }) =>
 const version = versionRequirement();
 
 async function copiedExamples() {
-  const { launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } = await import("./browser-check-support.mjs");
+  const { checkExampleOutline, launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } = await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
   const server = serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45251 });
   const browser = await launchBrowser("scripts/example-installs-verify.mjs");
@@ -88,8 +88,9 @@ async function copiedExamples() {
           if (touch) {
             await card.locator("[data-site-density-controls] button").last().click();
           }
-          await expect(setup.locator("summary")).toBeVisible();
-          await setup.locator("summary").click();
+          const summary = setup.locator("summary");
+          await summary.press("Space");
+          await checkExampleOutline(summary);
           const cargo = setup.locator("[data-example-manifest]");
           const manifest = await copy(cargo.locator("[data-site-copy]"), cargo.locator("pre code"));
           if (sourceCopy) {
@@ -195,7 +196,7 @@ async function checkTransitions(page, controls, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkExampleOutline, checkForcedFieldFocus,
+  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkExampleOutline, checkExampleRing, checkForcedFieldFocus,
     checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkMenuIndicators, checkNumberInputFocus, checkRatingStars, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
@@ -949,10 +950,27 @@ async function runApp(cwd, module, features, recipe) {
       await page.keyboard.press("Enter");
       await expect(view).toBeFocused();
       await expect(page.getByRole("status")).toContainText("面板在右侧");
+    } else if (module === "table_striped") {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      const region = page.getByRole("region", { name: "区域性能指标" });
+      await expect(region).toHaveCSS("overflow-x", "auto");
+      await region.press("ArrowRight");
+      await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+      await checkExampleOutline(region);
+      assert.ok(await region.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return box.left >= 2 && box.top >= 2 && box.right <= innerWidth - 2;
+      }));
     } else if (module === "combobox_search") {
+      await page.setViewportSize({ width: 320, height: 568 });
       const field = page.getByRole("combobox", { name: "框架" });
       await checkForcedListbox(field, null, "dioxus");
       await expect(field).toHaveCSS("min-height", "44px");
+      assert.ok(await field.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return box.left >= 4 && box.right <= innerWidth - 4;
+      }));
       await field.fill("missing");
       await expect(page.getByText("没有匹配项")).toBeVisible();
       await expect(page.getByRole("status")).toHaveText("没有匹配的框架");
@@ -962,7 +980,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.locator("[data-highlighted]")).toHaveText("Dioxus");
       await page.keyboard.press("Enter");
       await expect(field).toHaveValue("Dioxus");
-      await expect(field).toBeFocused();
+      await checkExampleRing(field);
     } else if (module === "combobox_groups") {
       const trigger = page.getByRole("combobox", { name: "默认模型" });
       await checkForcedListbox(trigger, "gemini", "r1");

@@ -490,6 +490,9 @@
   .m-0 {
     margin: 0px;
   }
+  .m-1 {
+    margin: var(--spacing);
+  }
   .m-4\.5 {
     margin: calc(var(--spacing) * 4.5);
   }
@@ -4676,9 +4679,6 @@
   }
   .focus-visible\:outline-foreground:focus-visible {
     outline-color: var(--foreground);
-  }
-  .focus-visible\:outline-ring:focus-visible {
-    outline-color: var(--ring);
   }
   .focus-visible\:outline-transparent:focus-visible {
     outline-color: transparent;

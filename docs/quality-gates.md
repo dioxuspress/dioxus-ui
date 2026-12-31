@@ -1381,6 +1381,16 @@ a file action and dismissing the canvas menu with Escape. Override
 Run `npm run verify:example-installs -- --run avatar_basic tooltip_basic context_menu_basic context_menu_submenu`
 and repeat with `--copy`.
 
+Open Dependencies with Enter, change languages and close it
+with Space. In both installation modes, Tab to each copy button
+and check the clipboard against the adjacent code. Check focus
+after selecting a framework and scrolling the regional metrics
+table at 320 px with double text. Keep both indicators inside
+the viewport in standalone apps, including forced colors.
+See [RFC 0203](rfcs/0203-example-installation-focus.md).
+Run `npm run verify:example-installs -- --run combobox_search table_striped`
+and repeat with `--copy`.
+
 In Tooltip, read the copied guide URL, deny write permission,
 verify the read-only fallback and retry. Toggle the right border.
 Try B, I, U and M within the formatting group and B outside it.

@@ -29,6 +29,7 @@ import {
   checkDropzone,
   checkEarlyDialogClose,
   checkExampleOutline,
+  checkExampleRing,
   checkFabExample,
   checkFilterExample,
   checkForcedCommand,
@@ -2092,6 +2093,7 @@ async function checkComboboxPanel(page) {
   await input.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await input.fill("y");
   await expect(results).toHaveAttribute("data-side", /.+/);
+  await checkExampleRing(input);
   await page.keyboard.press("ArrowDown");
   await expect(results.locator("[data-highlighted]")).toHaveText("Yew");
   await input.fill("");
@@ -2857,6 +2859,7 @@ async function checkTableLanguage(page) {
         await expect.poll(() => region.evaluate((box) => box.scrollLeft)).toBe(0);
         for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight", { delay: 100 });
         await expect.poll(() => region.evaluate((box) => box.scrollLeft)).toBeGreaterThan(0);
+        await checkExampleOutline(region);
       } else {
         const overflow = await table.evaluate(({ parentElement: box }) => box.scrollWidth - box.clientWidth);
         assert.equal(overflow, 0, lang + " amounts and member actions fit without scrolling");
@@ -5249,6 +5252,7 @@ async function checkComboboxLanguage(page) {
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(field).toHaveValue("Yew");
+  await checkExampleRing(field);
   await expect(status).toHaveText("");
   await trigger.click();
   await expect(models.getByText("推理")).toBeVisible();
@@ -6584,11 +6588,14 @@ async function checkExampleLayout(page) {
   await expect(article.locator("[data-example-commands]")).toHaveCount(3);
   await expect(terms.locator("[data-example-commands]")).toContainText("dxui add dialog button");
   await expect(terms.locator("[data-example-entry]")).not.toContainText("UiDensity");
+  const summary = card.locator("[data-example-cargo] summary");
+  await summary.press("Enter");
+  await checkExampleOutline(summary);
   await page.locator("[data-site-lang-toggle]").click();
   await expect(card.getByText("项目：Example")).toBeVisible();
   await card.getByRole("tab", { name: "代码", exact: true }).click();
-  await card.locator("summary").click();
   const manifest = card.locator("[data-example-manifest]");
+  await expect(manifest).toBeVisible();
   const entry = card.locator("[data-example-entry]");
   const source = card.locator("[data-site-example-source]");
   for (const local of [true, false]) {
@@ -6598,8 +6605,23 @@ async function checkExampleLayout(page) {
     await expect(source).toContainText(local ? "use crate::components::ui" : "use dioxus_shadcn::");
     await expect(manifest).toContainText(local ? "serde_json" : '"dialog", "button", "input", "label"');
     await expect(entry).toContainText(local ? "ui::density::DensityProvider" : "dioxus_shadcn::DensityProvider");
-    await entry.locator("[data-site-copy]").click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await entry.locator("code").textContent());
+    await summary.press("Space");
+    await expect(manifest).toBeHidden();
+    await checkExampleOutline(summary);
+    await page.keyboard.press("Enter");
+    await expect(manifest).toBeVisible();
+    await checkExampleOutline(summary);
+    const commands = card.locator("[data-example-commands]");
+    for (const block of local ? [commands, manifest, entry] : [manifest, entry]) {
+      if (block !== manifest) {
+        await page.keyboard.press("Tab");
+        await expect(block.getByRole("link")).toBeFocused();
+      }
+      await page.keyboard.press("Tab");
+      await expect(block.locator("[data-site-copy]")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await block.locator("code").textContent());
+    }
     await expect(entry).toContainText("UiDensity::Touch");
     await expect(entry).toContainText("DialogFormDemo { zh: true }");
   }
