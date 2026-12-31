@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M352).
-- Next: M352.1
+- Active plan: 1 of 1 task complete (M352).
+- Next: No active tasks remain in M352. See the
+  [M353 candidate](docs/roadmap.md#next-candidate-for-m353).
 - Previous plan: 1 of 1 task complete (M351).
 - Previous plan: 1 of 1 task complete (M350).
 - Previous plan: 1 of 1 task complete (M349).
@@ -144,8 +145,9 @@
 Follow [RFC 0207](docs/rfcs/0207-selection-field-focus.md) from
 `d25d010b` and the [completion criteria](#completion-criteria).
 
-- TODO M352.1 Improve keyboard focus on Select, Native Select and Combobox in both installation modes.
+- DONE M352.1 Improve keyboard focus on Select, Native Select and Combobox in both installation modes.
   - Verify overrides, invalid colors, option navigation, scoped CSS and bilingual 0.11.0 examples.
+  - DONE (`e55b20ed`). All 330 preview samples reached 3:1. Both modes passed `npm run verify:example-installs` and ordinary selection in 16 published apps. The development build kept early highlights. All 809 workspace tests and 117 routes passed. See [browser results](docs/rfcs/0207-selection-field-focus.md#browser-results).
 
 ### M351 Text field visibility
 
