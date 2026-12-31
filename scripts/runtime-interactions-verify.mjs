@@ -2092,12 +2092,12 @@ async function runBrowserAssertions() {
 
     const inputOtp = page.locator('[data-interaction-target="input-otp"]');
     const otpInput = inputOtp.getByRole("textbox", { name: "Verification code", exact: true });
-    const otpSlot = (index) => inputOtp.locator(`[data-index="${index}"]`);
+    const otpRoot = inputOtp.locator('[title="Verification code slots"]');
+    const otpSlot = (index) => otpRoot.locator(`[data-index="${index}"]`);
     await otpInput.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(otpInput).toHaveAttribute("name", "code");
     await expect(otpInput).toHaveAttribute("inputmode", "numeric");
     await expect(otpInput).toHaveAttribute("autocomplete", "one-time-code");
-    const otpRoot = inputOtp.locator('[title="Verification code slots"]');
     await expect(otpRoot).toHaveAttribute("role", "group");
     // A press over the slots lands on the overlay input.
     await otpRoot.click();
@@ -2127,6 +2127,27 @@ async function runBrowserAssertions() {
     await expect(otpInput).toHaveValue("123456");
     await page.keyboard.press("Backspace");
     await expect(inputOtp).toHaveAttribute("data-code", "12345");
+
+    // The middle letter occupies two UTF-16 code units and a single slot.
+    const letters = inputOtp.getByRole("textbox", { name: "Letter code" });
+    const selected = inputOtp.locator("[data-otp-selected]");
+    await otpInput.selectText();
+    await expect(selected).toHaveCount(5);
+    await otpInput.press("Tab");
+    await expect(letters).toBeFocused();
+    await letters.evaluate((el) => el.setSelectionRange(1, 3, "backward"));
+    await expect(selected).toHaveText(["𐐀"]);
+    await letters.evaluate((el) => el.setSelectionRange(3, 4));
+    await expect(selected).toHaveText(["2"]);
+    await page.keyboard.insertText("-9");
+    await expect(letters).toHaveValue("A𐐀9");
+    await expect(selected).toHaveCount(0);
+    await letters.selectText();
+    await expect(selected).toHaveCount(3);
+    await letters.press("Backspace");
+    await expect(letters).toHaveValue("");
+    await expect(selected).toHaveCount(0);
+    await expect(otpInput).toHaveValue("12345");
 
     const pagination = page.locator('[data-interaction-target="pagination"]');
     const [pageButtons, pageAnchors] = [pagination.getByRole("navigation").nth(0), pagination.getByRole("navigation").nth(1)];

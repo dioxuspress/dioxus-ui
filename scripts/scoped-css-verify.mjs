@@ -285,10 +285,29 @@ fn main() {
         await checkExampleOutline(group.locator("input"), "4px", group);
       }
       assert.equal(await slot.evaluate((el) => getComputedStyle(el).borderColor), border);
+      // The scoped fixture is static SSR. Apply the attribute the input sets.
+      const colors = () => slot.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.color, style.backgroundColor];
+      });
+      const plain = await colors();
+      await slot.evaluate((el) => el.setAttribute("data-otp-selected", "true"));
+      assert.deepEqual(await colors(), plain.reverse());
+      assert.equal(await slot.evaluate((el) => getComputedStyle(el).borderColor), border);
       assert.ok(await disabled.locator("input").isDisabled());
       assert.equal(await normal.evaluate((el) => getComputedStyle(el).outlineStyle), "none");
       await page.emulateMedia({ forcedColors: "active" });
       assert.equal(await invalid.evaluate((el) => getComputedStyle(el).outlineStyle), "solid");
+      const system = await slot.evaluate((el) => {
+        el.style.color = "HighlightText";
+        el.style.backgroundColor = "Highlight";
+        el.style.forcedColorAdjust = "none";
+        const style = getComputedStyle(el);
+        const result = [style.color, style.backgroundColor];
+        el.removeAttribute("style");
+        return result;
+      });
+      assert.deepEqual(await colors(), system);
     } finally {
       await page.close();
     }

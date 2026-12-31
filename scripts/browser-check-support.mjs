@@ -19,6 +19,34 @@ export async function checkExampleOutline(control, offset = "0px", indicator = c
   await checkExampleFocusColors(indicator, "outlineColor");
 }
 
+// The input is transparent. Check the actual slot colors as well as the
+// characters the browser replaces, including across the group separator.
+export async function checkOtpSelection(field, group, selectLast = "Shift+ArrowLeft") {
+  const selected = group.locator("[data-otp-selected]");
+  const last = group.locator('[data-index="3"]');
+  const colors = () => last.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.color, style.backgroundColor];
+  });
+  await field.fill("1234");
+  await field.selectText();
+  await expect(selected).toHaveText(["1", "2", "3", "4"]);
+  const highlight = await colors();
+  await field.press("ArrowRight");
+  await expect(selected).toHaveCount(0);
+  expect(await colors()).toEqual([...highlight].reverse());
+  await field.press(selectLast);
+  await expect(selected).toHaveText(["4"]);
+  expect(await colors()).toEqual(highlight);
+  await field.press("9");
+  await expect(field).toHaveValue("1239");
+  await expect(selected).toHaveCount(0);
+  await field.selectText();
+  await expect(selected).toHaveCount(4);
+  await field.blur();
+  await expect(selected).toHaveCount(0);
+}
+
 export async function checkExampleRing(control, indicator = control) {
   await expect(control).toBeFocused();
   await checkExampleFocusColors(indicator, "boxShadow");

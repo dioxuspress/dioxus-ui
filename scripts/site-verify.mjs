@@ -47,6 +47,7 @@ import {
   checkMessageScrollerExample,
   checkNarrowAction,
   checkNumberInputFocus,
+  checkOtpSelection,
   checkPhoneDock,
   checkRatingStars,
   checkResizableExample,
@@ -3854,6 +3855,10 @@ async function checkOtpLanguage(page) {
   await expect(group.locator("[data-active=true]")).toHaveAttribute("data-index", "2");
   await page.keyboard.press("Tab");
   await checkExampleOutline(code, "4px", group);
+  await expect(group.locator("[data-otp-selected]")).toHaveText(["1", "2"]);
+  await code.press("9");
+  await expect(code).toHaveValue("9");
+  await checkOtpSelection(code, group);
   await expect(code).toHaveAttribute("autocomplete", "one-time-code");
   await expect(code).toHaveAttribute("inputmode", "numeric");
   await expect.poll(() => preview.evaluate((el) => {
@@ -3884,6 +3889,10 @@ async function checkOtpLanguage(page) {
   await expect(code).toHaveAccessibleDescription("已输入 3 位，共 6 位。");
   await preview.getByText("验证码").click();
   await checkExampleOutline(code, "4px", group);
+  await group.evaluate((el) => el.dir = "rtl");
+  await expect(code).toHaveCSS("direction", "rtl");
+  await checkOtpSelection(code, group, "Shift+ArrowRight");
+  await group.evaluate((el) => el.removeAttribute("dir"));
   await code.fill("012-34567");
   await expect(code).toHaveValue("012345");
   await expect(preview.locator("[data-index]")).toHaveText(["0", "1", "2", "3", "4", "5"]);

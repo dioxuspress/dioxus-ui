@@ -197,7 +197,7 @@ async function checkTransitions(page, controls, module) {
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkExampleOutline, checkExampleRing, checkFieldFocus,
-    checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkMenuIndicators, checkNumberInputFocus, checkRatingStars, emptyOverflow,
+    checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkMenuIndicators, checkNumberInputFocus, checkOtpSelection, checkRatingStars, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -1277,6 +1277,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(field).toHaveValue("12");
       await page.keyboard.press("Tab");
       await checkExampleOutline(field, "4px", group);
+      await checkOtpSelection(field, group);
       await field.fill("123-4567");
       await expect(field).toHaveValue("123456");
       await expect(field).toHaveAccessibleDescription("已输入 6 位，共 6 位。");

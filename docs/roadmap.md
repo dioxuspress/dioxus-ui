@@ -2255,6 +2255,23 @@ input reports UTF-16 offsets and slots count Unicode scalars.
 [M357](../TODOs.md#m357-input-otp-selection) follows
 [RFC 0212](rfcs/0212-input-otp-selection.md).
 
+### Next candidate for M358
+
+Show where a collapsed caret will insert the next character in
+Input OTP. In the Pastel example enter `1234` and compare the end
+position with the position after ArrowLeft. In Chrome 159 and
+WebKit 26.5 the screenshots differ by at most one RGB level in
+either language. The first empty slot stays active at index 4.
+Typing `9` yields `12349` at the end and `12394` after ArrowLeft.
+Backspace from the latter position before typing removes `3`.
+
+Use the native position. Keep the selection highlight for ranges,
+leave the slot ring independent of focus, and check the start,
+middle and both sides of the last character of a full code.
+Compare LTR and RTL, forced colors and a two-unit letter in text
+mode. Preserve the single tab stop and the unchanged SSR markup
+for a blurred input.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

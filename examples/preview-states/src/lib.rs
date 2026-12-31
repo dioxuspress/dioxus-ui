@@ -70,8 +70,8 @@ use dioxus_shadcn::{
 use dioxus_shadcn::{Fab, FabAction};
 use dioxus_shadcn::{Filter, FilterOption};
 use dioxus_shadcn::{
-  InputOtp, InputOtpGroup, InputOtpHiddenInput, InputOtpSlot, Pagination, PaginationContent,
-  PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
+  InputOtp, InputOtpGroup, InputOtpHiddenInput, InputOtpInputMode, InputOtpSlot, Pagination,
+  PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
 };
 use dioxus_shadcn::{
   LayoutOrientation, ResizableHandle, ResizablePanel, ResizablePanelGroup, ResizablePanelState,
@@ -2542,6 +2542,12 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
                 }
               }
               InputOtpHiddenInput { "aria-labelledby": "interaction-otp-label", name: "code" }
+            }
+            InputOtp { class: "mt-4", length: 3, default_value: "A𐐀2",
+              for index in 0..3 {
+                InputOtpSlot { key: "{index}", index }
+              }
+              InputOtpHiddenInput { "aria-label": "Letter code", input_mode: InputOtpInputMode::Text }
             }
           }
           article {

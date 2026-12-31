@@ -70,7 +70,9 @@ rsx! {
   a pasted `123-456` becomes `123456`.
 - Typing, pasting and Backspace use the native input's caret and selection.
   Returning with Tab can select the whole code. Backspace then clears it.
-  The visual slots do not show the selection.
+  In the left-to-right example, press ArrowRight to move to the end,
+  then Shift+ArrowLeft to select just the last character. In a
+  right-to-left field, try Shift+ArrowRight from the end.
 - The first empty slot is active, or the last slot when the
   code is full. `disabled` and `invalid` on the root reach every slot and the
   input; `disabled` on a slot disables that slot alone.
@@ -105,6 +107,13 @@ The active slot stays highlighted after focus leaves.
 Set `--dxui-focus` to customize the outline. It defaults to
 `--foreground`. With 0.11.0, keep the focus classes from the live
 example on `InputOtp`.
+
+While the input has focus, selected slots reverse their text and
+background colors. In forced colors they use the system selection
+colors. The ring still marks the first empty slot or the last slot
+of a full code. The highlight clears on blur or when the selection
+collapses. The published 0.11.0 crate and CLI lack this highlight.
+For a source copy, update `input_otp.rs` and rebuild Tailwind.
 
 ## Pure Helpers
 

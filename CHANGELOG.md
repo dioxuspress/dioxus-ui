@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- InputOtp highlights the native text selection across slots, including
+  characters outside the BMP. Source copies need the new `input_otp.rs`
+  and a Tailwind rebuild. The slot class helper now transitions only
+  the border color to keep the selected text legible.
 - InputOtp shows a focus outline around all slots, including in
   forced colors. The next digit and validation rings stay visible
   when focus leaves. The example fits six digits at 200% text.

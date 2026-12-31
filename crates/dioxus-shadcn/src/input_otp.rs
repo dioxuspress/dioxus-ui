@@ -24,6 +24,21 @@ export async function run(dioxus) {
   const scopeId = await dioxus.recv();
   const input = document.querySelector(`[data-dxui-otp-input="${scopeId}"]`);
   if (!input) return;
+  const root = input.closest("[data-dxui-otp]");
+  const syncSelection = () => {
+    if (!root) return;
+    // Native offsets count UTF-16 units. Slots count Rust chars.
+    const selected = input.matches(":focus") && input.selectionStart < input.selectionEnd;
+    const count = (offset) => Array.from(input.value.slice(0, offset)).length;
+    const start = selected ? count(input.selectionStart) : 0;
+    const end = selected ? count(input.selectionEnd) : 0;
+    for (const slot of root.querySelectorAll("[data-dxui-otp-slot]")) {
+      if (slot.closest("[data-dxui-otp]") !== root) continue;
+      const index = Number(slot.dataset.index);
+      if (start <= index && index < end) slot.dataset.otpSelected = "true";
+      else delete slot.dataset.otpSelected;
+    }
+  };
   // Mirrors `InputOtpInputMode::allows`.
   const allowed = { numeric: /[0-9]/, text: /[\p{Alphabetic}\p{N}]/u };
   const onInput = () => {
@@ -34,6 +49,7 @@ export async function run(dioxus) {
       .slice(0, length)
       .join("");
     if (next !== input.value) input.value = next;
+    syncSelection();
   };
   let finish;
   const ended = new Promise((resolve) => {
@@ -44,6 +60,11 @@ export async function run(dioxus) {
   });
   observer.observe(document.documentElement, { subtree: true, childList: true });
   input.addEventListener("input", onInput);
+  // WebKit can finish selecting on Tab after focus without another event.
+  input.addEventListener("focus", () => requestAnimationFrame(syncSelection));
+  input.addEventListener("selectionchange", syncSelection);
+  input.addEventListener("blur", syncSelection);
+  syncSelection();
   await ended;
   observer.disconnect();
 }
@@ -64,7 +85,8 @@ pub enum InputOtpInputMode {
 const INPUT_OTP_BASE_CLASS: &str = "relative flex items-center gap-2 rounded-[min(var(--radius-md),8px)] focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[color:var(--dxui-focus,var(--foreground))]";
 const INPUT_OTP_DISABLED_CLASS: &str = "opacity-50";
 const INPUT_OTP_GROUP_BASE_CLASS: &str = "flex items-center gap-1";
-const INPUT_OTP_SLOT_BASE_CLASS: &str = "relative flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-colors";
+// Animate only the border. Interpolating the reversed colors hides the digit mid-transition.
+const INPUT_OTP_SLOT_BASE_CLASS: &str = "relative flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-[border-color] data-[otp-selected=true]:bg-foreground data-[otp-selected=true]:text-background forced-colors:data-[otp-selected=true]:forced-color-adjust-none forced-colors:data-[otp-selected=true]:[background-color:Highlight] forced-colors:data-[otp-selected=true]:[color:HighlightText]";
 const INPUT_OTP_SLOT_ACTIVE_CLASS: &str = "border-ring ring-2 ring-ring";
 const INPUT_OTP_SLOT_INVALID_CLASS: &str = "border-destructive ring-2 ring-destructive";
 const INPUT_OTP_SLOT_DISABLED_CLASS: &str = "cursor-not-allowed bg-muted text-muted-foreground";
@@ -187,6 +209,7 @@ pub fn InputOtp(
     div {
       class,
       role: "group",
+      "data-dxui-otp": "",
       "aria-disabled": disabled.to_string(),
       "aria-invalid": invalid.to_string(),
       "data-disabled": disabled.to_string(),
@@ -239,6 +262,7 @@ pub fn InputOtpSlot(
     div {
       class,
       role: "presentation",
+      "data-dxui-otp-slot": "",
       "data-index": index.to_string(),
       "data-active": active.to_string(),
       "data-disabled": disabled.to_string(),
@@ -353,6 +377,9 @@ mod tests {
 
     assert!(html.contains(r#"value="12""#), "{html}");
     assert!(html.contains(r#"data-length="4""#));
+    assert!(html.contains("data-dxui-otp="), "{html}");
+    assert_eq!(html.matches("data-dxui-otp-slot=").count(), 4);
+    assert!(!html.contains(" data-otp-selected="));
     assert_eq!(html.matches(r#"data-active="true""#).count(), 1);
     assert!(html.contains(r#"data-index="2" data-active="true""#), "{html}");
   }
@@ -411,7 +438,10 @@ mod tests {
 
     assert_eq!(
       actual,
-      "relative flex w-10 items-center justify-center rounded-md border text-sm font-medium transition-colors border-destructive ring-2 ring-destructive cursor-not-allowed bg-muted text-muted-foreground h-12"
+      format!(
+        "{} border-destructive ring-2 ring-destructive cursor-not-allowed bg-muted text-muted-foreground h-12",
+        INPUT_OTP_SLOT_BASE_CLASS.replace(" h-10", "")
+      )
     );
     // The invalid border replaces the active one; both set the border color.
     assert!(!actual.contains(INPUT_OTP_SLOT_ACTIVE_CLASS));
