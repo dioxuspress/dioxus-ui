@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 3 of 22 tasks complete (M362–M370).
-- Next: [M363.3](#m363-consumer-upgrades) Compare a customized application on Web and Desktop.
+- Active plan: 4 of 22 tasks complete (M362–M370).
+- Next: [M364.1](#m364-site-startup) Measure startup on optimized Pages builds.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -200,10 +200,13 @@ reproducible library findings in this public repository.
   - DONE (`b1b229fd`). [Aligned dependencies](docs/rfcs/0216-optimization-plan.md#m3632-fullstack-dependency-alignment)
     eliminated three duplicate library versions. Chrome verified the dialog
     and rejected form submission before and after client navigation.
-- TODO M363.3 Verify a customized 0.11 application on Web and Desktop.
+- DONE M363.3 Verify a customized 0.11 application on Web and Desktop.
   - Upgrade the styled and core crates together. Compare focus rings,
     custom shadows, menus near window edges and reduced motion. Reproduce
     shared failures with generic fixtures and link a fix or follow-up.
+  - DONE (`422bb0ed`). [Web and macOS](docs/rfcs/0216-optimization-plan.md#m3633-custom-theme-upgrade)
+    kept the focus ring, custom shadow and menu placement. Both removed
+    the 150 ms color transition with local motion disabled on 0.12.0.
 
 ### M364 Site startup
 
