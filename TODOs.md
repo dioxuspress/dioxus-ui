@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M338).
-- Next: M338.1
+- Active plan: 1 of 1 task complete (M338).
+- Next: No active tasks remain in M338. See the
+  [M339 candidate](docs/roadmap.md#next-candidate-for-m339).
 - Previous plan: 1 of 1 task complete (M337).
 - Previous plan: 1 of 1 task complete (M336).
 - Previous plan: 1 of 1 task complete (M335).
@@ -130,8 +131,9 @@
 Follow [RFC 0193](docs/rfcs/0193-rating-contrast.md) from
 `a2d51243` and the [completion criteria](#completion-criteria).
 
-- TODO M338.1 Keep Rating stars and focus visible across themes and forced colors.
+- DONE M338.1 Keep Rating stars and focus visible across themes and forced colors.
   - Verify interactive and static scores, Touch targets, scoped CSS and both review installs.
+  - DONE (`efe8a3a5`). Across 33 themes, minimum contrast reached 3.39:1 for filled stars, 4.53:1 for empty stars and 5.45:1 for focus. All 799 workspace tests, `npm run verify`, both installs and 117 Pages routes passed. See [browser results](docs/rfcs/0193-rating-contrast.md#browser-results).
 
 ### M337 Stat group focus
 
