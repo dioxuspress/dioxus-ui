@@ -2398,6 +2398,46 @@ used 5,129 gzip bytes of CSS scoped and 20,086 broad. Input OTP used
 4,449 scoped and 20,071 broad. The mixed Button and copied Login
 fixture used 6,807 scoped and 20,103 broad.
 
+#### Version recommendation
+
+The unversioned changes passed `npm run verify:release` locally
+with a warm cache, including 812 workspace tests, 102 individual
+feature checks, the generated source fixture, 136 IDs on three
+requests, 27 localized pairs after reordering, 62 strict CSP
+interactions and all three library API comparisons with `v0.11.0`.
+Formatting, all-target Clippy with warnings denied and the four
+package checks on Rust 1.88 also passed. The build still reports
+the dx 0.7.12 and Dioxus 0.7.10 patch mismatch. Cargo flags
+`block` 0.1.6 for future incompatibility on macOS.
+
+Target `0.12.0` for the four crates together on Dioxus 0.7.10.
+The CLI adds explicit setup modes, scoped scanning and diagnostics.
+Raised surfaces and motion preferences add opt-in styling. Some class
+helpers return different utility strings. Dashboard and Landing source
+copies add an embedding prop. These changes exceed the
+[patch policy](release.md#versioning-policy) even when the public Rust
+API passes the comparison with `v0.11.0`.
+
+In a temporary workspace containing the four crates, the candidate
+version, internal dependency requirements and crate README references
+were updated together. `cargo package --workspace --offline` built
+and verified all four archives. This rehearsal used the local Cargo
+cache. A fresh Button and Input OTP consumer used the extracted
+crate sources through local Cargo patches. Another used the candidate
+CLI's copied modules. Both rendered four slots on the server, checked
+for Wasm and passed `dxui doctor`. These local checks do not reserve
+a version or publish anything.
+
+Before tagging, update the workspace version, dependency requirements,
+lockfile, installation snippets, generated catalogs, plugin metadata
+and release notes together. Separate the published quick starts from
+development-only instructions. Re-run the gate on that versioned tree
+and run `cargo publish --workspace --dry-run` against the registry.
+After publication verify fresh crate and copy consumers from crates.io.
+Keep the [migration and rollback steps](#migration-and-rollback) with
+the release. Native mobile input, screen readers and physical touch
+devices still need separate verification.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
