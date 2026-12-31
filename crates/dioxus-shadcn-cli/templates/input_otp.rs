@@ -21,15 +21,22 @@ export async function run(dioxus) {
   const syncSelection = () => {
     if (!root) return;
     // Native offsets count UTF-16 units. Slots count Rust chars.
-    const selected = input.matches(":focus") && input.selectionStart < input.selectionEnd;
-    const count = (offset) => Array.from(input.value.slice(0, offset)).length;
-    const start = selected ? count(input.selectionStart) : 0;
-    const end = selected ? count(input.selectionEnd) : 0;
+    const { selectionStart, selectionEnd, value } = input;
+    const focused = input.matches(":focus:enabled");
+    const count = (offset) => Array.from(value.slice(0, offset)).length;
+    const start = focused ? count(selectionStart) : 0;
+    const collapsed = selectionStart === selectionEnd;
+    const end = focused && !collapsed ? count(selectionEnd) : start;
+    const caret = focused && collapsed ? Math.min(start, Number(input.dataset.length) - 1) : -1;
     for (const slot of root.querySelectorAll("[data-dxui-otp-slot]")) {
       if (slot.closest("[data-dxui-otp]") !== root) continue;
       const index = Number(slot.dataset.index);
       if (start <= index && index < end) slot.dataset.otpSelected = "true";
       else delete slot.dataset.otpSelected;
+      if (index === caret) {
+        // At capacity the last slot represents both sides of its character.
+        slot.dataset.otpCaret = index < start ? "end" : selectionStart < value.length ? "start" : "empty";
+      } else delete slot.dataset.otpCaret;
     }
   };
   // Mirrors `InputOtpInputMode::allows`.
@@ -88,7 +95,7 @@ const INPUT_OTP_BASE_CLASS: &str = "relative flex items-center gap-2 rounded-[mi
 const INPUT_OTP_DISABLED_CLASS: &str = "opacity-50";
 const INPUT_OTP_GROUP_BASE_CLASS: &str = "flex items-center gap-1";
 // Animate only the border. Interpolating the reversed colors hides the digit mid-transition.
-const INPUT_OTP_SLOT_BASE_CLASS: &str = "relative flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-[border-color] data-[otp-selected=true]:bg-foreground data-[otp-selected=true]:text-background forced-colors:data-[otp-selected=true]:forced-color-adjust-none forced-colors:data-[otp-selected=true]:[background-color:Highlight] forced-colors:data-[otp-selected=true]:[color:HighlightText]";
+const INPUT_OTP_SLOT_BASE_CLASS: &str = "relative flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-[border-color] data-[otp-selected=true]:bg-foreground data-[otp-selected=true]:text-background forced-colors:data-[otp-selected=true]:forced-color-adjust-none forced-colors:data-[otp-selected=true]:[background-color:Highlight] forced-colors:data-[otp-selected=true]:[color:HighlightText] after:absolute after:h-[1.125em] after:border-current data-[otp-caret=start]:after:border-s-2 data-[otp-caret=start]:after:start-[max(0px,50%-0.65em)] data-[otp-caret=end]:after:border-e-2 data-[otp-caret=end]:after:end-[max(0px,50%-0.65em)] data-[otp-caret=empty]:after:border-s-2";
 const INPUT_OTP_SLOT_ACTIVE_CLASS: &str = "border-ring ring-2 ring-ring";
 const INPUT_OTP_SLOT_INVALID_CLASS: &str = "border-destructive ring-2 ring-destructive";
 const INPUT_OTP_SLOT_DISABLED_CLASS: &str = "cursor-not-allowed bg-muted text-muted-foreground";

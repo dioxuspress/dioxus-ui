@@ -2275,6 +2275,19 @@ for a blurred input.
 [M358](../TODOs.md#m358-input-otp-caret) follows
 [RFC 0213](rfcs/0213-input-otp-caret.md).
 
+### Next candidate for M359
+
+Preserve the native insertion point when cleaning a code. In the
+Input OTP example, place the caret before `3` in `1234`. Type `-`
+then `9`. Chrome 159 and WebKit 26.5 produce `12349`. Dropping
+the rejected character moves the caret from offset 2 to 4.
+Pasting `5-` at the same position followed by `9` gives `125349`,
+while inserting `5` and `9` gives `125934`.
+
+Keep the existing filtering and length limit. Check middle edits,
+replacement, truncation and text mode with a non-BMP letter.
+Preserve the direction of any surviving selection.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

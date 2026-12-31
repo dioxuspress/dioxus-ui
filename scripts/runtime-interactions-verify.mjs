@@ -2131,21 +2131,30 @@ async function runBrowserAssertions() {
     // The middle letter occupies two UTF-16 code units and a single slot.
     const letters = inputOtp.getByRole("textbox", { name: "Letter code" });
     const selected = inputOtp.locator("[data-otp-selected]");
+    const caret = inputOtp.locator("[data-otp-caret]");
     await otpInput.selectText();
     await expect(selected).toHaveCount(5);
     await otpInput.press("Tab");
     await expect(letters).toBeFocused();
     await letters.evaluate((el) => el.setSelectionRange(1, 3, "backward"));
     await expect(selected).toHaveText(["𐐀"]);
+    await expect(caret).toHaveCount(0);
+    await letters.evaluate((el) => el.setSelectionRange(3, 3));
+    await expect(caret).toHaveText("2");
+    await expect(caret).toHaveAttribute("data-otp-caret", "start");
     await letters.evaluate((el) => el.setSelectionRange(3, 4));
     await expect(selected).toHaveText(["2"]);
     await page.keyboard.insertText("-9");
     await expect(letters).toHaveValue("A𐐀9");
+    await expect(caret).toHaveText("9");
+    await expect(caret).toHaveAttribute("data-otp-caret", "end");
     await expect(selected).toHaveCount(0);
     await letters.selectText();
     await expect(selected).toHaveCount(3);
     await letters.press("Backspace");
     await expect(letters).toHaveValue("");
+    await expect(caret).toHaveAttribute("data-index", "0");
+    await expect(caret).toHaveAttribute("data-otp-caret", "empty");
     await expect(selected).toHaveCount(0);
     await expect(otpInput).toHaveValue("12345");
 

@@ -308,6 +308,22 @@ fn main() {
         return result;
       });
       assert.deepEqual(await colors(), system);
+      await slot.evaluate((el) => el.removeAttribute("data-otp-selected"));
+      for (const forcedColors of ["active", "none"]) {
+        await page.emulateMedia({ forcedColors });
+        for (const [side, offset] of [["start", -1], ["end", 1], ["empty", 0]]) {
+          const line = await slot.evaluate((el, side) => {
+            el.dataset.otpCaret = side;
+            const style = getComputedStyle(el, "::after");
+            const offset = parseFloat(style.insetInlineStart) - parseFloat(style.insetInlineEnd);
+            return [style.position, style.width, style.borderInlineStartColor,
+              style.borderInlineEndColor, parseFloat(style.height) > 0, Math.sign(offset)];
+          }, side);
+          const [ink] = await colors();
+          assert.deepEqual(line, ["absolute", "2px", ink, ink, true, offset]);
+        }
+      }
+      assert.equal(await slot.evaluate((el) => getComputedStyle(el).borderColor), border);
     } finally {
       await page.close();
     }

@@ -111,9 +111,16 @@ example on `InputOtp`.
 While the input has focus, selected slots reverse their text and
 background colors. In forced colors they use the system selection
 colors. The ring still marks the first empty slot or the last slot
-of a full code. The highlight clears on blur or when the selection
-collapses. The published 0.11.0 crate and CLI lack this highlight.
-For a source copy, update `input_otp.rs` and rebuild Tailwind.
+of a full code.
+
+When the selection collapses, a steady line shows where typing
+will insert a character. Try `1234` in the example. Move to the
+end, then press ArrowLeft once. The line moves from the center
+of the first empty slot to just before `4`. Type `9` to get `12394`.
+On a full code the line can sit on either side of the last digit.
+Both the selection and the caret disappear on blur. The published
+0.11.0 crate and CLI lack these indicators. For a source copy,
+update `input_otp.rs` and rebuild Tailwind.
 
 ## Pure Helpers
 

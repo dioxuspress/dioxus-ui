@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- InputOtp shows the native caret before a character, in the first
+  empty slot or after the last digit. The slot class helper uses
+  `::after` for the line. Update `input_otp.rs` and rebuild Tailwind
+  for existing source copies.
 - InputOtp highlights the native text selection across slots, including
   characters outside the BMP. Source copies need the new `input_otp.rs`
   and a Tailwind rebuild. The slot class helper now transitions only

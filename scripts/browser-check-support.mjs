@@ -23,6 +23,12 @@ export async function checkExampleOutline(control, offset = "0px", indicator = c
 // characters the browser replaces, including across the group separator.
 export async function checkOtpSelection(field, group, selectLast = "Shift+ArrowLeft") {
   const selected = group.locator("[data-otp-selected]");
+  const caret = group.locator("[data-otp-caret]");
+  const at = async (index, side) => {
+    await expect(caret).toHaveAttribute("data-index", String(index));
+    await expect(caret).toHaveAttribute("data-otp-caret", side);
+    await expect(selected).toHaveCount(0);
+  };
   const last = group.locator('[data-index="3"]');
   const colors = () => last.evaluate((el) => {
     const style = getComputedStyle(el);
@@ -31,20 +37,41 @@ export async function checkOtpSelection(field, group, selectLast = "Shift+ArrowL
   await field.fill("1234");
   await field.selectText();
   await expect(selected).toHaveText(["1", "2", "3", "4"]);
+  await expect(caret).toHaveCount(0);
   const highlight = await colors();
   await field.press("ArrowRight");
-  await expect(selected).toHaveCount(0);
+  await at(4, "empty");
   expect(await colors()).toEqual([...highlight].reverse());
   await field.press(selectLast);
   await expect(selected).toHaveText(["4"]);
+  await expect(caret).toHaveCount(0);
   expect(await colors()).toEqual(highlight);
   await field.press("9");
   await expect(field).toHaveValue("1239");
-  await expect(selected).toHaveCount(0);
+  await at(4, "empty");
+  // WebKit and Chromium move differently within a run of digits in RTL.
+  if (selectLast === "Shift+ArrowLeft") await field.press("ArrowLeft");
+  else await field.evaluate((el) => el.setSelectionRange(3, 3));
+  await at(3, "start");
+  await expect(group.locator("[data-active=true]")).toHaveAttribute("data-index", "4");
+  await field.press("8");
+  await expect(field).toHaveValue("12389");
+  await at(4, "start");
+  await field.press("Backspace");
+  await expect(field).toHaveValue("1239");
+  await at(3, "start");
   await field.selectText();
   await expect(selected).toHaveCount(4);
   await field.blur();
   await expect(selected).toHaveCount(0);
+  await field.fill("123456");
+  await at(5, "end");
+  await field.evaluate((el) => el.setSelectionRange(5, 5));
+  await at(5, "start");
+  await field.evaluate((el) => el.setSelectionRange(0, 0));
+  await at(0, "start");
+  await field.blur();
+  await expect(caret).toHaveCount(0);
 }
 
 export async function checkExampleRing(control, indicator = control) {
