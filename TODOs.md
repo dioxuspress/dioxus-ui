@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 9 of 22 tasks complete (M362–M370).
-- Next: [M365.3](#m365-component-playground) Verify the complete configure-to-install workflow.
+- Active plan: 10 of 22 tasks complete (M362–M370).
+- Next: [M366.1](#m366-theme-editor) Extend the local theme draft with color and shadow controls.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -253,11 +253,14 @@ Build on the existing example source, install picker and clipboard flow.
     passed in Chrome and WebKit. Both isolated installs, 812 workspace
     tests and the Pages PR sample passed. Three Web entries compiled
     against the published 0.12.0 crate.
-- TODO M365.3 Verify the complete configure-to-install workflow.
+- DONE M365.3 Verify the complete configure-to-install workflow.
   - At 320 and 375 px, reach controls and Copy by keyboard and touch.
     Exercise clipboard denial. Paste each configured example into fresh
     crate and source-copy apps and run it. Compare visible states and
     required imports with the preview under strict CSP.
+  - DONE (`f1e5b5f1`). Both [playground install runs](docs/rfcs/0216-optimization-plan.md#m3653-configured-web-installs)
+    passed 24 keyboard and simulated touch combinations. Six isolated
+    Web apps matched the previews under strict CSP at 320 and 375 px.
 
 ### M366 Theme editor
 
