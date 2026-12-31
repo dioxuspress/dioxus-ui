@@ -18,9 +18,10 @@ pub fn SelectBasicDemo(#[props(default)] zh: bool) -> Element {
 
   rsx! {
     Select { id: "select-basic-trigger", value: value(), on_value_change: move |next| value.set(next),
-      div { class: "grid w-full max-w-xs grid-cols-1 gap-2",
+      div { class: "grid w-full max-w-xs grid-cols-1 gap-2 px-1",
         Label { r#for: "select-basic-trigger", if zh { "水果" } else { "Fruit" } }
         SelectTrigger {
+          class: "focus-visible:outline-hidden focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]",
           span { class: "truncate", "{label}" }
           span {
             "aria-hidden": "true",

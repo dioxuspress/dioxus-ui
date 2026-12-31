@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Select, Native Select and Combobox default to the foreground color
+  for keyboard focus. Native Select applies its outline immediately.
+  Set `--dxui-focus: var(--ring)` to retain the previous color.
+  Refresh `select.rs`, `native_select.rs` or `combobox.rs` and rebuild Tailwind.
 - Input and Textarea use the foreground color for keyboard focus by
   default. Set `--dxui-focus: var(--ring)` on the field to keep a
   custom ring color. Invalid fields retain the destructive ring.

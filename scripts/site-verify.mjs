@@ -5349,11 +5349,6 @@ async function checkNativeSelectLanguage(page) {
   const view = native.locator("[data-site-example-preview]");
   const zone = view.getByRole("combobox");
   await checkTouchTargets(native, 1, "select");
-  // WebKit can suppress the shadow on a platform select even in normal colors.
-  await zone.press("Shift");
-  await expect(zone).toBeFocused();
-  await expect(zone).toHaveCSS("outline-style", "solid");
-  await expect(zone).toHaveCSS("outline-width", "2px");
   await checkFieldFocus(view, 1);
   await zone.selectOption("sao-paulo");
   await expect(view.getByRole("status")).toContainText("São Paulo");

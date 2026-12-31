@@ -239,9 +239,9 @@ export async function checkSidebar(root, module, lang) {
   await expect(item).toHaveAttribute("aria-current", "page");
 }
 
-// Deliver both keys before placement without racing separate browser commands.
+// An early arrow must survive placement, or clear if Escape arrives first.
 export async function checkEarlyListboxClose(trigger, highlighted) {
-  const result = await trigger.evaluate(async (el) => {
+  const exercise = async (el, closeEarly) => {
     el.focus();
     el.click();
     await new Promise(requestAnimationFrame);
@@ -251,13 +251,23 @@ export async function checkEarlyListboxClose(trigger, highlighted) {
     const press = (key) => el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
     press("ArrowDown");
     const value = list.querySelector("[data-highlighted]")?.dataset.value;
+    if (!closeEarly) {
+      await new Promise(requestAnimationFrame);
+      const active = list.querySelector("[data-highlighted]");
+      if (!active || active.dataset.value !== value || active.id !== el.getAttribute("aria-activedescendant")) {
+        throw new Error("Placement lost the first keyboard highlight");
+      }
+    }
     press("Escape");
     await new Promise(requestAnimationFrame);
     return { value, closed: panel.hidden, marked: !!list.querySelector("[data-highlighted]"),
       active: el.getAttribute("aria-activedescendant") };
-  });
-  expect(result).toEqual({ value: highlighted, closed: true, marked: false, active: null });
-  await expect(trigger).toBeFocused();
+  };
+  for (const closeEarly of [true, false]) {
+    const result = await trigger.evaluate(exercise, closeEarly);
+    expect(result).toEqual({ value: highlighted, closed: true, marked: false, active: null });
+    await expect(trigger).toBeFocused();
+  }
 }
 
 export async function checkForcedCommand(field, first, next) {
@@ -330,6 +340,7 @@ export async function checkForcedListbox(trigger, selected, highlighted) {
   await expect(trigger).not.toHaveAttribute("aria-activedescendant", /./);
   expect(await trigger.evaluate(value)).toBe(before);
   await page.emulateMedia({ forcedColors: "none" });
+  await checkExampleRing(trigger);
 }
 
 // WebKit can scroll just the caret into view. Check all four edges
@@ -835,6 +846,11 @@ export async function checkFieldFocus(root, count) {
   const page = root.page();
   const fields = root.locator(":is(input, textarea, select):enabled");
   await expect(fields).toHaveCount(count);
+  // WebKit can suppress box shadows on a native picker.
+  for (const picker of await root.locator("select:enabled").all()) {
+    await picker.press("Shift");
+    await checkExampleOutline(picker);
+  }
   for (const field of await root.locator(":is(input:not([type=file]), textarea):enabled").all()) {
     await field.press("ArrowLeft");
     if (await field.getAttribute("aria-invalid") === "true") {

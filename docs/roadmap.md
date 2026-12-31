@@ -2157,6 +2157,21 @@ forced palettes and both published 0.11.0 installation paths.
 [M352](../TODOs.md#m352-selection-field-focus) follows
 [RFC 0207](rfcs/0207-selection-field-focus.md).
 
+### Next candidate for M353
+
+Check the inset focus outline on CommandInput. At 375 × 660,
+use Enter on `#site-search` and the Command dialog example.
+Compare the first two pixels inside the left edge with the
+background 6 px inside the field. In Chromium 149 both dialogs
+fall below 3:1 in 11 of 33 presets in each language. Pastel
+measures 1.37:1. Setting `--dxui-focus: var(--foreground)`
+raises the minimum to 5.45:1 and Pastel to 18.10:1.
+
+Keep the inline palette's outer ring and transparent input
+outline. Check the independent template and the published
+0.11.0 dialog, including composition, keyboard selection,
+clipboard denial, dismissal and focus return in both languages.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

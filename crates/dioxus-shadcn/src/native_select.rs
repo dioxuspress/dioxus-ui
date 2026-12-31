@@ -29,7 +29,7 @@ impl NativeSelectSize {
 }
 
 // WebKit suppresses box shadows on the native picker, including Tailwind rings.
-const NATIVE_SELECT_CORE_CLASS: &str = "w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const NATIVE_SELECT_CORE_CLASS: &str = "w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 const NATIVE_SELECT_GROUP_BASE_CLASS: &str = "text-sm font-medium text-foreground";
 const NATIVE_SELECT_OPTION_BASE_CLASS: &str = "text-sm text-foreground";
 
@@ -44,7 +44,7 @@ pub fn native_select_sized_class(size: NativeSelectSize, invalid: bool, class: &
   let invalid_class = if invalid {
     "border-destructive focus-visible:outline-destructive"
   } else {
-    "border-[color:var(--dxui-track,var(--input))] focus-visible:outline-[color:var(--dxui-focus,var(--ring))]"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(
@@ -146,6 +146,17 @@ mod tests {
   use super::*;
 
   #[test]
+  fn native_select_class_respects_focus_overrides() {
+    let normal = native_select_class(false, "");
+    assert!(normal.contains("focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]"));
+    assert!(normal.contains("focus-visible:transition-none"));
+    let custom = native_select_class(false, "focus-visible:outline-destructive");
+    assert!(custom.contains("focus-visible:outline-2"));
+    assert!(custom.ends_with("focus-visible:outline-destructive"));
+    assert!(!custom.contains("--dxui-focus"));
+  }
+
+  #[test]
   fn native_select_class_reflects_invalid_state() {
     let actual = native_select_class(true, "w-48");
 
@@ -155,6 +166,7 @@ mod tests {
     assert!(actual.contains("--dxui-radius-control"));
     assert!(!actual.contains("w-full"));
     assert!(actual.contains("border-destructive focus-visible:outline-destructive"));
+    assert!(!actual.contains("--dxui-focus"));
     assert!(actual.ends_with("w-48"));
   }
 

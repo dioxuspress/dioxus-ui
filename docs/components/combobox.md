@@ -144,7 +144,9 @@ Omit explicit rounding classes to inherit the local radius.
 
 ## Accessibility Notes
 
-In development builds, the plain input uses the theme focus ring.
+In development builds, the trigger and input use the foreground
+color for keyboard focus by default. Set `--dxui-focus: var(--ring)`
+to keep the previous color. Invalid triggers keep their destructive ring.
 In forced colors, keyboard focus stays visible on the input or
 trigger. An inset outline follows the highlighted row. Check marks
 stay beside selected options until the selection changes.

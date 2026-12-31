@@ -16,7 +16,7 @@ use crate::listbox::{ListboxMode, use_listbox};
 use crate::root_state::{Controllable, use_controllable, use_root_context};
 
 const COMBOBOX_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-hidden focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+const COMBOBOX_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] bg-transparent px-3 py-2 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 const COMBOBOX_CONTENT_BASE_CLASS: &str = "z-50 flex max-h-[min(24rem,calc(100dvh-16px),var(--dxui-available-height,100dvh))] min-w-[min(calc(100vw-16px),max(8rem,var(--dxui-anchor-width,0px)))] max-w-[calc(100vw-16px)] flex-col overflow-hidden wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const COMBOBOX_LIST_BASE_CLASS: &str =
   "max-h-80 overflow-y-auto overflow-x-hidden overscroll-contain";
@@ -42,7 +42,7 @@ pub fn combobox_trigger_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(classes([Some(COMBOBOX_TRIGGER_BASE_CLASS), Some(invalid_class)]), class)
@@ -500,7 +500,7 @@ mod tests {
     assert!(html.contains(r#"id="fruit-list""#));
     assert!(html.contains(r#"aria-labelledby="fruit""#));
     assert!(html.contains("focus-visible:outline-hidden"));
-    assert!(html.contains("focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"));
+    assert!(html.contains("focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"));
     assert!(!html.contains(" hidden"), "{html}");
     assert_eq!(html.matches(r#"aria-selected="true""#).count(), 1);
   }
@@ -568,6 +568,20 @@ mod tests {
   }
 
   #[test]
+  fn combobox_respects_focus_overrides() {
+    let normal = combobox_trigger_class(false, "");
+    assert!(normal.contains("focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"));
+    for custom in [
+      combobox_trigger_class(false, "focus-visible:ring-primary"),
+      combobox_input_class("focus-visible:ring-primary"),
+    ] {
+      assert!(custom.contains("focus-visible:ring-2"));
+      assert!(custom.ends_with("focus-visible:ring-primary"));
+      assert!(!custom.contains("--dxui-focus"));
+    }
+  }
+
+  #[test]
   fn combobox_trigger_class_reflects_invalid_state() {
     let actual = combobox_trigger_class(true, "w-60");
 
@@ -575,6 +589,7 @@ mod tests {
     assert!(actual.contains("--dxui-radius-control"));
     assert!(!actual.contains("w-full"));
     assert!(actual.contains("border-destructive focus-visible:ring-destructive"));
+    assert!(!actual.contains("--dxui-focus"));
     assert!(actual.ends_with("w-60"));
   }
 

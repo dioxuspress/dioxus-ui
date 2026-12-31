@@ -1411,6 +1411,15 @@ before any pointer interaction. Use `--webkit-search` with the
 site navigation checks to include WebKit. See
 [RFC 0206](rfcs/0206-text-field-visibility.md).
 
+On Select and Combobox, press Arrow Down in the opening frame.
+Check that the highlight survives placement. With Escape before
+or after placement, focus stays on the control, the highlight
+clears and the selection stays put.
+On Native Select, check the outline color on the first focused frame
+in Chromium and WebKit. Run `npm run verify:scoped-css` without
+the example styles, then `npm run verify:example-installs -- --run select_basic select_multiple native_select_basic combobox_groups`
+and repeat with `--copy`. See [RFC 0207](rfcs/0207-selection-field-focus.md).
+
 In Tooltip, read the copied guide URL, deny write permission,
 verify the read-only fallback and retry. Toggle the right border.
 Try B, I, U and M within the formatting group and B outside it.

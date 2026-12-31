@@ -21,11 +21,13 @@ pub fn NativeSelectBasicDemo(#[props(default)] zh: bool) -> Element {
     .map_or("UTC", |(_, city)| *city);
 
   rsx! {
-    div { class: "grid w-full max-w-xs grid-cols-1 gap-2",
+    div { class: "grid w-full max-w-xs grid-cols-1 gap-2 px-1",
       Label { r#for: "native-select-basic", if zh { "时区" } else { "Time zone" } }
       NativeSelect {
         id: "native-select-basic",
         name: "timezone",
+        // The 0.11.0 picker needs an outline in WebKit and forced colors.
+        class: "focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] focus-visible:transition-none forced-colors:focus-visible:outline-offset-2",
         on_value_change: move |value| timezone.set(value),
         NativeSelectOption { value: "utc", selected: *timezone.read() == "utc", "UTC" }
         for (group, cities) in groups {

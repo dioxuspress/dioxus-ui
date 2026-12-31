@@ -21,13 +21,14 @@ pub fn ComboboxGroupsDemo(#[props(default)] zh: bool) -> Element {
     MODELS.iter().find(|(_, id, _)| *id == *selected.read()).map_or(prompt, |(_, _, label)| *label);
 
   rsx! {
-    div { class: "grid w-full max-w-xs grid-cols-1 gap-2",
+    div { class: "grid w-full max-w-xs grid-cols-1 gap-2 px-1",
       Label { r#for: "combobox-groups-trigger", if zh { "默认模型" } else { "Default model" } }
       Combobox {
         id: "combobox-groups-trigger",
         value: Some(selected()),
         on_value_change: move |next| selected.set(next),
         ComboboxTrigger {
+          class: "focus-visible:outline-hidden focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]",
           ComboboxValue { "{selected_label}" }
           span {
             "aria-hidden": "true",

@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { transform } from "lightningcss";
-import { checkExampleRing, checkRatingStars, hitGrid, launchBrowser } from "./browser-check-support.mjs";
+import { checkExampleOutline, checkExampleRing, checkRatingStars, hitGrid, launchBrowser } from "./browser-check-support.mjs";
 import { compilePreviewCss } from "./preview-tailwind.mjs";
 
 const env = { ...process.env, CARGO_NET_OFFLINE: "true" };
@@ -58,7 +58,10 @@ const fields = `for density in [UiDensity::Compact, UiDensity::Comfortable, UiDe
       }
     }
   }
-}`;
+}
+NativeSelect { invalid: true, NativeSelectOption { value: "en", "English" } }
+Select { SelectTrigger { invalid: true, "Channel" } }
+Combobox { ComboboxTrigger { invalid: true, "Owner" } }`;
 
 async function checkFields(css, html) {
   const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
@@ -114,14 +117,28 @@ async function checkFields(css, html) {
       nodes.every((node) => getComputedStyle(node).transitionProperty === "none")));
     // The raised surface supplies its own focus token. Check the plain fields independently.
     await main.evaluate((node) => node.removeAttribute("data-dxui-surface"));
-    const inputs = compact.locator("input");
-    for (const field of [inputs.first(), compact.locator("textarea").first()]) {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const plain = await compact.locator("input, button, textarea[aria-invalid=false]").all();
+    assert.equal(plain.length, 5);
+    for (const field of plain) {
       await field.press("Shift");
       await checkExampleRing(field);
     }
-    await main.evaluate((node) => node.style.setProperty("--ring", "teal"));
-    await inputs.last().press("Shift");
-    assert.match(await inputs.last().evaluate((el) => getComputedStyle(el).boxShadow), /rgb\(0, 128, 128\)/);
+    const picker = compact.locator("select:enabled");
+    await picker.press("Shift");
+    await checkExampleOutline(picker);
+    await main.evaluate((el) => el.style.setProperty("--dxui-focus", "navy"));
+    const invalid = await main.locator(":is(select, button)[aria-invalid=true]").all();
+    assert.equal(invalid.length, 3);
+    for (const field of invalid) {
+      await field.press("Shift");
+      const [border, focus] = await field.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.borderColor, el.matches("select") ? style.outlineColor : style.boxShadow];
+      });
+      assert.equal(border, summary[6][1]);
+      assert.ok(focus.includes(border));
+    }
   } finally {
     await page.close();
   }

@@ -15,7 +15,7 @@ pub fn SelectMultipleDemo(#[props(default)] zh: bool) -> Element {
   let summary = selected.join(if zh { "、" } else { ", " });
 
   rsx! {
-    div { class: "grid w-full max-w-xs grid-cols-1 gap-2",
+    div { class: "grid w-full max-w-xs grid-cols-1 gap-2 px-1",
       label { r#for: "select-languages", class: "text-sm font-medium",
         if zh { "编程语言" } else { "Languages" }
       }
@@ -25,6 +25,7 @@ pub fn SelectMultipleDemo(#[props(default)] zh: bool) -> Element {
         values: values(),
         on_values_change: move |next| values.set(next),
         SelectTrigger { "aria-describedby": "selected-languages",
+          class: "focus-visible:outline-hidden focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]",
           span { class: "truncate",
             if count == 0 {
               if zh { "请选择" } else { "Choose" }

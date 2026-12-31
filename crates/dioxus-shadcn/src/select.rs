@@ -32,7 +32,7 @@ pub fn select_trigger_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(classes([Some(SELECT_TRIGGER_BASE_CLASS), Some(invalid_class)]), class)
@@ -478,6 +478,16 @@ mod tests {
   }
 
   #[test]
+  fn select_trigger_class_respects_focus_overrides() {
+    let normal = select_trigger_class(false, "");
+    assert!(normal.contains("focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"));
+    let custom = select_trigger_class(false, "focus-visible:ring-primary");
+    assert!(custom.contains("focus-visible:ring-2"));
+    assert!(custom.ends_with("focus-visible:ring-primary"));
+    assert!(!custom.contains("--dxui-focus"));
+  }
+
+  #[test]
   fn select_trigger_class_reflects_invalid_state() {
     let actual = select_trigger_class(true, "w-44");
 
@@ -485,6 +495,7 @@ mod tests {
     assert!(actual.contains("--dxui-radius-control"));
     assert!(!actual.contains("w-full"));
     assert!(actual.contains("border-destructive focus-visible:ring-destructive"));
+    assert!(!actual.contains("--dxui-focus"));
     assert!(actual.ends_with("w-44"));
   }
 

@@ -86,6 +86,9 @@ filtering before choosing.
 
 WebKit can hide shadows on native pickers. The development version
 uses a 2 px outline for keyboard focus, with a gap in forced colors.
+It appears immediately in the foreground color by default.
+Set `--dxui-focus: var(--ring)` to keep the previous color.
+Invalid fields keep their destructive outline.
 To customize the color, change `focus-visible:ring-primary` to
 `focus-visible:outline-primary` and rebuild Tailwind. Keep an error
 message next to invalid fields so users can identify errors by text.

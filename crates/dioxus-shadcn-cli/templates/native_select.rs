@@ -28,7 +28,7 @@ impl NativeSelectSize {
 }
 
 // WebKit suppresses box shadows on the native picker, including Tailwind rings.
-const NATIVE_SELECT_CORE_CLASS: &str = "w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+const NATIVE_SELECT_CORE_CLASS: &str = "w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background text-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none focus-visible:outline-2 forced-colors:focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 const NATIVE_SELECT_GROUP_BASE_CLASS: &str = "text-sm font-medium text-foreground";
 const NATIVE_SELECT_OPTION_BASE_CLASS: &str = "text-sm text-foreground";
 
@@ -43,7 +43,7 @@ pub fn native_select_sized_class(size: NativeSelectSize, invalid: bool, class: &
   let invalid_class = if invalid {
     "border-destructive focus-visible:outline-destructive"
   } else {
-    "border-[color:var(--dxui-track,var(--input))] focus-visible:outline-[color:var(--dxui-focus,var(--ring))]"
+    "border-[color:var(--dxui-track,var(--input))] focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(

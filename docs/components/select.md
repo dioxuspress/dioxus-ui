@@ -140,8 +140,11 @@ The list items keep their own spacing.
 
 ## Accessibility Notes
 
-In development builds with forced colors, the trigger has a keyboard
-focus outline. An inset outline follows the arrow keys. A check mark
+In development builds, the trigger uses the foreground color for
+keyboard focus by default. Set `--dxui-focus: var(--ring)` to keep
+the previous color. Invalid triggers keep their destructive ring.
+In forced colors, an outer outline marks the focused trigger.
+An inset outline follows the arrow keys. A check mark
 stays beside each selected option, even when you move to another row.
 For source installs, refresh `select.rs` and rebuild Tailwind.
 
