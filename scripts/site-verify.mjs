@@ -38,6 +38,7 @@ import {
   checkInputGroupFocus,
   checkLinkExample,
   checkMarker,
+  checkMenuIndicators,
   checkMessageScrollerExample,
   checkNarrowAction,
   checkNumberInputFocus,
@@ -5273,6 +5274,7 @@ async function checkMenuLanguage(page) {
   const command = view.getByRole("status").locator("code");
   await checkTouchTargets(article, 6, "button:enabled");
   await expect(command).toHaveText("dxui init");
+  await checkMenuIndicators(nav);
   await nav.getByRole("button", { name: "Themes" }).press("Space");
   await expect(command).toHaveText("dxui theme add nord");
   const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;

@@ -68,6 +68,16 @@ the group or changing the site language keeps the selected guide.
 
 ## Accessibility Notes
 
+Press Tab to move the inset outline. The short bar at the start of
+the current item stays put until you select a different page. Both
+indicators and the group arrow remain visible in forced colors.
+The outline uses the item text color by default. Set `--dxui-focus`
+to customize it. Reduced motion or `data-dxui-motion="off"` on an
+ancestor stops the color and arrow transitions.
+
+The example includes these styles for 0.11.0. After updating the
+Menu source, rebuild Tailwind and use the defaults shown above.
+
 Put the menu in a `nav` with an `aria-label`. The active link or button has
 `aria-current="page"`. Group buttons use `aria-expanded` and `aria-controls`
 for the nested list. Titles are text only; name a group of links with its

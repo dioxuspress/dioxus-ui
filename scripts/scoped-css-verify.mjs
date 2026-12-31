@@ -251,6 +251,46 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "menu") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--foreground: navy; --accent-foreground: maroon; --ring: white">${html}</main>`);
+      const main = page.locator("main");
+      const group = main.locator("[aria-expanded]");
+      const motion = () => group.evaluate((el) => [getComputedStyle(el), getComputedStyle(el, "::after")]
+        .map((style) => style.transitionProperty !== "none"));
+      assert.deepEqual(await motion(), [true, true]);
+      await main.evaluate((el) => el.dataset.dxuiMotion = "off");
+      assert.deepEqual(await motion(), [false, false]);
+      await main.evaluate((el) => el.removeAttribute("data-dxui-motion"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.deepEqual(await motion(), [false, false]);
+      const link = main.locator("a[href]");
+      for (const [dir, side] of [["ltr", "left"], ["rtl", "right"]]) {
+        await main.evaluate((el, dir) => el.dir = dir, dir);
+        assert.equal(await link.evaluate((el, side) => getComputedStyle(el, "::before")[side], side), "4px");
+      }
+      const button = main.locator("button").first();
+      for (const item of [link, button, group]) {
+        const ink = item === link ? "rgb(128, 0, 0)" : "rgb(0, 0, 128)";
+        await page.keyboard.press("Tab");
+        assert.ok(await item.evaluate((el) => el.matches(":focus-visible")));
+        for (const [token, color] of [["", ink], ["green", "rgb(0, 128, 0)"]]) {
+          await main.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+          assert.deepEqual(await item.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor];
+          }), ["solid", "2px", "-2px", color]);
+        }
+      }
+      // Check the component without the example's compatibility classes.
+      await page.emulateMedia({ forcedColors: "active" });
+      const ink = await group.evaluate((el) => getComputedStyle(el).color);
+      assert.equal(await link.evaluate((el) => getComputedStyle(el, "::before").backgroundColor), ink);
+      assert.equal(await group.evaluate((el) => getComputedStyle(el, "::after").backgroundColor), ink);
+    } finally {
+      await page.close();
+    }
   } else if (name === "rating") {
     const page = await browser.newPage();
     try {
@@ -536,6 +576,14 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("menu", ["menu"], `
+    Menu {
+      MenuItem { active: true, href: "/docs", "Setup" }
+      MenuItem { onclick: move |_| {}, "Themes" }
+      MenuItem { disabled: true, href: "/old", "Disabled" }
+      MenuGroup { label: rsx! { "UI kit" }, default_open: true, MenuItem { "Button" } }
+    }
+  `);
   await compare("rating", ["rating"], `
     Rating { "aria-label": "Score", value: 3 }
     Rating { value: 4, read_only: true, size: RatingSize::Sm }

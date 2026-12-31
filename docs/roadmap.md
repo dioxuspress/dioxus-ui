@@ -1934,6 +1934,17 @@ motion preferences separately.
 [RFC 0194](rfcs/0194-menu-focus.md) for independent focus,
 current page and disclosure indicators.
 
+### Next candidate for M340
+
+Open the collapsible Sidebar example at 320 × 640 in Chromium
+149 with forced colors. Tab to Toggle sidebar, press Enter and
+then Escape. Focus returns to the trigger, but the browser drops
+the shadow and the trigger disables its outline. At 1366 px the
+same trigger has no visible keyboard focus. Its color transition
+still lasts 150 ms with reduced motion. Check both sidebar
+examples and keep the [M296](rfcs/0151-sidebar-preview-reflow.md)
+focus return and Touch behavior.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

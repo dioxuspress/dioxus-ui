@@ -411,6 +411,46 @@ export async function checkAlertDialogFocus(root, transfer) {
   }
 }
 
+export async function checkMenuIndicators(nav) {
+  const page = nav.page();
+  const engine = page.context().browser().browserType().name();
+  const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
+  const current = nav.locator('[aria-current="page"]');
+  const next = nav.getByRole("button").nth(1);
+  const group = nav.locator("button[aria-expanded]");
+  const arrow = () => group.evaluate((el) => {
+    const style = getComputedStyle(el, "::after");
+    return [style.rotate, style.transitionProperty, style.maskImage !== "none"];
+  });
+  try {
+    for (const scheme of engine === "chromium" ? [null, "light", "dark"] : [null]) {
+      await page.emulateMedia({ reducedMotion: "reduce", forcedColors: scheme ? "active" : null, colorScheme: scheme });
+      await current.press(tab);
+      for (const target of [next, group]) {
+        if (target === group) await page.keyboard.press(tab);
+        await expect(target).toBeFocused();
+        await expect(target).toHaveCSS("outline-style", "solid");
+        await expect(target).toHaveCSS("outline-width", "2px");
+        await expect(target).toHaveCSS("outline-offset", "-2px");
+      }
+      for (const [item, pseudo] of [[current, "::before"], [group, "::after"]]) {
+        expect(await item.evaluate((el, pseudo) => {
+          const shape = getComputedStyle(el, pseudo);
+          return parseFloat(shape.width) > 0 && shape.backgroundColor === getComputedStyle(el).color;
+        }, pseudo)).toBe(true);
+      }
+      expect(await arrow()).toEqual(["180deg", "none", true]);
+      await group.press("Space");
+      await expect(group).toHaveAttribute("aria-expanded", "false");
+      expect(await arrow()).toEqual(["none", "none", true]);
+      await group.press("Enter");
+      await expect(group).toHaveAttribute("aria-expanded", "true");
+    }
+  } finally {
+    await page.emulateMedia({ forcedColors: null, colorScheme: null, reducedMotion: null });
+  }
+}
+
 // The star mask clips input outlines. Its label must carry focus, even
 // when the browser drops shadows and maps both star colors to Canvas.
 export async function checkRatingStars(root) {

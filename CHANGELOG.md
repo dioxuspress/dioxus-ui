@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Menu separates keyboard focus from the current page marker and
+  keeps the group arrow visible in forced colors. Both motion
+  preferences stop transitions. Refresh `menu.rs` and rebuild Tailwind.
 - Rating uses solid and hollow stars in interactive and read-only
   scores. Focus stays visible in forced colors. Refresh `rating.rs`
   and rebuild Tailwind. Set `--dxui-focus` to override the outline.

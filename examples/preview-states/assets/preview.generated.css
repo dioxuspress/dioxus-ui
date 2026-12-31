@@ -3202,6 +3202,10 @@
     content: var(--tw-content);
     position: absolute;
   }
+  .before\:start-1::before {
+    content: var(--tw-content);
+    inset-inline-start: calc(var(--spacing) * 1);
+  }
   .before\:start-2::before {
     content: var(--tw-content);
     inset-inline-start: calc(var(--spacing) * 2);
@@ -3237,9 +3241,17 @@
     content: var(--tw-content);
     height: calc(var(--spacing) * 1.5);
   }
+  .before\:h-4::before {
+    content: var(--tw-content);
+    height: calc(var(--spacing) * 4);
+  }
   .before\:h-px::before {
     content: var(--tw-content);
     height: 1px;
+  }
+  .before\:w-0\.5::before {
+    content: var(--tw-content);
+    width: calc(var(--spacing) * 0.5);
   }
   .before\:w-px::before {
     content: var(--tw-content);
@@ -3733,6 +3745,9 @@
   .focus-visible\:outline-offset-2:focus-visible {
     outline-offset: 2px;
   }
+  .focus-visible\:outline-\[color\:var\(--dxui-focus\,currentColor\)\]:focus-visible {
+    outline-color: var(--dxui-focus,currentColor);
+  }
   .focus-visible\:outline-\[color\:var\(--dxui-focus\,var\(--card-foreground\)\)\]:focus-visible {
     outline-color: var(--dxui-focus,var(--card-foreground));
   }
@@ -3792,6 +3807,10 @@
     animation: none;
   }
   :where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:transition-none {
+    transition-property: none;
+  }
+  :where(:is([data-dxui-motion=off])) .in-\[\[data-dxui-motion\=off\]\]\:after\:transition-none::after {
+    content: var(--tw-content);
     transition-property: none;
   }
   .has-\[input\:disabled\]\:cursor-not-allowed:has(:is(input:disabled)) {
@@ -4048,6 +4067,10 @@
       animation: none;
     }
     .motion-reduce\:transition-none {
+      transition-property: none;
+    }
+    .motion-reduce\:after\:transition-none::after {
+      content: var(--tw-content);
       transition-property: none;
     }
   }
@@ -4477,6 +4500,14 @@
       border-bottom-width: 2px;
     }
     .forced-colors\:before\:\[background-color\:ButtonText\]::before {
+      content: var(--tw-content);
+      background-color: ButtonText;
+    }
+    .forced-colors\:before\:\[background-color\:CanvasText\]::before {
+      content: var(--tw-content);
+      background-color: CanvasText;
+    }
+    .forced-colors\:after\:\[background-color\:ButtonText\]::after {
       content: var(--tw-content);
       background-color: ButtonText;
     }

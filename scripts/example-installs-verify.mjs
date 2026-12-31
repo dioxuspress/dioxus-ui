@@ -196,7 +196,7 @@ async function checkTransitions(page, controls, module) {
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
   const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
-    checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkNumberInputFocus, checkRatingStars, emptyOverflow,
+    checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkMenuIndicators, checkNumberInputFocus, checkRatingStars, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -965,6 +965,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(zone.locator("option:disabled")).toHaveText("上海");
     } else if (module === "menu_docs") {
       const nav = page.getByRole("navigation", { name: "文档" });
+      await checkMenuIndicators(nav);
       const button = nav.getByRole("button", { name: "按钮" });
       await expect(button).toHaveCSS("min-height", "44px");
       await button.press("Enter");

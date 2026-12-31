@@ -1120,7 +1120,11 @@ On Select and Native Select, change languages with three programming
 languages, a fruit and a city selected. Clear every language and check
 the empty trigger. In Menu, collapse a group after choosing Dialog.
 Check its command across language changes. Use Shift+Tab with 200%
-text to check that focus clears the sticky header.
+text to check that focus clears the sticky header. With forced colors
+enabled, Tab from Setup to Themes to UI kit. The outline moves while
+the short bar stays on Setup. Toggle the group with Space and Enter.
+Check both arrow directions with reduced motion and with a
+`data-dxui-motion="off"` ancestor.
 Run `npm run verify:example-installs -- --run select_basic select_multiple native_select_basic menu_docs`
 and repeat with `--copy`.
 
