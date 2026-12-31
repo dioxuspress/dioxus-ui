@@ -2011,6 +2011,25 @@ check the link and summary contrast in Pastel.
 [M344](../TODOs.md#m344-hover-card-focus) follows
 [RFC 0199](rfcs/0199-hover-card-focus.md) for the panel and profile example.
 
+### Next candidate for M345
+
+In the two Breadcrumb examples, select Pastel and tab through
+the six links. At 375 × 660 in Chromium 149, the top edge of
+every outline measures 1.37:1 against the adjacent background
+in both languages. With reduced motion enabled the links still
+transition colors for 150 ms, including the outline color.
+
+At 320 × 568, tap the nine points around each link's center
+in both languages. Out of 108 simulated taps in Pastel, 26 miss
+in Chrome 159 and 14 in WebKit 26.5. With the system theme all
+108 reach their links in each browser. The corner radius changes
+from 12 px to 4 px while the minimum target stays 48 × 44 px.
+
+Check the default `BreadcrumbLink` and the styles the examples
+supply. Keep the six destinations, the three trail names and
+the wrapping at double text. Test both motion preferences,
+forced colors and custom focus colors in both install modes.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

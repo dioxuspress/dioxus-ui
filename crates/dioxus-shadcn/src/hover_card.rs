@@ -14,7 +14,7 @@ use crate::overlay_root::{OverlayRoot, use_overlay_root};
 use crate::root_state::use_root_context;
 use crate::safe_url::safe_href;
 
-const HOVER_CARD_CONTENT_BASE_CLASS: &str = "z-50 w-80 max-w-[calc(100vw-16px)] max-h-[min(calc(100dvh-16px),var(--dxui-available-height,100dvh))] overflow-auto wrap-anywhere rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
+const HOVER_CARD_CONTENT_BASE_CLASS: &str = "z-50 w-80 max-w-[calc(100vw-16px)] max-h-[min(calc(100dvh-16px),var(--dxui-available-height,100dvh))] overflow-auto wrap-anywhere rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]";
 const HOVER_CARD_HEADER_BASE_CLASS: &str = "grid gap-1";
 const HOVER_CARD_TITLE_BASE_CLASS: &str = "font-medium leading-none text-foreground";
 const HOVER_CARD_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
@@ -267,6 +267,17 @@ mod tests {
 
     assert!(html.contains(r#"data-state="open""#));
     assert!(!html.contains("role="));
+    assert!(!html.contains("tabindex="));
+  }
+
+  #[test]
+  fn hover_card_focus_color_can_be_overridden() {
+    let defaults = hover_card_content_class("");
+    assert!(defaults.contains("var(--dxui-focus,var(--foreground))"));
+    assert!(!defaults.contains("focus-visible:ring-"));
+    let custom = hover_card_content_class("focus-visible:outline-foreground");
+    assert!(custom.contains("focus-visible:outline-2"));
+    assert!(!custom.contains("var(--dxui-focus,"));
   }
 
   #[test]

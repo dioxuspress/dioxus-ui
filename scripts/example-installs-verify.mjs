@@ -800,8 +800,11 @@ async function runApp(cwd, module, features, recipe) {
       const panel = page.locator("[data-dxui-hover-content]");
       const summary = page.locator("summary");
       await expect(link).toHaveAttribute("href", "https://dioxuslabs.com");
+      await page.evaluate(() => document.documentElement.style.setProperty("--dxui-focus", "navy"));
       await link.focus();
       await expect(panel).toHaveCSS("position", "fixed");
+      await page.keyboard.press("ArrowLeft");
+      await expect(link).toHaveCSS("outline-color", "rgb(0, 0, 128)");
       const text = await panel.locator("p").innerText();
       assert.match(text, /桌面和移动应用/);
       const box = await panel.boundingBox();
@@ -809,7 +812,10 @@ async function runApp(cwd, module, features, recipe) {
       await page.keyboard.press("Escape");
       await expect(panel).toBeHidden();
       await expect(link).toBeFocused();
-      await summary.click();
+      await page.keyboard.press("Tab");
+      await expect(summary).toBeFocused();
+      await expect(summary).toHaveCSS("outline-color", "rgb(0, 0, 128)");
+      await page.keyboard.press("Enter");
       await expect(page.locator("details p")).toBeVisible();
       await expect(page.locator("details p")).toHaveText(text);
     } else if (module === "popover_basic") {

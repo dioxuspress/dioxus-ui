@@ -1378,6 +1378,14 @@ and repeat with `--copy`.
 In Hover Card, compare the floating description with Project
 details. Keep the native disclosure open while switching languages.
 Check both touch targets and the link destination.
+Focus the profile link and press Tab. At 320 × 380
+the next stop is Project details. At 320 × 320 with 200% text in
+Chromium, check the scrolling card in both forced palettes. End
+must reach the last line and Escape must return focus to the link.
+Check `--dxui-focus` with `npm run verify:scoped-css` and
+`npm run verify:example-installs -- --run hover_card_profile`.
+Repeat the install with `--copy`. See [RFC 0199](rfcs/0199-hover-card-focus.md).
+
 In Popover, halve the column width and measure the guide. Try
 empty, fractional, nonnumeric and out-of-range input. Check both
 limits and the last valid width after Escape. Check every filter's

@@ -1520,6 +1520,39 @@ async function checkHoverCardPanel(page) {
       (r.top >= link.bottom + 3 || r.bottom <= link.top - 3);
   });
   await expect.poll(fits).toBe(true);
+  const safari = page.context().browser().browserType() === webkit;
+  const tab = safari && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+  await page.keyboard.press(tab);
+  await expect(preview.locator("summary")).toBeFocused();
+  await expect(panel).toBeHidden();
+  // Chromium adds a native Tab stop only when the preview scrolls.
+  if (!safari) {
+    await page.setViewportSize({ width: 320, height: 320 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await trigger.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await trigger.focus();
+    await expect(panel).toHaveCSS("position", "fixed");
+    await expect.poll(() => panel.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    await page.keyboard.press(tab);
+    await expect(panel).toBeFocused();
+    for (const colorScheme of ["dark", "light"]) {
+      await page.emulateMedia({ forcedColors: "active", colorScheme });
+      await expect(panel).toHaveCSS("outline-style", "solid");
+      await expect(panel).toHaveCSS("outline-width", "2px");
+    }
+    await page.keyboard.press("End");
+    await expect.poll(() => panel.evaluate((el) =>
+      el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await page.emulateMedia({ forcedColors: "none", colorScheme: "light" });
+    await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+    await page.setViewportSize({ width: 320, height: 380 });
+    await trigger.evaluate((el) => el.blur());
+  }
+  await trigger.focus();
+  await expect(panel).toBeVisible();
   await trigger.hover();
   await page.mouse.move(1, 1);
   await page.waitForTimeout(400);

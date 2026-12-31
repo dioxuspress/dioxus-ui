@@ -75,6 +75,13 @@ The Web renderer is covered by `npm run verify:runtime-interactions`.
 The card keeps an 8 px viewport inset and wraps long words. Above or
 below the link it scrolls within the larger available space. Placement
 tracks panel size changes and works with a custom trigger `id`.
+
+If the browser tabs into the scrolling card, a 2 px outline shows
+where the arrow keys and End will scroll. The card adds no tab
+stop of its own. To change the outline color, set `--dxui-focus`
+or replace a custom `focus-visible:ring-primary` with
+`focus-visible:outline-primary`. The trigger accepts your link styles.
+
 Escape from a link inside the card returns focus to the trigger on
 close. Composition and cancelled Escape events leave the card open.
 Tab into the page to continue without returning to the trigger.

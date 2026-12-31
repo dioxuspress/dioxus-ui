@@ -251,6 +251,24 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "hover-card") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--foreground: navy; --ring: white; --popover-foreground: maroon">${html}</main>`);
+      const panel = page.locator("[data-dxui-hover-content]");
+      await panel.evaluate((el) => { el.style.maxHeight = "40px"; });
+      await page.keyboard.press("Tab");
+      assert.ok(await panel.evaluate((el) => el.matches(":focus-visible")));
+      for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+        await panel.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+        assert.deepEqual(await panel.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return [s.outlineStyle, s.outlineWidth, s.outlineColor];
+        }), ["solid", "2px", color]);
+      }
+    } finally {
+      await page.close();
+    }
   } else if (name === "date-pickers") {
     const page = await browser.newPage();
     try {
@@ -865,6 +883,9 @@ try {
     NumberInput { value: 2.0, size: NumberInputSize::Sm, invalid: true }
   `);
   await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
+  await compare("hover-card", ["hover-card"], `
+    HoverCard { default_open: true, HoverCardContent { "Profile" } }
+  `);
   await compare("panels", ["dropdown", "context-menu", "menubar", "select", "combobox", "date-picker",
     "date-time-picker", "hover-card", "popover", "alert-dialog", "drawer", "sheet"], panels);
   await compare("interactive", ["dialog", "swap", "date-picker"], interactive);

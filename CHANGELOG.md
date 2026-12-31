@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Hover Card keeps keyboard focus visible on scrolling previews in
+  forced colors. Refresh `hover_card.rs` and rebuild Tailwind. Set
+  `--dxui-focus` to customize the outline. The profile example uses
+  the same color on its link and disclosure.
 - The typed picker examples restore the last valid value when you
   choose it again in the calendar or wheel. Escape keeps the draft.
 - Date Picker and Date Time Picker show keyboard focus after Escape.

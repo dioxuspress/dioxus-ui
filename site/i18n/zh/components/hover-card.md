@@ -44,6 +44,8 @@ Web 渲染器由 `npm run verify:runtime-interactions` 覆盖测试。
 
 卡片与视口边缘保留 8 px 间距，长单词可以换行。在链接上方或下方显示时，卡片按较大一侧的可用高度限制自身，内容过长时可在卡片内滚动。面板尺寸变化会触发重新定位，自定义触发器 `id` 也能保留锚点。
 
+如果浏览器允许用 Tab 进入可滚动的卡片，2 px 的轮廓线会标明焦点。此时可用方向键滚动，按 End 到达卡片底部。组件不会额外添加 Tab 停靠点。可设置 `--dxui-focus` 调整轮廓颜色，也可以将自定义的 `focus-visible:ring-primary` 改为 `focus-visible:outline-primary`。触发链接的样式由应用指定。
+
 在卡片内的链接上按 Escape 关闭卡片，焦点会回到触发器。输入法组词期间或事件已被取消时，Escape 不会关闭卡片。用 Tab 移到卡片外，焦点会留在新目标上。
 
 焦点移到外部控件时只请求关闭一次。将 `dismiss.focus_outside` 设为 `false` 可以保留卡片。外部指针按下由 `outside_pointer` 单独控制。
