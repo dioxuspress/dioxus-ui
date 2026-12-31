@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 4 tasks complete (M360).
-- Next: M360.2a
+- Active plan: 3 of 4 tasks complete (M360).
+- Next: M360.3
 - Previous plan: 1 of 1 task complete (M359).
 - Previous plan: 1 of 1 task complete (M358).
 - Previous plan: 1 of 1 task complete (M357).
@@ -158,8 +158,9 @@ Follow [RFC 0215](docs/rfcs/0215-input-otp-pointer.md) from
 - DONE M360.2 Review delivery, visual quality, motion and the complete site.
   - Measure selective builds and review real browser interactions and layouts.
   - DONE (`5ec42b71`). [Integrated review](docs/roadmap.md#m360-release-review) records the `verify:delivery` results and `verify:site` suite. The header check failed at 320 px before the fix and passed in Chrome and WebKit after it.
-- TODO M360.2a Verify scoped CSS setup for the next minor release.
+- DONE M360.2a Verify scoped CSS setup for the next minor release.
   - Test the same layout on both minor lines and reject an unknown version before writing.
+  - DONE (`49943fb1`). All 14 setup tests passed with both workspace versions. `npm run verify:scoped-css` checked [27 fixtures](docs/roadmap.md#scoped-setup) and unknown versions leave the stylesheet unchanged.
 - TODO M360.3 Run the full release gate and assess the next minor version.
   - Record compatibility, migration needs and any remaining release conditions.
 
