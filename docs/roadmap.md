@@ -2050,6 +2050,19 @@ retry, outside press and the two menus' touch behavior.
 [M346](../TODOs.md#m346-example-control-focus) follows
 [RFC 0201](rfcs/0201-example-control-focus.md) for the five outlines.
 
+### Next candidate for M347
+
+At 320 × 568 and 200% text, center the Canvas actions button,
+open the menu and tap the same point. The first item covers the
+button. At 320 × 380 the file menu also covers its button. Both
+examples put the menu at the center of the button plus 36 px,
+then the viewport clamp shifts tall menus back onto the button.
+
+Keep the visible 12 px gap and let the menu scroll on the roomier
+side. Check both installation paths including 0.11.0. Keep the
+existing coordinates on Shift+F10 and right-click. Test submenu
+navigation, Home and End, outside presses and repeated taps.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

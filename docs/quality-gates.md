@@ -1373,6 +1373,14 @@ with `npm run verify:scoped-css`. See [RFC 0200](rfcs/0200-breadcrumb-link-focus
 Run `npm run verify:example-installs -- --run breadcrumb_basic breadcrumb_custom`
 and repeat with `--copy`.
 
+Check the 2 px keyboard outline after toggling the Avatar photo,
+copying a Tooltip link, tabbing to its manual fallback, choosing
+a file action and dismissing the canvas menu with Escape. Override
+`--dxui-focus` and verify the color. Only the photo toggle has a
+2 px gap. See [RFC 0201](rfcs/0201-example-control-focus.md).
+Run `npm run verify:example-installs -- --run avatar_basic tooltip_basic context_menu_basic context_menu_submenu`
+and repeat with `--copy`.
+
 In Tooltip, read the copied guide URL, deny write permission,
 verify the read-only fallback and retry. Toggle the right border.
 Try B, I, U and M within the formatting group and B outside it.

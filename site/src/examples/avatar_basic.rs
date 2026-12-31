@@ -26,7 +26,7 @@ pub fn AvatarBasicDemo(#[props(default)] zh: bool) -> Element {
       }
       button {
         r#type: "button",
-        class: "min-h-[44px] rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        class: "min-h-[44px] rounded-md border border-border bg-background px-3 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]",
         onclick: move |_| show.toggle(),
         match (zh, show()) {
           (true, true) => "隐藏照片",

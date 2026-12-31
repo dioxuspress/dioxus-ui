@@ -10,6 +10,21 @@ import { createRequire } from "node:module";
 import { gzipSync } from "node:zlib";
 import { chromium, expect } from "@playwright/test";
 
+// Check the target of the preceding keyboard action without refocusing it.
+export async function checkExampleOutline(control, offset = "0px") {
+  await expect(control).toBeFocused();
+  await expect(control).toHaveCSS("outline-style", "solid");
+  await expect(control).toHaveCSS("outline-width", "2px");
+  await expect(control).toHaveCSS("outline-offset", offset);
+  const color = await control.evaluate((el) => {
+    el.style.setProperty("--dxui-focus", "navy");
+    const result = getComputedStyle(el).outlineColor;
+    el.style.removeProperty("--dxui-focus");
+    return result;
+  });
+  expect(color).toBe("rgb(0, 0, 128)");
+}
+
 // Both forms put an input before the action. Move to the action before
 // the modal's deferred autofocus runs, then let the keyboard activate it.
 export async function focusEarlyDialogAction(trigger) {

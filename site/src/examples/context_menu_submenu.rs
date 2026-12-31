@@ -65,7 +65,7 @@ pub fn ContextMenuSubmenuDemo(#[props(default)] zh: bool) -> Element {
               ontouchend: move |event| event.stop_propagation(),
               r#type: "button",
               // Let the menu's outside press dismiss it without reopening on click.
-              class: "group block p-[4px] aria-expanded:pointer-events-none focus-visible:outline-2 focus-visible:outline-ring",
+              class: "group block p-[4px] aria-expanded:pointer-events-none focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]",
               "aria-label": actions,
               "aria-haspopup": "menu",
               "aria-expanded": open().to_string(),

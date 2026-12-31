@@ -195,7 +195,7 @@ async function checkTransitions(page, controls, module) {
 
 async function runApp(cwd, module, features, recipe) {
   const { compilePreviewCss } = await import("./preview-tailwind.mjs");
-  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkForcedFieldFocus,
+  const { accessibilityViolations, checkButtonGroupEdges, checkChatComposer, checkEarlyDialogClose, checkExampleOutline, checkForcedFieldFocus,
     checkColorPickerFocus, checkDialogCloseFocus, checkForcedCommand, checkForcedListbox, checkInputGroupFocus, checkMenuIndicators, checkNumberInputFocus, checkRatingStars, emptyOverflow,
     focusEarlyDialogAction, hitGrid, launchBrowser, messageOverflow, navigationOverflow, previewTextOverflow, serveDioxusWebWithStrictCsp, setDarkTheme, watchCspViolations } =
     await import("./browser-check-support.mjs");
@@ -782,9 +782,19 @@ async function runApp(cwd, module, features, recipe) {
       const copy = page.getByRole("button", { name: "复制链接" });
       const url = "https://ui.dioxuspress.dev/components/tooltip";
       await expect(page.locator("code")).toHaveText(url);
+      await page.context().clearPermissions();
+      await page.context().grantPermissions(["clipboard-read"]);
+      await copy.press("Enter");
+      const fallback = page.getByRole("textbox", { name: "文档地址" });
+      await expect(fallback).toHaveValue(url);
+      await checkExampleOutline(copy);
+      await page.keyboard.press("Tab");
+      await checkExampleOutline(fallback);
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
       await page.evaluate(() => navigator.clipboard.writeText("pending"));
       await copy.press("Enter");
       await expect(page.getByRole("status")).toContainText("已复制");
+      await expect(fallback).toHaveCount(0);
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(url);
     } else if (module === "tooltip_sides") {
       const right = page.getByRole("button", { name: "右侧" });
@@ -853,7 +863,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(copy).toBeFocused();
       await expect(copy).toHaveCSS("min-height", "44px");
       await page.keyboard.press("Enter");
-      await expect(file).toBeFocused();
+      await checkExampleOutline(file);
       await expect(page.getByRole("status")).toContainText("副本");
       await file.click();
       await page.getByRole("menuitemcheckbox").click();
@@ -865,6 +875,10 @@ async function runApp(cwd, module, features, recipe) {
       await page.keyboard.press("ArrowRight");
       await page.getByRole("menuitem", { name: "暮色" }).click();
       await expect(canvas).toBeFocused();
+      await canvas.press("Space");
+      await expect(page.getByRole("menuitem", { name: "光线" })).toBeFocused();
+      await page.keyboard.press("Escape");
+      await checkExampleOutline(canvas);
       await canvas.press("Space");
       await page.getByRole("menuitemradio", { name: "150%" }).click();
       await expect(page.getByRole("status")).toContainText("暮色");
@@ -1151,6 +1165,7 @@ async function runApp(cwd, module, features, recipe) {
       if (module === "avatar_basic") {
         await page.getByRole("button", { name: "隐藏照片" }).press("Enter");
         await expect(page.locator("img")).toHaveCount(0);
+        await checkExampleOutline(page.getByRole("button"), "2px");
         await expect(page.getByText("陈", { exact: true })).toBeVisible();
         await page.getByRole("button", { name: "显示照片" }).click();
         await page.locator("img").evaluate((img) => img.decode());

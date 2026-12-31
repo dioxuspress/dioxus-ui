@@ -28,6 +28,7 @@ import {
   checkDocumentPicker,
   checkDropzone,
   checkEarlyDialogClose,
+  checkExampleOutline,
   checkFabExample,
   checkFilterExample,
   checkForcedCommand,
@@ -4807,6 +4808,7 @@ async function checkTooltipLanguage(page) {
     await page.evaluate(() => navigator.clipboard.writeText("pending"));
     await copy.press("Enter");
     await expect(basic.getByRole("status")).toContainText("Copied");
+    await checkExampleOutline(copy);
     await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(url);
   }
   const sides = preview("sides");
@@ -4857,7 +4859,7 @@ async function checkTooltipLanguage(page) {
       await expect(fallback).toHaveValue(url);
       await expect(fallback).toHaveAttribute("readonly", /.*/);
       await page.keyboard.press("Tab");
-      await expect(fallback).toBeFocused();
+      await checkExampleOutline(fallback);
       await page.keyboard.press("ControlOrMeta+a");
       assert.equal(await fallback.evaluate((el) => el.value.slice(el.selectionStart, el.selectionEnd)), url);
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("unchanged");
@@ -5007,7 +5009,7 @@ async function checkContextMenuLanguage(page) {
   await expect(file.getByRole("menuitem", { name: "Duplicate" })).toBeFocused();
   await expect(file.getByRole("menuitem", { name: "Delete copy" })).toBeDisabled();
   await page.keyboard.press("Enter");
-  await expect(actions).toBeFocused();
+  await checkExampleOutline(actions);
   await expect(file.getByRole("status")).toContainText("Field notes copy");
   await actions.press("s");
   await actions.press("Space");
@@ -5039,6 +5041,9 @@ async function checkContextMenuLanguage(page) {
   await expect(canvas.getByRole("status")).toContainText("暮色");
   await tools.press("Enter");
   await expect(canvas.getByRole("menuitemradio", { name: "150%" })).toBeChecked();
+  await page.keyboard.press("Escape");
+  await checkExampleOutline(tools);
+  await tools.press("Enter");
   await canvas.getByRole("menuitemradio", { name: "75%" }).click();
   await language.click();
   await expect(canvas.getByRole("status")).toContainText("Dusk");
@@ -5831,6 +5836,7 @@ async function checkAvatarAndMaskLanguage(page) {
         assert.ok(await fallback.evaluate((n) => n.offsetWidth === n.parentElement.offsetWidth));
         await profile.getByRole("button", { name: zh ? "隐藏照片" : "Hide photo" }).press("Enter");
         await expect(photo).toHaveCount(0);
+        await checkExampleOutline(profile.getByRole("button"), "2px");
         await profile.getByRole("button", { name: zh ? "显示照片" : "Show photo" }).press("Space");
         await expect(photo).toBeVisible();
         await expect(fallback).toBeHidden();

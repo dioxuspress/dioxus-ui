@@ -33,7 +33,7 @@ pub fn TooltipBasicDemo(#[props(default)] zh: bool) -> Element {
     div { class: "mx-auto grid max-w-sm grid-cols-1 justify-items-center gap-2 text-center",
       Tooltip {
         TooltipTrigger {
-          class: "inline-flex min-h-12 max-w-full items-center gap-2 rounded-md border border-input px-3 py-1 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring",
+          class: "inline-flex min-h-12 max-w-full items-center gap-2 rounded-md border border-input px-3 py-1 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]",
           "aria-busy": pending().to_string(),
           onclick: move |_| async move {
             if pending() { return; }
@@ -64,7 +64,7 @@ pub fn TooltipBasicDemo(#[props(default)] zh: bool) -> Element {
         textarea {
           readonly: true, rows: "2", dir: "ltr", value: GUIDE,
           "aria-label": if zh { "文档地址" } else { "Guide URL" },
-          class: "w-full rounded-md border border-input p-2 font-mono text-sm focus-visible:outline-2 focus-visible:outline-ring",
+          class: "w-full rounded-md border border-input p-2 font-mono text-sm focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]",
         }
       } else {
         code { dir: "ltr", class: "max-w-full select-all text-balance text-xs text-muted-foreground wrap-anywhere", "{GUIDE}" }

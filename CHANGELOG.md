@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- The Avatar photo toggle, Tooltip copy button and fallback address,
+  and both Context Menu buttons in the examples use a stronger focus
+  outline. Set `--dxui-focus` to customize it. Refresh the snippets
+  and rebuild Tailwind to pick up the change.
 - Breadcrumb links show keyboard focus immediately and respect both
   motion preferences. Rounded links in the examples accept taps at
   the corners. Refresh `breadcrumb.rs` and rebuild Tailwind. Set
