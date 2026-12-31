@@ -4454,6 +4454,69 @@ async function checkButtonHover(page) {
   await page.mouse.move(0, 0);
 }
 
+async function checkButtonPlayground(page) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const article = await visit(page, "/components/button?lang=en");
+  const panel = article.locator("[data-button-playground]");
+  await expect(panel).toBeVisible();
+  const button = panel.locator("[data-button-preview] button");
+  const field = panel.getByRole("textbox");
+  const source = panel.locator("pre code");
+  const copy = async () => {
+    await panel.locator("[data-site-copy]").press("Enter");
+    const text = await source.textContent();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+    return text;
+  };
+  const lang = page.locator("[data-site-lang-toggle]");
+  await article.locator('[data-example-mode="crate"]').first().click();
+  await expect(button).toHaveText("Save changes");
+  const initial = await source.textContent();
+  await panel.getByLabel("Size", { exact: true }).selectOption("Lg");
+  const [loading, disabled] = await panel.getByRole("switch").all();
+  await loading.press("Space");
+  await expect(button).toHaveAttribute("aria-busy", "true");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const lines = await button.evaluate((b) => b.clientHeight / parseFloat(getComputedStyle(b).lineHeight));
+  assert.ok(lines <= 2, `Large loading Button wraps to ${lines} lines at 320px and 200% text`);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  const label = '保存 "A" {user} \\ 文件\n</code><script>bad()</script>';
+  await field.fill(label);
+  await panel.getByLabel("Variant", { exact: true }).selectOption("Dash");
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveAttribute("aria-busy", "true");
+  await expect(button).toHaveClass(/\bborder-dashed\b/);
+  await expect(button).toHaveClass(/\bh-12\b/);
+  assert.equal(await button.textContent(), label);
+  await expect(panel.locator("script")).toHaveCount(0);
+  const code = await copy();
+  assert.match(code, /^use dioxus_shadcn::/);
+  assert.ok(code.includes(JSON.stringify(label)));
+  assert.match(code, /ButtonVariant::Dash[\s\S]+ButtonSize::Lg[\s\S]+loading: true,[\s\S]+disabled: false,/);
+  await lang.click();
+  await expect(field).toHaveValue(label);
+  await expect(source).toHaveText(code);
+  await article.locator('[data-example-mode="source"]').first().click();
+  assert.equal(await copy(), code.replace("dioxus_shadcn::", "crate::components::ui::button::"));
+  await disabled.press("Space");
+  await loading.press("Space");
+  await expect(button).toBeDisabled();
+  await expect(button).not.toHaveAttribute("aria-busy", "true");
+  await expect(source).toContainText("loading: false,");
+  await expect(source).toContainText("disabled: true,");
+  await expectNoSidewaysScroll(page, "Button playground");
+  await panel.getByRole("button", { name: "重置", exact: true }).click();
+  await expect(button).toBeEnabled();
+  await expect(button).toHaveText("保存更改");
+  await expect(source).toContainText("保存更改");
+  await expect(panel.locator("select").first()).toHaveValue("Primary");
+  await expect(panel.locator("select").last()).toHaveValue("Md");
+  await lang.click();
+  await article.locator('[data-example-mode="crate"]').first().click();
+  assert.equal(await copy(), initial);
+  await page.setViewportSize(viewport);
+}
+
 async function checkButtonLanguage(page) {
   await page.setViewportSize({ width: 320, height: 640 });
   const article = await visit(page, "/components/button?lang=en");
@@ -7516,6 +7579,7 @@ async function run() {
       await checkRadioLanguage(navigation);
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
+      await checkButtonPlayground(navigation);
       await checkButtonLanguage(navigation);
       await checkButtonHover(navigation);
       await checkButtonProject(navigation);

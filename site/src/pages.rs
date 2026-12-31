@@ -11,6 +11,7 @@ use crate::examples::EXAMPLES;
 use crate::highlight::highlight_html;
 use crate::i18n::{self, SiteLang, use_site_lang};
 
+mod button_playground;
 mod theme_preview;
 
 const H1: &str = "text-3xl font-bold tracking-normal";
@@ -672,6 +673,9 @@ pub fn ComponentPage(slug: String) -> Element {
             }
           }
         }
+      }
+      if component.slug == "button" {
+        button_playground::ButtonPlayground { zh }
       }
       h2 { class: "sr-only", if zh { "交互示例" } else { "Examples" } }
       for (index, example) in examples {

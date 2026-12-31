@@ -210,3 +210,35 @@ focus and transfer checks as M364.1.
 
 All ten limited pairs reached the focused field sooner, by 141–176 ms.
 Repeat the comparison after M365–M368 and when upgrading `dx`.
+
+## M365.1 Configuring a text Button
+
+The three existing Button examples show individual behaviors. To try a
+combination and take it into an app, keep a single draft above them.
+Show the real Button on the site's sample background next to its controls.
+Stack the preview above the controls at narrow widths. Keep the code and
+Copy action together, with the same install choice as the other examples.
+
+Use all eight variants and four text sizes. Icon sizes need an icon and
+an accessible name, so keep those in the icon demo. Preserve custom text
+across language and install switches. Reset uses the current language's
+default label. Loading temporarily disables interaction without discarding
+the disabled setting.
+
+Generate imports and an `rsx!` expression for a Dioxus component body.
+Render the label as a Rust string expression so braces remain literal.
+Compile the clipboard contents with just Button available. Verify the
+rendered label, busy state and classes against the preview in both modes.
+
+All 32 combinations produced distinct Button classes at 320, 375 and
+1280 px. At 320 px with 200% text, the large loading Button wrapped
+“Save changes” to 11 lines. Limiting horizontal padding on small screens
+reduced this to two lines. The copied code includes the same classes.
+
+The Chrome clipboard sample included Chinese text, quotes, a backslash,
+`{user}`, a newline and literal HTML tags. Paste the import and expression
+into a component body with the Dioxus prelude in scope. Two Rust 2021
+apps rendered the exact preview text, classes, disabled state and
+`aria-busy` through SSR. One enabled only the crate's `button` feature.
+The other declared `components::ui` after `dxui init` and `dxui add button`
+with the 0.12.0 CLI. M365.3 covers running the resulting apps in browsers.

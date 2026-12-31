@@ -233,6 +233,10 @@
     container-type: inline-size;
     container-name: appearance;
   }
+  .\@container\/button {
+    container-type: inline-size;
+    container-name: button;
+  }
   .\@container\/card {
     container-type: inline-size;
     container-name: card;
@@ -1085,6 +1089,9 @@
   .min-h-full {
     min-height: 100%;
   }
+  .min-h-min {
+    min-height: min-content;
+  }
   .min-h-screen {
     min-height: 100vh;
   }
@@ -1602,6 +1609,9 @@
   }
   .resize-none {
     resize: none;
+  }
+  .resize-y {
+    resize: vertical;
   }
   .snap-x {
     scroll-snap-type: x var(--tw-scroll-snap-strictness);
@@ -2949,6 +2959,9 @@
   }
   .px-\[min\(4\%\,0\.625rem\)\] {
     padding-inline: min(4%, 0.625rem);
+  }
+  .px-\[min\(4\%\,1\.25rem\)\] {
+    padding-inline: min(4%, 1.25rem);
   }
   .px-\[min\(4\%\,1rem\)\] {
     padding-inline: min(4%, 1rem);
@@ -5162,6 +5175,9 @@
     .max-sm\:px-1 {
       padding-inline: var(--spacing);
     }
+    .max-sm\:px-\[4\%\] {
+      padding-inline: 4%;
+    }
     .max-sm\:data-\[placement\=top-center\]\:left-0[data-placement="top-center"] {
       left: 0px;
     }
@@ -6225,6 +6241,13 @@
     .\@\[18rem\]\:hidden {
       display: none;
     }
+  }
+  @container button (width >= 18rem) {
+    .\@\[18rem\]\/button\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (width >= 18rem) {
     .\@\[18rem\]\:text-3xl {
       font-size: var(--text-3xl);
       line-height: var(--tw-leading, var(--text-3xl--line-height));
@@ -6295,6 +6318,19 @@
     }
     .\@\[36rem\]\/example\:gap-x-6 {
       column-gap: calc(var(--spacing) * 6);
+    }
+  }
+  @container button (width >= 40rem) {
+    .\@\[40rem\]\/button\:grid-cols-\[1fr_20rem\] {
+      grid-template-columns: 1fr 20rem;
+    }
+    .\@\[40rem\]\/button\:border-s {
+      border-inline-start-style: var(--tw-border-style);
+      border-inline-start-width: 1px;
+    }
+    .\@\[40rem\]\/button\:border-t-0 {
+      border-top-style: var(--tw-border-style);
+      border-top-width: 0px;
     }
   }
   @container (width >= 42rem) {
