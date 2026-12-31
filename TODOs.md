@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 8 of 22 tasks complete (M362–M370).
-- Next: [M365.2](#m365-component-playground) Cover a stateful form and a composed Dialog.
+- Active plan: 9 of 22 tasks complete (M362–M370).
+- Next: [M365.3](#m365-component-playground) Verify the complete configure-to-install workflow.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -245,10 +245,14 @@ Build on the existing example source, install picker and clipboard flow.
   - DONE (`e724e677`). [Button](docs/rfcs/0216-optimization-plan.md#m3651-configuring-a-text-button)
     passed 32 combinations at each of three widths. Crate and source-copy
     clipboard samples compiled and matched the preview through SSR.
-- TODO M365.2 Cover a stateful form and a composed Dialog.
+- DONE M365.2 Cover a stateful form and a composed Dialog.
   - Edit a field, show validation and open the dialog from the example.
     Preserve the draft across language and install-mode changes. Verify
     Escape, focus return, reset and independent examples on one page.
+  - DONE (`ec8e9211`). [Form drafts](docs/rfcs/0216-optimization-plan.md#m3652-taking-a-form-draft-into-an-app)
+    passed in Chrome and WebKit. Both isolated installs, 812 workspace
+    tests and the Pages PR sample passed. Three Web entries compiled
+    against the published 0.12.0 crate.
 - TODO M365.3 Verify the complete configure-to-install workflow.
   - At 320 and 375 px, reach controls and Copy by keyboard and touch.
     Exercise clipboard denial. Paste each configured example into fresh
