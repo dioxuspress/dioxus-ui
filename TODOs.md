@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 7 of 22 tasks complete (M362–M370).
-- Next: [M365.1](#m365-component-playground) Configure Button and copy the selected RSX.
+- Active plan: 8 of 22 tasks complete (M362–M370).
+- Next: [M365.2](#m365-component-playground) Cover a stateful form and a composed Dialog.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -238,10 +238,13 @@ Use the optimized Pages build from the M362 baseline. Recheck after M365–M368.
 
 Build on the existing example source, install picker and clipboard flow.
 
-- TODO M365.1 Configure Button and copy the selected RSX.
+- DONE M365.1 Configure Button and copy the selected RSX.
   - Change label, variant, size, loading and disabled state. Match preview
     and output after reset and language switches. Compile copied labels
     containing quotes, braces, newlines and Chinese text as literal data.
+  - DONE (`e724e677`). [Button](docs/rfcs/0216-optimization-plan.md#m3651-configuring-a-text-button)
+    passed 32 combinations at each of three widths. Crate and source-copy
+    clipboard samples compiled and matched the preview through SSR.
 - TODO M365.2 Cover a stateful form and a composed Dialog.
   - Edit a field, show validation and open the dialog from the example.
     Preserve the draft across language and install-mode changes. Verify
