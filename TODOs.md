@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 12 of 22 tasks complete (M362–M370).
-- Next: [M367.1](#m367-selective-delivery) Attribute first-use costs to the right files and builds.
+- Active plan: 13 of 22 tasks complete (M362–M370).
+- Next: [M367.2](#m367-selective-delivery) Test a smaller shared merge table against M367.1.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -282,11 +282,14 @@ Build on the existing example source, install picker and clipboard flow.
 
 ### M367 Selective delivery
 
-- TODO M367.1 Attribute first-use costs to the right files and builds.
+- DONE M367.1 Attribute first-use costs to the right files and builds.
   - Repeat `npm run verify:delivery` and `npm run verify:scoped-css`.
     Compare native, crate, copied and all-features Button, then add Dialog.
     Count shared files once. Record clean and incremental build times
     separately from source, JS, Wasm and CSS bytes.
+  - DONE (`1637063e`). All [12 paired releases](docs/rfcs/0216-optimization-plan.md#m3671-first-and-second-imports)
+    repeated exactly. Dialog added 39,294 copied bytes and 31,208 gzip
+    code bytes in the copy. All 279 SSR elements matched both CSS scans.
 - TODO M367.2 Test a smaller shared merge table against M367.1.
   - Apply the [decision tests](docs/rfcs/0088-selective-delivery.md#decision-tests).
     Retain a change only if copied source and release transfer both shrink
