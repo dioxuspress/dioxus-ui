@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M361).
-- Next: Refresh the four withdrawn lockfile entries before publication.
+- Active plan: 2 of 2 tasks complete (M361).
+- Next: Local release checks complete. See the [release plan](docs/release.md#0120-release-plan).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
 - Previous plan: 1 of 1 task complete (M358).
@@ -157,9 +157,12 @@ Follow the [release plan](docs/release.md#0120-release-plan).
   - DONE (`b6d0f037`). All 812 tests, 102 feature checks, the strict
     API comparisons with v0.11.0 and both example install modes passed.
     All packages verified in the dry run with the warnings tracked below.
-- TODO M361.2 Replace the four withdrawn versions reported by the registry dry run.
+- DONE M361.2 Replace the four withdrawn versions reported by the registry dry run.
   - Update only pin-project-lite and the three serde packages in Cargo.lock.
     Recheck Rust 1.88, the release gate and all four packaged lockfiles.
+  - DONE (`502b1254`). Rust 1.88, Clippy, the full release gate and
+    strict API comparisons passed. The online dry run verified all four
+    archives with pin-project-lite 0.2.19 and serde 1.0.230.
 
 After the local checks, record the merged revision, crates.io publication,
 tag, GitHub release and consumer checks on the delivery thread.
