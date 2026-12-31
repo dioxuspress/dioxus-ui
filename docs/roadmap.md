@@ -2119,6 +2119,22 @@ can copy with the published 0.11.0 crate and CLI.
 [M350](../TODOs.md#m350-text-field-focus) follows
 [RFC 0205](rfcs/0205-text-field-focus.md).
 
+### Next candidate for M351
+
+Keep the focused field in view on the Input and Textarea pages.
+At 320 × 568 with 200% text and Touch, center Message, Tab to the
+two other fields and reverse with Shift+Tab. In Chrome 159 the
+compact note extends 84 px below the viewport. On the way back
+the sticky header hides 66 px of the same field. Changing only
+scroll margins still clips fields in Chrome and WebKit.
+
+Test the existing site focus handler with the header height
+and a 4 px allowance for the forced outline. Do not fight native
+scrolling on an editor taller than the usable viewport. Keep
+the library and the standalone examples independent of the site
+header. Resume the Select, Native Select and Combobox checks
+after this.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

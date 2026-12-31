@@ -54,13 +54,13 @@ const fn input_surface_class(variant: InputVariant, invalid: bool) -> &'static s
   } else {
     match variant {
       InputVariant::Default => {
-        "bg-background border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-background border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
       InputVariant::Ghost => {
-        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
       InputVariant::Soft => {
-        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
     }
   }

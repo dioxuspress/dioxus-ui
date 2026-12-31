@@ -6709,8 +6709,19 @@
   .\[\&_input\]\:\[mask-size\:2rem\] input {
     mask-size: 2rem;
   }
+  .\[\&_input\]\:\[--ring\:var\(--dxui-focus\,var\(--foreground\)\)\] input {
+    --ring: var(--dxui-focus,var(--foreground));
+  }
   .\[\&_input\.min-w-24\]\:min-w-\[min\(6rem\,100\%\)\] input.min-w-24 {
     min-width: min(6rem, 100%);
+  }
+  .\[\&_input\:focus-visible\]\:outline-hidden input:focus-visible {
+    --tw-outline-style: none;
+    outline-style: none;
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
   }
   .\[\&_label\]\:after\:hidden label::after {
     content: var(--tw-content);
@@ -6820,6 +6831,17 @@
   }
   .\[\&_td\]\:whitespace-nowrap td {
     white-space: nowrap;
+  }
+  .\[\&_textarea\]\:\[--ring\:var\(--dxui-focus\,var\(--foreground\)\)\] textarea {
+    --ring: var(--dxui-focus,var(--foreground));
+  }
+  .\[\&_textarea\:focus-visible\]\:outline-hidden textarea:focus-visible {
+    --tw-outline-style: none;
+    outline-style: none;
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
   }
   .\[\&_th\]\:border-b th {
     border-bottom-style: var(--tw-border-style);

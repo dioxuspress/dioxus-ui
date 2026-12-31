@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { transform } from "lightningcss";
-import { checkRatingStars, hitGrid, launchBrowser } from "./browser-check-support.mjs";
+import { checkExampleRing, checkRatingStars, hitGrid, launchBrowser } from "./browser-check-support.mjs";
 import { compilePreviewCss } from "./preview-tailwind.mjs";
 
 const env = { ...process.env, CARGO_NET_OFFLINE: "true" };
@@ -112,13 +112,16 @@ async function checkFields(css, html) {
     await main.evaluate((node) => node.removeAttribute("data-dxui-motion"));
     assert.ok(await compact.locator("select, button, textarea").evaluateAll((nodes) =>
       nodes.every((node) => getComputedStyle(node).transitionProperty === "none")));
-    // The raised surface supplies its own focus token. Also check the plain input.
+    // The raised surface supplies its own focus token. Check the plain fields independently.
     await main.evaluate((node) => node.removeAttribute("data-dxui-surface"));
     const inputs = compact.locator("input");
-    await inputs.first().press("Shift");
-    const ring = await inputs.first().evaluate((el) => getComputedStyle(el).boxShadow);
+    for (const field of [inputs.first(), compact.locator("textarea").first()]) {
+      await field.press("Shift");
+      await checkExampleRing(field);
+    }
+    await main.evaluate((node) => node.style.setProperty("--ring", "teal"));
     await inputs.last().press("Shift");
-    assert.equal(await inputs.last().evaluate((el) => getComputedStyle(el).boxShadow), ring);
+    assert.match(await inputs.last().evaluate((el) => getComputedStyle(el).boxShadow), /rgb\(0, 128, 128\)/);
   } finally {
     await page.close();
   }

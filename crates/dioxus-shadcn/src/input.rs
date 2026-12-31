@@ -54,13 +54,13 @@ const fn input_surface_class(variant: InputVariant, invalid: bool) -> &'static s
   } else {
     match variant {
       InputVariant::Default => {
-        "bg-background border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-background border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
       InputVariant::Ghost => {
-        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
       InputVariant::Soft => {
-        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
     }
   }
@@ -195,6 +195,22 @@ mod tests {
 
     assert_eq!(html.matches("min-h-11").count(), 1, "{html}");
     assert!(html.contains("min-h-8"));
+  }
+
+  #[test]
+  fn input_focus_respects_state_and_color_overrides() {
+    for variant in [InputVariant::Default, InputVariant::Soft, InputVariant::Ghost] {
+      let field = |invalid, class| input_styled_class(InputSize::Md, variant, invalid, class);
+      let normal = field(false, "");
+      assert!(normal.contains("focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"));
+      let invalid = field(true, "");
+      assert!(invalid.contains("focus-visible:ring-destructive"));
+      assert!(!invalid.contains("--dxui-focus"));
+      let custom = field(false, "focus-visible:ring-primary");
+      assert!(custom.contains("focus-visible:ring-primary"));
+      assert!(custom.contains("focus-visible:ring-2"));
+      assert!(!custom.contains("--dxui-focus"));
+    }
   }
 
   #[test]

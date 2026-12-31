@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Input and Textarea use the foreground color for keyboard focus by
+  default. Set `--dxui-focus: var(--ring)` on the field to keep a
+  custom ring color. Invalid fields retain the destructive ring.
+  Refresh `input.rs` or `textarea.rs` and rebuild Tailwind.
 - Context Menu respects positive vertical offsets when a tall panel
   would cover the button that opened it. The panel can scroll to
   reveal keyboard selections. Refresh `anchored_overlay.rs`,

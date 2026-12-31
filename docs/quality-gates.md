@@ -1396,6 +1396,14 @@ See [RFC 0203](rfcs/0203-example-installation-focus.md).
 Run `npm run verify:example-installs -- --run combobox_search table_striped`
 and repeat with `--copy`.
 
+On Input and Textarea, tab through Default, Soft and Ghost. Check
+the foreground ring, a custom `--dxui-focus` and the system outline
+in both forced palettes. Type 140 characters in Message and add one
+more. The ring should now match the destructive border. Run
+`npm run verify:scoped-css` without the example styles and
+`npm run verify:example-installs -- --run input_states textarea_basic`
+in both modes. See [RFC 0205](rfcs/0205-text-field-focus.md).
+
 In Tooltip, read the copied guide URL, deny write permission,
 verify the read-only fallback and retry. Toggle the right border.
 Try B, I, U and M within the formatting group and B outside it.

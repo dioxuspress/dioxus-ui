@@ -61,6 +61,11 @@ replaced these with 44 px. Use `class: "min-h-11"` to request that minimum.
 Pair textareas with `Label` and set `invalid` when the field is invalid; it
 renders `aria-invalid` and the destructive border.
 
-Keyboard focus uses the theme ring. In forced colors, `Textarea`
-shows a system outline. Include an error message with invalid fields so
-users can identify errors even when the border color changes.
+In development builds, the 2 px focus ring uses `--foreground`.
+To keep a custom theme ring, set `--dxui-focus: var(--ring)` on
+the field. Invalid fields keep the destructive ring. Include a
+text error message so users can identify the problem in forced
+colors, where the system draws the outline.
+
+Version 0.11.0 uses `--ring`. The first example includes local
+styles for the stronger ring and the forced colors outline.

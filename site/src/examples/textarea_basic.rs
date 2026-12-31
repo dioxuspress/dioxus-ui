@@ -9,7 +9,8 @@ pub fn TextareaBasicDemo(#[props(default)] zh: bool) -> Element {
   let count = message.read().chars().count();
 
   rsx! {
-    div { class: "grid max-w-sm gap-3",
+    // The published 0.11.0 fields use --ring and suppress the forced-colors outline.
+    div { class: "grid max-w-sm gap-3 px-1 [&_textarea]:[--ring:var(--dxui-focus,var(--foreground))] [&_textarea:focus-visible]:outline-hidden",
       div { class: "grid gap-1.5",
         Label { r#for: "textarea-basic-message", if zh { "留言" } else { "Message" } }
         Textarea {

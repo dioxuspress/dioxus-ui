@@ -33,7 +33,7 @@ import {
   checkFabExample,
   checkFilterExample,
   checkForcedCommand,
-  checkForcedFieldFocus,
+  checkFieldFocus,
   checkForcedListbox,
   checkHero,
   checkHoverGalleryExample,
@@ -3181,9 +3181,11 @@ async function checkTextareaLanguage(page) {
   await article.getByLabel("Ghost large editor").fill("笔记");
   await message.fill("𠮷".repeat(140));
   await expect(message).toHaveAttribute("aria-invalid", "false");
+  await message.press("ArrowLeft");
+  await checkExampleRing(message);
   await message.fill("𠮷".repeat(140) + "文");
   await expect(message).toHaveAttribute("aria-invalid", "true");
-  await checkForcedFieldFocus(article.locator('[data-example-module="textarea_basic"] [data-site-example-preview]'), 3);
+  await checkFieldFocus(article.locator('[data-example-module="textarea_basic"] [data-site-example-preview]'), 3);
   await toggle.click();
   await expect(article.getByLabel("留言", { exact: true })).toHaveAccessibleDescription("141 / 140");
   await expect(article.getByLabel("简短备注")).toHaveValue("draft");
@@ -3226,7 +3228,7 @@ async function checkInputLanguage(page) {
   const article = await visit(page, "/components/input?lang=en");
   const toggle = page.locator("[data-site-lang-toggle]");
   const work = article.locator("#input-validation-email");
-  await checkForcedFieldFocus(article.locator('[data-example-module="input_states"] [data-site-example-preview]'), 4);
+  await checkFieldFocus(article.locator('[data-example-module="input_states"] [data-site-example-preview]'), 4);
   const check = async (valid, hint) => {
     assert.equal(await work.evaluate((el) => el.validity.valid), valid, await work.inputValue());
     await expect(work).toHaveAttribute("aria-invalid", String(!valid));
@@ -5322,7 +5324,7 @@ async function checkNativeSelectLanguage(page) {
   await expect(zone).toBeFocused();
   await expect(zone).toHaveCSS("outline-style", "solid");
   await expect(zone).toHaveCSS("outline-width", "2px");
-  await checkForcedFieldFocus(view, 1);
+  await checkFieldFocus(view, 1);
   await zone.selectOption("sao-paulo");
   await expect(view.getByRole("status")).toContainText("São Paulo");
   await page.locator("[data-site-lang-toggle]").click();
@@ -6662,7 +6664,7 @@ async function checkFileInputLanguage(page) {
   const drop = article.locator('[data-example-module="file_input_dropzone"]');
   const area = drop.locator("[data-site-example-preview]");
   await drop.locator("[data-site-density-controls] button").last().click();
-  await checkForcedFieldFocus(documents, 1);
+  await checkFieldFocus(documents, 1);
   for (const lang of ["en", "zh"]) {
     if (lang === "zh") {
       const input = documents.locator("input");

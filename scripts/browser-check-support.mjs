@@ -831,11 +831,22 @@ export async function checkNumberInputFocus(root) {
   }
 }
 
-export async function checkForcedFieldFocus(root, count) {
+export async function checkFieldFocus(root, count) {
   const page = root.page();
-  if (page.context().browser().browserType().name() !== "chromium") return;
   const fields = root.locator(":is(input, textarea, select):enabled");
   await expect(fields).toHaveCount(count);
+  for (const field of await root.locator(":is(input:not([type=file]), textarea):enabled").all()) {
+    await field.press("ArrowLeft");
+    if (await field.getAttribute("aria-invalid") === "true") {
+      await expect.poll(() => field.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return style.boxShadow.includes(style.borderColor + " 0px 0px 0px 2px");
+      })).toBe(true);
+    } else {
+      await checkExampleRing(field);
+    }
+  }
+  if (page.context().browser().browserType().name() !== "chromium") return;
   await page.emulateMedia({ forcedColors: "active" });
   for (const field of await fields.all()) {
     await field.press("Shift+Tab");

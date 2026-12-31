@@ -7,7 +7,8 @@ pub fn InputStatesDemo(#[props(default)] zh: bool) -> Element {
   let mut title = use_signal(String::new);
 
   rsx! {
-    div { class: "grid max-w-sm gap-4",
+    // The published 0.11.0 fields use --ring and suppress the forced-colors outline.
+    div { class: "grid max-w-sm gap-4 px-1 [&_input]:[--ring:var(--dxui-focus,var(--foreground))] [&_input:focus-visible]:outline-hidden",
       div { class: "grid gap-2",
         Label { r#for: "input-states-email", if zh { "邮箱（默认 · 中号）" } else { "Email (Default · Md)" } }
         Input {
