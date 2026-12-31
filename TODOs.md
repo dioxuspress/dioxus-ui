@@ -3,7 +3,7 @@
 ## Progress
 
 - Active plan: 20 of 22 tasks complete (M362–M370).
-- Next: [M369.2 and M369.3](#m369-visual-and-accessibility-review) Complete physical device and screen reader testing.
+- Next: [M369.2 and M369.3](#m369-visual-and-accessibility-review) Test physical Android Chrome, VoiceOver and NVDA.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -350,13 +350,13 @@ Build on the existing example source, install picker and clipboard flow.
   - Record OS, browser and device for OTP paste and middle edits, soft
     keyboard visibility, sheet scrolling, focus return and code copying.
     Keep emulation results separate from each device result.
-  - Open after `41287a8b`. [iPhone Safari 27.3.1](docs/rfcs/0216-optimization-plan.md#device-results)
-    passed OTP middle edits and Sheet scrolling. The published site
-    reported a successful code copy. The tester confirmed the numeric
-    keyboard left the field visible but saw no Paste menu. WebKit and
-    Chromium passed the [OTP style change](docs/rfcs/0216-optimization-plan.md#native-otp-editing-menu).
-    Recheck native paste in ordinary Safari and tap focus after the
-    shortcut fix. Android Chrome still needs a physical run.
+  - [iPhone Safari 27.3.1](docs/rfcs/0216-optimization-plan.md#device-results)
+    passed (`1e06a4b7`). The tester confirmed keyboard visibility on
+    the published site and
+    [native paste after two taps](docs/rfcs/0216-optimization-plan.md#native-otp-editing-menu)
+    on the revised input. OTP middle edits, Sheet scrolling and focus
+    return passed. The published HTTPS site reported a successful code
+    copy. Only the physical Android Chrome run remains for M369.2.
 - TODO M369.3 Test VoiceOver and NVDA with named browser versions.
   - Record spoken labels, state changes, validation errors and focus order
     for site search, playground, theme controls, Dialog and OTP. Retest
