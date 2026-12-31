@@ -105,3 +105,28 @@ returned HTTP 500 with a validation message. The dialog displayed the
 error in an alert, cleared it on edit and restored focus on Escape. This exercise
 covered the rejection path only. The isolated database and loopback
 mail configuration kept external services out of the trial.
+
+## M363.3 Custom theme upgrade
+
+In a third isolated app, update both the styled and core requirements
+in `Cargo.toml`. Only the three UI libraries moved from 0.11.0 to 0.12.0
+in `Cargo.lock`. Run the consumer's `npm run build:css` and build both
+Web and Desktop targets with `dx build`. Restoring the manifests and
+rebuilding reproduced all three tracked stylesheets byte for byte.
+
+The same screen ran in Chrome at 375 and 1380 px and a native macOS
+WebView at 1380 px. Launch the built app through macOS and focus both
+the window and WebView before measuring. An inactive view reported
+no visible input focus on either version. The active view showed the
+same 2 px ring on both versions. Direct executable startup also hit a
+macOS sharing service icon crash on the baseline.
+
+- Place the menu trigger 6 px from the lower right corner. All six
+  runs placed the menu above it with a 4 px gap, focused a menu item
+  and returned focus to the trigger on selection.
+- The existing two-layer indicator shadow survived. The primary Button
+  now picks up the same custom `--dxui-depth-action` value. Review input
+  borders and button depth when upgrading a custom theme.
+- Set `data-dxui-motion="off"`, then change the Button background.
+  Chrome and Desktop both ran a 150 ms color transition on 0.11.0.
+  Both reported zero duration and no active transition on 0.12.0.
