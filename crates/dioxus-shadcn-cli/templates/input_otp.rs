@@ -74,6 +74,51 @@ export async function run(dioxus) {
   });
   observer.observe(document.documentElement, { subtree: true, childList: true });
   input.addEventListener("input", onInput);
+  // A label can also send a single click. Only place the caret for a
+  // direct press, after the browser has focused the input and selected text.
+  let press;
+  input.addEventListener("pointerdown", (event) => {
+    press = event.isPrimary && event.button === 0 ? event : null;
+  });
+  const cancelPress = () => { press = null; };
+  input.addEventListener("pointercancel", cancelPress);
+  input.addEventListener("contextmenu", cancelPress);
+  input.addEventListener("blur", cancelPress);
+  input.addEventListener("pointerup", (event) => {
+    if (!press) return;
+    // Allow slight mouse drift. Touch scrolling already cancels the press.
+    const drag = press.pointerType === "mouse" &&
+      Math.hypot(press.clientX - event.clientX, press.clientY - event.clientY) > 4;
+    if (drag || press.pointerId !== event.pointerId) cancelPress();
+  });
+  input.addEventListener("click", (event) => {
+    const down = press;
+    cancelPress();
+    if (!root || !down || event.detail !== 1 || event.shiftKey || event.altKey ||
+        event.ctrlKey || event.metaKey || !input.matches(":focus:enabled") ||
+        input.selectionStart !== input.selectionEnd) return;
+    const { clientX: x, clientY: y } = down;
+    let distance = Infinity, boundary;
+    for (const slot of root.querySelectorAll("[data-dxui-otp-slot]")) {
+      if (slot.closest("[data-dxui-otp]") !== root) continue;
+      const box = slot.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const dx = Math.max(box.left - x, 0, x - box.right);
+      const dy = Math.max(box.top - y, 0, y - box.bottom);
+      const gap = dx * dx + dy * dy;
+      if (gap >= distance) continue;
+      distance = gap;
+      // WebKit rounds pointer coordinates down to whole CSS pixels.
+      const side = Math.floor(x) - Math.floor(box.left + box.width / 2);
+      const after = getComputedStyle(slot).direction === "rtl" ? side <= 0 : side >= 0;
+      boundary = Number(slot.dataset.index) + Number(after);
+      if (gap === 0) break;
+    }
+    if (boundary === undefined) return;
+    const offset = Array.from(input.value).slice(0, boundary).join("").length;
+    input.setSelectionRange(offset, offset);
+    syncSelection();
+  });
   // WebKit can finish selecting on Tab after focus without another event.
   input.addEventListener("focus", () => requestAnimationFrame(syncSelection));
   input.addEventListener("selectionchange", syncSelection);

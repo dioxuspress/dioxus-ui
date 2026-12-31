@@ -73,6 +73,11 @@ rsx! {
   In the left-to-right example, press ArrowRight to move to the end,
   then Shift+ArrowLeft to select just the last character. In a
   right-to-left field, try Shift+ArrowRight from the end.
+- In the current source, click or tap the leading half of a digit to
+  insert before it. The center and trailing half place the caret after
+  it. The sides reverse in RTL. Pressing the separator puts the caret
+  between groups. Any empty slot takes you to the end of the entered
+  code. Version 0.11.0 uses the transparent input's text spacing.
 - The first empty slot is active, or the last slot when the
   code is full. `disabled` and `invalid` on the root reach every slot and the
   input; `disabled` on a slot disables that slot alone.

@@ -2159,6 +2159,15 @@ async function runBrowserAssertions() {
     await expect(caret).toHaveText("9");
     await expect(caret).toHaveAttribute("data-otp-caret", "end");
     await expect(selected).toHaveCount(0);
+    const letter = letters.locator("..").locator('[data-index="1"]');
+    await letter.scrollIntoViewIfNeeded();
+    const letterBox = await letter.boundingBox();
+    for (const [fraction, offset] of [[0.25, 1], [0.75, 3]]) {
+      await page.mouse.click(letterBox.x + letterBox.width * fraction, letterBox.y + letterBox.height / 2);
+      expect(await letters.evaluate((el) => [el.selectionStart, el.selectionEnd])).toEqual([offset, offset]);
+    }
+    await page.keyboard.type("7");
+    await expect(letters).toHaveValue("A𐐀7");
     await letters.selectText();
     await expect(selected).toHaveCount(3);
     await letters.press("Backspace");

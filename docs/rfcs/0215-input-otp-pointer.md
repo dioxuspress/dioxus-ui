@@ -30,6 +30,31 @@ both halves, gaps, empty slots, non-BMP letters, selection and the
 next edit in both directions. Check both install modes, the bilingual
 site, narrow viewports, double text, touch and strict CSP.
 
+## Pointer results
+
+The old build showed the end marker after a click before the third
+digit. A first fix missed a one-pixel mouse move. The final handler
+allows four CSS pixels of drift and leaves any native range intact.
+WebKit selected a character on a one-pixel horizontal drag at double
+text, so the shared click check exercises vertical drift separately.
+
+Chrome 159 and WebKit 26.5 each passed 864 direct presses on the
+optimized site. The matrix used English and Chinese, LTR and RTL,
+320, 375 and 1366 px, 100% and 200% text, mouse and emulated touch,
+and three points in each of six slots. Inserting `9` before the
+third digit produced `12934`. The separator produced `12394`.
+Double-click selection and label focus survived. Synthetic cancellation,
+context menu and modifier events left the range intact. Fifty input
+events per engine read zero slot rectangles.
+
+Both `verify:example-installs` modes passed for `input_otp_basic`.
+The strict CSP and ordinary runtime checks verified UTF-16 offsets
+1 and 3 around `𐐀`. Site JS, Wasm and CSS together grew by 798 gzip
+bytes over M359. CSS stayed at 49,641 bytes. Hardware keyboards on
+phones, native long-press menus and screen readers remain untested.
+
+## Integration review
+
 Review the integrated build against the original goals for selective
 delivery, visual quality, motion and site usability. Run the complete
 release gate against `v0.11.0`. Record the version recommendation

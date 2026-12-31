@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- InputOtp maps direct clicks and taps to the visible slot boundaries,
+  including RTL layouts and grouped codes. Refresh `input_otp.rs` in
+  source copies.
 - InputOtp preserves the caret and selection when filtering typing
   or paste in the middle of a code. Existing copies can update
   `input_otp.rs`.

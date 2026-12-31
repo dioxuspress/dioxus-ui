@@ -93,6 +93,39 @@ export async function checkOtpSelection(field, group, selectLast = "Shift+ArrowL
   await expect(field).toHaveValue("127893");
   await at(5, "start");
   await field.blur();
+
+  // Hit the visible digit through the transparent native input.
+  await field.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const rtl = await group.evaluate((el) => getComputedStyle(el).direction === "rtl");
+  const click = async (index, fraction) => {
+    const box = await group.locator(`[data-index="${index}"]`).boundingBox();
+    const x = box.x + box.width * (rtl ? 1 - fraction : fraction);
+    const y = box.y + box.height / 2;
+    const mouse = field.page().mouse;
+    await mouse.move(x, y);
+    await mouse.down();
+    // A horizontal move can start a real native selection at double text.
+    await mouse.move(x, y + 1);
+    await mouse.up();
+    await expect(field).toBeFocused();
+  };
+  await click(2, 0.25);
+  await at(2, "start");
+  await click(2, 0.75);
+  await at(3, "start");
+  await click(5, 0.25);
+  await at(5, "start");
+  await click(5, 0.75);
+  await at(5, "end");
+  await field.fill("1234");
+  await click(5, 0.75);
+  await at(4, "empty");
+  const gap = await group.locator('[role="presentation"][aria-hidden="true"]').boundingBox();
+  await field.page().mouse.click(gap.x + gap.width / 2, gap.y + gap.height / 2);
+  await at(3, "start");
+  await field.press("9");
+  await expect(field).toHaveValue("12394");
+  await field.blur();
 }
 
 export async function checkExampleRing(control, indicator = control) {
