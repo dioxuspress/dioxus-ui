@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M354).
-- Next: No active tasks remain in M354. See the
-  [M355 candidate](docs/roadmap.md#next-candidate-for-m355).
+- Active plan: 0 of 1 task complete (M355).
+- Next: M355.1
+- Previous plan: 1 of 1 task complete (M354).
 - Previous plan: 1 of 1 task complete (M353).
 - Previous plan: 1 of 1 task complete (M352).
 - Previous plan: 1 of 1 task complete (M351).
@@ -141,6 +141,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M355 Tag removal focus
+
+Follow [RFC 0210](docs/rfcs/0210-tag-removal-focus.md) from
+`b486680f` and the [completion criteria](#completion-criteria).
+
+- TODO M355.1 Restore TagsInput editor focus after an accepted keyboard removal.
+  - Verify controlled updates, pointer and IME behavior, both installs and the bilingual site.
 
 ### M354 File and tag input focus
 

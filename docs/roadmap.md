@@ -2211,7 +2211,12 @@ a removal or moving focus elsewhere stays in control. Preserve the
 draft, composition and pointer behavior. Verify the independent
 template without adding a script dependency.
 
-Also check Input OTP separately. At 375 × 660 in Pastel, compare
+[M355](../TODOs.md#m355-tag-removal-focus) follows
+[RFC 0210](rfcs/0210-tag-removal-focus.md).
+
+### Next candidate for M356
+
+Check Input OTP focus. At 375 × 660 in Pastel, compare
 screenshots of the group with 6 px of surrounding space before and
 after Tab into `#input-otp-basic`. For empty, partial and complete
 codes, the 12 pairs in normal colors were identical in Chrome 159
