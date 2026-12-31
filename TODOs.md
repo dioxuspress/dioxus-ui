@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M355).
-- Next: M355.1
+- Active plan: 1 of 1 task complete (M355).
+- Next: No active tasks remain in M355. See the
+  [M356 candidate](docs/roadmap.md#next-candidate-for-m356).
 - Previous plan: 1 of 1 task complete (M354).
 - Previous plan: 1 of 1 task complete (M353).
 - Previous plan: 1 of 1 task complete (M352).
@@ -147,8 +148,9 @@
 Follow [RFC 0210](docs/rfcs/0210-tag-removal-focus.md) from
 `b486680f` and the [completion criteria](#completion-criteria).
 
-- TODO M355.1 Restore TagsInput editor focus after an accepted keyboard removal.
+- DONE M355.1 Restore TagsInput editor focus after an accepted keyboard removal.
   - Verify controlled updates, pointer and IME behavior, both installs and the bilingual site.
+  - DONE (`2bb35119`). All 640 keyboard removals and 160 pointer activations passed. Both modes passed `npm run verify:example-installs`. All 811 workspace tests and 117 routes passed. See [controlled focus checks](docs/rfcs/0210-tag-removal-focus.md#browser-results) and [0.11.0 limits and bundle sizes](docs/rfcs/0210-tag-removal-focus.md#delivery-and-size).
 
 ### M354 File and tag input focus
 
