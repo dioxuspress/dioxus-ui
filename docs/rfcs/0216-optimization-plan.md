@@ -626,9 +626,72 @@ The four `home-before-*` and `home-after-*` pairs are 320 × 780 PNG files,
 the preview pair is 320 × 760 and the light and dark comparisons
 are 1160 × 830.
 
+## M369.2 Physical Safari and modal focus
+
+On the 0.12 development build at `57857acb`, tap Rename project and
+Close in iPhone Safari 27.3.1. Safari focuses the surrounding preview
+tab panel during the first tap. The modal records that panel and
+restores it on close. Keyboard activation already focuses the trigger.
+
+Give the existing modal scope the button that actually opened it,
+as Sidebar already does. Cover Dialog, Sheet, Drawer and AlertDialog
+in the crate and copied sources. Leave programmatic opens, outside
+focus changes, Popover and Dropdown alone. Check the first pointer
+activation before any keyboard check can focus the trigger. Repeat on
+the same phone after rebuilding the site. The four-side Sheet demo
+also reproduced the failure. Its four ordinary buttons open one
+controlled sheet, so each must identify itself before opening it.
+
+Focusing on every click broke the site's Ctrl+K shortcut. Search
+invokes the trigger with a programmatic click and must return to
+the control that received the shortcut. In WebKit, focusing on the
+primary mouse release from a click or tap fixed the pointer case
+while leaving synthetic clicks alone. Keep the click handler itself
+synchronous.
+
+After a tap and Close, reopen Share preview with Enter at 200% text.
+At 320 × 375 WebKit 26.5 showed just 11 px of the 88 px read-only
+field. Applying the existing Tab wrap scroll to initial focus moved
+the field fully inside the panel. Keep the guard for users who have
+already focused a control during the opening frame.
+
+### Device results
+
+SafariDriver reported a physical iPhone (`iPhone15,4`) running iOS
+and Safari 27.3.1. The viewport measured 393 × 695 CSS px. Four
+1179 × 2556 PNG files remain local in `target/visual/m369-iphone/`.
+
+| Surface | Result |
+| --- | --- |
+| First focus fix, touch | Rename, all four Sheet positions, Drawer and AlertDialog returned focus to their own buttons after Close or Cancel. The share URL was fully in view at 250% text. |
+| Candidate, filter Sheet | At 200% text, open the filter programmatically and swipe the panel. Its scroll position went from 0 to 158 px, stayed at 158 on a second swipe and returned to 0. The page stayed at 0. Close released the scroll lock. |
+| Candidate, OTP | Safari editing commands normalized `01-23 45` to `012345`. A touch on the left half of slot three placed the caret at offset two. Deleting and inserting `8` produced `018345` with the caret at offset three. |
+| Published HTTPS site, OTP | Tapping Copy on the source tab resolved the clipboard write, announced success and reset after two seconds. No clipboard contents were read. The LAN candidate used HTTP without the Clipboard API. |
+
+SafariDriver delivered key events but inserted no text in either
+the OTP or a plain HTML input. The visual viewport stayed at 695 px.
+System paste and the software keyboard still need a manual check.
+The published and candidate OTP example and input sources match.
+The phone was locked when SafariDriver tried to reopen the session
+after the Ctrl+K correction. Repeat Rename, Sheet filters, Drawer
+and AlertDialog on the revised build before signing off on iOS.
+Android Chrome still needs a separate physical run.
+
+WebKit 26.5 failed the initial touch tests on the old site. Chromium
+149 passed the mouse control. Both passed the eight modal examples
+and returned focus after Ctrl+K and Meta+K on the revised build.
+Repackage from an empty Pages output directory for
+inline script changes. The incremental build reused the old script
+under the same asset name. A clean build revealed the entire field
+and passed the keyboard checks. Both the Dialog and four-side Sheet
+standalone source copies passed under strict CSP. Relative to the
+M370.1 rehearsal, the site added 2,305 gzip bytes of Wasm and three
+bytes of JavaScript. CSS stayed the same size.
+
 ## M370.1 Release rehearsal
 
-Use `58a57a51` for the final code and leave package versions at 0.12.0.
+The rehearsal used `58a57a51` with package versions at 0.12.0 and
+predates the [physical Safari follow-up](#m3692-physical-safari-and-modal-focus).
 The working tree used in `npm run verify:release` passed 813 workspace
 tests, the separate registry test target, 102 independent features,
 generated fixtures, hydration, 62 strict CSP cases and the API gate.
@@ -742,7 +805,7 @@ scan reproduced in M367.3.
 | M364–M366 startup and authoring | Keep bilingual boot, editable examples and scoped theme exports. The final cold page saves 9.5% against M364.1. |
 | M367 selective delivery | Keep explicit features and scoped CSS. The first Button copy shrank by 20,632 bytes and adding Dialog reused its helpers. |
 | M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
-| M369–M370.1 validation | Keep the narrow-screen fixes. Both fresh app modes and rollback passed. Physical input and spoken feedback remain unverified. |
+| M369–M370.1 validation | Keep the narrow-screen and modal focus fixes. Both fresh app modes and rollback passed. See the later [iPhone checks](#device-results) for remaining hardware coverage. Spoken feedback is still open. |
 
 For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
 Review customized modules with `dxui diff` before adopting the compact

@@ -12,8 +12,11 @@ revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
 - M367–M369 measure the cost of the first component and check motion,
   visual quality, physical devices and assistive technology.
 - The [M370 review](rfcs/0216-optimization-plan.md#m3702-release-recommendation)
-  recommends 0.13.0 for the changed scoped CLI workflow. Physical
-  devices and screen readers still need testing. The
+  recommends 0.13.0 for the changed scoped CLI workflow.
+  [iPhone Safari](rfcs/0216-optimization-plan.md#m3692-physical-safari-and-modal-focus)
+  exposed a focus return bug. The keyboard shortcut adjustment needs
+  a final phone check. Android Chrome and spoken screen reader
+  feedback still need testing. The
   [external feedback criteria](release.md#release-candidate-feedback)
   for 1.0 remain unmet.
 
