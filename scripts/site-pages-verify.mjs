@@ -116,10 +116,10 @@ async function mounted(browser, url) {
   await page.close();
 }
 
-async function timings(browser, url) {
+async function timings(browser, url, width, height) {
   const runs = { cold: [], warm: [] };
   for (let i = 0; i < 5; i++) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const context = await browser.newContext({ viewport: { width, height } });
     for (const set of Object.values(runs)) {
       const page = await context.newPage();
       await page.goto(url + "/components/dialog/", { waitUntil: "domcontentloaded" });
@@ -130,6 +130,7 @@ async function timings(browser, url) {
         while (!trigger() && performance.now() - start < 10000) await frame();
         const ready = performance.now();
         const button = trigger();
+        if (!button) throw new Error("Dialog trigger did not mount within 10 seconds");
         const rect = button.getBoundingClientRect();
         if (!button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) {
           throw new Error("Dialog trigger is not reachable");
@@ -143,12 +144,18 @@ async function timings(browser, url) {
         const entries = performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation"));
         return { ready, focused, bytes: entries.reduce((sum, entry) => sum + entry.transferSize, 0) };
       });
+      if (i === 0 && set === runs.cold) {
+        const sizes = await page.evaluate(() => performance.getEntriesByType("resource")
+          .filter((entry) => /\.(css|js|wasm)$/.test(entry.name))
+          .map((entry) => [new URL(entry.name).pathname, entry.encodedBodySize]));
+        console.log("gzip asset bytes", JSON.stringify(sizes));
+      }
       set.push(result);
       await page.close();
     }
     await context.close();
   }
-  console.log(browser.version(), "1280x900 loopback gzip, five paired runs", JSON.stringify(runs));
+  console.log(browser.version(), `${width}x${height} loopback gzip, five paired runs`, JSON.stringify(runs));
   for (const [label, samples] of Object.entries(runs)) {
     const median = (field) => samples.map((run) => run[field]).sort((a, b) => a - b)[2];
     console.log(label, "median", median("ready").toFixed(1), "ms to trigger,", median("focused").toFixed(1), "ms to focus,", median("bytes"), "bytes transferred");
@@ -161,7 +168,10 @@ try {
   try {
     await withoutScripts(browser, server.url);
     await mounted(browser, server.url);
-    if (process.argv.includes("--timings")) await timings(browser, server.url);
+    if (process.argv.includes("--timings")) {
+      await timings(browser, server.url, 1280, 900);
+      await timings(browser, server.url, 375, 812);
+    }
   } finally {
     await browser.close();
   }

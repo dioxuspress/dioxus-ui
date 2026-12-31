@@ -130,3 +130,26 @@ macOS sharing service icon crash on the baseline.
 - Set `data-dxui-motion="off"`, then change the Button background.
   Chrome and Desktop both ran a 150 ms color transition on 0.11.0.
   Both reported zero duration and no active transition on 0.12.0.
+
+## M364.1 Startup measurements
+
+Run `npm run verify:site-pages -- <pages-dir> --timings` on two release
+builds with the Pages `wasm-opt -Oz` step. Chrome 159 used loopback gzip
+without CPU or network throttling. Each of five pairs opens Dialog in a
+fresh browser context and then in a new tab in the same context. Times
+are medians in ms from navigation to a reachable trigger and to focus in
+the form after clicking it. The narrow viewport measures layout on the
+same machine, with no simulation of phone hardware.
+
+| Build | Viewport | Cold trigger | Cold focus | Warm trigger | Warm focus |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A | 1280 × 900 | 104.4 | 133.3 | 76.2 | 139.4 |
+| B | 1280 × 900 | 69.5 | 127.5 | 68.7 | 128.8 |
+| A | 375 × 812 | 77.4 | 131.8 | 91.8 | 129.2 |
+| B | 375 × 812 | 70.8 | 123.3 | 65.2 | 114.9 |
+
+Median transfer including navigation and headers was 1,868,850 bytes
+cold and 1,401 warm in all four runs. Gzip body sizes were identical
+across builds and widths. Wasm accounted for 1,789,951 bytes (95.9%),
+CSS for 50,162 and JS for 26,436. Prioritize Wasm bytes in M364.3.
+Repeat the paired runs before attributing a timing change to a patch.
