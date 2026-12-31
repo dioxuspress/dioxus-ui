@@ -2116,6 +2116,9 @@ Native Select and the grouped Combobox next. All three also measured
 1.37:1 on Pastel. Distinguish development defaults from what users
 can copy with the published 0.11.0 crate and CLI.
 
+[M350](../TODOs.md#m350-text-field-focus) follows
+[RFC 0205](rfcs/0205-text-field-focus.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

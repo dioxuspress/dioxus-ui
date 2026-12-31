@@ -630,6 +630,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0202: Context Menu button clearance](docs/rfcs/0202-context-menu-button-clearance.md)
 - [RFC 0203: Example installation focus](docs/rfcs/0203-example-installation-focus.md)
 - [RFC 0204: Example container focus](docs/rfcs/0204-example-container-focus.md)
+- [RFC 0205: Text field focus](docs/rfcs/0205-text-field-focus.md)
 
 ## Verification Shortcuts
 

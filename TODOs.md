@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M349).
-- Next: No active tasks remain in M349. See the
-  [M350 candidate](docs/roadmap.md#next-candidate-for-m350).
+- Active plan: 0 of 1 task complete (M350).
+- Next: M350.1
+- Previous plan: 1 of 1 task complete (M349).
 - Previous plan: 1 of 1 task complete (M348).
 - Previous plan: 1 of 1 task complete (M347).
 - Previous plan: 1 of 1 task complete (M346).
@@ -136,6 +136,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M350 Text field focus
+
+Follow [RFC 0205](docs/rfcs/0205-text-field-focus.md) from
+`31bbaa42` and the [completion criteria](#completion-criteria).
+
+- TODO M350.1 Improve keyboard focus on Input and Textarea in both installation modes.
+  - Verify three variants, invalid fields, overrides, scoped CSS and bilingual 0.11.0 examples.
 
 ### M349 Example container focus
 
