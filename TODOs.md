@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M344).
-- Next: M344.1
+- Active plan: 1 of 1 task complete (M344).
+- Next: No active tasks remain in M344. See the
+  [M345 candidate](docs/roadmap.md#next-candidate-for-m345).
 - Previous plan: 1 of 1 task complete (M343).
 - Previous plan: 1 of 1 task complete (M342).
 - Previous plan: 1 of 1 task complete (M341).
@@ -136,8 +137,9 @@
 Follow [RFC 0199](docs/rfcs/0199-hover-card-focus.md) from
 `68dbf708` and the [completion criteria](#completion-criteria).
 
-- TODO M344.1 Keep focus visible on a scrolling Hover Card, its profile link and Project details.
+- DONE M344.1 Keep focus visible on a scrolling Hover Card, its profile link and Project details.
   - Verify native Tab order, scrolling, forced colors, scoped CSS and both bilingual installation paths.
+  - DONE (`23aabb37`). The scrolling panel keeps its outline in forced colors. Minimum focus contrast rose from 1.36:1 to 5.40:1. All 803 workspace tests, 320 browser combinations, four 0.11.0 apps and 117 Pages routes passed. See [browser results](docs/rfcs/0199-hover-card-focus.md#browser-results).
 
 ### M343 Picker reselection
 
