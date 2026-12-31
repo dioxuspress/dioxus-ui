@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M356).
-- Next: No active tasks remain in M356. See the
-  [M357 candidate](docs/roadmap.md#next-candidate-for-m357).
+- Active plan: 0 of 1 task complete (M357).
+- Next: M357.1
+- Previous plan: 1 of 1 task complete (M356).
 - Previous plan: 1 of 1 task complete (M355).
 - Previous plan: 1 of 1 task complete (M354).
 - Previous plan: 1 of 1 task complete (M353).
@@ -143,6 +143,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M357 Input OTP selection
+
+Follow [RFC 0212](docs/rfcs/0212-input-otp-selection.md) from
+`fe463e04` and the [completion criteria](#completion-criteria).
+
+- TODO M357.1 Show the native selection across InputOtp slots.
+  - Verify replacement, Unicode, scoped styles, both installs and the bilingual site.
 
 ### M356 Input OTP focus
 

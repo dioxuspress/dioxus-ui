@@ -2252,6 +2252,9 @@ replacement, paste, Backspace and the single tab stop. Check
 forced colors and text mode with a non-BMP letter, since the
 input reports UTF-16 offsets and slots count Unicode scalars.
 
+[M357](../TODOs.md#m357-input-otp-selection) follows
+[RFC 0212](rfcs/0212-input-otp-selection.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
