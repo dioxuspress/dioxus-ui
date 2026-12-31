@@ -14,7 +14,8 @@ for commit messages.
   checks the selected app dependency and refreshes the Tailwind scan.
   Plain `dxui init` keeps automatic detection.
 - `dxui init --crate --scoped` limits Tailwind to the default build's
-  resolved 0.11 modules and shared helpers. Refresh after feature changes.
+  resolved modules and shared helpers on 0.11 and the planned 0.12 line.
+  Refresh after feature changes.
 - `dxui doctor` checks the selected app, copied modules, script dependencies
   and stylesheet scan with locked, offline Cargo metadata.
 - Opt into raised Button, Badge, Card, Input, Switch and Dialog surfaces

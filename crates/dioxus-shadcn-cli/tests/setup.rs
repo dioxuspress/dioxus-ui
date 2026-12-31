@@ -211,10 +211,34 @@ fn scoped_fails_closed_on_ambiguous_inputs() {
 #[test]
 fn scoped_rejects_unknown_layout_before_writing() {
   let root = project("unsupported-scan");
-  package(&root, "app", "dioxus-shadcn = { path = 'vendor' }");
-  package(&root.join("vendor"), "dioxus-shadcn", "");
-  assert!(cli(&root, SCOPED, false).contains("dxui init --crate"));
+  package(&root, "app", "dioxus-shadcn = { path = 'vendor', features = ['button'] }");
+  let vendor = root.join("vendor");
+  package(&vendor, "dioxus-shadcn", "\n[features]\nbutton = []");
+  let manifest = vendor.join("Cargo.toml");
+  let text = fs::read_to_string(&manifest).unwrap();
+  let set_version = |version: &str| {
+    fs::write(&manifest, text.replace("0.1.0", version)).unwrap();
+  };
+  set_version("0.12.0");
+  let error = cli(&root, SCOPED, false);
+  assert!(error.contains("unsupported dioxus-shadcn module layout"));
+  assert!(error.contains("dxui init --crate"));
   assert!(!root.join("assets").exists());
+  let src = vendor.join("src");
+  fs::write(src.join("density.rs"), "").unwrap();
+  fs::write(src.join("button.rs"), "").unwrap();
+  let layout = "pub mod density;\n#[cfg(feature = \"button\")]\npub mod button;\n";
+  fs::write(src.join("lib.rs"), layout).unwrap();
+  for version in ["0.11.1", "0.12.0"] {
+    set_version(version);
+    assert!(cli(&root, SCOPED, true).contains(version));
+    let css = fs::read_to_string(root.join(CSS)).unwrap();
+    assert!(css.contains("/button.rs") && css.contains("/density.rs"));
+  }
+  let css = fs::read(root.join(CSS)).unwrap();
+  set_version("0.13.0");
+  assert!(cli(&root, SCOPED, false).contains("unsupported dioxus-shadcn version"));
+  assert_eq!(fs::read(root.join(CSS)).unwrap(), css);
   fs::remove_dir_all(root).unwrap();
 }
 
@@ -289,7 +313,9 @@ fn doctor_reports_mixed_roots_stale_scans_and_missing_files() {
   fs::write(&manifest, fs::read_to_string(&manifest).unwrap() + "dioxus = '0.7'\n").unwrap();
   cli(&root, SCOPED, true);
   let report = doctor(&root, true);
-  for word in ["mode: crate", "calendar", "date-picker", "scoped", "dioxus-shadcn", "0.11."] {
+  for word in
+    ["mode: crate", "calendar", "date-picker", "scoped", "dioxus-shadcn", env!("CARGO_PKG_VERSION")]
+  {
     assert!(report.contains(word), "{word}: {report}");
   }
   cli(&root, &["add", "button"], true);

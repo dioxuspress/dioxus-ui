@@ -121,7 +121,8 @@ link under `--root`, such as a linked `src/components`, and names it.
 
 ### Scoped scanning
 
-The development CLI can scan just the resolved 0.11 component files,
+The development CLI supports the 0.11 and planned 0.12 module layouts.
+It can scan just the resolved component files,
 including shared helpers and transitive features such as Calendar for
 DatePicker. For the default build, after saving the app dependency run
 

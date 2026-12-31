@@ -2383,6 +2383,21 @@ and WebKit 26.5. The updated Pages build passed the static routes and
 That is the complete catalog. A consumer using Button alone does not
 download it. The static shell still starts in English before mount.
 
+#### Scoped setup
+
+The CLI accepts the same validated layout on the 0.11 and 0.12 lines.
+In an isolated copy of the real workspace crates, Button alone selected
+`button.rs` and `density.rs` on both versions. `dxui doctor` reported a
+current scoped scan. The setup test rejects a missing module layout on
+0.12 and preserves the stylesheet after rejecting a simulated 0.13.
+All 14 setup tests also passed with temporary 0.12.0 package metadata.
+
+With app discovery enabled, `npm run verify:scoped-css` compared 279
+elements in 27 fixtures. Button with Touch density and an override
+used 5,129 gzip bytes of CSS scoped and 20,086 broad. Input OTP used
+4,449 scoped and 20,071 broad. The mixed Button and copied Login
+fixture used 6,807 scoped and 20,103 broad.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
