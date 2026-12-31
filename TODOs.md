@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M351).
-- Next: No active tasks remain in M351. See the
-  [M352 candidate](docs/roadmap.md#next-candidate-for-m352).
+- Active plan: 0 of 1 task complete (M352).
+- Next: M352.1
+- Previous plan: 1 of 1 task complete (M351).
 - Previous plan: 1 of 1 task complete (M350).
 - Previous plan: 1 of 1 task complete (M349).
 - Previous plan: 1 of 1 task complete (M348).
@@ -138,6 +138,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M352 Selection field focus
+
+Follow [RFC 0207](docs/rfcs/0207-selection-field-focus.md) from
+`d25d010b` and the [completion criteria](#completion-criteria).
+
+- TODO M352.1 Improve keyboard focus on Select, Native Select and Combobox in both installation modes.
+  - Verify overrides, invalid colors, option navigation, scoped CSS and bilingual 0.11.0 examples.
 
 ### M351 Text field visibility
 

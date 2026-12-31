@@ -632,6 +632,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0204: Example container focus](docs/rfcs/0204-example-container-focus.md)
 - [RFC 0205: Text field focus](docs/rfcs/0205-text-field-focus.md)
 - [RFC 0206: Text field visibility](docs/rfcs/0206-text-field-visibility.md)
+- [RFC 0207: Selection field focus](docs/rfcs/0207-selection-field-focus.md)
 
 ## Verification Shortcuts
 

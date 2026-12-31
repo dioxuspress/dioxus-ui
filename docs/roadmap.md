@@ -2154,6 +2154,9 @@ outline for WebKit, invalid colors and the active option distinct.
 Verify disabled options, selection, focus after closing, both
 forced palettes and both published 0.11.0 installation paths.
 
+[M352](../TODOs.md#m352-selection-field-focus) follows
+[RFC 0207](rfcs/0207-selection-field-focus.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
