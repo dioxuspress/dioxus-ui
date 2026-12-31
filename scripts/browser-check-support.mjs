@@ -442,6 +442,48 @@ export async function checkAlertDialogFocus(root, transfer) {
   }
 }
 
+// Both Calendar demos start on October 15. Leave selection and focus there.
+export async function checkCalendarFocus(root) {
+  const page = root.page();
+  const engine = page.context().browser().browserType().name();
+  const tab = process.platform === "darwin" && engine === "webkit" ? "Alt+Tab" : "Tab";
+  const selected = root.locator('[data-date="2026-10-15"]');
+  const next = root.locator('[data-date="2026-10-16"]');
+  const columns = root.getByRole("listbox");
+  const headers = root.locator("button:not([role]),select");
+  const check = async (control) => {
+    await expect(control).toBeFocused();
+    await expect(control).toHaveCSS("outline-style", "solid");
+    await expect(control).toHaveCSS("outline-width", "2px");
+    await expect(control).toHaveCSS("outline-offset", "0px");
+  };
+  try {
+    for (const scheme of engine === "chromium" ? [null, "light", "dark"] : [null]) {
+      await page.emulateMedia({ forcedColors: scheme ? "active" : null, colorScheme: scheme, reducedMotion: "reduce" });
+      await headers.first().press(tab);
+      await check(headers.nth(1));
+      await selected.press("ArrowRight");
+      await check(next);
+      await expect(selected).toHaveAttribute("aria-selected", "true");
+      await expect(selected).toHaveCSS("transition-property", "none");
+      expect(await selected.evaluate((el) => {
+        const bar = getComputedStyle(el, "::before");
+        return parseFloat(bar.width) > 0 && parseFloat(bar.height) >= 2 &&
+          bar.backgroundColor === getComputedStyle(el).color;
+      })).toBe(true);
+      await next.press("ArrowLeft");
+      await check(selected);
+      if (!scheme) await expect(selected).toHaveCSS("box-shadow", /inset/);
+      if (await columns.count()) {
+        await columns.first().press(tab);
+        await check(columns.nth(1));
+      }
+    }
+  } finally {
+    await page.emulateMedia({ forcedColors: null, colorScheme: null, reducedMotion: null });
+  }
+}
+
 export async function checkMenuIndicators(nav) {
   const page = nav.page();
   const engine = page.context().browser().browserType().name();

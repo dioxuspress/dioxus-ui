@@ -251,6 +251,42 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "calendar") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--foreground: navy; --primary-foreground: maroon; --ring: white">${html}</main>`);
+      const main = page.locator("main");
+      const selected = main.locator("[data-date][aria-selected=true]");
+      const controls = main.locator("[data-direction], select, [data-date]:enabled, [role=listbox]");
+      assert.equal(await controls.count(), 5);
+      for (const control of await controls.all()) {
+        assert.deepEqual((await control.evaluate(hitGrid, false)).misses, []);
+      }
+      const motion = () => main.locator("[data-direction], select, [data-date], [style*=translateY]").evaluateAll((nodes) =>
+        nodes.map((el) => getComputedStyle(el).transitionProperty !== "none"));
+      assert.deepEqual(await motion(), Array(6).fill(true));
+      await main.evaluate((el) => el.dataset.dxuiMotion = "off");
+      assert.deepEqual(await motion(), Array(6).fill(false));
+      await main.evaluate((el) => el.removeAttribute("data-dxui-motion"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.deepEqual(await motion(), Array(6).fill(false));
+      assert.equal(await selected.evaluate((el) => getComputedStyle(el).color), "rgb(128, 0, 0)");
+      for (const control of await controls.all()) {
+        await page.keyboard.press("Tab");
+        assert.ok(await control.evaluate((el) => el.matches(":focus-visible")));
+        for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+          await main.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+          assert.deepEqual(await control.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return [s.outlineStyle, s.outlineWidth, s.outlineOffset, s.outlineColor];
+          }), ["solid", "2px", "0px", color]);
+        }
+      }
+      await page.emulateMedia({ forcedColors: "active" });
+      assert.ok(await selected.evaluate((el) => getComputedStyle(el, "::before").backgroundColor === getComputedStyle(el).color));
+    } finally {
+      await page.close();
+    }
   } else if (name === "sidebar") {
     const page = await browser.newPage();
     try {
@@ -609,6 +645,24 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("calendar", ["calendar"], `
+    DensityProvider { density: UiDensity::Touch,
+      Calendar {
+        CalendarHeader {
+          CalendarNavButton { "‹" }
+          CalendarSelect { option { "2026" } }
+        }
+        CalendarGrid {
+          CalendarRow {
+            CalendarDay { date: CalendarDate::unchecked(2026, 10, 15), selected: true, outside_month: true, "15" }
+            CalendarDay { date: CalendarDate::unchecked(2026, 10, 16), today: true, "16" }
+            CalendarDay { date: CalendarDate::unchecked(2026, 10, 17), disabled: true, "17" }
+          }
+        }
+        CalendarWheelColumn { label: "Day", items: vec!["15".into(), "16".into()], selected_index: 0 }
+      }
+    }
+  `);
   await compare("sidebar", ["sidebar"], `
     DensityProvider { density: UiDensity::Touch,
       SidebarProvider {

@@ -75,6 +75,15 @@ Primitive helpers:
 
 ## Keyboard Behavior
 
+In the development version, move from October 15 to 16 with
+ArrowRight. The outline follows focus. The 15th stays selected
+until you press Enter or Space. A short bar marks the selection,
+even in forced colors or when the outline is on the same day.
+The month buttons, selects and wheel columns use the same 2 px
+outline. It uses `--foreground` by default. Set `--dxui-focus`
+on the calendar to change it. Leave 2 px of room around each
+control. The examples supply these styles for 0.11.0.
+
 The development version of `CalendarWheelColumn` uses vertical swipes
 for selection. Start a page scroll outside the wheel. Dragging two
 steps and releasing keeps both steps. A new tap still picks an option.

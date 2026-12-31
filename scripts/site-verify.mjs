@@ -17,6 +17,7 @@ import {
   checkBadgeComposition,
   checkBadgeLabels,
   checkButtonGroupEdges,
+  checkCalendarFocus,
   checkChatComposer,
   checkCodeTabsExample,
   checkColorPickerFocus,
@@ -761,7 +762,13 @@ async function checkMonthReflow(page) {
               await page.keyboard.press(key);
               await expect(stop).toHaveAttribute("data-date", "2026-10-" + date);
               await expect(stop).toBeFocused();
+              await expect(stop).toHaveCSS("outline-style", "solid");
               await expect(stop).toBeInViewport({ ratio: 0.99 });
+              await expect.poll(() => stop.evaluate((el) => {
+                const grid = el.closest("[role=grid]").getBoundingClientRect();
+                const box = el.getBoundingClientRect();
+                return Math.min(box.left - grid.left, grid.right - box.right);
+              })).toBeGreaterThanOrEqual(1.5);
             }
           }
           if (slug !== "calendar") {
@@ -808,6 +815,7 @@ async function checkWheelPositions(page) {
     await expect(stack).toHaveCSS("transition-property", /transform/);
     await expect(stack).toHaveCSS("transition-duration", "0.15s");
     await year.press("End");
+    await expect(year).toHaveCSS("outline-style", "solid");
     await expect(year.getByRole("option").last()).toHaveAttribute("aria-selected", "true");
     await expect.poll(offsets).toEqual(centered);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -6040,6 +6048,7 @@ async function checkCalendarLanguage(page) {
   for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
     await button.click();
   }
+  for (const root of [month, wheel]) await checkCalendarFocus(root);
   // Home on a Sunday already at the start of the week must not leave
   // a focus request that the next change in a different grid can take.
   const sunday = day(month, "2026-10-11");

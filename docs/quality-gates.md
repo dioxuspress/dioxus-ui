@@ -1177,6 +1177,14 @@ returns to its opener. Sample the document width on animation
 frames from opening until focus enters the dialog, including
 the frame before the anchor coordinates arrive.
 
+In both Calendar examples, Tab between the header controls. Move
+from October 15 to 16 and back. In each forced palette the short bar
+stays on the 15th while the outline follows focus. Tab between wheel
+columns. Check the day outline at both scroll limits in each picker.
+With `npm run verify:scoped-css` check Touch corners, motion settings,
+Tab past a disabled date and the `--dxui-focus` override. See
+[RFC 0196](rfcs/0196-calendar-focus.md).
+
 For CalendarWheel, DateTimeWheel and TimePicker, run
 `npm run verify:site -- --navigation --webkit-search`. Measure the
 selected row against its highlight in all eleven columns at normal

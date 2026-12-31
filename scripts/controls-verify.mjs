@@ -320,7 +320,7 @@ async function checkTouch(page) {
   ]);
   await tapTargets(page, fields, controls);
   await expect(fields.locator("#short-toggles button").last()).toHaveAttribute("aria-pressed", "true");
-  // Probe edge midpoints inside the rounded corners in both layouts.
+  // The Touch target must stay inside its own column even after it narrows.
   for (const width of ["390px", "294px"]) {
     await fields.evaluate((el, width) => { el.style.width = width; }, width);
     await grid.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -330,6 +330,7 @@ async function checkTouch(page) {
       const heading = await headers.nth(index).boundingBox();
       expect(box.height).toBe(44);
       expect(Math.floor(box.width)).toBe(width === "390px" ? 44 : 30);
+      if (box.width >= 44) expect((await day.evaluate(hitGrid, false)).misses).toEqual([]);
       for (const x of [Math.ceil(box.x + 1), Math.floor(box.x + box.width - 1)]) {
         await page.touchscreen.tap(x, box.y + box.height / 2);
         await expect(day).toHaveAttribute("aria-selected", "true");
@@ -343,6 +344,7 @@ async function checkTouch(page) {
   await expect(select).toHaveCSS("height", "44px");
   await days.last().press("Home");
   await expect(days.first()).toBeFocused();
+  await expect(days.first()).toHaveCSS("outline-style", "solid");
   await days.first().press("Home");
   await select.focus();
   await select.selectOption("3");

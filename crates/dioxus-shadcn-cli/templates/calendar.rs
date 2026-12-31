@@ -4,7 +4,7 @@ use std::rc::Rc;
 use dioxus::core::provide_root_context;
 
 use super::utils::{UiDensity, classes, merge_classes};
-use super::density::{density_control_class, use_density, with_density};
+use super::density::{use_density, with_density};
 use dioxus::prelude::*;
 pub use super::calendar_grid::{
   CalendarDate, CalendarDateTime, CalendarDay as CalendarPrimitiveDay, CalendarKeyMove,
@@ -28,7 +28,11 @@ const CALENDAR_BASE_CLASS: &str =
 const CALENDAR_HEADER_BASE_CLASS: &str = "mb-3 flex flex-wrap items-center justify-between gap-2";
 const CALENDAR_CAPTION_BASE_CLASS: &str = "text-sm font-medium";
 const CALENDAR_NAV_BASE_CLASS: &str = "flex max-w-full items-center gap-1";
-const CALENDAR_NAV_BUTTON_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+// A narrow date may need its entire width for two digits. The grid reserves
+// two pixels on each edge for the outline, including after a keyboard move.
+const CALENDAR_FOCUS_CLASS: &str = "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]";
+const CALENDAR_MOTION_CLASS: &str = "transition-colors focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
+const CALENDAR_NAV_BUTTON_BASE_CLASS: &str = "inline-flex h-8 w-8 items-center justify-center rounded-md text-sm hover:bg-accent disabled:pointer-events-none disabled:opacity-50";
 // Reserve 1.125rem per date and six 4px gaps. Scroll headings and weeks together.
 const CALENDAR_GRID_BASE_CLASS: &str = "relative -m-[2px] grid grid-cols-[minmax(calc(7*1.125rem_+_24px),auto)] gap-1 overflow-x-auto scroll-p-[2px] p-[2px]";
 const CALENDAR_HEAD_BASE_CLASS: &str = "grid grid-cols-7 gap-[4px]";
@@ -36,17 +40,17 @@ const CALENDAR_HEAD_CELL_BASE_CLASS: &str =
   "flex h-8 w-8 max-w-full justify-self-center items-center justify-center text-xs font-medium text-muted-foreground";
 const CALENDAR_BODY_BASE_CLASS: &str = "grid gap-1";
 const CALENDAR_ROW_BASE_CLASS: &str = "grid grid-cols-7 gap-[4px]";
-const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 max-w-full justify-self-center items-center justify-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const CALENDAR_DAY_BASE_CLASS: &str = "inline-flex h-8 w-8 max-w-full justify-self-center items-center justify-center rounded-md text-sm disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_DAY_SELECTED_CLASS: &str =
-  "bg-primary text-primary-foreground hover:bg-primary/90";
+  "bg-primary text-primary-foreground hover:bg-primary/90 relative before:absolute before:bottom-1 before:h-0.5 before:w-2.5 before:rounded-full before:bg-current forced-colors:before:[background-color:ButtonText] focus-visible:inset-ring focus-visible:inset-ring-background";
 const CALENDAR_DAY_TODAY_CLASS: &str = "border border-input";
 const CALENDAR_DAY_OUTSIDE_CLASS: &str = "text-muted-foreground";
 const CALENDAR_DAY_RANGE_CLASS: &str = "bg-accent text-accent-foreground";
-const CALENDAR_SELECT_BASE_CLASS: &str = "h-8 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const CALENDAR_SELECT_BASE_CLASS: &str = "h-8 rounded-md border border-input bg-background px-2 text-sm font-medium text-foreground disabled:pointer-events-none disabled:opacity-50";
 const CALENDAR_WHEEL_BASE_CLASS: &str =
   "inline-flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)] rounded-md border border-border bg-background p-[min(0.5rem,8px)] text-foreground";
 const CALENDAR_WHEEL_COLUMN_BASE_CLASS: &str =
-  "relative h-48 w-16 overflow-hidden rounded-md touch-pan-x touch-pinch-zoom select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "relative h-48 w-16 overflow-hidden rounded-md touch-pan-x touch-pinch-zoom select-none";
 
 fn calendar_class(class: &str) -> String {
   merge_classes(classes([Some(CALENDAR_BASE_CLASS)]), class)
@@ -65,7 +69,15 @@ fn calendar_nav_class(class: &str) -> String {
 }
 
 fn calendar_nav_button_class(disabled: bool, class: &str) -> String {
-  merge_classes(classes([Some(CALENDAR_NAV_BUTTON_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]), class)
+  merge_classes(
+    classes([
+      Some(CALENDAR_NAV_BUTTON_BASE_CLASS),
+      Some(CALENDAR_FOCUS_CLASS),
+      Some(CALENDAR_MOTION_CLASS),
+      disabled.then_some("pointer-events-none opacity-50"),
+    ]),
+    class,
+  )
 }
 
 fn calendar_grid_class(class: &str) -> String {
@@ -104,7 +116,20 @@ fn calendar_day_class(
       | CalendarRangeState::Single
   );
 
-  merge_classes(classes([Some(CALENDAR_DAY_BASE_CLASS), (!in_range && !selected).then_some("hover:bg-accent"), (in_range && !selected).then_some(CALENDAR_DAY_RANGE_CLASS), selected.then_some(CALENDAR_DAY_SELECTED_CLASS), today.then_some(CALENDAR_DAY_TODAY_CLASS), outside_month.then_some(CALENDAR_DAY_OUTSIDE_CLASS), disabled.then_some("pointer-events-none opacity-50")]), class)
+  merge_classes(
+    classes([
+      Some(CALENDAR_DAY_BASE_CLASS),
+      Some(CALENDAR_FOCUS_CLASS),
+      Some(CALENDAR_MOTION_CLASS),
+      (!in_range && !selected).then_some("hover:bg-accent"),
+      (in_range && !selected).then_some(CALENDAR_DAY_RANGE_CLASS),
+      selected.then_some(CALENDAR_DAY_SELECTED_CLASS),
+      today.then_some(CALENDAR_DAY_TODAY_CLASS),
+      (outside_month && !selected && !in_range).then_some(CALENDAR_DAY_OUTSIDE_CLASS),
+      disabled.then_some("pointer-events-none opacity-50"),
+    ]),
+    class,
+  )
 }
 
 // Set when a day handles a navigation key, and taken by the day that becomes
@@ -202,7 +227,12 @@ pub fn CalendarNavButton(
   #[props(default)] class: String,
   children: Element,
 ) -> Element {
-  let class = calendar_nav_button_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let size = if use_density() == UiDensity::Touch {
+    "min-h-11 min-w-11 relative after:absolute after:inset-0"
+  } else {
+    ""
+  };
+  let class = calendar_nav_button_class(disabled, &with_density(size, &class));
   let label = match direction {
     CalendarNavDirection::Previous => "Go to previous month",
     CalendarNavDirection::Next => "Go to next month",
@@ -321,7 +351,12 @@ pub fn CalendarDay(
   children: Element,
 ) -> Element {
   // A fixed minimum width lets one day cover the next in a narrow grid.
-  let size = if use_density() == UiDensity::Touch { "w-11 min-h-11" } else { "" };
+  let size = match (use_density(), today) {
+    // Absolute offsets start at the padding edge, inside today's 1px border.
+    (UiDensity::Touch, true) => "w-11 min-h-11 relative after:absolute after:-inset-px",
+    (UiDensity::Touch, false) => "w-11 min-h-11 relative after:absolute after:inset-0",
+    _ => "",
+  };
   let class = calendar_day_class(
     selected,
     today,
@@ -407,7 +442,14 @@ pub fn CalendarDay(
 
 /// Classes for a compact native `<select>` inside `CalendarHeader` for quick year/month jumps.
 pub fn calendar_select_class(class: &str) -> String {
-  merge_classes(classes([Some(CALENDAR_SELECT_BASE_CLASS)]), class)
+  merge_classes(
+    classes([
+      Some(CALENDAR_SELECT_BASE_CLASS),
+      Some(CALENDAR_FOCUS_CLASS),
+      Some(CALENDAR_MOTION_CLASS),
+    ]),
+    class,
+  )
 }
 
 /// Classes for the `CalendarWheel` container.
@@ -417,7 +459,10 @@ pub fn calendar_wheel_class(class: &str) -> String {
 
 /// Classes for a single `CalendarWheelColumn`.
 pub fn calendar_wheel_column_class(class: &str) -> String {
-  merge_classes(classes([Some(CALENDAR_WHEEL_COLUMN_BASE_CLASS)]), class)
+  merge_classes(
+    classes([Some(CALENDAR_WHEEL_COLUMN_BASE_CLASS), Some(CALENDAR_FOCUS_CLASS)]),
+    class,
+  )
 }
 
 /// Compact native `<select>` for jumping directly to a year or month in `CalendarHeader`.
@@ -430,7 +475,9 @@ pub fn CalendarSelect(
   #[props(extends = GlobalAttributes, extends = select)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let class = calendar_select_class(&with_density(density_control_class(use_density()), &class));
+  // WebKit's native select can ignore min-height.
+  let size = if use_density() == UiDensity::Touch { "h-11 min-h-11 min-w-11" } else { "" };
+  let class = calendar_select_class(&with_density(size, &class));
 
   rsx! {
     select {

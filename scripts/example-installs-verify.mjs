@@ -1231,9 +1231,11 @@ async function runApp(cwd, module, features, recipe) {
       await page.getByRole("button", { name: "重做" }).click();
       await expect(center).toHaveAttribute("aria-pressed", "true");
     } else if (module === "calendar_month" || module === "calendar_wheel") {
+      const { checkCalendarFocus } = await import("./browser-check-support.mjs");
       await page.setViewportSize({ width: 320, height: 640 });
       const grid = page.getByRole("grid");
       await expect(grid).toHaveAccessibleName("2026年10月");
+      await checkCalendarFocus(page.locator("#main"));
       const day = grid.locator('[data-date="2026-10-31"]');
       await expect(day).toHaveCSS("height", "44px");
       await day.click();

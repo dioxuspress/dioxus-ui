@@ -1963,6 +1963,19 @@ pickers, without losing the [narrow layout](#calendar-reflow).
 [RFC 0196](rfcs/0196-calendar-focus.md) for Calendar focus, date
 selection and motion preferences across the shared controls.
 
+### Next candidate for M342
+
+In Chromium 149 at 320 × 640, enable dark forced colors and
+reduced motion. Open both Date Picker examples and the meeting
+Date Time Picker with Enter. The calendar shows a focus outline.
+Press Escape. Focus returns to each opener, but its outline and
+shadow both compute to `none`. The 150 ms color transition also
+remains enabled. Type `02/29/2028` and then `02/29/2027`. The
+invalid date sets `aria-invalid` but keeps the same border color
+as the valid one in both forced palettes. Check these states and
+the localized month buttons without changing dialog placement
+or [Calendar focus](rfcs/0196-calendar-focus.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

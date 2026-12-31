@@ -33,6 +33,12 @@ for commit messages.
 
 ### Fixed
 
+- Calendar days, navigation buttons, selects and wheels keep focus
+  visible in forced colors. A short bar marks the selected date.
+  Color changes respect both motion preferences. Touch
+  buttons cover their corners and native selects reach 44 px in
+  WebKit. Refresh `calendar.rs` and rebuild Tailwind. Set
+  `--dxui-focus` to customize the outline color.
 - Sidebar keeps keyboard focus and the current page visible in forced
   colors, respects both motion preferences and covers the corners of
   the Touch trigger. Refresh `sidebar.rs` and rebuild Tailwind. To keep
