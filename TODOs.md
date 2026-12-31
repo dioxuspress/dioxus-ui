@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 14 of 22 tasks complete (M362–M370).
-- Next: [M367.3](#m367-selective-delivery) Keep scoped CSS correct across dependency and feature changes.
+- Active plan: 15 of 22 tasks complete (M362–M370).
+- Next: [M368.1](#m368-motion) Choose an interaction from real demand.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -298,7 +298,7 @@ Build on the existing example source, install picker and clipboard flow.
     saved 20,632 copied bytes and 1,280–1,438 gzip bytes across six
     releases. All 427,716 subset checks, 812 workspace tests, both
     browser checks and generated app builds passed.
-- TODO M367.3 Keep scoped CSS correct across dependency and feature changes.
+- DONE M367.3 Keep scoped CSS correct across dependency and feature changes.
   - Add and remove Dialog in a Button app. Check that read-only `dxui doctor`
     identifies drift and the suggested refresh is idempotent, preserving
     custom CSS. Compare manual refresh with an automatic refresh during
@@ -306,6 +306,10 @@ Build on the existing example source, install picker and clipboard flow.
     without changing unmanaged styles. Test moved, offline and mixed apps.
     Verify 0.11, 0.12 and a temporary 0.13 candidate layout. Reject unknown
     versions and malformed gates before writing any files.
+  - DONE (`f16cfdbf`). [Scoped refresh](docs/rfcs/0216-optimization-plan.md#m3673-refresh-scoped-scans-on-explicit-writes)
+    matched manual repair in both directions. Offline 0.11, 0.12 and
+    temporary 0.13 apps kept edits. Rust 1.88, 813 workspace tests
+    and all 27 browser comparisons passed.
 
 ### M368 Motion
 
