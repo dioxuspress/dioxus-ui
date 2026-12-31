@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 17 of 22 tasks complete (M362–M370).
-- Next: [M369.1](#m369-visual-and-accessibility-review) Review the integrated site and exported examples.
+- Active plan: 18 of 22 tasks complete (M362–M370).
+- Next: [M369.2](#m369-visual-and-accessibility-review) Exercise physical iOS Safari and Android Chrome devices.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -333,7 +333,7 @@ Build on the existing example source, install picker and clipboard flow.
 
 ### M369 Visual and accessibility review
 
-- TODO M369.1 Review the integrated site and exported examples.
+- DONE M369.1 Review the integrated site and exported examples.
   - Run `npm run verify:site`, `npm run verify:visual` and `npm run verify:controls`.
     Compare default and raised surfaces side by side on the same form,
     toolbar and open dialog. Review spacing, borders and shadows in idle,
@@ -341,6 +341,11 @@ Build on the existing example source, install picker and clipboard flow.
     light/dark, RTL and 200% text.
     Check focus, contrast, clipped labels and page overflow at 320 and
     375 px. Attach before/after evidence for corrected screens.
+  - DONE (`58a57a51`). [Reflow and visual results](docs/rfcs/0216-optimization-plan.md#m3691-narrow-screens-with-larger-text)
+    reduced extra width at 320 px from 208 and 58 px to zero. Both
+    exports ran. `verify:site` passed 117 routes, 182 examples and
+    33 presets on 11 pages. `verify:visual`, `verify:controls` and
+    280 additional double-text comparisons passed.
 - TODO M369.2 Exercise physical iOS Safari and Android Chrome devices.
   - Record OS, browser and device for OTP paste and middle edits, soft
     keyboard visibility, sheet scrolling, focus return and code copying.
