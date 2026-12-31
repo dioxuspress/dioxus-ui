@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M349).
-- Next: M349.1
+- Active plan: 1 of 1 task complete (M349).
+- Next: No active tasks remain in M349. See the
+  [M350 candidate](docs/roadmap.md#next-candidate-for-m350).
 - Previous plan: 1 of 1 task complete (M348).
 - Previous plan: 1 of 1 task complete (M347).
 - Previous plan: 1 of 1 task complete (M346).
@@ -141,8 +142,9 @@
 Follow [RFC 0204](docs/rfcs/0204-example-container-focus.md) from
 `432a54db` and the [completion criteria](#completion-criteria).
 
-- TODO M349.1 Show focus around the command palette and the dropzone picker label.
+- DONE M349.1 Show focus around the command palette and the dropzone picker label.
   - Verify contrast, blur, command selection, file validation and both bilingual installation paths.
+  - DONE (`8b08b233`). The minimum contrast was 5.45:1 across 132 samples. Both development modes, eight published 0.11.0 apps, 804 workspace tests and 117 routes passed. See [browser results](docs/rfcs/0204-example-container-focus.md#browser-results).
 
 ### M348 Example installation focus
 
