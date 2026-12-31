@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 22 tasks complete (M362–M370).
-- Next: [M363.2](#m363-consumer-upgrades) Verify the dependent fullstack application.
+- Active plan: 3 of 22 tasks complete (M362–M370).
+- Next: [M363.3](#m363-consumer-upgrades) Compare a customized application on Web and Desktop.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -193,10 +193,13 @@ reproducible library findings in this public repository.
     upstream feedback log.
   - DONE (`7f3da4a9`). [Paired Chrome checks](docs/rfcs/0216-optimization-plan.md#m3631-documentation-site-upgrade)
     matched on both versions. Full-scan CSS grew by 5,036 gzip bytes.
-- TODO M363.2 Verify the dependent fullstack application on the updated framework.
+- DONE M363.2 Verify the dependent fullstack application on the updated framework.
   - Use the compatible framework revision from M363.1. Check the resolved
     UI versions, a deep link, a form submission and an overlay across
     hydration and client navigation. Investigate any duplicate UI versions.
+  - DONE (`b1b229fd`). [Aligned dependencies](docs/rfcs/0216-optimization-plan.md#m3632-fullstack-dependency-alignment)
+    eliminated three duplicate library versions. Chrome verified the dialog
+    and rejected form submission before and after client navigation.
 - TODO M363.3 Verify a customized 0.11 application on Web and Desktop.
   - Upgrade the styled and core crates together. Compare focus rings,
     custom shadows, menus near window edges and reduced motion. Reproduce
