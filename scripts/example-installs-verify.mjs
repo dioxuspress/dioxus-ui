@@ -12,10 +12,16 @@ const { examples: all, roots } = sourceCopies();
 const wiring = "pub mod components {\n  pub mod ui;\n}\n\n";
 const selected = new Set(process.argv.slice(2));
 const runWeb = selected.delete("--run");
+const playground = selected.delete("--playground");
 const customize = selected.delete("--customize");
 const clipboard = selected.delete("--clipboard") || runWeb;
 const sourceCopy = selected.delete("--copy");
 const narrowActions = ["dialog_scrollable", "drawer_actions", "textarea_form", "sonner_async", "sonner_variants"];
+if (playground) {
+  if (!runWeb || customize || selected.size) throw new Error("Use --run --playground with optional --copy");
+  // The variants card supplies the same Button-only dependencies as the playground.
+  for (const name of ["button_variants", "textarea_form", "dialog_form"]) selected.add(name);
+}
 if (customize && (!runWeb || [...selected].some((name) => !["dialog_form", "data_table_users"].includes(name)))) {
   throw new Error("--customize requires --run with the Dialog form or Data Table users");
 }
@@ -38,6 +44,140 @@ const examples = all.filter(({ module, slug }) =>
 );
 const version = versionRequirement();
 
+const buttonLabel = '保存 "A" {user} \\ 𠮷\n</code>';
+const shortNote = '𠮷\n"{x}"';
+const projectDraft = '草稿 "A" {user} \\ <b>';
+
+async function verifyConfigured(root, slug) {
+  const { expect } = await import("@playwright/test");
+  if (slug === "button") {
+    const button = root.getByRole("button");
+    await expect(button).toBeDisabled();
+    await expect(button).toHaveAttribute("aria-busy", "true");
+    await expect(button).toHaveClass(/\bborder-dashed\b/);
+    await expect(button).toHaveClass(/\bh-12\b/);
+    await expect(button).toHaveCSS("white-space", "pre-wrap");
+    assert.ok((await button.boundingBox()).height >= 48);
+    assert.equal(await button.textContent(), buttonLabel);
+    return button.getAttribute("class");
+  }
+  const field = root.getByRole("textbox");
+  if (slug === "textarea") {
+    await expect(field).toHaveValue(shortNote);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(/至少输入 12 个字符/);
+    await expect(root.getByRole("button", { name: "提交反馈" })).toHaveCSS("min-height", "48px");
+  } else {
+    await expect(root.getByText("项目：dioxus-shadcn", { exact: true })).toBeVisible();
+    await expect(root.getByRole("dialog")).toHaveCSS("position", "fixed");
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue(projectDraft);
+  }
+  return field.getAttribute("class");
+}
+
+// Start tabbing at the installation picker. Let the browser find each next
+// control, including Copy after the form's dependency disclosure.
+async function configurePlayground(page, url, slug, module, recipe, csp) {
+  const { expect } = await import("@playwright/test");
+  const button = slug === "button";
+  const value = button ? buttonLabel : slug === "textarea" ? shortNote : projectDraft;
+  let previous;
+  for (const width of [320, 375]) {
+    for (const touch of [false, true]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(url + "/components/" + slug + "?lang=zh");
+      const mode = page.locator(sourceCopy ? '[data-example-mode="source"]' : '[data-example-mode="crate"]');
+      if (touch) await mode.tap();
+      else await mode.press("Enter");
+      await expect(mode).toHaveAttribute("aria-pressed", "true");
+      const reach = async (target, key) => {
+        if (touch) return target.tap();
+        for (let i = 0; i < 40 && !await target.evaluate((el) => el === document.activeElement); i++) {
+          await page.keyboard.press("Tab");
+        }
+        await expect(target).toBeFocused();
+        if (key) await page.keyboard.press(key);
+      };
+      const card = page.locator(button ? "[data-button-playground]" : '[data-example-module="' + module + '"]');
+      const preview = card.locator(button ? "[data-button-preview]" : "[data-site-example-preview]");
+      const trigger = preview.locator('button[aria-haspopup="dialog"]');
+      if (!button) await reach(card.locator("[data-site-density-controls] button").last(), "Enter");
+      if (slug === "dialog") await reach(trigger, "Enter");
+      const field = card.getByRole("textbox");
+      if (slug === "dialog") await expect(field).toBeFocused();
+      else await reach(field);
+      await field.fill(value);
+      if (button) {
+        for (const [id, option] of [["variant", "Dash"], ["size", "Lg"]]) {
+          const select = card.locator("#button-" + id);
+          await reach(select);
+          await select.selectOption(option);
+        }
+        await reach(card.locator("#button-loading"), "Space");
+        await reach(card.locator("#button-disabled"), "Space");
+      } else if (slug === "textarea") {
+        await reach(preview.getByRole("button", { name: "提交反馈" }), "Enter");
+      }
+      const classes = await verifyConfigured(preview, slug);
+      if (slug === "dialog") {
+        if (touch) await preview.getByRole("button", { name: "关闭", exact: true }).tap();
+        else await page.keyboard.press("Escape");
+        await expect(trigger).toBeFocused();
+      }
+      if (!button) await reach(card.locator("summary"), "Enter");
+      const panel = button ? card.locator("[data-button-rsx]").locator("..") : card.locator("[data-example-entry]");
+      const code = panel.locator("pre code");
+      const copy = panel.locator("[data-site-copy]");
+      const shown = await code.textContent();
+      assert.ok(shown.includes(JSON.stringify(value)), `${slug} at ${width}px lost the configured text`);
+      const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+      await page.evaluate(() => navigator.clipboard.writeText("pending"));
+      await page.context().clearPermissions();
+      await page.context().grantPermissions(["clipboard-read"]);
+      await reach(copy, "Enter");
+      await expect(panel.getByRole("status")).toContainText("手动复制");
+      assert.equal(await clipboard(), "pending");
+      await expect(code).toBeVisible();
+      await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+      await reach(copy, "Enter");
+      await expect.poll(clipboard).toBe(shown);
+      const text = await clipboard();
+      if (previous) assert.deepEqual({ text, classes }, previous);
+      previous = { text, classes };
+      assert.deepEqual(await csp.violations(), []);
+    }
+  }
+  const { text, classes } = previous;
+  if (!button) return { ...recipe, entry: text, classes };
+  assert.match(text, sourceCopy ? /^use crate::components::ui::button::/ : /^use dioxus_shadcn::/);
+  const body = (sourceCopy ? wiring : "") + "use dioxus::prelude::*;\nfn configured() -> Element {\n" + text + "\n}\n";
+  const entry = 'fn main() { dioxus::launch(|| rsx! { document::Stylesheet { href: asset!("/assets/app.css") } {configured()} }); }';
+  return { ...recipe, body, entry, classes };
+}
+
+async function checkPlaygroundApp(page, slug, classes, csp) {
+  const { expect } = await import("@playwright/test");
+  const root = page.locator("#main");
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 740 });
+    if (width === 375) await page.reload();
+    if (slug === "dialog") await root.getByRole("button", { name: "重命名项目" }).press("Enter");
+    assert.equal(await verifyConfigured(root, slug), classes);
+    if (slug === "dialog") {
+      await root.getByRole("button", { name: "保存" }).press("Enter");
+      await expect(root.getByRole("button", { name: "重命名项目" })).toBeFocused();
+      await expect(root.getByText("项目：" + projectDraft, { exact: true })).toBeVisible();
+    } else if (slug === "textarea") {
+      await root.getByRole("textbox").fill(buttonLabel);
+      await root.getByRole("button", { name: "提交反馈" }).press("Enter");
+      await expect(root.getByRole("status")).toHaveText("已提交：“" + buttonLabel + "”");
+    }
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.deepEqual(await csp.violations(), []);
+  }
+}
+
 async function copiedExamples() {
   const { checkExampleOutline, launchBrowser, serveDioxusWebWithStrictCsp, watchCspViolations } = await import("./browser-check-support.mjs");
   const { expect } = await import("@playwright/test");
@@ -46,7 +186,7 @@ async function copiedExamples() {
   const copied = new Map();
   try {
     await server.ready();
-    const page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await browser.newPage({ hasTouch: playground, permissions: ["clipboard-read", "clipboard-write"] });
     const csp = await watchCspViolations(page);
     const copy = async (button, code) => {
       const text = await code.textContent();
@@ -122,6 +262,12 @@ async function copiedExamples() {
           copied.set(module, recipe);
         }
         assert.deepEqual(await csp.violations(), []);
+      }
+    }
+    if (playground) {
+      for (const { module, slug } of examples) {
+        const recipe = await configurePlayground(page, server.url, slug, module, copied.get(module), csp);
+        copied.set(module, { ...recipe, slug });
       }
     }
     return copied;
@@ -228,6 +374,11 @@ async function runApp(cwd, module, features, recipe) {
     const csp = await watchCspViolations(page);
     const statusExample = ["status_presence", "status_sizes", "spinner_sizes", "loading_variants"].includes(module);
     await page.goto(server.url);
+    if (playground) {
+      await checkPlaygroundApp(page, recipe.slug, recipe.classes, csp);
+      console.log(`[${mode}] ${recipe.slug} configured Web app matched its preview at 320 and 375 px under strict CSP`);
+      return;
+    }
     if (["dialog_form", "dialog_share", "drawer_basic", "drawer_actions", "sheet_side", "sheet_filter"].includes(module)) {
       await page.setViewportSize({ width: 320, height: 568 });
       await checkDialogCloseFocus(page.locator("#main"), module);

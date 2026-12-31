@@ -261,8 +261,26 @@ Chromium checks applied styles, rename and focus return, sorting, filtering
 and row selection under strict CSP. These checks use local packages and
 cached dependencies. They do not verify a published tarball.
 
-Repeat the two Web commands with `--customize` to exercise a consumer
-edit after the clipboard comparison.
+Use the playground check after editing the Button configurator, feedback
+form or rename dialog. Run the two commands sequentially on the same ports.
+
+```bash
+npm run verify:example-installs -- --run --playground
+npm run verify:example-installs -- --run --playground --copy
+```
+
+After checking the unedited bilingual examples, Chromium configures the
+Chinese previews at 320 and 375 px with Tab and touch. Each copy must
+report denied access, preserve the clipboard and succeed on retry.
+The four runs per preview must produce identical code and control classes.
+Button uses its own RSX with the Button-only dependencies from Variants.
+The two forms use the original source plus the Web entry with the current
+values and Touch density. Each command launches three isolated apps under
+strict CSP and compares the preview with both viewport widths. It checks
+the busy Button, corrects a validation error and saves a pending rename.
+
+Use `--customize` on the standard Dialog and DataTable examples to
+exercise a consumer edit after the clipboard comparison.
 
 ```bash
 npm run verify:example-installs -- --run --customize

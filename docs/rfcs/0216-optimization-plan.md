@@ -271,3 +271,28 @@ repeat with `--copy` to compile each demo in isolation. Also check the
 actual Web entries against the published 0.12.0 crate with
 `cargo check --target wasm32-unknown-unknown`. Samples included an
 invalid note, a feedback receipt and a saved name with a pending edit.
+
+## M365.3 Configured Web installs
+
+Extend the [isolated install check](../quality-gates.md#isolated-site-examples)
+with `--run --playground`. Keep its clean EN/ZH clipboard comparisons.
+Then edit each live example at 320 and 375 px by keyboard and touch.
+Deny clipboard writes, verify the manual copy hint and unchanged
+clipboard, then grant access and use the resulting text in a new app.
+
+Button uses only the Button feature and needs a component body around
+the copied RSX. For the other two, combine the copied source with the
+configured entry. Check the same control in preview and app under the
+strict policy, including a short invalid note and an unsaved rename.
+After launch, submit a valid note and save the pending name.
+
+The [two commands](../quality-gates.md#isolated-site-examples) passed
+in Chrome 159 with the local 0.12.0 packages. Across 24 combinations of
+example, installation, viewport and input method, clipboard denial left
+the old text intact and retry copied the exact displayed code. The
+optimized Pages build passed the same editing and copy checks. Running
+the check against M365.1 caught the missing note in the Web entry.
+
+All six Web apps matched their previews at both widths. The large Button
+with a multiline label needed 50 px, so check for the 48 px minimum and
+preserved line breaks. The browser tests emulate touch on a desktop.
