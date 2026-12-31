@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 4 of 22 tasks complete (M362–M370).
-- Next: [M364.1](#m364-site-startup) Measure startup on optimized Pages builds.
+- Active plan: 5 of 22 tasks complete (M362–M370).
+- Next: [M364.2](#m364-site-startup) Resolve the boot language before Wasm mounts.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -212,10 +212,12 @@ reproducible library findings in this public repository.
 
 Use the optimized Pages build from the M362 baseline. Recheck after M365–M368.
 
-- TODO M364.1 Measure first load and first usable interaction.
+- DONE M364.1 Measure first load and first usable interaction.
   - Run `npm run verify:site-pages -- <pages-dir> --timings` on repeated
     builds. Record five cold/warm pairs, median time to open and focus Dialog,
     transferred bytes and gzip sizes by asset. Include a narrow-screen trace.
+  - DONE (`5a0f9c00`). [Paired measurements](docs/rfcs/0216-optimization-plan.md#m3641-startup-measurements)
+    put Wasm at 95.9% of compressed assets on both builds and widths.
 - TODO M364.2 Resolve the boot language before Wasm mounts.
   - Delay Wasm on Home, Installation, a component, a block and 404. Check
     heading, summary, links, title and HTML language before and after mount.
