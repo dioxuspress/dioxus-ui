@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M356).
-- Next: M356.1
+- Active plan: 1 of 1 task complete (M356).
+- Next: No active tasks remain in M356. See the
+  [M357 candidate](docs/roadmap.md#next-candidate-for-m357).
 - Previous plan: 1 of 1 task complete (M355).
 - Previous plan: 1 of 1 task complete (M354).
 - Previous plan: 1 of 1 task complete (M353).
@@ -148,8 +149,9 @@
 Follow [RFC 0211](docs/rfcs/0211-input-otp-focus.md) from
 `7f0866f3` and the [completion criteria](#completion-criteria).
 
-- TODO M356.1 Show focus around InputOtp independently of the active slot.
+- DONE M356.1 Show focus around InputOtp independently of the active slot.
   - Verify perimeter contrast, scoped styles, both installs and the bilingual site.
+  - DONE (`fc809b73`). All 152 outline comparisons passed, with a minimum of 5.45:1. Both modes passed `npm run verify:example-installs` and the bare component passed `npm run verify:scoped-css`. All 812 workspace tests and 117 routes passed. See [browser results](docs/rfcs/0211-input-otp-focus.md#browser-results) and [installation and size](docs/rfcs/0211-input-otp-focus.md#installation-and-size).
 
 ### M355 Tag removal focus
 
