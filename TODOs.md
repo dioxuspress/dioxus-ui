@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M350).
-- Next: M350.1
+- Active plan: 1 of 1 task complete (M350).
+- Next: No active tasks remain in M350. See the
+  [M351 candidate](docs/roadmap.md#next-candidate-for-m351).
 - Previous plan: 1 of 1 task complete (M349).
 - Previous plan: 1 of 1 task complete (M348).
 - Previous plan: 1 of 1 task complete (M347).
@@ -142,8 +143,9 @@
 Follow [RFC 0205](docs/rfcs/0205-text-field-focus.md) from
 `31bbaa42` and the [completion criteria](#completion-criteria).
 
-- TODO M350.1 Improve keyboard focus on Input and Textarea in both installation modes.
+- DONE M350.1 Improve keyboard focus on Input and Textarea in both installation modes.
   - Verify three variants, invalid fields, overrides, scoped CSS and bilingual 0.11.0 examples.
+  - DONE (`c4f4df75`). All 528 focus samples reached 3:1 with and without the example styles. Both development modes, eight published 0.11.0 apps, 806 workspace tests and 117 routes passed. See [browser results](docs/rfcs/0205-text-field-focus.md#browser-results).
 
 ### M349 Example container focus
 
