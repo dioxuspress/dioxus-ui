@@ -1,5 +1,24 @@
 # Roadmap
 
+## After 0.12.0
+
+The [published packages and site](release.md#0120-release-plan) share
+revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
+[active plan](../TODOs.md#active-plan) build on Dioxus 0.7.
+
+- M362–M363 verify existing apps upgrading from 0.10 and 0.11.
+- M364–M366 address the English boot screen on Chinese links, measure
+  startup and take a configured example and theme into both install modes.
+- M367–M369 measure the cost of the first component and check motion,
+  visual quality, physical devices and assistive technology.
+- M370 reviews the evidence before choosing a version. The
+  [external feedback criteria](release.md#release-candidate-feedback)
+  for 1.0 remain unmet.
+
+Input OTP already supports [middle edits](rfcs/0214-input-otp-filtered-edits.md)
+and [click or tap placement](rfcs/0215-input-otp-pointer.md). M369 covers
+physical phone keyboards and screen readers.
+
 ## Overlays and motion
 
 [M238 and M239](rfcs/0094-overlay-appearance-and-motion.md) extend the
@@ -2727,7 +2746,7 @@ gains the month Calendar that the copied calendar helpers made possible.
 
 ## Stage 14: 0.7.0 Dioxus 0.8
 
-Historical target. See the [current plan](#component-experience-after-0101).
+Historical target. See the [current plan](#after-0120).
 
 Goal: move to Dioxus 0.8 before 1.0, so 1.x does not start on a Dioxus line
 that is about to be replaced.
@@ -2775,11 +2794,11 @@ Stage 14 ends; the `rc` releases start after `v0.7.0` (M217 to M219 in the
 
 ## Not Planned Before 1.0
 
-Each item is re-evaluated by the command in the
-[TODO Plan](../TODOs.md#deferred-re-evaluate-when):
+Use the [historical criteria](../TODOs.md#deferred-re-evaluate-when)
+with the current issue tracker. For example, check requests for swipe
+gestures with `gh issue list -R dioxuspress/dioxus-ui --state all --search "swipe"`.
 
-- form state and validation, chart tooltips, swipe gestures, a DOM portal,
-  editing an Input OTP slot in the middle, and
+- form state and validation, chart tooltips, swipe gestures, a DOM portal and
   right-to-left Slider, Resizable, and Calendar keys
 - generating templates from the crate, while `CRATE_ONLY` in the parity test
   stays at 10 entries or fewer
