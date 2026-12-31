@@ -2193,6 +2193,9 @@ forced colors, RTL and both 0.11.0 installation modes. The
 dropzone already draws an outline on its label. Verify it
 remains a single indicator.
 
+[M354](../TODOs.md#m354-file-and-tag-input-focus) follows
+[RFC 0209](rfcs/0209-file-and-tag-input-focus.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

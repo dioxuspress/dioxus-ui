@@ -247,7 +247,8 @@ Read in this order:
 240. [RFC 0206: Text field visibility](rfcs/0206-text-field-visibility.md)
 241. [RFC 0207: Selection field focus](rfcs/0207-selection-field-focus.md)
 242. [RFC 0208: Command input focus](rfcs/0208-command-input-focus.md)
-243. [TODO Plan](../TODOs.md)
+243. [RFC 0209: File and tag input focus](rfcs/0209-file-and-tag-input-focus.md)
+244. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

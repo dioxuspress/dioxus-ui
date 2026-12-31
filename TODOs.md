@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M353).
-- Next: No active tasks remain in M353. See the
-  [M354 candidate](docs/roadmap.md#next-candidate-for-m354).
+- Active plan: 0 of 1 task complete (M354).
+- Next: M354.1
+- Previous plan: 1 of 1 task complete (M353).
 - Previous plan: 1 of 1 task complete (M352).
 - Previous plan: 1 of 1 task complete (M351).
 - Previous plan: 1 of 1 task complete (M350).
@@ -140,6 +140,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M354 File and tag input focus
+
+Follow [RFC 0209](docs/rfcs/0209-file-and-tag-input-focus.md) from
+`73656b33` and the [completion criteria](#completion-criteria).
+
+- TODO M354.1 Improve focus contrast on FileInput and TagsInput in both installation modes.
+  - Verify scoped CSS, invalid colors, file selection, tag editing and bilingual 0.11.0 examples.
 
 ### M353 Command input focus
 
