@@ -164,16 +164,11 @@ fn every_template_file_is_registered() {
   );
 }
 
-/// A template imports sibling modules through `super::`. Each one must be a
-/// dependency, so `dxui add` copies it, and each helper dependency must be
-/// imported, so `dxui add` copies no helper the template does not use.
-/// Components may also depend on components they are composed with.
+/// Only copy sibling modules that the template imports through `super::`.
+/// Examples and blocks request their own composition dependencies.
 #[test]
 fn template_imports_match_dependencies() {
-  let entries = all_entries();
-  let helpers =
-    load_entries("helpers").into_iter().map(|(_, helper)| helper.name).collect::<BTreeSet<_>>();
-  for (path, entry) in &entries {
+  for (path, entry) in all_entries() {
     let mut imported = BTreeSet::new();
     for file in &entry.files {
       let source = fs::read_to_string(cli_root().join(&file.source)).expect("template exists");
@@ -193,7 +188,7 @@ fn template_imports_match_dependencies() {
     for module in &imported {
       assert!(entry.dependencies.contains(module), "{} imports {module}", path.display());
     }
-    for dependency in entry.dependencies.iter().filter(|dependency| helpers.contains(*dependency)) {
+    for dependency in &entry.dependencies {
       assert!(imported.contains(dependency), "{} never imports {dependency}", path.display());
     }
   }
@@ -380,17 +375,18 @@ fn parse_feature_check_features(script: &str) -> BTreeSet<String> {
   for line in script.lines() {
     let trimmed = line.trim();
 
-    if trimmed == "features=(" {
+    if matches!(trimmed, "independent=(" | "with_primitives=(") {
       in_features = true;
       continue;
     }
 
     if in_features && trimmed == ")" {
-      break;
+      in_features = false;
+      continue;
     }
 
     if in_features && !trimmed.is_empty() && !trimmed.starts_with('#') {
-      features.insert(trimmed.to_string());
+      assert!(features.insert(trimmed.to_string()), "duplicate feature: {trimmed}");
     }
   }
 

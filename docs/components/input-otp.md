@@ -53,14 +53,14 @@ Each `InputOtpSlot` shows the character at its `index`, and
 
 ```rust
 rsx! {
-  Label { id: "code-label", "Verification code" }
+  Label { r#for: "code", "Verification code" }
   InputOtp { length: 6, on_value_change: move |code: String| verify(&code),
-    InputOtpGroup {
+    InputOtpGroup { class: "min-w-0 flex-1",
       for index in 0..6 {
-        InputOtpSlot { key: "{index}", index }
+        InputOtpSlot { key: "{index}", index, class: "min-w-0 flex-1" }
       }
     }
-    InputOtpHiddenInput { "aria-labelledby": "code-label" }
+    InputOtpHiddenInput { id: "code" }
   }
 }
 ```
@@ -68,16 +68,27 @@ rsx! {
 - `input_otp_sanitize` keeps the characters the input mode allows, up to
   `length`. Numeric keeps ASCII digits and Text keeps letters and digits, so
   a pasted `123-456` becomes `123456`.
-- Typing appends, Backspace removes the last character, and a paste or
-  platform autofill inserts the code. Editing a slot in the middle is not
-  supported.
-- The slot the next character goes to is active, or the last slot when the
+- Typing, pasting and Backspace use the native input's caret and selection.
+  Returning with Tab can select the whole code. Backspace then clears it.
+  In the left-to-right example, press ArrowRight to move to the end,
+  then Shift+ArrowLeft to select just the last character. In a
+  right-to-left field, try Shift+ArrowRight from the end.
+- In the current source, click or tap the leading half of a digit to
+  insert before it. The center and trailing half place the caret after
+  it. The sides reverse in RTL. Pressing the separator puts the caret
+  between groups. Any empty slot takes you to the end of the entered
+  code. Version 0.11.0 uses the transparent input's text spacing.
+- The first empty slot is active, or the last slot when the
   code is full. `disabled` and `invalid` on the root reach every slot and the
   input; `disabled` on a slot disables that slot alone.
 - The parts must be inside `InputOtp`; otherwise they render nothing and log
   which root they are missing.
 - A page script filters the native value before Dioxus reads it, so a
   rejected character never stays in the input for Backspace to remove.
+  In the current source, pasting `5-` before `3` in `1234` leaves the
+  caret after `5`. Typing `9` then gives `125934`. Only the first
+  `length` allowed characters survive, even when editing a full code.
+  In 0.11.0 filtering moves the caret to the end.
 - A disabled input fires no event.
 
 ## Accessibility Notes
@@ -93,6 +104,32 @@ The input covers the slots with zero opacity, so a press anywhere on them
 focuses it. Render it inside `InputOtp`, whose root is `relative`. Visual
 slots are presentation mirrors of the code. Keep validation,
 submission, and resend timers in the application.
+
+Pair `Label` and `InputOtpHiddenInput` with `r#for` and `id` so clicking
+the label focuses the code. In a narrow row, let groups and slots share
+the available width with `min-w-0 flex-1`. In Touch density the single
+native input still covers every slot and remains at least 44 px tall.
+
+Tab into the code to see the outline around the whole group. Leave
+6 px of space on each side so a scrolling parent cannot clip it.
+The active slot stays highlighted after focus leaves.
+Set `--dxui-focus` to customize the outline. It defaults to
+`--foreground`. With 0.11.0, keep the focus classes from the live
+example on `InputOtp`.
+
+While the input has focus, selected slots reverse their text and
+background colors. In forced colors they use the system selection
+colors. The ring still marks the first empty slot or the last slot
+of a full code.
+
+When the selection collapses, a steady line shows where typing
+will insert a character. Try `1234` in the example. Move to the
+end, then press ArrowLeft once. The line moves from the center
+of the first empty slot to just before `4`. Type `9` to get `12394`.
+On a full code the line can sit on either side of the last digit.
+Both the selection and the caret disappear on blur. The published
+0.11.0 crate and CLI lack these indicators. For a source copy,
+update `input_otp.rs` and rebuild Tailwind.
 
 ## Pure Helpers
 

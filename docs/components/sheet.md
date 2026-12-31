@@ -28,11 +28,13 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["sheet
 - `SheetDescription`
 - `SheetClose`
 - `SheetSide`
+- `SheetSize`
 - `SheetPrimitiveConfig`
 - `SheetDismissBehavior`, `SheetFocusReturn`, `SheetFocusStrategy`,
   `SheetPortalTarget`
 - `sheet_overlay_class`
 - `sheet_content_class`
+- `sheet_content_sized_class`
 
 The module also re-exports `DialogPrimitiveConfig`, `DismissBehavior`,
 `FocusReturn`, `FocusStrategy`, and `PortalTarget` for users importing from
@@ -40,8 +42,17 @@ The module also re-exports `DialogPrimitiveConfig`, `DismissBehavior`,
 
 ## Behavior
 
-`open` stays controlled by the app. Pass the same `on_open_change` handler to
-`SheetOverlay`, `SheetContent`, and `SheetClose` to receive close requests.
+Pass `open` and `on_open_change` to `Sheet` for controlled state.
+Use `default_open` for an initial value. The parts read that state from the root.
+
+In the development version, put `SheetTitle` first and `SheetClose`
+last inside `SheetContent`. They share the top row. A description
+after the title spans the panel. Keep Close last to focus the first
+field on entry. Give an icon-only button a text label with `sr-only`.
+
+For an inline action, put `SheetClose` inside `SheetFooter` or your
+own header. An explicit flex layout also places Close in document
+order. Tall panels scroll internally on all four sides.
 
 While open, the sheet locks page scroll and pads the root element for the
 hidden scrollbar; nested modals share the lock, and the last to close
@@ -51,7 +62,8 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
 - A click on the overlay requests close when `dismiss.outside_pointer` is set.
   The default `DismissBehavior::dialog_default()` leaves it off.
 - `SheetClose` requests close unless `disabled`.
-- Opening focuses the element marked `data-dxui-autofocus`, such as a
+- If focus has already moved inside during opening, keep it there.
+  Otherwise focus the element marked `data-dxui-autofocus`, such as a
   keyboard-managed Calendar day, otherwise the first focusable element, or the
   content itself.
 - Tab and Shift+Tab wrap inside the content while it is open, skipping
@@ -60,14 +72,22 @@ restores scrolling (see [RFC 0068](../rfcs/0068-modal-scroll-lock.md)).
   that was focused before opening, unless focus had already moved to a control
   outside the content.
 
-Sheet shares the Dialog focus scope; the browser smoke covers it through Dialog
-and Alert Dialog.
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`SheetContent` keeps square corners against the screen edge.
+
+In the development version the panel and backdrop fade in over 200 ms
+and out over 135 ms. Focus and scroll release immediately on close.
+The fading panel ignores clicks. System reduced motion or an ancestor
+with `data-dxui-motion="off"` disables the effect. Keep the current
+`side` when closing so the sheet stays on its edge during the fade.
 
 ## Accessibility Notes
 
 Content uses `role="dialog"` and `aria-modal="true"`. Content
-exposes `data-side` and `data-state` hooks. Portal mounting and transition
-orchestration remain app-owned.
+exposes `data-side` and `data-state` hooks. The app owns portal mounting.
 
 `SheetContent` takes its name from a `SheetTitle` inside it and its description from a
 `SheetDescription`: the parts get generated ids, and the content points

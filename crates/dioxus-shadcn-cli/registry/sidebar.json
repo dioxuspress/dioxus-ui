@@ -11,6 +11,7 @@
     "default-attribute",
     "density",
     "element-id",
+    "layer",
     "media-query",
     "modal-focus",
     "root-state",

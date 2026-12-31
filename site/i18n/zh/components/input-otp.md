@@ -31,23 +31,25 @@
 
 ```rust
 rsx! {
-  Label { id: "code-label", "Verification code" }
+  Label { r#for: "code", "验证码" }
   InputOtp { length: 6, on_value_change: move |code: String| verify(&code),
-    InputOtpGroup {
+    InputOtpGroup { class: "min-w-0 flex-1",
       for index in 0..6 {
-        InputOtpSlot { key: "{index}", index }
+        InputOtpSlot { key: "{index}", index, class: "min-w-0 flex-1" }
       }
     }
-    InputOtpHiddenInput { "aria-labelledby": "code-label" }
+    InputOtpHiddenInput { id: "code" }
   }
 }
 ```
 
 - `input_otp_sanitize` 仅保留当前输入模式允许的字符，并截断至 `length` 长度。`Numeric` 模式仅保留 ASCII 数字，`Text` 模式保留字母和数字，因此粘贴 `123-456` 会自动清洗为 `123456`。
-- 键入字符会在末尾追加，`Backspace` 会删除最后一个字符，粘贴或系统自动填充则会直接填入完整验证码。不支持直接编辑中间某个槽位的字符。
-- 下一个待输入字符所在的槽位处于激活态（active）；当验证码填满时，最后一个槽位处于激活态。根组件上的 `disabled` 和 `invalid` 会作用于所有槽位及隐藏输入框；单个槽位上的 `disabled` 则仅禁用该槽位。
+- 输入、粘贴和删除都遵循原生输入框的光标位置和选区。按 Tab 键返回时，浏览器可能会全选验证码，此时按 `Backspace` 会清空整串。在从左到右排列的示例中，先按 `→` 移到末尾，再按 `Shift+←` 即可只选中末位。如果输入框从右到左排列，可以在末尾按 `Shift+→`。
+- 在当前源码中，点按数字格左半边可在该位前插入，点按中央或右半边可在该位后插入。从右到左排列时左右互换。点按分隔符会把光标放在两组之间，点按任意空格会移到已输入内容的末尾。0.11.0 仍按透明输入框里的文字间距定位。
+- 第一个空格处于激活态。验证码填满后，最后一格处于激活态。根组件上的 `disabled` 和 `invalid` 会作用于所有数字格及原生输入框。单个数字格上的 `disabled` 仅禁用该格。
 - 所有子组件必须位于 `InputOtp` 内部；否则它们不会渲染任何内容，并会在日志中提示缺失的根组件。
 - 页面脚本会在 Dioxus 读取原生输入框值之前先行过滤非法字符，因此被拒绝的字符绝不会残留在输入框内导致需要多按一次 `Backspace` 才能删除。
+- 当前源码中，在 `1234` 的 `3` 前粘贴 `5-`，光标会停在 `5` 后面。接着输入 `9` 可得到 `125934`。即使已填满，编辑后仍只保留前 `length` 个有效字符。0.11.0 在过滤字符后会把光标移到末尾。
 - 禁用状态下的输入框不会触发任何事件。
 
 ## 无障碍说明
@@ -56,11 +58,19 @@ rsx! {
 
 隐藏输入框以零不透明度覆盖在所有槽位上方，因此点击任意槽位都会使其获得焦点。请将其渲染在根节点为 `relative` 定位的 `InputOtp` 内部。视觉槽位仅作为验证码的展示镜像。校验、提交以及重新发送倒计时逻辑请保留在应用层处理。
 
+按 Tab 键进入验证码输入框时，整组数字外围会出现焦点轮廓。四周各留出 6 像素，避免滚动容器裁掉轮廓。移开焦点后，激活的数字格仍会高亮。可以用 `--dxui-focus` 自定义轮廓颜色，默认沿用 `--foreground`。使用 0.11.0 时，请保留示例中 `InputOtp` 上的焦点样式。
+
+输入框获得焦点时，选中的格子会对调文字和背景颜色。强制颜色模式下使用系统选区配色。描边环仍标记第一个空格，填满后标记最后一格。
+
+取消选择后，一条静止的竖线会标出插入位置。在示例里输入 `1234`，从末尾按一次 `←`，竖线会从第一个空格中央移到 `4` 前面。此时输入 `9` 会得到 `12394`。填满后，竖线能区分最后一位的前后两个位置。移开焦点后，光标和选区高亮都会消失。已发布的 0.11.0 组件库和 CLI 尚未提供这两项提示。使用源码拷贝时，需更新 `input_otp.rs` 并重新构建 Tailwind。
+
 ## 纯函数辅助工具
 
 `otp_insert_char_filtered`、`otp_delete_char`、`otp_apply_paste_filtered`、`otp_next_index` 和 `otp_previous_index` 仍保留导出，供自行构建独立单槽输入框的应用使用。
 
 ## 移动端说明
+
+用 `r#for` 和 `id` 关联 `Label` 与 `InputOtpHiddenInput`，点击标签即可聚焦验证码输入框。窄屏下可为分组和槽位设置 `min-w-0 flex-1` 来平分可用宽度。触控模式下，覆盖所有槽位的原生输入框仍至少有 44 像素高。
 
 处理纯数字验证码时，请将 `InputOtpHiddenInput` 与 `InputOtpInputMode::Numeric` 搭配使用。`autocomplete` 默认值为 `one-time-code`；若应用不希望启用平台原生的短信验证码自动填充，请传入 `None`。
 

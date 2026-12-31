@@ -1,6 +1,6 @@
 {
   "name": "slider",
-  "description": "Slider component for controlled horizontal numeric values.",
+  "description": "Adjust a value or a range with horizontal or vertical sliders.",
   "files": [
     {
       "source": "templates/slider.rs",

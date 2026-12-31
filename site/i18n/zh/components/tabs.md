@@ -16,6 +16,19 @@
 
 ## 行为与交互
 
+切换语言时，可以翻译标签文字和列表的无障碍名称。保持每对触发器与面板共用的
+`value` 不变，就能保留当前选择和关联关系。账户示例为每个输入框单独保存草稿。
+
+开发版的水平标签栏会在空间不足时换行，长单词也可以在按钮内折行。左右方向键
+仍按标签顺序跨行移动，垂直标签栏保持单列。避免固定列表高度，给放大的文字和
+触控按钮留出空间。触控模式下，触发器通过 `::after` 伪元素覆盖短按钮的圆角区域。
+
+使用已发布的 0.11.0 时，可为水平 `TabsList` 设置
+`class: "max-w-full h-auto flex-wrap"`，为长标签的触发器设置
+`class: "max-w-full whitespace-normal wrap-anywhere"`。在此版本的默认主题下，
+建议为短标签的圆角触控按钮留出至少 48 像素宽度。维护源码副本的项目可更新
+`tabs.rs` 并重新构建 Tailwind，使用新的默认样式。
+
 同一组内每项的 `value` 必须唯一，可以使用中文、空格及标点。生成的 ID 保留 ASCII 字母、数字、`-` 和 `_`。其他字节由原来的连字符改为 `~HH` 编码。查找面板时请读取 `aria-controls` 并调用 `getElementById`。
 
 `Tabs` 负责管理当前选中的标签页并将各子部件关联起来（参见 [RFC 0077](../../../../docs/rfcs/0077-component-owned-state.md)）。可通过 `default_value` 指定初始选中项，或通过 `value` 进行受控管理；两种方式下 `on_value_change` 都会在每次切换时收到通知：
@@ -57,6 +70,10 @@ rsx! {
 Web 渲染器的交互验证由 `npm run verify:runtime-interactions` 覆盖。
 
 ## 无障碍说明
+
+在强制颜色模式下，系统轮廓线标出键盘焦点。焦点移入面板后，选中项仍有下划线。
+使用 0.11.0 时，给触发器和面板都加上 `focus-visible:outline-solid focus-visible:outline-2`，
+再给触发器加上 `forced-colors:aria-selected:underline`。当前源码已内置强制颜色样式。
 
 列表使用 `role="tablist"` 并设置与 `orientation` 一致的 `aria-orientation`，触发器使用带有 `aria-selected` 的 `role="tab"`，内容面板使用 `role="tabpanel"`。激活模式与方向语义遵循 [RFC 0026](../../../../docs/rfcs/0026-tabs-manual-activation-and-vertical-orientation.md)。
 

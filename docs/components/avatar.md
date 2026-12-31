@@ -18,7 +18,7 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["avata
 ## API Surface
 
 - `Avatar` (`size`, `shape`, `class`)
-- `AvatarImage`
+- `AvatarImage` (`src`, `alt`, `class`)
 - `AvatarFallback`
 - `AvatarGroup`
 - `AvatarSize` (`Xs`, `Sm`, `Md`, `Lg`, `Xl`)
@@ -31,5 +31,12 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["avata
 
 ## Accessibility Notes
 
+Place `AvatarImage` and `AvatarFallback` directly inside the same
+`Avatar`. The current source shows the initials on error and the
+photo again after a successful load. With published 0.11.0, render
+only the fallback when a photo is unavailable.
+
 Use meaningful `alt` text when the avatar communicates identity. Use an empty
 `alt` value when the surrounding text already names the person or object.
+Give the fallback the same name or label the whole frame and hide
+decorative initials. Include text for online, away and offline states.

@@ -3,7 +3,7 @@
 //! for selecting both date and time.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 pub use dioxus_shadcn_primitives::{
   CalendarDate, CalendarDateTime, CalendarTime, DismissBehavior, OverlayAlign, OverlaySide,
   PopoverPrimitiveConfig, calendar_clamp_date, days_in_month, format_date_time, format_time,
@@ -17,23 +17,27 @@ use crate::element_id::next_element_id;
 use crate::modal_focus::use_modal_focus_scope;
 use crate::root_state::{Controllable, use_controllable, use_root_context};
 
-const DATE_TIME_PICKER_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const DATE_TIME_PICKER_FOCUS_CLASS: &str = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]";
+const DATE_TIME_PICKER_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:cursor-not-allowed disabled:opacity-50";
 const DATE_TIME_PICKER_VALUE_BASE_CLASS: &str =
   "truncate text-left data-[placeholder=true]:text-muted-foreground";
-const DATE_TIME_PICKER_CONTENT_BASE_CLASS: &str = "z-50 w-auto rounded-md border border-border bg-popover p-0 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const DATE_TIME_PICKER_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const TIME_PICKER_BASE_CLASS: &str = "inline-flex items-center gap-1 rounded-md border border-border bg-background p-2 text-foreground";
-const DATE_TIME_WHEEL_BASE_CLASS: &str = "inline-flex flex-wrap items-center gap-1 rounded-md border border-border bg-background p-2 text-foreground";
+const DATE_TIME_PICKER_CONTENT_BASE_CLASS: &str = "fixed top-[8px] left-[8px] z-50 w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-0 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
+const DATE_TIME_PICKER_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums transition-colors placeholder:text-muted-foreground focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:cursor-not-allowed disabled:opacity-50";
+const TIME_PICKER_BASE_CLASS: &str = "inline-flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)] rounded-md border border-border bg-background p-[min(0.5rem,8px)] text-foreground";
+const DATE_TIME_WHEEL_BASE_CLASS: &str = "inline-flex min-w-0 max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-md border border-border bg-background p-[min(0.5rem,8px)] text-foreground";
 
 /// Classes for the date-time trigger button.
 pub fn date_time_picker_trigger_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-input focus-visible:ring-ring"
-  };
-
-  merge_classes(classes([Some(DATE_TIME_PICKER_TRIGGER_BASE_CLASS), Some(invalid_class)]), class)
+  let border =
+    if invalid { "border-destructive forced-colors:border-dashed" } else { "border-input" };
+  merge_classes(
+    classes([
+      Some(DATE_TIME_PICKER_TRIGGER_BASE_CLASS),
+      Some(DATE_TIME_PICKER_FOCUS_CLASS),
+      Some(border),
+    ]),
+    class,
+  )
 }
 
 /// Classes for the date-time value span inside `DateTimePickerTrigger`.
@@ -43,18 +47,24 @@ pub fn date_time_picker_value_class(class: &str) -> String {
 
 /// Classes for the anchored `DateTimePickerContent` dialog.
 pub fn date_time_picker_content_class(class: &str) -> String {
-  merge_classes(classes([Some(DATE_TIME_PICKER_CONTENT_BASE_CLASS)]), class)
+  merge_classes(
+    classes([Some(DATE_TIME_PICKER_CONTENT_BASE_CLASS), Some(DATE_TIME_PICKER_FOCUS_CLASS)]),
+    class,
+  )
 }
 
 /// Classes for the `DateTimePickerInput` text field.
 pub fn date_time_picker_input_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-input focus-visible:ring-ring"
-  };
-
-  merge_classes(classes([Some(DATE_TIME_PICKER_INPUT_BASE_CLASS), Some(invalid_class)]), class)
+  let border =
+    if invalid { "border-destructive forced-colors:border-dashed" } else { "border-input" };
+  merge_classes(
+    classes([
+      Some(DATE_TIME_PICKER_INPUT_BASE_CLASS),
+      Some(DATE_TIME_PICKER_FOCUS_CLASS),
+      Some(border),
+    ]),
+    class,
+  )
 }
 
 /// Classes for the `TimePicker` wheel container.
@@ -124,10 +134,13 @@ pub fn DateTimePickerTrigger(
   children: Element,
 ) -> Element {
   let context = use_date_time_picker("DateTimePickerTrigger");
-  let class = date_time_picker_trigger_class(
-    invalid,
-    &with_density(density_control_class(use_density()), &class),
-  );
+  // The positioning box starts inside the border. Include that pixel in corner hits.
+  let target = if use_density() == UiDensity::Touch {
+    "min-h-11 min-w-11 relative after:absolute after:-inset-px"
+  } else {
+    ""
+  };
+  let class = date_time_picker_trigger_class(invalid, &with_density(target, &class));
   let open = context.open.get();
   let set_open = context.set_open;
 
@@ -404,106 +417,109 @@ pub fn DateTimeWheel(
     div {
       class,
       "data-date-time-wheel": "",
-      CalendarWheelColumn {
-        label: year_label,
-        items: years,
-        selected_index: year_index,
-        class: "w-16".to_string(),
-        on_select: move |idx| {
-          emit_dt(
-            min_year + idx as i32,
-            clamped_month,
-            clamped_day,
-            clamped_hour,
-            clamped_minute,
-            clamped_second,
-          )
-        },
-      }
-      CalendarWheelColumn {
-        label: month_label,
-        items: months,
-        selected_index: month_index,
-        class: "w-12".to_string(),
-        on_select: move |idx| {
-          emit_dt(
-            clamped_year,
-            (idx + 1) as u8,
-            clamped_day,
-            clamped_hour,
-            clamped_minute,
-            clamped_second,
-          )
-        },
-      }
-      CalendarWheelColumn {
-        label: day_label,
-        items: days,
-        selected_index: day_index,
-        class: "w-12".to_string(),
-        on_select: move |idx| {
-          emit_dt(
-            clamped_year,
-            clamped_month,
-            (idx + 1) as u8,
-            clamped_hour,
-            clamped_minute,
-            clamped_second,
-          )
-        },
-      }
-      div { class: "mx-1 h-28 w-px bg-border", "aria-hidden": "true" }
-      CalendarWheelColumn {
-        label: hour_label,
-        items: hours,
-        selected_index: clamped_hour as usize,
-        class: "w-12".to_string(),
-        on_select: move |idx| {
-          emit_dt(
-            clamped_year,
-            clamped_month,
-            clamped_day,
-            idx as u8,
-            clamped_minute,
-            clamped_second,
-          )
-        },
-      }
-      span { class: "text-sm font-semibold text-muted-foreground", "aria-hidden": "true", ":" }
-      CalendarWheelColumn {
-        label: minute_label,
-        items: minutes,
-        selected_index: minute_index,
-        class: "w-12".to_string(),
-        on_select: move |idx| {
-          let next_minute = minute_values.get(idx).copied().unwrap_or(0);
-          emit_dt(
-            clamped_year,
-            clamped_month,
-            clamped_day,
-            clamped_hour,
-            next_minute,
-            clamped_second,
-          );
-        },
-      }
-      if include_seconds {
-        span { class: "text-sm font-semibold text-muted-foreground", "aria-hidden": "true", ":" }
+      div { class: "flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)]",
         CalendarWheelColumn {
-          label: second_label,
-          items: seconds,
-          selected_index: clamped_second as usize,
+          label: year_label,
+          items: years,
+          selected_index: year_index,
+          class: "w-16 min-w-[2.5rem]".to_string(),
+          on_select: move |idx| {
+            emit_dt(
+              min_year + idx as i32,
+              clamped_month,
+              clamped_day,
+              clamped_hour,
+              clamped_minute,
+              clamped_second,
+            )
+          },
+        }
+        CalendarWheelColumn {
+          label: month_label,
+          items: months,
+          selected_index: month_index,
+          class: "w-12".to_string(),
+          on_select: move |idx| {
+            emit_dt(
+              clamped_year,
+              (idx + 1) as u8,
+              clamped_day,
+              clamped_hour,
+              clamped_minute,
+              clamped_second,
+            )
+          },
+        }
+        CalendarWheelColumn {
+          label: day_label,
+          items: days,
+          selected_index: day_index,
+          class: "w-12".to_string(),
+          on_select: move |idx| {
+            emit_dt(
+              clamped_year,
+              clamped_month,
+              (idx + 1) as u8,
+              clamped_hour,
+              clamped_minute,
+              clamped_second,
+            )
+          },
+        }
+      }
+      div { class: "flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)]",
+        CalendarWheelColumn {
+          label: hour_label,
+          items: hours,
+          selected_index: clamped_hour as usize,
           class: "w-12".to_string(),
           on_select: move |idx| {
             emit_dt(
               clamped_year,
               clamped_month,
               clamped_day,
-              clamped_hour,
-              clamped_minute,
               idx as u8,
+              clamped_minute,
+              clamped_second,
             )
           },
+        }
+        span { class: "text-sm font-semibold text-muted-foreground", "aria-hidden": "true", ":" }
+        CalendarWheelColumn {
+          label: minute_label,
+          items: minutes,
+          selected_index: minute_index,
+          class: "w-12".to_string(),
+          on_select: move |idx| {
+            let next_minute = minute_values.get(idx).copied().unwrap_or(0);
+            emit_dt(
+              clamped_year,
+              clamped_month,
+              clamped_day,
+              clamped_hour,
+              next_minute,
+              clamped_second,
+            );
+          },
+        }
+        if include_seconds {
+          span { class: "text-sm font-semibold text-muted-foreground", "aria-hidden": "true", ":" }
+          CalendarWheelColumn {
+            label: second_label,
+            items: seconds,
+            selected_index: clamped_second as usize,
+            class: "w-12".to_string(),
+            on_select: move |idx| {
+              emit_dt(
+                clamped_year,
+                clamped_month,
+                clamped_day,
+                clamped_hour,
+                clamped_minute,
+                idx as u8,
+              )
+            },
+          }
         }
       }
     }
@@ -515,14 +531,36 @@ mod tests {
   use super::*;
 
   #[test]
-  fn date_time_picker_classes_reflect_invalid_and_user_class() {
-    let invalid = date_time_picker_trigger_class(true, "w-64");
-    assert!(invalid.contains("border-destructive"));
-    assert!(invalid.ends_with("w-64"));
+  fn picker_panel_bounds_allow_caller_overrides() {
+    let defaults = date_time_picker_content_class("");
+    assert!(defaults.contains("fixed top-[8px] left-[8px]"));
+    assert!(defaults.contains("max-h-[calc(100dvh-16px)]"));
+    assert!(defaults.contains("max-w-[calc(100vw-16px)]"));
+    assert!(defaults.contains("overflow-auto"));
+    let custom = date_time_picker_content_class("max-h-80 max-w-md overflow-visible");
+    assert!(!custom.contains("100dvh") && !custom.contains("100vw"));
+    assert!(!custom.contains("overflow-auto"));
+  }
 
-    let input = date_time_picker_input_class(false, "max-w-xs");
-    assert!(input.contains("border-input"));
-    assert!(input.ends_with("max-w-xs"));
+  #[test]
+  fn picker_focus_is_independent_of_validation_and_respects_overrides() {
+    for field in [date_time_picker_trigger_class, date_time_picker_input_class] {
+      let valid = field(false, "");
+      assert!(valid.contains("border-input"));
+      assert!(!valid.contains("border-dashed"));
+      let invalid = field(true, "w-56");
+      assert!(invalid.contains("border-destructive"));
+      assert!(invalid.contains("forced-colors:border-dashed"));
+      assert!(invalid.ends_with("w-56") && !invalid.contains("w-full"));
+      for class in [valid, invalid, date_time_picker_content_class("")] {
+        assert!(class.contains("focus-visible:outline-2"));
+        assert!(class.contains("var(--dxui-focus,"));
+        assert!(!class.contains("focus-visible:ring-"));
+      }
+      let custom = field(true, "focus-visible:outline-foreground");
+      assert!(custom.contains("focus-visible:outline-2"));
+      assert!(!custom.contains("var(--dxui-focus,"));
+    }
   }
 
   #[test]

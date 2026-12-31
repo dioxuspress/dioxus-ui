@@ -39,6 +39,11 @@ Unmounting it cancels the pending timeout. Other targets render the initial
 value until the app supplies its own clock. For a real sale, recompute time
 left from the deadline after background tabs resume.
 
+Keep numeric fields in time order on RTL pages with `dir: "ltr"`.
+The development version supplies this default unless you set `dir`.
+When updating a source copy, include the shared `default_attribute`
+module that ships with the matching CLI.
+
 ## Accessibility Notes
 
 Countdown has `role="timer"`, which is not a live region, so screen readers

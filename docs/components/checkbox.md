@@ -79,6 +79,25 @@ theme and every theme preset ([RFC 0057](../rfcs/0057-theme-presets.md)).
 
 ## Accessibility Notes
 
+In forced colors the next release draws the tick and dash with the
+system `ButtonText` color and outlines the box with keyboard focus.
+Colors change immediately when switching contrast palettes.
+Tab to Select all and press Space to change the dash to a tick.
+Uncheck one item to bring back the dash. For source copies, refresh
+`checkbox.rs` and rebuild Tailwind.
+
+Touch centers a 44 px target on each box. Leave at least 44 px between
+centers, including wrapped rows. The example combines `min-h-8` on each
+centered row with `gap-4` and `py-1.5 ps-4` on its parent under Touch.
+That leaves 4 px between the targets so a tap near Select all stays
+clear of the indented items. Padding keeps the first and last targets
+inside a standalone page. Keep labels linked to stable IDs when changing
+the display language.
+
+The add-on cards use the title as the label and include both the price
+and the description in `aria-describedby`. At narrow widths, the
+description spans the card so it can use the space below the checkbox.
+
 Pair checkboxes with a visible label or accessible name. Keep checked state in
 application state so form and keyboard behavior remain predictable.
 

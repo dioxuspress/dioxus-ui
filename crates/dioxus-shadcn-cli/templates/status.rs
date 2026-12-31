@@ -38,12 +38,12 @@ impl StatusVariant {
 /// The dot's diameter.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum StatusSize {
-  /// 6 CSS pixels.
+  /// 6 px with the default spacing and a 16 px root font.
   Sm,
-  /// 8 CSS pixels.
+  /// 8 px with the default spacing and a 16 px root font.
   #[default]
   Md,
-  /// 12 CSS pixels.
+  /// 12 px with the default spacing and a 16 px root font.
   Lg,
 }
 

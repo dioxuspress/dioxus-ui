@@ -8,6 +8,8 @@
     }
   ],
   "dependencies": [
+    "default-attribute",
+    "element-id",
     "safe-url",
     "utils"
   ],

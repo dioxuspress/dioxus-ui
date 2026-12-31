@@ -2,7 +2,7 @@
 //! `ToastRoot` runs its own dismiss countdown inside a polite live region.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 pub use dioxus_shadcn_primitives::{
   ToastDismissReason, ToastItem, ToastPlacement, ToastQueue, ToastVariant,
   toast_dismiss_reason_attribute, toast_is_expired, toast_placement_attribute, toast_queue_dismiss,
@@ -13,21 +13,23 @@ use crate::default_attribute::default_attribute;
 use crate::density::{density_control_class, use_density, with_density};
 use crate::dismiss_timer::use_dismiss_timer;
 
-const TOAST_VIEWPORT_BASE_CLASS: &str =
-  "fixed z-50 flex max-h-screen w-full flex-col gap-2 p-4 sm:max-w-sm";
-const TOAST_ROOT_BASE_CLASS: &str = "pointer-events-auto relative grid w-full gap-1 overflow-hidden rounded-md border bg-popover p-4 pr-10 text-popover-foreground shadow-lg transition-all data-[state=closed]:opacity-0 data-[state=open]:opacity-100";
+const TOAST_VIEWPORT_BASE_CLASS: &str = "pointer-events-none fixed z-50 flex max-h-dvh w-full flex-col gap-2 overflow-y-auto p-[min(5%,1rem)] sm:max-w-sm";
+const TOAST_ROOT_BASE_CLASS: &str = "pointer-events-auto relative grid w-full shrink-0 gap-1 overflow-hidden wrap-anywhere rounded-md border bg-popover p-4 pr-10 text-popover-foreground shadow-lg transition-all motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[state=closed]:opacity-0 data-[state=open]:opacity-100";
 const TOAST_TITLE_BASE_CLASS: &str = "text-sm font-semibold leading-none tracking-normal";
 const TOAST_DESCRIPTION_BASE_CLASS: &str = "text-sm";
-const TOAST_ACTION_BASE_CLASS: &str = "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const TOAST_CLOSE_BASE_CLASS: &str = "absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOAST_BUTTON_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--popover-foreground))] disabled:pointer-events-none disabled:opacity-50";
+const TOAST_ACTION_CLASS: &str =
+  "h-8 shrink-0 border border-border bg-transparent px-3 text-sm font-medium";
+const TOAST_CLOSE_CLASS: &str =
+  "absolute right-2 top-2 h-7 w-7 text-muted-foreground hover:text-accent-foreground";
 
 fn toast_viewport_class(placement: ToastPlacement, class: &str) -> String {
   let placement_class = match placement {
     ToastPlacement::TopLeft => "left-0 top-0 sm:left-0",
-    ToastPlacement::TopCenter => "top-0 sm:left-1/2 sm:-translate-x-1/2",
+    ToastPlacement::TopCenter => "left-0 top-0 sm:left-1/2 sm:-translate-x-1/2",
     ToastPlacement::TopRight => "right-0 top-0 sm:right-0",
     ToastPlacement::BottomLeft => "bottom-0 left-0 sm:left-0",
-    ToastPlacement::BottomCenter => "bottom-0 sm:left-1/2 sm:-translate-x-1/2",
+    ToastPlacement::BottomCenter => "bottom-0 left-0 sm:left-1/2 sm:-translate-x-1/2",
     ToastPlacement::BottomRight => "bottom-0 right-0 sm:right-0",
   };
 
@@ -63,16 +65,13 @@ fn toast_description_class(variant: ToastVariant, class: &str) -> String {
   merge_classes(classes([Some(TOAST_DESCRIPTION_BASE_CLASS), Some(variant_class)]), class)
 }
 
-fn toast_action_class(disabled: bool, class: &str) -> String {
+fn toast_button_class(part: &str, disabled: bool, class: &str) -> String {
   merge_classes(
-    classes([Some(TOAST_ACTION_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]),
-    class,
-  )
-}
-
-fn toast_close_class(disabled: bool, class: &str) -> String {
-  merge_classes(
-    classes([Some(TOAST_CLOSE_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]),
+    classes([
+      Some(TOAST_BUTTON_BASE_CLASS),
+      Some(part),
+      disabled.then_some("pointer-events-none opacity-50"),
+    ]),
     class,
   )
 }
@@ -122,7 +121,9 @@ pub fn ToastRoot(
   #[props(default)] on_dismiss: Option<EventHandler<ToastDismissReason>>,
   children: Element,
 ) -> Element {
-  let class = toast_root_class(variant, &class);
+  // Leave space for the 44 px Touch close button, its inset and the focus ring.
+  let padding = if use_density() == UiDensity::Touch { "pr-14" } else { "" };
+  let class = toast_root_class(variant, &with_density(padding, &class));
   let dismiss_timer = use_dismiss_timer(open, duration_ms, on_dismiss, ToastDismissReason::Timeout);
 
   rsx! {
@@ -175,8 +176,8 @@ pub fn ToastAction(
   #[props(default)] on_dismiss: Option<EventHandler<ToastDismissReason>>,
   children: Element,
 ) -> Element {
-  let class =
-    toast_action_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let class = with_density(density_control_class(use_density()), &class);
+  let class = toast_button_class(TOAST_ACTION_CLASS, disabled, &class);
 
   rsx! {
     button {
@@ -203,8 +204,13 @@ pub fn ToastClose(
   #[props(default)] on_dismiss: Option<EventHandler<ToastDismissReason>>,
   children: Element,
 ) -> Element {
-  let class =
-    toast_close_class(disabled, &with_density(density_control_class(use_density()), &class));
+  // Keep the rounded icon's entire hit area inside its own box.
+  let touch = if use_density() == UiDensity::Touch {
+    "min-h-11 min-w-11 after:absolute after:inset-0"
+  } else {
+    ""
+  };
+  let class = toast_button_class(TOAST_CLOSE_CLASS, disabled, &with_density(touch, &class));
 
   rsx! {
     button {
@@ -231,8 +237,10 @@ mod tests {
     let actual = toast_viewport_class(ToastPlacement::TopCenter, "max-w-md");
 
     assert!(actual.contains(TOAST_VIEWPORT_BASE_CLASS));
-    assert!(actual.contains("top-0 sm:left-1/2 sm:-translate-x-1/2"));
+    assert!(actual.contains("left-0 top-0 sm:left-1/2 sm:-translate-x-1/2"));
     assert!(actual.ends_with("max-w-md"));
+    let bottom = toast_viewport_class(ToastPlacement::BottomCenter, "");
+    assert!(bottom.contains("bottom-0 left-0 sm:left-1/2 sm:-translate-x-1/2"));
   }
 
   #[test]
@@ -242,10 +250,68 @@ mod tests {
 
     assert_eq!(
       root,
-      "pointer-events-auto relative grid w-full gap-1 overflow-hidden rounded-md bg-popover p-4 pr-10 text-popover-foreground shadow-lg transition-all data-[state=closed]:opacity-0 data-[state=open]:opacity-100 border-destructive/50 border-2"
+      "pointer-events-auto relative grid w-full shrink-0 gap-1 overflow-hidden wrap-anywhere rounded-md bg-popover p-4 pr-10 text-popover-foreground shadow-lg transition-all motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[state=closed]:opacity-0 data-[state=open]:opacity-100 border-destructive/50 border-2"
     );
     assert!(root.contains("border-destructive/50"));
     assert!(description.contains("text-muted-foreground"));
+  }
+
+  #[test]
+  fn action_and_close_keep_focus_overrides_and_disabled_state() {
+    fn app() -> Element {
+      let custom = "focus-visible:ring-ring";
+      rsx! {
+        ToastAction { "Undo" }
+        ToastClose { "×" }
+        ToastAction { disabled: true, class: custom, "Undo" }
+        ToastClose { disabled: true, class: custom, "×" }
+      }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    let buttons: Vec<_> = html.split("<button").skip(1).collect();
+    assert_eq!(buttons.len(), 4);
+    for (index, button) in buttons.iter().enumerate() {
+      assert!(button.contains(r#"type="button""#));
+      assert!(button.contains("focus-visible:ring-2"));
+      assert!(button.contains("focus-visible:outline-hidden"));
+      assert_eq!(button.contains("var(--dxui-focus,var(--popover-foreground))"), index < 2);
+      assert_eq!(button.contains("focus-visible:ring-ring"), index >= 2);
+      assert_eq!(button.contains(" disabled="), index >= 2);
+    }
+  }
+
+  #[test]
+  fn touch_reserves_the_close_target_and_respects_overrides() {
+    fn app() -> Element {
+      rsx! {
+        ToastViewport {
+          ToastRoot { ToastClose { "×" } }
+          crate::DensityProvider { density: crate::UiDensity::Touch,
+            ToastRoot { ToastClose { "×" } }
+            ToastRoot { class: "pr-16", ToastClose { class: "min-w-12 after:hidden", "×" } }
+          }
+        }
+      }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    let mut regions = html.split(r#"role="status""#);
+    assert!(regions.next().unwrap().contains("pointer-events-none"));
+    let roots: Vec<_> = regions.collect();
+    assert_eq!(roots.len(), 3);
+    assert!(roots[0].contains("pr-10") && !roots[0].contains("after:"));
+    for part in
+      ["pointer-events-auto", "pr-14", "min-h-11", "min-w-11", "after:absolute", "after:inset-0"]
+    {
+      assert!(roots[1].contains(part), "missing {part}");
+    }
+    assert!(!roots[1].contains("pr-10"));
+    assert!(roots[2].contains("pr-16") && !roots[2].contains("pr-14"));
+    assert!(roots[2].contains("min-w-12") && !roots[2].contains("min-w-11"));
+    assert!(roots[2].contains("after:hidden"));
   }
 
   #[test]

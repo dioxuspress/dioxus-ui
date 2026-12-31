@@ -16,10 +16,18 @@ use crate::script::{Script, component_script};
 component_script!(
   anchored_overlay_script = r#"
 export async function run(dioxus) {
-  const [scopeId, anchorId, preferredSide, align, offset, point, initialRect] = await dioxus.recv();
+  const [scopeId, anchorId, preferredSide, align, initialOffset, point, initialRect] = await dioxus.recv();
   const content = document.querySelector(`[data-dxui-anchored="${scopeId}"]`);
   if (!content) return;
-  const anchor = anchorId ? document.getElementById(anchorId) : null;
+  const popover = content.hasAttribute("data-dxui-popover");
+  const hoverCard = content.hasAttribute("data-dxui-hover-card");
+  const tooltip = content.getAttribute("role") === "tooltip";
+  const hover = hoverCard || tooltip;
+  let anchor = anchorId ? document.getElementById(anchorId) : null;
+  if ((popover || hover) && anchorId && !anchor) {
+    anchor = document.querySelector(`[data-dxui-anchor="${anchorId}"]`);
+  }
+  let offset = initialOffset;
   let currentPoint = point;
   let currentRect = initialRect;
   // Without an anchor element, a virtual viewport rect (`[left, top, width,
@@ -46,6 +54,8 @@ export async function run(dioxus) {
               height: 0,
             }
           : null;
+  const combobox = content.hasAttribute("data-dxui-combobox");
+  const pointMenu = point !== null && content.getAttribute("role") === "menu";
   const padding = 8;
   const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" };
   // A submenu (RFC 0067) asks for the right side, meaning its trigger's inline
@@ -68,8 +78,6 @@ export async function run(dioxus) {
     // The anchor width (a minimum width for lists) can change the content's
     // size, so apply it before measuring the content.
     content.style.setProperty("--dxui-anchor-width", `${rect.width}px`);
-    const width = content.offsetWidth;
-    const height = content.offsetHeight;
     const viewportWidth = document.documentElement.clientWidth;
     const viewportHeight = document.documentElement.clientHeight;
     const space = {
@@ -78,8 +86,20 @@ export async function run(dioxus) {
       left: rect.left - padding,
       right: viewportWidth - padding - rect.right,
     };
-    const required = (vertical(preferred) ? height : width) + Math.max(offset, 0);
+    // A shifted horizontal tooltip can cover its own trigger on narrow screens.
     let side = preferred;
+    if (tooltip && !vertical(side) && Math.max(space.left, space.right) < content.offsetWidth + Math.max(offset, 0)) {
+      side = space.top >= space.bottom ? "top" : "bottom";
+    }
+    // A positive point offset can reserve space for a button. A new
+    // context click on the same open menu can drop that offset.
+    if ((combobox || hover || (pointMenu && offset > 0)) && vertical(side)) {
+      const available = Math.max(space.top, space.bottom) - Math.max(offset, 0);
+      content.style.setProperty("--dxui-available-height", `${Math.max(0, Math.floor(available))}px`);
+    } else if (tooltip || pointMenu) content.style.removeProperty("--dxui-available-height");
+    const width = content.offsetWidth;
+    const height = content.offsetHeight;
+    const required = (vertical(side) ? height : width) + Math.max(offset, 0);
     if (space[side] < required && space[opposite[side]] >= space[side]) side = opposite[side];
     let x;
     let y;
@@ -96,8 +116,25 @@ export async function run(dioxus) {
   const inside = (target) => content.contains(target) || (anchor !== null && anchor.contains(target));
   const mac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
   const isContextClick = (event) => event.button === 2 || (mac && event.button === 0 && event.ctrlKey);
+  // A browser may blur a hidden field to the body. Remember whether the
+  // last interaction was inside, including presses on non-focusing buttons.
+  let returnFocus = content.contains(document.activeElement);
+  const restoreFocus = () => {
+    const active = document.activeElement;
+    if ((!popover && !hover) || !returnFocus || !anchor?.isConnected) return;
+    if (active !== document.body && !content.contains(active) && !active?.contains(content)) return;
+    // Both hover triggers open on focus. Ignore just the return trip.
+    if (hover) anchor.setAttribute("data-dxui-restoring", "");
+    anchor.focus();
+    if (hover) anchor.removeAttribute("data-dxui-restoring");
+  };
   const onPointerDown = (event) => {
-    if (currentPoint !== null && isContextClick(event)) return;
+    returnFocus = popover && content.contains(event.target);
+    if (currentPoint !== null && isContextClick(event)) {
+      // A focusable ancestor can take focus before contextmenu repositions the panel.
+      if (event.target.closest?.('[data-dxui-context-trigger][data-state="open"]')) event.preventDefault();
+      return;
+    }
     if (!inside(event.target)) dioxus.send("pointer-outside");
   };
   const onContextMenu = (event) => {
@@ -108,32 +145,66 @@ export async function run(dioxus) {
   const onPointOverlayOpen = (event) => {
     if (currentPoint !== null && event.detail !== scopeId) dioxus.send("pointer-outside");
   };
+  // Tabbing back to a menu button leaves its menu. A pointer press on
+  // the same button must still reach the trigger's own toggle handler.
+  let tabFromMenu = false;
   const onFocusIn = (event) => {
-    if (!inside(event.target)) dioxus.send("focus-outside");
+    // WebKit can focus a surrounding tab panel before delivering a button's click.
+    if (popover && returnFocus && event.target.contains(content) && content.matches(":active")) return;
+    returnFocus = content.contains(event.target);
+    if (!inside(event.target) || (tabFromMenu && event.target === anchor)) dioxus.send("focus-outside");
+    tabFromMenu = false;
   };
   const onKeyDown = (event) => {
-    if (event.key === "Escape") dioxus.send("escape");
+    if (event.key === "Tab" && !event.defaultPrevented && content.getAttribute("role") === "menu" && content.contains(event.target)) {
+      tabFromMenu = true;
+      requestAnimationFrame(() => { tabFromMenu = false; });
+    }
+    if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
+      if ((popover || hover) && event.defaultPrevented) return;
+      returnFocus ||= content.contains(event.target);
+      dioxus.send("escape");
+    }
   };
+  // A list can already accept keys before its first placement.
+  document.addEventListener("keydown", onKeyDown);
+  // A second press can dismiss a point menu before the first placement.
+  if (currentPoint !== null) document.addEventListener("pointerdown", onPointerDown, true);
+  // Tab can leave a keyboard-opened card before the first placement.
+  if (hoverCard) document.addEventListener("focusin", onFocusIn);
   await new Promise((resolve) => requestAnimationFrame(resolve));
-  if (!content.isConnected || content.hidden) return;
+  if (!content.isConnected || content.hidden) {
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("pointerdown", onPointerDown, true);
+    if (hoverCard) document.removeEventListener("focusin", onFocusIn);
+    restoreFocus();
+    return;
+  }
   place();
   if (currentPoint !== null) {
     document.dispatchEvent(new CustomEvent("dxui:point-overlay-open", { detail: scopeId }));
   }
+  // Filtering or editing can change the panel height without a viewport event.
+  // Placement can itself resize the panel, so write on the next frame.
+  let frame;
+  const resize = combobox || popover || hover ? new ResizeObserver(() => {
+    frame = requestAnimationFrame(place);
+  }) : null;
+  resize?.observe(content);
   window.addEventListener("resize", place);
   window.addEventListener("scroll", place, true);
-  document.addEventListener("pointerdown", onPointerDown, true);
+  if (currentPoint === null) document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("contextmenu", onContextMenu);
   document.addEventListener("dxui:point-overlay-open", onPointOverlayOpen);
-  document.addEventListener("focusin", onFocusIn);
-  document.addEventListener("keydown", onKeyDown);
+  if (!hoverCard) document.addEventListener("focusin", onFocusIn);
   let running = true;
   (async () => {
     while (running) {
       const next = await dioxus.recv();
       if (!running || !Array.isArray(next)) break;
-      if (next.length === 2) {
+      if (next.length === 3) {
         currentPoint = next;
+        offset = next[2];
         currentRect = null;
         place();
       } else if (next.length === 4) {
@@ -155,6 +226,8 @@ export async function run(dioxus) {
     observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
   });
   running = false;
+  resize?.disconnect();
+  if (frame !== undefined) cancelAnimationFrame(frame);
   window.removeEventListener("resize", place);
   window.removeEventListener("scroll", place, true);
   document.removeEventListener("pointerdown", onPointerDown, true);
@@ -164,6 +237,8 @@ export async function run(dioxus) {
   document.removeEventListener("keydown", onKeyDown);
   Object.assign(content.style, { position: "", margin: "", left: "", top: "" });
   content.style.removeProperty("--dxui-anchor-width");
+  content.style.removeProperty("--dxui-available-height");
+  restoreFocus();
 }
 "#
 );
@@ -224,7 +299,7 @@ pub(crate) fn use_anchored_overlay(
   let scope_id = use_hook(|| format!("dxui-anchored-{}", next_element_id()));
   let was_open = use_hook(|| Rc::new(Cell::new(false)));
   let channel = use_hook(|| Rc::new(RefCell::new(None::<Rc<Script>>)));
-  let sent_point = use_hook(|| Rc::new(RefCell::new(None::<(f64, f64)>)));
+  let sent_point = use_hook(|| Rc::new(RefCell::new(None::<(f64, f64, i32)>)));
   let sent_rect = use_hook(|| Rc::new(RefCell::new(None::<(f64, f64, f64, f64)>)));
   // Counted among the open overlays, so a dialog under it leaves Escape to
   // it; menus and submenus share Escape through their own scripts.
@@ -241,6 +316,7 @@ pub(crate) fn use_anchored_overlay(
         *sent_rect.borrow_mut() = None;
         return;
       }
+      let point = placement.anchor_point.map(|(x, y)| (x, y, placement.side_offset));
       if was_open.replace(true) {
         let Some(script) = channel.borrow().clone() else { return };
         if let Some(rect) = placement.anchor_rect {
@@ -248,9 +324,7 @@ pub(crate) fn use_anchored_overlay(
             let _ = script.send(rect);
             *sent_rect.borrow_mut() = Some(rect);
           }
-        } else if let Some(point) =
-          placement.anchor_point.filter(|p| Some(*p) != *sent_point.borrow())
-        {
+        } else if let Some(point) = point.filter(|p| Some(*p) != *sent_point.borrow()) {
           let _ = script.send(point);
           *sent_point.borrow_mut() = Some(point);
         }
@@ -268,7 +342,7 @@ pub(crate) fn use_anchored_overlay(
         placement.anchor_rect,
       ));
       *channel.borrow_mut() = Some(script.clone());
-      *sent_point.borrow_mut() = placement.anchor_point;
+      *sent_point.borrow_mut() = point;
       *sent_rect.borrow_mut() = placement.anchor_rect;
       spawn(async move {
         while let Ok(message) = script.recv::<String>().await {
@@ -295,6 +369,9 @@ mod tests {
     assert!(dismisses(&popover, "escape"));
     assert!(dismisses(&popover, "pointer-outside"));
     assert!(dismisses(&popover, "focus-outside"));
+    let keep_focus = DismissBehavior { focus_outside: false, ..popover };
+    assert!(!dismisses(&keep_focus, "focus-outside"));
+    assert!(dismisses(&keep_focus, "pointer-outside"));
     assert!(dismisses(&tooltip, "escape"));
     assert!(!dismisses(&tooltip, "pointer-outside"));
     assert!(!dismisses(&popover, "unknown"));

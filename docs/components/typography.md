@@ -27,6 +27,17 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["typog
 - `TypographyBlockquote`
 - `TypographyInlineCode`
 
+## Long words and inline code
+
+In the current source `TypographyProse` allows long words to
+break. `TypographyInlineCode` keeps a short expression together
+and wraps a long identifier inside the code box. Use `class: "inline"`
+to let the box split across lines.
+
+For 0.11.0 use `wrap-anywhere` on the prose and
+`inline-block max-w-full wrap-anywhere` on the code. Source
+copies can refresh `typography.rs` and rebuild Tailwind.
+
 ## Accessibility Notes
 
 Typography parts use native text elements where practical. Apps own heading

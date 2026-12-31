@@ -1,5 +1,5 @@
 //! Tabs: a list of triggers that each select one content panel.
-use super::density::{density_control_class, use_density, with_density};
+use super::density::{density_control_class, density_hit_area_class, use_density};
 use super::element_id::next_element_id;
 use super::root_state::{Controllable, use_controllable, use_root_context};
 use super::roving_group::{group_part_id, use_roving_group};
@@ -7,10 +7,9 @@ use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
 const TABS_BASE_CLASS: &str = "data-[orientation=vertical]:flex data-[orientation=vertical]:gap-4";
-const TABS_LIST_BASE_CLASS: &str = "inline-flex h-10 items-center justify-center rounded-md bg-muted p-1 text-muted-foreground data-[orientation=vertical]:h-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:justify-start";
-const TABS_TRIGGER_BASE_CLASS: &str = "inline-flex items-center justify-center whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const TABS_TRIGGER_CORE_CLASS: &str = "inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const TABS_CONTENT_BASE_CLASS: &str = "mt-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[orientation=vertical]:mt-0";
+const TABS_LIST_BASE_CLASS: &str = "inline-flex max-w-full flex-wrap items-center text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:flex-nowrap data-[orientation=vertical]:items-stretch";
+const TABS_TRIGGER_BASE_CLASS: &str = "inline-flex max-w-full items-center justify-center whitespace-normal wrap-anywhere text-sm font-medium transition-colors forced-colors:aria-selected:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TABS_CONTENT_BASE_CLASS: &str = "mt-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[orientation=vertical]:mt-0";
 
 /// Visual presentation style shared across [`TabsList`] and [`TabsTrigger`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -82,26 +81,23 @@ pub fn tabs_class(class: &str) -> String {
 
 /// Classes for the list that holds the triggers.
 pub fn tabs_list_class(class: &str) -> String {
-  merge_classes(classes([Some(TABS_LIST_BASE_CLASS)]), class)
+  tabs_list_variant_class(TabsVariant::Default, class)
 }
 
 /// Classes for a [`TabsList`] styled for a specific [`TabsVariant`].
 pub fn tabs_list_variant_class(variant: TabsVariant, class: &str) -> String {
-  match variant {
-    TabsVariant::Default => tabs_list_class(class),
-    TabsVariant::Underline => merge_classes(
-      classes([Some(
-        "inline-flex h-auto items-center justify-start gap-4 rounded-none border-b border-border bg-transparent p-0 text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:gap-1 data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e",
-      )]),
-      class,
-    ),
-    TabsVariant::Bordered => merge_classes(
-      classes([Some(
-        "inline-flex h-auto items-center justify-start gap-1 rounded-md border border-border bg-background p-1 text-muted-foreground data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
-      )]),
-      class,
-    ),
-  }
+  let style = match variant {
+    TabsVariant::Default => {
+      "justify-center rounded-md bg-muted p-1 data-[orientation=vertical]:justify-start"
+    }
+    TabsVariant::Underline => {
+      "justify-start gap-4 rounded-none border-b border-border bg-transparent p-0 data-[orientation=vertical]:gap-1 data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e"
+    }
+    TabsVariant::Bordered => {
+      "justify-start gap-1 rounded-md border border-border bg-background p-1"
+    }
+  };
+  merge_classes(classes([Some(TABS_LIST_BASE_CLASS), Some(style)]), class)
 }
 
 /// Classes for the trigger: base classes, raised while `active` and muted otherwise, with `class`
@@ -113,7 +109,10 @@ pub fn tabs_trigger_class(active: bool, class: &str) -> String {
     "text-muted-foreground hover:text-foreground"
   };
 
-  merge_classes(classes([Some(TABS_TRIGGER_BASE_CLASS), Some(active_class)]), class)
+  merge_classes(
+    classes([Some(TABS_TRIGGER_BASE_CLASS), Some("rounded-sm px-3 py-1.5"), Some(active_class)]),
+    class,
+  )
 }
 
 /// Classes for a [`TabsTrigger`] styled for a specific [`TabsVariant`].
@@ -126,7 +125,7 @@ pub fn tabs_trigger_variant_class(variant: TabsVariant, active: bool, class: &st
       } else {
         "rounded-none border-b-2 border-transparent bg-transparent px-1 pb-2.5 pt-1.5 text-muted-foreground hover:text-foreground data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e-2 data-[orientation=vertical]:px-3 data-[orientation=vertical]:py-2"
       };
-      merge_classes(classes([Some(TABS_TRIGGER_CORE_CLASS), Some(state_class)]), class)
+      merge_classes(classes([Some(TABS_TRIGGER_BASE_CLASS), Some(state_class)]), class)
     }
     TabsVariant::Bordered => {
       let state_class = if active {
@@ -134,7 +133,7 @@ pub fn tabs_trigger_variant_class(variant: TabsVariant, active: bool, class: &st
       } else {
         "rounded-sm border border-transparent bg-transparent px-3 py-1.5 text-muted-foreground hover:bg-muted/40 hover:text-foreground"
       };
-      merge_classes(classes([Some(TABS_TRIGGER_CORE_CLASS), Some(state_class)]), class)
+      merge_classes(classes([Some(TABS_TRIGGER_BASE_CLASS), Some(state_class)]), class)
     }
   }
 }
@@ -178,14 +177,7 @@ pub fn Tabs(
   });
   let value = use_controllable(move || value().map(Some), move || default_value, Some(change));
   let select = use_callback(move |next: String| value.set(Some(next)));
-  use_context_provider(|| TabsContext {
-    base_id,
-    value,
-    select,
-    activation,
-    orientation,
-    variant,
-  });
+  use_context_provider(|| TabsContext { base_id, value, select, activation, orientation, variant });
 
   rsx! {
     div {
@@ -236,11 +228,11 @@ pub fn TabsTrigger(
 ) -> Element {
   let context = use_root_context::<TabsContext>("TabsTrigger", "Tabs");
   let active = context.value.get().as_deref() == Some(value.as_str());
-  let class = tabs_trigger_variant_class(
-    context.variant,
-    active,
-    &with_density(density_control_class(use_density()), &class),
-  );
+  // Short labels need a square hit area through the rounded corners.
+  let density = use_density();
+  let target =
+    classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = tabs_trigger_variant_class(context.variant, active, &merge_classes(target, &class));
   let id = group_part_id(&context.base_id, "trigger", &value);
   let controls = group_part_id(&context.base_id, "content", &value);
 

@@ -4,7 +4,7 @@ use super::choice::{Choice, use_choice};
 use super::root_state::use_root_context;
 use super::roving_group::use_roving_group;
 use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, use_density, with_density};
+use super::density::{density_control_class, density_hit_area_class, use_density};
 use dioxus::prelude::*;
 
 /// Axis used for arrow-key navigation in composite widgets.
@@ -27,7 +27,7 @@ pub enum ToggleGroupType {
 }
 
 const TOGGLE_GROUP_BASE_CLASS: &str = "inline-flex gap-1";
-const TOGGLE_GROUP_ITEM_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOGGLE_GROUP_ITEM_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the group: base classes, a column when vertical or a row otherwise,
 /// then `class` merged over them.
@@ -43,8 +43,11 @@ pub fn toggle_group_class(orientation: NavigationOrientation, class: &str) -> St
 /// Classes for an item: base classes, the pressed or unpressed colors, then `class`
 /// merged over them.
 pub fn toggle_group_item_class(pressed: bool, class: &str) -> String {
-  let pressed_class =
-    if pressed { "bg-accent text-accent-foreground" } else { "bg-transparent hover:bg-accent" };
+  let pressed_class = if pressed {
+    "bg-accent text-accent-foreground forced-colors:relative forced-colors:before:absolute forced-colors:before:inset-x-1/4 forced-colors:before:bottom-0.5 forced-colors:before:border-b-2"
+  } else {
+    "bg-transparent hover:bg-accent"
+  };
 
   merge_classes(classes([Some(TOGGLE_GROUP_ITEM_BASE_CLASS), Some(pressed_class)]), class)
 }
@@ -133,7 +136,10 @@ pub fn ToggleGroupItem(
 ) -> Element {
   let context = use_root_context::<ToggleGroupContext>("ToggleGroupItem", "ToggleGroup");
   let pressed = context.pressed.chosen().contains(&value);
-  let class = toggle_group_item_class(pressed, &with_density(density_control_class(use_density()), &class));
+  // Rounded corners cut into the 44 px square when the label is short.
+  let density = use_density();
+  let target = classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = toggle_group_item_class(pressed, &merge_classes(target, &class));
 
   rsx! {
     button {

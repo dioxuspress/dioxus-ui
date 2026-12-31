@@ -63,12 +63,43 @@ open; `on_open_change` hears every change in both modes. The trigger sets
   outside close it per `dismiss` (default
   `DismissBehavior::popover_default()`). Presses on the trigger are inside, so it
   keeps toggling.
-- Focus is not moved into the popover.
+- Opening leaves focus in place. Tab into the panel to edit its fields.
+
+## When to apply edits
+
+The width example updates the column on each valid input. Enter 45,
+then clear the field and press Escape. The column stays at 45%.
+
+The filter example keeps a draft while the panel is open. Select
+Paused and press Escape to discard the change. To see only paused
+campaigns, choose Reset, check Paused and choose Apply. Applying
+an empty selection shows all campaigns.
+
+## Development version
+
+With the current components and stylesheet, the panel wraps long words
+and scrolls within the viewport. Placement follows changes to the size
+of the open panel. Use `class` to override the width, maximum height or
+overflow. You can set the trigger's `id`. If you also set an `id` on
+`PopoverContent`, pass that value as `aria-controls` on the trigger.
+Refresh `popover.rs`, `overlay_root.rs` and `anchored_overlay.rs` in
+source copies and rebuild Tailwind.
+
+Closing from inside returns focus to the trigger, including after Escape.
+An outside press or focus moving to another control leaves focus there.
+A virtual rectangle has no focus target. If you control `open`, focus
+returns only when you close the panel.
 
 The Web renderer is covered by `npm run verify:runtime-interactions` and the
 Desktop renderer by `npm run verify:desktop-interactions`, and the iOS
 Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 `npm run verify:android-interactions`.
+
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`PopoverContent` uses the same corners and depth as Dialog.
 
 ## Accessibility Notes
 

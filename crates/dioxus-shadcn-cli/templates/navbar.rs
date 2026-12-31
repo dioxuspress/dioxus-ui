@@ -4,10 +4,11 @@ use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
 const NAVBAR_BASE_CLASS: &str =
-  "flex min-h-16 w-full items-center justify-between gap-4 border-b border-border bg-background px-4 text-foreground";
-const NAVBAR_START_CLASS: &str = "flex flex-1 items-center justify-start gap-2";
-const NAVBAR_CENTER_CLASS: &str = "flex shrink-0 items-center justify-center gap-2";
-const NAVBAR_END_CLASS: &str = "flex flex-1 items-center justify-end gap-2";
+  "flex min-h-16 w-full flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-[min(6%,1rem)] py-1.5 wrap-break-word text-foreground";
+// Keep a long word inside its slot without overriding an explicit child max-width.
+const NAVBAR_START_CLASS: &str = "flex max-w-full flex-1 flex-wrap items-center justify-start gap-2 [:where(&>*)]:max-w-full";
+const NAVBAR_CENTER_CLASS: &str = "flex max-w-full shrink-0 flex-wrap items-center justify-center gap-2 [:where(&>*)]:max-w-full";
+const NAVBAR_END_CLASS: &str = "flex max-w-full flex-1 flex-wrap items-center justify-end gap-2 [:where(&>*)]:max-w-full";
 
 /// Classes for the `Navbar` container.
 pub fn navbar_class(class: &str) -> String {

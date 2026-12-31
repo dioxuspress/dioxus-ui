@@ -41,7 +41,7 @@ export async function run(dioxus) {
 "#
 );
 
-const TEXT_ROTATE_BASE_CLASS: &str = "inline-grid overflow-hidden align-bottom";
+const TEXT_ROTATE_BASE_CLASS: &str = "inline-grid max-w-full overflow-hidden align-bottom wrap-anywhere";
 
 /// Classes for the `TextRotate` container.
 pub fn text_rotate_class(class: &str) -> String {

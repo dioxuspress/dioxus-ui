@@ -48,7 +48,7 @@ pub fn Search() -> Element {
     Dialog { open: open(), on_open_change: move |value| open.set(value),
       DialogTrigger {
         id: "site-search",
-        class: "inline-flex size-9 shrink-0 items-center justify-center gap-3 rounded-md text-sm hover:bg-accent hover:text-accent-foreground @[64rem]/site:w-auto @[64rem]/site:border @[64rem]/site:border-border @[64rem]/site:px-3",
+        class: "inline-flex size-9 shrink-0 items-center justify-center gap-3 @max-[18em]/site:size-[44px] rounded-md text-sm hover:bg-accent hover:text-accent-foreground @[64em]/site:w-auto @[64em]/site:border @[64em]/site:border-border @[64em]/site:px-3",
         "aria-label": label,
         "aria-keyshortcuts": "Control+K Meta+K",
         svg {
@@ -57,11 +57,11 @@ pub fn Search() -> Element {
           circle { cx: "10", cy: "10", r: "7" }
           path { d: "m15 15 6 6" }
         }
-        span { class: "hidden @[64rem]/site:inline", if zh { "搜索" } else { "Search" } }
-        kbd { class: "hidden font-mono text-xs @[64rem]/site:inline", "⌘K" }
+        span { class: "hidden @[64em]/site:inline", if zh { "搜索" } else { "Search" } }
+        kbd { class: "hidden font-mono text-xs @[64em]/site:inline", "⌘K" }
       }
       DialogOverlay {}
-      DialogContent { class: "top-[12dvh] w-[calc(100%-2rem)] translate-y-0 gap-0 overflow-hidden p-0",
+      DialogContent { class: "top-[12dvh] w-[calc(100%-2rem)] bottom-auto gap-0 overflow-hidden p-0",
         DialogTitle { class: "sr-only", "{label}" }
         DialogDescription { class: "sr-only",
           if zh { "用方向键选择，回车打开，Esc 关闭。" } else { "Move with arrow keys, open with Enter or close with Escape." }
@@ -73,11 +73,6 @@ pub fn Search() -> Element {
             #[cfg(target_arch = "wasm32")]
             crate::focus_section("site-main");
           } }
-        }
-        DialogClose {
-          class: "end-1 top-1 inline-flex size-10 items-center justify-center text-xl",
-          span { class: "sr-only", if zh { "关闭搜索" } else { "Close search" } }
-          span { "aria-hidden": "true", "×" }
         }
       }
     }
@@ -133,28 +128,35 @@ fn Results(lang: SiteLang, on_choose: EventHandler<Route>) -> Element {
           on_choose.call(route);
         }
       },
-      label { class: "border-b border-border",
-        span { class: "sr-only", if zh { "搜索" } else { "Search" } }
-        CommandInput {
-          class: "h-12 pe-12 text-base",
-          placeholder: if zh { "搜索组件和区块…" } else { "Search components and blocks…" },
-          value: query(),
-          oninput: move |event: FormEvent| query.set(event.value()),
+      div { class: "flex border-b border-border",
+        label { class: "min-w-0 flex-1",
+          span { class: "sr-only", if zh { "搜索" } else { "Search" } }
+          CommandInput {
+            class: "h-12 text-base",
+            placeholder: if zh { "搜索组件和区块…" } else { "Search components and blocks…" },
+            value: query(),
+            oninput: move |event: FormEvent| query.set(event.value()),
+          }
+        }
+        DialogClose {
+          class: "static me-1 inline-flex size-12 shrink-0 items-center justify-center rounded-[min(var(--radius),4px)] text-xl focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-inset",
+          span { class: "sr-only", if zh { "关闭搜索" } else { "Close search" } }
+          span { "aria-hidden": "true", "×" }
         }
       }
       CommandStatus { if zh { "{count} 个结果" } else { "{count} results" } }
-      CommandList { class: "max-h-[min(55dvh,24rem)] p-1",
-        if count == 0 {
-          CommandEmpty { if zh { "没有匹配结果" } else { "No results" } }
-        }
+      if count == 0 {
+        CommandEmpty { if zh { "没有匹配结果" } else { "No results" } }
+      }
+      CommandList { class: "@container max-h-[min(55dvh,24rem)] p-1",
         for (_, kind, slug, title, group) in hits {
           CommandItem {
             key: "{kind}-{slug}",
             id: "search-{kind}-{slug}",
             value: "/{kind}s/{slug}",
-            class: "min-h-11 cursor-pointer justify-between gap-3",
+            class: "min-h-11 cursor-pointer flex-col items-start justify-between gap-x-3 gap-y-1 wrap-anywhere @[16em]:flex-row @[16em]:items-center",
             span { "{title}" }
-            span { class: "text-end text-xs", "{group}" }
+            span { class: "text-xs @[16em]:text-end", "{group}" }
           }
         }
       }

@@ -61,7 +61,14 @@ rsx! {
   which suits loading toasts.
 - `ToastAction` runs `onclick`, then calls `on_dismiss(Action)`.
 - `ToastClose` calls `on_dismiss(Close)`. It is a 28px icon button named
-  "Close notification", so give it a glyph or icon rather than a word.
+  "Close notification". At Touch density the target is at least 44px
+  square. If you override right padding, leave room for the button and
+  its focus ring.
+
+Empty space in `ToastViewport` lets clicks reach the page. `ToastRoot`
+receives pointer events and long messages wrap. Tall stacks scroll
+inside the viewport. Set `pointer-events-auto` on any custom interactive
+children placed directly in the viewport.
 
 The countdown runs through `document::eval`, so it works in the Web, Desktop,
 and Mobile renderers. The Web renderer is covered by `npm run verify:runtime-interactions` and the
@@ -80,3 +87,13 @@ Close and action controls are native buttons. The countdown pauses on hover and
 focus so the message stays readable. Apps own announcement wording, portal
 placement, escape-key behavior, and whether focus should move into a toast
 action.
+
+In the current source, both buttons use `--dxui-focus` for the keyboard
+ring, falling back to `--popover-foreground`. Forced colors show a 2px
+outline. The notification and its buttons skip transitions with reduced
+motion or an ancestor carrying `data-dxui-motion="off"`.
+
+The live examples return focus to the opener after Undo or
+Close. A timeout leaves focus alone. For a translated close label
+on 0.11.0, use a non-submit Button with a localized `aria-label`
+and pass `ToastDismissReason::Close` to the same handler.

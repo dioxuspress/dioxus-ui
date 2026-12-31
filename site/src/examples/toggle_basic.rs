@@ -2,26 +2,30 @@ use dioxus::prelude::*;
 use dioxus_shadcn::{Toggle, ToggleVariant};
 
 #[component]
-pub fn ToggleBasicDemo() -> Element {
+pub fn ToggleBasicDemo(#[props(default)] zh: bool) -> Element {
   let mut bold = use_signal(|| false);
   let mut italic = use_signal(|| true);
 
   rsx! {
     div { class: "flex flex-wrap items-center gap-2",
       Toggle {
-        "aria-label": "Bold",
         pressed: bold(),
         on_pressed_change: move |pressed| bold.set(pressed),
-        "Bold"
+        if zh { "加粗" } else { "Bold" }
       }
       Toggle {
         variant: ToggleVariant::Outline,
-        "aria-label": "Italic",
         pressed: italic(),
         on_pressed_change: move |pressed| italic.set(pressed),
-        "Italic"
+        if zh { "斜体" } else { "Italic" }
       }
-      Toggle { "aria-label": "Underline", disabled: true, "Underline" }
+      Toggle { disabled: true, if zh { "下划线" } else { "Underline" } }
+    }
+    p {
+      class: "mt-3 text-lg",
+      class: if bold() { "font-bold" },
+      class: if italic() { "italic" },
+      if zh { "随手笔记" } else { "Field notes" }
     }
   }
 }

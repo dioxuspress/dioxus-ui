@@ -26,3 +26,7 @@ attributes. Controls that are not labelable elements, such as `Slider`, take
 `aria-labelledby` instead; give the label an `id`, which `Label` passes
 through with other attributes. Avoid using label styling for unrelated helper
 text.
+
+Try clicking the display name label to focus its input, then the email
+notifications label to toggle the switch. Keep each `r#for` and `id`
+pair stable when the label text changes.

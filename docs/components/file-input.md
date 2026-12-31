@@ -37,38 +37,55 @@ rsx! {
 }
 ```
 
-The input binds no `value`, which a file input cannot take. `onchange`
-passes the form event; read the chosen files with `event.files()`.
+Leave `value` unset. Read the current selection with `event.files()`
+in `onchange`. Two files can have the same name. When replacing
+the entire selection, render the names in order with an index key.
 `accept`, `multiple`, and other attributes go to the input. `invalid` sets
 the destructive border and `aria-invalid`. Upload transport stays app-owned,
 as with Attachment.
 
 ## Drop Area
 
-`FileDropzone` takes files dragged onto it and passes them to `on_files` as
-`Vec<FileData>` (`dioxus::html::FileData`: `name()`, `size()`,
-`content_type()`, and the bytes):
+`FileDropzone` passes the dropped files to `on_files`. The picker
+and the drop area can share a handler because both give you a
+`Vec<dioxus::html::FileData>`.
 
 ```rust
+let show_files = |files: Vec<dioxus::html::FileData>| {
+  for file in files {
+    println!("{} ({} bytes)", file.name(), file.size());
+  }
+};
+
 rsx! {
   FileDropzone {
-    "aria-label": "Upload area",
-    on_files: move |files: Vec<FileData>| {
-      for file in files {
-        println!("dropped {}", file.name());
-      }
-    },
+    role: "group",
+    "aria-label": "Attachments",
+    on_files: show_files,
     "Drop files here"
-    FileInput { class: "mt-3", multiple: true, onchange: move |event: FormEvent| upload(event.files()) }
+    FileInput {
+      class: "mt-3",
+      multiple: true,
+      "aria-label": "Choose attachments",
+      onchange: move |event: FormEvent| show_files(event.files()),
+    }
   }
 }
 ```
 
-- It sets `data-dragging="true"` while files are over it, which the base
-  classes show with a primary border and background; it counts entries and
-  exits, so moving across its children does not clear it.
+- It sets `data-dragging="true"` while files are over it. The base
+  classes show a primary border and background. It counts entries
+  and exits, so moving across its children does not clear the state.
 - A drop with no files, or onto a `disabled` area, calls nothing.
 - `class` merges over the dashed border, padding, and centered text.
+
+`accept` guides the picker. It cannot enforce what gets dropped.
+The [dropzone example](../../site/src/examples/file_input_dropzone.rs)
+passes both events to one handler. It checks the final extension
+and a 10 MB limit per file (10,000,000 bytes), keeps valid files
+in order and explains each skipped file in the latest batch. This
+is a local preview. Validate file contents and size on the server
+when implementing uploads.
 
 ## Accessibility Notes
 
@@ -79,3 +96,10 @@ keyboard behavior. Name it with a `Label` (see
 Dropping needs a pointer, so put a `FileInput` or another picker inside or
 beside a `FileDropzone`. Name the area with `aria-label` and, when it
 stands alone, `role: "region"`.
+
+In the development version, keyboard focus uses `--dxui-focus` or
+the theme foreground. Invalid fields keep a destructive ring. In
+forced colors, `FileInput` shows a system outline. The Documents
+example includes the focus styles for 0.11.0. Leave 4 px around
+the picker for the outline. If the picker is transparent, put a visible
+`focus-within` outline on its label as in the drop area example.

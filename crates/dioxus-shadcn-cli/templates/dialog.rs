@@ -10,15 +10,17 @@ pub use super::overlay::{
 };
 use super::overlay_root::{OverlayRoot, overlay_trigger, use_overlay_root};
 use super::root_state::use_root_context;
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use dioxus::prelude::*;
 
 const DIALOG_MOTION_CLASS: &str = "transition-[opacity,display] transition-discrete duration-[var(--dxui-duration,200ms)] ease-[var(--dxui-ease,ease-out)] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none starting:opacity-0 data-[state=closed]:opacity-0 data-[state=closed]:duration-[var(--dxui-duration-fast,135ms)] data-[state=closed]:pointer-events-none";
 const DIALOG_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-50 bg-black/50";
-const DIALOG_CONTENT_BASE_CLASS: &str = "fixed left-1/2 top-1/2 z-50 grid w-full max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-background p-6 shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
-const DIALOG_TITLE_BASE_CLASS: &str = "text-lg font-semibold leading-none text-foreground";
-const DIALOG_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
-const DIALOG_CLOSE_BASE_CLASS: &str = "absolute right-4 top-4 rounded-sm opacity-70 transition-opacity motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))] disabled:pointer-events-none";
+// Auto margins keep fixed descendants anchored to the viewport. Only a direct
+// close button shares the first row. The remaining rows span the panel.
+const DIALOG_CONTENT_BASE_CLASS: &str = "fixed inset-0 m-auto z-50 grid h-fit w-full max-w-lg max-h-[calc(100dvh-16px)] overflow-auto overscroll-contain scroll-py-6 wrap-anywhere gap-x-2 gap-y-4 has-[>[data-dialog-close]]:grid-cols-[minmax(0,1fr)_fit-content(40%)] [&>[data-dialog-close]]:[grid-area:1/2] has-[>[data-dialog-close]]:[&>:not(:first-child,[data-dialog-close])]:col-span-full rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-background p-[min(5%,1.5rem)] shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-lg)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]";
+const DIALOG_TITLE_BASE_CLASS: &str = "self-center text-balance text-lg font-semibold leading-tight text-foreground";
+const DIALOG_DESCRIPTION_BASE_CLASS: &str = "text-balance text-sm text-muted-foreground";
+const DIALOG_CLOSE_BASE_CLASS: &str = "inline-flex min-h-8 min-w-8 items-center justify-center justify-self-end self-start text-foreground opacity-70 transition-opacity motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:opacity-100 focus-visible:opacity-100 focus-visible:transition-none focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] disabled:pointer-events-none";
 
 /// Classes for the overlay: the dimmed full-screen backdrop, then `class` merged over it.
 pub fn dialog_overlay_class(class: &str) -> String {
@@ -38,8 +40,13 @@ fn dialog_description_class(class: &str) -> String {
   merge_classes(classes([Some(DIALOG_DESCRIPTION_BASE_CLASS)]), class)
 }
 
-fn dialog_close_class(class: &str) -> String {
-  merge_classes(classes([Some(DIALOG_CLOSE_BASE_CLASS)]), class)
+fn dialog_close_class(density: UiDensity, class: &str) -> String {
+  let radius =
+    if density == UiDensity::Touch { "rounded-[min(var(--radius-sm),2px)]" } else { "rounded-sm" };
+  merge_classes(
+    classes([Some(DIALOG_CLOSE_BASE_CLASS), Some(radius)]),
+    &with_density(density_control_class(density), class),
+  )
 }
 
 /// What a `Dialog` shares with its parts.
@@ -190,13 +197,14 @@ pub fn DialogClose(
   children: Element,
 ) -> Element {
   let root = use_dialog("DialogClose");
-  let class = dialog_close_class(&with_density(density_control_class(use_density()), &class));
+  let class = dialog_close_class(use_density(), &class);
 
   rsx! {
     button {
       r#type: "button",
       class,
       disabled,
+      "data-dialog-close": "",
       onclick: move |_| root.set_open.call(false),
       {children}
     }

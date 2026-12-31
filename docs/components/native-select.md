@@ -62,6 +62,18 @@ A change calls `on_value_change` with the chosen option's `value`. Mark that
 option `selected` to keep the select controlled. Other attributes, such as
 `id`, `name`, `required`, and `aria-describedby`, are passed to the select.
 
+In the example, choose São Paulo and switch languages. The group and
+city names change. The form field `timezone` keeps the sample value
+`sao-paulo`. These values identify the example cities.
+
+## Raised fields
+
+With the development components and stylesheet, put
+`data-dxui-surface="raised"` on a wrapper.
+A medium NativeSelect matches Input at 32 px under `UiDensity::Compact`.
+The native option picker still belongs to the platform. WebKit may also
+draw its own corners. Use Select for full control of the trigger shape.
+
 ## Accessibility Notes
 
 Native Select keeps browser/platform keyboard, focus, and form behavior. Pair it
@@ -71,3 +83,12 @@ with a visible `Label` where possible, use `invalid` for `aria-invalid`, and use
 Prefer Native Select over custom Select or Combobox for small option sets,
 simple settings, and mobile forms. Prefer Combobox when the user needs search or
 filtering before choosing.
+
+WebKit can hide shadows on native pickers. The development version
+uses a 2 px outline for keyboard focus, with a gap in forced colors.
+It appears immediately in the foreground color by default.
+Set `--dxui-focus: var(--ring)` to keep the previous color.
+Invalid fields keep their destructive outline.
+To customize the color, change `focus-visible:ring-primary` to
+`focus-visible:outline-primary` and rebuild Tailwind. Keep an error
+message next to invalid fields so users can identify errors by text.

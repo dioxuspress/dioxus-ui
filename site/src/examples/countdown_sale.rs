@@ -2,7 +2,7 @@ use dioxus::prelude::*;
 use dioxus_shadcn::{Countdown, countdown_parts};
 
 #[component]
-pub fn CountdownSaleDemo() -> Element {
+pub fn CountdownSaleDemo(#[props(default)] zh: bool) -> Element {
   let remaining = use_signal(|| 2 * 86_400 + 10 * 3_600 + 24 * 60 + 59_u64);
 
   // Dropping the component cancels both the future and its pending timeout.
@@ -16,19 +16,29 @@ pub fn CountdownSaleDemo() -> Element {
   });
 
   let parts = countdown_parts(remaining());
+  let label = if zh { "距活动结束" } else { "Sale ends in" };
+  let units = if zh { ["天", "时", "分", "秒"] } else { ["days", "hours", "min", "sec"] };
+  let values = [parts.days, parts.hours, parts.minutes, parts.seconds];
 
   rsx! {
-    div { class: "grid gap-6",
-      p { class: "text-sm text-muted-foreground",
-        "Sale ends in "
-        Countdown { class: "text-foreground", remaining: remaining(), "aria-label": "Sale ends in" }
+    div { class: "@container mx-auto grid w-full max-w-xs grid-cols-1 gap-3", lang: if zh { "zh" } else { "en" },
+      p { class: "flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm text-muted-foreground",
+        "{label}"
+        Countdown {
+          class: "text-foreground @max-[8rem]:[&>span]:px-0",
+          dir: "ltr",
+          remaining: remaining(),
+          "aria-label": label,
+        }
       }
       // countdown_parts gives the numbers for a layout with unit labels.
-      div { class: "grid max-w-xs grid-cols-4 gap-1 sm:gap-3", role: "timer", "aria-label": "Sale ends in",
-        for (value, unit) in [(parts.days, "days"), (parts.hours, "hours"), (parts.minutes, "min"), (parts.seconds, "sec")] {
-          div { key: "{unit}", class: "grid place-items-center rounded-md bg-muted px-1 py-2",
-            span { class: "text-3xl font-semibold tabular-nums", "{value:02}" }
-            span { class: "text-xs text-muted-foreground", "{unit}" }
+      div {
+        class: "grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border @[15rem]:grid-cols-4",
+        role: "timer", "aria-label": label,
+        for (value, unit) in values.into_iter().zip(units) {
+          div { key: "{unit}", class: "grid place-items-center gap-1 bg-background py-3",
+            span { class: "text-2xl font-semibold tabular-nums @[18rem]:text-3xl", "{value:02}" }
+            span { class: "text-xs wrap-anywhere text-muted-foreground", "{unit}" }
           }
         }
       }

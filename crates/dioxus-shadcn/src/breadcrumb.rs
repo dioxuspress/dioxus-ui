@@ -9,8 +9,8 @@ use dioxus_shadcn_core::{classes, merge_classes};
 const BREADCRUMB_BASE_CLASS: &str = "";
 const BREADCRUMB_LIST_BASE_CLASS: &str =
   "flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground";
-const BREADCRUMB_ITEM_BASE_CLASS: &str = "inline-flex items-center gap-1.5";
-const BREADCRUMB_LINK_BASE_CLASS: &str = "transition-colors hover:text-foreground";
+const BREADCRUMB_ITEM_BASE_CLASS: &str = "inline-flex items-center gap-1.5 wrap-anywhere";
+const BREADCRUMB_LINK_BASE_CLASS: &str = "transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 const BREADCRUMB_LINK_CURRENT_CLASS: &str = "font-normal text-foreground";
 const BREADCRUMB_PAGE_BASE_CLASS: &str = "font-normal text-foreground";
 const BREADCRUMB_SEPARATOR_BASE_CLASS: &str = "text-muted-foreground";
@@ -27,7 +27,7 @@ pub fn breadcrumb_list_class(class: &str) -> String {
   merge_classes(classes([Some(BREADCRUMB_LIST_BASE_CLASS)]), class)
 }
 
-/// Classes for one item in the trail, with `class` merged over them.
+/// An item can break a long label to fit. Use `wrap-normal` to opt out.
 pub fn breadcrumb_item_class(class: &str) -> String {
   merge_classes(classes([Some(BREADCRUMB_ITEM_BASE_CLASS)]), class)
 }
@@ -193,6 +193,17 @@ mod tests {
   }
 
   #[test]
+  fn link_focus_color_can_be_overridden() {
+    for current in [false, true] {
+      let custom = breadcrumb_link_class(current, "focus-visible:outline-foreground");
+      assert!(custom.contains("focus-visible:outline-2"));
+      assert!(custom.contains("focus-visible:outline-foreground"));
+      assert!(!custom.contains("var(--dxui-focus,"));
+      assert_eq!(custom.contains("font-normal"), current);
+    }
+  }
+
+  #[test]
   fn ssr_breadcrumb_allows_custom_aria_label() {
     fn app() -> Element {
       rsx! { Breadcrumb { "aria-label": "Workspace path" } }
@@ -201,6 +212,23 @@ mod tests {
 
     assert!(html.contains(r#"aria-label="Workspace path""#));
     assert!(!html.contains(r#"aria-label="breadcrumb""#));
+  }
+
+  #[test]
+  fn ssr_item_wraps_long_labels_and_respects_overrides() {
+    fn app() -> Element {
+      rsx! {
+        BreadcrumbList {
+          BreadcrumbItem { BreadcrumbLink { href: "/files", "Files" } }
+          BreadcrumbItem { class: "wrap-normal", BreadcrumbPage { "Design" } }
+        }
+      }
+    }
+    let html = render(app);
+
+    assert_eq!(html.matches("wrap-anywhere").count(), 1);
+    assert!(html.contains("wrap-normal"));
+    assert_eq!(html.matches(r#"aria-current="page""#).count(), 1);
   }
 
   #[test]

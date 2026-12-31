@@ -44,17 +44,29 @@ change either way:
 ```rust
 rsx! {
   CodeTabs { default_value: "typst",
-    CodeTabsList { "aria-label": "Markup syntax comparison",
+    CodeTabsList { class: "flex-wrap", "aria-label": "Compare markup syntax",
       CodeTabsTrigger { value: "markdown", "Markdown" }
       CodeTabsTrigger { value: "latex", "LaTeX" }
       CodeTabsTrigger { value: "typst", "Typst" }
     }
-    CodeTabsContent { value: "markdown", "# Heading\n\nUse **bold** and `code`." }
-    CodeTabsContent { value: "latex", "\\section{Heading}\nUse \\textbf{bold} and \\texttt{code}." }
-    CodeTabsContent { value: "typst", "= Heading\nUse *bold* and `code`." }
+    CodeTabsContent { value: "markdown", class: "[direction:ltr]",
+      pre { code { "# Heading\n\nUse **bold** and `code`." } }
+    }
+    CodeTabsContent { value: "latex", class: "[direction:ltr]",
+      pre { code { "\\section{{Heading}}\n\nUse \\textbf{{bold}} and \\texttt{{code}}." } }
+    }
+    CodeTabsContent { value: "typst", class: "[direction:ltr]",
+      pre { code { "= Heading\n\nUse *bold* and `code`." } }
+    }
   }
 }
 ```
+
+Double the braces in RSX strings to display literal LaTeX braces.
+For example, `{{Heading}}` renders as `{Heading}`. The example sets
+`flex-wrap` explicitly so it also wraps on published 0.11.0.
+Set the direction on the scrolling panel so the ends of these
+left-to-right lines stay reachable in a right-to-left layout.
 
 - The triggers form one Tab stop on the selected trigger. Tab from it moves
   into the visible code panel, which has `tabindex="0"`.
@@ -63,8 +75,17 @@ rsx! {
   (automatic activation).
 - With `activation: CodeTabsActivation::Manual`, keys only move focus, and
   Enter, Space, or a click selects.
-- The active trigger renders an underline indicator (`border-primary text-primary`),
-  while inactive triggers render muted text.
+- The current source uses `border-foreground text-foreground` for
+  the active tab and muted text for the others. The published 0.11.0
+  styles use the primary color. On light or saturated presets, use
+  `[&>[aria-selected=true]]:text-foreground [&>[aria-selected=true]]:border-foreground`
+  on the list for readable selection.
+- In the current source, buttons wrap onto another row and a long
+  label breaks inside its button. Use `class: "flex-nowrap"` on
+  `CodeTabsList` to keep a single scrollable row. Leave long lines
+  in a `pre` so only the code panel scrolls horizontally.
+- Keyboard focus uses an inset outline. In forced colors, the
+  selected tab keeps a text underline when focus moves to the panel.
 - `CodeTabs` links each trigger to its panel with `aria-controls` and
   `aria-labelledby`. A part outside a `CodeTabs` renders nothing, and Dioxus
   logs that it must be inside one.

@@ -27,7 +27,7 @@ async fn copy_preview_url() -> bool {
 }
 
 #[component]
-pub fn DialogShareDemo() -> Element {
+pub fn DialogShareDemo(#[props(default)] zh: bool) -> Element {
   let mut open = use_signal(|| false);
   let mut copied = use_signal(|| None::<bool>);
   let mut pending = use_signal(|| None::<dioxus::core::Task>);
@@ -46,25 +46,29 @@ pub fn DialogShareDemo() -> Element {
       },
       DialogTrigger {
         class: button_class(ButtonVariant::Primary, ButtonSize::Md, use_density(), ""),
-        "Share preview"
+        if zh { "分享预览" } else { "Share preview" }
       }
       DialogOverlay {}
       DialogContent { class: "max-w-md",
-        div { class: "flex items-center gap-2",
-          DialogTitle { "Share link" }
-          Badge { variant: BadgeVariant::Secondary, "Public" }
+        div { class: "flex flex-wrap items-center gap-2",
+          DialogTitle { if zh { "分享链接" } else { "Share link" } }
+          Badge { variant: BadgeVariant::Secondary, if zh { "公开" } else { "Public" } }
         }
-        DialogDescription { "Anyone with this link can view the live component preview." }
+        DialogDescription {
+          if zh { "任何获得此链接的人都能查看组件的实时预览。" } else { "Anyone with this link can view the live component preview." }
+        }
         div { class: "grid gap-2",
-          Label { r#for: "dialog-share-url", "Preview URL" }
-          div { class: "flex gap-2",
+          Label { r#for: "dialog-share-url", if zh { "预览链接" } else { "Preview URL" } }
+          div { class: "flex flex-wrap gap-2",
             Input {
               id: "dialog-share-url",
+              class: "min-w-0 flex-[1_1_6rem]",
               value: PREVIEW_URL,
               readonly: true,
             }
             Button {
               variant: ButtonVariant::Outline,
+              class: "shrink-0",
               onclick: move |_| {
                 if let Some(task) = pending.take() {
                   task.cancel();
@@ -72,18 +76,25 @@ pub fn DialogShareDemo() -> Element {
                 copied.set(None);
                 pending.set(Some(spawn(async move { copied.set(Some(copy_preview_url().await)) })));
               },
-              if copied() == Some(true) { "Copied" } else { "Copy" }
+              if copied() == Some(true) {
+                if zh { "已复制" } else { "Copied" }
+              } else {
+                if zh { "复制" } else { "Copy" }
+              }
             }
           }
         }
         p { class: "text-xs text-muted-foreground", role: "status",
           if copied() == Some(true) {
-            "Link ready to paste."
+            if zh { "链接已复制，可以粘贴了。" } else { "Link ready to paste." }
           } else if copied() == Some(false) {
-            "Copy failed. Select the link and copy it manually."
+            if zh { "复制失败。请选中链接并手动复制。" } else { "Copy failed. Select the link and copy it manually." }
           }
         }
-        DialogClose { "×" }
+        DialogClose {
+          span { class: "sr-only", if zh { "关闭" } else { "Close" } }
+          span { "aria-hidden": "true", "×" }
+        }
       }
     }
   }

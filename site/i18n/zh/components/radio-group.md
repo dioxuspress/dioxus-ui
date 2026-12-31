@@ -32,6 +32,13 @@ Web 渲染器的交互行为已由 `npm run verify:runtime-interactions` 覆盖�
 
 ## 无障碍说明
 
+在强制颜色模式下，开发版用系统轮廓线标出键盘焦点，用系统按钮文字色绘制选中圆点。0.11.0 的这两种提示可能消失。
+
+开发版在触控密度下默认使用 `gap-7`，横排和竖排的 16 像素单选按钮中心相距
+44 像素。紧凑和默认密度仍使用 `gap-2`，显式设置的间距优先。使用 0.11.0 时，
+若单选按钮直接放在组内，可在触控模式下传入 `class: "gap-7"`。带标签的选项行
+可以使用 `min-h-8` 并垂直居中，行间设置 `gap-3`。首尾两端也要为点击区域留出空间。
+
 `RadioGroup` 渲染 `role="radiogroup"`，子项渲染带有 `aria-checked` 的 `role="radio"`。方向键会自动遵循文本书写方向（参见 [RFC 0025](../../../../docs/rfcs/0025-right-to-left-arrow-mirroring.md)）。
 
 单选项自身不包含可见文本，因此必须为每一项提供名称。`RadioGroup` 和 `RadioGroupItem` 均支持透传 `id`、`aria-label` 与 `aria-labelledby` 等属性（参见 [RFC 0038](../../../../docs/rfcs/0038-form-control-naming.md)）：

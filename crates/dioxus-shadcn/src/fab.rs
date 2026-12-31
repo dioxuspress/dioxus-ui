@@ -11,15 +11,14 @@ use crate::root_state::use_root_context;
 // The trigger comes first in source, so Tab reaches it before the actions,
 // and `flex-col-reverse` stacks the actions above it.
 const FAB_BASE_CLASS: &str = "z-40 flex flex-col-reverse items-end gap-3";
-const FAB_FIXED_CLASS: &str = "fixed end-6 bottom-[calc(1.5rem+env(safe-area-inset-bottom))]";
-const FAB_STATIC_CLASS: &str = "relative";
-const FAB_TRIGGER_CLASS: &str = "inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-6";
-const FAB_ACTIONS_CLASS: &str = "flex flex-col items-end gap-3";
-const FAB_ACTION_CLASS: &str =
-  "group/fab-action inline-flex items-center gap-3 text-sm font-medium focus-visible:outline-none";
-const FAB_ACTION_LABEL_CLASS: &str =
-  "rounded-md border border-border bg-popover px-2 py-1 text-popover-foreground shadow-md";
-const FAB_ACTION_ICON_CLASS: &str = "inline-flex size-11 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-md group-focus-visible/fab-action:ring-2 group-focus-visible/fab-action:ring-ring [&_svg]:size-5";
+const FAB_FIXED_CLASS: &str =
+  "fixed end-6 max-w-[calc(100%_-_3rem)] bottom-[calc(1.5rem+env(safe-area-inset-bottom))]";
+const FAB_STATIC_CLASS: &str = "relative max-w-full";
+const FAB_TRIGGER_CLASS: &str = "inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))] focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-6";
+const FAB_ACTIONS_CLASS: &str = "flex max-w-full flex-col items-end gap-3";
+const FAB_ACTION_CLASS: &str = "group/fab-action inline-flex max-w-full flex-wrap items-center justify-end gap-3 text-sm font-medium focus-visible:outline-hidden";
+const FAB_ACTION_LABEL_CLASS: &str = "rounded-md border border-border bg-popover px-2 py-1 wrap-anywhere text-popover-foreground shadow-md";
+const FAB_ACTION_ICON_CLASS: &str = "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-md group-focus-visible/fab-action:ring-2 group-focus-visible/fab-action:ring-[color:var(--dxui-focus,var(--foreground))] [&_svg]:size-5";
 
 /// Classes for the wrapper: fixed to the bottom inline-end corner when `fixed`, in the
 /// flow otherwise, then `class` merged over them.
@@ -41,8 +40,9 @@ struct FabContext(OverlayRoot);
 /// `fixed: false` keeps it in the flow. Without children it is a plain button
 /// whose `onclick` runs the action. With `FabAction` children it is a speed
 /// dial that owns whether it is open: a press toggles it, the actions show
-/// above it while open, and Escape closes it and returns focus to the
-/// trigger. Pass `open` to control it, or `default_open` to start it;
+/// above it while open, and Escape closes it. If an action still has focus
+/// when the dial closes, focus returns to the trigger. Pass `open`
+/// to control it, or `default_open` to start it;
 /// `on_open_change` hears every change either way. `icon` is the trigger's
 /// content; name the trigger with `aria-label`.
 #[component]
@@ -64,6 +64,18 @@ pub fn Fab(
   // A Fab without children gets Dioxus's shared empty node.
   let dial = children.as_ref().is_ok_and(|node| *node != VNode::placeholder());
   let open = dial && root.is_open();
+  // Wait for an actual close. A controlled dial can stay open, and an
+  // action that focuses another control has already left the group.
+  let mut action_focused = use_hook(|| CopyValue::new(false));
+  use_effect(use_reactive((&open,), move |(open,)| {
+    if !open && action_focused.replace(false) {
+      if let Some(element) = trigger() {
+        spawn(async move {
+          let _ = element.set_focus(true).await;
+        });
+      }
+    }
+  }));
   let expanded = dial.then(|| open.to_string());
   let controls = dial.then(|| root.content_id());
 
@@ -71,15 +83,10 @@ pub fn Fab(
     div {
       class,
       onkeydown: move |event| {
-        if open && event.key() == Key::Escape {
+        if open && event.key() == Key::Escape && !event.is_composing() {
           event.prevent_default();
+          event.stop_propagation();
           root.set_open.call(false);
-          if let Some(element) = trigger() {
-            spawn(async move {
-              // A failed focus leaves focus where it was; nothing to undo.
-              let _ = element.set_focus(true).await;
-            });
-          }
         }
       },
       button {
@@ -102,7 +109,13 @@ pub fn Fab(
       // The container stays, hidden, so `aria-controls` always resolves;
       // the actions render only while open.
       if dial {
-        div { id: root.content_id(), class: FAB_ACTIONS_CLASS, role: "group", hidden: !open,
+        div {
+          id: root.content_id(),
+          class: FAB_ACTIONS_CLASS,
+          role: "group",
+          hidden: !open,
+          onfocusin: move |_| action_focused.set(true),
+          onfocusout: move |_| action_focused.set(false),
           if open {
             {children}
           }
@@ -151,6 +164,15 @@ mod tests {
     let mut dom = VirtualDom::new(app);
     dom.rebuild_in_place();
     dioxus_ssr::render(&dom)
+  }
+
+  #[test]
+  fn dial_limits_action_width_but_allows_overrides() {
+    assert!(fab_class(false, "").contains("max-w-full"));
+    assert!(fab_action_class("").contains("max-w-full"));
+    assert!(!fab_action_class("max-w-48").contains("max-w-full"));
+    assert!(FAB_ACTION_LABEL_CLASS.contains("wrap-anywhere"));
+    assert!(FAB_ACTION_ICON_CLASS.contains("shrink-0"));
   }
 
   #[test]

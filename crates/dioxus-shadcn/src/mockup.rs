@@ -4,21 +4,22 @@
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
+use crate::default_attribute::default_attribute;
+
 const MOCKUP_FRAME_BASE_CLASS: &str =
   "overflow-hidden rounded-lg border border-border bg-muted shadow-sm";
-const MOCKUP_TOOLBAR_BASE_CLASS: &str = "flex items-center gap-3 px-3 py-2";
+const MOCKUP_TOOLBAR_BASE_CLASS: &str = "flex flex-wrap items-center gap-3 px-3 py-2";
 const MOCKUP_DOT_CLASS: &str = "size-3 rounded-full bg-muted-foreground/40";
-const MOCKUP_ADDRESS_BASE_CLASS: &str = "mx-auto w-1/2 min-w-0 truncate rounded-md bg-background px-3 py-1 text-center text-xs text-muted-foreground";
-const MOCKUP_CONTENT_BASE_CLASS: &str = "border-t border-border bg-background";
+const MOCKUP_ADDRESS_BASE_CLASS: &str = "mx-auto w-fit min-w-1/2 max-w-full wrap-anywhere rounded-md bg-background px-3 py-1 text-center text-xs text-muted-foreground";
+const MOCKUP_CONTENT_BASE_CLASS: &str = "border-t border-border bg-background wrap-anywhere";
 const MOCKUP_CODE_BASE_CLASS: &str =
   "overflow-x-auto rounded-lg bg-foreground py-4 font-mono text-sm text-background shadow-sm";
-const MOCKUP_CODE_LINE_BASE_CLASS: &str = "flex gap-4 px-5 leading-6";
+const MOCKUP_CODE_LINE_BASE_CLASS: &str = "flex min-w-full w-max gap-4 px-5 leading-6";
 const MOCKUP_CODE_LINE_HIGHLIGHT_CLASS: &str = "bg-warning text-warning-foreground";
 const MOCKUP_CODE_PREFIX_CLASS: &str = "w-4 shrink-0 select-none text-end opacity-60";
-const MOCKUP_PHONE_BASE_CLASS: &str =
-  "relative mx-auto w-72 rounded-[2.5rem] border-[10px] border-foreground bg-foreground shadow-lg";
+const MOCKUP_PHONE_BASE_CLASS: &str = "relative mx-auto w-72 max-w-full rounded-[2.5rem] border-[10px] border-foreground bg-foreground shadow-lg";
 const MOCKUP_PHONE_NOTCH_CLASS: &str =
-  "absolute left-1/2 top-0 z-10 h-6 w-28 -translate-x-1/2 rounded-b-xl bg-foreground";
+  "absolute left-1/2 top-0 z-10 h-6 w-28 max-w-[60%] -translate-x-1/2 rounded-b-xl bg-foreground";
 const MOCKUP_PHONE_DISPLAY_BASE_CLASS: &str =
   "aspect-[9/19.5] overflow-hidden rounded-[1.75rem] bg-background";
 
@@ -118,10 +119,12 @@ pub fn MockupCode(
   children: Element,
 ) -> Element {
   let class = mockup_code_class(&class);
+  let tabindex = default_attribute(&attributes, "tabindex", "0");
 
   rsx! {
     div {
       class,
+      tabindex,
       ..attributes,
       {children}
     }
@@ -177,9 +180,31 @@ mod tests {
   use super::*;
 
   #[test]
+  fn narrow_frames_allow_line_breaks_and_size_overrides() {
+    assert!(MOCKUP_TOOLBAR_BASE_CLASS.contains("flex-wrap"));
+    assert!(MOCKUP_ADDRESS_BASE_CLASS.contains("wrap-anywhere"));
+    assert!(!MOCKUP_ADDRESS_BASE_CLASS.contains("truncate"));
+    assert!(mockup_phone_class("").contains("max-w-full"));
+    assert!(!mockup_phone_class("max-w-none").contains("max-w-full"));
+    assert!(MOCKUP_PHONE_NOTCH_CLASS.contains("max-w-[60%]"));
+  }
+
+  #[test]
   fn code_lines_mark_highlights() {
     assert!(mockup_code_line_class(true, "").contains(MOCKUP_CODE_LINE_HIGHLIGHT_CLASS));
     assert!(!mockup_code_line_class(false, "").contains(MOCKUP_CODE_LINE_HIGHLIGHT_CLASS));
+  }
+
+  #[test]
+  fn ssr_keeps_a_single_caller_supplied_tabindex() {
+    fn app() -> Element {
+      rsx! { MockupCode { tabindex: "-1", "short command" } }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    assert_eq!(html.matches("tabindex=").count(), 1, "{html}");
+    assert!(html.contains(r#"tabindex="-1""#));
   }
 
   #[test]
@@ -203,6 +228,8 @@ mod tests {
     assert_eq!(html.matches(MOCKUP_DOT_CLASS).count(), 6);
     assert!(html.contains(r#"aria-hidden="true">$</span><code>dxui add menu</code>"#));
     assert!(html.contains(r#"data-highlight="true""#));
+    assert!(html.contains(r#"tabindex="0""#));
+    assert!(html.contains("min-w-full w-max"));
     assert!(html.contains(MOCKUP_PHONE_NOTCH_CLASS));
     assert!(html.contains(">Screen</div>"));
   }

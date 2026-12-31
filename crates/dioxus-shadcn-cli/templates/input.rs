@@ -38,8 +38,7 @@ pub enum InputVariant {
   Soft,
 }
 
-const INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border bg-background px-3 py-2 text-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
-const INPUT_CORE_CLASS: &str = "flex w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const INPUT_CORE_CLASS: &str = "flex w-full rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const fn input_surface_class(variant: InputVariant, invalid: bool) -> &'static str {
   if invalid {
@@ -55,13 +54,13 @@ const fn input_surface_class(variant: InputVariant, invalid: bool) -> &'static s
   } else {
     match variant {
       InputVariant::Default => {
-        "bg-background border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-background border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
       InputVariant::Ghost => {
-        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-transparent hover:bg-muted/40 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
       InputVariant::Soft => {
-        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
+        "bg-muted/60 focus-visible:bg-background border-transparent focus-visible:border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
       }
     }
   }
@@ -70,13 +69,7 @@ const fn input_surface_class(variant: InputVariant, invalid: bool) -> &'static s
 /// Classes for the field: base classes, a destructive border and ring when `invalid`,
 /// then `class` merged over them.
 pub fn input_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-[color:var(--dxui-track,var(--input))] focus-visible:ring-[color:var(--dxui-focus,var(--ring))]"
-  };
-
-  merge_classes(classes([Some(INPUT_BASE_CLASS), Some(invalid_class)]), class)
+  input_styled_class(InputSize::Md, InputVariant::Default, invalid, class)
 }
 
 /// Classes for an [`Input`] with explicit `size`, `variant`, and `invalid` state.
@@ -129,11 +122,7 @@ pub fn Input(
     (density, _) => density_control_class(density),
   };
   let merged_user = with_density(density_class, &class);
-  let class = if size == InputSize::Md && variant == InputVariant::Default {
-    input_class(invalid, &merged_user)
-  } else {
-    input_styled_class(size, variant, invalid, &merged_user)
-  };
+  let class = input_styled_class(size, variant, invalid, &merged_user);
 
   rsx! {
     input {

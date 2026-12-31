@@ -5,7 +5,7 @@ use dioxus::html::{FileData, HasFileData};
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
-const FILE_INPUT_BASE_CLASS: &str = "flex h-10 w-full cursor-pointer items-center overflow-hidden rounded-md border bg-background pe-3 text-sm text-muted-foreground transition-colors file:me-3 file:h-full file:cursor-pointer file:border-0 file:border-e file:border-solid file:border-input file:bg-secondary file:px-3 file:text-sm file:font-medium file:text-secondary-foreground hover:file:bg-secondary/80 focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const FILE_INPUT_BASE_CLASS: &str = "flex h-10 w-full cursor-pointer items-center overflow-hidden rounded-md border bg-background pe-3 text-sm text-muted-foreground transition-colors file:me-3 file:h-full file:cursor-pointer file:border-0 file:border-e file:border-solid file:border-input file:bg-secondary file:px-3 file:text-sm file:font-medium file:text-secondary-foreground hover:file:bg-secondary/80 focus-visible:outline-hidden focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const FILE_DROPZONE_BASE_CLASS: &str = "rounded-md border-2 border-dashed border-input p-6 text-center text-sm text-muted-foreground transition-colors data-[dragging=true]:border-primary data-[dragging=true]:bg-accent/40 data-[dragging=true]:text-foreground data-[disabled=true]:cursor-not-allowed data-[disabled=true]:opacity-50";
 
@@ -15,7 +15,7 @@ pub fn file_input_class(invalid: bool, class: &str) -> String {
   let invalid_class = if invalid {
     "border-destructive focus-visible:ring-destructive"
   } else {
-    "border-input focus-visible:ring-ring"
+    "border-input focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"
   };
 
   merge_classes(classes([Some(FILE_INPUT_BASE_CLASS), Some(invalid_class)]), class)
@@ -114,6 +114,19 @@ mod tests {
   }
 
   #[test]
+  fn file_input_focus_respects_state_and_color_overrides() {
+    let normal = file_input_class(false, "");
+    assert!(normal.contains("focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]"));
+    let invalid = file_input_class(true, "");
+    assert!(
+      invalid.contains("focus-visible:ring-destructive") && !invalid.contains("--dxui-focus")
+    );
+    let custom = file_input_class(false, "focus-visible:ring-destructive");
+    assert!(custom.contains("focus-visible:ring-2"));
+    assert!(custom.ends_with("focus-visible:ring-destructive") && !custom.contains("--dxui-focus"));
+  }
+
+  #[test]
   fn ssr_file_input_is_a_native_file_input_without_a_value() {
     fn app() -> Element {
       rsx! { FileInput { accept: "image/*", multiple: true, invalid: true } }
@@ -126,6 +139,7 @@ mod tests {
     assert!(html.contains("aria-invalid=\"true\""));
     assert!(!html.contains("value="));
     assert!(html.contains("border-destructive"));
+    assert!(html.contains("focus-visible:outline-hidden"));
   }
 
   #[test]

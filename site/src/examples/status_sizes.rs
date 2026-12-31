@@ -2,28 +2,35 @@ use dioxus::prelude::*;
 use dioxus_shadcn::{Status, StatusSize, StatusVariant};
 
 #[component]
-pub fn StatusSizesDemo() -> Element {
+pub fn StatusSizesDemo(#[props(default)] zh: bool) -> Element {
   rsx! {
-    div { class: "grid gap-4 text-sm",
-      div { class: "flex flex-wrap items-center gap-6",
-        div { class: "flex items-center gap-2",
-          Status { variant: StatusVariant::Primary, size: StatusSize::Sm }
-          "Small (6px)"
-        }
-        div { class: "flex items-center gap-2",
-          Status { variant: StatusVariant::Primary, size: StatusSize::Md }
-          "Medium (8px)"
-        }
-        div { class: "flex items-center gap-2",
-          Status { variant: StatusVariant::Primary, size: StatusSize::Lg }
-          "Large (12px)"
+    div {
+      lang: if zh { "zh" } else { "en" },
+      class: "grid max-w-sm grid-cols-1 gap-4 text-sm wrap-anywhere",
+      div { class: "flex flex-wrap items-center gap-x-6 gap-y-2",
+        for (size, en, cn) in [
+          (StatusSize::Sm, "Small", "小号"),
+          (StatusSize::Md, "Medium", "中号"),
+          (StatusSize::Lg, "Large", "大号"),
+        ] {
+          div { key: "{en}", class: "flex items-center gap-2",
+            Status { variant: StatusVariant::Primary, size }
+            if zh { "{cn}" } else { "{en}" }
+          }
         }
       }
-      div { class: "flex flex-wrap items-center gap-4",
-        span { class: "text-xs text-muted-foreground", "Standalone labeled dots:" }
-        Status { variant: StatusVariant::Success, size: StatusSize::Md, label: "API healthy", class: "animate-pulse" }
-        Status { variant: StatusVariant::Warning, size: StatusSize::Md, label: "Worker queue elevated" }
-        Status { variant: StatusVariant::Info, size: StatusSize::Md, label: "Syncing replica" }
+      ul { class: "grid grid-cols-1 gap-2 border-t border-border pt-4",
+        for (variant, en, cn, class) in [
+          (StatusVariant::Success, "API healthy", "API 正常", "animate-pulse motion-reduce:animate-none in-[[data-dxui-motion=off]]:animate-none"),
+          (StatusVariant::Warning, "Queue backlog", "任务积压", ""),
+          (StatusVariant::Info, "Syncing replica", "副本同步中", ""),
+        ] {
+          li { key: "{en}", class: "flex items-center gap-2",
+            Status { variant, label: if zh { cn } else { en }, class }
+            // The dot already exposes the same name.
+            span { aria_hidden: "true", if zh { "{cn}" } else { "{en}" } }
+          }
+        }
       }
     }
   }

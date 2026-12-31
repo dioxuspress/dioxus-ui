@@ -27,7 +27,7 @@ pub(super) fn features<'a>(
   Ok(features)
 }
 
-// Only accept the flat module layout in 0.11. A new gate syntax must fail
+// Only accept the flat module layout in 0.11 and 0.12. A new gate syntax must fail
 // closed, since guessing here silently removes styles in consumers.
 fn modules(
   lib: &str,
@@ -106,7 +106,10 @@ pub(super) fn scoped(
   features: &[&str],
   source: &str,
 ) -> Result<String, Box<dyn Error>> {
-  if !package["version"].as_str().is_some_and(|version| version.starts_with("0.11.")) {
+  if !package["version"]
+    .as_str()
+    .is_some_and(|version| version.starts_with("0.11.") || version.starts_with("0.12."))
+  {
     return Err(format!("unsupported dioxus-shadcn version {}", package["version"]).into());
   }
   if source.contains(['*', '?', '[', ']', '{', '}']) {

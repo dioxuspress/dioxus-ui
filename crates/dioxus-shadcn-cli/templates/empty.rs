@@ -3,7 +3,7 @@
 use super::utils::{classes, merge_classes};
 use dioxus::prelude::*;
 
-const EMPTY_BASE_CLASS: &str = "flex min-h-40 flex-col items-center justify-center gap-6 rounded-md border border-dashed border-border p-8 text-center";
+const EMPTY_BASE_CLASS: &str = "flex min-h-40 flex-col items-center justify-center gap-6 rounded-md border border-dashed border-border px-[min(6%,2rem)] py-8 text-center wrap-anywhere";
 const EMPTY_HEADER_BASE_CLASS: &str = "flex flex-col items-center gap-2";
 const EMPTY_TITLE_BASE_CLASS: &str = "text-lg font-semibold text-foreground";
 const EMPTY_DESCRIPTION_BASE_CLASS: &str = "max-w-sm text-sm text-muted-foreground";

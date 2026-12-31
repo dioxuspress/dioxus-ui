@@ -3,15 +3,15 @@
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
-/// How large the spinner renders: its diameter and ring width.
+/// Spinner diameter and ring width with the default spacing.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum SpinnerSize {
-  /// 16 pixels across, for inline text and small buttons.
+  /// 1 rem across, for inline text and small buttons.
   Sm,
-  /// 20 pixels across.
+  /// 1.25 rem across.
   #[default]
   Md,
-  /// 24 pixels across, with a thicker ring.
+  /// 1.5 rem across, with a thicker ring.
   Lg,
 }
 

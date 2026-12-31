@@ -24,16 +24,53 @@ export async function run(dioxus) {
   const scopeId = await dioxus.recv();
   const input = document.querySelector(`[data-dxui-otp-input="${scopeId}"]`);
   if (!input) return;
+  const root = input.closest("[data-dxui-otp]");
+  const syncSelection = () => {
+    if (!root) return;
+    // Native offsets count UTF-16 units. Slots count Rust chars.
+    const { selectionStart, selectionEnd, value } = input;
+    const focused = input.matches(":focus:enabled");
+    const count = (offset) => Array.from(value.slice(0, offset)).length;
+    const start = focused ? count(selectionStart) : 0;
+    const collapsed = selectionStart === selectionEnd;
+    const end = focused && !collapsed ? count(selectionEnd) : start;
+    const caret = focused && collapsed ? Math.min(start, Number(input.dataset.length) - 1) : -1;
+    for (const slot of root.querySelectorAll("[data-dxui-otp-slot]")) {
+      if (slot.closest("[data-dxui-otp]") !== root) continue;
+      const index = Number(slot.dataset.index);
+      if (start <= index && index < end) slot.dataset.otpSelected = "true";
+      else delete slot.dataset.otpSelected;
+      if (index === caret) {
+        // At capacity the last slot represents both sides of its character.
+        slot.dataset.otpCaret = index < start ? "end" : selectionStart < value.length ? "start" : "empty";
+      } else delete slot.dataset.otpCaret;
+    }
+  };
   // Mirrors `InputOtpInputMode::allows`.
   const allowed = { numeric: /[0-9]/, text: /[\p{Alphabetic}\p{N}]/u };
   const onInput = () => {
     const pattern = allowed[input.inputMode] || allowed.text;
     const length = Number(input.dataset.length) || 0;
-    const next = Array.from(input.value)
-      .filter((ch) => pattern.test(ch))
-      .slice(0, length)
-      .join("");
-    if (next !== input.value) input.value = next;
+    const { value, selectionStart, selectionEnd, selectionDirection } = input;
+    // Reassigning the value moves the caret to the end. Track the retained
+    // UTF-16 offsets while counting code points against the slot limit.
+    let next = "";
+    let kept = 0, offset = 0;
+    let start = 0, end = 0;
+    for (const ch of value) {
+      if (kept >= length) break;
+      offset += ch.length;
+      if (!pattern.test(ch)) continue;
+      next += ch;
+      kept++;
+      if (offset <= selectionStart) start = next.length;
+      if (offset <= selectionEnd) end = next.length;
+    }
+    if (next !== value) {
+      input.value = next;
+      if (selectionStart !== null) input.setSelectionRange(start, end, selectionDirection);
+    }
+    syncSelection();
   };
   let finish;
   const ended = new Promise((resolve) => {
@@ -44,6 +81,56 @@ export async function run(dioxus) {
   });
   observer.observe(document.documentElement, { subtree: true, childList: true });
   input.addEventListener("input", onInput);
+  // A label can also send a single click. Only place the caret for a
+  // direct press, after the browser has focused the input and selected text.
+  let press;
+  input.addEventListener("pointerdown", (event) => {
+    press = event.isPrimary && event.button === 0 ? event : null;
+  });
+  const cancelPress = () => { press = null; };
+  input.addEventListener("pointercancel", cancelPress);
+  input.addEventListener("contextmenu", cancelPress);
+  input.addEventListener("blur", cancelPress);
+  input.addEventListener("pointerup", (event) => {
+    if (!press) return;
+    // Allow slight mouse drift. Touch scrolling already cancels the press.
+    const drag = press.pointerType === "mouse" &&
+      Math.hypot(press.clientX - event.clientX, press.clientY - event.clientY) > 4;
+    if (drag || press.pointerId !== event.pointerId) cancelPress();
+  });
+  input.addEventListener("click", (event) => {
+    const down = press;
+    cancelPress();
+    if (!root || !down || event.detail !== 1 || event.shiftKey || event.altKey ||
+        event.ctrlKey || event.metaKey || !input.matches(":focus:enabled") ||
+        input.selectionStart !== input.selectionEnd) return;
+    const { clientX: x, clientY: y } = down;
+    let distance = Infinity, boundary;
+    for (const slot of root.querySelectorAll("[data-dxui-otp-slot]")) {
+      if (slot.closest("[data-dxui-otp]") !== root) continue;
+      const box = slot.getBoundingClientRect();
+      if (!box.width || !box.height) continue;
+      const dx = Math.max(box.left - x, 0, x - box.right);
+      const dy = Math.max(box.top - y, 0, y - box.bottom);
+      const gap = dx * dx + dy * dy;
+      if (gap >= distance) continue;
+      distance = gap;
+      // WebKit rounds pointer coordinates down to whole CSS pixels.
+      const side = Math.floor(x) - Math.floor(box.left + box.width / 2);
+      const after = getComputedStyle(slot).direction === "rtl" ? side <= 0 : side >= 0;
+      boundary = Number(slot.dataset.index) + Number(after);
+      if (gap === 0) break;
+    }
+    if (boundary === undefined) return;
+    const offset = Array.from(input.value).slice(0, boundary).join("").length;
+    input.setSelectionRange(offset, offset);
+    syncSelection();
+  });
+  // WebKit can finish selecting on Tab after focus without another event.
+  input.addEventListener("focus", () => requestAnimationFrame(syncSelection));
+  input.addEventListener("selectionchange", syncSelection);
+  input.addEventListener("blur", syncSelection);
+  syncSelection();
   await ended;
   observer.disconnect();
 }
@@ -60,10 +147,12 @@ pub enum InputOtpInputMode {
   Text,
 }
 
-const INPUT_OTP_BASE_CLASS: &str = "relative flex items-center gap-2";
+// The transparent native input cannot show its own focus. Leave a gap beyond the slot rings.
+const INPUT_OTP_BASE_CLASS: &str = "relative flex items-center gap-2 rounded-[min(var(--radius-md),8px)] focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[color:var(--dxui-focus,var(--foreground))]";
 const INPUT_OTP_DISABLED_CLASS: &str = "opacity-50";
 const INPUT_OTP_GROUP_BASE_CLASS: &str = "flex items-center gap-1";
-const INPUT_OTP_SLOT_BASE_CLASS: &str = "relative flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-colors";
+// Animate only the border. Interpolating the reversed colors hides the digit mid-transition.
+const INPUT_OTP_SLOT_BASE_CLASS: &str = "relative flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-[border-color] data-[otp-selected=true]:bg-foreground data-[otp-selected=true]:text-background forced-colors:data-[otp-selected=true]:forced-color-adjust-none forced-colors:data-[otp-selected=true]:[background-color:Highlight] forced-colors:data-[otp-selected=true]:[color:HighlightText] after:absolute after:h-[1.125em] after:border-current data-[otp-caret=start]:after:border-s-2 data-[otp-caret=start]:after:start-[max(0px,50%-0.65em)] data-[otp-caret=end]:after:border-e-2 data-[otp-caret=end]:after:end-[max(0px,50%-0.65em)] data-[otp-caret=empty]:after:border-s-2";
 const INPUT_OTP_SLOT_ACTIVE_CLASS: &str = "border-ring ring-2 ring-ring";
 const INPUT_OTP_SLOT_INVALID_CLASS: &str = "border-destructive ring-2 ring-destructive";
 const INPUT_OTP_SLOT_DISABLED_CLASS: &str = "cursor-not-allowed bg-muted text-muted-foreground";
@@ -186,6 +275,7 @@ pub fn InputOtp(
     div {
       class,
       role: "group",
+      "data-dxui-otp": "",
       "aria-disabled": disabled.to_string(),
       "aria-invalid": invalid.to_string(),
       "data-disabled": disabled.to_string(),
@@ -208,8 +298,8 @@ pub fn InputOtpGroup(#[props(default)] class: String, children: Element) -> Elem
   }
 }
 
-/// Shows the code's character at `index`, counting from zero. The slot the
-/// next character goes to is active; `disabled` disables this slot alone.
+/// Shows the character at `index`, counting from zero. The first empty slot
+/// or the last slot of a full code is active. `disabled` affects only this slot.
 #[component]
 pub fn InputOtpSlot(
   index: usize,
@@ -238,6 +328,7 @@ pub fn InputOtpSlot(
     div {
       class,
       role: "presentation",
+      "data-dxui-otp-slot": "",
       "data-index": index.to_string(),
       "data-active": active.to_string(),
       "data-disabled": disabled.to_string(),
@@ -352,6 +443,10 @@ mod tests {
 
     assert!(html.contains(r#"value="12""#), "{html}");
     assert!(html.contains(r#"data-length="4""#));
+    assert!(html.contains("data-dxui-otp="), "{html}");
+    assert_eq!(html.matches("data-dxui-otp-slot=").count(), 4);
+    assert!(!html.contains(" data-otp-selected="));
+    assert!(!html.contains(" data-otp-caret="));
     assert_eq!(html.matches(r#"data-active="true""#).count(), 1);
     assert!(html.contains(r#"data-index="2" data-active="true""#), "{html}");
   }
@@ -389,12 +484,31 @@ mod tests {
   }
 
   #[test]
+  fn root_focus_outline_can_be_overridden_without_changing_the_offset() {
+    let class = input_otp_class(false, "");
+    assert!(class.contains("focus-within:outline-2"));
+    assert!(class.contains("focus-within:outline-offset-4"));
+    assert!(class.contains("focus-within:outline-[color:var(--dxui-focus,var(--foreground))]"));
+
+    // Avoid adding a test-only color to scoped Tailwind scans.
+    let color = concat!("focus-within:outline-", "primary");
+    let custom = input_otp_class(false, color);
+    assert!(custom.contains("focus-within:outline-2"));
+    assert!(custom.contains("focus-within:outline-offset-4"));
+    assert!(custom.ends_with(color));
+    assert!(!custom.contains("--dxui-focus"));
+  }
+
+  #[test]
   fn slot_class_reflects_active_invalid_and_disabled_state() {
     let actual = input_otp_slot_class(true, true, true, "h-12");
 
     assert_eq!(
       actual,
-      "relative flex w-10 items-center justify-center rounded-md border text-sm font-medium transition-colors border-destructive ring-2 ring-destructive cursor-not-allowed bg-muted text-muted-foreground h-12"
+      format!(
+        "{} border-destructive ring-2 ring-destructive cursor-not-allowed bg-muted text-muted-foreground h-12",
+        INPUT_OTP_SLOT_BASE_CLASS.replace(" h-10", "")
+      )
     );
     // The invalid border replaces the active one; both set the border color.
     assert!(!actual.contains(INPUT_OTP_SLOT_ACTIVE_CLASS));

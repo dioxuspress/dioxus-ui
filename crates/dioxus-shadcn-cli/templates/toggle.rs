@@ -1,7 +1,7 @@
 //! Toggle: a controlled pressed button for compact commands and formatting
 //! controls.
 use super::utils::{classes, merge_classes};
-use super::density::{density_control_class, use_density, with_density};
+use super::density::{density_control_class, density_hit_area_class, use_density};
 use dioxus::prelude::*;
 
 /// The look of a `Toggle`.
@@ -49,7 +49,7 @@ impl ToggleSize {
   }
 }
 
-const TOGGLE_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOGGLE_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 
 /// Classes for the toggle: base classes, the variant's for `pressed`, the size's,
 /// then `class` merged over them.
@@ -59,7 +59,15 @@ pub fn toggle_class(
   pressed: bool,
   class: &str,
 ) -> String {
-  merge_classes(classes([Some(TOGGLE_BASE_CLASS), Some(variant.class(pressed)), Some(size.class())]), class)
+  merge_classes(
+    classes([
+      Some(TOGGLE_BASE_CLASS),
+      Some(variant.class(pressed)),
+      Some(size.class()),
+      pressed.then_some("forced-colors:relative forced-colors:before:absolute forced-colors:before:inset-x-1/4 forced-colors:before:bottom-0.5 forced-colors:before:border-b-2"),
+    ]),
+    class,
+  )
 }
 
 /// A controlled toggle button. A click, Enter, or Space calls
@@ -77,7 +85,10 @@ pub fn Toggle(
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let class = toggle_class(variant, size, pressed, &with_density(density_control_class(use_density()), &class));
+  // Rounded corners cut into the 44 px square when the label is short.
+  let density = use_density();
+  let target = classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  let class = toggle_class(variant, size, pressed, &merge_classes(target, &class));
 
   rsx! {
     button {

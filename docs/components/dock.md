@@ -34,12 +34,25 @@ rsx! {
 }
 ```
 
-The Dock is fixed to the bottom of the viewport and padded by
-`env(safe-area-inset-bottom)`, so it clears the home indicator; leave room
-for it at the bottom of the page. `fixed: false` keeps it in the flow.
-`DockItem` renders a link with `href` and a button without; `active` marks
-the current destination with a primary bar. With the router, apply
-`dock_item_class(active, "")` to a `Link`.
+The Dock is fixed to the bottom of the viewport. Reserve
+`calc(4rem + env(safe-area-inset-bottom))` below the page content.
+The current source adds the safe area to the height so the home
+indicator leaves room for the icons. On 0.11.0, pass
+`class: "h-[calc(4rem_+_env(safe-area-inset-bottom))]"` on `Dock`
+to get the same height. Use `fixed: false` to keep it in the flow.
+
+`DockItem` renders a link with `href` and a button without it.
+`active` marks the current page with a short bar above the icon.
+Tab moves the inset focus outline and leaves the current page
+unchanged. With the router, apply `dock_item_class(active, "")` to a
+`Link` and set `aria-current="page"` on the current link.
+
+For an in-flow Dock in a narrow panel, put `@container` on the
+panel. The phone example gives the Dock `grid h-auto grid-cols-2
+@[12em]:grid-cols-4` and each item `min-h-16`. The four labels
+then share one row when at least 12 em are available and two
+rows at larger text sizes. Choose the breakpoint with your
+longest translation visible.
 
 ## Accessibility Notes
 

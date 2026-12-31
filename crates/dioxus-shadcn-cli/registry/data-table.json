@@ -8,11 +8,7 @@
     }
   ],
   "dependencies": [
-    "utils",
-    "table",
-    "pagination",
-    "checkbox",
-    "command"
+    "utils"
   ],
   "assets": []
 }

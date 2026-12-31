@@ -17,7 +17,8 @@ const CHART_TITLE_BASE_CLASS: &str = "text-sm font-medium text-foreground";
 const CHART_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
 const CHART_LEGEND_BASE_CLASS: &str =
   "mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground";
-const CHART_FALLBACK_TABLE_BASE_CLASS: &str = "mt-4 w-full caption-bottom text-sm";
+const CHART_FALLBACK_TABLE_BASE_CLASS: &str =
+  "mt-4 w-full caption-bottom text-end text-sm tabular-nums wrap-anywhere";
 const CHART_TOOLTIP_SLOT_BASE_CLASS: &str = "pointer-events-none absolute z-20 rounded-md border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md";
 const CHART_LINE_SERIES_BASE_CLASS: &str = "fill-none stroke-current";
 const CHART_AREA_SERIES_BASE_CLASS: &str = "fill-current stroke-current";
@@ -249,18 +250,18 @@ pub fn ChartFallbackTable(
   rsx! {
     table {
       class,
-      caption {
+      caption { class: "pt-2 text-center text-muted-foreground",
         {caption}
       }
       tbody {
         for row in rows {
-          tr {
+          tr { class: "border-b border-border",
             "data-missing": row.missing.to_string(),
-            th {
+            th { class: "py-1.5 pe-1 text-start font-medium",
               scope: "row",
               {row.series_label}
             }
-            td {
+            td { class: "pe-1",
               {row.x_label}
             }
             td {
@@ -650,6 +651,26 @@ mod tests {
     assert!(chart_class("max-w-lg").ends_with("max-w-lg"));
     assert!(chart_svg_class("aspect-video").contains(CHART_SVG_BASE_CLASS));
     assert!(chart_tooltip_slot_class(false, "left-0").contains("hidden"));
+  }
+
+  #[test]
+  fn fallback_table_wraps_long_labels_and_keeps_missing_rows() {
+    fn app() -> Element {
+      let rows = chart_fallback_rows(&[sample_series()]);
+      rsx! { ChartFallbackTable { rows, caption: "Revenue by month" } }
+    }
+    let mut dom = VirtualDom::new(app);
+    dom.rebuild_in_place();
+    let html = dioxus_ssr::render(&dom);
+    assert!(html.contains("Revenue by month</caption>"));
+    assert_eq!(html.matches("scope=\"row\"").count(), 3);
+    assert_eq!(html.matches("data-missing=\"true\"").count(), 1);
+    assert!(html.contains(">missing</td>"));
+    assert!(html.contains("wrap-anywhere"));
+    assert!(html.contains("tabular-nums"));
+    let custom = chart_fallback_table_class("wrap-normal text-left");
+    assert!(!custom.contains("wrap-anywhere"));
+    assert!(!custom.contains("text-end"));
   }
 
   #[test]

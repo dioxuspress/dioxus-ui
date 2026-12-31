@@ -69,6 +69,8 @@ For a runnable example, open [Dialog](https://ui.dioxuspress.dev/components/dial
 choose **Crate** or **Source copy**, then expand **Dependencies** under
 the form. Copy the setup, the Code tab and the Web entry point for that
 example. Its button, input and label are optional for a bare Dialog.
+On the development branch, the Chinese Web entry uses
+`DialogFormDemo { zh: true }`. Omit `zh` to use English.
 
 ### Source-Copy Mode
 
@@ -78,6 +80,11 @@ cargo install dioxus-shadcn-cli --version "0.11"
 dxui init
 dxui add button dialog input
 ```
+
+Source copied by `dxui` 0.11.0 uses Rust 2024 let chains. Check that
+the app's `Cargo.toml` uses `edition = "2024"`. Fresh development CLI
+copies also compile with edition 2021. Running `dxui add` again keeps
+the old syntax in existing files.
 
 The development CLI adds two explicit choices. `dxui init --copy` creates
 local modules offline, even before Cargo can resolve the project.
@@ -242,10 +249,13 @@ div { "data-dxui-surface": "raised",
 }
 ```
 
-Button, Badge, Card, Input, Switch and Dialog opt in together. Remove the
-attribute to restore the original finish. Existing stylesheets keep their
+Button, Badge, Card, Input, Switch, Dialog, Textarea, NativeSelect, Select
+and Combobox share this scope. It also styles [popup and modal panels](docs/rfcs/0094-overlay-appearance-and-motion.md#m238),
+including menus, pickers, Drawer and Sheet. Remove the attribute to
+restore the original finish. Existing stylesheets keep their
 defaults. In the raised scope, `UiDensity::Compact` uses 32 px for medium
-buttons, icon buttons and inputs. Touch buttons are at least 48 px square.
+buttons, icon buttons and single-line fields, including selection triggers.
+Touch buttons are at least 48 px square.
 To try the new look, copy the `Optional raised surfaces` block
 from [the current input](examples/web-demo/assets/preview.css) into your
 Tailwind input, refresh any copied components and rebuild CSS. `dxui init`
@@ -253,7 +263,7 @@ preserves existing token edits. See [RFC 0089](docs/rfcs/0089-control-behavior-a
 
 #### Motion preferences (development version)
 
-Button, Switch, Dialog, TextRotate, Swap, Carousel, Hover3D, Skeleton,
+Button, Switch, Dialog, AlertDialog, Drawer, Sheet, TextRotate, Swap, Carousel, Hover3D, Skeleton,
 Spinner, Loading and Sonner honor system reduced motion. To stop their
 effects in one section, set `data-dxui-motion="off"` on an ancestor.
 Status labels, keyboard actions and the app's clock remain available.
@@ -371,6 +381,13 @@ format!("bg-{}-500", color)
 
 ## Component Site
 
+On the development site, open **Theming** to compare the 33 presets
+on one editable form. Try the draft in a bottom Drawer or a side Sheet.
+Choose corners, density, finish and motion, then copy the theme command and
+Rust component for your installation mode. Turn off **Raised** and
+**Reduce motion** for 0.11.0. [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+describes the component versions and browser checks.
+
 `site/` is a Dioxus Web app that browses the catalog in the manner of the
 shadcn/ui site: a sidebar grouped by category, a page per component with its
 install commands and live examples (each with a Preview and a Code tab
@@ -390,11 +407,9 @@ the registry, catalog, or theme presets, run `npm run site:catalog`. The release
 when either generated file is stale, and `npm run verify:site` checks every
 route in a browser.
 
-Every push to `main` deploys the site to
-<https://ui.dioxuspress.dev/> through `.github/workflows/pages.yml`:
-`npm run site:pages` copies
-`index.html` to each route and to `404.html`, since GitHub Pages serves files
-only.
+On each push to `main`, `.github/workflows/pages.yml` builds and checks
+the site for <https://ui.dioxuspress.dev/>. `npm run site:pages` writes
+a static introduction for each route and a separate `404.html`.
 
 ## Documentation
 
@@ -502,6 +517,130 @@ only.
 - [RFC 0089: Control Behavior, Density and Visual Design](docs/rfcs/0089-control-behavior-and-visual-design.md)
 - [RFC 0090: Motion and Component Lifecycle](docs/rfcs/0090-motion-and-lifecycle.md)
 - [RFC 0091: Find, Try and Install on the Component Site](docs/rfcs/0091-component-site.md)
+- [RFC 0092: A Visual Catalog for Dioxus Components](docs/rfcs/0092-site-showcase.md)
+- [RFC 0093: Raised Fields and a Local Theme Preview](docs/rfcs/0093-raised-fields-and-theme-preview.md)
+- [RFC 0094: Overlay Appearance and Motion](docs/rfcs/0094-overlay-appearance-and-motion.md)
+- [RFC 0095: Bilingual Overlay Examples](docs/rfcs/0095-bilingual-overlay-examples.md)
+- [RFC 0096: Bilingual Data Examples](docs/rfcs/0096-bilingual-data-examples.md)
+- [RFC 0097: Bilingual Forms and Tabs](docs/rfcs/0097-bilingual-forms-and-tabs.md)
+- [RFC 0098: Bilingual Fields](docs/rfcs/0098-bilingual-fields.md)
+- [RFC 0099: Bilingual Choices](docs/rfcs/0099-bilingual-choices.md)
+- [RFC 0100: Bilingual Carousel](docs/rfcs/0100-bilingual-carousel.md)
+- [RFC 0101: Bilingual Calendar](docs/rfcs/0101-bilingual-calendar.md)
+- [RFC 0102: Joined Controls](docs/rfcs/0102-joined-controls.md)
+- [RFC 0103: Bilingual Button Examples](docs/rfcs/0103-bilingual-button.md)
+- [RFC 0104: Bilingual Toggle Examples](docs/rfcs/0104-bilingual-toggle.md)
+- [RFC 0105: Theme picker and canvas toolbar](docs/rfcs/0105-theme-picker-and-toolbar.md)
+- [RFC 0106: Command input and install palette](docs/rfcs/0106-command-input-and-install-palette.md)
+- [RFC 0107: Select and Menu](docs/rfcs/0107-select-and-menu.md)
+- [RFC 0108: Combobox](docs/rfcs/0108-combobox.md)
+- [RFC 0109: Dropdown](docs/rfcs/0109-dropdown.md)
+- [RFC 0110: Menubar](docs/rfcs/0110-menubar.md)
+- [RFC 0111: Context Menu](docs/rfcs/0111-context-menu.md)
+- [RFC 0112: Popover](docs/rfcs/0112-popover.md)
+- [RFC 0113: Hover Card](docs/rfcs/0113-hover-card.md)
+- [RFC 0114: Tooltip](docs/rfcs/0114-tooltip.md)
+- [RFC 0115: Breadcrumb](docs/rfcs/0115-breadcrumb.md)
+- [RFC 0116: Rating](docs/rfcs/0116-rating.md)
+- [RFC 0117: Tree](docs/rfcs/0117-tree.md)
+- [RFC 0118: Skeleton](docs/rfcs/0118-skeleton.md)
+- [RFC 0119: Steps](docs/rfcs/0119-steps.md)
+- [RFC 0120: Wheel selection](docs/rfcs/0120-wheel-selection.md)
+- [RFC 0121: Calendar reflow](docs/rfcs/0121-calendar-reflow.md)
+- [RFC 0122: Chart labels and reflow](docs/rfcs/0122-charts.md)
+- [RFC 0123: Color and number fields](docs/rfcs/0123-picker-fields.md)
+- [RFC 0124: Stat layout and actions](docs/rfcs/0124-stat.md)
+- [RFC 0125: Tabs reflow](docs/rfcs/0125-tabs.md)
+- [RFC 0126: Hover 3D reflow and motion](docs/rfcs/0126-hover-3d.md)
+- [RFC 0127: Scroll Area reflow and keyboard focus](docs/rfcs/0127-scroll-area.md)
+- [RFC 0128: Timeline reflow](docs/rfcs/0128-timeline.md)
+- [RFC 0129: Join reflow and site navigation](docs/rfcs/0129-join.md)
+- [RFC 0130: Card reflow and contrast](docs/rfcs/0130-card.md)
+- [RFC 0131: Button hover and narrow groups](docs/rfcs/0131-buttons.md)
+- [RFC 0132: Tags Input composition and Touch targets](docs/rfcs/0132-tags-input.md)
+- [RFC 0133: Pagination ranges and narrow layouts](docs/rfcs/0133-pagination.md)
+- [RFC 0134: Separator visibility and narrow layouts](docs/rfcs/0134-separator.md)
+- [RFC 0135: Switch visibility and narrow layouts](docs/rfcs/0135-switch.md)
+- [RFC 0136: Aura spread and bilingual examples](docs/rfcs/0136-aura.md)
+- [RFC 0137: Avatar fallback and Mask halves](docs/rfcs/0137-avatar-and-mask.md)
+- [RFC 0138: Navigation Menu and Progress](docs/rfcs/0138-navigation-menu-and-progress.md)
+- [RFC 0139: Item and Kbd reflow](docs/rfcs/0139-item-and-kbd.md)
+- [RFC 0140: Swap and Text Rotate](docs/rfcs/0140-swap-and-text-rotate.md)
+- [RFC 0141: Accordion and example reflow](docs/rfcs/0141-accordion-and-example-reflow.md)
+- [RFC 0142: Data Table source copies](docs/rfcs/0142-data-table-source-copies.md)
+- [RFC 0143: Countdown and Collapsible](docs/rfcs/0143-countdown-and-collapsible.md)
+- [RFC 0144: Megamenu navigation](docs/rfcs/0144-megamenu-navigation.md)
+- [RFC 0145: Carousel reflow](docs/rfcs/0145-carousel-reflow.md)
+- [RFC 0146: Empty reflow](docs/rfcs/0146-empty-reflow.md)
+- [RFC 0147: Navbar and Footer reflow](docs/rfcs/0147-navigation-reflow.md)
+- [RFC 0148: Message and Bubble reflow](docs/rfcs/0148-message-reflow.md)
+- [RFC 0149: Preview reflow](docs/rfcs/0149-preview-reflow.md)
+- [RFC 0150: Button label reflow](docs/rfcs/0150-button-label-reflow.md)
+- [RFC 0151: Sidebar preview reflow](docs/rfcs/0151-sidebar-preview-reflow.md)
+- [RFC 0152: Hero and Dock preview reflow](docs/rfcs/0152-hero-dock-preview-reflow.md)
+- [RFC 0153: Attachment preview reflow and focus](docs/rfcs/0153-attachment-preview-reflow.md)
+- [RFC 0154: Chat attachment focus](docs/rfcs/0154-chat-attachment-focus.md)
+- [RFC 0155: Marker and Indicator reflow](docs/rfcs/0155-marker-indicator-reflow.md)
+- [RFC 0156: Badge labels and removable tags](docs/rfcs/0156-badge-tags.md)
+- [RFC 0157: File selection and drop feedback](docs/rfcs/0157-file-input-examples.md)
+- [RFC 0158: Alert examples and keyboard focus](docs/rfcs/0158-alert-examples.md)
+- [RFC 0159: Toast targets and dismissal focus](docs/rfcs/0159-toast-targets-and-focus.md)
+- [RFC 0160: Slider focus and endpoint spacing](docs/rfcs/0160-slider-focus-and-spacing.md)
+- [RFC 0161: Status and loading examples](docs/rfcs/0161-status-and-loading-examples.md)
+- [RFC 0162: Fab speed dial](docs/rfcs/0162-fab-speed-dial.md)
+- [RFC 0163: Filter keyboard navigation and reset](docs/rfcs/0163-filter-keyboard-and-reset.md)
+- [RFC 0164: Resizable handles and panel labels](docs/rfcs/0164-resizable-handles-and-labels.md)
+- [RFC 0165: Diff divider and captions](docs/rfcs/0165-diff-divider-and-captions.md)
+- [RFC 0166: Code Tabs visibility](docs/rfcs/0166-code-tabs-visibility.md)
+- [RFC 0167: Message Scroller jump](docs/rfcs/0167-message-scroller-jump.md)
+- [RFC 0168: Link contrast and destinations](docs/rfcs/0168-link-contrast.md)
+- [RFC 0169: Hover Gallery selection](docs/rfcs/0169-hover-gallery-selection.md)
+- [RFC 0170: Stack alignment](docs/rfcs/0170-stack-alignment.md)
+- [RFC 0171: Direction example](docs/rfcs/0171-direction-example.md)
+- [RFC 0172: Aspect Ratio example](docs/rfcs/0172-aspect-ratio-example.md)
+- [RFC 0173: Choice controls in forced colors](docs/rfcs/0173-forced-colors-choice-controls.md)
+- [RFC 0174: Optional primitives](docs/rfcs/0174-optional-primitives.md)
+- [RFC 0175: Toolbar in forced colors](docs/rfcs/0175-toolbar-forced-colors.md)
+- [RFC 0176: Checkbox in forced colors](docs/rfcs/0176-checkbox-forced-colors.md)
+- [RFC 0177: Native fields in forced colors](docs/rfcs/0177-native-field-forced-colors.md)
+- [RFC 0178: Select and Combobox in forced colors](docs/rfcs/0178-select-combobox-forced-colors.md)
+- [RFC 0179: Select keys before the first frame](docs/rfcs/0179-select-opening-keys.md)
+- [RFC 0180: Command in forced colors](docs/rfcs/0180-command-forced-colors.md)
+- [RFC 0181: Input Group focus](docs/rfcs/0181-input-group-focus.md)
+- [RFC 0182: Number Input focus](docs/rfcs/0182-number-input-focus.md)
+- [RFC 0183: Color Picker focus and selection](docs/rfcs/0183-color-picker-focus.md)
+- [RFC 0184: Alert Dialog focus and reachability](docs/rfcs/0184-alert-dialog-focus.md)
+- [RFC 0185: Dialog close focus and layout](docs/rfcs/0185-dialog-close-focus.md)
+- [RFC 0186: Sheet close focus and layout](docs/rfcs/0186-sheet-close-focus.md)
+- [RFC 0187: Drawer close focus and layout](docs/rfcs/0187-drawer-close-focus.md)
+- [RFC 0188: Toast action focus](docs/rfcs/0188-toast-action-focus.md)
+- [RFC 0189: Sonner action focus](docs/rfcs/0189-sonner-action-focus.md)
+- [RFC 0190: Attachment action focus](docs/rfcs/0190-attachment-action-focus.md)
+- [RFC 0191: Dock item focus](docs/rfcs/0191-dock-item-focus.md)
+- [RFC 0192: Stat group focus](docs/rfcs/0192-stat-group-focus.md)
+- [RFC 0193: Rating contrast](docs/rfcs/0193-rating-contrast.md)
+- [RFC 0194: Menu focus](docs/rfcs/0194-menu-focus.md)
+- [RFC 0195: Sidebar focus](docs/rfcs/0195-sidebar-focus.md)
+- [RFC 0196: Calendar focus](docs/rfcs/0196-calendar-focus.md)
+- [RFC 0197: Date picker focus](docs/rfcs/0197-date-picker-focus.md)
+- [RFC 0198: Picker reselection](docs/rfcs/0198-picker-reselection.md)
+- [RFC 0199: Hover Card focus](docs/rfcs/0199-hover-card-focus.md)
+- [RFC 0200: Breadcrumb link focus](docs/rfcs/0200-breadcrumb-link-focus.md)
+- [RFC 0201: Example control focus](docs/rfcs/0201-example-control-focus.md)
+- [RFC 0202: Context Menu button clearance](docs/rfcs/0202-context-menu-button-clearance.md)
+- [RFC 0203: Example installation focus](docs/rfcs/0203-example-installation-focus.md)
+- [RFC 0204: Example container focus](docs/rfcs/0204-example-container-focus.md)
+- [RFC 0205: Text field focus](docs/rfcs/0205-text-field-focus.md)
+- [RFC 0206: Text field visibility](docs/rfcs/0206-text-field-visibility.md)
+- [RFC 0207: Selection field focus](docs/rfcs/0207-selection-field-focus.md)
+- [RFC 0208: Command input focus](docs/rfcs/0208-command-input-focus.md)
+- [RFC 0209: File and tag input focus](docs/rfcs/0209-file-and-tag-input-focus.md)
+- [RFC 0210: Tag removal focus](docs/rfcs/0210-tag-removal-focus.md)
+- [RFC 0211: Input OTP focus](docs/rfcs/0211-input-otp-focus.md)
+- [RFC 0212: Input OTP selection](docs/rfcs/0212-input-otp-selection.md)
+- [RFC 0213: Input OTP caret](docs/rfcs/0213-input-otp-caret.md)
+- [RFC 0214: Input OTP filtered edits](docs/rfcs/0214-input-otp-filtered-edits.md)
+- [RFC 0215: Input OTP pointer placement](docs/rfcs/0215-input-otp-pointer.md)
 
 ## Verification Shortcuts
 

@@ -17,12 +17,14 @@ mod highlight;
 const SITE_BASE: &str = "__SITE_BASE__";
 
 fn main() {
-  let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-  let root = manifest.parent().expect("the site sits in the workspace root");
+  // Cargo runs a cached build script in the active package directory, even
+  // if another worktree compiled it into a shared target directory.
+  let root = Path::new("..");
+  let zh = Path::new("i18n/zh");
   let docs = root.join("docs/components");
-  let zh_docs = manifest.join("i18n/zh/components");
+  let zh_docs = zh.join("components");
   let blocks_docs = root.join("docs/blocks");
-  let zh_blocks_docs = manifest.join("i18n/zh/blocks");
+  let zh_blocks_docs = zh.join("blocks");
   let registry = root.join("crates/dioxus-shadcn-cli/registry");
 
   for watched in [&docs, &zh_docs, &blocks_docs, &zh_blocks_docs, &registry] {
@@ -200,6 +202,12 @@ fn rewrite_link(
     (dir == "docs/components" || dir == "site/i18n/zh/components") && !path.contains('/');
   if let Some(stem) = path.strip_suffix(".md").filter(|stem| in_components && slugs.contains(*stem))
   {
+    // GitHub derives this fragment from the heading. The site shares
+    // a shorter id across languages so focus survives a language switch.
+    let fragment = match fragment.as_str() {
+      "#keyboard-behavior" => "#keyboard",
+      other => other,
+    };
     return CowStr::from(format!("{SITE_BASE}/components/{stem}{fragment}"));
   }
   let mut resolved = PathBuf::from(dir);

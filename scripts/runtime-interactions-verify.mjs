@@ -3,6 +3,10 @@ import { expect } from "@playwright/test";
 import { compilePreviewCss, utilityConflicts } from "./preview-tailwind.mjs";
 import {
   accessibilityViolations,
+  buttonLabelOverflow,
+  checkDiffLimits,
+  checkEarlyListboxClose,
+  hitGrid,
   launchBrowser,
   lowContrastText,
   serveDioxusWeb,
@@ -296,10 +300,13 @@ async function runBrowserAssertions() {
     await expect(scrollStatus).toHaveAttribute("data-state", "jumped");
     await expect(scrollStatusText).toContainText("jumped");
 
-    // Visibility comes from the Rust render; the page scripts attach their
-    // listeners a frame later, once placement has made the content fixed.
-    const expectAnchoredReady = (target) =>
-      expect(target.locator("[data-dxui-anchored]").first()).toHaveCSS("position", "fixed");
+    // Context menus are fixed before placement. The script writes the
+    // anchor width with the coordinates and clears it on dismissal.
+    const expectAnchoredReady = async (target) => {
+      const panel = target.locator("[data-dxui-anchored]").first();
+      await expect(panel).toHaveCSS("--dxui-anchor-width", /^[\d.]+px$/);
+      await expect(panel).toHaveCSS("position", "fixed");
+    };
     const popover = page.locator('[data-interaction-target="popover"]');
     const popoverTrigger = page.locator('[data-interaction-control="popover-trigger"]');
     const popoverContent = popover.locator('[role="dialog"]:not([data-interaction-control])');
@@ -316,6 +323,8 @@ async function runBrowserAssertions() {
     await popoverTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await popoverTrigger.click();
     await expect(popoverContent).toHaveAttribute("data-side", "bottom");
+    await expect(popoverTrigger).toHaveAttribute("id", "preview-dimensions-trigger");
+    await expect(popoverTrigger).toHaveAttribute("aria-controls", await popoverContent.getAttribute("id"));
     // Without a title or description the content points at neither.
     const plainPopover = popover.locator('[data-interaction-control="plain-popover"]');
     await expect(plainPopover).not.toHaveAttribute("aria-labelledby");
@@ -361,6 +370,7 @@ async function runBrowserAssertions() {
     };
     await selectTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(selectContent).toBeHidden();
+    await checkEarlyListboxClose(selectTrigger, "blueberry");
     await selectTrigger.click();
     await expectAnchoredReady(select);
     await expectAccessibleOpen(page, "open select");
@@ -455,7 +465,15 @@ async function runBrowserAssertions() {
     });
     // The first option starts highlighted.
     await expectCommandHighlight("Calendar");
-    await commandInput.focus();
+    await commandInput.click();
+    await expect(commandInput).toBeFocused();
+    await page.keyboard.type("billing");
+    await expectCommandHighlight("Billing");
+    await commandInput.click({ position: { x: 6, y: 12 } });
+    await page.keyboard.press("Delete");
+    await expect(commandInput).toHaveValue("illing");
+    await commandInput.fill("");
+    await expectCommandHighlight("Calendar");
     // Arrows skip the disabled item and stop at the ends.
     await page.keyboard.press("ArrowDown");
     await expectCommandHighlight("Search Emoji");
@@ -493,6 +511,7 @@ async function runBrowserAssertions() {
     await commandInput.fill("zzz");
     await expect(command.getByText("No results found.")).toBeVisible();
     await expect(commandStatus).toHaveText("No results");
+    await expect(commandList).toBeEmpty();
     await expect(commandInput).not.toHaveAttribute("aria-activedescendant", /./);
     await page.keyboard.press("Enter");
     await expect(command).toHaveAttribute("data-result", "settings");
@@ -732,6 +751,11 @@ async function runBrowserAssertions() {
     await page.keyboard.press("Tab");
     await expect(dropdownMenu).toBeHidden();
     await openDropdown();
+    await expect(dropdownItem("Edit")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(dropdownTrigger).toBeFocused();
+    await expect(dropdownMenu).toBeHidden();
+    await openDropdown();
     await dropdownItem("Edit").hover();
     await expect(dropdownItem("Edit")).toBeFocused();
     await dropdownItem("Edit").click();
@@ -846,6 +870,10 @@ async function runBrowserAssertions() {
     await expect(shareContent).toBeHidden();
     await fileItem("Share").hover();
     await expect(shareContent).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(fileItem("Copy link")).toBeFocused();
+    await fileItem("Email").hover();
+    await expect(fileItem("Email")).toBeFocused();
     await fileItem("Copy link").hover();
     await expect(fileItem("Copy link")).toBeFocused();
     await fileItem("Copy link").click();
@@ -866,6 +894,15 @@ async function runBrowserAssertions() {
 
     const menubar = page.locator('[data-interaction-target="menubar"]');
     await expect(menubar.getByRole("menubar", { name: "Editor", exact: true })).toHaveCount(1);
+    // Check the default bar without any example-specific sizing.
+    expect(await menubar.getByRole("menubar").evaluate((bar) => {
+      const fits = () => bar.scrollWidth <= bar.clientWidth && bar.scrollHeight <= bar.clientHeight;
+      const normal = bar.offsetHeight;
+      bar.style.width = "120px";
+      const wraps = fits() && bar.offsetHeight > normal;
+      bar.style.removeProperty("width");
+      return wraps;
+    })).toBe(true);
     const menubarTrigger = (value) => menubar.locator(`[data-value="${value}"] [data-dxui-menubar-trigger]`);
     const menubarMenu = (value) =>
       menubar.locator(`[data-value="${value}"] [role="menu"]:not([data-dxui-submenu])`);
@@ -995,8 +1032,16 @@ async function runBrowserAssertions() {
     await page.waitForTimeout(400);
     await expect(navigationContent("docs")).toBeHidden();
     await navigationTrigger("Docs").focus();
+    await navigationTrigger("Docs").press("ArrowDown");
+    await expect(navigationLink("Install")).toBeFocused();
+    await navigationLink("Install").dispatchEvent("keydown", { key: "Escape", isComposing: true });
+    await expect(navigationContent("docs")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(navigationContent("docs")).toBeHidden();
+    await navigationTrigger("Docs").dispatchEvent("keydown", { key: "ArrowDown", isComposing: true });
     await page.keyboard.press("ArrowRight");
     await expect(navigationLink("Blog")).toBeFocused();
+    await expect(navigationContent("docs")).toBeHidden();
     await page.keyboard.press("ArrowRight");
     await expect(navigationTrigger("Examples")).toBeFocused();
     await page.keyboard.press("ArrowRight");
@@ -1042,6 +1087,10 @@ async function runBrowserAssertions() {
     await navigationLink("Install").click();
     await expect(navigationContent("docs")).toBeHidden();
     await page.mouse.move(5, 5);
+    await navigationTrigger("Docs").hover();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(300);
+    await expect(navigationContent("docs")).toBeHidden();
     await navigationTrigger("Examples").hover();
     // Hover opens after a delay.
     await expect(navigationContent("examples")).toBeHidden();
@@ -1089,8 +1138,14 @@ async function runBrowserAssertions() {
     await expect(tabs).toHaveAttribute("data-value", "team");
     await expect(tab("Team")).toHaveAttribute("tabindex", "0");
     await expect(tab("Account")).toHaveAttribute("tabindex", "-1");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(tab("Team")).toHaveCSS("outline-style", "solid");
+    await expect(tab("Account")).toHaveCSS("text-decoration-line", "none");
     await page.keyboard.press("Tab");
     await expect(tabPanel("Team")).toBeFocused();
+    await expect(tabPanel("Team")).toHaveCSS("outline-style", "solid");
+    await expect(tab("Team")).toHaveCSS("text-decoration-line", "underline");
+    await page.emulateMedia({ forcedColors: null });
     await tab("Billing").click();
     await expect(tabs).toHaveAttribute("data-value", "billing");
     await expect(tab("Billing")).toHaveAttribute("tabindex", "0");
@@ -1112,6 +1167,32 @@ async function runBrowserAssertions() {
     await codeTab("Typst").click();
     await expect(codeTabs).toHaveAttribute("data-value", "typst");
     await expect(codeTabPanel("Typst")).toBeVisible();
+
+    // Check the list before a key press can scroll a clipped tab into view.
+    const codeList = codeTabs.getByRole("tablist");
+    await codeTabs.evaluate((el) => { el.style.width = "172px"; });
+    expect(await codeList.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await codeTab("Markdown").evaluate((el) => { el.textContent = "MarkdownWithALongLabel"; });
+    expect(await codeList.evaluate(buttonLabelOverflow)).toEqual([]);
+    await codeList.getByRole("tab").first().evaluate((el) => { el.textContent = "Markdown"; });
+    await page.emulateMedia({ forcedColors: "active" });
+    await codeTab("Typst").press("Home");
+    await expect(codeTab("Markdown")).toBeFocused();
+    await expect(codeTab("Markdown")).toHaveCSS("outline-style", "solid");
+    await expect(codeTab("Markdown")).toHaveCSS("text-decoration-line", "underline");
+    await expect(codeTab("Typst")).toHaveCSS("text-decoration-line", "none");
+    await page.keyboard.press("End");
+    await expect(codeTab("Typst")).toBeFocused();
+    await page.keyboard.press("Tab");
+    const codePanel = codeTabPanel("Typst");
+    await expect(codePanel).toBeFocused();
+    await expect(codePanel).toHaveCSS("outline-style", "solid");
+    await expect(codeTab("Typst")).toHaveCSS("text-decoration-line", "underline");
+    await page.keyboard.down("ArrowRight");
+    await expect.poll(() => codePanel.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.up("ArrowRight");
+    await page.emulateMedia({ forcedColors: null });
+    await codeTabs.evaluate((el) => { el.style.width = ""; });
 
     const verticalTabs = page.locator('[data-interaction-target="tabs-vertical"]');
     const verticalList = verticalTabs.getByRole("tablist");
@@ -1185,8 +1266,16 @@ async function runBrowserAssertions() {
     await expect(radio("large")).toBeFocused();
     await expect(radioGroup).toHaveAttribute("data-value", "large");
     await expect(radio("large")).toHaveAttribute("aria-checked", "true");
+    await page.emulateMedia({ forcedColors: "active" });
+    const dot = radio("large").locator("span");
+    await expect(radio("large")).toHaveCSS("outline-style", "solid");
+    await expect(dot).toBeVisible();
+    await expect(dot).not.toHaveCSS("background-color", await radio("large").evaluate((el) => getComputedStyle(el).backgroundColor));
     await page.keyboard.press("ArrowDown");
     await expect(radio("x-large")).toBeFocused();
+    await expect(dot).toBeHidden();
+    await expect(radio("x-large").locator("span")).toBeVisible();
+    await page.emulateMedia({ forcedColors: null });
     await page.keyboard.press("ArrowDown");
     await expect(radio("small")).toBeFocused();
     await expect(radioGroup).toHaveAttribute("data-value", "small");
@@ -1221,8 +1310,14 @@ async function runBrowserAssertions() {
     await page.keyboard.press("Enter");
     await expect(toggleGroup).toHaveAttribute("data-value", "underline");
     await expect(toggle("Underline")).toHaveAttribute("aria-pressed", "true");
+    await page.emulateMedia({ forcedColors: "active" });
     await page.keyboard.press("ArrowRight");
     await expect(toggle("Bold")).toBeFocused();
+    await expect(toggle("Bold")).toHaveCSS("outline-style", "solid");
+    const pressedMark = (el) => getComputedStyle(el, "::before").borderBottomWidth;
+    expect(await toggle("Underline").evaluate(pressedMark)).toBe("2px");
+    expect(await toggle("Bold").evaluate(pressedMark)).toBe("0px");
+    await page.emulateMedia({ forcedColors: null });
     await page.keyboard.press("ArrowLeft");
     await expect(toggle("Underline")).toBeFocused();
     await page.keyboard.press("ArrowLeft");
@@ -1453,10 +1548,16 @@ async function runBrowserAssertions() {
     await bold.click();
     await expect(formControls).toHaveAttribute("data-bold", "true");
     await expect(bold).toHaveAttribute("aria-pressed", "true");
+    expect(await bold.evaluate(pressedMark)).toBe("0px");
+    await page.emulateMedia({ forcedColors: "active" });
+    expect(await bold.evaluate(pressedMark)).toBe("2px");
     await bold.focus();
     await page.keyboard.press("Space");
     await expect(formControls).toHaveAttribute("data-bold", "false");
     await expect(bold).toHaveAttribute("aria-pressed", "false");
+    await expect(bold).toHaveCSS("outline-style", "solid");
+    expect(await bold.evaluate(pressedMark)).toBe("0px");
+    await page.emulateMedia({ forcedColors: null });
     await expect(email).toHaveAttribute("type", "email");
     await expect(email).toHaveAttribute("name", "email");
     await email.pressSequentially("ada@example.com");
@@ -1485,11 +1586,17 @@ async function runBrowserAssertions() {
     await expect(diffRange).toHaveValue("53");
     const diffAfter = diffFixture.getByText("After", { exact: true });
     await expect(diffAfter).toHaveCSS("clip-path", "inset(0px 0px 0px 53%)");
-    await diffRange.press("Home");
-    await expect(diffFixture).toHaveAttribute("data-position", "0");
+    await checkDiffLimits(diffRange);
+    await expect(diffFixture).toHaveAttribute("data-position", "100");
+    await diffRange.scrollIntoViewIfNeeded();
     const diffBox = await diffRange.boundingBox();
-    await page.mouse.click(diffBox.x + diffBox.width * 0.75, diffBox.y + diffBox.height / 2);
-    await expect.poll(async () => Number(await diffFixture.getAttribute("data-position"))).toBeGreaterThan(70);
+    const diffY = diffBox.y + diffBox.height / 2;
+    await page.mouse.click(diffBox.x + diffBox.width * 0.75, diffY);
+    await expect.poll(async () => Math.abs(Number(await diffFixture.getAttribute("data-position")) - 75)).toBeLessThan(5);
+    await page.mouse.down();
+    await page.mouse.move(diffBox.x - 1, diffY, { steps: 4 });
+    await page.mouse.up();
+    await expect(diffFixture).toHaveAttribute("data-position", "0");
     // Rating is a native radio group: the arrow keys move the value, a click
     // sets it, and the stars up to the value are filled (RFC 0060).
     const ratingFixture = page.locator('[data-interaction-target="rating"]');
@@ -1538,6 +1645,7 @@ async function runBrowserAssertions() {
     // Tags Input adds on Enter and commas, removes the last tag with
     // Backspace in an empty input, and removes a tag by its button (RFC 0060).
     const tagsFixture = page.locator('[data-interaction-target="tags-input"]');
+    await expect(tagsFixture).toHaveAttribute("data-editor-mounts", "1");
     const topicsInput = tagsFixture.getByRole("textbox", { name: "Topics", exact: true });
     await topicsInput.fill("rust");
     await topicsInput.press("Enter");
@@ -1551,7 +1659,57 @@ async function runBrowserAssertions() {
     await expect(tagsFixture).toHaveAttribute("data-tags", "rust|ui");
     await tagsFixture.getByRole("button", { name: "Remove rust", exact: true }).click();
     await expect(tagsFixture).toHaveAttribute("data-tags", "ui");
-    await expect(tagsFixture.getByRole("listitem")).toHaveCount(1);
+    await expect(topicsInput.locator("..").getByRole("listitem")).toHaveCount(1);
+    const composingKey = (key, isComposing = true) => topicsInput.evaluate((input, { key, isComposing }) =>
+      input.dispatchEvent(new KeyboardEvent("keydown", {
+        key, isComposing, bubbles: true, cancelable: true,
+      })), { key, isComposing });
+    const compose = (type, data = "") => topicsInput.evaluate((el, { type, data }) =>
+      el.dispatchEvent(new CompositionEvent(type, { bubbles: true, data })), { type, data });
+    expect(await composingKey("Backspace")).toBe(true);
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui");
+    await compose("compositionstart");
+    await topicsInput.fill("pin,yin");
+    expect(await composingKey("Enter", false)).toBe(true);
+    await expect(topicsInput).toHaveValue("pin,yin");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui");
+    await topicsInput.fill("拼音");
+    await compose("compositionend", "拼音");
+    expect(await composingKey("Enter")).toBe(true);
+    await expect(topicsInput).toHaveValue("拼音");
+    await topicsInput.press("Enter");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音");
+    await compose("compositionstart");
+    await topicsInput.fill("草,稿");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音");
+    await compose("compositionend", "草,稿");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音|草");
+    await expect(topicsInput).toHaveValue("稿");
+    await topicsInput.fill("  ui  ");
+    expect(await composingKey("Enter", false)).toBe(false);
+    await expect(topicsInput).toHaveValue("");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音|草");
+    await compose("compositionstart");
+    await topicsInput.fill("an,li");
+    await compose("compositionend", "案例,文档");
+    await topicsInput.fill("案例,文档");
+    await expect(tagsFixture).toHaveAttribute("data-tags", "ui|拼音|草|案例");
+    await expect(topicsInput).toHaveValue("文档");
+    const pinnedTag = tagsFixture.getByRole("button", { name: "Remove Pinned" });
+    await pinnedTag.press("Space");
+    await expect(pinnedTag).toBeFocused();
+    const editTag = tagsFixture.getByRole("button", { name: "Remove Edit" });
+    await editTag.press("Enter");
+    await expect(editTag).toHaveCount(0);
+    await expect(topicsInput).toBeFocused();
+    for (const [tag, key] of [["ui", "Space"], ["草", "Enter"], ["案例", "Enter"], ["拼音", "Space"]]) {
+      const remove = tagsFixture.getByRole("button", { name: `Remove ${tag}`, exact: true });
+      await remove.press(key);
+      await expect(remove).toHaveCount(0);
+      await expect(topicsInput).toBeFocused();
+      await expect(topicsInput).toHaveValue("文档");
+    }
+    await topicsInput.fill("");
     // File Input passes the change event, whose files the app reads
     // (RFC 0060).
     const fileFixture = page.locator('[data-interaction-target="file-input"]');
@@ -1588,23 +1746,105 @@ async function runBrowserAssertions() {
     await expect(photo).toBeVisible();
     await expectAccessibleOpen(page, "open fab");
     await photo.focus();
+    await photo.dispatchEvent("keydown", { key: "Escape", isComposing: true });
+    await expect(photo).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(fabFixture).toHaveAttribute("data-open", "false");
     await expect(fabTrigger).toBeFocused();
+    await page.emulateMedia({ forcedColors: "active" });
+    await fabTrigger.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(photo).toBeFocused();
+    await photo.press("Space");
+    await expect(fabFixture).toHaveAttribute("data-action", "photo");
+    await expect(photo).toHaveCount(0);
+    await expect(fabTrigger).toBeFocused();
+    await expect(fabTrigger).toHaveCSS("outline-style", "solid");
+    await fabTrigger.press("Enter");
+    await photo.focus();
+    await expect(photo).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: null });
+    await fabFixture.getByRole("button", { name: "Note", exact: true }).press("Enter");
+    await expect(fabFixture).toHaveAttribute("data-open", "false");
+    // Check after the dial's close effect has had a chance to run.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(fabFixture.getByRole("textbox")).toBeFocused();
+    const pinned = fabFixture.getByRole("button", { name: "Keep open" });
+    await pinned.press("Enter");
+    await expect(fabFixture).toHaveAttribute("data-action", "pin");
+    await expect(pinned).toBeFocused();
+    await pinned.press("Escape");
+    await expect(pinned).toBeFocused();
     await fabTrigger.press("Enter");
     await fabFixture.getByRole("button", { name: "Note", exact: true }).click();
     await expect(fabFixture).toHaveAttribute("data-action", "note");
     await expect(fabFixture).toHaveAttribute("data-open", "false");
+
+    const filterFixture = page.locator('[data-interaction-target="filter"]');
+    const topicGroup = (name) => filterFixture.getByRole("radiogroup", { name, exact: true });
+    const topicRadio = (name) => topicGroup("Topic").getByRole("radio", { name });
+    const clearTopic = topicGroup("Topic").getByRole("button");
+    await clearTopic.press("Tab");
+    await expect(topicRadio("WASM")).toBeFocused();
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(topicRadio("WASM")).toHaveCSS("text-decoration-line", "underline");
+    await expect(topicRadio("Rust")).toHaveCSS("text-decoration-line", "none");
+    await expect(topicRadio("WASM")).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: null });
+    await page.keyboard.press("Tab");
+    await expect(topicGroup("Pinned").getByRole("button")).toBeFocused();
+    await topicRadio("WASM").press("ArrowRight");
+    await expect(topicRadio("SSR")).toBeFocused();
+    await expect(topicRadio("SSR")).toBeChecked();
+    await topicRadio("SSR").dispatchEvent("keydown", { key: "Home", isComposing: true });
+    await topicRadio("SSR").dispatchEvent("keydown", { key: "ArrowLeft", ctrlKey: true });
+    await expect(topicRadio("SSR")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(topicRadio("Rust")).toBeChecked();
+    await expect(filterFixture).toHaveAttribute("data-events", "2");
+    // Clearing replaces and reorders options. Focus the new first radio without selecting it.
+    await clearTopic.press("Enter");
+    await expect(clearTopic).toHaveCount(0);
+    await expect(topicRadio("SSR")).toBeFocused();
+    await expect(topicGroup("Topic").getByRole("radio", { checked: true })).toHaveCount(0);
+    await page.keyboard.press("Space");
+    await expect(topicRadio("SSR")).toBeChecked();
+    await expect(filterFixture).toHaveAttribute("data-events", "4");
+    const pinnedTopic = topicGroup("Pinned");
+    await pinnedTopic.getByRole("radio", { name: "Rust" }).press("ArrowRight");
+    await expect(filterFixture).toHaveAttribute("data-events", "5");
+    await expect(pinnedTopic.getByRole("radio", { name: "Rust" })).toBeChecked();
+    await pinnedTopic.getByRole("button").press("Space");
+    await expect(filterFixture).toHaveAttribute("data-events", "6");
+    await expect(pinnedTopic.getByRole("button")).toBeFocused();
+    await expect(pinnedTopic.getByRole("radio", { name: "Rust" })).toHaveAttribute("tabindex", "0");
+    const clearSearch = topicGroup("Search topic").getByRole("button");
+    await clearSearch.press("Enter");
+    await expect(clearSearch).toHaveCount(0);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(filterFixture.getByRole("textbox")).toBeFocused();
+    await topicRadio("Rust").press("Space");
+    await expect(topicRadio("Rust")).toBeChecked();
+    await clearTopic.evaluate((button) => {
+      button.focus();
+      button.blur();
+      button.click();
+    });
+    await expect(clearTopic).toHaveCount(0);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    await expect(topicRadio("SSR")).toHaveAttribute("tabindex", "0");
+    await expect(topicRadio("Rust")).toHaveAttribute("tabindex", "-1");
+
     // A multiple Select stays open across choices, reports each value, checks
     // each chosen option, and still closes on Escape (RFC 0062).
     const multiFixture = page.locator('[data-interaction-target="multi-select"]');
     const multiTrigger = multiFixture.getByRole("combobox", { name: "Fruits", exact: true });
     const multiList = page.locator("#interaction-multi-select-trigger-content");
+    await checkEarlyListboxClose(multiTrigger, "banana");
     await multiTrigger.click();
     await expect(multiList).toBeVisible();
     await expect(multiList).toHaveAttribute("aria-multiselectable", "true");
-    // As with the single Select, keys go to the list once its scripts run,
-    // which placement shows; a key pressed in the frame before that is lost.
     await expectAnchoredReady(multiFixture);
     await multiTrigger.press("Enter");
     await expect(multiFixture).toHaveAttribute("data-values", "apple");
@@ -1645,9 +1885,28 @@ async function runBrowserAssertions() {
     const solutions = megaFixture.getByRole("button", { name: "Solutions", exact: true });
     const web = megaFixture.getByRole("button", { name: "Web", exact: true });
     const mobile = megaFixture.getByRole("button", { name: "Mobile", exact: true });
+    // Inline flex parents must still get a usable intrinsic width from the menu.
+    const intrinsicWidth = await solutions.evaluate((button) => {
+      const menu = button.closest("nav");
+      const row = document.createElement("div");
+      row.style.display = "inline-flex";
+      row.append(menu.cloneNode(true));
+      menu.after(row);
+      const width = row.offsetWidth;
+      row.remove();
+      return width;
+    });
+    expect(intrinsicWidth).toBeGreaterThan(0);
     await solutions.click();
     await expect(megaFixture).toHaveAttribute("data-value", "solutions");
     await expect(megaFixture.getByRole("link", { name: "Dashboards", exact: true })).toBeVisible();
+    await megaFixture.getByRole("link", { name: "Dashboards", exact: true }).hover();
+    await page.waitForTimeout(400);
+    await expect(solutions).toHaveAttribute("aria-expanded", "true");
+    await solutions.press("Escape");
+    await expect(solutions).toHaveAttribute("aria-expanded", "false");
+    await solutions.press("ArrowDown");
+    await expect(web).toBeFocused();
     await mobile.click();
     await expect(megaFixture).toHaveAttribute("data-sub", "mobile");
     await expect(megaFixture).toHaveAttribute("data-value", "solutions");
@@ -1696,6 +1955,8 @@ async function runBrowserAssertions() {
       await expect(volume).toHaveAttribute("aria-valuenow", value);
     };
     await volume.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await expect(volume).toHaveCSS("opacity", "1");
+    await expect(locked).toHaveCSS("opacity", "0.5");
     await expect(volume).toHaveAttribute("data-step", "5");
     await expectVolume("40");
     await volume.focus();
@@ -1788,6 +2049,13 @@ async function runBrowserAssertions() {
     const size = collapsibleSelect.getByLabel("Size", { exact: true });
     await details.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(details).toHaveAttribute("title", "Show details");
+    await expect(details).not.toHaveCSS("transition-property", "none");
+    await collapsibleSelect.evaluate((node) => node.dataset.dxuiMotion = "off");
+    await expect(details).toHaveCSS("transition-property", "none");
+    await collapsibleSelect.evaluate((node) => delete node.dataset.dxuiMotion);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(details).toHaveCSS("transition-property", "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     // The trigger points at the content only while the content is rendered.
     await expect(details).not.toHaveAttribute("aria-controls");
     await expect(details).toHaveAttribute("aria-expanded", "false");
@@ -1824,12 +2092,12 @@ async function runBrowserAssertions() {
 
     const inputOtp = page.locator('[data-interaction-target="input-otp"]');
     const otpInput = inputOtp.getByRole("textbox", { name: "Verification code", exact: true });
-    const otpSlot = (index) => inputOtp.locator(`[data-index="${index}"]`);
+    const otpRoot = inputOtp.locator('[title="Verification code slots"]');
+    const otpSlot = (index) => otpRoot.locator(`[data-index="${index}"]`);
     await otpInput.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(otpInput).toHaveAttribute("name", "code");
     await expect(otpInput).toHaveAttribute("inputmode", "numeric");
     await expect(otpInput).toHaveAttribute("autocomplete", "one-time-code");
-    const otpRoot = inputOtp.locator('[title="Verification code slots"]');
     await expect(otpRoot).toHaveAttribute("role", "group");
     // A press over the slots lands on the overlay input.
     await otpRoot.click();
@@ -1860,6 +2128,55 @@ async function runBrowserAssertions() {
     await page.keyboard.press("Backspace");
     await expect(inputOtp).toHaveAttribute("data-code", "12345");
 
+    // The middle letter occupies two UTF-16 code units and a single slot.
+    const letters = inputOtp.getByRole("textbox", { name: "Letter code" });
+    const selected = inputOtp.locator("[data-otp-selected]");
+    const caret = inputOtp.locator("[data-otp-caret]");
+    await otpInput.selectText();
+    await expect(selected).toHaveCount(5);
+    await otpInput.press("Tab");
+    await expect(letters).toBeFocused();
+    // Model an input event with a live range spanning a non-BMP letter.
+    await letters.evaluate((el) => {
+      el.value = "A-𐐀-2Z";
+      el.setSelectionRange(2, 5, "backward");
+      el.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    });
+    await expect(letters).toHaveValue("A𐐀2");
+    expect(await letters.evaluate((el) => [el.selectionStart, el.selectionEnd, el.selectionDirection]))
+      .toEqual([1, 3, "backward"]);
+    await expect(selected).toHaveText(["𐐀"]);
+    await expect(caret).toHaveCount(0);
+    await letters.evaluate((el) => el.setSelectionRange(3, 3));
+    await expect(caret).toHaveText("2");
+    await expect(caret).toHaveAttribute("data-otp-caret", "start");
+    await page.keyboard.insertText("-");
+    expect(await letters.evaluate((el) => el.selectionStart)).toBe(3);
+    await letters.evaluate((el) => el.setSelectionRange(3, 4));
+    await expect(selected).toHaveText(["2"]);
+    await page.keyboard.insertText("-9");
+    await expect(letters).toHaveValue("A𐐀9");
+    await expect(caret).toHaveText("9");
+    await expect(caret).toHaveAttribute("data-otp-caret", "end");
+    await expect(selected).toHaveCount(0);
+    const letter = letters.locator("..").locator('[data-index="1"]');
+    await letter.scrollIntoViewIfNeeded();
+    const letterBox = await letter.boundingBox();
+    for (const [fraction, offset] of [[0.25, 1], [0.75, 3]]) {
+      await page.mouse.click(letterBox.x + letterBox.width * fraction, letterBox.y + letterBox.height / 2);
+      expect(await letters.evaluate((el) => [el.selectionStart, el.selectionEnd])).toEqual([offset, offset]);
+    }
+    await page.keyboard.type("7");
+    await expect(letters).toHaveValue("A𐐀7");
+    await letters.selectText();
+    await expect(selected).toHaveCount(3);
+    await letters.press("Backspace");
+    await expect(letters).toHaveValue("");
+    await expect(caret).toHaveAttribute("data-index", "0");
+    await expect(caret).toHaveAttribute("data-otp-caret", "empty");
+    await expect(selected).toHaveCount(0);
+    await expect(otpInput).toHaveValue("12345");
+
     const pagination = page.locator('[data-interaction-target="pagination"]');
     const [pageButtons, pageAnchors] = [pagination.getByRole("navigation").nth(0), pagination.getByRole("navigation").nth(1)];
     const pageButton = (name) => pageButtons.getByRole("button", { name, exact: true });
@@ -1867,7 +2184,13 @@ async function runBrowserAssertions() {
     await expect(pageButton("1")).toHaveAttribute("aria-current", "page");
     await expect(pageButton("1")).toHaveAttribute("title", "Results page 1");
     await expect(pageButton("Go to previous page")).toBeDisabled();
-    await pageButton("2").click();
+    await pageButton("1").press("Tab");
+    await expect(pageButton("2")).toBeFocused();
+    await expect(pageButton("2")).not.toHaveCSS("box-shadow", "none");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(pageButton("2")).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: "none" });
+    await page.keyboard.press("Enter");
     await expect(pagination).toHaveAttribute("data-page", "2");
     await expect(pageButton("2")).toHaveAttribute("aria-current", "page");
     await expect(pageButton("1")).toHaveAttribute("aria-current", "false");
@@ -1963,6 +2286,24 @@ async function runBrowserAssertions() {
     await page.mouse.up();
     await expect(resizeHandle).toBeFocused();
 
+    const previewHandle = resizable.getByRole("separator", { name: "Resize preview" });
+    await expect(previewHandle).toHaveAttribute("aria-orientation", "horizontal");
+    await previewHandle.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    // Start off the line near the far end to catch a shifted Touch strip.
+    const line = await previewHandle.boundingBox();
+    const x = line.x + line.width * 0.9;
+    await page.mouse.move(x, line.y - 20);
+    await page.mouse.down();
+    await page.mouse.move(x, line.y - 4);
+    await page.mouse.up();
+    await expect(previewHandle).toHaveAttribute("aria-valuenow", "60");
+    await page.keyboard.press("ArrowUp");
+    await expect(previewHandle).toHaveAttribute("aria-valuenow", "50");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(previewHandle).toHaveCSS("outline-style", "solid");
+    await expect(previewHandle).toHaveCSS("background-color", await previewHandle.evaluate((el) => getComputedStyle(el).color));
+    await page.emulateMedia({ forcedColors: null });
+
     const menuFixture = page.locator('[data-interaction-target="menu"]');
     const menuNav = menuFixture.getByRole("navigation", { name: "Workspace pages", exact: true });
     const menuButton = (name) => menuNav.getByRole("button", { name, exact: true });
@@ -2049,6 +2390,11 @@ async function runBrowserAssertions() {
     await expectRange(25, 80);
     await page.keyboard.press("End");
     await expectRange(70, 80);
+    await expect(lowThumb).toHaveCSS("z-index", "10");
+    await expect(highThumb).toHaveCSS("z-index", "auto");
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(lowThumb).toHaveCSS("outline-style", "solid");
+    await page.emulateMedia({ forcedColors: "none" });
     await page.keyboard.press("Home");
     await expectRange(0, 80);
     await highThumb.focus();
@@ -2095,6 +2441,7 @@ async function runBrowserAssertions() {
     await expect(shell).toHaveAttribute("data-collapsed", "false");
     await expect(shell).toHaveAttribute("data-mobile-open", "false");
     // Ctrl+B in a text field stays with the field, as bold in an editor.
+    await shellTrigger.dispatchEvent("keydown", { key: "b", ctrlKey: true, isComposing: true });
     await page.getByRole("textbox", { name: "Contact email", exact: true }).focus();
     await page.keyboard.press("Control+b");
     await page.waitForTimeout(300);
@@ -2114,15 +2461,42 @@ async function runBrowserAssertions() {
     const panelBox = await shellDialog.boundingBox();
     expect(panelBox.x).toBe(0);
     await expectAccessibleOpen(page, "open off-canvas sidebar");
+    const filter = shellPanel.getByRole("button", { name: "Filter projects" });
+    await filter.press("Enter");
+    await expectAnchoredReady(shellPanel);
+    const favorites = shellPanel.getByRole("button", { name: "Only favorites" });
+    await favorites.press("Escape");
+    await expect(filter).toBeFocused();
+    await expect(favorites).toBeHidden();
+    await filter.dispatchEvent("keydown", { key: "Escape", isComposing: true });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await expect(filter).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(shellPanel).toBeHidden();
     await expect(shell).toHaveAttribute("data-mobile-open", "false");
     await expect(shellTrigger).toBeFocused();
     await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
-    await shellTrigger.click();
+    // Escape can arrive before the panel takes focus on the next frame.
+    await shellTrigger.evaluate(async (trigger) => {
+      trigger.click();
+      await new Promise(requestAnimationFrame);
+      if (trigger.getAttribute("aria-expanded") !== "true" || !trigger.matches(":focus")) {
+        throw new Error("Missed the Sidebar opening frame");
+      }
+      trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    await expect(shellPanel).toBeHidden();
+    await expect(shellTrigger).toBeFocused();
+    // Like a pointer click in WebKit, click() in the DOM need not take focus.
+    await shellTrigger.evaluate((trigger) => {
+      trigger.blur();
+      trigger.click();
+    });
     await expect(shellPanel).toBeVisible();
+    await expect(shellPanel.getByRole("button", { name: "Projects", exact: true })).toBeFocused();
     await shellOverlay.click({ position: { x: 360, y: 400 } });
     await expect(shellPanel).toBeHidden();
+    await expect(shellTrigger).toBeFocused();
     // Ctrl+B opens and closes the off-canvas panel, not the collapse.
     await page.keyboard.press("Control+b");
     await expect(shellPanel).toBeVisible();
@@ -2203,6 +2577,26 @@ async function runBrowserAssertions() {
     await expect(carousel).toHaveAttribute("data-index", "0");
     await expect.poll(() => slideOffset(1)).toBe(0);
 
+    const indicator = carouselButton("Show product 1");
+    await indicator.dispatchEvent("keydown", { key: "ArrowRight", isComposing: true });
+    await expect(carousel).toHaveAttribute("data-index", "0");
+    await carousel.evaluate((el) => el.dir = "rtl");
+    await indicator.press("ArrowLeft");
+    await expect(carousel).toHaveAttribute("data-index", "1");
+    await expect.poll(() => slideOffset(2)).toBe(0);
+    await expect.poll(() => slideOffset(1)).toBe(256);
+    await indicator.press("ArrowRight");
+    await expect(carousel).toHaveAttribute("data-index", "0");
+    await carousel.evaluate((el) => el.removeAttribute("dir"));
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(indicator).toHaveCSS("outline-style", "solid");
+    await expect(carouselButton("Show product 2")).toHaveCSS("border-top-width", "1px");
+    await expect.poll(() => indicator.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return style.backgroundColor === style.color;
+    })).toBe(true);
+    await page.emulateMedia({ forcedColors: "none" });
+
     const accordion = page.locator('[data-interaction-target="accordion"]');
     const accordionTrigger = (name) => accordion.getByRole("button", { name, exact: true });
     const accordionRegion = (name) => accordion.getByRole("region", { name, exact: true, includeHidden: true });
@@ -2224,6 +2618,14 @@ async function runBrowserAssertions() {
     await expect(accordion).toHaveAttribute("data-value", "none");
     await expect(accordionRegion("Shipping")).toBeHidden();
     await accordionTrigger("Shipping").focus();
+    for (const composing of [{ isComposing: true }, { keyCode: 229 }]) {
+      const unhandled = await accordionTrigger("Shipping").evaluate((button, init) =>
+        button.dispatchEvent(new KeyboardEvent("keydown", {
+          key: "ArrowDown", bubbles: true, cancelable: true, ...init,
+        })), composing);
+      expect(unhandled).toBe(true);
+      await expect(accordionTrigger("Shipping")).toBeFocused();
+    }
     await page.keyboard.press("ArrowDown");
     await expect(accordionTrigger("Warranty")).toBeFocused();
     // Focus moves without toggling.
@@ -2376,7 +2778,8 @@ async function runBrowserAssertions() {
     const tooltipContent = tooltip.locator('[role="tooltip"]');
     await tooltipTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(tooltipContent).toBeHidden();
-    await expect(tooltipTrigger).not.toHaveAttribute("aria-describedby", /./);
+    await expect(tooltipTrigger).toHaveId("tooltip-action");
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
     // Hover opens after the 700 ms delay.
     await tooltipTrigger.hover();
     await page.waitForTimeout(300);
@@ -2385,7 +2788,7 @@ async function runBrowserAssertions() {
     await expect(tooltipContent).toHaveAttribute("data-side", "top");
     await expectAccessibleOpen(page, "open tooltip");
     const tooltipContentId = await tooltipContent.getAttribute("id");
-    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", tooltipContentId);
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", `tooltip-heading ${tooltipContentId}`);
     const tooltipTriggerBox = await tooltipTrigger.boundingBox();
     const tooltipBox = await tooltipContent.boundingBox();
     if (tooltipBox.y + tooltipBox.height > tooltipTriggerBox.y) {
@@ -2398,7 +2801,7 @@ async function runBrowserAssertions() {
     await expect(tooltipContent).toBeVisible();
     await page.mouse.move(5, 5);
     await expect(tooltipContent).toBeHidden();
-    await expect(tooltipTrigger).not.toHaveAttribute("aria-describedby", /./);
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
     // A press closes it, and hover does not reopen it while the pointer rests.
     await tooltipTrigger.hover();
     await expect(tooltipContent).toBeVisible();
@@ -2411,6 +2814,13 @@ async function runBrowserAssertions() {
     // Keyboard focus opens it before the hover delay would.
     await page.keyboard.press("Tab");
     await expect(tooltipTrigger).toBeFocused();
+    await expect(tooltipContent).toBeVisible({ timeout: 400 });
+    await page.keyboard.press("Enter");
+    await expect(tooltipContent).toBeHidden();
+    await expect(tooltipTrigger).toBeFocused();
+    await expect(tooltipTrigger).toHaveAttribute("aria-describedby", "tooltip-heading");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
     await expect(tooltipContent).toBeVisible({ timeout: 400 });
     // Tooltips ignore outside presses; dispatch the press alone so focus stays.
     await page.evaluate(() => {
@@ -2443,6 +2853,8 @@ async function runBrowserAssertions() {
     await expect(hoverCardContent).toBeHidden();
     await expectAnchoredReady(hoverCard);
     await expect(hoverCardContent).toHaveAttribute("data-side", "bottom");
+    await expect(hoverCardTrigger).toHaveId("preview-profile");
+    await expect(hoverCardContent).toHaveCSS("top", /^[0-9]+px$/);
     await expectAccessibleOpen(page, "open hover card");
     // The card is not named in the trigger's description.
     await expect(hoverCardTrigger).not.toHaveAttribute("aria-describedby", /./);
@@ -2484,23 +2896,38 @@ async function runBrowserAssertions() {
     await expect(hoverCard.getByRole("link", { name: "View profile" })).toBeFocused();
     await page.waitForTimeout(300);
     await expect(hoverCardContent).toBeVisible();
+    const closes = Number(await hoverCard.getAttribute("data-close-requests"));
     await page.keyboard.press("Tab");
     await expect(hoverCardContent).toBeHidden();
+    await expect(hoverCard).toHaveAttribute("data-close-requests", String(closes + 1));
+    // Scripted focus moves deliver focusout and focusin before the close renders.
+    await hoverCardTrigger.focus();
+    await expectAnchoredReady(hoverCard);
+    await hoverCard.getByRole("link", { name: "View profile" }).focus();
+    const toastTrigger = page.locator('[data-interaction-control="toast-trigger"]');
+    await toastTrigger.focus();
+    await expect(hoverCardContent).toBeHidden();
+    await expect(toastTrigger).toBeFocused();
+    await expect(hoverCard).toHaveAttribute("data-close-requests", String(closes + 2));
     await hoverCardHeading.click();
     await page.keyboard.press("Tab");
     await expect(hoverCardContent).toBeVisible({ timeout: 400 });
-    // Escape is handled once the card is placed.
     await expectAnchoredReady(hoverCard);
+    await page.keyboard.press("Tab");
+    await expect(hoverCard.getByRole("link", { name: "View profile" })).toBeFocused();
     await page.keyboard.press("Escape");
+    await expect(hoverCardContent).toBeHidden();
+    await expect(hoverCardTrigger).toBeFocused();
+    await page.waitForTimeout(400);
     await expect(hoverCardContent).toBeHidden();
 
     const toast = page.locator('[data-interaction-target="toast"]');
-    const toastTrigger = page.locator('[data-interaction-control="toast-trigger"]');
     const toastRoot = toast.locator('[role="status"]');
     await toastTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     const toastViewport = toast.locator('[role="region"]');
     await expect(toastViewport).toHaveAttribute("aria-live", "polite");
     await expect(toastViewport).toHaveAttribute("aria-label", "Notifications");
+    await expect(toastViewport).toHaveCSS("pointer-events", "none");
     await expect(toastRoot).toBeHidden();
     await toastTrigger.click();
     await expect(toastRoot).toBeVisible();
@@ -2512,7 +2939,16 @@ async function runBrowserAssertions() {
     await page.waitForTimeout(2500);
     await expect(toastRoot).toBeVisible();
     await expectAccessibleOpen(page, "open toast");
+    await toastRoot.getByRole("button", { name: "Undo" }).focus();
     await toastTrigger.hover();
+    const closeToast = toastRoot.getByRole("button", { name: "Close notification" });
+    expect((await closeToast.evaluate(hitGrid, false)).misses).toEqual([]);
+    const titleBox = await toastRoot.getByText("Changes saved").boundingBox();
+    expect(titleBox.x + titleBox.width).toBeLessThan((await closeToast.boundingBox()).x);
+    await closeToast.focus();
+    await page.waitForTimeout(1800);
+    await expect(closeToast).toBeFocused();
+    await toastTrigger.focus();
     await expect(toastRoot).toBeHidden({ timeout: 5000 });
     await toastTrigger.click();
     await toastRoot.getByRole("button", { name: "Undo" }).click();
@@ -2530,15 +2966,45 @@ async function runBrowserAssertions() {
     await sonnerTrigger.evaluate((element) => element.scrollIntoView({ block: "center" }));
     await expect(sonnerViewport).toHaveAttribute("aria-live", "polite");
     await expect(sonnerToast).toHaveCount(0);
+    // Focus on insertion, before the countdown registers its focusin listener.
+    await sonnerViewport.evaluate((node) => {
+      const observer = new MutationObserver(() => {
+        const action = node.querySelector('[role="status"] button');
+        if (!action) return;
+        observer.disconnect();
+        action.focus();
+      });
+      observer.observe(node, { childList: true, subtree: true });
+    });
     await sonnerTrigger.click();
+    const closeNotification = sonnerToast.getByRole("button", { name: "Close notification" });
+    await expect(closeNotification).toBeFocused();
+    await expect(sonnerToast).toHaveAttribute("data-timer", "running");
     await expect(sonnerToast).toHaveAttribute("aria-live", "polite");
     await expectAccessibleOpen(page, "open sonner");
+    await page.waitForTimeout(1800);
+    await expect(closeNotification).toBeFocused();
+    await sonnerTrigger.focus();
     await expect(sonnerToast).toHaveCount(0, { timeout: 5000 });
     await expect(sonner).toHaveAttribute("data-reason", "timeout");
+    await sonnerViewport.evaluate((node) => {
+      node.style.width = "206px";
+      node.style.maxHeight = "120px";
+    });
     await sonnerTrigger.click();
-    await sonnerToast.getByRole("button", { name: "Close notification" }).click();
+    await closeNotification.focus();
+    await sonnerToast.getByText("Event created").evaluate((title) => {
+      title.firstChild.data = "a".repeat(160);
+    });
+    await expect(sonnerViewport).toHaveCSS("overflow-y", "auto");
+    expect(await sonnerViewport.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true);
+    expect(await sonnerToast.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await closeNotification.scrollIntoViewIfNeeded();
+    await expect(closeNotification).toBeInViewport({ ratio: 1 });
+    await closeNotification.press("Enter");
     await expect(sonnerToast).toHaveCount(0);
     await expect(sonner).toHaveAttribute("data-reason", "close");
+    await sonnerViewport.evaluate((node) => node.removeAttribute("style"));
 
     // Table rule lines are drawn in the border token, not the text color.
     const tableBorders = page.locator('[data-interaction-target="table-borders"]');
@@ -2687,6 +3153,7 @@ async function runBrowserAssertions() {
     await settings.getByRole("button", { name: "Sharing", exact: true }).click();
     await expect(sharing).toBeVisible();
     await expectAnchoredReady(layers);
+    await expect(sharing).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     await expect(sharing).toBeHidden();
     await page.waitForTimeout(300);
@@ -2821,6 +3288,15 @@ async function runBrowserAssertions() {
     // The jump button is a plain button, so its form was never submitted.
     await expect(actionPart("Jump to latest")).toHaveAttribute("type", "button");
     await expect(actionParts).toHaveAttribute("data-submits", "0");
+    const jump = actionPart("Jump to latest");
+    const jumpForm = jump.locator("..");
+    await jumpForm.evaluate((form) => { form.style.width = "92px"; });
+    await page.emulateMedia({ forcedColors: "active" });
+    await jump.press("Shift");
+    await expect(jump).toHaveCSS("outline-style", "solid");
+    expect(await jumpForm.evaluate(buttonLabelOverflow)).toEqual([]);
+    await page.emulateMedia({ forcedColors: null });
+    await jumpForm.evaluate((form) => { form.style.width = ""; });
     // A FieldLabel names its input and focuses it on a click.
     const contactEmail = actionParts.getByRole("textbox", { name: "Contact email", exact: true });
     await actionParts.getByText("Contact email", { exact: true }).click();
@@ -2837,6 +3313,7 @@ async function runBrowserAssertions() {
     if (refused.length > 0) {
       throw new Error(`strict CSP: the browser refused:\n${refused.join("\n")}`);
     }
+    return await root.locator("[data-interaction-target]").count();
   } catch (error) {
     // A refused script usually surfaces as a later interaction timing out;
     // name what the browser refused alongside it.
@@ -2852,8 +3329,8 @@ async function runBrowserAssertions() {
 
 try {
   await server.ready();
-  await runBrowserAssertions();
-  console.log(`runtime interaction verification passed (59 fixtures${strictCsp ? ", strict CSP" : ""})`);
+  const count = await runBrowserAssertions();
+  console.log(`runtime interaction verification passed (${count} fixtures${strictCsp ? ", strict CSP" : ""})`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;

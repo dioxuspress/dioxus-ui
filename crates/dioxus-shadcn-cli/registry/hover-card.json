@@ -9,6 +9,7 @@
   ],
   "dependencies": [
     "anchored-overlay",
+    "default-attribute",
     "hover-open",
     "overlay",
     "overlay-root",

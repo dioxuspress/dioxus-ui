@@ -1,9 +1,9 @@
 //! Sonner: toast notifications that dismiss themselves after a countdown, which
 //! pauses on hover and focus, plus pure helpers for the toast queue.
 use super::default_attribute::default_attribute;
-use super::density::{density_control_class, use_density, with_density};
+use super::density::{density_control_class, density_hit_area_class, use_density};
 use super::dismiss_timer::use_dismiss_timer;
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use dioxus::prelude::*;
 
 pub use self::{
@@ -222,22 +222,23 @@ pub fn toast_variant_attribute(variant: ToastVariant) -> &'static str {
 }
 
 const SONNER_VIEWPORT_BASE_CLASS: &str =
-  "fixed z-50 flex max-h-screen w-full flex-col gap-2 p-4 sm:max-w-sm";
-const SONNER_TOAST_BASE_CLASS: &str = "pointer-events-auto relative grid w-full grid-cols-[auto_1fr_auto] items-start gap-3 overflow-hidden rounded-md border p-4 shadow-lg transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
+  "pointer-events-none fixed z-50 flex max-h-dvh w-full flex-col gap-2 overflow-y-auto overscroll-contain p-[min(5%,1rem)] sm:max-w-sm";
+const SONNER_TOAST_BASE_CLASS: &str = "pointer-events-auto relative flex w-full shrink-0 flex-wrap items-start gap-3 rounded-md border p-[min(5%,1rem)] shadow-lg transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 const SONNER_ICON_BASE_CLASS: &str = "mt-0.5 h-2.5 w-2.5 rounded-full";
-const SONNER_CONTENT_BASE_CLASS: &str = "grid gap-1";
+const SONNER_CONTENT_BASE_CLASS: &str = "grid min-w-0 grow basis-[min(9rem,70%)] gap-1 wrap-anywhere";
 const SONNER_TITLE_BASE_CLASS: &str = "text-sm font-semibold leading-none tracking-normal";
 const SONNER_DESCRIPTION_BASE_CLASS: &str = "text-sm";
-const SONNER_ACTION_BASE_CLASS: &str = "inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-transparent px-3 text-sm font-medium transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const SONNER_CLOSE_BASE_CLASS: &str = "inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const SONNER_BUTTON_BASE_CLASS: &str = "inline-flex items-center justify-center rounded-md transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--popover-foreground))] disabled:pointer-events-none disabled:opacity-50";
+const SONNER_ACTION_CLASS: &str = "max-w-full border border-border bg-transparent px-3 py-[calc(0.375rem-1px)] text-sm wrap-anywhere font-medium";
+const SONNER_CLOSE_CLASS: &str = "h-7 w-7 text-muted-foreground hover:text-accent-foreground";
 
 fn sonner_viewport_class(placement: SonnerPlacement, class: &str) -> String {
   let placement_class = match placement {
     SonnerPlacement::TopLeft => "left-0 top-0 sm:left-0",
-    SonnerPlacement::TopCenter => "top-0 sm:left-1/2 sm:-translate-x-1/2",
+    SonnerPlacement::TopCenter => "left-0 top-0 sm:left-1/2 sm:-translate-x-1/2",
     SonnerPlacement::TopRight => "right-0 top-0 sm:right-0",
     SonnerPlacement::BottomLeft => "bottom-0 left-0 sm:left-0",
-    SonnerPlacement::BottomCenter => "bottom-0 sm:left-1/2 sm:-translate-x-1/2",
+    SonnerPlacement::BottomCenter => "bottom-0 left-0 sm:left-1/2 sm:-translate-x-1/2",
     SonnerPlacement::BottomRight => "bottom-0 right-0 sm:right-0",
   };
 
@@ -292,16 +293,16 @@ fn sonner_description_class(variant: SonnerVariant, class: &str) -> String {
   merge_classes(classes([Some(SONNER_DESCRIPTION_BASE_CLASS), Some(variant_class)]), class)
 }
 
-fn sonner_action_class(disabled: bool, class: &str) -> String {
+fn sonner_button_class(part: &str, density: UiDensity, disabled: bool, class: &str) -> String {
   merge_classes(
-    classes([Some(SONNER_ACTION_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]),
-    class,
-  )
-}
-
-fn sonner_close_class(disabled: bool, class: &str) -> String {
-  merge_classes(
-    classes([Some(SONNER_CLOSE_BASE_CLASS), disabled.then_some("pointer-events-none opacity-50")]),
+    classes([
+      Some(SONNER_BUTTON_BASE_CLASS),
+      Some(part),
+      Some(density_control_class(density)),
+      // Center the square so a border cannot reduce it to the padding box.
+      Some(density_hit_area_class(density)),
+      disabled.then_some("pointer-events-none opacity-50"),
+    ]),
     class,
   )
 }
@@ -433,8 +434,7 @@ pub fn SonnerAction(
   #[props(default)] on_dismiss: Option<EventHandler<SonnerDismissReason>>,
   children: Element,
 ) -> Element {
-  let class =
-    sonner_action_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let class = sonner_button_class(SONNER_ACTION_CLASS, use_density(), disabled, &class);
 
   rsx! {
     button {
@@ -461,8 +461,7 @@ pub fn SonnerClose(
   #[props(default)] on_dismiss: Option<EventHandler<SonnerDismissReason>>,
   children: Element,
 ) -> Element {
-  let class =
-    sonner_close_class(disabled, &with_density(density_control_class(use_density()), &class));
+  let class = sonner_button_class(SONNER_CLOSE_CLASS, use_density(), disabled, &class);
 
   rsx! {
     button {

@@ -302,7 +302,7 @@ fn zh_component_meta(slug: &str) -> Option<(&'static str, &'static str)> {
     "radio-group" => ("Radio Group 单选框组", "由根节点受控管理当前选中项的单选按钮组组件。"),
     "rating" => ("Rating 星级评分", "基于原生单选组语义构建的可无障碍操作星级评分组件。"),
     "select" => ("Select 选择器", "基于无障碍选择原语构建的可定制下拉选择器组件。"),
-    "slider" => ("Slider 滑动条", "支持受控数值调节与键盘步进的水平滑动条组件。"),
+    "slider" => ("Slider 滑动条", "用水平或垂直滑动条调节单个数值或选择区间。"),
     "switch" => ("Switch 开关", "支持开启、关闭与禁用状态的拨动开关组件。"),
     "tags-input" => ("Tags Input 标签输入", "支持回车添加与逐项移除胶囊标签的多标签输入框组件。"),
     "textarea" => ("Textarea 文本域", "支持禁用态与校验错误态的多行文本域组件。"),
@@ -349,7 +349,9 @@ fn zh_component_meta(slug: &str) -> Option<(&'static str, &'static str)> {
       ("Mask 几何遮罩", "使用 CSS clip-path 将图片或容器裁剪为心形、星形、六边形等几何形状。")
     }
     "stack" => ("Stack 卡片堆叠", "将多个子卡片按层级深度、缩放与偏移叠放展示的布局容器。"),
-    "aura" => ("Aura 光晕背景", "使用主题语义化令牌渲染柔和渐变光晕的背景容器组件。"),
+    "aura" => {
+      ("Aura 光晕背景", "在卡片或面板后加一层柔和的光晕。切换主题，比较四种配色和三种扩散范围。")
+    }
     "item" => ("Item 列表项", "用于构建列表行、设置项与联系人条目的通用列表项组合部件。"),
     "mockup" => ("Mockup 样机外框", "提供浏览器、窗口、代码终端与手机外框的内容展示样机容器。"),
     "resizable" => ("Resizable 可调分栏", "支持鼠标与键盘拖拽调整分栏比例的可调尺寸面板组部件。"),
@@ -361,7 +363,7 @@ fn zh_component_meta(slug: &str) -> Option<(&'static str, &'static str)> {
     "avatar" => ("Avatar 头像", "支持头像图片加载与首字母回退占位的用户头像组件。"),
     "badge" => ("Badge 徽标", "提供多种静态语义状态变体的轻量徽标与标签胶囊组件。"),
     "chart" => ("Chart 图表", "对源码拷贝友好、零重型运行时依赖的 SVG 图表组合部件。"),
-    "countdown" => ("Countdown 倒计时", "展示应用层剩余秒数并支持无障碍播报的倒计时组件。"),
+    "countdown" => ("Countdown 倒计时", "按天、时、分、秒显示剩余时间，由应用更新秒数。"),
     "data-table" => {
       ("Data Table 数据表格", "提供受控筛选、列排序与行多选状态辅助函数的数据表格部件。")
     }
@@ -519,7 +521,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Bottom drawer" => "底部滑出抽屉",
     "Actions menu" => "操作菜单",
     "View options" => "视图选项",
-    "Profile card" => "个人资料悬浮卡",
+    "Profile card" => "项目资料卡",
     "Editor menus" => "编辑器菜单栏",
     "Form in a popover" => "弹出气泡表单",
     "Sides" => "四侧滑出方向",
@@ -529,17 +531,17 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Mega menu" => "多栏大菜单",
     "Pages" => "分页器",
     "Collapsible" => "可折叠侧边栏",
-    "Three-way syntax comparison" => "三语言语法对比",
+    "Three-way syntax comparison" => "三种标记语言的语法对比",
     "Account settings" => "账户设置选项卡",
     "Project files" => "项目文件树",
     "FAQ" => "常见问题手风琴",
-    "Ratios" => "固定宽高比",
+    "One image, two crops" => "同一张图的两种裁切",
     "Form card" => "表单卡片",
     "Border, dash, and sizes" => "边框、虚线与尺寸",
     "Media, side, and overlay" => "图文、侧栏与遮罩叠加",
     "Slides" => "轮播切换",
     "Show more" => "展开更多",
-    "Right to left" => "从右到左（RTL）",
+    "Arrow keys and reading direction" => "方向键与阅读方向",
     "People" => "成员列表项",
     "Two panels" => "双栏拖拽分屏",
     "Tags" => "滚动标签列表",
@@ -578,7 +580,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Product angles" => "商品多角度预览",
     "3D tilt card" => "3D 透视倾斜卡片",
     "Rotating headline" => "动态轮播标题",
-    "Ambient spotlight" => "氛围光晕聚焦",
+    "Sunrise and sunset" => "日出与日落",
     "Filter pills" => "筛选胶囊组",
     "Link variants" => "链接样式变体",
     "Loading variants" => "加载动画变体",
@@ -652,7 +654,7 @@ fn zh_example_title(english_title: &str) -> Option<&'static str> {
     "Vertical looping slides" => "纵向循环轮播",
     "Typed confirmation" => "输入校验确认弹窗",
     "Shape gallery and halves" => "完整几何遮罩与半遮罩",
-    "All semantic tones" => "全部语义色调与尺寸",
+    "Pier status" => "码头开放状态",
     "Sizes and accessible labels" => "尺寸阶梯与无障碍标签",
     "Tilt intensity comparison" => "3D 倾斜强度对比",
     "Swatches and hex input" => "预设色块与十六进制输入",

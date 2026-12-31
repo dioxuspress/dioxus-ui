@@ -17,14 +17,13 @@ impl FooterLayout {
   /// Tailwind layout classes for this `FooterLayout`.
   pub const fn class(self) -> &'static str {
     match self {
-      Self::Columns => "grid-flow-row place-items-start md:grid-flow-col",
+      Self::Columns => "grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] place-items-start",
       Self::Centered => "grid-flow-row place-items-center text-center",
     }
   }
 }
 
-const FOOTER_BASE_CLASS: &str =
-  "grid w-full gap-8 border-t border-border bg-muted/30 p-8 text-sm text-foreground";
+const FOOTER_BASE_CLASS: &str = "grid w-full gap-8 border-t border-border bg-muted/30 px-[min(6%,2rem)] py-8 text-sm wrap-anywhere text-foreground";
 const FOOTER_NAV_BASE_CLASS: &str = "flex flex-col gap-2";
 const FOOTER_TITLE_BASE_CLASS: &str =
   "mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground";
@@ -93,7 +92,9 @@ mod tests {
   fn footer_renders_columns_and_centered_layouts() {
     let cols = footer_class(FooterLayout::Columns, "");
     let centered = footer_class(FooterLayout::Centered, "py-6");
-    assert!(cols.contains("md:grid-flow-col"));
+    assert!(cols.contains("grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))]"), "{cols}");
+    assert!(!cols.contains("md:grid-flow-col"));
+    assert!(!centered.contains("grid-cols-"));
     assert!(centered.contains("place-items-center"));
     assert!(centered.ends_with("py-6"));
 
@@ -107,5 +108,14 @@ mod tests {
     });
     assert!(html.contains("<footer"));
     assert!(html.contains("Product"));
+  }
+
+  #[test]
+  fn footer_allows_explicit_columns_and_spacing() {
+    let base = footer_class(FooterLayout::Columns, "");
+    assert!(base.contains("px-[min(6%,2rem)]") && base.contains("wrap-anywhere"), "{base}");
+    let custom = footer_class(FooterLayout::Columns, "px-0 grid-cols-2 wrap-normal");
+    assert!(custom.contains("py-8") && !custom.contains("px-["));
+    assert!(!custom.contains("auto-fit") && !custom.contains("wrap-anywhere"));
   }
 }

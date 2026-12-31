@@ -40,6 +40,26 @@ pub enum MaskShape {
 }
 
 impl MaskShape {
+  const fn name(self) -> &'static str {
+    match self {
+      Self::Squircle => "squircle",
+      Self::Circle => "circle",
+      Self::Square => "square",
+      Self::Diamond => "diamond",
+      Self::Triangle => "triangle",
+      Self::Triangle2 => "triangle2",
+      Self::Triangle3 => "triangle3",
+      Self::Triangle4 => "triangle4",
+      Self::Pentagon => "pentagon",
+      Self::Hexagon => "hexagon",
+      Self::Hexagon2 => "hexagon2",
+      Self::Decagon => "decagon",
+      Self::Star => "star",
+      Self::Star2 => "star2",
+      Self::Heart => "heart",
+    }
+  }
+
   /// CSS `clip-path` value for this shape in percentage coordinates.
   pub const fn clip_path(self) -> &'static str {
     match self {
@@ -78,14 +98,14 @@ pub enum MaskHalf {
   /// Show the full shape.
   #[default]
   None,
-  /// Keep only the inline-start (left) half.
+  /// Keep only the inline-start half.
   First,
-  /// Keep only the inline-end (right) half.
+  /// Keep only the inline-end half.
   Second,
 }
 
 impl MaskHalf {
-  /// Optional CSS `clip-path` inset for half cropping.
+  /// CSS `clip-path` inset in LTR. `Mask` mirrors it in RTL.
   pub const fn clip_path(self) -> Option<&'static str> {
     match self {
       Self::None => None,
@@ -123,12 +143,21 @@ pub fn Mask(
     span {
       class,
       style: outer_style,
-      "data-mask-shape": format!("{shape:?}").to_lowercase(),
+      "data-mask-shape": shape.name(),
       ..attributes,
-      if let Some(half_clip) = half.clip_path() {
-        span { class: "block size-full", style: "clip-path: {half_clip};", {children} }
-      } else {
+      if half == MaskHalf::None {
         {children}
+      } else {
+        // Keep the artwork full size. Logical margins select a half even in nested RTL.
+        span {
+          class: if half == MaskHalf::First { "block h-full w-1/2 overflow-clip me-auto" }
+            else { "block h-full w-1/2 overflow-clip ms-auto" },
+          span {
+            class: if half == MaskHalf::First { "block h-full w-[200%]" }
+              else { "block h-full w-[200%] -ms-[100%]" },
+            {children}
+          }
+        }
       }
     }
   }

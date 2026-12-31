@@ -1,9 +1,9 @@
 //! Carousel: slides shown one at a time, with previous, next, and indicator
-//! controls. The app owns the selected index; the parts show it and report clicks
-//! and arrow keys.
+//! controls. The root owns the index or follows the app’s selection.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
+use std::rc::Rc;
 
 use crate::default_attribute::default_attribute;
 use crate::density::{density_control_class, density_hit_area_class, use_density, with_density};
@@ -16,10 +16,13 @@ pub use dioxus_shadcn_primitives::{
 
 const CAROUSEL_BASE_CLASS: &str = "relative";
 const CAROUSEL_VIEWPORT_BASE_CLASS: &str = "overflow-hidden";
-const CAROUSEL_CONTENT_BASE_CLASS: &str = "flex data-[orientation=horizontal]:-ml-4 data-[orientation=vertical]:-mt-4 data-[orientation=vertical]:flex-col";
+// Inherit from the nearest explicit direction. The Web bundler rewrites
+// CSS :dir() to language tests, which miss direction overrides.
+const CAROUSEL_CONTENT_BASE_CLASS: &str = "flex [[dir=ltr]:has(&)]:[--dxui-carousel-step:-100%] [[dir=rtl]:has(&)]:[--dxui-carousel-step:100%] data-[orientation=horizontal]:-ml-4 data-[orientation=vertical]:-mt-4 data-[orientation=vertical]:flex-col";
 const CAROUSEL_ITEM_BASE_CLASS: &str = "min-w-0 shrink-0 grow-0 basis-full transition-transform duration-300 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[orientation=horizontal]:pl-4 data-[orientation=vertical]:pt-4";
-const CAROUSEL_CONTROL_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-sm shadow-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const CAROUSEL_INDICATOR_BASE_CLASS: &str = "h-2 w-2 rounded-full transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
+const CAROUSEL_FOCUS_CLASS: &str = "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--foreground))]";
+const CAROUSEL_CONTROL_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-sm shadow-sm transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-accent disabled:pointer-events-none disabled:opacity-50";
+const CAROUSEL_INDICATOR_BASE_CLASS: &str = "h-2 w-2 rounded-full focus-visible:ring-offset-2 transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 
 fn carousel_orientation_attribute(orientation: CarouselOrientation) -> &'static str {
   match orientation {
@@ -65,17 +68,26 @@ fn carousel_control_class(disabled: bool, class: &str) -> String {
   merge_classes(
     classes([
       Some(CAROUSEL_CONTROL_BASE_CLASS),
+      Some(CAROUSEL_FOCUS_CLASS),
       disabled.then_some("pointer-events-none opacity-50"),
     ]),
     class,
   )
 }
 
-fn carousel_indicator_class(selected: bool, class: &str) -> String {
+fn carousel_indicator_class(selected: bool, density: UiDensity, class: &str) -> String {
   merge_classes(
     classes([
       Some(CAROUSEL_INDICATOR_BASE_CLASS),
-      Some(if selected { "bg-primary" } else { "bg-muted-foreground/40" }),
+      Some(CAROUSEL_FOCUS_CLASS),
+      Some(density_hit_area_class(density)),
+      // Reserve the centered 44 px target around the 8 px dot on both axes.
+      (density == UiDensity::Touch).then_some("m-4.5 shrink-0"),
+      Some(if selected {
+        "bg-primary forced-colors:[background-color:ButtonText]"
+      } else {
+        "bg-muted-foreground/40 forced-colors:border"
+      }),
     ]),
     class,
   )
@@ -90,14 +102,29 @@ pub enum CarouselStep {
   Next,
 }
 
-/// Maps an arrow key to a step along the carousel's orientation.
-fn carousel_key_step(key: &str, orientation: CarouselOrientation) -> Option<CarouselStep> {
-  match (orientation, key) {
-    (CarouselOrientation::Horizontal, "ArrowLeft") | (CarouselOrientation::Vertical, "ArrowUp") => {
-      Some(CarouselStep::Previous)
+// Read inherited direction on demand so a language switch needs no observer.
+fn carousel_rtl(_root: Option<&MountedData>) -> bool {
+  web! {
+    use dioxus::web::WebEventExt;
+    if let Some(element) = _root.and_then(WebEventExt::try_as_web_event) {
+      return element.matches(":dir(rtl)").unwrap_or(false);
     }
-    (CarouselOrientation::Horizontal, "ArrowRight")
-    | (CarouselOrientation::Vertical, "ArrowDown") => Some(CarouselStep::Next),
+  }
+  false
+}
+
+fn carousel_key_step(
+  key: Key,
+  orientation: CarouselOrientation,
+  rtl: bool,
+) -> Option<CarouselStep> {
+  match (orientation, key, rtl) {
+    (CarouselOrientation::Horizontal, Key::ArrowLeft, false)
+    | (CarouselOrientation::Horizontal, Key::ArrowRight, true)
+    | (CarouselOrientation::Vertical, Key::ArrowUp, _) => Some(CarouselStep::Previous),
+    (CarouselOrientation::Horizontal, Key::ArrowRight, false)
+    | (CarouselOrientation::Horizontal, Key::ArrowLeft, true)
+    | (CarouselOrientation::Vertical, Key::ArrowDown, _) => Some(CarouselStep::Next),
     _ => None,
   }
 }
@@ -110,7 +137,9 @@ const CAROUSEL_INDEX_PROPERTY: &str = "--dxui-carousel-index";
 /// moves by `index` item sizes whatever its basis.
 fn carousel_item_transform(orientation: CarouselOrientation) -> &'static str {
   match orientation {
-    CarouselOrientation::Horizontal => "translateX(calc(var(--dxui-carousel-index, 0) * -100%))",
+    CarouselOrientation::Horizontal => {
+      "translateX(calc(var(--dxui-carousel-index, 0) * var(--dxui-carousel-step, -100%)))"
+    }
     CarouselOrientation::Vertical => "translateY(calc(var(--dxui-carousel-index, 0) * -100%))",
   }
 }
@@ -163,16 +192,26 @@ pub fn Carousel(
   if (stale.count, stale.looping, stale.orientation) != (count, looping, orientation) {
     shared.set(context);
   }
+  let mut root = use_signal(|| None::<Rc<MountedData>>);
   let class = carousel_class(&class);
+  let description = default_attribute(&attributes, "aria-roledescription", "carousel");
 
   rsx! {
     div {
       role: "region",
       class,
-      "aria-roledescription": "carousel",
+      "aria-roledescription": description,
       "data-orientation": carousel_orientation_attribute(orientation),
+      onmounted: move |event| root.set(Some(event.data())),
       onkeydown: move |event: KeyboardEvent| {
-        if let Some(step) = carousel_key_step(&event.key().to_string(), orientation) {
+        if event.is_composing() {
+          return;
+        }
+        let key = event.key();
+        let rtl = orientation == CarouselOrientation::Horizontal
+          && matches!(key, Key::ArrowLeft | Key::ArrowRight)
+          && carousel_rtl(root.peek().as_deref());
+        if let Some(step) = carousel_key_step(key, orientation, rtl) {
           // Up and Down would otherwise scroll the page.
           event.prevent_default();
           shared.peek().step(step);
@@ -245,13 +284,14 @@ pub fn CarouselItem(
   let orientation = carousel.orientation;
   let selected = carousel.current() == index;
   let class = carousel_item_class(orientation, selected, &class);
+  let description = default_attribute(&attributes, "aria-roledescription", "slide");
 
   rsx! {
     div {
       role: "group",
       class,
       transform: carousel_item_transform(orientation),
-      "aria-roledescription": "slide",
+      "aria-roledescription": description,
       "data-orientation": carousel_orientation_attribute(orientation),
       "data-selected": selected.to_string(),
       ..attributes,
@@ -335,10 +375,7 @@ pub fn CarouselIndicator(
 ) -> Element {
   let carousel = use_carousel("CarouselIndicator");
   let selected = carousel.current() == index;
-  let class = carousel_indicator_class(
-    selected,
-    &with_density(density_hit_area_class(use_density()), &class),
-  );
+  let class = carousel_indicator_class(selected, use_density(), &class);
   let aria_label = default_attribute(&attributes, "aria-label", "Go to slide");
 
   rsx! {
@@ -366,6 +403,67 @@ mod tests {
 
   fn aria_labels(html: &str) -> Vec<&str> {
     html.split("aria-label=\"").skip(1).filter_map(|rest| rest.split('"').next()).collect()
+  }
+
+  #[test]
+  fn focus_rings_cover_arrows_and_indicators_and_allow_overrides() {
+    fn app() -> Element {
+      rsx! {
+        Carousel { count: 2,
+          CarouselPrevious {}
+          CarouselNext {}
+          CarouselIndicator { index: 0 }
+          CarouselIndicator { index: 1, class: concat!("focus-visible:ring-", "4") }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("focus-visible:outline-hidden").count(), 4, "{html}");
+    assert_eq!(html.matches("focus-visible:ring-2").count(), 3, "{html}");
+    assert_eq!(html.matches(concat!("focus-visible:ring-", "4")).count(), 1, "{html}");
+    assert_eq!(html.matches("forced-colors:border").count(), 1, "{html}");
+    assert_eq!(html.matches("forced-colors:[background-color:ButtonText]").count(), 1, "{html}");
+  }
+
+  #[test]
+  fn touch_reserves_space_around_each_dot_unless_overridden() {
+    use crate::{DensityProvider, UiDensity};
+
+    fn app() -> Element {
+      rsx! {
+        Carousel { count: 3,
+          CarouselIndicator { index: 0 }
+          DensityProvider { density: UiDensity::Compact, CarouselIndicator { index: 1 } }
+          DensityProvider { density: UiDensity::Touch,
+            CarouselIndicator { index: 0 }
+            CarouselIndicator { index: 1, class: "m-0" }
+          }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("after:size-11").count(), 2, "{html}");
+    assert_eq!(html.matches("m-4.5").count(), 1, "{html}");
+    assert_eq!(html.matches("m-0").count(), 1, "{html}");
+  }
+
+  #[test]
+  fn ssr_emits_one_role_description_per_region_and_slide() {
+    fn app() -> Element {
+      rsx! {
+        Carousel { count: 1, CarouselItem { index: 0, "One" } }
+        Carousel { count: 1, "aria-roledescription": "轮播",
+          CarouselItem { index: 0, "aria-roledescription": "幻灯片", "一" }
+        }
+      }
+    }
+    let html = render(app);
+    let descriptions: Vec<_> = html
+      .split("aria-roledescription=\"")
+      .skip(1)
+      .filter_map(|rest| rest.split('"').next())
+      .collect();
+    assert_eq!(descriptions, ["carousel", "slide", "轮播", "幻灯片"]);
   }
 
   #[test]
@@ -483,12 +581,14 @@ mod tests {
     let horizontal = CarouselOrientation::Horizontal;
     let vertical = CarouselOrientation::Vertical;
 
-    assert_eq!(carousel_key_step("ArrowLeft", horizontal), Some(CarouselStep::Previous));
-    assert_eq!(carousel_key_step("ArrowRight", horizontal), Some(CarouselStep::Next));
-    assert_eq!(carousel_key_step("ArrowDown", horizontal), None);
-    assert_eq!(carousel_key_step("ArrowUp", vertical), Some(CarouselStep::Previous));
-    assert_eq!(carousel_key_step("ArrowDown", vertical), Some(CarouselStep::Next));
-    assert_eq!(carousel_key_step("ArrowRight", vertical), None);
+    assert_eq!(carousel_key_step(Key::ArrowLeft, horizontal, false), Some(CarouselStep::Previous));
+    assert_eq!(carousel_key_step(Key::ArrowRight, horizontal, false), Some(CarouselStep::Next));
+    assert_eq!(carousel_key_step(Key::ArrowLeft, horizontal, true), Some(CarouselStep::Next));
+    assert_eq!(carousel_key_step(Key::ArrowRight, horizontal, true), Some(CarouselStep::Previous));
+    assert_eq!(carousel_key_step(Key::ArrowDown, horizontal, false), None);
+    assert_eq!(carousel_key_step(Key::ArrowUp, vertical, false), Some(CarouselStep::Previous));
+    assert_eq!(carousel_key_step(Key::ArrowDown, vertical, false), Some(CarouselStep::Next));
+    assert_eq!(carousel_key_step(Key::ArrowRight, vertical, false), None);
   }
 
   #[test]

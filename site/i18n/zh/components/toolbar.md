@@ -37,4 +37,13 @@ rsx! {
 
 ## 无障碍说明
 
+在强制色彩模式下，下一版本会用外框标出键盘焦点。每个已按下的开关都会在文字或图标下方显示一条短线，焦点移走后短线仍会保留。短线使用 `::before`，触控区域继续使用 `::after`。
+
+水平工具栏会按可用宽度换行。按钮组本身过宽时，可为 `ToolbarGroup` 设置
+`class: "flex-wrap"`。`looping` 只控制方向键能否在首尾可用项之间循环。
+
+触控密度下，动作按钮与开关按钮的最小目标为 44 像素。下一版本会在按钮上使用相对定位
+与居中的 `::after`，让圆角处也能点按。自定义装饰宜放在子元素上。
+使用 0.11.0 时，请为短标签预留额外宽度。
+
 `Toolbar` 渲染 `role="toolbar"` 与 `aria-orientation`，基于漫游焦点运行时将全部可用按钮折叠为单个 `Tab` 停留点：水平模式下通过 `ArrowRight`/`ArrowLeft`（在 RTL 下自动镜像）、垂直模式下通过 `ArrowDown`/`ArrowUp` 以及 `Home`/`End` 在控件间移动焦点。动作按钮刻意不设置 `aria-pressed`，开关按钮暴露 `aria-pressed="true|false"`；请为 `Toolbar` 和 `ToolbarGroup` 传入 `aria-label` 或 `aria-labelledby`（参见 [RFC 0040](../../../../docs/rfcs/0040-composite-widget-names.md) 与 [RFC 0086](../../../../docs/rfcs/0086-color-picker-and-toolbar-workbench-primitives.md)）。

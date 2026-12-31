@@ -18,8 +18,8 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["alert
 ## API Surface
 
 - `Alert` (`variant`, `style`, `class`)
-- `AlertTitle`
-- `AlertDescription`
+- `AlertTitle` (`class`)
+- `AlertDescription` (`variant`, `class`)
 - `AlertVariant` (`Default`, `Destructive`, `Success`, `Warning`, `Info`)
 - `AlertStyle` (`Default`, `Soft`, `Outline`, `Dash`, `Solid`)
 - `alert_class`
@@ -32,8 +32,13 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["alert
 so status alerts tint the surface and border and keep foreground text
 ([RFC 0058](../rfcs/0058-status-variants.md)). `AlertStyle` selects between
 the default card/tint look, `Soft`, `Outline`, `Dash`, and high-contrast
-`Solid` surfaces; `AlertDescription` adapts automatically through `Alert`'s
-context.
+`Solid` surfaces.
+
+For the default style, pass the same `variant` to `AlertDescription`
+as to `Alert`. This keeps the body text legible on tinted surfaces.
+For the other styles, `AlertDescription` picks up the surface style
+from `Alert`. In narrow columns use `class: "leading-tight"` on
+`AlertTitle` to leave more space between wrapped lines.
 
 ## Accessibility Notes
 

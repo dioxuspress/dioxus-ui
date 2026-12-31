@@ -13,7 +13,7 @@ use crate::dialog_labels::{DialogLabelPart, use_dialog_label_part, use_dialog_la
 use crate::overlay_root::{OverlayRoot, overlay_trigger, use_overlay_root};
 use crate::root_state::use_root_context;
 
-const POPOVER_CONTENT_BASE_CLASS: &str = "z-50 w-72 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const POPOVER_CONTENT_BASE_CLASS: &str = "z-50 w-72 max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-auto wrap-anywhere rounded-[var(--dxui-radius-surface,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-4 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
 const POPOVER_HEADER_BASE_CLASS: &str = "grid gap-1";
 const POPOVER_TITLE_BASE_CLASS: &str = "font-medium leading-none text-foreground";
 const POPOVER_DESCRIPTION_BASE_CLASS: &str = "text-sm text-muted-foreground";
@@ -115,6 +115,7 @@ pub fn PopoverContent(
       "aria-describedby": describedby,
       hidden: !open,
       "data-state": if open { "open" } else { "closed" },
+      "data-dxui-popover": "",
       "data-dxui-anchored": anchored,
       ..attributes,
       {children}
@@ -191,6 +192,24 @@ mod tests {
   }
 
   #[test]
+  fn ssr_popover_keeps_the_anchor_key_with_custom_ids() {
+    fn app() -> Element {
+      rsx! {
+        Popover {
+          PopoverTrigger { id: "edit", "aria-controls": "editor", "Edit" }
+          PopoverContent { id: "editor", "aria-label": "Edit" }
+        }
+      }
+    }
+    let html = render(app);
+    assert!(html.contains(r#"id="edit""#), "{html}");
+    assert!(html.contains(r#"data-dxui-anchor="dxui-popover-0-trigger""#), "{html}");
+    assert!(html.contains(r#"id="editor""#), "{html}");
+    assert!(html.contains(r#"aria-controls="editor""#), "{html}");
+    assert_eq!(html.matches("aria-controls=").count(), 1, "{html}");
+  }
+
+  #[test]
   fn ssr_popover_part_outside_its_root_renders_nothing() {
     fn app() -> Element {
       rsx! {
@@ -205,14 +224,18 @@ mod tests {
   }
 
   #[test]
-  fn popover_content_class_appends_user_class() {
-    let actual = popover_content_class("w-80");
+  fn popover_content_bounds_allow_user_overrides() {
+    let panel = popover_content_class("w-80");
+    assert!(panel.contains("max-w-[calc(100vw-16px)]"));
+    assert!(panel.contains("max-h-[calc(100dvh-16px)]"));
+    assert!(panel.contains("overflow-auto wrap-anywhere"));
+    assert!(!panel.contains("w-72"));
+    assert!(panel.ends_with("w-80"));
 
-    assert_eq!(
-      actual,
-      "z-50 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring w-80"
-    );
-    assert!(actual.ends_with("w-80"));
+    let custom = popover_content_class("max-w-none max-h-80 overflow-visible");
+    assert!(!custom.contains("calc(100"));
+    assert!(!custom.contains("overflow-auto"));
+    assert!(custom.ends_with("max-w-none max-h-80 overflow-visible"));
   }
 
   #[test]

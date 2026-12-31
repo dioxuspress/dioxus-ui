@@ -124,25 +124,25 @@ Behavior defaults:
 
 ## Carousel
 
-Carousel provides controlled slide composition parts. Gesture recognition,
+Carousel supports controlled and uncontrolled slides. Gesture recognition,
 momentum, and autoplay are deferred.
 
 Shipped crate API:
 
 ```rust
-Carousel { orientation, class, children }
+Carousel { count, index, default_index, on_index_change, looping, orientation, class, children }
 CarouselViewport { class, children }
-CarouselContent { orientation, class, children }
-CarouselItem { selected, class, children }
+CarouselContent { class, children }
+CarouselItem { index, class, children }
 CarouselPrevious { disabled, class, children }
 CarouselNext { disabled, class, children }
-CarouselIndicator { selected, class }
+CarouselIndicator { index, class }
 CarouselOrientation::{Horizontal, Vertical}
 ```
 
 Behavior defaults:
 
-- index state is controlled by the app
+- the root owns the index unless the app supplies `index`
 - previous/next availability comes from carousel helpers
 - orientation maps to static class and data attributes
 - gestures, snapping physics, and autoplay are deferred

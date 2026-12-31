@@ -49,7 +49,7 @@ let mut section = use_signal(|| "inbox");
 
 rsx! {
   SidebarProvider {
-    SidebarTrigger { "Toggle sidebar" }
+    SidebarTrigger { class: "h-auto w-auto px-2 py-2", "Toggle sidebar" }
     Sidebar { "aria-label": "Main",
       SidebarContent {
         SidebarItem { active: section() == "inbox", onclick: move |_| section.set("inbox"), "Inbox" }
@@ -80,6 +80,22 @@ rsx! {
 - Global and element attributes pass through every part except the rail, so
   the sidebar can take an `aria-label`.
 
+The square `SidebarTrigger` fits an icon. Give it an `aria-label`
+or let it size to visible text as above. In the collapsed column,
+keep the name of each icon with `sr-only`. Use the panel width to
+show labels again when the mobile drawer opens after a desktop collapse.
+
+`SidebarRail` marks the edge visually. Put it inside a `relative`
+sidebar and position it at the inner edge, such as `left-0` for a
+right sidebar. Use `SidebarTrigger` for the interactive control.
+
+Keyboard focus draws a two-pixel inset outline on the trigger and
+items. A short bar stays on the current page when focus moves,
+even with only icons visible. Set `--dxui-focus` to override the
+outline color. The sidebar respects reduced motion and an ancestor
+with `data-dxui-motion="off"`. For these styles and the full Touch
+trigger target, refresh `sidebar.rs` and rebuild Tailwind.
+
 ## Off-Canvas And Shortcut
 
 Set `off_canvas` on the provider to make the sidebar off-canvas below
@@ -94,7 +110,7 @@ rsx! {
     off_canvas: true,
     mobile_open: mobile_open(),
     on_mobile_open_change: move |next| mobile_open.set(next),
-    SidebarTrigger { "Toggle sidebar" }
+    SidebarTrigger { class: "h-auto w-auto px-2 py-2", "Toggle sidebar" }
     Sidebar { "aria-label": "Main", shortcut: 'b',
       SidebarContent {
         SidebarItem { onclick: move |_| mobile_open.set(false), "Inbox" }
@@ -107,8 +123,13 @@ rsx! {
 - Below the breakpoint the sidebar is a modal `dialog` panel at its side,
   hidden until opened, named by the sidebar's `aria-label`. It traps
   focus, locks page scroll, and asks to close on Escape or a press on the
-  overlay; closing returns focus to the trigger. To close it from items
-  too, since choosing a page usually should, control `mobile_open` as above.
+  overlay. Control `mobile_open` as above to close it on selection.
+- Closing restores focus to the opener unless the app has moved
+  focus elsewhere. A shortcut preserves the previously focused control.
+  Escape closes the top layer first, including a nested Popover.
+  During text composition the input method keeps Escape and the shortcut.
+  For these fixes in an older source copy, refresh `sidebar.rs`,
+  `modal_focus.rs` and the `layer` helper.
 - The trigger toggles the panel below the breakpoint and the collapsed state
   above it; `aria-expanded` follows whichever it toggles. `shortcut` does
   the same.

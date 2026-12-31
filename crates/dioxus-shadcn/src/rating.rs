@@ -2,9 +2,9 @@
 //! maximum.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 
-use crate::density::{density_hit_area_class, use_density};
+use crate::density::{density_control_class, use_density};
 use crate::element_id::next_element_id;
 
 /// Star dimensions of a [`Rating`].
@@ -30,29 +30,36 @@ impl RatingSize {
   }
 }
 
-const RATING_BASE_CLASS: &str = "inline-flex items-center gap-1";
+const RATING_BASE_CLASS: &str = "inline-flex flex-wrap items-center gap-1";
 // The mask that draws the star would clip a focus outline, so the wrapper
-// shows the ring for the focused radio.
-const RATING_STAR_WRAPPER_CLASS: &str = "inline-flex rounded-sm has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background";
-const RATING_STAR_CLASS: &str = "size-6 cursor-pointer appearance-none bg-muted-foreground/40 [mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E)_center/contain_no-repeat] focus-visible:outline-none data-[filled=true]:bg-warning disabled:cursor-not-allowed disabled:opacity-50";
-const RATING_STAR_CORE_CLASS: &str = "appearance-none bg-muted-foreground/40 [mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E)_center/contain_no-repeat] focus-visible:outline-none data-[filled=true]:bg-warning";
+// shows it. After arrow navigation WebKit can focus a radio without matching
+// :focus-visible, so track focus within the label.
+const RATING_STAR_WRAPPER_CLASS: &str = "inline-flex rounded-sm focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-[color:var(--dxui-focus,var(--foreground))]";
+// Share the two SVG masks across the row. The standalone helper also
+// supplies these variables when there is no Rating ancestor.
+const RATING_STAR_VARS_CLASS: &str = "supports-[color:light-dark(oklch(from_red_l_c_h),red)]:[--dxui-rating-fill:light-dark(oklch(from_var(--warning)_min(l,0.55)_c_h),var(--warning))] \
+  [--dxui-rating-solid:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E)] \
+  [--dxui-rating-empty:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%3E%3Cpath%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linejoin=%27round%27%20d=%27M12%202l3.09%206.26L22%209.27l-5%204.87%201.18%206.88L12%2017.77l-6.18%203.25L7%2014.14%202%209.27l6.91-1.01L12%202z%27/%3E%3C/svg%3E)]";
+// Hollow stars preserve the score when the system supplies a single ink color.
+const RATING_STAR_CORE_CLASS: &str = "appearance-none focus-visible:outline-none bg-muted-foreground data-[filled=true]:bg-[color:var(--dxui-rating-fill,var(--warning))] \
+  forced-colors:[background-color:CanvasText]! [mask:var(--dxui-rating-solid)_center/contain_no-repeat] data-[filled=false]:[mask-image:var(--dxui-rating-empty)]";
 const RATING_STAR_INTERACTIVE_CLASS: &str =
   "cursor-pointer disabled:cursor-not-allowed disabled:opacity-50";
 const RATING_STAR_READONLY_CLASS: &str = "inline-block shrink-0";
 
 /// Classes for the row of stars, with `class` merged over them.
 pub fn rating_class(class: &str) -> String {
-  merge_classes(classes([Some(RATING_BASE_CLASS)]), class)
+  merge_classes(classes([Some(RATING_BASE_CLASS), Some(RATING_STAR_VARS_CLASS)]), class)
 }
 
 /// Classes for an individual star with explicit `size` and `read_only` mode.
 pub fn rating_star_class(size: RatingSize, read_only: bool, class: &str) -> String {
-  let mode_class =
-    if read_only { RATING_STAR_READONLY_CLASS } else { RATING_STAR_INTERACTIVE_CLASS };
-  merge_classes(
-    classes([Some(size.class()), Some(mode_class), Some(RATING_STAR_CORE_CLASS)]),
-    class,
-  )
+  merge_classes(star_classes(size, read_only, RATING_STAR_VARS_CLASS), class)
+}
+
+fn star_classes(size: RatingSize, read_only: bool, extra: &str) -> String {
+  let mode = if read_only { RATING_STAR_READONLY_CLASS } else { RATING_STAR_INTERACTIVE_CLASS };
+  classes([Some(size.class()), Some(mode), Some(RATING_STAR_CORE_CLASS), Some(extra)])
 }
 
 fn rating_has_accessible_name(attributes: &[Attribute]) -> bool {
@@ -63,7 +70,8 @@ fn rating_has_accessible_name(attributes: &[Attribute]) -> bool {
 
 /// A star rating from 0 (none) to `max`, as a radio group: the arrow keys
 /// move between stars, and a change calls `on_value_change` with the chosen
-/// star. Name the group with `aria-label`; each star is named "{n} of {max}".
+/// star. Name the group with `aria-label`. Each star is named "{n} of {max}"
+/// by default. Set `lang: "zh"` on Rating for Chinese score names.
 /// Set `read_only: true` to display a static score at full contrast without
 /// interactive radio controls.
 #[component]
@@ -81,10 +89,18 @@ pub fn Rating(
   let class = rating_class(&class);
   let generated_name = use_hook(|| format!("dxui-rating-{}", next_element_id()));
 
+  let chinese = attributes.iter().any(|attr| {
+    attr.name == "lang"
+      && matches!(&attr.value, dioxus::dioxus_core::AttributeValue::Text(lang)
+        if lang.split('-').next().is_some_and(|tag| tag.eq_ignore_ascii_case("zh")))
+  });
+  let score_name = |score: u8| {
+    if chinese { format!("{score} 分，共 {max} 分") } else { format!("{score} of {max}") }
+  };
+
   if read_only {
-    let fallback_label =
-      (!rating_has_accessible_name(&attributes)).then(|| format!("{value} of {max}"));
-    let star_item_class = rating_star_class(size, true, "");
+    let fallback_label = (!rating_has_accessible_name(&attributes)).then(|| score_name(value));
+    let star_item_class = star_classes(size, true, "");
 
     return rsx! {
       div {
@@ -105,30 +121,30 @@ pub fn Rating(
     };
   }
 
-  // A label passes a press on the star's hit area to its radio (RFC 0078).
-  let star_class = merge_classes(
-    classes([Some(RATING_STAR_WRAPPER_CLASS)]),
-    density_hit_area_class(use_density()),
-  );
-  let star_input_class = if size == RatingSize::Md {
-    RATING_STAR_CLASS.to_string()
-  } else {
-    rating_star_class(size, false, "")
-  };
+  // Chrome can retarget a tap on an enlarged label to a neighboring radio.
+  // Size the input itself for Touch and keep the star at its visual size.
+  let density = use_density();
+  let star_input_class = star_classes(size, false, density_control_class(density));
+  let mask_size = (density == UiDensity::Touch).then_some(match size {
+    RatingSize::Sm => "1rem",
+    RatingSize::Md => "1.5rem",
+    RatingSize::Lg => "2rem",
+  });
   let name = name.unwrap_or(generated_name);
 
   rsx! {
     div { class, role: "radiogroup", ..attributes,
       for star in 1..=max {
-        label { key: "{star}", class: star_class.clone(),
+        label { key: "{star}", class: RATING_STAR_WRAPPER_CLASS,
           input {
             class: star_input_class.clone(),
+            mask_size,
             r#type: "radio",
             name: name.clone(),
             value: "{star}",
             checked: star == value,
             disabled,
-            "aria-label": "{star} of {max}",
+            "aria-label": score_name(star),
             "data-filled": star <= value,
             onchange: move |_| {
               if let Some(handler) = on_value_change {
@@ -169,6 +185,71 @@ mod tests {
       3
     );
     assert_eq!(html.matches("checked").count(), 1);
+  }
+
+  #[test]
+  fn filled_color_can_be_overridden() {
+    let class = rating_star_class(RatingSize::Md, false, "data-[filled=true]:bg-primary");
+    assert!(class.contains("data-[filled=true]:bg-primary"));
+    assert_eq!(class.matches("data-[filled=true]:bg-").count(), 1);
+    assert_eq!(class.matches("data:image/svg+xml").count(), 2);
+  }
+
+  #[test]
+  fn ssr_rating_keeps_focus_outside_the_star_masks() {
+    fn app() -> Element {
+      rsx! {
+        Rating { max: 2, value: 1 }
+        Rating { max: 2, value: 1, read_only: true }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("focus-within:outline-2").count(), 2);
+    assert_eq!(html.matches("CanvasText").count(), 4);
+    // Each group defines its masks once, regardless of the number of stars.
+    assert_eq!(html.matches("data:image/svg+xml").count(), 4);
+    assert_eq!(html.matches("stroke-width").count(), 2);
+    assert!(!html.contains("forced-color-adjust-none"));
+  }
+
+  #[test]
+  fn ssr_rating_wraps_and_reserves_space_only_for_touch_controls() {
+    use crate::DensityProvider;
+    fn app() -> Element {
+      rsx! {
+        Rating { max: 1 }
+        DensityProvider { density: UiDensity::Touch,
+          Rating { max: 2, disabled: true, size: RatingSize::Sm }
+          Rating { max: 1, read_only: true }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("flex-wrap").count(), 3, "{html}");
+    assert_eq!(html.matches("min-h-11").count(), 2);
+    assert_eq!(html.matches("min-w-11").count(), 2);
+    assert_eq!(html.matches(" disabled=true").count(), 2);
+    assert_eq!(html.matches("mask-size:1rem").count(), 2, "{html}");
+    assert!(!rating_class("flex-nowrap").contains("flex-wrap"));
+  }
+
+  #[test]
+  fn ssr_rating_uses_explicit_chinese_language_and_respects_image_names() {
+    fn app() -> Element {
+      rsx! {
+        Rating { lang: "ZH-Hant", max: 10 }
+        Rating { lang: "zh", value: 0, read_only: true }
+        Rating { lang: "zh-CN", value: 4, read_only: true, "aria-label": "平均四星" }
+        Rating { lang: "zha", max: 1 }
+      }
+    }
+    let html = render(app);
+    assert!(html.contains("lang=\"ZH-Hant\""));
+    assert!(html.contains("aria-label=\"7 分，共 10 分\""), "{html}");
+    assert!(html.contains("aria-label=\"0 分，共 5 分\""));
+    assert!(html.contains("aria-label=\"平均四星\""));
+    assert!(!html.contains("4 分，共 5 分"));
+    assert!(html.contains("aria-label=\"1 of 1\""));
   }
 
   #[test]

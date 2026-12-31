@@ -60,6 +60,17 @@ render their own items.
 
 ## Accessibility Notes
 
+In forced colors the development version draws a system outline for
+keyboard focus and a dot in the system button text color for the checked
+option. In 0.11.0, both cues can disappear.
+
+In the development version, Touch uses `gap-7` for the default grid in
+either direction. The 16 px items stay 44 px apart from center to
+center. Compact and Comfortable keep `gap-2`. An explicit gap still
+wins. For 0.11.0, pass `class: "gap-7"` under Touch for direct items.
+For labeled rows, `min-h-8` with centered items and `gap-3` also works.
+Leave room at the outer edges for the first and last targets.
+
 Radio Group renders `role="radiogroup"` and items render `role="radio"` with
 `aria-checked`. Arrow keys follow the text direction (see
 [RFC 0025](../rfcs/0025-right-to-left-arrow-mirroring.md)).

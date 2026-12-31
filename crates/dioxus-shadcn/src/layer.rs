@@ -21,6 +21,13 @@ pub(crate) struct Layer {
   id: usize,
 }
 
+#[cfg(any(
+  feature = "alert-dialog",
+  feature = "dialog",
+  feature = "drawer",
+  feature = "sheet",
+  feature = "sidebar"
+))]
 impl Layer {
   /// Whether this overlay is the one opened last of those still open. A
   /// dialog's Escape handler acts only then, so an Escape in a popover or a

@@ -52,6 +52,22 @@ Class helpers:
 
 ## Behavior
 
+The meeting example updates the chosen date and time immediately.
+Done closes the dialog. Reset restores October 15, 2026 at 14:30.
+Changing the month or year only moves the grid focus until you
+choose a day. Both languages use a five-minute step.
+
+The typed example accepts years 2020 through 2035. An out-of-range
+year shows an error and hides the wheels to avoid displaying a
+different year. Clearing the text clears the selection. The wheels
+then start from the initial date for the next edit. The separate
+time control includes seconds and has its own value.
+
+Enter `2028-02-29 18:07`, then change the year to 2027. The wheels
+keep the last valid value. Click the highlighted 29 to restore
+the date and time. When a pick repeats the current value, the
+example changes only the input's key to replace the invalid draft.
+
 `DateTimePicker` owns the open state and links the trigger and content, while
 your app owns the `CalendarDateTime` (or `CalendarTime`) value. Developers can
 choose among three patterns depending on the layout:
@@ -70,7 +86,30 @@ Each wheel column (`CalendarWheelColumn`) responds to mouse wheel scrolling,
 pointer swipe, option click, and `ArrowUp` / `ArrowDown` / `PageUp` / `PageDown`
 / `Home` / `End` keys.
 
+In the development version, `DateTimeWheel` keeps the date together
+and moves the time to a second row when needed. `TimePicker` keeps
+the hours, minutes and optional seconds on one row. In a narrow
+grid, use `grid-cols-1` to let the track shrink. For copied source,
+refresh `calendar.rs` and `date_time_picker.rs` and rebuild Tailwind.
+
+## Raised panels
+
+With the development components and stylesheet, set
+`data-dxui-surface="raised"` on a wrapper for a stronger edge and shadow.
+`DateTimePickerContent` uses the control radius.
+
 ## Accessibility Notes
+
+In the development version, press Escape to see the keyboard outline
+return to the meeting trigger. In forced colors both an impossible
+date (`2027-02-29 18:07`) and an out-of-range year (`2040-10-15 18:07`)
+give the text field a dashed border. The solid focus outline stays
+visible. Set `--dxui-focus` on a parent to customize its color. The
+examples include these field and trigger styles for 0.11.0.
+
+The development version allows scrolling inside the dialog on short
+screens. On 0.11.0, pass `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`
+to `DateTimePickerContent` so that Reset and Done stay reachable.
 
 `DateTimePickerTrigger` carries `aria-expanded` and `aria-haspopup="dialog"`.
 `DateTimePickerContent` renders `role="dialog"` with `aria-labelledby` pointing

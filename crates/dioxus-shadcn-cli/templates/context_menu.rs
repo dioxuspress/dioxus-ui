@@ -30,6 +30,7 @@ export async function run(dioxus) {
   if (!trigger) return;
   const onKeyDown = (event) => {
     if (event.defaultPrevented || event.key !== "F10" || !event.shiftKey) return;
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target instanceof Element ? event.target : trigger;
     const rect = target.getBoundingClientRect();
@@ -58,15 +59,17 @@ export async function run(dioxus) {
 "#
 );
 
-const CONTEXT_MENU_CONTENT_BASE_CLASS: &str = "z-50 min-w-32 max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md";
+// Reset the inherited height for submenus. Leave room for one row and
+// padding if a large offset would otherwise collapse the whole menu.
+const CONTEXT_MENU_CONTENT_BASE_CLASS: &str = "fixed z-50 w-max min-w-[min(calc(var(--spacing)*32),calc(100vw-16px))] max-w-[calc(100vw-16px)] [--dxui-available-height:initial] max-h-[min(calc(100dvh-16px),max(4rem,var(--dxui-available-height,100dvh)))] overflow-x-hidden overflow-y-auto wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const CONTEXT_MENU_GROUP_BASE_CLASS: &str = "p-1";
 const CONTEXT_MENU_LABEL_BASE_CLASS: &str =
   "px-2 py-1.5 text-xs font-medium text-muted-foreground";
 const CONTEXT_MENU_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
-const CONTEXT_MENU_ITEM_INSET_CLASS: &str = "pl-8";
+const CONTEXT_MENU_ITEM_INSET_CLASS: &str = "ps-8";
 const CONTEXT_MENU_SEPARATOR_BASE_CLASS: &str = "-mx-1 my-1 h-px bg-border";
 const CONTEXT_MENU_SHORTCUT_BASE_CLASS: &str =
-  "ml-auto text-xs tracking-normal text-muted-foreground";
+  "ms-auto max-w-1/2 shrink-0 ps-2 text-xs tracking-normal text-muted-foreground [unicode-bidi:plaintext]";
 
 /// Classes for the menu's popover surface, with `class` merged over them.
 pub fn context_menu_content_class(class: &str) -> String {
@@ -81,7 +84,7 @@ fn context_menu_label_class(class: &str) -> String {
   merge_classes(classes([Some(CONTEXT_MENU_LABEL_BASE_CLASS)]), class)
 }
 
-/// Classes for the item: base classes, destructive or plain colors, and extra left padding when
+/// Classes for the item: base classes, destructive or plain colors, and extra inline-start padding when
 /// `inset`, with `class` merged over them.
 pub fn context_menu_item_class(inset: bool, destructive: bool, class: &str) -> String {
   let variant_class = if destructive {

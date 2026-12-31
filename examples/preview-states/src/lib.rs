@@ -68,9 +68,10 @@ use dioxus_shadcn::{
   DropdownSubContent, DropdownSubTrigger, DropdownTrigger,
 };
 use dioxus_shadcn::{Fab, FabAction};
+use dioxus_shadcn::{Filter, FilterOption};
 use dioxus_shadcn::{
-  InputOtp, InputOtpGroup, InputOtpHiddenInput, InputOtpSlot, Pagination, PaginationContent,
-  PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
+  InputOtp, InputOtpGroup, InputOtpHiddenInput, InputOtpInputMode, InputOtpSlot, Pagination,
+  PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious,
 };
 use dioxus_shadcn::{
   LayoutOrientation, ResizableHandle, ResizablePanel, ResizablePanelGroup, ResizablePanelState,
@@ -1123,13 +1124,20 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
   let mut rating = use_signal(|| 3_u8);
   let mut quantity = use_signal(|| 5.0);
   let mut topics = use_signal(Vec::<String>::new);
+  let mut topics_editor = use_signal(|| None::<std::rc::Rc<MountedData>>);
+  let mut topics_mounts = use_signal(|| 0_u32);
+  let mut managed_tags = use_signal(|| vec!["Pinned".to_string(), "Edit".to_string()]);
   let mut chosen_files = use_signal(String::new);
   let mut menu_swapped = use_signal(|| false);
   let mut fab_open = use_signal(|| false);
+  let mut note_editor = use_signal(|| None::<std::rc::Rc<MountedData>>);
   let mut fruits = use_signal(Vec::<String>::new);
   let mut tag_query = use_signal(String::new);
   let mut tag_values = use_signal(Vec::<String>::new);
   let mut fab_action = use_signal(String::new);
+  let mut topic = use_signal(|| "wasm".to_string());
+  let mut topic_events = use_signal(|| 0_u32);
+  let mut topic_search = use_signal(|| None::<std::rc::Rc<MountedData>>);
   let mut locked_slider_changes = use_signal(|| 0_u32);
   let mut details_open = use_signal(|| false);
   let mut size_value = use_signal(|| "md".to_string());
@@ -1152,6 +1160,7 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
   let mut resizable_panels = use_signal(|| {
     (ResizablePanelState::new(30.0, 20.0, 80.0), ResizablePanelState::new(70.0, 20.0, 80.0))
   });
+  let mut preview_height = use_signal(|| 50.0_f64);
   let mut accordion_value = use_signal(String::new);
   let mut context_bookmarked = use_signal(|| false);
   let mut context_action = use_signal(|| "none");
@@ -1165,6 +1174,7 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
   };
   let mut tooltip_open = use_signal(|| false);
   let mut hover_card_open = use_signal(|| false);
+  let mut hover_card_closes = use_signal(|| 0_u32);
   let mut toast_open = use_signal(|| false);
   let mut toast_reason = use_signal(|| "none");
   let mut sonner_open = use_signal(|| false);
@@ -1528,11 +1538,14 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
             // Controlled: the trigger asks the app, which sets `open`.
             Popover { open: popover_open(), on_open_change: move |open| popover_open.set(open),
               PopoverTrigger {
+                id: "preview-dimensions-trigger",
+                "aria-controls": "preview-dimensions",
                 class: "{secondary_button_class} mt-3",
                 "data-interaction-control": "popover-trigger",
                 "Toggle popover"
               }
               PopoverContent {
+                id: "preview-dimensions",
                 PopoverTitle { "Dimensions" }
                 PopoverDescription { "Placed below the trigger, or above it near the viewport bottom." }
               }
@@ -1608,10 +1621,10 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
                 oninput: move |event: FormEvent| command_query.set(event.value()),
               }
               CommandStatus { "{command_status}" }
+              if !INTERACTION_COMMANDS.iter().any(|(_, _, label, _)| command_matches(label, &command_query())) {
+                CommandEmpty { "No results found." }
+              }
               CommandList {
-                if !INTERACTION_COMMANDS.iter().any(|(_, _, label, _)| command_matches(label, &command_query())) {
-                  CommandEmpty { "No results found." }
-                }
                 for group in ["Suggestions", "Settings"] {
                   if INTERACTION_COMMANDS
                     .iter()
@@ -2336,6 +2349,7 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
           article {
             class: "rounded-md border border-border p-4",
             "data-interaction-target": "tags-input",
+            "data-editor-mounts": "{topics_mounts}",
             "data-tags": "{topics().join(\"|\")}",
             h2 { class: "text-sm font-medium", "Tags input interaction" }
             TagsInput {
@@ -2343,6 +2357,29 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
               "aria-label": "Topics",
               tags: topics(),
               on_tags_change: move |tags| topics.set(tags),
+              attributes: vec![dioxus::html::onmounted(move |event: MountedEvent| {
+                topics_mounts += 1;
+                topics_editor.set(Some(event.data()));
+              })],
+            }
+            TagsInput {
+              class: "mt-3",
+              "aria-label": "Managed tags",
+              tags: managed_tags(),
+              on_tags_change: move |tags: Vec<String>| {
+                if !tags.iter().any(|tag| tag == "Pinned") {
+                  return;
+                }
+                if managed_tags.peek().iter().any(|tag| tag == "Edit")
+                  && !tags.iter().any(|tag| tag == "Edit")
+                  && let Some(editor) = topics_editor()
+                {
+                  spawn(async move {
+                    let _ = editor.set_focus(true).await;
+                  });
+                }
+                managed_tags.set(tags);
+              },
             }
           }
           article {
@@ -2389,7 +2426,72 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
               on_open_change: move |open| fab_open.set(open),
               icon: rsx! { "+" },
               FabAction { label: "Photo", onclick: move |_| fab_action.set("photo".to_string()), "P" }
-              FabAction { label: "Note", onclick: move |_| fab_action.set("note".to_string()), "N" }
+              FabAction {
+                label: "Note",
+                onclick: move |_| {
+                  fab_action.set("note".to_string());
+                  if let Some(editor) = note_editor() {
+                    spawn(async move {
+                      let _ = editor.set_focus(true).await;
+                    });
+                  }
+                },
+                "N"
+              }
+            }
+            input {
+              class: "max-w-full",
+              "aria-label": "Note editor",
+              onmounted: move |event| note_editor.set(Some(event.data())),
+            }
+            Fab {
+              fixed: false,
+              open: true,
+              "aria-label": "Pinned actions",
+              icon: rsx! { "+" },
+              FabAction { label: "Keep open", onclick: move |_| fab_action.set("pin".to_string()), "K" }
+            }
+          }
+          article {
+            class: "rounded-md border border-border p-4",
+            "data-interaction-target": "filter",
+            "data-events": "{topic_events}",
+            h2 { class: "text-sm font-medium", "Filter interaction" }
+            Filter {
+              label: Some("Topic".to_string()),
+              value: Some(topic()),
+              options: if topic().is_empty() {
+                vec![FilterOption::new("ssr", "SSR"), FilterOption::new("rust", "Rust")]
+              } else {
+                vec![FilterOption::new("rust", "Rust"), FilterOption::new("wasm", "WASM"), FilterOption::new("ssr", "SSR")]
+              },
+              on_change: move |value| {
+                topic_events += 1;
+                topic.set(value);
+              },
+            }
+            Filter {
+              label: Some("Pinned".to_string()),
+              value: Some("rust".to_string()),
+              options: vec![FilterOption::new("rust", "Rust"), FilterOption::new("wasm", "WASM")],
+              on_change: move |_| topic_events += 1,
+            }
+            Filter {
+              label: Some("Search topic".to_string()),
+              default_value: "rust",
+              options: vec![FilterOption::new("rust", "Rust")],
+              on_change: move |_| {
+                if let Some(search) = topic_search() {
+                  spawn(async move {
+                    let _ = search.set_focus(true).await;
+                  });
+                }
+              },
+            }
+            input {
+              class: "max-w-full",
+              "aria-label": "Search topics",
+              onmounted: move |event| topic_search.set(Some(event.data())),
             }
           }
           article {
@@ -2440,6 +2542,12 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
                 }
               }
               InputOtpHiddenInput { "aria-labelledby": "interaction-otp-label", name: "code" }
+            }
+            InputOtp { class: "mt-4", length: 3, default_value: "A𐐀2",
+              for index in 0..3 {
+                InputOtpSlot { key: "{index}", index }
+              }
+              InputOtpHiddenInput { "aria-label": "Letter code", input_mode: InputOtpInputMode::Text }
             }
           }
           article {
@@ -2560,6 +2668,27 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
                 "Editor"
               }
             }
+            dioxus_shadcn::DensityProvider { density: UiDensity::Touch,
+              ResizablePanelGroup {
+                orientation: LayoutOrientation::Vertical,
+                width: "300px",
+                height: "160px",
+                ResizablePanel { id: "interaction-preview", size: preview_height(), "Preview" }
+                ResizableHandle {
+                  orientation: LayoutOrientation::Vertical,
+                  "aria-controls": "interaction-preview",
+                  "aria-label": "Resize preview",
+                  value: preview_height(),
+                  min: 20.0,
+                  max: 80.0,
+                  on_resize: move |delta: f64| {
+                    let next = (preview_height() + delta).clamp(20.0, 80.0);
+                    preview_height.set(next);
+                  },
+                }
+                ResizablePanel { size: 100.0 - preview_height(), "Console" }
+              }
+            }
           }
           article {
             class: "rounded-md border border-border p-4",
@@ -2647,6 +2776,8 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
           article {
             class: "rounded-md border border-border p-4",
             "data-interaction-target": "sidebar-mobile",
+            // Like a tab panel, this ancestor can receive focus on a backdrop press.
+            tabindex: "-1",
             "data-collapsed": "{shell_collapsed}",
             "data-mobile-open": "{shell_mobile_open}",
             h2 { class: "text-sm font-medium", "Off-canvas sidebar interaction" }
@@ -2663,6 +2794,13 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
                 SidebarContent {
                   SidebarItem { onclick: move |_| shell_mobile_open.set(false), "Projects" }
                   SidebarItem { onclick: move |_| shell_mobile_open.set(false), "Reports" }
+                  Popover {
+                    PopoverTrigger { class: "{secondary_button_class}", "Filter projects" }
+                    PopoverContent {
+                      PopoverTitle { "Project filters" }
+                      button { r#type: "button", "Only favorites" }
+                    }
+                  }
                 }
               }
             }
@@ -2788,27 +2926,29 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
               "Show toast"
             }
             ToastViewport {
-              ToastRoot {
-                open: toast_open(),
-                duration_ms: 1500,
-                on_dismiss: move |reason| {
-                  toast_reason.set(toast_dismiss_reason_attribute(reason));
-                  toast_open.set(false);
-                },
-                ToastTitle { "Changes saved" }
-                ToastAction {
+              dioxus_shadcn::DensityProvider { density: UiDensity::Touch,
+                ToastRoot {
+                  open: toast_open(),
+                  duration_ms: 1500,
                   on_dismiss: move |reason| {
                     toast_reason.set(toast_dismiss_reason_attribute(reason));
                     toast_open.set(false);
                   },
-                  "Undo"
-                }
-                ToastClose {
-                  on_dismiss: move |reason| {
-                    toast_reason.set(toast_dismiss_reason_attribute(reason));
-                    toast_open.set(false);
-                  },
-                  "×"
+                  ToastTitle { "Changes saved" }
+                  ToastAction {
+                    on_dismiss: move |reason| {
+                      toast_reason.set(toast_dismiss_reason_attribute(reason));
+                      toast_open.set(false);
+                    },
+                    "Undo"
+                  }
+                  ToastClose {
+                    on_dismiss: move |reason| {
+                      toast_reason.set(toast_dismiss_reason_attribute(reason));
+                      toast_open.set(false);
+                    },
+                    "×"
+                  }
                 }
               }
             }
@@ -2851,10 +2991,15 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
             class: "rounded-md border border-border p-4",
             "data-interaction-target": "tooltip",
             "data-state": if tooltip_open() { "open" } else { "closed" },
-            h2 { class: "text-sm font-medium", "Tooltip interaction" }
+            h2 { id: "tooltip-heading", class: "text-sm font-medium", "Tooltip interaction" }
             Tooltip {
               on_open_change: move |open| tooltip_open.set(open),
-              TooltipTrigger { class: "{secondary_button_class} mt-3", "Hover for tooltip" }
+              TooltipTrigger {
+                id: "tooltip-action",
+                "aria-describedby": "tooltip-heading",
+                class: "{secondary_button_class} mt-3",
+                "Hover for tooltip"
+              }
               TooltipContent { "Saved 2 minutes ago" }
             }
           }
@@ -2862,13 +3007,19 @@ pub fn PreviewSurface(target: PreviewTarget, title: String) -> Element {
             class: "rounded-md border border-border p-4",
             "data-interaction-target": "hover-card",
             "data-state": if hover_card_open() { "open" } else { "closed" },
+            "data-close-requests": "{hover_card_closes}",
             h2 { class: "text-sm font-medium", "Hover card interaction" }
             HoverCard {
-              on_open_change: move |open| hover_card_open.set(open),
+              on_open_change: move |open| {
+                if !open {
+                  hover_card_closes += 1;
+                }
+                hover_card_open.set(open);
+              },
               // A link in a line of text, which the touch target size exempts.
               p { class: "mt-3 text-sm",
                 "Built with "
-                HoverCardTrigger { href: "#hover-card-dioxus", class: "font-medium underline", "@dioxus" }
+                HoverCardTrigger { id: "preview-profile", href: "#hover-card-dioxus", class: "font-medium underline", "@dioxus" }
               }
               HoverCardContent {
                 HoverCardHeader {

@@ -6,13 +6,13 @@ use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 use dioxus_shadcn_primitives::NavigationOrientation;
 
-use crate::density::{density_control_class, use_density, with_density};
+use crate::density::{density_control_class, density_hit_area_class, use_density};
 use crate::roving_group::use_roving_group;
 
 const TOOLBAR_BASE_CLASS: &str =
   "inline-flex gap-1 rounded-md border border-border bg-card p-1 text-card-foreground shadow-sm";
 const TOOLBAR_GROUP_BASE_CLASS: &str = "inline-flex gap-1";
-const TOOLBAR_BUTTON_BASE_CLASS: &str = "inline-flex min-h-7 min-w-7 items-center justify-center gap-1.5 rounded-sm px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
+const TOOLBAR_BUTTON_BASE_CLASS: &str = "inline-flex min-h-7 min-w-7 items-center justify-center gap-1.5 rounded-sm px-2 text-xs font-medium transition-colors focus-visible:outline-hidden forced-colors:focus-visible:outline-offset-0 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
 const TOOLBAR_SEPARATOR_BASE_CLASS: &str = "shrink-0 border-border";
 
 /// Classes for a [`Toolbar`] container: base styling, flex axis for
@@ -43,7 +43,7 @@ pub fn toolbar_group_class(orientation: NavigationOrientation, class: &str) -> S
 /// pressed highlight when `pressed` is true, then `class` merged over them.
 pub fn toolbar_button_class(pressed: bool, class: &str) -> String {
   let state_class = if pressed {
-    "bg-accent text-accent-foreground"
+    "bg-accent text-accent-foreground forced-colors:relative forced-colors:before:absolute forced-colors:before:inset-x-1/4 forced-colors:before:bottom-0.5 forced-colors:before:border-b-2"
   } else {
     "bg-transparent text-foreground hover:bg-accent hover:text-accent-foreground"
   };
@@ -144,6 +144,14 @@ pub fn ToolbarGroup(
   }
 }
 
+// The rounded corners of short labels cut into the 44 px Touch target.
+fn use_toolbar_button_class(pressed: bool, class: &str) -> String {
+  let density = use_density();
+  let target =
+    classes([Some(density_control_class(density)), Some(density_hit_area_class(density))]);
+  toolbar_button_class(pressed, &merge_classes(target, class))
+}
+
 /// A one-shot action button inside a [`Toolbar`]. Action buttons do not carry
 /// `aria-pressed`; use [`ToolbarToggle`] for persistent on/off controls.
 #[component]
@@ -154,8 +162,7 @@ pub fn ToolbarButton(
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let density = use_density();
-  let class = toolbar_button_class(false, &with_density(density_control_class(density), &class));
+  let class = use_toolbar_button_class(false, &class);
 
   rsx! {
     button {
@@ -185,8 +192,7 @@ pub fn ToolbarToggle(
   #[props(extends = GlobalAttributes, extends = button)] attributes: Vec<Attribute>,
   children: Element,
 ) -> Element {
-  let density = use_density();
-  let class = toolbar_button_class(pressed, &with_density(density_control_class(density), &class));
+  let class = use_toolbar_button_class(pressed, &class);
 
   rsx! {
     button {
@@ -287,6 +293,8 @@ mod tests {
     assert_eq!(html.matches(r#"data-dxui-roving-item="""#).count(), 4);
     assert_eq!(html.matches(r#"aria-pressed="true""#).count(), 1);
     assert_eq!(html.matches(r#"aria-pressed="false""#).count(), 1);
+    assert_eq!(html.matches("focus-visible:outline-hidden").count(), 4);
+    assert_eq!(html.matches("forced-colors:before:border-b-2").count(), 1);
   }
 
   #[test]

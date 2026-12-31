@@ -46,7 +46,7 @@ Public components: 102
 - [Radio Group](radio-group.md): Radio Group whose root owns the checked value.
 - [Rating](rating.md): Styled star rating built on a native radio group.
 - [Select](select.md): Select components backed by primitive configuration types.
-- [Slider](slider.md): Slider component for controlled horizontal numeric values.
+- [Slider](slider.md): Adjust a value or a range with horizontal or vertical sliders.
 - [Switch](switch.md): Switch component with checked and disabled states.
 - [Tags Input](tags-input.md): Styled tag list with removable chips and a text input.
 - [Textarea](textarea.md): Textarea component with disabled and invalid states.
@@ -222,7 +222,7 @@ Public components: 102
 | [Sheet](sheet.md) | Side sheet overlay components backed by dialog primitive configuration. | `dxui add sheet` | `sheet` | `crates/dioxus-shadcn-cli/templates/sheet.rs` | `src/components/ui/sheet.rs` |
 | [Sidebar](sidebar.md) | Sidebar shell whose provider owns the collapsed and off-canvas state, with navigation parts. | `dxui add sidebar` | `sidebar` | `crates/dioxus-shadcn-cli/templates/sidebar.rs` | `src/components/ui/sidebar.rs` |
 | [Skeleton](skeleton.md) | Skeleton component for loading placeholders. | `dxui add skeleton` | `skeleton` | `crates/dioxus-shadcn-cli/templates/skeleton.rs` | `src/components/ui/skeleton.rs` |
-| [Slider](slider.md) | Slider component for controlled horizontal numeric values. | `dxui add slider` | `slider` | `crates/dioxus-shadcn-cli/templates/slider.rs` | `src/components/ui/slider.rs` |
+| [Slider](slider.md) | Adjust a value or a range with horizontal or vertical sliders. | `dxui add slider` | `slider` | `crates/dioxus-shadcn-cli/templates/slider.rs` | `src/components/ui/slider.rs` |
 | [Sonner](sonner.md) | Opinionated toast notification parts and queue helpers. | `dxui add sonner` | `sonner` | `crates/dioxus-shadcn-cli/templates/sonner.rs` | `src/components/ui/sonner.rs` |
 | [Spinner](spinner.md) | Spinner component for loading status feedback. | `dxui add spinner` | `spinner` | `crates/dioxus-shadcn-cli/templates/spinner.rs` | `src/components/ui/spinner.rs` |
 | [Stack](stack.md) | Stacked card and element deck with directional depth offsets. | `dxui add stack` | `stack` | `crates/dioxus-shadcn-cli/templates/stack.rs` | `src/components/ui/stack.rs` |

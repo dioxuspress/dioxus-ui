@@ -10,15 +10,9 @@ fetching, filtering, or virtualization.
 dxui add data-table
 ```
 
-This creates Data Table and its common composition dependencies:
-
-```text
-src/components/ui/data_table.rs
-src/components/ui/table.rs
-src/components/ui/pagination.rs
-src/components/ui/checkbox.rs
-src/components/ui/command.rs
-```
+The development CLI writes `src/components/ui/data_table.rs`, the shared
+class helpers and module declarations. A fresh copy needs only Dioxus.
+Adding Data Table again preserves previously copied components.
 
 ## Crate Feature
 
@@ -31,6 +25,14 @@ use dioxus_shadcn::{DataTable, DataTableHeaderCell, DataTableSortDirection};
 ```
 
 ## API Surface
+
+`DataTablePagination` is part of Data Table. Add `pagination` only for
+the standalone Pagination component. To reproduce the 0.11.0 bundle,
+run `dxui add data-table table pagination checkbox command`.
+
+The release example includes `serde`, `serde_json` and `wasm-bindgen`
+in its source setup for the scripts copied by CLI 0.11.0. With the
+development CLI, a fresh `dxui add data-table button` needs only Dioxus.
 
 - `DataTable { class, children }`
 - `DataTableToolbar { class, children }`
@@ -59,6 +61,16 @@ Use semantic `Table` parts or table markup inside `DataTableContainer`.
 Sorted headers map to `aria-sort`, selected rows map to `data-selected`, hidden
 cells use `hidden`, and loading content uses `role="status"`. Filtering,
 keyboard shortcuts, async loading, and virtualization remain app-owned.
+
+`DataTableSelectedCount` displays an English sentence. For a translated
+count, render a paragraph with `role="status"` and `text-sm text-muted-foreground`.
+Keep selection by row ID. If filtering hides selected rows, count them
+against the full dataset, as in the first example.
+
+In the release example the pagination buttons wrap as a group of
+separate actions. At large text sizes, Tab to the named table and
+use the horizontal arrow keys to reach the last column. The table
+scrolls inside `DataTableContainer`.
 
 `DataTableRow` changes color immediately when the system requests reduced
 motion or an ancestor sets `data-dxui-motion="off"`.

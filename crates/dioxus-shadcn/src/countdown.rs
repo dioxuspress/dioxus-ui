@@ -3,6 +3,8 @@
 use dioxus::prelude::*;
 use dioxus_shadcn_core::{classes, merge_classes};
 
+use crate::default_attribute::default_attribute;
+
 /// Remaining seconds split into days, hours, minutes, and seconds.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct CountdownParts {
@@ -59,11 +61,12 @@ pub fn Countdown(
   #[props(extends = GlobalAttributes)] attributes: Vec<Attribute>,
 ) -> Element {
   let class = countdown_class(&class);
+  let dir = default_attribute(&attributes, "dir", "ltr");
   let segments = countdown_segments(remaining);
   let last = segments.len() - 1;
 
   rsx! {
-    span { class, role: "timer", ..attributes,
+    span { class, dir, role: "timer", ..attributes,
       for (index, segment) in segments.into_iter().enumerate() {
         span { key: "{index}", "{segment}" }
         if index < last {
@@ -98,6 +101,21 @@ mod tests {
     assert_eq!(countdown_segments(3_661), ["01", "01", "01"]);
     assert_eq!(countdown_segments(86_400), ["1", "00", "00", "00"]);
     assert_eq!(countdown_segments(0), ["00", "00", "00"]);
+  }
+
+  #[test]
+  fn ssr_timer_keeps_field_order_unless_the_app_sets_dir() {
+    fn app() -> Element {
+      rsx! {
+        div { dir: "rtl",
+          Countdown { remaining: 86_401 }
+          Countdown { remaining: 61, dir: "auto" }
+        }
+      }
+    }
+    let html = render(app);
+    assert_eq!(html.matches("dir=").count(), 3, "{html}");
+    assert!(html.contains(r#"dir="ltr""#) && html.contains(r#"dir="auto""#));
   }
 
   #[test]

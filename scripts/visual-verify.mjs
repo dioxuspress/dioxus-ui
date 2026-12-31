@@ -140,8 +140,8 @@ async function controls(page) {
 
   const themes = readdirSync("crates/dioxus-shadcn-cli/themes").filter((file) => file.endsWith(".css"));
   const failures = [];
-  const switches = "#raised [role=switch]";
-  await expect(page.locator(switches)).toHaveCount(2);
+  const switches = ":is(#plain, #raised) [role=switch]";
+  await expect(page.locator(switches)).toHaveCount(4);
   for (const button of await view.locator(".tones button").all()) {
     await button.hover();
     for (const name of ["light", "dark", ...themes.map((file) => file.slice(0, -4))]) {
@@ -158,8 +158,19 @@ async function controls(page) {
     }
   }
   expect(failures).toEqual([]);
+  await page.emulateMedia({ forcedColors: "active" });
+  const first = page.locator(switches).first();
+  await first.focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(switches).nth(1)).toHaveCSS("outline-style", "solid");
+  for (const control of await page.locator(switches).all()) {
+    await expect.poll(() => control.evaluate((track) =>
+      getComputedStyle(track).backgroundColor !== getComputedStyle(track.firstElementChild).backgroundColor
+    )).toBe(true);
+  }
+  await page.emulateMedia({ forcedColors: "none" });
   // Prove the non-text check catches a thumb that blends into its track.
-  await page.locator(switches).first().evaluate((node) => {
+  await first.evaluate((node) => {
     node.firstElementChild.style.backgroundColor = getComputedStyle(node).backgroundColor;
   });
   expect(await page.evaluate(lowContrastText, { switches })).toContain("Switch unchecked thumb 1.00:1");
@@ -193,7 +204,7 @@ function dimensions(root) {
         const thumb = track.firstElementChild.getBoundingClientRect();
         const box = track.getBoundingClientRect();
         const gap = (track.ariaChecked === "true") !== rtl ? box.right - thumb.right : thumb.left - box.left;
-        return Math.abs(gap / (box.width / track.offsetWidth) - 2) < 0.5;
+        return Math.abs(gap - (thumb.top - box.top)) < 0.5;
       }),
     };
   });
@@ -219,6 +230,9 @@ async function density(page) {
   ];
   for (const dir of ["ltr", "rtl"]) {
     await root.evaluate((node, dir) => node.dir = dir, dir);
+    await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+    for (const item of await root.evaluate(dimensions)) expect(item.aligned, dir).toBe(true);
+    await page.evaluate(() => document.documentElement.style.fontSize = "");
     for (const zoom of [1, 2]) {
       await page.setViewportSize({ width: zoom === 1 ? 1120 : 640, height: 900 });
       await root.evaluate((node, zoom) => node.style.zoom = zoom, zoom);

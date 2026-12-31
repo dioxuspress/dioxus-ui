@@ -22,8 +22,8 @@ pub fn scroll_area_orientation_attribute(orientation: ScrollAreaOrientation) -> 
   }
 }
 
-const SCROLL_AREA_BASE_CLASS: &str = "relative overflow-hidden";
-const SCROLL_AREA_VIEWPORT_BASE_CLASS: &str = "h-full w-full overflow-auto rounded-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+const SCROLL_AREA_BASE_CLASS: &str = "relative max-w-full overflow-hidden";
+const SCROLL_AREA_VIEWPORT_BASE_CLASS: &str = "h-full w-full overflow-auto rounded-[inherit] focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 const SCROLL_AREA_CONTENT_BASE_CLASS: &str = "min-w-full";
 const SCROLL_AREA_SCROLLBAR_BASE_CLASS: &str = "flex touch-none select-none transition-colors data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2.5";
 const SCROLL_AREA_THUMB_BASE_CLASS: &str = "relative flex-1 rounded-full bg-border";

@@ -1,39 +1,74 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{
   Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink,
-  PaginationNext, PaginationPrevious, PaginationRangeItem, pagination_range,
+  PaginationRangeItem, UiDensity, pagination_range, use_density,
 };
 
 const LAST_PAGE: u32 = 10;
 
 #[component]
-pub fn PaginationBasicDemo() -> Element {
+pub fn PaginationBasicDemo(#[props(default)] zh: bool) -> Element {
   let mut page = use_signal(|| 1_u32);
-  // The first and last page, one page on each side of the current one, and
-  // ellipses for the gaps.
-  let entries = pagination_range(page(), LAST_PAGE, 1);
+  let current = page();
+  let entries = pagination_range(current, LAST_PAGE, 1);
+  let compact = "@max-[32em]:w-[min(3rem,28cqi)] @max-[32em]:min-w-0 @max-[32em]:px-0";
+  // Keep the Touch targets large enough with 0.11.0 as well.
+  let targets = if use_density() == UiDensity::Touch {
+    "[&_button]:min-w-[48px] [&_button]:min-h-[max(2.5rem,48px)] [&_button]:rounded-[4px]"
+  } else {
+    ""
+  };
 
   rsx! {
-    Pagination {
-      PaginationContent {
-        PaginationItem {
-          PaginationPrevious { disabled: page() == 1, onclick: move |_| page -= 1 }
-        }
-        for (index, entry) in entries.into_iter().enumerate() {
-          PaginationItem { key: "{index}",
-            match entry {
-              PaginationRangeItem::Page(number) => rsx! {
-                PaginationLink { active: page() == number, onclick: move |_| page.set(number), "{number}" }
-              },
-              PaginationRangeItem::Ellipsis => rsx! { PaginationEllipsis {} },
+    div { class: "grid w-full grid-cols-1 gap-3 p-1 text-center tabular-nums",
+      lang: if zh { "zh" } else { "en" },
+      Pagination {
+        "aria-label": if zh { "文章分页" } else { "Article pages" },
+        class: "@container {targets}",
+        PaginationContent {
+          class: "@max-[32em]:grid @max-[32em]:w-full @max-[32em]:max-w-56 @max-[32em]:grid-cols-3 @max-[32em]:justify-items-center",
+          PaginationItem {
+            PaginationLink {
+              class: compact,
+              disabled: current == 1,
+              "aria-label": if zh { "上一页" } else { "Previous" },
+              onclick: move |_| page.set(current.saturating_sub(1).max(1)),
+              span { class: "@max-[32em]:hidden", if zh { "上一页" } else { "Previous" } }
+              span { class: "@[32em]:hidden rtl:-scale-x-100", "aria-hidden": "true", "←" }
+            }
+          }
+          // Key each page by number so keyboard focus follows it as the gaps move.
+          {entries.into_iter().enumerate().map(|(index, entry)| match entry {
+            PaginationRangeItem::Page(number) => rsx! {
+              PaginationItem { key: "page-{number}",
+                PaginationLink {
+                  class: compact,
+                  active: current == number,
+                  "aria-label": if zh { "第 {number} 页" } else { "Page {number}" },
+                  onclick: move |_| page.set(number),
+                  "{number}"
+                }
+              }
+            },
+            PaginationRangeItem::Ellipsis => rsx! {
+              PaginationItem { key: "gap-{index}", PaginationEllipsis { class: "@max-[32em]:w-[min(3rem,28cqi)]" } }
+            },
+          })}
+          PaginationItem {
+            PaginationLink {
+              class: compact,
+              disabled: current == LAST_PAGE,
+              "aria-label": if zh { "下一页" } else { "Next" },
+              onclick: move |_| page.set((current + 1).min(LAST_PAGE)),
+              span { class: "@max-[32em]:hidden", if zh { "下一页" } else { "Next" } }
+              span { class: "@[32em]:hidden rtl:-scale-x-100", "aria-hidden": "true", "→" }
             }
           }
         }
-        PaginationItem {
-          PaginationNext { disabled: page() == LAST_PAGE, onclick: move |_| page += 1 }
-        }
+      }
+      p { role: "status", class: "text-sm text-muted-foreground",
+        if zh { "第 {current} 页，共 {LAST_PAGE} 页" } else { "Page {current} of {LAST_PAGE}" }
       }
     }
-    p { class: "mt-3 text-sm text-muted-foreground", "Page {page} of {LAST_PAGE}" }
   }
 }

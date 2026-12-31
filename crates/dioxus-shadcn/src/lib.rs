@@ -100,8 +100,10 @@ pub mod dialog;
   feature = "drawer",
   feature = "dropdown",
   feature = "fab",
+  feature = "filter",
   feature = "hover-card",
   feature = "input-otp",
+  feature = "megamenu",
   feature = "menu",
   feature = "menubar",
   feature = "navigation-menu",
@@ -246,10 +248,14 @@ mod dismiss_timer;
   feature = "carousel",
   feature = "collapsible",
   feature = "combobox",
+  feature = "countdown",
   feature = "dialog",
   feature = "drawer",
   feature = "dropdown",
+  feature = "hover-card",
+  feature = "megamenu",
   feature = "message-scroller",
+  feature = "mockup",
   feature = "pagination",
   feature = "popover",
   feature = "scroll-area",
@@ -257,7 +263,9 @@ mod dismiss_timer;
   feature = "sheet",
   feature = "sidebar",
   feature = "sonner",
-  feature = "toast"
+  feature = "stat",
+  feature = "toast",
+  feature = "tooltip"
 ))]
 mod default_attribute;
 
@@ -278,12 +286,14 @@ mod hover_open;
   feature = "popover",
   feature = "select",
   feature = "sheet",
+  feature = "sidebar",
   feature = "tooltip"
 ))]
 mod layer;
 #[cfg(any(
   feature = "accordion",
   feature = "code-tabs",
+  feature = "filter",
   feature = "radio-group",
   feature = "tabs",
   feature = "toggle-group",
@@ -315,6 +325,7 @@ mod safe_url;
   feature = "dialog",
   feature = "drawer",
   feature = "dropdown",
+  feature = "filter",
   feature = "hover-card",
   feature = "input-otp",
   feature = "menubar",

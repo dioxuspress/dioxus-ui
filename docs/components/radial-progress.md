@@ -40,6 +40,19 @@ percentage. `RadialProgressSize` is `Sm`, `Md` (the default), or `Lg`.
 `RadialProgressVariant` selects the semantic stroke tone (`Default`, `Success`,
 `Warning`, `Destructive`, or `Info`).
 
+## Sizing and motion
+
+The current source caps the ring at the container width and
+keeps it square. Choose short labels and leave enough room for
+them. Use `size-16` for a fixed diameter. The 300 ms stroke
+transition respects reduced motion and `data-dxui-motion="off"`
+on an ancestor.
+
+With 0.11.0, set `class: "max-w-full h-fit aspect-square"`
+on the ring and allow the row to wrap. For the new motion
+defaults in source copies, refresh `radial_progress.rs` and
+rebuild Tailwind.
+
 ## Accessibility Notes
 
 The component has `role="progressbar"` with `aria-valuemin="0"`,

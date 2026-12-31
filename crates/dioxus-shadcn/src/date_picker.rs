@@ -2,7 +2,7 @@
 //! a Calendar, plus a text field that parses typed dates.
 
 use dioxus::prelude::*;
-use dioxus_shadcn_core::{classes, merge_classes};
+use dioxus_shadcn_core::{UiDensity, classes, merge_classes};
 pub use dioxus_shadcn_primitives::{
   DismissBehavior, OverlayAlign, OverlaySide, PopoverPrimitiveConfig,
 };
@@ -15,21 +15,21 @@ use crate::element_id::next_element_id;
 use crate::modal_focus::use_modal_focus_scope;
 use crate::root_state::{Controllable, use_controllable, use_root_context};
 
-const DATE_PICKER_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const DATE_PICKER_FOCUS_CLASS: &str = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]";
+const DATE_PICKER_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:cursor-not-allowed disabled:opacity-50";
 const DATE_PICKER_VALUE_BASE_CLASS: &str =
   "truncate text-left data-[placeholder=true]:text-muted-foreground";
-const DATE_PICKER_CONTENT_BASE_CLASS: &str = "z-50 w-auto rounded-md border border-border bg-popover p-0 text-popover-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const DATE_PICKER_CONTENT_BASE_CLASS: &str = "fixed top-[8px] left-[8px] z-50 w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-0 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 
-/// Classes for the trigger: base classes, a destructive border and ring when
+/// Classes for the trigger: base classes, a destructive border when
 /// `invalid`, then `class` merged over them.
 pub fn date_picker_trigger_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-input focus-visible:ring-ring"
-  };
-
-  merge_classes(classes([Some(DATE_PICKER_TRIGGER_BASE_CLASS), Some(invalid_class)]), class)
+  let border =
+    if invalid { "border-destructive forced-colors:border-dashed" } else { "border-input" };
+  merge_classes(
+    classes([Some(DATE_PICKER_TRIGGER_BASE_CLASS), Some(DATE_PICKER_FOCUS_CLASS), Some(border)]),
+    class,
+  )
 }
 
 /// Classes for the value text, muted while it shows the placeholder, with
@@ -41,7 +41,10 @@ pub fn date_picker_value_class(class: &str) -> String {
 /// Classes for the popover that holds the calendar, with `class` merged over
 /// them.
 pub fn date_picker_content_class(class: &str) -> String {
-  merge_classes(classes([Some(DATE_PICKER_CONTENT_BASE_CLASS)]), class)
+  merge_classes(
+    classes([Some(DATE_PICKER_CONTENT_BASE_CLASS), Some(DATE_PICKER_FOCUS_CLASS)]),
+    class,
+  )
 }
 
 fn date_picker_side_attribute(side: OverlaySide) -> &'static str {
@@ -110,8 +113,13 @@ pub fn DatePickerTrigger(
   children: Element,
 ) -> Element {
   let context = use_date_picker("DatePickerTrigger");
-  let class =
-    date_picker_trigger_class(invalid, &with_density(density_control_class(use_density()), &class));
+  // The positioning box starts inside the border. Include that pixel in corner hits.
+  let target = if use_density() == UiDensity::Touch {
+    "min-h-11 min-w-11 relative after:absolute after:-inset-px"
+  } else {
+    ""
+  };
+  let class = date_picker_trigger_class(invalid, &with_density(target, &class));
   let open = context.open.get();
   let set_open = context.set_open;
 
@@ -272,18 +280,17 @@ pub fn format_date(date: CalendarDate, order: DateOrder) -> String {
   }
 }
 
-const DATE_PICKER_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const DATE_PICKER_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums transition-colors placeholder:text-muted-foreground focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:cursor-not-allowed disabled:opacity-50";
 
-/// Classes for the date text field: base classes, a destructive border and ring
+/// Classes for the date text field: base classes, a destructive border
 /// when `invalid`, then `class` merged over them.
 pub fn date_picker_input_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-input focus-visible:ring-ring"
-  };
-
-  merge_classes(classes([Some(DATE_PICKER_INPUT_BASE_CLASS), Some(invalid_class)]), class)
+  let border =
+    if invalid { "border-destructive forced-colors:border-dashed" } else { "border-input" };
+  merge_classes(
+    classes([Some(DATE_PICKER_INPUT_BASE_CLASS), Some(DATE_PICKER_FOCUS_CLASS), Some(border)]),
+    class,
+  )
 }
 
 /// A text field for typing a date. It keeps the text being typed, calls
@@ -355,6 +362,18 @@ pub fn DatePickerInput(
 #[cfg(test)]
 mod tests {
   use super::*;
+
+  #[test]
+  fn picker_panel_bounds_allow_caller_overrides() {
+    let defaults = date_picker_content_class("");
+    assert!(defaults.contains("fixed top-[8px] left-[8px]"));
+    assert!(defaults.contains("max-h-[calc(100dvh-16px)]"));
+    assert!(defaults.contains("max-w-[calc(100vw-16px)]"));
+    assert!(defaults.contains("overflow-auto"));
+    let custom = date_picker_content_class("max-h-80 max-w-md overflow-visible");
+    assert!(!custom.contains("100dvh") && !custom.contains("100vw"));
+    assert!(!custom.contains("overflow-auto"));
+  }
 
   #[test]
   fn parse_date_reads_iso_and_each_order() {
@@ -443,15 +462,24 @@ mod tests {
   }
 
   #[test]
-  fn date_picker_trigger_class_reflects_invalid_state() {
-    let actual = date_picker_trigger_class(true, "w-56");
-
-    assert_eq!(
-      actual,
-      "flex h-10 items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 border-destructive focus-visible:ring-destructive w-56"
-    );
-    assert!(actual.contains("border-destructive focus-visible:ring-destructive"));
-    assert!(actual.ends_with("w-56"));
+  fn picker_focus_is_independent_of_validation_and_respects_overrides() {
+    for field in [date_picker_trigger_class, date_picker_input_class] {
+      let valid = field(false, "");
+      assert!(valid.contains("border-input"));
+      assert!(!valid.contains("border-dashed"));
+      let invalid = field(true, "w-56");
+      assert!(invalid.contains("border-destructive"));
+      assert!(invalid.contains("forced-colors:border-dashed"));
+      assert!(invalid.ends_with("w-56") && !invalid.contains("w-full"));
+      for class in [valid, invalid, date_picker_content_class("")] {
+        assert!(class.contains("focus-visible:outline-2"));
+        assert!(class.contains("var(--dxui-focus,"));
+        assert!(!class.contains("focus-visible:ring-"));
+      }
+      let custom = field(true, "focus-visible:outline-foreground");
+      assert!(custom.contains("focus-visible:outline-2"));
+      assert!(!custom.contains("var(--dxui-focus,"));
+    }
   }
 
   #[test]

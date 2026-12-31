@@ -9,9 +9,9 @@ use dioxus::prelude::*;
 
 const CODE_TABS_BASE_CLASS: &str = "grid gap-2";
 const CODE_TABS_LIST_BASE_CLASS: &str =
-  "flex items-center gap-1 overflow-x-auto border-b border-border";
-const CODE_TABS_TRIGGER_BASE_CLASS: &str = "inline-flex items-center justify-center whitespace-nowrap border-b-2 px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50";
-const CODE_TABS_CONTENT_BASE_CLASS: &str = "mt-2 overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex flex-wrap items-center gap-1 overflow-x-auto border-b border-border";
+const CODE_TABS_TRIGGER_BASE_CLASS: &str = "inline-flex max-w-full shrink-0 items-center justify-center whitespace-normal wrap-anywhere border-b-2 px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-50";
+const CODE_TABS_CONTENT_BASE_CLASS: &str = "mt-2 overflow-x-auto rounded-lg bg-muted p-4 font-mono text-sm text-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground";
 
 /// Whether moving focus to a code tab trigger also selects it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -43,11 +43,11 @@ pub fn code_tabs_list_class(class: &str) -> String {
   merge_classes(classes([Some(CODE_TABS_LIST_BASE_CLASS)]), class)
 }
 
-/// Classes for a code tab trigger: base classes, primary underline and text while
+/// Classes for a code tab trigger: base classes, foreground underline and text while
 /// `active` and muted otherwise, with `class` merged over them.
 pub fn code_tabs_trigger_class(active: bool, class: &str) -> String {
   let active_class = if active {
-    "border-primary text-primary"
+    "border-foreground text-foreground forced-colors:underline"
   } else {
     "border-transparent text-muted-foreground hover:text-foreground"
   };

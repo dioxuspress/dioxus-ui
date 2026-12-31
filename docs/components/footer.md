@@ -29,16 +29,28 @@ rsx! {
   Footer {
     FooterNav {
       FooterTitle { "Product" }
-      a { href: "/components", "Components" }
-      a { href: "/themes", "Themes" }
+      a { href: "/blocks", "Blocks" }
+      a { href: "/docs/theming", "Themes" }
     }
     FooterNav {
       FooterTitle { "Resources" }
-      a { href: "/docs", "Docs" }
+      a { href: "/docs/getting-started", "Install" }
     }
   }
 }
 ```
+
+## Narrow containers
+
+In the current source, `Columns` fits as many 11 rem columns
+as the footer can hold. A narrower container gets one column
+that fits its width. Use `grid-cols-2` for a fixed pair or
+`FooterLayout::Centered` for a centered stack.
+
+With 0.11.0, add `grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] md:grid-flow-row`
+to the columns layout. The live examples also use
+`px-[min(6%,2rem)] wrap-anywhere` in both layouts. Refresh
+`footer.rs` and rebuild Tailwind to pick up the defaults in a copy.
 
 ## Accessibility Notes
 

@@ -44,7 +44,7 @@ Synced with `dioxus-shadcn` **0.11.0** (102 public components across 8 categorie
 | Radio Group | `radio-group` | `radio_group` | Radio Group whose root owns the checked value. |
 | Rating | `rating` | `rating` | Styled star rating built on a native radio group. |
 | Select | `select` | `select` | Select components backed by primitive configuration types. |
-| Slider | `slider` | `slider` | Slider component for controlled horizontal numeric values. |
+| Slider | `slider` | `slider` | Adjust a value or a range with horizontal or vertical sliders. |
 | Switch | `switch` | `switch` | Switch component with checked and disabled states. |
 | Tags Input | `tags-input` | `tags_input` | Styled tag list with removable chips and a text input. |
 | Textarea | `textarea` | `textarea` | Textarea component with disabled and invalid states. |

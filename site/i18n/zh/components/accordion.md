@@ -38,6 +38,8 @@ rsx! {
 
 Web 渲染器的交互验证由 `npm run verify:runtime-interactions` 覆盖。
 
+开发版允许触发器和面板内的长单词换行。触发器沿行首对齐，在强制颜色模式下保留键盘焦点轮廓。颜色过渡遵循系统的减少动态效果设置和 `data-dxui-motion="off"`。输入法组字时，方向键由输入法处理。使用 0.11.0 时，可给根组件添加 `class: "wrap-anywhere"` 让长单词换行。
+
 ## 无障碍说明
 
 每个触发器都是包裹在 `h3` 内的 `button`，并带有 `aria-expanded` 属性。内容区使用 `role="region"`，并以对应触发器作为可访问名称来源。不可收起的常驻展开项、自定义标题层级、水平手风琴以及展开过渡动画暂未实现（参见 [RFC 0021](../../../../docs/rfcs/0021-accordion-interaction.md)）。

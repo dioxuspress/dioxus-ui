@@ -34,15 +34,19 @@ limits, and reports a delta in percent through `on_resize`. Apply it with
 
 ```rust
 let mut panels = use_signal(|| {
-  (ResizablePanelState::new(30.0, 20.0, 80.0), ResizablePanelState::new(70.0, 20.0, 80.0))
+  (ResizablePanelState::new(35.0, 20.0, 80.0), ResizablePanelState::new(65.0, 20.0, 80.0))
 });
 
 rsx! {
   ResizablePanelGroup {
-    ResizablePanel { id: "files", size: panels().0.size, "Files" }
+    class: "h-40 text-sm",
+    ResizablePanel { id: "files", class: "@container grid place-items-center", size: panels().0.size,
+      span { class: "leading-none @max-[3rem]:[writing-mode:vertical-rl]", "Files" }
+    }
     ResizableHandle {
       "aria-controls": "files",
-      "aria-label": "Resize files",
+      "aria-label": "Resize the files panel",
+      "aria-valuetext": format!("{:.0}%", panels().0.size),
       value: panels().0.size,
       min: 20.0,
       max: 80.0,
@@ -51,10 +55,16 @@ rsx! {
         panels.set(resizable_resize_pair(first, second, delta));
       },
     }
-    ResizablePanel { size: panels().1.size, "Editor" }
+    ResizablePanel { class: "@container grid place-items-center", size: panels().1.size,
+      span { class: "leading-none @max-[3rem]:[writing-mode:vertical-rl]", "Editor" }
+    }
   }
 }
 ```
+
+Drag the divider or press `Home` and `End`. Each panel has its own
+`@container` so only the label in a panel narrower than `3rem` turns
+vertical. Give each instance a unique `id` and matching `aria-controls`.
 
 - The handle is a Tab stop unless disabled. In a horizontal group ArrowRight
   and ArrowLeft move it by `step` (default 10); in a vertical group ArrowDown
@@ -69,6 +79,11 @@ rsx! {
   `min`, and `max`. Pass `aria-controls` with the panel's `id` and an
   `aria-label`.
 - A disabled handle reports nothing and leaves the Tab order.
+- Touch density reserves 22 CSS pixels on each side of the divider
+  for dragging. Leave that space clear of adjacent buttons. In 0.11.0
+  the strip scales with text and misses the right half of a vertical
+  group's divider. The updated crate and template center the strip
+  and keep the line and keyboard outline visible in forced colors.
 - Global and element attributes pass through the group, panels, and handle.
 
 ## Accessibility Notes

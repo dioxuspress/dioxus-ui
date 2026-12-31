@@ -41,3 +41,6 @@ dioxus-shadcn = { version = "0.11", default-features = false, features = ["field
   them an `id` and point the control's `aria-describedby` at it. Apps own
   `aria-describedby`, `aria-invalid`, and live-region behavior on the actual
   form control.
+- The example checks the trimmed username and keeps the original input
+  intact. Once there are three characters, it removes both the error and
+  the reference to it.

@@ -10,13 +10,13 @@ use crate::listbox::{ListboxMode, use_listbox};
 use crate::root_state::use_root_context;
 const COMMAND_BASE_CLASS: &str =
   "flex h-full w-full flex-col overflow-hidden rounded-md bg-background text-foreground";
-const COMMAND_INPUT_BASE_CLASS: &str = "flex h-11 w-full rounded-md bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
+const COMMAND_INPUT_BASE_CLASS: &str = "flex h-11 w-full rounded-md bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50";
 const COMMAND_LIST_BASE_CLASS: &str = "max-h-80 overflow-y-auto overflow-x-hidden";
 const COMMAND_EMPTY_BASE_CLASS: &str = "py-6 text-center text-sm text-muted-foreground";
 const COMMAND_STATUS_BASE_CLASS: &str = "sr-only";
 const COMMAND_GROUP_BASE_CLASS: &str = "overflow-hidden p-1 text-foreground";
 const COMMAND_LABEL_BASE_CLASS: &str = "px-2 py-1.5 text-xs font-medium text-muted-foreground";
-const COMMAND_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
+const COMMAND_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground forced-colors:data-highlighted:outline-2 forced-colors:-outline-offset-2 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
 const COMMAND_SEPARATOR_BASE_CLASS: &str = "-mx-1 my-1 h-px bg-border";
 const COMMAND_SHORTCUT_BASE_CLASS: &str = "ml-auto text-xs tracking-normal text-muted-foreground";
 
@@ -349,10 +349,25 @@ mod tests {
   }
 
   #[test]
+  fn command_input_keeps_keyboard_focus_inside_the_palette() {
+    let actual = command_input_class("");
+    assert!(actual.contains("focus-visible:outline-2"));
+    assert!(actual.contains("focus-visible:-outline-offset-2"));
+    assert!(actual.contains("focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]"));
+
+    let custom = command_input_class("focus-visible:outline-transparent");
+    assert!(!custom.contains("--dxui-focus"));
+    assert!(custom.contains("focus-visible:outline-2"));
+    assert!(custom.ends_with("focus-visible:outline-transparent"));
+  }
+
+  #[test]
   fn command_item_class_appends_user_class() {
     let actual = command_item_class("gap-2");
 
     assert!(actual.contains("data-highlighted:bg-accent"));
+    assert!(actual.contains("forced-colors:data-highlighted:outline-2"));
+    assert!(actual.contains("forced-colors:-outline-offset-2"));
     assert!(actual.ends_with("gap-2"));
   }
 

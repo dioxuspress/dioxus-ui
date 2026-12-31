@@ -6,10 +6,11 @@ use std::rc::Rc;
 
 use super::default_attribute::default_attribute;
 use super::element_id::next_element_id;
+use super::layer::use_layer;
 use super::media_query::use_media_query;
-use super::modal_focus::use_modal_focus_scope;
+use super::modal_focus::use_modal_focus_scope_with_escape;
 use super::root_state::{Controllable, use_controllable, use_root_context};
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use super::density::{density_control_class, use_density, with_density};
 use super::script::{Script, component_script};
 use super::safe_url::safe_href;
@@ -32,7 +33,7 @@ export async function run(dioxus) {
   const onKeyDown = (event) => {
     if (event.key.toLowerCase() !== key || event.altKey || event.shiftKey) return;
     if (!event.ctrlKey && !event.metaKey) return;
-    if (event.defaultPrevented || editing(event.target)) return;
+    if (event.isComposing || event.defaultPrevented || editing(event.target)) return;
     event.preventDefault();
     dioxus.send(null);
   };
@@ -67,8 +68,8 @@ pub const fn sidebar_toggle(collapsed: bool) -> bool {
   !collapsed
 }
 
-const SIDEBAR_BASE_CLASS: &str = "flex h-full flex-col border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] data-[side=left]:border-r data-[side=right]:border-l";
-const SIDEBAR_RAIL_BASE_CLASS: &str = "absolute inset-y-0 z-10 w-3 -translate-x-1/2 transition-colors hover:bg-sidebar-accent data-[collapsed=true]:block";
+const SIDEBAR_BASE_CLASS: &str = "flex h-full flex-col border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none data-[side=left]:border-r data-[side=right]:border-l";
+const SIDEBAR_RAIL_BASE_CLASS: &str = "absolute inset-y-0 z-10 w-3 -translate-x-1/2 transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:bg-sidebar-accent data-[collapsed=true]:block";
 const SIDEBAR_HEADER_BASE_CLASS: &str =
   "flex min-h-14 items-center gap-2 border-b border-sidebar-border px-3";
 const SIDEBAR_CONTENT_BASE_CLASS: &str = "flex-1 overflow-auto p-2";
@@ -76,11 +77,13 @@ const SIDEBAR_FOOTER_BASE_CLASS: &str = "border-t border-sidebar-border p-2";
 const SIDEBAR_GROUP_BASE_CLASS: &str = "grid gap-1 py-2";
 const SIDEBAR_GROUP_LABEL_BASE_CLASS: &str =
   "px-2 py-1 text-xs font-medium text-muted-foreground";
-const SIDEBAR_ITEM_BASE_CLASS: &str = "flex min-h-9 items-center gap-2 rounded-md px-2 text-sm transition-colors hover:bg-sidebar-accent data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
+const SIDEBAR_CONTROL_CLASS: &str = "transition-colors hover:bg-sidebar-accent motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,currentColor)]";
+const SIDEBAR_CURRENT_CLASS: &str = "bg-sidebar-accent text-sidebar-accent-foreground relative before:absolute before:start-1 before:h-4 before:w-0.5 before:rounded-full before:bg-current forced-colors:before:[background-color:CanvasText]";
+const SIDEBAR_ITEM_BASE_CLASS: &str = "flex min-h-9 items-center gap-2 rounded-md px-2 text-sm data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
 const SIDEBAR_MOBILE_PANEL_CLASS: &str =
   "fixed inset-y-0 z-50 flex w-72 max-w-[85vw] shadow-lg outline-none";
 const SIDEBAR_OVERLAY_BASE_CLASS: &str = "fixed inset-0 z-40 bg-black/50";
-const SIDEBAR_TRIGGER_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-md text-sm transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:pointer-events-none disabled:opacity-50";
+const SIDEBAR_TRIGGER_BASE_CLASS: &str = "inline-flex h-9 w-9 items-center justify-center rounded-md text-sm disabled:pointer-events-none disabled:opacity-50";
 
 fn sidebar_side_attribute(side: SidebarSide) -> &'static str {
   match side {
@@ -150,11 +153,20 @@ fn sidebar_group_label_class(class: &str) -> String {
 }
 
 fn sidebar_item_class(active: bool, disabled: bool, class: &str) -> String {
-  merge_classes(classes([Some(SIDEBAR_ITEM_BASE_CLASS), active.then_some("bg-sidebar-accent text-sidebar-accent-foreground"), disabled.then_some("pointer-events-none opacity-50")]), class)
+  merge_classes(classes([Some(SIDEBAR_ITEM_BASE_CLASS), Some(SIDEBAR_CONTROL_CLASS), active.then_some(SIDEBAR_CURRENT_CLASS), disabled.then_some("pointer-events-none opacity-50")]), class)
 }
 
-fn sidebar_trigger_class(class: &str) -> String {
-  merge_classes(classes([Some(SIDEBAR_TRIGGER_BASE_CLASS)]), class)
+fn sidebar_trigger_class(density: UiDensity, class: &str) -> String {
+  // Cover the rounded corners without extending into adjacent controls.
+  merge_classes(
+    classes([
+      Some(SIDEBAR_TRIGGER_BASE_CLASS),
+      Some(SIDEBAR_CONTROL_CLASS),
+      Some(density_control_class(density)),
+      (density == UiDensity::Touch).then_some("relative after:absolute after:inset-0"),
+    ]),
+    class,
+  )
 }
 
 #[derive(Clone, Copy)]
@@ -231,7 +243,15 @@ pub fn Sidebar(
   let mobile_open = sidebar.mobile_open.get();
   let (mobile, media_scope) = use_media_query(SIDEBAR_MOBILE_QUERY, sidebar.off_canvas);
   let modal = mobile && sidebar.off_canvas;
-  let focus_scope = use_modal_focus_scope(modal && mobile_open, true);
+  let open = modal && mobile_open;
+  let layer = use_layer(open);
+  let escape_layer = layer.clone();
+  let on_escape = use_callback(move |()| {
+    if escape_layer.is_top() && sidebar.mobile_open.get() {
+      sidebar.mobile_open.set(false);
+    }
+  });
+  let focus_scope = use_modal_focus_scope_with_escape(open, true, Some(on_escape));
   let scope_id = use_hook(|| format!("dxui-sidebar-scope-{}", next_element_id()));
   // The shortcut handler outlives this render, so it reads the latest mode.
   let latest_modal = use_hook(|| Rc::new(Cell::new(false)));
@@ -297,7 +317,7 @@ pub fn Sidebar(
       hidden: modal && !mobile_open,
       "data-dxui-focus-scope": focus_scope,
       onkeydown: move |event: KeyboardEvent| {
-        if modal && event.key() == Key::Escape {
+        if open && event.key() == Key::Escape && !event.is_composing() && layer.is_top() {
           event.prevent_default();
           close(());
         }
@@ -314,10 +334,13 @@ pub fn Sidebar(
         {children}
       }
     }
-    if modal && mobile_open {
+    if open {
       div {
         class: sidebar_overlay_class(""),
         "aria-hidden": "true",
+        // A focusable ancestor would otherwise take focus before the click
+        // and make the modal scope treat dismissal as an outside focus move.
+        onmousedown: move |event| event.prevent_default(),
         onclick: move |_| close(()),
       }
     }
@@ -498,12 +521,13 @@ pub fn SidebarTrigger(
   children: Element,
 ) -> Element {
   let sidebar = use_sidebar("SidebarTrigger");
-  let class = sidebar_trigger_class(&with_density(density_control_class(use_density()), &class));
+  let class = sidebar_trigger_class(use_density(), &class);
   let (mobile, media_scope) = use_media_query(SIDEBAR_MOBILE_QUERY, sidebar.off_canvas);
   let modal = mobile && sidebar.off_canvas;
   let collapsed = sidebar.collapsed.get();
   let expanded = if modal { sidebar.mobile_open.get() } else { !collapsed };
   let controls = default_attribute(&attributes, "aria-controls", sidebar.panel_id());
+  let mut trigger = use_signal(|| None::<Rc<MountedData>>);
 
   rsx! {
     button {
@@ -514,10 +538,17 @@ pub fn SidebarTrigger(
       "aria-controls": controls,
       "data-collapsed": collapsed.to_string(),
       "data-dxui-media": media_scope,
-      onclick: move |_| {
-        if !disabled {
-          sidebar.toggle(modal);
+      onmounted: move |event| trigger.set(Some(event.data())),
+      onclick: move |_| async move {
+        if disabled {
+          return;
         }
+        // WebKit can activate a button without focusing it. Give the modal
+        // scope the actual opener to restore, even with several triggers.
+        if let Some(button) = trigger().filter(|_| modal && !expanded) {
+          let _ = button.set_focus(true).await;
+        }
+        sidebar.toggle(modal);
       },
       ..attributes,
       {children}

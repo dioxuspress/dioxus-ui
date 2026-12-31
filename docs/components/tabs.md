@@ -38,6 +38,24 @@ punctuation are supported. Generated IDs keep ASCII letters, digits, `-`
 and `_`. Other bytes now use `~HH` escapes instead of hyphens. Read
 `aria-controls` and use `getElementById` to find a panel.
 
+When switching languages, translate the trigger text and the list's
+accessible name. Keep each trigger and panel's shared `value` stable so
+the selected panel and its links survive the switch. The account demo
+keeps each draft in a separate signal.
+
+In the development version, horizontal lists wrap when the buttons
+no longer fit. A long label can break inside its button. Left and
+Right still follow the order of the triggers across rows. A vertical
+list stays in one column. Leave the list height free to grow with
+the text and the Touch targets. In Touch, the trigger uses its
+`::after` pseudo-element to cover the corners of short buttons.
+
+For published 0.11.0, use `class: "max-w-full h-auto flex-wrap"`
+on a horizontal `TabsList` and `class: "max-w-full whitespace-normal wrap-anywhere"`
+on triggers with long labels. Leave at least 48 px of width for
+short rounded Touch buttons in the default theme. If you maintain a source copy,
+refresh `tabs.rs` and rebuild Tailwind to get the new defaults.
+
 `Tabs` owns which tab is selected and links its parts (see
 [RFC 0077](../rfcs/0077-component-owned-state.md)). Start it with
 `default_value`, or control it with `value`; `on_value_change` hears every
@@ -91,6 +109,12 @@ rsx! {
 The Web renderer is covered by `npm run verify:runtime-interactions`.
 
 ## Accessibility Notes
+
+In forced colors, a system outline marks keyboard focus on a trigger
+or panel. An underline marks the selected tab even when focus moves
+into its panel. For 0.11.0, add `focus-visible:outline-solid focus-visible:outline-2`
+to each trigger and panel, and `forced-colors:aria-selected:underline`
+to each trigger. The current source includes forced-color styles.
 
 The list uses `role="tablist"` with `aria-orientation` matching
 `orientation`, triggers use `role="tab"` with `aria-selected`, and panels use

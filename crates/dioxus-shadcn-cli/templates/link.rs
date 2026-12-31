@@ -7,14 +7,14 @@ use dioxus::prelude::*;
 /// Visual color variant for `Link`.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum LinkVariant {
-  /// Inherits surrounding text color with primary hover accent.
+  /// Page foreground with a primary tint on hover.
   #[default]
   Default,
-  /// Primary brand color.
+  /// Foreground tinted with the primary brand color.
   Primary,
-  /// Secondary accent color.
+  /// Foreground tinted with the secondary accent.
   Secondary,
-  /// Highlight accent color.
+  /// Foreground tinted with the highlight accent.
   Accent,
   /// Neutral foreground color.
   Neutral,
@@ -32,15 +32,30 @@ impl LinkVariant {
   /// Tailwind classes for this variant.
   pub const fn class(self) -> &'static str {
     match self {
-      Self::Default => "text-foreground hover:text-primary",
-      Self::Primary => "text-primary hover:text-primary/80",
-      Self::Secondary => "text-secondary-foreground hover:text-secondary-foreground/80",
-      Self::Accent => "text-foreground decoration-accent hover:text-foreground/80",
-      Self::Neutral => "text-foreground/80 hover:text-foreground",
+      // Fill tokens and their paired foregrounds can disappear on the page background.
+      Self::Default => {
+        "text-foreground hover:text-[color-mix(in_oklab,var(--foreground)_80%,var(--primary))]"
+      }
+      Self::Primary => {
+        "text-[color-mix(in_oklab,var(--foreground)_80%,var(--primary))] hover:text-foreground"
+      }
+      Self::Secondary => {
+        "text-[color-mix(in_oklab,var(--foreground)_80%,var(--secondary))] hover:text-foreground"
+      }
+      Self::Accent => {
+        "text-[color-mix(in_oklab,var(--foreground)_90%,var(--accent))] hover:text-foreground"
+      }
+      Self::Neutral => {
+        "text-[color-mix(in_oklab,var(--foreground),var(--muted-foreground))] hover:text-foreground"
+      }
       Self::Muted => "text-muted-foreground hover:text-foreground",
-      Self::Success => "text-foreground decoration-success hover:text-foreground/80",
-      Self::Warning => "text-foreground decoration-warning hover:text-foreground/80",
-      Self::Destructive => "text-destructive hover:text-destructive/80",
+      Self::Success => {
+        "text-[color-mix(in_oklab,var(--foreground)_90%,var(--success))] hover:text-foreground"
+      }
+      Self::Warning => {
+        "text-[color-mix(in_oklab,var(--foreground)_90%,var(--warning))] hover:text-foreground"
+      }
+      Self::Destructive => "text-destructive hover:text-foreground",
     }
   }
 }
@@ -68,8 +83,7 @@ impl LinkUnderline {
   }
 }
 
-const LINK_BASE_CLASS: &str =
-  "inline-flex items-center gap-1 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xs";
+const LINK_BASE_CLASS: &str = "inline-flex max-w-full items-center gap-1 wrap-anywhere font-medium transition-colors motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground rounded-xs";
 
 /// Classes for `Link`: base styles, variant, underline mode, and custom `class`.
 pub fn link_class(variant: LinkVariant, underline: LinkUnderline, class: &str) -> String {

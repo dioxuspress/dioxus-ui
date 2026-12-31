@@ -9,11 +9,11 @@ use dioxus::prelude::*;
 
 const MENU_BASE_CLASS: &str = "flex w-full flex-col gap-0.5 text-sm";
 const MENU_TITLE_BASE_CLASS: &str = "px-3 pb-1 pt-3 text-xs font-medium text-muted-foreground";
-const MENU_ITEM_BASE_CLASS: &str = "flex w-full items-center gap-2 rounded-md px-3 py-2 text-start transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
-const MENU_ITEM_ACTIVE_CLASS: &str = "bg-accent font-medium text-accent-foreground";
+const MENU_ITEM_BASE_CLASS: &str = "flex w-full items-center gap-2 rounded-md px-3 py-2 text-start transition-colors hover:bg-accent hover:text-accent-foreground motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none focus-visible:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,currentColor)] disabled:pointer-events-none disabled:opacity-50 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
+const MENU_ITEM_ACTIVE_CLASS: &str = "bg-accent font-medium text-accent-foreground relative before:absolute before:start-1 before:h-4 before:w-0.5 before:rounded-full before:bg-current forced-colors:before:[background-color:CanvasText]";
 /// A down chevron at the end of a group's button that turns up while it is
 /// open; up and down need no mirroring in right-to-left.
-const MENU_GROUP_TRIGGER_CLASS: &str = "after:ms-auto after:size-4 after:shrink-0 after:bg-current after:transition-transform data-[state=open]:after:rotate-180 after:[mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%206l4.5%204.5%204.5-4.5%27/%3E%3C/svg%3E)_center/contain_no-repeat]";
+const MENU_GROUP_TRIGGER_CLASS: &str = "after:ms-auto after:size-4 after:shrink-0 after:bg-current after:transition-transform forced-colors:after:[background-color:ButtonText] motion-reduce:after:transition-none in-[[data-dxui-motion=off]]:after:transition-none data-[state=open]:after:rotate-180 after:[mask:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2016%2016%27%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M3.5%206l4.5%204.5%204.5-4.5%27/%3E%3C/svg%3E)_center/contain_no-repeat]";
 const MENU_GROUP_LIST_BASE_CLASS: &str =
   "ms-4 mt-0.5 flex flex-col gap-0.5 border-s border-border ps-2";
 
@@ -26,8 +26,8 @@ fn menu_title_class(class: &str) -> String {
   merge_classes(classes([Some(MENU_TITLE_BASE_CLASS)]), class)
 }
 
-/// Classes for the item: base classes, plus the accent background while `active`, with `class`
-/// merged over them.
+/// Item classes with an accent background and a leading bar for the current page.
+/// The app's `class` overrides the defaults.
 pub fn menu_item_class(active: bool, class: &str) -> String {
   let state_class = if active { MENU_ITEM_ACTIVE_CLASS } else { "text-foreground" };
   merge_classes(classes([Some(MENU_ITEM_BASE_CLASS), Some(state_class)]), class)

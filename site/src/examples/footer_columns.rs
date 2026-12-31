@@ -2,25 +2,35 @@ use dioxus::prelude::*;
 use dioxus_shadcn::{Footer, FooterLayout, FooterNav, FooterTitle};
 
 #[component]
-pub fn FooterColumnsDemo() -> Element {
+pub fn FooterColumnsDemo(#[props(default)] zh: bool) -> Element {
+  let lang = if zh { "zh" } else { "en" };
+  let site = "https://ui.dioxuspress.dev";
+  let groups = [
+    ("Layout", "布局", &[
+      ("components/navbar", "Navbar", "导航栏"),
+      ("components/hero", "Hero", "首屏"),
+      ("components/card", "Card", "卡片"),
+    ][..]),
+    ("Design", "设计", &[("docs/theming", "Themes", "主题"), ("blocks", "Blocks", "区块")]),
+    ("Guides", "指南", &[("docs/getting-started", "Install", "安装"), ("components/link", "Link", "链接")]),
+  ];
+
   rsx! {
-    div { class: "w-full overflow-hidden rounded-lg border border-border",
-      Footer { layout: FooterLayout::Columns,
-        FooterNav {
-          FooterTitle { "Components" }
-          a { href: "/components/navbar", class: "hover:underline", "Navbar" }
-          a { href: "/components/hero", class: "hover:underline", "Hero" }
-          a { href: "/components/footer", class: "hover:underline", "Footer" }
-        }
-        FooterNav {
-          FooterTitle { "Ecosystem" }
-          a { href: "/themes", class: "hover:underline", "Themes" }
-          a { href: "/blocks", class: "hover:underline", "Blocks" }
-        }
-        FooterNav {
-          FooterTitle { "Community" }
-          a { href: "/docs", class: "hover:underline", "Documentation" }
-          a { href: "/icons", class: "hover:underline", "Icons" }
+    Footer {
+      lang,
+      layout: FooterLayout::Columns,
+      class: "grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-5 rounded-lg border px-[min(6%,2rem)] py-6 wrap-anywhere md:grid-flow-row",
+      for (heading, title, links) in groups {
+        FooterNav { key: "{heading}", class: "gap-0",
+          FooterTitle { if zh { "{title}" } else { "{heading}" } }
+          for &(path, en, cn) in links {
+            a {
+              key: "{path}",
+              href: "{site}/{path}?lang={lang}",
+              class: "flex min-h-[44px] min-w-[44px] items-center underline-offset-4 hover:underline",
+              if zh { "{cn}" } else { "{en}" }
+            }
+          }
         }
       }
     }
