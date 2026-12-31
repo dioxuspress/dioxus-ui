@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M361).
-- Next: Local release checks complete. See the [release plan](docs/release.md#0120-release-plan).
+- Active plan: 0 of 22 tasks complete (M362–M370).
+- Next: [M362.1](#m362-release-audit) Align the roadmap and release guidance with v0.12.0.
+- Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
 - Previous plan: 1 of 1 task complete (M358).
@@ -147,6 +148,167 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+Follow [RFC 0216](docs/rfcs/0216-optimization-plan.md), the
+[completion criteria](#completion-criteria) and [status rules](#status-rules).
+Start from [v0.12.0](https://github.com/dioxuspress/dioxus-ui/releases/tag/v0.12.0)
+on Dioxus 0.7. Work in order. Record a failing case and a passing control
+before each fix. Keep the six historical TODOs outside this count.
+
+| Priority | Milestones | Outcome |
+| --- | --- | --- |
+| P0 | [M362](#m362-release-audit), [M363](#m363-consumer-upgrades) | Verify upgrades from both previous minor lines in real apps. |
+| P1 | [M364](#m364-site-startup), [M365](#m365-component-playground), [M366](#m366-theme-editor) | Start in the right language, configure a component and copy a working result. |
+| P1 | [M367](#m367-selective-delivery) | Reduce first-use costs and keep scoped styles current. |
+| P2 | [M368](#m368-motion), [M369](#m369-visual-and-accessibility-review) | Check motion, visual quality, physical devices and assistive technology. |
+| Review | [M370](#m370-release-review) | Decide whether the changes warrant 0.13.0. |
+
+If a consumer or device is unavailable, record the missing check, leave
+the task open and continue independent work. Keep downstream changes in
+their own plans. This queue ends at a recommendation. Merging, publishing
+and deployment are separate operations.
+
+### M362 Release audit
+
+- TODO M362.1 Reconcile the roadmap, release guide and feedback criteria.
+  - Link the four published crates, tag and [Pages run](https://github.com/dioxuspress/dioxus-ui/actions/runs/52953762146)
+    to the same revision. Check current installation commands in both languages.
+    Separate shipped work such as middle-slot OTP editing from open items.
+    Preserve historical tasks and use the current repository for feedback
+    queries. Run `npm run verify:docs` and `npm run verify:release-docs`.
+
+### M363 Consumer upgrades
+
+Use M362's published packages. Record the locked versions, changed files,
+rebuild steps, regressions and rollback for each consumer. Share only
+reproducible library findings in this public repository.
+
+- TODO M363.1 Verify a DioxusPress upgrade from 0.10 to 0.12.
+  - Compare the same documentation route before and after the upgrade.
+    Check server HTML, hydration, narrow sidebar labels, keyboard navigation
+    and theme overrides after refreshing Tailwind. Record defects in the
+    upstream feedback log.
+- TODO M363.2 Verify the dependent fullstack application on the updated framework.
+  - Use the compatible framework revision from M363.1. Check the resolved
+    UI versions, a deep link, a form submission and an overlay across
+    hydration and client navigation. Investigate any duplicate UI versions.
+- TODO M363.3 Verify a customized 0.11 application on Web and Desktop.
+  - Upgrade the styled and core crates together. Compare focus rings,
+    custom shadows, menus near window edges and reduced motion. Reproduce
+    shared failures with generic fixtures and link a fix or follow-up.
+
+### M364 Site startup
+
+Use the optimized Pages build from the M362 baseline. Recheck after M365–M368.
+
+- TODO M364.1 Measure first load and first usable interaction.
+  - Run `npm run verify:site-pages -- <pages-dir> --timings` on repeated
+    builds. Record five cold/warm pairs, median time to open and focus Dialog,
+    transferred bytes and gzip sizes by asset. Include a narrow-screen trace.
+- TODO M364.2 Resolve the boot language before Wasm mounts.
+  - Delay Wasm on Home, Installation, a component, a block and 404. Check
+    heading, summary, links, title and HTML language before and after mount.
+    Cover query over storage over browser language, invalid values and blocked
+    storage. Preserve usable script-free HTML, history and strict CSP.
+- TODO M364.3 Reduce the largest measured startup cost.
+  - Compare one change at a time against M364.1. Keep a repeatable gain
+    above run-to-run variation with no extra asset fetches or slower first
+    interaction. Record rejected experiments. Recheck all routes and 404.
+
+### M365 Component playground
+
+Build on the existing example source, install picker and clipboard flow.
+
+- TODO M365.1 Configure Button and copy the selected RSX.
+  - Change label, variant, size, loading and disabled state. Match preview
+    and output after reset and language switches. Compile copied labels
+    containing quotes, braces, newlines and Chinese text as literal data.
+- TODO M365.2 Cover a stateful form and a composed Dialog.
+  - Edit a field, show validation and open the dialog from the example.
+    Preserve the draft across language and install-mode changes. Verify
+    Escape, focus return, reset and independent examples on one page.
+- TODO M365.3 Verify the complete configure-to-install workflow.
+  - At 320 and 375 px, reach controls and Copy by keyboard and touch.
+    Exercise clipboard denial. Paste each configured example into fresh
+    crate and source-copy apps and run it. Compare visible states and
+    required imports with the preview under strict CSP.
+
+### M366 Theme editor
+
+- TODO M366.1 Extend the local theme draft with color and shadow controls.
+  - Edit foreground/background pairs and elevation alongside radius,
+    density and motion. Show contrast feedback for readable and failing
+    pairs. Reject invalid values. Reset must leave the site theme intact.
+- TODO M366.2 Export reproducible CSS and Rust for both install modes.
+  - Apply the copied preset command, scoped CSS and wrapper to the M365
+    examples. Compare computed colors, focus, shadows and corners in light
+    and dark themes, including an open overlay and an unaffected sibling.
+
+### M367 Selective delivery
+
+- TODO M367.1 Attribute first-use costs to the right files and builds.
+  - Repeat `npm run verify:delivery` and `npm run verify:scoped-css`.
+    Compare native, crate, copied and all-features Button, then add Dialog.
+    Count shared files once. Record clean and incremental build times
+    separately from source, JS, Wasm and CSS bytes.
+- TODO M367.2 Test a smaller shared merge table against M367.1.
+  - Apply the [decision tests](docs/rfcs/0088-selective-delivery.md#decision-tests).
+    Retain a change only if copied source and release transfer both shrink
+    beyond noise with class overrides, SSR and template parity intact.
+- TODO M367.3 Keep scoped CSS correct across dependency and feature changes.
+  - Add and remove Dialog in a Button app. Check that read-only `dxui doctor`
+    identifies drift and the suggested refresh is idempotent, preserving
+    custom CSS. Compare manual refresh with an automatic refresh during
+    explicit CLI writes. Keep automation only if it removes a stale build
+    without changing unmanaged styles. Test moved, offline and mixed apps.
+    Verify 0.11, 0.12 and a temporary 0.13 candidate layout. Reject unknown
+    versions and malformed gates before writing any files.
+
+### M368 Motion
+
+- TODO M368.1 Choose an interaction from real demand.
+  - Review [motion requests](docs/roadmap.md#motion-demand) and existing
+    blocks for enter/exit, list reorder, number changes and loading states.
+    Record the smallest unmet case or demonstrate existing coverage.
+- TODO M368.2 Verify an opt-in example for the selected interaction.
+  - Extend an existing example where coverage is missing. Add a primitive
+    only if a CSS recipe cannot deliver the interaction. Run
+    `npm run verify:motion` in Chromium and WebKit. Check reversal,
+    unmount, keyboard focus, local and system motion preferences, and no
+    added cost in the unrelated M367 Button build beyond measured noise.
+
+### M369 Visual and accessibility review
+
+- TODO M369.1 Review the integrated site and exported examples.
+  - Run `npm run verify:site`, `npm run verify:visual` and `npm run verify:controls`.
+    Compare default and raised surfaces side by side on the same form,
+    toolbar and open dialog. Review spacing, borders and shadows in idle,
+    hover, pressed and disabled states. Cover both languages, all presets,
+    light/dark, RTL and 200% text.
+    Check focus, contrast, clipped labels and page overflow at 320 and
+    375 px. Attach before/after evidence for corrected screens.
+- TODO M369.2 Exercise physical iOS Safari and Android Chrome devices.
+  - Record OS, browser and device for OTP paste and middle edits, soft
+    keyboard visibility, sheet scrolling, focus return and code copying.
+    Keep emulation results separate from each device result.
+- TODO M369.3 Test VoiceOver and NVDA with named browser versions.
+  - Record spoken labels, state changes, validation errors and focus order
+    for site search, playground, theme controls, Dialog and OTP. Retest
+    fixes and link unresolved failures to the affected workflow.
+
+### M370 Release review
+
+- TODO M370.1 Rehearse both install paths and the release checks.
+  - Run `npm run verify:release`, strict API comparisons against `v0.12.0`,
+    and a locked workspace packaging dry run for candidate crates.
+    Repeat M364 and M367 measurements on the final build. Verify fresh
+    installs, copied edits, upgrade and rollback with the candidate CLI.
+- TODO M370.2 Recommend a site update, patch, minor release or hold.
+  - Summarize M363–M370.1 evidence, missing device results, migration
+    notes and blockers. Check the [version policy](docs/release.md#versioning-policy)
+    and external feedback before revisiting 1.0. Leave versions unchanged.
+
+## Previous plan
 
 ### M361 Release 0.12.0
 

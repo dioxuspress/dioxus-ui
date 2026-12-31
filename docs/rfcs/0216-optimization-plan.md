@@ -1,0 +1,56 @@
+# RFC 0216: Adoption and site improvements after 0.12.0
+
+- Baseline [v0.12.0](https://github.com/dioxuspress/dioxus-ui/releases/tag/v0.12.0)
+  at `a8ea651f`, Dioxus 0.7 and Rust 1.88.
+- Work in [M362–M370](../../TODOs.md#active-plan). Decide the release
+  version after measuring the changes.
+
+## What should improve
+
+A reader following a Chinese link should see the right language while
+Wasm loads, try a component, adjust its appearance and take the same
+result into a small app. An existing user should be able to upgrade
+without losing local styles or pulling in unrelated components.
+
+## Decisions for this cycle
+
+1. **Start with upgrades.** Fresh installs passed for 0.12.0. Existing
+   projects still resolve 0.10 and 0.11. Compare the same screen before
+   and after each upgrade. Keep app migrations in their own repositories.
+   Bring back a minimal public reproduction for each library defect.
+2. **Fix the first paint before adding controls.** The deployed
+   `/docs/getting-started/?lang=zh` returns an English heading and
+   `lang="en"` with scripts off. Static Pages serves one file per path.
+   Test the pre-mount language with Wasm delayed and scripts enabled.
+   Keep meaningful HTML and links when all scripts are disabled.
+   Measure the complete catalog separately from consumer builds.
+3. **Extend the existing examples and theme preview.** Use a typed
+   selection for both the rendered control and the copied RSX. Start
+   with Button, then exercise state and composition in a form and Dialog.
+   The theme guide already exports a wrapper for density, corners,
+   raised surfaces and motion. Add scoped color and shadow overrides.
+   Compile the exact clipboard contents with each installation method.
+   Keep the controls in the site and keep user input out of executable code.
+4. **Measure the first import.** The [M360 review](../roadmap.md#m360-release-review)
+   found a 59 byte gzip difference between Button alone and Button with
+   all features enabled. The first copy included a 104,355 byte shared
+   merge table. Follow [RFC 0088](0088-selective-delivery.md#decision-tests)
+   before changing its representation. Keep `dxui doctor` read-only and
+   check the managed scan after changing features. The current CLI
+   deliberately rejects layouts outside 0.11 and 0.12.
+5. **Keep motion optional.** Try the interaction in an existing block.
+   Follow the [motion criteria](../roadmap.md#motion-demand) before
+   adding a public primitive or dependency. Verify the same end state
+   with motion disabled and when the interaction is interrupted.
+
+## Evidence for the release decision
+
+Record the baseline, command, toolchain and before/after result for each
+experiment. Rebuild with the same settings to establish measurement noise.
+Separate transferred bytes, source bytes, build time and time to the first
+working control. Recheck the final site with the new tools enabled.
+
+Keep physical device and assistive technology results separate from
+browser emulation. Report any missing coverage and specific blockers.
+The review may recommend a site-only update, a patch or a minor release.
+Revisit [1.0](../roadmap.md#stage-15-10) with external candidate feedback.
