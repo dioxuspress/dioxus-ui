@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M357).
-- Next: M357.1
+- Active plan: 1 of 1 task complete (M357).
+- Next: No active tasks remain in M357. See the
+  [M358 candidate](docs/roadmap.md#next-candidate-for-m358).
 - Previous plan: 1 of 1 task complete (M356).
 - Previous plan: 1 of 1 task complete (M355).
 - Previous plan: 1 of 1 task complete (M354).
@@ -149,8 +150,9 @@
 Follow [RFC 0212](docs/rfcs/0212-input-otp-selection.md) from
 `fe463e04` and the [completion criteria](#completion-criteria).
 
-- TODO M357.1 Show the native selection across InputOtp slots.
+- DONE M357.1 Show the native selection across InputOtp slots.
   - Verify replacement, Unicode, scoped styles, both installs and the bilingual site.
+  - DONE (`39170a8e`). The baseline highlighted zero slots on select all. Both installs passed `npm run verify:example-installs`, Unicode replacement passed `npm run verify:csp` and invalid borders passed `npm run verify:scoped-css`. All 812 workspace tests and 117 routes passed. See [browser results](docs/rfcs/0212-input-otp-selection.md#browser-results) and [installation and size](docs/rfcs/0212-input-otp-selection.md#installation-and-size).
 
 ### M356 Input OTP focus
 
