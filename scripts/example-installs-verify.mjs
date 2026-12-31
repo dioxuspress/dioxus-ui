@@ -769,6 +769,13 @@ async function runApp(cwd, module, features, recipe) {
       await expect(nav.locator('[aria-current="page"]')).toHaveText(basic ? "面包屑" : "设计");
       await expect(page.getByRole("link")).toHaveCount(basic ? 2 : 4);
       await expect(link).toHaveCSS("min-height", "44px");
+      await nav.evaluate((el) => el.style.setProperty("--dxui-focus", "navy"));
+      await nav.getByRole("link").first().press("Tab");
+      await expect(link).toBeFocused();
+      await expect(link).toHaveCSS("outline-color", "rgb(0, 0, 128)");
+      await expect(link).toHaveCSS("transition-property", "none");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(nav.getByRole("link").first()).toHaveCSS("transition-property", "none");
       await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (module === "tooltip_basic") {

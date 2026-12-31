@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Breadcrumb links show keyboard focus immediately and respect both
+  motion preferences. Rounded links in the examples accept taps at
+  the corners. Refresh `breadcrumb.rs` and rebuild Tailwind. Set
+  `--dxui-focus` to customize the outline color.
 - Hover Card keeps keyboard focus visible on scrolling previews in
   forced colors. Refresh `hover_card.rs` and rebuild Tailwind. Set
   `--dxui-focus` to customize the outline. The profile example uses

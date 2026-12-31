@@ -9,7 +9,7 @@ const BREADCRUMB_BASE_CLASS: &str = "";
 const BREADCRUMB_LIST_BASE_CLASS: &str =
   "flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground";
 const BREADCRUMB_ITEM_BASE_CLASS: &str = "inline-flex items-center gap-1.5 wrap-anywhere";
-const BREADCRUMB_LINK_BASE_CLASS: &str = "transition-colors hover:text-foreground";
+const BREADCRUMB_LINK_BASE_CLASS: &str = "transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
 const BREADCRUMB_LINK_CURRENT_CLASS: &str = "font-normal text-foreground";
 const BREADCRUMB_PAGE_BASE_CLASS: &str = "font-normal text-foreground";
 const BREADCRUMB_SEPARATOR_BASE_CLASS: &str = "text-muted-foreground";

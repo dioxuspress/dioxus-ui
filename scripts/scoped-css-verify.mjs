@@ -251,6 +251,35 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "breadcrumb") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--foreground: navy; --ring: white">${html}</main>`);
+      const main = page.locator("main");
+      const links = main.locator("a");
+      const motion = () => links.evaluateAll((nodes) => nodes.map((el) =>
+        getComputedStyle(el).transitionProperty !== "none"));
+      assert.deepEqual(await motion(), [true, true]);
+      await main.evaluate((el) => el.dataset.dxuiMotion = "off");
+      assert.deepEqual(await motion(), [false, false]);
+      await main.evaluate((el) => el.removeAttribute("data-dxui-motion"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.deepEqual(await motion(), [false, false]);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      for (const link of await links.all()) {
+        await page.keyboard.press("Tab");
+        assert.ok(await link.evaluate((el) => el.matches(":focus-visible")));
+        for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+          await main.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+          assert.deepEqual(await link.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.transitionProperty];
+          }), ["solid", "2px", color, "none"]);
+        }
+      }
+    } finally {
+      await page.close();
+    }
   } else if (name === "hover-card") {
     const page = await browser.newPage();
     try {
@@ -883,6 +912,14 @@ try {
     NumberInput { value: 2.0, size: NumberInputSize::Sm, invalid: true }
   `);
   await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
+  await compare("breadcrumb", ["breadcrumb"], `
+    Breadcrumb {
+      BreadcrumbList {
+        BreadcrumbItem { BreadcrumbLink { href: "/", "Home" } }
+        BreadcrumbItem { BreadcrumbLink { href: "/files", current: true, "Files" } }
+      }
+    }
+  `);
   await compare("hover-card", ["hover-card"], `
     HoverCard { default_open: true, HoverCardContent { "Profile" } }
   `);

@@ -2033,6 +2033,20 @@ forced colors and custom focus colors in both install modes.
 [M345](../TODOs.md#m345-breadcrumb-link-focus) follows
 [RFC 0200](rfcs/0200-breadcrumb-link-focus.md) for Breadcrumb links.
 
+### Next candidate for M346
+
+At 375 × 660 in Chromium 149 select Pastel. In Avatar focus Hide
+photo. In Tooltip focus Copy link, deny clipboard writes, activate
+the button and Tab to the read-only address. In Context Menu
+focus File actions and Canvas actions. In both languages the
+middle of each left outline measures 1.37:1 against the background
+6 px to its left. These five controls in four examples supply
+their own `focus-visible:outline-ring`.
+
+Check their contrast, keyboard return and custom focus color in
+both installation modes. Preserve the photo fallback, clipboard
+retry, outside press and the two menus' touch behavior.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

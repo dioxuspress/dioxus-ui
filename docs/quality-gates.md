@@ -1366,6 +1366,10 @@ In Breadcrumb, check the six absolute destinations and three
 navigation names. Switch languages and check for a single current
 page per trail. Test the nine points of each 44 px hit area and
 check that each separator stays with a label at 200% text.
+Repeat the corner checks with Pastel. Tab from Home to Catalog.
+Verify the 2 px outline appears immediately. Test both motion
+preferences and custom focus colors on ordinary and current links
+with `npm run verify:scoped-css`. See [RFC 0200](rfcs/0200-breadcrumb-link-focus.md).
 Run `npm run verify:example-installs -- --run breadcrumb_basic breadcrumb_custom`
 and repeat with `--copy`.
 

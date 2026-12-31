@@ -8,7 +8,7 @@ use dioxus_shadcn::{
 pub fn BreadcrumbCustomDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
   let repo = "https://github.com/dioxuspress/dioxus-ui";
-  let link = "inline-flex min-h-[44px] min-w-[48px] items-center justify-center rounded-sm px-1 font-medium hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring";
+  let link = "inline-flex min-h-[44px] min-w-[48px] items-center justify-center rounded-sm px-1 font-medium hover:underline hover:underline-offset-4 relative after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
   let chevron = rsx! {
     svg {
       class: "size-3.5 shrink-0 rtl:rotate-180",

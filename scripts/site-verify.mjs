@@ -1408,6 +1408,20 @@ async function checkBreadcrumbWrapping(page) {
   await page.setViewportSize({ width: 320, height: 480 });
   const article = await visit(page, "/components/breadcrumb?lang=en");
   const trail = article.locator('[data-example-module="breadcrumb_basic"] [data-site-example-preview] ol');
+  // Pastel's 12 px corners cut into the short links' 44 px targets.
+  const theme = page.locator("#site-theme");
+  const previous = await theme.inputValue();
+  await theme.selectOption("pastel");
+  await checkTouchTargets(article, 6, "a");
+  const first = trail.locator("a").first();
+  const tab = process.platform === "darwin" && page.context().browser().browserType() === webkit
+    ? "Alt+Tab" : "Tab";
+  await first.press(tab);
+  const second = trail.locator("a").nth(1);
+  await expect(second).toBeFocused();
+  await expect(second).toHaveCSS("transition-property", "none");
+  await expect(second).toHaveCSS("outline-width", "2px");
+  await theme.selectOption(previous);
   for (const selector of ["a", '[aria-current="page"]']) {
     const fits = await trail.evaluate((list, selector) => {
       const label = list.querySelector(selector);
