@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M346).
-- Next: M346.1
+- Active plan: 1 of 1 task complete (M346).
+- Next: No active tasks remain in M346. See the
+  [M347 candidate](docs/roadmap.md#next-candidate-for-m347).
 - Previous plan: 1 of 1 task complete (M345).
 - Previous plan: 1 of 1 task complete (M344).
 - Previous plan: 1 of 1 task complete (M343).
@@ -138,8 +139,9 @@
 Follow [RFC 0201](docs/rfcs/0201-example-control-focus.md) from
 `44ffb059` and the [completion criteria](#completion-criteria).
 
-- TODO M346.1 Make keyboard focus visible in Avatar, Tooltip and both Context Menu examples.
+- DONE M346.1 Make keyboard focus visible in Avatar, Tooltip and both Context Menu examples.
   - Verify contrast, photo fallback, clipboard retry, menu focus return, touch and both bilingual installation paths.
+  - DONE (`08762217`). The 330 samples measured at least 5.45:1. All 804 workspace tests, 16 standalone 0.11.0 apps and 117 Pages routes passed. See [browser results](docs/rfcs/0201-example-control-focus.md#browser-results).
 
 ### M345 Breadcrumb link focus
 
