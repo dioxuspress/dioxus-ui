@@ -41,6 +41,7 @@ import {
   checkInputGroupFocus,
   checkLinkExample,
   checkMarker,
+  checkMenuButtonGap,
   checkMenuIndicators,
   checkMessageScrollerExample,
   checkNarrowAction,
@@ -1709,6 +1710,7 @@ async function checkContextMenuReposition(page) {
   await expect(button).toBeFocused();
   await button.click();
   await expect(menu).toHaveCSS("position", "fixed");
+  await expect(menu).toHaveCSS("--dxui-available-height", /^\d+px$/);
   const hidden = await menu.evaluateHandle((el) => {
     const changes = [];
     const observer = new MutationObserver((records) => changes.push(...records));
@@ -1722,6 +1724,7 @@ async function checkContextMenuReposition(page) {
       const panel = await menu.boundingBox();
       return panel ? Math.max(Math.abs(panel.x - box.x - x), Math.abs(panel.y - box.y - 15)) : Infinity;
     }).toBeLessThanOrEqual(1);
+    await expect(menu).toHaveCSS("--dxui-available-height", "");
     await expect(menu.getByRole("menuitem").first()).toBeFocused();
   }
   assert.equal(await hidden.evaluate(({ changes, observer }) => {
@@ -1772,8 +1775,11 @@ async function checkContextMenuPanel(page) {
     await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
     await expect(trigger).toBeFocused();
     await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const scroll = await page.evaluate(() => scrollY);
     await trigger.click();
     await bounded(menu);
+    await checkMenuButtonGap(trigger, menu);
+    assert.equal(await page.evaluate(() => scrollY), scroll);
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
     const intact = await preview.evaluate((el) => {

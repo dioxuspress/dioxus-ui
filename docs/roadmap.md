@@ -2066,6 +2066,20 @@ navigation, Home and End, outside presses and repeated taps.
 [M347](../TODOs.md#m347-context-menu-button-clearance) follows
 [RFC 0202](rfcs/0202-context-menu-button-clearance.md) for both menus.
 
+### Next candidate for M348
+
+At 375 × 660 in Chromium 149, select Pastel. Focus the Dependencies
+disclosure below the Avatar, Tooltip or Context Menu preview. The
+left edge measures 1.37:1 against the adjacent background in both
+languages. All examples share this control in `site/src/pages.rs`.
+The search field in `combobox_search` and the scrollable region
+in `table_striped` also measure 1.37:1.
+
+Check both states of the disclosure, keyboard access to the copy
+buttons in both installation modes and the effect of switching
+languages. Check forced colors, search and horizontal scrolling
+before changing the two example rings.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

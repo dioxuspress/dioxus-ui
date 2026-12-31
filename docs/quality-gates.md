@@ -1438,6 +1438,10 @@ On Context Menu, try Shift+F10 during composition, with key code
 both panels with Shift+F10 in RTL at 320 × 380 with Touch and 200%
 text. Check the mark inset, a long submenu filename, ArrowLeft
 and focus return after each Escape.
+Open each menu from its button with double text. Verify the 12 px
+gap, then use End and Home to reveal the last and first enabled
+items without scrolling the page. The panel height limit must
+clear on a new right-click. See [RFC 0202](rfcs/0202-context-menu-button-clearance.md).
 Open the file menu from the button and right-click the file at two
 points within the same focusable tab panel. Check both coordinates,
 retained focus, zero `hidden` changes and ordinary click dismissal.

@@ -63,7 +63,9 @@ export async function run(dioxus) {
 "#
 );
 
-const CONTEXT_MENU_CONTENT_BASE_CLASS: &str = "z-50 w-max min-w-[min(calc(var(--spacing)*32),calc(100vw-16px))] max-w-[calc(100vw-16px)] max-h-[calc(100dvh-16px)] overflow-x-hidden overflow-y-auto wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
+// Reset the inherited height for submenus. Leave room for one row and
+// padding if a large offset would otherwise collapse the whole menu.
+const CONTEXT_MENU_CONTENT_BASE_CLASS: &str = "fixed z-50 w-max min-w-[min(calc(var(--spacing)*32),calc(100vw-16px))] max-w-[calc(100vw-16px)] [--dxui-available-height:initial] max-h-[min(calc(100dvh-16px),max(4rem,var(--dxui-available-height,100dvh)))] overflow-x-hidden overflow-y-auto wrap-anywhere rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-1 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
 const CONTEXT_MENU_GROUP_BASE_CLASS: &str = "p-1";
 const CONTEXT_MENU_LABEL_BASE_CLASS: &str = "px-2 py-1.5 text-xs font-medium text-muted-foreground";
 const CONTEXT_MENU_ITEM_BASE_CLASS: &str = "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50";
@@ -577,7 +579,13 @@ mod tests {
   #[test]
   fn context_menu_panels_and_insets_respect_overrides() {
     let panel = context_menu_content_class("");
+    assert!(panel.split_whitespace().any(|token| token == "fixed"));
     assert!(panel.contains("max-w-[calc(100vw-16px)]"));
+    assert!(panel.contains("var(--dxui-available-height"));
+    assert!(panel.contains("overflow-y-auto"));
+    let short = context_menu_content_class("max-h-40");
+    assert!(!short.contains("var(--dxui-available-height"));
+    assert!(short.contains("max-h-40"));
     assert!(panel.contains("wrap-anywhere"));
     let custom = context_menu_content_class("w-56 min-w-0 max-w-none");
     assert_eq!(custom.matches("min-w-").count(), 1);

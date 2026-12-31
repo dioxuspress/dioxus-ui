@@ -300,10 +300,13 @@ async function runBrowserAssertions() {
     await expect(scrollStatus).toHaveAttribute("data-state", "jumped");
     await expect(scrollStatusText).toContainText("jumped");
 
-    // Visibility comes from the Rust render; the page scripts attach their
-    // listeners a frame later, once placement has made the content fixed.
-    const expectAnchoredReady = (target) =>
-      expect(target.locator("[data-dxui-anchored]").first()).toHaveCSS("position", "fixed");
+    // Context menus are fixed before placement. The script writes the
+    // anchor width with the coordinates and clears it on dismissal.
+    const expectAnchoredReady = async (target) => {
+      const panel = target.locator("[data-dxui-anchored]").first();
+      await expect(panel).toHaveCSS("--dxui-anchor-width", /^[\d.]+px$/);
+      await expect(panel).toHaveCSS("position", "fixed");
+    };
     const popover = page.locator('[data-interaction-target="popover"]');
     const popoverTrigger = page.locator('[data-interaction-control="popover-trigger"]');
     const popoverContent = popover.locator('[role="dialog"]:not([data-interaction-control])');

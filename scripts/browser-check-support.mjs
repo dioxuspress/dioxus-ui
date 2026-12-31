@@ -62,6 +62,24 @@ export async function checkEarlyDialogClose(trigger, outside) {
   expect(await trigger.evaluate(() => document.documentElement.dataset.dxuiScrollLocks)).toBeUndefined();
 }
 
+export async function checkMenuButtonGap(button, menu) {
+  const page = button.page();
+  await expect(menu).toHaveCSS("--dxui-available-height", /^\d+px$/);
+  const trigger = await button.boundingBox();
+  const panel = await menu.boundingBox();
+  // Allow one pixel for rounding the fixed position.
+  expect(Math.max(panel.y - trigger.y - trigger.height, trigger.y - panel.y - panel.height)).toBeGreaterThanOrEqual(11);
+  const items = menu.locator('[role^="menuitem"]:visible:not([aria-disabled=true])');
+  await expect(items.first()).toBeFocused();
+  const scroll = await page.evaluate(() => scrollY);
+  for (const [key, item] of [["End", items.last()], ["Home", items.first()]]) {
+    await page.keyboard.press(key);
+    await expect(item).toBeFocused();
+    await expect(item).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => scrollY)).toBe(scroll);
+  }
+}
+
 // The first and last buttons own the outside corners in either direction.
 export async function checkButtonGroupEdges(group) {
   await expect(group).toHaveCSS("gap", "0px");

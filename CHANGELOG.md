@@ -33,6 +33,10 @@ for commit messages.
 
 ### Fixed
 
+- Context Menu respects positive vertical offsets when a tall panel
+  would cover the button that opened it. The panel can scroll to
+  reveal keyboard selections. Refresh `anchored_overlay.rs`,
+  `context_menu.rs` and `listbox.rs` together and rebuild Tailwind.
 - The Avatar photo toggle, Tooltip copy button and fallback address,
   and both Context Menu buttons in the examples use a stronger focus
   outline. Set `--dxui-focus` to customize it. Refresh the snippets

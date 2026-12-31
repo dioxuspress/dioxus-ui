@@ -52,6 +52,7 @@ export async function run(dioxus) {
             }
           : null;
   const combobox = content.hasAttribute("data-dxui-combobox");
+  const pointMenu = point !== null && content.getAttribute("role") === "menu";
   const padding = 8;
   const opposite = { top: "bottom", bottom: "top", left: "right", right: "left" };
   // A submenu (RFC 0067) asks for the right side, meaning its trigger's inline
@@ -87,10 +88,12 @@ export async function run(dioxus) {
     if (tooltip && !vertical(side) && Math.max(space.left, space.right) < content.offsetWidth + Math.max(offset, 0)) {
       side = space.top >= space.bottom ? "top" : "bottom";
     }
-    if ((combobox || hover) && vertical(side)) {
+    // A positive point offset can reserve space for a button. A new
+    // context click on the same open menu can drop that offset.
+    if ((combobox || hover || (pointMenu && offset > 0)) && vertical(side)) {
       const available = Math.max(space.top, space.bottom) - Math.max(offset, 0);
       content.style.setProperty("--dxui-available-height", `${Math.max(0, Math.floor(available))}px`);
-    } else if (tooltip) content.style.removeProperty("--dxui-available-height");
+    } else if (tooltip || pointMenu) content.style.removeProperty("--dxui-available-height");
     const width = content.offsetWidth;
     const height = content.offsetHeight;
     const required = (vertical(side) ? height : width) + Math.max(offset, 0);

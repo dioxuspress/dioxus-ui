@@ -62,6 +62,16 @@ closing, even inside a focusable tab panel. Live point updates
 include the current `side_offset`. Update `anchored_overlay.rs`
 alongside `context_menu.rs` when refreshing source copies.
 
+With the development version, a positive `side_offset` on a
+top or bottom menu also limits its height to the larger space
+above or below the point. This keeps the example button reachable
+at double text. The height limit leaves at least 4 rem for menu
+content when the viewport allows it. On very short screens the
+gap can shrink. A zero offset restores the full viewport limit.
+Submenus measure their own space. Update `listbox.rs` too so
+Home and End reveal the focused item, then rebuild Tailwind.
+See [RFC 0202](../rfcs/0202-context-menu-button-clearance.md).
+
 In the development version, menus and submenus reserve 8 px on each
 side of the viewport. Long labels wrap and taller lists scroll to
 reveal the focused item, including after Home or End. Custom size or

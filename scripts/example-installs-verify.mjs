@@ -869,14 +869,17 @@ async function runApp(cwd, module, features, recipe) {
       await page.getByRole("menuitemcheckbox").click();
       await expect(page.getByRole("status")).toContainText("已加星");
     } else if (module === "context_menu_submenu") {
+      const { checkMenuButtonGap } = await import("./browser-check-support.mjs");
       const canvas = page.getByRole("button", { name: "画布操作" });
       await canvas.click();
       await expect(page.getByRole("menuitem", { name: "光线" })).toBeFocused();
       await page.keyboard.press("ArrowRight");
       await page.getByRole("menuitem", { name: "暮色" }).click();
       await expect(canvas).toBeFocused();
+      await page.setViewportSize({ width: 320, height: 380 });
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
       await canvas.press("Space");
-      await expect(page.getByRole("menuitem", { name: "光线" })).toBeFocused();
+      await checkMenuButtonGap(canvas, page.getByRole("menu").first());
       await page.keyboard.press("Escape");
       await checkExampleOutline(canvas);
       await canvas.press("Space");
