@@ -99,6 +99,11 @@ Simulator by `npm run verify:mobile-interactions`, and an Android emulator by
 Both languages use month/day/year in this example. Enter `02/29/2028`
 and open the calendar. Changing the page language preserves the date.
 
+Now type `02/29/2027`. The calendar still opens on the last valid date.
+Escape preserves the draft. Press Enter on February 29, 2028 to restore
+it. The example changes the text field's key only when you pick the
+same date again, since the `value` prop stays the same.
+
 `DatePickerInput` is a text field for typing a date, controlled by
 `value: Option<CalendarDate>`. Share the value with the calendar, and put the
 trigger beside it as an icon button with an `aria-label`:

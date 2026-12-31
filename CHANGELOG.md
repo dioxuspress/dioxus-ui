@@ -33,6 +33,8 @@ for commit messages.
 
 ### Fixed
 
+- The typed picker examples restore the last valid value when you
+  choose it again in the calendar or wheel. Escape keeps the draft.
 - Date Picker and Date Time Picker show keyboard focus after Escape.
   In forced colors, invalid fields keep a dashed border while focused.
   Touch triggers include their corners. Refresh `date_picker.rs` or

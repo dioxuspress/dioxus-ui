@@ -1998,6 +1998,16 @@ and verify both installation paths on 0.11.0.
 [M343](../TODOs.md#m343-picker-reselection) follows
 [RFC 0198](rfcs/0198-picker-reselection.md) for both typed examples.
 
+### Next candidate for M344
+
+At 320 × 320 on the English Hover Card page in Chromium 149, set
+the root font size to 200%, turn on forced colors and center the
+profile link. Focus it, then press Tab. The panel receives focus
+as a scroll container. End scrolls it 24 px, yet both outline
+and shadow compute to `none` in either forced palette. At 100%,
+Tab goes directly to Project details. Preserve that path and
+check the link and summary contrast in Pastel.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

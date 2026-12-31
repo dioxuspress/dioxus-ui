@@ -63,6 +63,11 @@ different year. Clearing the text clears the selection. The wheels
 then start from the initial date for the next edit. The separate
 time control includes seconds and has its own value.
 
+Enter `2028-02-29 18:07`, then change the year to 2027. The wheels
+keep the last valid value. Click the highlighted 29 to restore
+the date and time. When a pick repeats the current value, the
+example changes only the input's key to replace the invalid draft.
+
 `DateTimePicker` owns the open state and links the trigger and content, while
 your app owns the `CalendarDateTime` (or `CalendarTime`) value. Developers can
 choose among three patterns depending on the layout:

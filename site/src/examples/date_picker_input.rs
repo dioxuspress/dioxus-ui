@@ -32,6 +32,25 @@ pub fn DatePickerInputDemo(#[props(default)] zh: bool) -> Element {
   let target = if touch { "relative after:absolute after:-inset-px" } else { "" };
   let grid = calendar_month_grid(month, CalendarWeekday::Sunday, None, selected(), None, None, &[]);
 
+  // A repeat pick leaves the value unchanged. Remount only the field to discard its draft.
+  let mut input_key = use_signal(|| false);
+  let input = rsx! {
+    DatePickerInput {
+      key: "{input_key}",
+      class: "min-w-0 flex-[1_1_9rem] px-1.5 {control} focus-visible:outline-offset-2 forced-colors:aria-[invalid=true]:border-dashed",
+      id: "date-picker-input-field",
+      order: DateOrder::MonthDayYear,
+      placeholder: if zh { "月/日/年" } else { "MM/DD/YYYY" },
+      value: selected(),
+      on_value_change: move |date: Option<CalendarDate>| {
+        selected.set(date);
+        if let Some(date) = date {
+          focused.set(date);
+        }
+      },
+    }
+  };
+
   rsx! {
     DatePicker {
       id: "date-picker-input-trigger",
@@ -45,20 +64,7 @@ pub fn DatePickerInputDemo(#[props(default)] zh: bool) -> Element {
       div { class: "grid max-w-xs gap-2",
         Label { r#for: "date-picker-input-field", if zh { "开始日期" } else { "Start date" } }
         div { class: "flex flex-wrap gap-2",
-          // Typing a date and picking one share the selection.
-          DatePickerInput {
-            class: "min-w-0 flex-[1_1_9rem] px-1.5 {control} focus-visible:outline-offset-2 forced-colors:aria-[invalid=true]:border-dashed",
-            id: "date-picker-input-field",
-            order: DateOrder::MonthDayYear,
-            placeholder: if zh { "月/日/年" } else { "MM/DD/YYYY" },
-            value: selected(),
-            on_value_change: move |date: Option<CalendarDate>| {
-              selected.set(date);
-              if let Some(date) = date {
-                focused.set(date);
-              }
-            },
-          }
+          {input}
           div { class: "ms-auto w-11 shrink-0",
             DatePickerTrigger { class: "{target} {control} focus-visible:outline-offset-2",
               "aria-label": if zh { "打开日历" } else { "Open the calendar" },
@@ -117,7 +123,11 @@ pub fn DatePickerInputDemo(#[props(default)] zh: bool) -> Element {
                       },
                       on_select: move |date| {
                         focused.set(date);
-                        selected.set(Some(date));
+                        if selected() == Some(date) {
+                          input_key.toggle();
+                        } else {
+                          selected.set(Some(date));
+                        }
                         open.set(false);
                       },
                       span { class: "sr-only", "{day.date.year}-{day.date.month:02}-" }

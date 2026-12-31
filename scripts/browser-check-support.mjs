@@ -489,9 +489,50 @@ export async function checkDatePickerFocus(root, module) {
         await check(input);
       }
     }
+    if (module === "date_picker_input" || module === "date_time_picker_wheel") {
+      await checkPickerReselection(root, module === "date_picker_input");
+    }
   } finally {
     await page.emulateMedia({ forcedColors: null, colorScheme: null, reducedMotion: null });
   }
+}
+
+async function checkPickerReselection(root, calendar) {
+  const input = root.getByRole("textbox");
+  const initial = await input.inputValue();
+  const valid = calendar ? "02/29/2028" : "2028-02-29 18:07";
+  const draft = calendar ? "02/29/2027" : "2027-02-29 18:07";
+  await input.fill(valid);
+  await expect(input).not.toHaveAttribute("aria-invalid", "true");
+  // A second edit catches a reset that only works on the first pick.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await input.fill(draft);
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    if (calendar) {
+      const trigger = root.locator("[aria-haspopup=dialog]");
+      const day = root.locator('[role=gridcell][tabindex="0"]');
+      await trigger.press("Enter");
+      await expect(day).toBeFocused();
+      await day.press("ArrowRight");
+      await expect(day).toHaveAttribute("data-date", "2028-03-01");
+      await day.press("Escape");
+      await expect(trigger).toBeFocused();
+      await expect(input).toHaveValue(draft);
+      await trigger.press("Enter");
+      await expect(day).toBeFocused();
+      await expect(day).toHaveAttribute("data-date", "2028-02-29");
+      await day.press("Enter");
+      await expect(trigger).toBeFocused();
+    } else {
+      const day = root.getByRole("listbox", { name: /^(Day|日)$/ }).getByRole("option", { selected: true });
+      await expect(day).toHaveText("29");
+      await day.click();
+    }
+    await expect(input).toHaveValue(valid);
+    await expect(input).not.toHaveAttribute("aria-invalid", "true");
+    await expect(input).toHaveCSS("border-style", "solid");
+  }
+  await input.fill(initial);
 }
 
 // Both Calendar demos start on October 15. Leave selection and focus there.

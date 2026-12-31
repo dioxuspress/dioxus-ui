@@ -1193,6 +1193,12 @@ border. Check the nine points on each 44 px button and native select.
 Scoped CSS also covers invalid triggers, fallback dialog focus and
 motion settings. See [RFC 0197](rfcs/0197-date-picker-focus.md).
 
+In each typed example, start with February 29, 2028. Change the
+year to 2027, then choose the highlighted day again. Check that
+the 2028 value returns and the error clears twice in succession.
+In the calendar, browse to March and press Escape first. The draft
+must survive cancellation. See [RFC 0198](rfcs/0198-picker-reselection.md).
+
 For CalendarWheel, DateTimeWheel and TimePicker, run
 `npm run verify:site -- --navigation --webkit-search`. Measure the
 selected row against its highlight in all eleven columns at normal
