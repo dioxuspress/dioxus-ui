@@ -1207,6 +1207,9 @@
   .basis-1\/2 {
     flex-basis: calc(1 / 2 * 100%);
   }
+  .basis-28 {
+    flex-basis: calc(var(--spacing) * 28);
+  }
   .basis-36 {
     flex-basis: calc(var(--spacing) * 36);
   }

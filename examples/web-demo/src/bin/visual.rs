@@ -4,6 +4,9 @@ use dioxus_shadcn::{
   Badge, BadgeStyle, BadgeVariant, Button, ButtonSize, ButtonVariant, CardSurface, CardVariant,
   DensityProvider, Input, InputSize, InputVariant, Switch, SwitchSize, UiDensity,
 };
+// Exercise the exact copyable example under the motion checks.
+#[path = "../../../../site/src/examples/progress_upload.rs"]
+mod progress_upload;
 #[path = "visual/settings.rs"]
 mod settings;
 use settings::NotificationSettings;
@@ -85,6 +88,7 @@ fn Effects() -> Element {
           SonnerTitle { "Saving changes" }
         }
       }
+      div { id: "upload", progress_upload::ProgressUploadDemo {} }
       Link { to: Route::Settings {}, "Back to settings" }
     }
   }

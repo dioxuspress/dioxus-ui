@@ -137,7 +137,10 @@ motion preferences, shine and pointer, keyboard and touch activation of
 the child. It checks that Aura keeps its blur without expanding the
 scroll area, clipping the wrapper or blocking the button. It also
 checks a controlled timer, Swap, Carousel, 13 running animations
-and cancellation on navigation. Pair it with `npm run verify:controls` for
+and cancellation on navigation. The site's upload example reverses
+at 70% while the status and progress value change immediately.
+Both motion opt-outs interrupt the fill and navigation cancels it.
+Pair it with `npm run verify:controls` for
 the TextRotate interval and listener checks in both delivery modes.
 Run `npm run verify:site -- --csp` for the [Fade recipe](rfcs/0090-motion-and-lifecycle.md#fade-decision).
 It exercises the actual feedback and member examples, including interruption

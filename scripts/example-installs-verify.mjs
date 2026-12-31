@@ -1331,6 +1331,8 @@ async function runApp(cwd, module, features, recipe) {
       if (module === "progress_upload") {
         await expect(bars).toHaveAccessibleName("文件上传");
         await expect(bars).toHaveAttribute("aria-valuemax", "5");
+        await bars.evaluate((bar) => bar.style.setProperty("--dxui-duration-fast", "90ms"));
+        await expect(bars.locator(":scope > div")).toHaveCSS("transition-duration", "0.09s");
         const remove = page.getByRole("button", { name: "减少" });
         for (let i = 3; i > 0; i--) {
           await expect(bars).toHaveAttribute("aria-valuenow", String(i));

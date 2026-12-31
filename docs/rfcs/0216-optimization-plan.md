@@ -544,3 +544,30 @@ reversal, unmount, local opt-out and live changes to the system
 preference. Recheck the Button build. Revisit a separate primitive
 if the [block criteria](0082-blocks-and-block-driven-components.md#when-a-block-adds-a-component)
 are met and this experiment cannot deliver the requested behavior.
+
+## M368.2 Reversible upload feedback
+
+Keep the [upload recipe](../../site/src/examples/progress_upload.rs).
+Only the example opts into the fast duration and easing. The visual
+demo imports the same source. No primitive, dependency or script is
+needed in the user's app.
+
+The original fill failed the 2 s timing check at 0.15 s. In
+`npm run verify:motion`, Chromium 149 and WebKit 26.5 now use the
+requested duration and linear easing. Pause the width transition
+halfway from 60% to 80%, then press Remove at 70%. The bar reverses,
+the count and accessible value immediately read three of five, and
+focus stays on Remove. Turning off motion locally or through the OS
+finishes the change immediately. Navigating away cancels an active
+transition. Both engines passed under strict CSP.
+
+All twelve release pairs from `npm run verify:delivery` repeated the
+M367.2 code and CSS sizes. Button alone still uses 209,971 gzip bytes
+of Wasm and JS with selected features and 209,545 in a source copy.
+
+Both `npm run verify:example-installs -- --run progress_upload` and
+the same command with `--copy` exercised bilingual clipboard contents
+and a fresh Web app. Each applied a 90 ms override and kept controls
+usable at 320 px and double text size. Chrome 159 on the optimized
+Pages build kept the count on a language change and respected reduced
+motion after the switch.
