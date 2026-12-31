@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M348).
-- Next: M348.1
+- Active plan: 1 of 1 task complete (M348).
+- Next: No active tasks remain in M348. See the
+  [M349 candidate](docs/roadmap.md#next-candidate-for-m349).
 - Previous plan: 1 of 1 task complete (M347).
 - Previous plan: 1 of 1 task complete (M346).
 - Previous plan: 1 of 1 task complete (M345).
@@ -140,8 +141,9 @@
 Follow [RFC 0203](docs/rfcs/0203-example-installation-focus.md) from
 `67fa7ae4` and the [completion criteria](#completion-criteria).
 
-- TODO M348.1 Improve keyboard focus on Dependencies, framework search and the regional metrics table.
+- DONE M348.1 Improve keyboard focus on Dependencies, framework search and the regional metrics table.
   - Verify contrast, keyboard copy, filtering, horizontal scrolling and both bilingual installation paths.
+  - DONE (`7912b776`). All 182 disclosures passed in both languages and install modes. The minimum contrast across 396 samples was 5.45:1. Both development paths, eight published 0.11.0 apps, 804 workspace tests and 117 routes passed. See [browser results](docs/rfcs/0203-example-installation-focus.md#browser-results).
 
 ### M347 Context Menu button clearance
 
