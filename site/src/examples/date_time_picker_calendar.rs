@@ -21,14 +21,18 @@ pub fn DateTimePickerCalendarDemo(#[props(default)] zh: bool) -> Element {
   } else {
     ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
   };
-  // Keep the seven columns separate on 0.11.0 as well.
+  // Keep the same focus, selection and Touch targets on 0.11.0.
+  let control = "focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
   let touch = use_density() == UiDensity::Touch;
   let day_size = if touch {
-    "w-11 min-w-0 max-w-full justify-self-center"
+    "w-11 min-w-0 max-w-full justify-self-center relative after:absolute after:inset-0"
   } else {
     "max-w-full justify-self-center"
   };
-  let select_size = if touch { "min-h-11 min-w-11" } else { "" };
+  let day_class = format!("{day_size} {control}");
+  let selected_class = format!("{day_class} relative before:absolute before:bottom-1 before:h-0.5 before:w-2.5 before:rounded-full before:bg-current forced-colors:before:[background-color:ButtonText] focus-visible:inset-ring focus-visible:inset-ring-background");
+  let select_size = if touch { "h-11 min-h-11 min-w-11" } else { "" };
+  let min_height = if touch { "min-h-11" } else { "min-h-10" };
   let grid =
     calendar_month_grid(month, CalendarWeekday::Sunday, None, Some(value().date), None, None, &[]);
   let formatted = format_date_time(value(), false);
@@ -45,7 +49,7 @@ pub fn DateTimePickerCalendarDemo(#[props(default)] zh: bool) -> Element {
       },
       div { class: "grid max-w-xs gap-2",
         Label { r#for: "dt-calendar-trigger", if zh { "会议时间" } else { "Meeting time" } }
-        DateTimePickerTrigger { class: if touch { "h-auto px-2" } else { "h-auto min-h-10 px-2" },
+        DateTimePickerTrigger { class: "h-auto {min_height} px-2 {control} focus-visible:outline-offset-2",
           DateTimePickerValue { class: "whitespace-normal", "{formatted}" }
         }
       }
@@ -55,7 +59,7 @@ pub fn DateTimePickerCalendarDemo(#[props(default)] zh: bool) -> Element {
             CalendarHeader {
               div { class: "flex w-full flex-wrap items-center gap-2",
                 CalendarSelect {
-                  class: "flex-auto {select_size}",
+                  class: "flex-auto {select_size} {control}",
                   "aria-label": if zh { "年" } else { "Year" },
                   value: month.year.to_string(),
                   onchange: move |event: FormEvent| {
@@ -68,7 +72,7 @@ pub fn DateTimePickerCalendarDemo(#[props(default)] zh: bool) -> Element {
                   }
                 }
                 CalendarSelect {
-                  class: "flex-auto {select_size}",
+                  class: "flex-auto {select_size} {control}",
                   "aria-label": if zh { "月" } else { "Month" },
                   value: month.month.to_string(),
                   onchange: move |event: FormEvent| {
@@ -94,7 +98,7 @@ pub fn DateTimePickerCalendarDemo(#[props(default)] zh: bool) -> Element {
                     for day in week {
                       CalendarDay {
                         key: "{day.date.year}-{day.date.month}-{day.date.day}",
-                        class: day_size,
+                        class: if day.selected { selected_class.as_str() } else { day_class.as_str() },
                         date: day.date,
                         disabled: day.date < first || day.date > last,
                         selected: day.selected,

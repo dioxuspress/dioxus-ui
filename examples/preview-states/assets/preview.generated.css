@@ -4454,6 +4454,10 @@
       border-style: var(--tw-border-style);
       border-width: 1px;
     }
+    .forced-colors\:border-dashed {
+      --tw-border-style: dashed;
+      border-style: dashed;
+    }
     .forced-colors\:border-\[ButtonText\] {
       border-color: ButtonText;
     }

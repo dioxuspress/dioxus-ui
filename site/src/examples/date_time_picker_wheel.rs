@@ -18,6 +18,8 @@ pub fn DateTimePickerWheelDemo(#[props(default)] zh: bool) -> Element {
           Label { r#for: "dt-wheel-input", if zh { "输入或滚动选择日期和时间" } else { "Type or scroll to select a date and time" } }
           DateTimePickerInput {
             id: "dt-wheel-input",
+            // Keep keyboard focus and invalid input distinct on 0.11.0.
+            class: "focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none forced-colors:aria-[invalid=true]:border-dashed",
             value: date_time(),
             invalid: out_of_range,
             placeholder: if zh { "年-月-日 时:分" } else { "YYYY-MM-DD HH:MM" },

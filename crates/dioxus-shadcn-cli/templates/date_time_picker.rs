@@ -12,14 +12,15 @@ use super::element_id::next_element_id;
 use super::modal_focus::use_modal_focus_scope;
 pub use super::overlay::{DismissBehavior, OverlayAlign, OverlaySide, PopoverPrimitiveConfig};
 use super::root_state::{Controllable, use_controllable, use_root_context};
-use super::utils::{classes, merge_classes};
+use super::utils::{UiDensity, classes, merge_classes};
 use dioxus::prelude::*;
 
-const DATE_TIME_PICKER_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const DATE_TIME_PICKER_FOCUS_CLASS: &str = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]";
+const DATE_TIME_PICKER_TRIGGER_BASE_CLASS: &str = "flex h-10 w-full items-center justify-between rounded-md border bg-background px-3 py-2 text-sm text-foreground transition-colors focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:cursor-not-allowed disabled:opacity-50";
 const DATE_TIME_PICKER_VALUE_BASE_CLASS: &str =
   "truncate text-left data-[placeholder=true]:text-muted-foreground";
-const DATE_TIME_PICKER_CONTENT_BASE_CLASS: &str = "fixed top-[8px] left-[8px] z-50 w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-0 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--dxui-focus,var(--ring))]";
-const DATE_TIME_PICKER_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50";
+const DATE_TIME_PICKER_CONTENT_BASE_CLASS: &str = "fixed top-[8px] left-[8px] z-50 w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto rounded-[var(--dxui-radius-control,calc(var(--radius)_-_2px))] border border-[color:var(--dxui-edge,var(--border))] bg-popover p-0 text-popover-foreground shadow-[shadow:var(--dxui-depth-surface,0_0_transparent),var(--shadow-md)]";
+const DATE_TIME_PICKER_INPUT_BASE_CLASS: &str = "flex h-10 w-full rounded-md border bg-background px-3 py-2 text-sm tabular-nums transition-colors placeholder:text-muted-foreground focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none disabled:cursor-not-allowed disabled:opacity-50";
 const TIME_PICKER_BASE_CLASS: &str =
   "inline-flex min-w-0 max-w-full items-center gap-[min(0.25rem,4px)] rounded-md border border-border bg-background p-[min(0.5rem,8px)] text-foreground";
 const DATE_TIME_WHEEL_BASE_CLASS: &str =
@@ -27,13 +28,8 @@ const DATE_TIME_WHEEL_BASE_CLASS: &str =
 
 /// Classes for the date-time trigger button.
 pub fn date_time_picker_trigger_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-input focus-visible:ring-ring"
-  };
-
-  merge_classes(classes([Some(DATE_TIME_PICKER_TRIGGER_BASE_CLASS), Some(invalid_class)]), class)
+  let border = if invalid { "border-destructive forced-colors:border-dashed" } else { "border-input" };
+  merge_classes(classes([Some(DATE_TIME_PICKER_TRIGGER_BASE_CLASS), Some(DATE_TIME_PICKER_FOCUS_CLASS), Some(border)]), class)
 }
 
 /// Classes for the date-time value span inside `DateTimePickerTrigger`.
@@ -43,18 +39,13 @@ pub fn date_time_picker_value_class(class: &str) -> String {
 
 /// Classes for the anchored `DateTimePickerContent` dialog.
 pub fn date_time_picker_content_class(class: &str) -> String {
-  merge_classes(classes([Some(DATE_TIME_PICKER_CONTENT_BASE_CLASS)]), class)
+  merge_classes(classes([Some(DATE_TIME_PICKER_CONTENT_BASE_CLASS), Some(DATE_TIME_PICKER_FOCUS_CLASS)]), class)
 }
 
 /// Classes for the `DateTimePickerInput` text field.
 pub fn date_time_picker_input_class(invalid: bool, class: &str) -> String {
-  let invalid_class = if invalid {
-    "border-destructive focus-visible:ring-destructive"
-  } else {
-    "border-input focus-visible:ring-ring"
-  };
-
-  merge_classes(classes([Some(DATE_TIME_PICKER_INPUT_BASE_CLASS), Some(invalid_class)]), class)
+  let border = if invalid { "border-destructive forced-colors:border-dashed" } else { "border-input" };
+  merge_classes(classes([Some(DATE_TIME_PICKER_INPUT_BASE_CLASS), Some(DATE_TIME_PICKER_FOCUS_CLASS), Some(border)]), class)
 }
 
 /// Classes for the `TimePicker` wheel container.
@@ -124,10 +115,13 @@ pub fn DateTimePickerTrigger(
   children: Element,
 ) -> Element {
   let context = use_date_time_picker("DateTimePickerTrigger");
-  let class = date_time_picker_trigger_class(
-    invalid,
-    &with_density(density_control_class(use_density()), &class),
-  );
+  // The positioning box starts inside the border. Include that pixel in corner hits.
+  let target = if use_density() == UiDensity::Touch {
+    "min-h-11 min-w-11 relative after:absolute after:-inset-px"
+  } else {
+    ""
+  };
+  let class = date_time_picker_trigger_class(invalid, &with_density(target, &class));
   let open = context.open.get();
   let set_open = context.set_open;
 

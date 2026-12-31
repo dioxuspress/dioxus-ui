@@ -95,6 +95,13 @@ With the development components and stylesheet, set
 
 ## Accessibility Notes
 
+In the development version, press Escape to see the keyboard outline
+return to the meeting trigger. In forced colors both an impossible
+date (`2027-02-29 18:07`) and an out-of-range year (`2040-10-15 18:07`)
+give the text field a dashed border. The solid focus outline stays
+visible. Set `--dxui-focus` on a parent to customize its color. The
+examples include these field and trigger styles for 0.11.0.
+
 The development version allows scrolling inside the dialog on short
 screens. On 0.11.0, pass `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`
 to `DateTimePickerContent` so that Reset and Done stay reachable.

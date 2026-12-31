@@ -130,6 +130,13 @@ With the development components and stylesheet, set
 
 ## Accessibility Notes
 
+In the development version, press Escape to see the keyboard outline
+return to the trigger. Try `02/29/2027` and `02/29/2028` in the text
+field. In forced colors the invalid date has a dashed border, separate
+from the solid focus outline. Set `--dxui-focus` on a parent to change
+the outline color. The examples include these styles for 0.11.0.
+For copied source, refresh `date_picker.rs` and rebuild Tailwind.
+
 The development version bounds the open panel to the viewport with
 8 px of clearance on each side. Tall panels scroll internally. On
 0.11.0, pass `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`
@@ -138,7 +145,8 @@ to `DatePickerContent`.
 The trigger uses button semantics with `aria-haspopup="dialog"` and
 expanded/invalid state. Content uses dialog semantics with focus entry, Tab
 containment, and focus return, and takes the trigger's name through `aria-labelledby` (see [RFC 0055](../rfcs/0055-open-state-accessibility-audit.md)).
-Typed date parsing remains app-owned.
+`DatePickerInput` handles parsing. Pass `invalid: true` for additional
+rules such as a booking deadline.
 
 Use native date inputs when platform-native mobile behavior is the priority.
 Use Calendar directly for always-visible date grids. Use Date Picker when a

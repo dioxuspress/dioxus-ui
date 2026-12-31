@@ -33,6 +33,11 @@ for commit messages.
 
 ### Fixed
 
+- Date Picker and Date Time Picker show keyboard focus after Escape.
+  In forced colors, invalid fields keep a dashed border while focused.
+  Touch triggers include their corners. Refresh `date_picker.rs` or
+  `date_time_picker.rs` and rebuild Tailwind. Use `--dxui-focus` to
+  customize the outline color.
 - Calendar days, navigation buttons, selects and wheels keep focus
   visible in forced colors. A short bar marks the selected date.
   Color changes respect both motion preferences. Touch

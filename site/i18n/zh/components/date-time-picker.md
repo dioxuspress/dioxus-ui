@@ -41,6 +41,8 @@
 
 ## 无障碍说明
 
+开发版中，按 Escape 关闭面板后，实线焦点框会回到会议时间按钮。输入不存在的日期 `2027-02-29 18:07` 或超出示例范围的 `2040-10-15 18:07`，强制配色下会出现虚线边框，焦点框仍为实线。可在父元素上设置 `--dxui-focus` 调整焦点框颜色。示例为 0.11.0 的输入框和触发按钮补上了这些样式。
+
 开发版在较矮的屏幕上允许在面板内滚动。使用 0.11.0 时，可给 `DateTimePickerContent` 传入 `w-max max-h-[calc(100dvh-16px)] max-w-[calc(100vw-16px)] overflow-auto`，以便滚动到“重置”和“完成”按钮。
 
 `DateTimePickerTrigger` 暴露 `aria-expanded` 与 `aria-haspopup="dialog"` 属性。`DateTimePickerContent` 渲染 `role="dialog"`，通过 `aria-labelledby` 关联触发器，并在打开时捕获 `Tab` 焦点循环。每个滚轮列均暴露 `role="listbox"` 与 `aria-label`，内部选项暴露 `role="option"` 与 `aria-selected`。

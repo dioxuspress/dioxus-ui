@@ -1980,6 +1980,21 @@ or [Calendar focus](rfcs/0196-calendar-focus.md).
 [RFC 0197](rfcs/0197-date-picker-focus.md) for both picker features
 and their four bilingual examples.
 
+### Next candidate for M343
+
+In the typed Date Picker, enter `02/29/2028` followed by
+`02/29/2027`. The calendar still opens on the last valid date.
+Press Enter to choose it again. The field keeps the invalid
+draft. In the wheel example try `2028-02-29 18:07`, change the
+year to 2027 and click the selected day. The same issue appears
+in Chrome 159 and WebKit 26.5 in both languages. A different
+selection updates both fields correctly.
+
+Make an explicit pick replace the draft even if the selected
+value is unchanged. Keep the draft when browsing, pressing Escape
+or switching languages. Preserve [typed input](rfcs/0064-typed-date-input.md)
+and verify both installation paths on 0.11.0.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

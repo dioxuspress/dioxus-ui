@@ -18,14 +18,17 @@ pub fn DatePickerBasicDemo(#[props(default)] zh: bool) -> Element {
   } else {
     ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
   };
-  // Keep the seven columns separate on 0.11.0 as well.
+  // Keep the same focus, selection and Touch targets on 0.11.0.
+  let control = "focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))] focus-visible:transition-none motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none";
   let touch = use_density() == UiDensity::Touch;
   let day_size = if touch {
-    "w-11 min-w-0 max-w-full justify-self-center"
+    "w-11 min-w-0 max-w-full justify-self-center relative after:absolute after:inset-0"
   } else {
     "max-w-full justify-self-center"
   };
-  let nav_size = if touch { "size-11" } else { "size-8" };
+  let day_class = format!("{day_size} {control}");
+  let selected_class = format!("{day_class} relative before:absolute before:bottom-1 before:h-0.5 before:w-2.5 before:rounded-full before:bg-current forced-colors:before:[background-color:ButtonText] focus-visible:inset-ring focus-visible:inset-ring-background");
+  let nav_size = if touch { "size-11 relative after:absolute after:inset-0" } else { "size-8" };
   let grid = calendar_month_grid(month, CalendarWeekday::Sunday, None, selected(), None, None, &[]);
   let placeholder = if zh { "选择日期" } else { "Pick a date" };
 
@@ -41,7 +44,7 @@ pub fn DatePickerBasicDemo(#[props(default)] zh: bool) -> Element {
       },
       div { class: "grid max-w-xs gap-2",
         Label { r#for: "date-picker-basic-trigger", if zh { "截止日期" } else { "Due date" } }
-        DatePickerTrigger { class: "px-2",
+        DatePickerTrigger { class: "px-2 {control} focus-visible:outline-offset-2",
           if let Some(date) = selected() {
             DatePickerValue { "{date.year}-{date.month:02}-{date.day:02}" }
           } else {
@@ -59,7 +62,7 @@ pub fn DatePickerBasicDemo(#[props(default)] zh: bool) -> Element {
               for (step, label, symbol) in [(-1, if zh { "上个月" } else { "Previous month" }, "‹"), (1, if zh { "下个月" } else { "Next month" }, "›")] {
                 button {
                   key: "{step}", r#type: "button", "aria-label": label,
-                  class: "{nav_size} rounded-md text-xl hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+                  class: "{nav_size} rounded-md text-xl hover:bg-accent {control}",
                   onclick: move |_| focused.set(focused().add_months(step)),
                   "{symbol}"
                 }
@@ -78,7 +81,7 @@ pub fn DatePickerBasicDemo(#[props(default)] zh: bool) -> Element {
                   for day in week {
                     CalendarDay {
                       key: "{day.date.year}-{day.date.month}-{day.date.day}",
-                      class: day_size,
+                      class: if day.selected { selected_class.as_str() } else { day_class.as_str() },
                       date: day.date,
                       selected: day.selected,
                       outside_month: day.outside_month,

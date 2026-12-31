@@ -1185,6 +1185,14 @@ With `npm run verify:scoped-css` check Touch corners, motion settings,
 Tab past a disabled date and the `--dxui-focus` override. See
 [RFC 0196](rfcs/0196-calendar-focus.md).
 
+In the four Touch picker examples, press Enter to open each dialog.
+Tab between the month controls and press Escape. Check the outline on
+the day, header and opener. Try February 29 in 2027 and 2028 in both
+text fields. In both forced palettes only invalid fields have a dashed
+border. Check the nine points on each 44 px button and native select.
+Scoped CSS also covers invalid triggers, fallback dialog focus and
+motion settings. See [RFC 0197](rfcs/0197-date-picker-focus.md).
+
 For CalendarWheel, DateTimeWheel and TimePicker, run
 `npm run verify:site -- --navigation --webkit-search`. Measure the
 selected row against its highlight in all eleven columns at normal

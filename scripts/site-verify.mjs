@@ -18,6 +18,7 @@ import {
   checkBadgeLabels,
   checkButtonGroupEdges,
   checkCalendarFocus,
+  checkDatePickerFocus,
   checkChatComposer,
   checkCodeTabsExample,
   checkColorPickerFocus,
@@ -6151,6 +6152,8 @@ async function checkDatePickerLanguage(page) {
   for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
     await button.click();
   }
+  await checkDatePickerFocus(previews.first(), "date_picker_basic");
+  await checkDatePickerFocus(previews.last(), "date_picker_input");
   await expect(basic).toHaveText("Pick a date");
   await expect(input).toHaveAccessibleName("Start date");
   await input.fill("02/29/2028");
@@ -6227,6 +6230,8 @@ async function checkDateTimeLanguage(page) {
   for (const button of await article.locator("[data-site-density-controls] button:last-child").all()) {
     await button.click();
   }
+  await checkDatePickerFocus(meeting, "date_time_picker_calendar");
+  await checkDatePickerFocus(wheels, "date_time_picker_wheel");
   const groups = await wheels.locator("[data-date-time-wheel] [role=listbox]").evaluateAll(
     (columns) => columns.map((el) => Math.round(el.getBoundingClientRect().top)),
   );

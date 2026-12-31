@@ -6344,6 +6344,10 @@
       border-style: var(--tw-border-style);
       border-width: 1px;
     }
+    .forced-colors\:border-dashed {
+      --tw-border-style: dashed;
+      border-style: dashed;
+    }
     .forced-colors\:border-\[ButtonText\] {
       border-color: ButtonText;
     }
@@ -6460,6 +6464,10 @@
     }
     .forced-colors\:aria-selected\:underline[aria-selected="true"] {
       text-decoration-line: underline;
+    }
+    .forced-colors\:aria-\[invalid\=true\]\:border-dashed[aria-invalid="true"] {
+      --tw-border-style: dashed;
+      border-style: dashed;
     }
     .forced-colors\:data-highlighted\:outline-2[data-highlighted] {
       outline-style: var(--tw-outline-style);

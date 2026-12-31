@@ -442,6 +442,58 @@ export async function checkAlertDialogFocus(root, transfer) {
   }
 }
 
+// Run on one Touch example. Leave the selected date and time unchanged.
+export async function checkDatePickerFocus(root, module) {
+  const page = root.page();
+  const chromium = page.context().browser().browserType().name() === "chromium";
+  const tab = process.platform === "darwin" && !chromium ? "Alt+Tab" : "Tab";
+  const check = async (control) => {
+    await expect(control).toBeFocused();
+    await expect(control).toHaveCSS("outline-style", "solid");
+    await expect(control).toHaveCSS("outline-width", "2px");
+  };
+  try {
+    for (const scheme of chromium ? [null, "light", "dark"] : [null]) {
+      await page.emulateMedia({ forcedColors: scheme ? "active" : null, colorScheme: scheme, reducedMotion: "reduce" });
+      if (module !== "date_time_picker_wheel") {
+        const trigger = root.locator("[aria-haspopup=dialog]");
+        const dialog = root.getByRole("dialog");
+        await expect(trigger).toHaveCSS("min-height", "44px");
+        expect((await trigger.evaluate(hitGrid)).misses).toEqual([]);
+        await trigger.press("Enter");
+        await check(dialog.locator('[role=gridcell][tabindex="0"]'));
+        const header = dialog.locator("select,button[aria-label]:not([role])");
+        await expect(header).toHaveCount(2);
+        for (const control of await header.all()) {
+          await expect(control).toHaveCSS("height", "44px");
+          expect((await control.evaluate(hitGrid)).misses).toEqual([]);
+        }
+        await header.first().press(tab);
+        await check(header.last());
+        await page.keyboard.press("Escape");
+        await check(trigger);
+        await expect(trigger).toHaveCSS("transition-property", "none");
+      }
+      if (module === "date_picker_input" || module === "date_time_picker_wheel") {
+        const input = root.getByRole("textbox");
+        const initial = await input.inputValue();
+        await expect(input).toHaveCSS("border-style", "solid");
+        await input.fill(module === "date_picker_input" ? "02/29/2027" : "2027-02-29 18:07");
+        await expect(input).toHaveAttribute("aria-invalid", "true");
+        await check(input);
+        await expect(input).toHaveCSS("transition-property", "none");
+        if (scheme) await expect(input).toHaveCSS("border-style", "dashed");
+        await input.fill(initial);
+        await expect(input).not.toHaveAttribute("aria-invalid", "true");
+        await expect(input).toHaveCSS("border-style", "solid");
+        await check(input);
+      }
+    }
+  } finally {
+    await page.emulateMedia({ forcedColors: null, colorScheme: null, reducedMotion: null });
+  }
+}
+
 // Both Calendar demos start on October 15. Leave selection and focus there.
 export async function checkCalendarFocus(root) {
   const page = root.page();

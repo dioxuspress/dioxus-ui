@@ -251,6 +251,45 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "date-pickers") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--foreground: navy; --ring: white">${html}</main>`);
+      const main = page.locator("main");
+      const fields = main.locator("button,input");
+      const panels = main.getByRole("dialog");
+      await panels.evaluateAll((nodes) => nodes.forEach((el) => el.style.position = "static"));
+      assert.equal(await fields.count(), 4);
+      assert.equal(await panels.count(), 2);
+      for (const button of await main.locator("button").all()) {
+        assert.deepEqual((await button.evaluate(hitGrid, false)).misses, []);
+      }
+      const motion = () => fields.evaluateAll((nodes) =>
+        nodes.map((el) => getComputedStyle(el).transitionProperty !== "none"));
+      assert.deepEqual(await motion(), Array(4).fill(true));
+      await main.evaluate((el) => el.dataset.dxuiMotion = "off");
+      assert.deepEqual(await motion(), Array(4).fill(false));
+      await main.evaluate((el) => el.removeAttribute("data-dxui-motion"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      assert.deepEqual(await motion(), Array(4).fill(false));
+      for (const control of [...await fields.all(), ...await panels.all()]) {
+        if (await control.getAttribute("role") === "dialog") await control.focus();
+        else await page.keyboard.press("Tab");
+        assert.ok(await control.evaluate((el) => el.matches(":focus-visible")));
+        for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+          await main.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+          assert.deepEqual(await control.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return [s.outlineStyle, s.outlineWidth, s.outlineColor];
+          }), ["solid", "2px", color]);
+        }
+      }
+      await page.emulateMedia({ forcedColors: "active" });
+      assert.deepEqual(await fields.evaluateAll((nodes) => nodes.map((el) =>
+        getComputedStyle(el).borderStyle)), ["solid", "dashed", "dashed", "solid"]);
+    } finally {
+      await page.close();
+    }
   } else if (name === "calendar") {
     const page = await browser.newPage();
     try {
@@ -645,6 +684,20 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("date-pickers", ["date-picker", "date-time-picker"], `
+    DensityProvider { density: UiDensity::Touch,
+      DatePicker { default_open: true,
+        DatePickerTrigger { class: "w-11 px-0", "Day" }
+        DatePickerInput { invalid: true }
+        DatePickerContent { "Calendar" }
+      }
+      DateTimePicker { default_open: true,
+        DateTimePickerTrigger { invalid: true, class: "w-11 px-0", "Time" }
+        DateTimePickerInput {}
+        DateTimePickerContent { "Meeting" }
+      }
+    }
+  `);
   await compare("calendar", ["calendar"], `
     DensityProvider { density: UiDensity::Touch,
       Calendar {

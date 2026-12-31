@@ -231,6 +231,11 @@ async function runApp(cwd, module, features, recipe) {
       await page.setViewportSize({ width: 320, height: 568 });
       await checkDialogCloseFocus(page.locator("#main"), module);
     }
+    if (module.startsWith("date_picker_") || module.startsWith("date_time_picker_")) {
+      const { checkDatePickerFocus } = await import("./browser-check-support.mjs");
+      await page.setViewportSize({ width: 320, height: 640 });
+      await checkDatePickerFocus(page.locator("#main"), module);
+    }
     if (module === "chat") {
       await checkChatComposer(page.locator("#main"));
     } else if (Object.hasOwn(screens, module)) {
