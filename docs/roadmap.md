@@ -2135,6 +2135,9 @@ the library and the standalone examples independent of the site
 header. Resume the Select, Native Select and Combobox checks
 after this.
 
+[M351](../TODOs.md#m351-text-field-visibility) follows
+[RFC 0206](rfcs/0206-text-field-visibility.md).
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

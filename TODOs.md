@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M350).
-- Next: No active tasks remain in M350. See the
-  [M351 candidate](docs/roadmap.md#next-candidate-for-m351).
+- Active plan: 0 of 1 task complete (M351).
+- Next: M351.1
+- Previous plan: 1 of 1 task complete (M350).
 - Previous plan: 1 of 1 task complete (M349).
 - Previous plan: 1 of 1 task complete (M348).
 - Previous plan: 1 of 1 task complete (M347).
@@ -137,6 +137,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M351 Text field visibility
+
+Follow [RFC 0206](docs/rfcs/0206-text-field-visibility.md) from
+`5b85073a` and the [completion criteria](#completion-criteria).
+
+- TODO M351.1 Keep text fields and their focus indicators visible in the site previews.
+  - Verify both Tab directions, large text, oversized editors and rapid focus changes.
 
 ### M350 Text field focus
 

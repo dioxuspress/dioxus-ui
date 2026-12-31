@@ -244,7 +244,8 @@ Read in this order:
 237. [RFC 0203: Example installation focus](rfcs/0203-example-installation-focus.md)
 238. [RFC 0204: Example container focus](rfcs/0204-example-container-focus.md)
 239. [RFC 0205: Text field focus](rfcs/0205-text-field-focus.md)
-240. [TODO Plan](../TODOs.md)
+240. [RFC 0206: Text field visibility](rfcs/0206-text-field-visibility.md)
+241. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
