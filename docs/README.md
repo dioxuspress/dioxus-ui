@@ -234,7 +234,8 @@ Read in this order:
 227. [RFC 0193: Rating contrast](rfcs/0193-rating-contrast.md)
 228. [RFC 0194: Menu focus](rfcs/0194-menu-focus.md)
 229. [RFC 0195: Sidebar focus](rfcs/0195-sidebar-focus.md)
-230. [TODO Plan](../TODOs.md)
+230. [RFC 0196: Calendar focus](rfcs/0196-calendar-focus.md)
+231. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

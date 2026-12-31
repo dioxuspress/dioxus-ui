@@ -1959,6 +1959,10 @@ column. Its outline and shadow also compute to `none` in both forced
 palettes. Check the shared Calendar controls, including grids inside
 pickers, without losing the [narrow layout](#calendar-reflow).
 
+[M341](../TODOs.md#m341-calendar-focus) follows
+[RFC 0196](rfcs/0196-calendar-focus.md) for Calendar focus, date
+selection and motion preferences across the shared controls.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

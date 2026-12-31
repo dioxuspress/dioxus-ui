@@ -621,6 +621,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0193: Rating contrast](docs/rfcs/0193-rating-contrast.md)
 - [RFC 0194: Menu focus](docs/rfcs/0194-menu-focus.md)
 - [RFC 0195: Sidebar focus](docs/rfcs/0195-sidebar-focus.md)
+- [RFC 0196: Calendar focus](docs/rfcs/0196-calendar-focus.md)
 
 ## Verification Shortcuts
 

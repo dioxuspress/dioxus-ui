@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M340).
-- Next: No active tasks remain in M340. See the
-  [M341 candidate](docs/roadmap.md#next-candidate-for-m341).
+- Active plan: 0 of 1 task complete (M341).
+- Next: M341.1
+- Previous plan: 1 of 1 task complete (M340).
 - Previous plan: 1 of 1 task complete (M339).
 - Previous plan: 1 of 1 task complete (M338).
 - Previous plan: 1 of 1 task complete (M337).
@@ -127,6 +127,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M341 Calendar focus
+
+Follow [RFC 0196](docs/rfcs/0196-calendar-focus.md) from
+`f44a68a2` and the [completion criteria](#completion-criteria).
+
+- TODO M341.1 Keep Calendar keyboard focus distinct from selection on days, month controls and wheel columns.
+  - Verify narrow grids, shared picker controls, Touch targets, motion, scoped CSS and both bilingual installation paths.
 
 ### M340 Sidebar focus
 
