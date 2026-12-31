@@ -364,3 +364,64 @@ the selected surface shadow and 28 px corners. Its focused field matched
 the preview Input's 14 px corners and 2 px ring. Escape restored focus.
 The sibling's colors and depth tokens matched the unedited preset.
 Screenshots of each open dialog were byte-identical across installs.
+
+## M367.1 First and second imports
+
+On 0.12.0 the delivery check renders Dialog only with selected crate
+features. Use identical Button and Button plus Dialog bodies in the
+selected, all-features and copied apps. In the second copied app run
+`dxui add button` and then `dxui add dialog`. Count the final UI tree
+once, including the change in `mod.rs`. Check that every earlier helper
+keeps its contents. Measure both copy scans separately from the crate
+reference scans. Keep the native, unused and Swap controls from
+[RFC 0088](0088-selective-delivery.md#decision-tests).
+
+Run `npm run verify:delivery -- --cold` with a separate empty target
+per app and repeat each link after rewriting its entry point. Report
+Cargo times separately from gzip level 9 sizes. Check real app styles
+independently with `npm run verify:scoped-css`.
+
+The Button copy contains six files totaling 125,879 bytes. The generated
+merge table alone accounts for 104,355 bytes (83%). Inside it, the
+functional roots use 53,026 bytes and the longhand sets use 14,133.
+Dialog adds ten files plus 197 bytes of module declarations for a net
+increase of 39,294 bytes. All five earlier modules were byte-identical.
+The Dialog copy also needs `serde` and, on Web, `serde_json` and
+`wasm-bindgen`. The Button copy needs none of those direct dependencies.
+
+With app discovery enabled in Chrome 159, all 279 SSR elements across
+27 cases matched under both scans on plain and raised surfaces.
+The loading Touch Button with app overrides fell from 20,086 to 5,129
+CSS bytes. The open Dialog, Swap and DatePicker fixture went from
+20,071 to 6,869 and the mixed Login block from 20,103 to 6,807.
+The Swap target stayed at 44 px. Removing the density input removed
+its unique 47 px probe even with automatic discovery enabled.
+
+The release run used Rust 1.101.0, wasm-bindgen 0.2.129, Binaryen 134,
+esbuild 0.25.9 and Tailwind 4.3.3. Both links produced identical sizes
+for every app. Timings are single observations on a shared machine.
+The last four columns are gzip bytes with app scanning disabled. Use
+tokens alone for native controls, explicit enabled component files
+plus density for selected features, the full styled directory for all
+102 features and the UI directory for copies.
+
+| Render | Cold ms | Relink ms | Wasm | JS | Wasm + JS | CSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native | 23909 | 3143 | 142656 | 9493 | 152149 | 2322 |
+| Native, unused Button | 24793 | 2952 | 142656 | 9493 | 152149 | 2322 |
+| Native with click | 23446 | 3219 | 163288 | 12763 | 176051 | 2322 |
+| Selected Button | 24876 | 3410 | 198565 | 12763 | 211328 | 4574 |
+| Selected Button with click | 24429 | 3122 | 198887 | 12763 | 211650 | 4574 |
+| Button, unused Dialog | 24268 | 3157 | 198603 | 12763 | 211366 | 5499 |
+| All, Button | 34264 | 3703 | 198610 | 12763 | 211373 | 20000 |
+| Copied Button | 23331 | 3647 | 198220 | 12763 | 210983 | 4515 |
+| Selected Button + Swap | 24151 | 3494 | 201147 | 12763 | 213910 | 4892 |
+| Selected Button + Dialog | 26176 | 3941 | 228714 | 14045 | 242759 | 5499 |
+| All, Button + Dialog | 43593 | 4918 | 228757 | 14045 | 242802 | 20000 |
+| Copied Button + Dialog | 30878 | 6000 | 228154 | 14037 | 242191 | 5464 |
+
+Unused Dialog added 38 code bytes. All features cost 45 extra for
+Button and 43 extra with Dialog rendered. Rendering Dialog added
+31,431 bytes with selected features and 31,208 in the copy. Both
+clickable controls have the same JS size and differ by 35,599 Wasm
+bytes. Keep the feature boundary and measure shared code separately.

@@ -75,8 +75,11 @@ rows share the dependency cache. For independent cold builds use
 `npm run verify:delivery -- --cold`. Every warm sample recompiles the app.
 Compare timings only with the same hardware, cache mode and toolchain.
 
-The script also lists copied UI files and measures minified CSS with app
-scanning off. The scoped cases use explicit library files as a reference.
+The script renders Button alone and with Dialog under selected features,
+all features and source copies. The copied totals count each file once.
+Subtract the Button total to include the extra module declarations in
+the Dialog cost. The CSS comparison disables app scanning and uses
+explicit library files as a reference for the scoped cases.
 The code check compares unused features with two rendered controls and
 fails if a delta is closer to the smaller rendered cost than to repeat
 noise. This detects component-sized regressions. Keep the printed deltas
