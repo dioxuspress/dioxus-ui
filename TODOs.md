@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M347).
-- Next: M347.1
+- Active plan: 1 of 1 task complete (M347).
+- Next: No active tasks remain in M347. See the
+  [M348 candidate](docs/roadmap.md#next-candidate-for-m348).
 - Previous plan: 1 of 1 task complete (M346).
 - Previous plan: 1 of 1 task complete (M345).
 - Previous plan: 1 of 1 task complete (M344).
@@ -139,8 +140,9 @@
 Follow [RFC 0202](docs/rfcs/0202-context-menu-button-clearance.md) from
 `df7fb540` and the [completion criteria](#completion-criteria).
 
-- TODO M347.1 Keep both Context Menu buttons reachable at double text.
+- DONE M347.1 Keep both Context Menu buttons reachable at double text.
   - Check repeated taps, menu scrolling, context events and both bilingual installation paths.
+  - DONE (`82126bae`). Both menus kept the gap in 144 placement checks and passed 576 simulated taps. Both development install modes, 804 workspace tests and 117 Pages routes passed. See [browser results](docs/rfcs/0202-context-menu-button-clearance.md#browser-results).
 
 ### M346 Example control focus
 
