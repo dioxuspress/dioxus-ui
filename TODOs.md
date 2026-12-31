@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M341).
-- Next: No active tasks remain in M341. See the
-  [M342 candidate](docs/roadmap.md#next-candidate-for-m342).
+- Active plan: 0 of 1 task complete (M342).
+- Next: M342.1
+- Previous plan: 1 of 1 task complete (M341).
 - Previous plan: 1 of 1 task complete (M340).
 - Previous plan: 1 of 1 task complete (M339).
 - Previous plan: 1 of 1 task complete (M338).
@@ -128,6 +128,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M342 Date picker focus
+
+Follow [RFC 0197](docs/rfcs/0197-date-picker-focus.md) from
+`d757bbfc` and the [completion criteria](#completion-criteria).
+
+- TODO M342.1 Keep keyboard focus and invalid values distinct in Date Picker and Date Time Picker.
+  - Verify Escape, typed dates, Touch targets, motion, scoped CSS and both bilingual installation paths.
 
 ### M341 Calendar focus
 

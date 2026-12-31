@@ -1976,6 +1976,10 @@ as the valid one in both forced palettes. Check these states and
 the localized month buttons without changing dialog placement
 or [Calendar focus](rfcs/0196-calendar-focus.md).
 
+[M342](../TODOs.md#m342-date-picker-focus) follows
+[RFC 0197](rfcs/0197-date-picker-focus.md) for both picker features
+and their four bilingual examples.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
