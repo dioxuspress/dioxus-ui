@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 13 of 22 tasks complete (M362–M370).
-- Next: [M367.2](#m367-selective-delivery) Test a smaller shared merge table against M367.1.
+- Active plan: 14 of 22 tasks complete (M362–M370).
+- Next: [M367.3](#m367-selective-delivery) Keep scoped CSS correct across dependency and feature changes.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -290,10 +290,14 @@ Build on the existing example source, install picker and clipboard flow.
   - DONE (`1637063e`). All [12 paired releases](docs/rfcs/0216-optimization-plan.md#m3671-first-and-second-imports)
     repeated exactly. Dialog added 39,294 copied bytes and 31,208 gzip
     code bytes in the copy. All 279 SSR elements matched both CSS scans.
-- TODO M367.2 Test a smaller shared merge table against M367.1.
+- DONE M367.2 Test a smaller shared merge table against M367.1.
   - Apply the [decision tests](docs/rfcs/0088-selective-delivery.md#decision-tests).
     Retain a change only if copied source and release transfer both shrink
     beyond noise with class overrides, SSR and template parity intact.
+  - DONE (`9dbe4d0b4ea39743661f1d5df76b26501e448e77`). [Compaction](docs/rfcs/0216-optimization-plan.md#m3672-compact-class-merge-data)
+    saved 20,632 copied bytes and 1,280–1,438 gzip bytes across six
+    releases. All 427,716 subset checks, 812 workspace tests, both
+    browser checks and generated app builds passed.
 - TODO M367.3 Keep scoped CSS correct across dependency and feature changes.
   - Add and remove Dialog in a Button app. Check that read-only `dxui doctor`
     identifies drift and the suggested refresh is idempotent, preserving
