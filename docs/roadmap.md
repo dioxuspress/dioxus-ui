@@ -2311,6 +2311,21 @@ measuring slot geometry on every keystroke.
 [RFC 0215](rfcs/0215-input-otp-pointer.md) and closes the review
 of the component library and site before integration.
 
+### M360 release review
+
+Two issues surfaced while reviewing the integrated build.
+
+1. Chrome 159 clips the bottom of the English and Chinese theme names.
+   A 32 px select inherits 8 px of padding on each side vertically,
+   leaving 14 px for a 17 px line. Reduce the header override to 4 px,
+   preserve the native picker and verify the available line height
+   against a measured text sample in both languages.
+2. In a temporary workspace, `dxui init --crate --scoped` accepts
+   `0.11.0` but rejects the identical source with `0.12.0` metadata.
+   Test the candidate layout with the same module validation and keep
+   rejecting unknown versions and malformed gates before writing CSS.
+   Preserve existing `0.11` users and leave package versions unchanged.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

@@ -2,7 +2,7 @@
 
 ## Progress
 
-- Active plan: 1 of 3 tasks complete (M360).
+- Active plan: 1 of 4 tasks complete (M360).
 - Next: M360.2
 - Previous plan: 1 of 1 task complete (M359).
 - Previous plan: 1 of 1 task complete (M358).
@@ -157,6 +157,8 @@ Follow [RFC 0215](docs/rfcs/0215-input-otp-pointer.md) from
   - DONE (`f840cc65`). Both `npm run verify:example-installs` modes and 812 tests passed. [Pointer results](docs/rfcs/0215-input-otp-pointer.md#pointer-results) cover 1,728 mouse and touch presses, label focus, selection and Unicode edits.
 - TODO M360.2 Review delivery, visual quality, motion and the complete site.
   - Measure selective builds and review real browser interactions and layouts.
+- TODO M360.2a Verify scoped CSS setup for the next minor release.
+  - Test the same layout on both minor lines and reject an unknown version before writing.
 - TODO M360.3 Run the full release gate and assess the next minor version.
   - Record compatibility, migration needs and any remaining release conditions.
 
