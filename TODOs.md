@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 11 of 22 tasks complete (M362–M370).
-- Next: [M366.2](#m366-theme-editor) Export reproducible CSS and Rust for both install modes.
+- Active plan: 12 of 22 tasks complete (M362–M370).
+- Next: [M367.1](#m367-selective-delivery) Attribute first-use costs to the right files and builds.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -271,10 +271,14 @@ Build on the existing example source, install picker and clipboard flow.
   - DONE (`adb0d3f0`). [Theme edits](docs/rfcs/0216-optimization-plan.md#m3661-local-color-and-shadow-edits)
     passed in Chrome and WebKit across 33 presets. At 320 px and 200%
     text both languages now fit. All 812 tests and Pages PR checks passed.
-- TODO M366.2 Export reproducible CSS and Rust for both install modes.
+- DONE M366.2 Export reproducible CSS and Rust for both install modes.
   - Apply the copied preset command, scoped CSS and wrapper to the M365
     examples. Compare computed colors, focus, shadows and corners in light
     and dark themes, including an open overlay and an unaffected sibling.
+  - DONE (`4cd7a4e4`). [Scoped exports](docs/rfcs/0216-optimization-plan.md#m3662-reusing-the-preview-in-an-app)
+    passed the Pages PR checks and four theme and install combinations.
+    Focus, shadows and corners matched, the sibling kept its preset and
+    both installs produced identical screenshots for each open dialog.
 
 ### M367 Selective delivery
 
