@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M353).
-- Next: M353.1
+- Active plan: 1 of 1 task complete (M353).
+- Next: No active tasks remain in M353. See the
+  [M354 candidate](docs/roadmap.md#next-candidate-for-m354).
 - Previous plan: 1 of 1 task complete (M352).
 - Previous plan: 1 of 1 task complete (M351).
 - Previous plan: 1 of 1 task complete (M350).
@@ -145,8 +146,9 @@
 Follow [RFC 0208](docs/rfcs/0208-command-input-focus.md) from
 `a320318a` and the [completion criteria](#completion-criteria).
 
-- TODO M353.1 Improve the inset keyboard outline on CommandInput in both installation modes.
+- DONE M353.1 Improve the inset keyboard outline on CommandInput in both installation modes.
   - Verify site search, the inline palette, scoped CSS and the bilingual 0.11.0 dialog.
+  - DONE (`0e29a096`). All 132 contrast samples and 320 browser layouts passed. Both modes passed `npm run verify:example-installs`. Four 0.11.0 apps kept the field visible, with a [composition limitation](docs/rfcs/0208-command-input-focus.md#published-0110). All 809 workspace tests and 117 routes passed.
 
 ### M352 Selection field focus
 
