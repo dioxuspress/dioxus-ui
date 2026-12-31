@@ -3,7 +3,7 @@
 ## Progress
 
 - Active plan: 18 of 22 tasks complete (M362–M370).
-- Next: [M369.2](#m369-visual-and-accessibility-review) Exercise physical iOS Safari and Android Chrome devices.
+- Next: [M370.1](#m370-release-review) Rehearse both install paths and the release checks. M369.2 and M369.3 remain open.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -357,6 +357,10 @@ Build on the existing example source, install picker and clipboard flow.
   - Record spoken labels, state changes, validation errors and focus order
     for site search, playground, theme controls, Dialog and OTP. Retest
     fixes and link unresolved failures to the affected workflow.
+  - Open after `58a57a51`. VoiceOver was off and this session lacked
+    macOS accessibility automation access. No Windows NVDA session
+    was available. Browser checks cover the DOM, contrast and focus.
+    No spoken output was verified for the five workflows.
 
 ### M370 Release review
 
