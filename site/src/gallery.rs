@@ -18,17 +18,17 @@ pub fn Gallery() -> Element {
   let layout = if list() {
     "grid gap-x-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
   } else {
-    "grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-5"
+    "grid grid-cols-2 gap-x-3 gap-y-5 @max-[16rem]:grid-cols-1 sm:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-5"
   };
   rsx! {
-    div { class: "mt-8", "data-site-gallery": "",
+    div { class: "@container mt-8", "data-site-gallery": "",
       div { class: "flex flex-wrap items-center justify-between gap-3",
-        h2 { id: "catalog", tabindex: "-1", class: "scroll-mt-20 text-2xl font-semibold tracking-tight", "aria-live": "polite",
+        h2 { id: "catalog", tabindex: "-1", class: "scroll-mt-20 text-2xl font-semibold tracking-tight @max-[12rem]:text-xl", "aria-live": "polite",
           if zh { "{count} 个组件" } else { "{count} components" }
         }
-        div { class: "flex items-center gap-3",
+        div { class: "flex max-w-full flex-wrap items-center gap-3",
           NativeSelect {
-            class: "h-10 w-40",
+            class: "h-10 w-40 max-w-full",
             "aria-label": if zh { "组件分类" } else { "Component category" },
             on_value_change: move |value| category.set(value),
             NativeSelectOption { value: "all", selected: selected == "all",

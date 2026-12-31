@@ -1171,6 +1171,9 @@
   .min-w-\[min\(6rem\,100\%\)\] {
     min-width: min(6rem, 100%);
   }
+  .min-w-\[min\(100\%\,6rem\)\] {
+    min-width: min(100%, 6rem);
+  }
   .min-w-\[min\(calc\(100vw-16px\)\,max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\)\] {
     min-width: min(calc(100vw - 16px), max(8rem, var(--dxui-anchor-width,0px)));
   }
@@ -2271,9 +2274,6 @@
   .p-4 {
     padding: calc(var(--spacing) * 4);
   }
-  .p-5 {
-    padding: calc(var(--spacing) * 5);
-  }
   .p-6 {
     padding: calc(var(--spacing) * 6);
   }
@@ -2309,6 +2309,9 @@
   }
   .p-\[min\(5cqi\,0\.75rem\)\] {
     padding: min(5cqi, 0.75rem);
+  }
+  .p-\[min\(5vw\,1\.25rem\)\] {
+    padding: min(5vw, 1.25rem);
   }
   .p-px {
     padding: 1px;
@@ -4436,6 +4439,31 @@
     .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:after\:w-auto:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::after {
       content: var(--tw-content);
       width: auto;
+    }
+  }
+  @container (width >= 12rem) {
+    .\@\[12rem\]\:flex-row {
+      flex-direction: row;
+    }
+    .\@\[12rem\]\:items-center {
+      align-items: center;
+    }
+    .\@\[12rem\]\:justify-between {
+      justify-content: space-between;
+    }
+    .\@\[12rem\]\:gap-4 {
+      gap: calc(var(--spacing) * 4);
+    }
+  }
+  @container (width >= 14rem) {
+    .\@\[14rem\]\:w-16 {
+      width: calc(var(--spacing) * 16);
+    }
+    .\@\[14rem\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .\@\[14rem\]\:flex-nowrap {
+      flex-wrap: nowrap;
     }
   }
   @container card (width >= 24rem) {

@@ -571,3 +571,57 @@ and a fresh Web app. Each applied a 90 ms override and kept controls
 usable at 320 px and double text size. Chrome 159 on the optimized
 Pages build kept the count on a language change and respected reduced
 motion after the switch.
+
+## M369.1 Narrow screens with larger text
+
+The 0.12.0 development build at `07edc1a6` fits the ordinary route
+checks. With a 200% root font the home page measures 528 px and the
+visual demo 378 px at a 320 px viewport. The category picker and
+layout controls share a rigid row. The settings switches and density
+controls also compete for space with their labels.
+
+Keep the shared example usable when copied into a narrow column.
+Let rows wrap or stack based on available space, keep the switch and
+button targets intact and allow vertical scrolling in the dialog.
+Check the document and individual controls at 320 and 375 px in both
+directions. Exercise keyboard focus through the dialog and keep the
+normal side-by-side comparison as a control. Leave component defaults
+and consumer styles unchanged.
+
+| At 200% text, Chrome 159 | Before, 320 / 375 px | After, 320 / 375 px |
+| --- | --- | --- |
+| Home, extra page width | 208 / 153 px | 0 / 0 px |
+| Visual demo, extra page width | 58 / 3 px | 0 / 0 px |
+| Open dialog, extra horizontal scroll | 0 / 0 px | 0 / 0 px |
+
+The initial fix passed the width checks but split five short English
+words in the catalog and setup panel. Keep the language and Copy in a
+wrapping toolbar and give each installation choice a full row when
+needed. The home test opens the panel and measures each word and
+the gap to Copy. Both Chrome 159 and WebKit 26.5 passed in English and
+Chinese, LTR and RTL. A normal 320 px gallery still has two columns.
+
+The two home clipboard exports ran in fresh Web apps with the local
+CLI and compiled Tailwind. The English crate example and Chinese
+source copy both saved changes and returned focus at both widths.
+Only the code panes and tall dialog need their own scrolling.
+
+`npm run verify:visual` and `npm run verify:controls` passed under
+strict CSP, including both installation modes. The default and raised
+forms keep the same widths. Raised actions have a stronger lower edge
+and the panel casts a wider shadow. Hover and press change the enabled
+actions in both modes. Disabled and busy actions remain inactive.
+Cancel gets the initial focus ring, Tab reaches Confirm and Escape
+returns to Save. Compact, comfortable and touch tools keep their
+original heights. The inspector label moves above the input and switch
+when the row becomes too narrow.
+
+A separate 200% check covered 280 combinations of 35 palettes, two
+languages, two directions and two widths. Finish transitions before
+sampling text contrast. Measure the thumb against the track so the
+expanded touch target does not count as clipped content. All passed.
+The [local screenshot review](../components/screenshot-artifact-retention.md)
+keeps the pairs outside Git in `target/visual/m369-07edc1a6/`.
+The four `home-before-*` and `home-after-*` pairs are 320 × 780 PNG files,
+the preview pair is 320 × 760 and the light and dark comparisons
+are 1160 × 830.

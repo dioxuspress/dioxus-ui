@@ -163,11 +163,11 @@ fn CodeBlock(
   let label = copy_label.unwrap_or_else(|| if zh { "复制代码" } else { "Copy code" }.to_string());
 
   rsx! {
-    div { class: "relative mt-4 rounded-md border border-border",
-      div { class: "flex min-h-12 items-center ps-4 pe-24 font-mono text-xs font-medium text-muted-foreground",
-        "{lang}"
+    div { class: "mt-4 rounded-md border border-border",
+      div { class: "flex min-h-12 flex-wrap items-center justify-between gap-1 py-2 ps-4 pe-2 [&>button]:static",
+        span { class: "font-mono text-xs font-medium text-muted-foreground", "{lang}" }
+        CopyButton { text: code, label }
       }
-      CopyButton { text: code, label }
       pre { class: CODE_BLOCK, tabindex: "0", ..attributes,
         code { class: "language-{lang}", dangerous_inner_html: highlighted }
       }
@@ -181,8 +181,8 @@ pub fn Home() -> Element {
   let zh = lang == SiteLang::Zh;
 
   rsx! {
-    article { "data-site-page": "home",
-      div { class: "grid items-center gap-6 pb-4 min-[56rem]:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:py-4",
+    article { class: "wrap-anywhere", "data-site-page": "home",
+      div { class: "grid grid-cols-1 items-center gap-6 pb-4 min-[56rem]:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:py-4",
         div { class: "mx-auto w-full max-w-xl",
           h1 { class: "text-[clamp(2.25rem,9vw,3.75rem)] leading-[1.08] font-bold tracking-[-0.03em] min-[56rem]:text-[clamp(3rem,5.3vw,3.75rem)]", "dioxus-shadcn" }
           p { class: "mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg",
@@ -851,7 +851,7 @@ fn InstallPicker() -> Element {
   let mut mode = use_context::<Signal<InstallMode>>();
   rsx! {
     div {
-      class: "inline-flex rounded-md border border-border p-0.5 text-xs font-medium",
+      class: "inline-flex max-w-full flex-wrap rounded-md border border-border p-0.5 text-xs font-medium [&>button]:flex-auto",
       role: "group",
       "aria-label": if zh { "示例接入方式" } else { "Example installation" },
       for (value, key, label) in [
@@ -907,7 +907,7 @@ fn main() {{
     crate::examples::settings_source(local)
   );
   rsx! {
-    div { class: "border-t border-border p-4",
+    div { class: "border-t border-border py-4 sm:px-4",
       InstallPicker {}
       p { class: "mt-4 text-sm",
         if zh { "在新建的 Rust 二进制项目中运行以下命令。" } else { "Run in a new Rust binary project." }

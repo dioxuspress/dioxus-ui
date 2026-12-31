@@ -606,6 +606,44 @@ async function checkGallery(page, zh, activate) {
   await expect(page.locator('[data-component="dialog"]')).toBeVisible();
 }
 
+async function checkHomeReflow(page, home) {
+  const original = page.viewportSize();
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 760 });
+    for (const dir of ["ltr", "rtl"]) {
+      await home.evaluate((node, dir) => node.dir = dir, dir);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, dir + " home at 200%");
+      const controls = home.locator(".settings, .settings button, [data-site-gallery] select, [data-site-gallery] button");
+      assert.ok(await controls.evaluateAll((nodes) => nodes.every((node) => {
+        const { left, right } = node.getBoundingClientRect();
+        return left >= 0 && right <= innerWidth && node.scrollWidth <= node.clientWidth + 1;
+      })), dir + " settings and gallery controls at 200%");
+      const languages = home.getByText(/^(bash|rust)$/);
+      await expect(languages).toHaveCount(2);
+      assert.ok(await languages.evaluateAll((labels) => labels.every((label) => {
+        const text = label.getBoundingClientRect();
+        const copy = label.parentElement.querySelector("[data-site-copy]").getBoundingClientRect();
+        return text.bottom <= copy.top || text.right <= copy.left || copy.right <= text.left;
+      })), dir + " visible language next to Copy");
+      const labels = home.locator("#catalog, [data-example-mode]").or(languages);
+      const broken = await labels.evaluateAll((nodes) => nodes.flatMap((node) => {
+        const text = node.firstChild;
+        return Array.from(text.data.matchAll(/[A-Za-z]+/g), (match) => {
+          const word = new Range();
+          word.setStart(text, match.index);
+          word.setEnd(text, match.index + match[0].length);
+          return word.getClientRects().length > 1 ? match[0] : null;
+        }).filter(Boolean);
+      }));
+      assert.deepEqual(broken, [], dir + " whole words in home labels at 200%");
+    }
+  }
+  await home.evaluate((node) => node.removeAttribute("dir"));
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await page.setViewportSize(original);
+}
+
 async function checkHome(browser) {
   for (const touch of [false, true]) {
     const page = await browser.newPage({ hasTouch: touch, viewport: touch ? { width: 320, height: 740 } : viewport });
@@ -668,6 +706,7 @@ async function checkHome(browser) {
       await activate(home.getByRole("link", { name: zh ? "浏览组件" : "Browse components" }));
       await expect(home.locator("#catalog")).toBeFocused();
       await expect(home.locator("#catalog")).toBeInViewport({ ratio: 1 });
+      if (touch) await checkHomeReflow(page, home);
       await checkGallery(page, zh, activate);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
     }
@@ -7668,7 +7707,7 @@ async function checkNavigation(page) {
           for (const button of document.querySelectorAll("main [data-site-copy]")) {
             const rect = button.getBoundingClientRect();
             if (!rect.width) continue;
-            const pre = button.parentElement.querySelector("pre")?.getBoundingClientRect();
+            const pre = button.closest(":has(> pre)")?.querySelector(":scope > pre")?.getBoundingClientRect();
             if (!pre || rect.bottom > pre.top || rect.right > root.clientWidth) failures.push([path, "Copy"]);
           }
         }
