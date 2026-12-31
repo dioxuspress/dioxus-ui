@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 15 of 22 tasks complete (M362–M370).
-- Next: [M368.1](#m368-motion) Choose an interaction from real demand.
+- Active plan: 16 of 22 tasks complete (M362–M370).
+- Next: [M368.2](#m368-motion) Verify an opt-in example for the selected interaction.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -313,10 +313,13 @@ Build on the existing example source, install picker and clipboard flow.
 
 ### M368 Motion
 
-- TODO M368.1 Choose an interaction from real demand.
+- DONE M368.1 Choose an interaction from real demand.
   - Review [motion requests](docs/roadmap.md#motion-demand) and existing
     blocks for enter/exit, list reorder, number changes and loading states.
     Record the smallest unmet case or demonstrate existing coverage.
+  - DONE (`c0c6ae6f`). [Motion review](docs/rfcs/0216-optimization-plan.md#m3681-motion-demand)
+    found no matching issues. The upload fill ignored both timing
+    overrides. Select that reversible case for the CSS trial.
 - TODO M368.2 Verify an opt-in example for the selected interaction.
   - Extend an existing example where coverage is missing. Add a primitive
     only if a CSS recipe cannot deliver the interaction. Run
