@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M337).
-- Next: M337.1.
+- Active plan: 1 of 1 task complete (M337).
+- Next: No active tasks remain in M337. See the
+  [M338 candidate](docs/roadmap.md#next-candidate-for-m338).
 - Previous plan: 1 of 1 task complete (M336).
 - Previous plan: 1 of 1 task complete (M335).
 - Previous plan: 1 of 1 task complete (M334).
@@ -129,8 +130,9 @@
 Follow [RFC 0192](docs/rfcs/0192-stat-group-focus.md) from
 `53b3ee59` and the [completion criteria](#completion-criteria).
 
-- TODO M337.1 Keep horizontal Stat groups visibly focused while scrolling and moving between controls.
+- DONE M337.1 Keep horizontal Stat groups visibly focused while scrolling and moving between controls.
   - Verify both orientations, nested actions, scoped CSS, the three examples and both installs.
+  - DONE (`d7ca37d8`). Focus contrast rose from 1.37:1 to at least 5.45:1 across 33 themes. Revenue shows whole columns. All 797 workspace tests, `npm run verify`, both install paths and the 117-route Pages check passed. See [browser results and the 0.11.0 scrolling caveat](docs/rfcs/0192-stat-group-focus.md#browser-results).
 
 ### M336 Dock item focus
 
