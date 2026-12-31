@@ -350,6 +350,9 @@ Build on the existing example source, install picker and clipboard flow.
   - Record OS, browser and device for OTP paste and middle edits, soft
     keyboard visibility, sheet scrolling, focus return and code copying.
     Keep emulation results separate from each device result.
+  - Open after `58a57a51`. Xcode and `idevice_id` listed no available
+    iPhone or iPad. ADB listed no Android device. Both platforms still
+    need the soft keyboard, editing, scrolling and clipboard checks.
 - TODO M369.3 Test VoiceOver and NVDA with named browser versions.
   - Record spoken labels, state changes, validation errors and focus order
     for site search, playground, theme controls, Dialog and OTP. Retest
