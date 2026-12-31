@@ -230,7 +230,8 @@ Read in this order:
 223. [RFC 0189: Sonner action focus](rfcs/0189-sonner-action-focus.md)
 224. [RFC 0190: Attachment action focus](rfcs/0190-attachment-action-focus.md)
 225. [RFC 0191: Dock item focus](rfcs/0191-dock-item-focus.md)
-226. [TODO Plan](../TODOs.md)
+226. [RFC 0192: Stat group focus](rfcs/0192-stat-group-focus.md)
+227. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

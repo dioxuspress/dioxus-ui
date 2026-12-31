@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M336).
-- Next: No active tasks remain in M336. See the
-  [M337 candidate](docs/roadmap.md#next-candidate-for-m337).
+- Active plan: 0 of 1 task complete (M337).
+- Next: M337.1.
+- Previous plan: 1 of 1 task complete (M336).
 - Previous plan: 1 of 1 task complete (M335).
 - Previous plan: 1 of 1 task complete (M334).
 - Previous plan: 1 of 1 task complete (M333).
@@ -123,6 +123,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M337 Stat group focus
+
+Follow [RFC 0192](docs/rfcs/0192-stat-group-focus.md) from
+`53b3ee59` and the [completion criteria](#completion-criteria).
+
+- TODO M337.1 Keep horizontal Stat groups visibly focused while scrolling and moving between controls.
+  - Verify both orientations, nested actions, scoped CSS, the three examples and both installs.
 
 ### M336 Dock item focus
 

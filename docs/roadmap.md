@@ -1903,6 +1903,10 @@ At double text the 204 px viewport moves by one column in each
 list. Check the keyboard stop, focus on the nested actions and
 the vertical list's existing tab order from [M269](rfcs/0124-stat.md).
 
+[M337](../TODOs.md#m337-stat-group-focus) follows
+[RFC 0192](rfcs/0192-stat-group-focus.md) for horizontal list
+focus and the handoff to nested actions.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
