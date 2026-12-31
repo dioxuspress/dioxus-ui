@@ -68,10 +68,10 @@ rsx! {
 - `input_otp_sanitize` keeps the characters the input mode allows, up to
   `length`. Numeric keeps ASCII digits and Text keeps letters and digits, so
   a pasted `123-456` becomes `123456`.
-- Typing appends, Backspace removes the last character, and a paste or
-  platform autofill inserts the code. Editing a slot in the middle is not
-  supported.
-- The slot the next character goes to is active, or the last slot when the
+- Typing, pasting and Backspace use the native input's caret and selection.
+  Returning with Tab can select the whole code. Backspace then clears it.
+  The visual slots do not show the selection.
+- The first empty slot is active, or the last slot when the
   code is full. `disabled` and `invalid` on the root reach every slot and the
   input; `disabled` on a slot disables that slot alone.
 - The parts must be inside `InputOtp`; otherwise they render nothing and log
@@ -98,6 +98,13 @@ Pair `Label` and `InputOtpHiddenInput` with `r#for` and `id` so clicking
 the label focuses the code. In a narrow row, let groups and slots share
 the available width with `min-w-0 flex-1`. In Touch density the single
 native input still covers every slot and remains at least 44 px tall.
+
+Tab into the code to see the outline around the whole group. Leave
+6 px of space on each side so a scrolling parent cannot clip it.
+The active slot stays highlighted after focus leaves.
+Set `--dxui-focus` to customize the outline. It defaults to
+`--foreground`. With 0.11.0, keep the focus classes from the live
+example on `InputOtp`.
 
 ## Pure Helpers
 

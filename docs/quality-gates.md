@@ -1060,6 +1060,14 @@ Run `npm run verify:example-installs -- --run button_variants button_sizes butto
 and repeat with `--copy` to exercise the Chinese Touch entries and
 their manifests under strict CSP.
 
+On Input OTP, Tab out of the partially filled code and back in.
+Check the group outline and the persistent active slot separately.
+Fill all six slots and double the text at 320 px. Check the
+digits and the outer 6 px on each side.
+Run `npm run verify:example-installs -- --run input_otp_basic`
+and repeat with `--copy`. Check the bare component, invalid and
+disabled states with `npm run verify:scoped-css`.
+
 On Tags Input, add short and unbroken values at 320 px, choose
 Touch and double the root text size. Check label, description,
 placeholder, remove names, singular and plural counts and retention

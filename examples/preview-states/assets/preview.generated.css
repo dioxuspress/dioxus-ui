@@ -1659,6 +1659,9 @@
   .rounded-\[min\(var\(--radius-md\)\,4px\)\] {
     border-radius: min(var(--radius-md), 4px);
   }
+  .rounded-\[min\(var\(--radius-md\)\,8px\)\] {
+    border-radius: min(var(--radius-md), 8px);
+  }
   .rounded-\[min\(var\(--radius-sm\)\,2px\)\] {
     border-radius: min(var(--radius-sm), 2px);
   }
@@ -3529,6 +3532,9 @@
   }
   .focus-within\:outline-offset-1:focus-within {
     outline-offset: 1px;
+  }
+  .focus-within\:outline-offset-4:focus-within {
+    outline-offset: 4px;
   }
   .focus-within\:outline-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\]:focus-within {
     outline-color: var(--dxui-focus,var(--foreground));

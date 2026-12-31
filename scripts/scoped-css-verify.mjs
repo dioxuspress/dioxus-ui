@@ -272,6 +272,26 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "input-otp") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<style>${scoped}</style>${html}`);
+      const [normal, disabled, invalid] = await page.getByRole("group").all();
+      const slot = invalid.locator("[data-index]");
+      const border = await slot.evaluate((el) => getComputedStyle(el).borderColor);
+      assert.notEqual(border, await normal.locator("[data-index]").evaluate((el) => getComputedStyle(el).borderColor));
+      for (const group of [normal, invalid]) {
+        await page.keyboard.press("Tab");
+        await checkExampleOutline(group.locator("input"), "4px", group);
+      }
+      assert.equal(await slot.evaluate((el) => getComputedStyle(el).borderColor), border);
+      assert.ok(await disabled.locator("input").isDisabled());
+      assert.equal(await normal.evaluate((el) => getComputedStyle(el).outlineStyle), "none");
+      await page.emulateMedia({ forcedColors: "active" });
+      assert.equal(await invalid.evaluate((el) => getComputedStyle(el).outlineStyle), "solid");
+    } finally {
+      await page.close();
+    }
   } else if (name === "command") {
     const page = await browser.newPage();
     try {
@@ -965,6 +985,14 @@ try {
     FileInput { invalid: true }
     TagsInput { tags: vec![] }
     TagsInput { tags: vec![], invalid: true }
+  `);
+  await compare("input-otp", ["input-otp"], `
+    for (disabled, invalid) in [(false, false), (true, false), (false, true)] {
+      InputOtp { length: 1, disabled, invalid,
+        InputOtpSlot { index: 0 }
+        InputOtpHiddenInput { "aria-label": "Code" }
+      }
+    }
   `);
   await compare("command", ["command"], `Command { CommandInput {} CommandList {} }`);
   await compare("breadcrumb", ["breadcrumb"], `

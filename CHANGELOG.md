@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- InputOtp shows a focus outline around all slots, including in
+  forced colors. The next digit and validation rings stay visible
+  when focus leaves. The example fits six digits at 200% text.
 - TagsInput returns focus to the editor after the parent accepts a
   keyboard removal. The draft stays intact. Update `tags_input.rs`
   in source copies.

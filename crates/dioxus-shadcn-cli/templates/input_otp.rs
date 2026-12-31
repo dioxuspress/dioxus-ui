@@ -62,7 +62,8 @@ pub enum InputOtpInputMode {
   Text,
 }
 
-const INPUT_OTP_BASE_CLASS: &str = "relative flex items-center gap-2";
+// The transparent native input cannot show its own focus. Leave a gap beyond the slot rings.
+const INPUT_OTP_BASE_CLASS: &str = "relative flex items-center gap-2 rounded-[min(var(--radius-md),8px)] focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[color:var(--dxui-focus,var(--foreground))]";
 const INPUT_OTP_DISABLED_CLASS: &str = "opacity-50";
 const INPUT_OTP_GROUP_BASE_CLASS: &str = "flex items-center gap-1";
 const INPUT_OTP_SLOT_BASE_CLASS: &str = "relative flex h-10 w-10 items-center justify-center rounded-md border text-sm font-medium transition-colors";
@@ -371,8 +372,8 @@ pub fn InputOtpGroup(#[props(default)] class: String, children: Element) -> Elem
   }
 }
 
-/// Shows the code's character at `index`, counting from zero. The slot the
-/// next character goes to is active; `disabled` disables this slot alone.
+/// Shows the character at `index`, counting from zero. The first empty slot
+/// or the last slot of a full code is active. `disabled` affects only this slot.
 #[component]
 pub fn InputOtpSlot(
   index: usize,

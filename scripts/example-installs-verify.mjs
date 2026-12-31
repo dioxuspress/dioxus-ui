@@ -1270,6 +1270,22 @@ async function runApp(cwd, module, features, recipe) {
         await expect(page.getByRole("status")).toHaveText("第 101–128 条，共 128 条");
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    } else if (module === "input_otp_basic") {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const field = page.getByRole("textbox", { name: "验证码" });
+      const group = page.getByRole("group");
+      await expect(field).toHaveValue("12");
+      await page.keyboard.press("Tab");
+      await checkExampleOutline(field, "4px", group);
+      await field.fill("123-4567");
+      await expect(field).toHaveValue("123456");
+      await expect(field).toHaveAccessibleDescription("已输入 6 位，共 6 位。");
+      await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+      const box = await group.boundingBox();
+      assert.ok(box.x >= 6 && box.x + box.width <= 314);
+      await field.press("Tab");
+      await expect(group).toHaveCSS("outline-style", "none");
+      await expect(group.locator("[data-active=true]")).toHaveAttribute("data-index", "5");
     } else if (module === "tags_input_topics") {
       await page.setViewportSize({ width: 320, height: 640 });
       const field = page.getByRole("textbox", { name: "话题" });

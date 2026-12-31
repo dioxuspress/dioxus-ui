@@ -2235,6 +2235,23 @@ between PNG files alone would pass the invisible state.
 [M356](../TODOs.md#m356-input-otp-focus) follows
 [RFC 0211](rfcs/0211-input-otp-focus.md).
 
+### Next candidate for M357
+
+Make the native selection visible in Input OTP. In the Pastel
+preview at 375 × 660 enter `1234`, leave with Shift+Tab and
+return with Tab. Press ArrowRight, then Shift+ArrowLeft. Include
+Option for Tab in macOS WebKit. The selected range goes from
+`0..4` to `4..4` to `3..4`. Slot 4 stays highlighted throughout.
+In Chrome 159 and WebKit 26.5 the three focused screenshots
+differ by at most one RGB level in English and Chinese.
+
+Typing `9` on return replaces the entire code. After the two
+arrow commands it produces `1239`. Compare the selected digits
+in those two states and with a collapsed caret. Keep native
+replacement, paste, Backspace and the single tab stop. Check
+forced colors and text mode with a non-BMP letter, since the
+input reports UTF-16 offsets and slots count Unicode scalars.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

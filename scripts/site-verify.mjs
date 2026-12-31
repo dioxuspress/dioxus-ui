@@ -3848,6 +3848,12 @@ async function checkOtpLanguage(page) {
   const preview = article.locator("[data-site-example-preview]");
   const code = preview.getByRole("textbox");
   await article.locator("[data-site-density-controls] button").last().click();
+  const group = preview.getByRole("group");
+  await code.press("Shift+Tab");
+  await expect(group).toHaveCSS("outline-style", "none");
+  await expect(group.locator("[data-active=true]")).toHaveAttribute("data-index", "2");
+  await page.keyboard.press("Tab");
+  await checkExampleOutline(code, "4px", group);
   await expect(code).toHaveAttribute("autocomplete", "one-time-code");
   await expect(code).toHaveAttribute("inputmode", "numeric");
   await expect.poll(() => preview.evaluate((el) => {
@@ -3877,10 +3883,23 @@ async function checkOtpLanguage(page) {
   await expect(code).toHaveValue("013");
   await expect(code).toHaveAccessibleDescription("已输入 3 位，共 6 位。");
   await preview.getByText("验证码").click();
-  await expect(code).toBeFocused();
+  await checkExampleOutline(code, "4px", group);
   await code.fill("012-34567");
   await expect(code).toHaveValue("012345");
   await expect(preview.locator("[data-index]")).toHaveText(["0", "1", "2", "3", "4", "5"]);
+  const fits = await group.evaluate((el) => {
+    const root = document.documentElement;
+    const previous = root.style.fontSize;
+    root.style.fontSize = "200%";
+    const box = el.getBoundingClientRect();
+    const preview = el.closest("[data-site-example-preview]").getBoundingClientRect();
+    const visible = box.left >= preview.left + 6 && box.right <= preview.right - 6 &&
+      [...el.querySelectorAll("[data-index]")].every((slot) =>
+        slot.firstElementChild.getBoundingClientRect().width <= slot.clientWidth);
+    root.style.fontSize = previous;
+    return visible;
+  });
+  expect(fits, "The outline and all six digits must fit at double text size").toBe(true);
   await code.press("End");
   await code.press("Backspace");
   await expect(code).toHaveValue("01234");
