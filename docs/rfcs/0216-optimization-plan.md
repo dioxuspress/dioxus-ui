@@ -667,6 +667,10 @@ and Safari 27.3.1. The viewport measured 393 × 695 CSS px. Four
 | Candidate, filter Sheet | At 200% text, open the filter programmatically and swipe the panel. Its scroll position went from 0 to 158 px, stayed at 158 on a second swipe and returned to 0. The page stayed at 0. Close released the scroll lock. |
 | Candidate, OTP | Safari editing commands normalized `01-23 45` to `012345`. A touch on the left half of slot three placed the caret at offset two. Deleting and inserting `8` produced `018345` with the caret at offset three. |
 | Published HTTPS site, OTP | Tapping Copy on the source tab resolved the clipboard write, announced success and reset after two seconds. No clipboard contents were read. The LAN candidate used HTTP without the Clipboard API. |
+| Revised candidate, ordinary Safari | The tester [pasted a code after two taps](#native-otp-editing-menu) with the input styles from `41287a8b`. |
+| Revised candidate, touch | At the default 16 px root size, Rename, all four Sheet positions, Drawer and AlertDialog opened with focus inside. Close or Cancel returned focus to the exact opening button and released the scroll lock in all seven cases. |
+| Revised candidate, filter Sheet | A tap at 75% text opened the filters. At 200% text the keyword field had focus and swipes moved the panel from 0 to 158 to 158 to 0 px. The page stayed at 0. Close returned focus to the filter button and released the lock. |
+| Revised candidate, search | Focus the Source button and invoke the search trigger programmatically as the site shortcut does. The combobox received focus. WebDriver Escape returned focus to Source. |
 
 SafariDriver delivered key events but inserted no text in either
 the OTP or a plain HTML input. The visual viewport stayed at 695 px.
@@ -674,10 +678,15 @@ In ordinary Safari on the published site, the tester confirmed that the
 numeric keyboard opened and left the input visible. Tapping after copying
 digits did not show Paste. The published example and the candidate at
 `eed7e38f` used the same OTP input.
-The phone was locked when SafariDriver tried to reopen the session
-after the Ctrl+K correction. Repeat Rename, Sheet filters, Drawer
-and AlertDialog on the revised build before signing off on iOS.
-Android Chrome still needs a separate physical run.
+
+The repeat run on the same phone covered the shortcut correction in
+`a354f862`. Some SafariDriver taps produced no page events. After a
+136 px scroll, a click at viewport y=331 landed at y=195. Adding the
+scroll offset to the touch coordinates hit the intended button.
+The seven default-size cases above required a touch pointer event,
+a click and a focus check on both open and close. The search check
+exercised the programmatic path without a hardware keyboard. Android
+Chrome still needs a separate physical run.
 
 WebKit 26.5 failed the initial touch tests on the old site. Chromium
 149 passed the mouse control. Both passed the eight modal examples
@@ -714,8 +723,12 @@ editing a selection. WebKit tapped the far edge of slot six. Chromium
 clicked it. In both engines, the caret and full-selection screenshots
 matched the same field with zero opacity pixel for pixel. Chromium
 also matched in forced colors. Both fresh install modes passed the
-same input and selection checks under strict CSP. The candidate was
-served to the phone for a separate manual paste check.
+same input and selection checks under strict CSP.
+
+**Manual paste passed.** In ordinary Safari on the same iPhone, the
+tester tapped the field twice and successfully pasted the code on the
+local candidate with the `41287a8b` fix. This result covers that gesture
+on the candidate. The published 0.12.0 page still has the older styles.
 
 ## M370.1 Release rehearsal
 
@@ -834,7 +847,7 @@ scan reproduced in M367.3.
 | M364–M366 startup and authoring | Keep bilingual boot, editable examples and scoped theme exports. The final cold page saves 9.5% against M364.1. |
 | M367 selective delivery | Keep explicit features and scoped CSS. The first Button copy shrank by 20,632 bytes and adding Dialog reused its helpers. |
 | M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
-| M369–M370.1 validation | Keep the narrow-screen and modal focus fixes. Both fresh app modes and rollback passed. See the later [iPhone checks](#device-results) for remaining hardware coverage. Spoken feedback is still open. |
+| M369–M370.1 validation | Keep the narrow-screen, modal focus and OTP input fixes. Both fresh app modes and rollback passed. The [iPhone checks](#device-results) passed. Physical Android Chrome and spoken feedback are still open. |
 
 For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
 Review customized modules with `dxui diff` before adopting the compact
