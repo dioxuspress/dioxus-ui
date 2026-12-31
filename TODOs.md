@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M342).
-- Next: M342.1
+- Active plan: 1 of 1 task complete (M342).
+- Next: No active tasks remain in M342. See the
+  [M343 candidate](docs/roadmap.md#next-candidate-for-m343).
 - Previous plan: 1 of 1 task complete (M341).
 - Previous plan: 1 of 1 task complete (M340).
 - Previous plan: 1 of 1 task complete (M339).
@@ -134,8 +135,9 @@
 Follow [RFC 0197](docs/rfcs/0197-date-picker-focus.md) from
 `d757bbfc` and the [completion criteria](#completion-criteria).
 
-- TODO M342.1 Keep keyboard focus and invalid values distinct in Date Picker and Date Time Picker.
+- DONE M342.1 Keep keyboard focus and invalid values distinct in Date Picker and Date Time Picker.
   - Verify Escape, typed dates, Touch targets, motion, scoped CSS and both bilingual installation paths.
+  - DONE (`58551699`). Minimum focus contrast rose from 1.37:1 to 5.45:1 for triggers and valid fields across 33 themes. All 802 workspace tests, both install modes, 16 published examples and 117 Pages routes passed. See [browser results](docs/rfcs/0197-date-picker-focus.md#browser-results).
 
 ### M341 Calendar focus
 
