@@ -2194,11 +2194,23 @@ async function checkHeaderLinks(page) {
   const templates = header.locator('a[href="https://dxcraft.dev/"]');
   const toggle = header.locator("[data-site-lang-toggle]");
   for (const name of ["DxCraft ↗", "DxCraft 模板 ↗"]) {
-    for (const width of [768, 896, 1024, 1152]) {
+    for (const width of [320, 768, 896, 1024, 1152]) {
       await page.setViewportSize({ width, height: 800 });
       for (const control of [header.locator("#site-theme"), toggle]) {
         await expect(control).toBeInViewport({ ratio: 1 });
       }
+      // The select itself can fit while padding clips the selected text.
+      assert.ok(await header.locator("#site-theme").evaluate((el) => {
+        const style = getComputedStyle(el);
+        const line = document.createElement("span");
+        line.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+        line.style.font = style.font;
+        line.textContent = el.selectedOptions[0].text;
+        document.body.append(line);
+        const height = line.offsetHeight;
+        line.remove();
+        return el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) >= height;
+      }), "Theme label must fit vertically at " + width);
       if (width < 896) {
         await expect(templates).toBeHidden();
         continue;

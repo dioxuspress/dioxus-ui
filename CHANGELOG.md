@@ -33,6 +33,8 @@ for commit messages.
 
 ### Fixed
 
+- The site header leaves enough vertical space for the English and
+  Chinese theme labels in Chromium.
 - InputOtp maps direct clicks and taps to the visible slot boundaries,
   including RTL layouts and grouped codes. Refresh `input_otp.rs` in
   source copies.

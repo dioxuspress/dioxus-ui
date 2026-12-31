@@ -319,7 +319,7 @@ fn Shell() -> Element {
             }
             NativeSelect {
               id: "site-theme",
-              class: "h-8 w-24 min-w-0 @max-[18em]/site:px-[2px] @max-[18em]/site:text-xs @[40em]/site:w-36",
+              class: "h-8 w-24 min-w-0 py-1 @max-[18em]/site:px-[2px] @max-[18em]/site:text-xs @[40em]/site:w-36",
               "aria-label": if zh { "主题" } else { "Theme" },
               on_value_change: move |value: String| theme.set(Theme::parse(&value)),
               NativeSelectGroup { label: if zh { "默认模式" } else { "Default" },

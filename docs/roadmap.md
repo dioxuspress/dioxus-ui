@@ -2326,6 +2326,63 @@ Two issues surfaced while reviewing the integrated build.
    rejecting unknown versions and malformed gates before writing CSS.
    Preserve existing `0.11` users and leave package versions unchanged.
 
+#### Selective delivery
+
+`npm run verify:delivery` built each isolated consumer twice on
+Rust 1.101.0 with wasm-bindgen 0.2.129, Binaryen 134 and esbuild
+0.25.9. The repeated optimized JS and Wasm gzip sizes matched exactly.
+
+| Consumer | Combined gzip bytes | Change |
+| --- | ---: | ---: |
+| Native button | 151,999 | baseline |
+| Native button with Button enabled | 151,999 | 0 |
+| Styled Button | 211,255 | +59,256 over native |
+| Styled Button with Dialog enabled | 211,306 | +51 over Button |
+| Styled Button with all 102 features | 211,314 | +59 over Button |
+| Copied Button | 210,709 | −546 from crate Button |
+| Button and rendered Swap | 213,898 | +2,643 over Button |
+| Button and rendered Dialog | 242,708 | +31,453 over Button |
+
+The comparable clickable controls differ by 35,688 gzip bytes.
+Unused features cost little at runtime in this fixture. Keep feature
+lists small to avoid compiling unrelated modules. The first component
+still carries shared costs. Of 125,879 copied source bytes, 104,355
+belong to the merge table. That file is shared across copies.
+
+With app scanning off, CSS drops from 20,000 gzip bytes for a broad
+scan to 4,574 for Button and density, or 4,515 for the copied sources.
+Use `dxui init --crate --scoped` for default builds and refresh it after
+feature changes. A Cargo feature alone cannot narrow a broad CSS scan.
+
+#### Experience
+
+The home page lets a reader change a real form and jump to its
+installation steps. Both source and crate examples keep their state
+when switching language. A narrow code block can scroll inside the
+page, with Copy above the text. The theme guide makes density, corners,
+raised surfaces and reduced motion visible on one live draft. Keep
+raised styling optional so existing screens retain their spacing.
+
+`npm run verify:browser-local` covered 102 rendered previews and 62
+interaction fixtures. `verify:visual` passed 33 presets plus light and
+dark and 234 touch points in both directions combined. `verify:controls`
+passed in crate and copied apps. `verify:motion` passed in Chromium 149
+and WebKit 26.5, including interrupted transitions, nested focus,
+dialog reopening, reduced motion and cleanup of 13 decorative animations.
+Keep the existing CSS recipes and lifecycle handling for this release.
+The [motion criteria](#motion-demand) still apply to a separate engine.
+
+The full `verify:site` review covered 117 routes, 182 live examples,
+both languages at 320 and 375 px, and all 33 presets on 11 pages.
+Visual inspection covered Home, Installation, Button, Dialog, Input OTP,
+Theming and Dashboard. The theme label regression failed at 320 px on
+the earlier build. Chrome now has 22 px for a 17 px English line or a
+20 px Chinese line. Both languages fit at 100% and 200% in Chrome 159
+and WebKit 26.5. The updated Pages build passed the static routes and
+404 checks and weighs 1,856,833 bytes of gzip JS, Wasm and CSS.
+That is the complete catalog. A consumer using Button alone does not
+download it. The static shell still starts in English before mount.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
