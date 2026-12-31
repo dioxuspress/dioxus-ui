@@ -625,3 +625,102 @@ keeps the pairs outside Git in `target/visual/m369-07edc1a6/`.
 The four `home-before-*` and `home-after-*` pairs are 320 × 780 PNG files,
 the preview pair is 320 × 760 and the light and dark comparisons
 are 1160 × 830.
+
+## M370.1 Release rehearsal
+
+Use `58a57a51` for the final code and leave package versions at 0.12.0.
+The working tree used in `npm run verify:release` passed 813 workspace
+tests, the separate registry test target, 102 independent features,
+generated fixtures, hydration, 62 strict CSP cases and the API gate.
+The four packages also passed a locked all-features check on Rust 1.88.
+With `cargo semver-checks -p <crate> --baseline-rev v0.12.0 --all-features --release-type minor`,
+core, primitives and styled each passed all 202 applicable checks.
+
+`cargo publish --workspace --locked --dry-run` verified all four packages
+against the local temporary registry. Cargo warned that each version
+already exists and skipped all uploads. A release with new version
+numbers will need its own locked dry run.
+
+### Upgrade and rollback
+
+Run `npm run verify:example-installs -- --run --customize` and repeat
+with `--copy`. Both fresh installations ran the Dialog form and Data
+Table with the English and Chinese clipboard checks, custom classes,
+Nord and Dracula, and motion off under strict CSP. The separate home
+exports are covered in [M369.1](#m3691-narrow-screens-with-larger-text).
+
+Build the previous CLI from the published 0.12.0 archive and the
+candidate from the workspace. Use separate executables because both
+report 0.12.0. Test the Wasm target, `dxui doctor` and Tailwind in both
+directions. The two round trips restored byte-identical project files
+and compiled stylesheets.
+
+- Crate app. Start with the registry Button and a scoped scan. Switch
+  to the candidate path with Button and Dialog. Fetch offline. Doctor
+  reported the stale scan. Refresh with `dxui init --crate --scoped`.
+  Dialog styles appeared and the custom rule survived. Restore the
+  original manifest, lock and CLI, then rerun the same init command.
+- Copy app. Edit the Button weight locally. Candidate `dxui diff button`
+  found both the edit and the changed merge table. Adding Button again
+  preserved all files. Both the original and compact tables compiled
+  with the edit, with identical CSS. Restore just the original table
+  and rerun the released CLI checks.
+
+### Final site cost
+
+Two independent Pages builds produced the same assets. Chrome 159
+loaded 1,610,246 gzip bytes of Wasm, 26,827 of JS and 50,324 of CSS.
+Median transfer was 1,690,428 bytes cold and 2,131 warm. This retains
+178,422 bytes of cold savings against M364.1 (9.5%) after adding
+18,018 bytes since the initial site profile trial. Warm transfer grew
+730 bytes from the original shell.
+
+Use the same `verify:site-pages -- <pages-dir> --timings` test and five
+pairs per build as M364.1. Times are medians in ms. Loopback variation
+is too large to claim a consistent improvement in focus time.
+
+| Build | Width | Cold trigger | Cold focus | Warm trigger | Warm focus |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 1280 | 93.9 | 136.9 | 69.4 | 131.8 |
+| B | 1280 | 74.4 | 128.8 | 66.3 | 126.7 |
+| A | 375 | 106.3 | 136.4 | 66.9 | 118.1 |
+| B | 375 | 72.8 | 121.6 | 91.5 | 119.7 |
+
+Repeat the M364.3 network test against the original 0.12.0 Pages build
+at 10 Mbps and 40 ms latency. One original visit also fetched a
+1,416-byte favicon response. Count it separately from the page and
+three assets and retain that visit in the timing sample. All ten pairs
+reached the focused field sooner on the candidate. At 1280 px the
+median fell from 1,696.8 to 1,556.2 ms, with a median paired saving
+of 141.3 ms. At 375 px it fell from 1,687.7 to 1,555.4 ms, with a
+median paired saving of 132.7 ms. These are local simulations.
+
+### Final delivery cost
+
+Repeat `npm run verify:delivery -- --cold` with the M367.1 toolchain
+and CSS inputs. All 12 clean builds and relinks matched M367.2 for
+gzip bytes. Some builds overlapped packaging and browser checks. Use
+the times below as observations only. They cannot establish a change
+in compiler performance.
+
+| Render | Cold ms | Relink ms | Wasm | JS | Wasm + JS | CSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Native | 60634 | 11556 | 142656 | 9493 | 152149 | 2322 |
+| Native, unused Button | 41906 | 5085 | 142656 | 9493 | 152149 | 2322 |
+| Native with click | 34505 | 4377 | 163288 | 12763 | 176051 | 2322 |
+| Selected Button | 40814 | 5751 | 197208 | 12763 | 209971 | 4574 |
+| Selected Button with click | 35412 | 4437 | 197556 | 12763 | 210319 | 4574 |
+| Button, unused Dialog | 34608 | 3743 | 197247 | 12763 | 210010 | 5499 |
+| All, Button | 45162 | 6270 | 197251 | 12763 | 210014 | 20000 |
+| Copied Button | 46106 | 6812 | 196782 | 12763 | 209545 | 4515 |
+| Selected Button + Swap | 36784 | 4390 | 199849 | 12763 | 212612 | 4892 |
+| Selected Button + Dialog | 34942 | 4213 | 227434 | 14045 | 241479 | 5499 |
+| All, Button + Dialog | 45005 | 4834 | 227447 | 14045 | 241492 | 20000 |
+| Copied Button + Dialog | 29633 | 5506 | 226775 | 14037 | 240812 | 5464 |
+
+The first Button copy still takes 105,247 source bytes. Dialog adds
+39,294 bytes and reuses existing helpers. Enabling every feature adds
+43 gzip bytes of code to Button. Scoping its CSS saves 15,426 gzip
+bytes over a full scan in this fixture. With application scanning
+enabled, `npm run verify:scoped-css` matched all 279 SSR elements across
+27 cases. Keep the scan choice explicit.
