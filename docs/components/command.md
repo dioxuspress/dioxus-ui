@@ -111,12 +111,18 @@ The Web renderer is covered by `npm run verify:runtime-interactions`.
 
 ## Accessibility Notes
 
-In the upcoming release, the outline inside `CommandInput` shows
-keyboard focus. In forced colors a second outline marks the action
+In the upcoming release, `CommandInput` draws a 2 px keyboard focus
+outline inside the field. It uses `--dxui-focus` when set and
+`--foreground` otherwise. The dialog example includes the same
+outline for 0.11.0. In forced colors a second outline marks the action
 that Enter will run. If the whole palette already has a focus ring,
 use `focus-visible:outline-transparent` on the input to keep just
 the outer ring in ordinary colors. For a 0.11.0 source copy, update
 `command.rs` and rebuild Tailwind.
+
+When positioning the dialog near the top on 0.11.0, keep
+`translate-y-0` on `DialogContent`. Otherwise the default centering
+can move the input above the viewport.
 
 Input uses combobox semantics, list uses listbox semantics, and items use option
 semantics. `CommandStatus` announces the text the app gives it (see

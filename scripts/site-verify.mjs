@@ -2216,10 +2216,14 @@ async function checkCommandHeader(dialog) {
   const page = dialog.page();
   const previous = page.viewportSize();
   await page.setViewportSize({ width: 320, height: 860 });
-  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
   await expect(dialog).toHaveCSS("opacity", "1");
   const field = dialog.getByRole("combobox");
+  await checkExampleOutline(field, "-2px");
   const close = dialog.getByRole("button");
+  for (const target of [field, close]) {
+    assert.deepEqual((await target.evaluate(hitGrid, false)).misses, []);
+  }
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
   const input = await field.boundingBox();
   const button = await close.boundingBox();
   const list = dialog.getByRole("listbox");
@@ -2313,6 +2317,7 @@ async function checkSearch(browser) {
     el.style.removeProperty("max-height");
   });
   const demo = page.locator('[data-example-module="command_dialog"]');
+  await page.locator("#site-theme").selectOption("pastel");
   const openPalette = demo.getByRole("button", { name: "Open command palette", exact: true });
   await openPalette.press("Enter");
   const field = demo.getByRole("combobox");

@@ -136,9 +136,10 @@ for commit messages.
   Touch caps the default radius at 4 px to keep the corners clickable.
   The group and action respect both motion opt-outs.
   Refresh `input_group.rs` in source copies and rebuild Tailwind.
-- CommandInput draws keyboard focus inside the field. Forced colors
-  also outline the highlighted CommandItem. Refresh `command.rs`
-  in source copies and rebuild Tailwind.
+- CommandInput draws keyboard focus inside the field using
+  `--dxui-focus` or the theme foreground. Forced colors also outline
+  the highlighted CommandItem. Refresh `command.rs` in source copies
+  and rebuild Tailwind.
 - Select starts rapid keyboard navigation at the selected option
   even before the popup is positioned. Closing a list immediately
   clears the active option and its ARIA reference. Refresh
@@ -436,7 +437,10 @@ for commit messages.
   and rebuild Tailwind.
 
 - Command accepts clicks and taps in its input and scrolls highlighted
-  items inside the result list. Refresh `listbox.rs` in source copies.
+  items inside the result list. In a command dialog, composing text
+  no longer moves the highlight, runs a command or dismisses the
+  dialog. Refresh `listbox.rs`, `dialog.rs` and `modal_focus.rs`
+  together with their helpers in source copies.
 
 - Dialog, Alert Dialog, Drawer and Sheet keep focus on a control
   reached during the opening frame. Refresh `modal_focus.rs` in copies.

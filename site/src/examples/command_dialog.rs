@@ -71,7 +71,7 @@ pub fn CommandDialogDemo(#[props(default)] zh: bool) -> Element {
         } else if zh { "选择一条安装命令即可复制。" } else { "Choose an install command to copy." }
       }
       DialogOverlay {}
-      DialogContent { class: "top-[10dvh] w-[calc(100%-2rem)] bottom-auto gap-0 overflow-hidden p-0",
+      DialogContent { class: "top-[10dvh] translate-y-0 w-[calc(100%-2rem)] bottom-auto gap-0 overflow-hidden p-0",
         DialogTitle { class: "sr-only", if zh { "复制安装命令" } else { "Copy an install command" } }
         DialogDescription { class: "sr-only",
           if zh { "用方向键移动，回车复制，Esc 关闭。" } else { "Use the arrow keys to move, Enter to copy and Escape to close." }
@@ -93,14 +93,14 @@ pub fn CommandDialogDemo(#[props(default)] zh: bool) -> Element {
             label { class: "min-w-0 flex-1",
               span { class: "sr-only", if zh { "筛选安装命令" } else { "Filter installs" } }
               CommandInput {
-                class: "h-12 text-base",
+                class: "h-12 text-base focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--dxui-focus,var(--foreground))]",
                 value: search,
                 placeholder: if zh { "搜索…" } else { "Search…" },
                 oninput: move |event: FormEvent| query.set(event.value()),
               }
             }
             DialogClose {
-              class: "static inline-flex size-12 shrink-0 items-center justify-center text-xl focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-inset",
+              class: "static me-1 inline-flex size-12 shrink-0 items-center justify-center rounded-[min(var(--radius),4px)] text-xl focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-inset",
               span { class: "sr-only", if zh { "关闭" } else { "Close" } }
               span { "aria-hidden": "true", "×" }
             }

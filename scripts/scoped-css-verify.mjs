@@ -254,6 +254,16 @@ fn main() {
     assert.ok(broad.includes("var(--shadow-lg)") && !scoped.includes("var(--shadow-lg)"));
   } else if (name === "fields") {
     await checkFields(scoped, html);
+  } else if (name === "command") {
+    const page = await browser.newPage();
+    try {
+      await page.setContent(`<style>${scoped}</style>${html}`);
+      const field = page.getByRole("combobox");
+      await field.press("Shift");
+      await checkExampleOutline(field, "-2px");
+    } finally {
+      await page.close();
+    }
   } else if (name === "input-group") {
     // An auto-height row has no definite height for percentage-sized parts.
     assert.deepEqual(actual.map((part) => part.height), ["46px", "44px", "44px", "44px", "44px"]);
@@ -932,6 +942,7 @@ try {
     NumberInput { value: 2.0, size: NumberInputSize::Sm, invalid: true }
   `);
   await compare("fields", ["input", "native-select", "textarea", "select", "combobox"], fields);
+  await compare("command", ["command"], `Command { CommandInput {} CommandList {} }`);
   await compare("breadcrumb", ["breadcrumb"], `
     Breadcrumb {
       BreadcrumbList {

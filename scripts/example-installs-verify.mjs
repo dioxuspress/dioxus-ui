@@ -518,12 +518,21 @@ async function runApp(cwd, module, features, recipe) {
         return box.top >= 2 && box.left >= 2 && box.right <= innerWidth - 2;
       }));
     } else if (module === "command_dialog") {
+      await page.setViewportSize({ width: 320, height: 640 });
       const trigger = page.getByRole("button", { name: "打开命令面板" });
       await page.evaluate(() => navigator.clipboard.writeText("pending"));
       await trigger.press("Enter");
       const field = page.getByRole("combobox", { name: "筛选安装命令" });
       await expect(field).toBeFocused();
       await checkForcedCommand(field, "command-dialog-command", "command-dialog-dialog");
+      await checkExampleOutline(field, "-2px");
+      await expect(field).toBeInViewport({ ratio: 1 });
+      for (const key of ["ArrowDown", "Enter", "Escape"]) {
+        await field.dispatchEvent("keydown", { key, isComposing: true });
+        await expect(field).toBeFocused();
+        await expect(field).toHaveAttribute("aria-activedescendant", "command-dialog-command");
+      }
+      await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("pending");
       await field.fill("示例");
       await expect(page.getByRole("option")).toHaveCount(1);
       await page.keyboard.press("Enter");

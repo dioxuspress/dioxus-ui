@@ -2175,6 +2175,24 @@ clipboard denial, dismissal and focus return in both languages.
 [M353](../TODOs.md#m353-command-input-focus) follows
 [RFC 0208](rfcs/0208-command-input-focus.md).
 
+### Next candidate for M354
+
+Check the normal focus rings on FileInput and TagsInput. In
+Chromium 149 at 375 × 660, focus `#file-input-documents` and
+`#tags-input-topics`. Compare the two pixels outside the left
+border with the background 6 px away. For TagsInput measure
+the parent of the input. Each example falls below 3:1 in 11
+of 33 presets per language. Setting the ring color to the theme
+foreground raises the minimum from 1.37:1 to 5.45:1.
+WebKit 26.5 reproduced the Chromium readings for Pastel, Black
+and Valentine in both languages.
+
+Keep invalid and remove-button indicators distinct. Check the
+native file selector in WebKit, keyboard removal, composition,
+forced colors, RTL and both 0.11.0 installation modes. The
+dropzone already draws an outline on its label. Verify it
+remains a single indicator.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

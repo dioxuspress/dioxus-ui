@@ -3779,9 +3779,6 @@
   .focus-visible\:outline-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\]:focus-visible {
     outline-color: var(--dxui-focus,var(--foreground));
   }
-  .focus-visible\:outline-\[color\:var\(--dxui-focus\,var\(--ring\)\)\]:focus-visible {
-    outline-color: var(--dxui-focus,var(--ring));
-  }
   .focus-visible\:outline-background:focus-visible {
     outline-color: var(--background);
   }

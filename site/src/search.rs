@@ -139,7 +139,7 @@ fn Results(lang: SiteLang, on_choose: EventHandler<Route>) -> Element {
           }
         }
         DialogClose {
-          class: "static inline-flex size-12 shrink-0 items-center justify-center text-xl focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-inset",
+          class: "static me-1 inline-flex size-12 shrink-0 items-center justify-center rounded-[min(var(--radius),4px)] text-xl focus-visible:outline-hidden focus-visible:-outline-offset-2 focus-visible:ring-inset",
           span { class: "sr-only", if zh { "关闭搜索" } else { "Close search" } }
           span { "aria-hidden": "true", "×" }
         }
