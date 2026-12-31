@@ -54,3 +54,31 @@ Keep physical device and assistive technology results separate from
 browser emulation. Report any missing coverage and specific blockers.
 The review may recommend a site-only update, a patch or a minor release.
 Revisit [1.0](../roadmap.md#stage-15-10) with external candidate feedback.
+
+## M363.1 Documentation site upgrade
+
+An isolated checkout of [DioxusPress](https://github.com/dioxuspress/dioxuspress/commit/e87726a5f9cf64897a98c2b0ddf7fa854aa0363c)
+used Dioxus 0.7.10 and the basic profile. Change the workspace requirement
+in `Cargo.toml` from 0.10.0 to 0.12.0. Running
+`cargo update -p dioxus-shadcn --precise 0.12.0` changed only the styled,
+core and primitives packages in `Cargo.lock`. No Rust changes were needed.
+
+For each build, run `npm run build` then `dx serve --web --no-default-features`
+from `crates/app`. Compare `assets/tailwind.css` there with the tracked
+root copy and sync the generated file back if needed. An incremental
+build left the root copy stale even though the browser loaded the new CSS.
+To roll back, restore both Cargo files and regenerate both stylesheets.
+
+| Tailwind 4.1.18 full scan | Minified bytes | Gzip bytes |
+| --- | ---: | ---: |
+| 0.10.0 | 216,652 | 30,026 |
+| 0.12.0 | 246,439 | 35,062 |
+
+On both builds, Chrome without scripts found the same heading and ten
+tree items on `/docs/guide/quickstart`. After hydration, ArrowDown and
+Enter reached `/docs/guide/feature-tiers` without replacing the document.
+Back restored the article. Selected colors matched across versions in
+each theme. All ten labels fit a 247 px tree at a 320 px viewport.
+Use the app's loopback port for this comparison. The dx 0.7.12 proxy
+produced a 403 on the baseline content request due to an origin mismatch.
+Direct same-origin requests passed with server protections unchanged.
