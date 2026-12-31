@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M338).
-- Next: No active tasks remain in M338. See the
-  [M339 candidate](docs/roadmap.md#next-candidate-for-m339).
+- Active plan: 0 of 1 task complete (M339).
+- Next: M339.1
+- Previous plan: 1 of 1 task complete (M338).
 - Previous plan: 1 of 1 task complete (M337).
 - Previous plan: 1 of 1 task complete (M336).
 - Previous plan: 1 of 1 task complete (M335).
@@ -125,6 +125,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M339 Menu focus
+
+Follow [RFC 0194](docs/rfcs/0194-menu-focus.md) from
+`f29f4a95` and the [completion criteria](#completion-criteria).
+
+- TODO M339.1 Keep Menu focus, current page and disclosure state visible across themes and forced colors.
+  - Verify both motion preferences, scoped CSS, Touch targets and both documentation installs.
 
 ### M338 Rating contrast
 

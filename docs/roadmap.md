@@ -1930,6 +1930,10 @@ the canvas. Its transition still lasts 150 ms with reduced
 motion. Check the current item, focus, expanded state and
 motion preferences separately.
 
+[M339](../TODOs.md#m339-menu-focus) follows
+[RFC 0194](rfcs/0194-menu-focus.md) for independent focus,
+current page and disclosure indicators.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

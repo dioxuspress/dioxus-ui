@@ -232,7 +232,8 @@ Read in this order:
 225. [RFC 0191: Dock item focus](rfcs/0191-dock-item-focus.md)
 226. [RFC 0192: Stat group focus](rfcs/0192-stat-group-focus.md)
 227. [RFC 0193: Rating contrast](rfcs/0193-rating-contrast.md)
-228. [TODO Plan](../TODOs.md)
+228. [RFC 0194: Menu focus](rfcs/0194-menu-focus.md)
+229. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 
