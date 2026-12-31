@@ -350,9 +350,13 @@ Build on the existing example source, install picker and clipboard flow.
   - Record OS, browser and device for OTP paste and middle edits, soft
     keyboard visibility, sheet scrolling, focus return and code copying.
     Keep emulation results separate from each device result.
-  - Open after `58a57a51`. Xcode and `idevice_id` listed no available
-    iPhone or iPad. ADB listed no Android device. Both platforms still
-    need the soft keyboard, editing, scrolling and clipboard checks.
+  - Open after `a354f862`. [iPhone Safari 27.3.1](docs/rfcs/0216-optimization-plan.md#device-results)
+    passed OTP middle edits and Sheet scrolling. The published HTTPS
+    site reported a successful code copy. Tap focus passed on the first
+    fix. The phone locked before the shortcut adjustment could be
+    retested. WebKit and Chromium passed the revised build. Recheck
+    tap focus, native paste and keyboard visibility on iPhone. Android
+    Chrome still needs a physical run.
 - TODO M369.3 Test VoiceOver and NVDA with named browser versions.
   - Record spoken labels, state changes, validation errors and focus order
     for site search, playground, theme controls, Dialog and OTP. Retest
