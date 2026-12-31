@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M339).
-- Next: M339.1
+- Active plan: 1 of 1 task complete (M339).
+- Next: No active tasks remain in M339. See the
+  [M340 candidate](docs/roadmap.md#next-candidate-for-m340).
 - Previous plan: 1 of 1 task complete (M338).
 - Previous plan: 1 of 1 task complete (M337).
 - Previous plan: 1 of 1 task complete (M336).
@@ -131,8 +132,9 @@
 Follow [RFC 0194](docs/rfcs/0194-menu-focus.md) from
 `f29f4a95` and the [completion criteria](#completion-criteria).
 
-- TODO M339.1 Keep Menu focus, current page and disclosure state visible across themes and forced colors.
+- DONE M339.1 Keep Menu focus, current page and disclosure state visible across themes and forced colors.
   - Verify both motion preferences, scoped CSS, Touch targets and both documentation installs.
+  - DONE (`311732a4`). Minimum focus contrast reached 5.45:1 across 33 themes. All 800 workspace tests, `npm run verify`, both installs and 117 Pages routes passed. See [browser results](docs/rfcs/0194-menu-focus.md#browser-results).
 
 ### M338 Rating contrast
 
