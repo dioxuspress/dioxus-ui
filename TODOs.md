@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 22 tasks complete (M362–M370).
-- Next: [M363.1](#m363-consumer-upgrades) Verify the DioxusPress upgrade from 0.10 to 0.12.
+- Active plan: 2 of 22 tasks complete (M362–M370).
+- Next: [M363.2](#m363-consumer-upgrades) Verify the dependent fullstack application.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -186,11 +186,13 @@ Use M362's published packages. Record the locked versions, changed files,
 rebuild steps, regressions and rollback for each consumer. Share only
 reproducible library findings in this public repository.
 
-- TODO M363.1 Verify a DioxusPress upgrade from 0.10 to 0.12.
+- DONE M363.1 Verify a DioxusPress upgrade from 0.10 to 0.12.
   - Compare the same documentation route before and after the upgrade.
     Check server HTML, hydration, narrow sidebar labels, keyboard navigation
     and theme overrides after refreshing Tailwind. Record defects in the
     upstream feedback log.
+  - DONE (`7f3da4a9`). [Paired Chrome checks](docs/rfcs/0216-optimization-plan.md#m3631-documentation-site-upgrade)
+    matched on both versions. Full-scan CSS grew by 5,036 gzip bytes.
 - TODO M363.2 Verify the dependent fullstack application on the updated framework.
   - Use the compatible framework revision from M363.1. Check the resolved
     UI versions, a deep link, a form submission and an overlay across
