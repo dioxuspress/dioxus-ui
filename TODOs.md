@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M345).
-- Next: M345.1
+- Active plan: 1 of 1 task complete (M345).
+- Next: No active tasks remain in M345. See the
+  [M346 candidate](docs/roadmap.md#next-candidate-for-m346).
 - Previous plan: 1 of 1 task complete (M344).
 - Previous plan: 1 of 1 task complete (M343).
 - Previous plan: 1 of 1 task complete (M342).
@@ -137,8 +138,9 @@
 Follow [RFC 0200](docs/rfcs/0200-breadcrumb-link-focus.md) from
 `16aa05b7` and the [completion criteria](#completion-criteria).
 
-- TODO M345.1 Show immediate focus on Breadcrumb links and make rounded example targets fully tappable.
+- DONE M345.1 Show immediate focus on Breadcrumb links and make rounded example targets fully tappable.
   - Verify both motion preferences, themes, navigation, wrapping, scoped CSS and bilingual installation paths.
+  - DONE (`5ac9f9a1`). Minimum focus contrast rose from 1.37:1 to 5.45:1. All 432 simulated taps, 804 workspace tests, eight 0.11.0 apps and 117 Pages routes passed. See [browser results](docs/rfcs/0200-breadcrumb-link-focus.md#browser-results).
 
 ### M344 Hover Card focus
 
