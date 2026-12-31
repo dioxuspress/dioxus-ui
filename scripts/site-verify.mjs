@@ -870,7 +870,8 @@ async function checkWheelPositions(page) {
 
 async function checkStatLayout(page) {
   await page.setViewportSize({ width: 320, height: 680 });
-  const macWebKit = process.platform === "darwin" && page.context().browser().browserType() === webkit;
+  const safari = page.context().browser().browserType() === webkit;
+  const tab = process.platform === "darwin" && safari ? "Alt+Tab" : "Tab";
   for (const lang of ["en", "zh"]) {
     const article = await visit(page, "/components/stat?lang=" + lang);
     const lists = article.locator("[data-site-example-preview] dl");
@@ -879,6 +880,19 @@ async function checkStatLayout(page) {
     for (const size of ["100%", "200%"]) {
       await page.evaluate((size) => { document.documentElement.style.fontSize = size; }, size);
       const [revenue, vertical, actions] = await lists.all();
+      if (size === "100%") {
+        // A partial amount at a snap point can look like a separate reading.
+        for (const [width, columns] of [[1366, 3], [530, 2], [320, 1]]) {
+          await page.setViewportSize({ width, height: 680 });
+          assert.ok(await revenue.evaluate((list, count) =>
+            [...list.children].every((stat) =>
+              Math.abs(stat.getBoundingClientRect().width * count - list.clientWidth) < 1
+            ), columns), `Expected ${columns} complete metrics at ${width}px`);
+        }
+      }
+      const forced = !safari && size === "200%";
+      if (forced) await page.emulateMedia({ forcedColors: "active" });
+      await expect(vertical).not.toHaveAttribute("tabindex");
       const fits = await vertical.evaluate((list) => document.documentElement.scrollWidth <= innerWidth &&
         list.scrollWidth === list.clientWidth);
       assert.ok(fits, `Vertical stats at ${size} in ${lang}`);
@@ -887,6 +901,7 @@ async function checkStatLayout(page) {
       ).map((el) => el.innerText));
       assert.deepEqual(values, [], "Keep each reading on one line");
       for (const list of [revenue, actions]) {
+        await expect(list).toHaveAttribute("tabindex", "0");
         const bounded = await list.evaluate((el) => el.scrollWidth > el.clientWidth &&
           [...el.children].every((stat) => stat.offsetWidth <= el.clientWidth + 1));
         assert.ok(bounded, `One stat must fit the scroll area at ${size} in ${lang}`);
@@ -904,6 +919,8 @@ async function checkStatLayout(page) {
               ? Math.abs(item.left - list.left - group.clientLeft)
               : Math.abs(item.right - list.right + group.clientLeft);
           })).toBeLessThan(1);
+          await expect(list).toHaveCSS("outline-style", "solid");
+          await expect(list).toHaveCSS("outline-width", "2px");
         }
       }
       // Tab can leave a partially visible button clipped. Check before
@@ -911,22 +928,29 @@ async function checkStatLayout(page) {
       const buttons = await actions.getByRole("button").all();
       await actions.evaluate((el) => { el.scrollLeft = 0; });
       for (const button of buttons) {
-        await page.keyboard.press(macWebKit ? "Alt+Tab" : "Tab");
+        await page.keyboard.press(tab);
         await expect(button).toBeFocused();
+        await expect(actions).toHaveCSS("outline-style", "none");
+        if (forced) await expect(button).toHaveCSS("outline-style", "solid");
         await expect.poll(() => button.evaluate((el) => {
           const box = el.getBoundingClientRect();
           const list = el.closest("dl").getBoundingClientRect();
           return box.left >= list.left + 2 && box.right <= list.right - 2;
         })).toBe(true);
       }
-      await page.keyboard.press(macWebKit ? "Shift+Alt+Tab" : "Shift+Tab");
+      await page.keyboard.press("Shift+" + tab);
       await expect(buttons[1]).toBeFocused();
       await expect.poll(() => actions.evaluate((el) => el.scrollLeft)).toBe(0);
+      await page.keyboard.press("Shift+" + tab);
+      await page.keyboard.press("Shift+" + tab);
+      await expect(actions).toBeFocused();
+      await expect(actions).toHaveCSS("outline-style", "solid");
       for (const button of buttons) {
         assert.deepEqual((await button.evaluate(hitGrid)).misses, []);
       }
       await actions.getByRole("button").last().tap();
       await expect(actions.locator("dt + dd").last()).toHaveText(size === "100%" ? "$0" : "$860");
+      if (forced) await page.emulateMedia({ forcedColors: "none" });
     }
     await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
   }

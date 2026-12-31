@@ -4614,6 +4614,9 @@
   .focus-visible\:outline-offset-4:focus-visible {
     outline-offset: 4px;
   }
+  .focus-visible\:outline-\[color\:var\(--dxui-focus\,var\(--card-foreground\)\)\]:focus-visible {
+    outline-color: var(--dxui-focus,var(--card-foreground));
+  }
   .focus-visible\:outline-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\]:focus-visible {
     outline-color: var(--dxui-focus,var(--foreground));
   }
@@ -5851,6 +5854,9 @@
     }
   }
   @container (width >= 24em) {
+    .\@\[24em\]\:basis-1\/2 {
+      flex-basis: calc(1 / 2 * 100%);
+    }
     .\@\[24em\]\:flex-row {
       flex-direction: row;
     }
@@ -5959,6 +5965,9 @@
     }
   }
   @container (width >= 36em) {
+    .\@\[36em\]\:basis-1\/3 {
+      flex-basis: calc(1 / 3 * 100%);
+    }
     .\@\[36em\]\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

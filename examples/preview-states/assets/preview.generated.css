@@ -3724,6 +3724,9 @@
   .focus-visible\:outline-offset-2:focus-visible {
     outline-offset: 2px;
   }
+  .focus-visible\:outline-\[color\:var\(--dxui-focus\,var\(--card-foreground\)\)\]:focus-visible {
+    outline-color: var(--dxui-focus,var(--card-foreground));
+  }
   .focus-visible\:outline-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\]:focus-visible {
     outline-color: var(--dxui-focus,var(--foreground));
   }

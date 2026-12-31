@@ -1242,11 +1242,17 @@ line breaks in a long word. Run
 and repeat with `--copy` to exercise the three standalone recipes.
 
 On Stat, run `npm run verify:site -- --navigation --webkit-search`.
+Check that Revenue shows one, two and three complete amounts at
+320, 530 and 1366 px respectively at normal text size.
 At 320 px check both languages and text sizes. Arrow through both
 horizontal groups, wait for each item to snap into view and check
 that the vertical group fits. Each value should stay on one line.
-Tab through the actions and back before using the pointer. Verify
-the focus ring fits inside the list. Check the three Touch targets
+Check that only the horizontal lists have a tab stop. The inset
+outline should remain visible after each arrow press. Tab through
+the actions and back before using the pointer. Verify focus moves
+from list to button and back in forced colors at double text.
+Check the focus token with `npm run verify:scoped-css`.
+Check the three Touch targets
 and tap to simulate and undo a payout.
 Add credits, open Usage, simulate a payout and switch to Chinese
 before undoing it. Run

@@ -593,6 +593,16 @@ async function runApp(cwd, module, features, recipe) {
       await page.setViewportSize({ width: 320, height: 640 });
       const list = page.locator("dl");
       const values = list.locator("dt + dd");
+      if (module === "stat_vertical") {
+        await expect(list).not.toHaveAttribute("tabindex");
+      } else {
+        await expect(list).toHaveAttribute("tabindex", "0");
+        await page.emulateMedia({ forcedColors: "active" });
+        await page.keyboard.press("Tab");
+        await expect(list).toBeFocused();
+        await expect(list).toHaveCSS("outline-style", "solid");
+        await page.emulateMedia({ forcedColors: "none" });
+      }
       if (module === "stat_actions") {
         await page.getByRole("button", { name: "增加 $100" }).press("Enter");
         await page.getByRole("button", { name: "用量" }).press("Space");

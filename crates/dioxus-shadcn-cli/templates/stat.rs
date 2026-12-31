@@ -19,7 +19,7 @@ impl StatGroupOrientation {
   pub const fn class(self) -> &'static str {
     match self {
       Self::Horizontal => {
-        "grid-flow-col divide-x auto-cols-[minmax(min(100%,12rem),1fr)] overflow-x-auto snap-x snap-mandatory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        "grid-flow-col divide-x auto-cols-[minmax(min(100%,12rem),1fr)] overflow-x-auto snap-x snap-mandatory focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[color:var(--dxui-focus,var(--card-foreground))]"
       }
       Self::Vertical => "grid-flow-row divide-y",
     }

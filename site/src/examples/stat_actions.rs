@@ -12,18 +12,19 @@ pub fn StatActionsDemo(#[props(default)] zh: bool) -> Element {
 
   rsx! {
     StatGroup {
-      class: "@container flex w-full max-w-2xl",
+      tabindex: "0",
+      class: "@container flex w-full max-w-2xl focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[color:var(--dxui-focus,var(--card-foreground))]",
       "aria-label": if zh { "模拟账户" } else { "Demo account" },
       Stat { class: "flex-1 @max-[36em]:flex-[0_0_100%]",
         StatTitle { if zh { "算力余额" } else { "Compute credits" } }
         StatValue { class: "@max-[8em]/stat:text-2xl", "aria-live": "polite", "${credits}" }
         StatDescription {
           div { class: "mt-2 flex flex-wrap gap-2",
-            Button { class: "px-2.5", size: ButtonSize::Sm, onclick: move |_| credits += 100,
+            Button { class: "px-2.5 focus-visible:outline-hidden", size: ButtonSize::Sm, onclick: move |_| credits += 100,
               if zh { "增加 $100" } else { "Add $100" }
             }
             Button {
-              class: "px-2.5",
+              class: "px-2.5 focus-visible:outline-hidden",
               variant: ButtonVariant::Outline,
               size: ButtonSize::Sm,
               "aria-expanded": show_usage().to_string(),
@@ -44,7 +45,7 @@ pub fn StatActionsDemo(#[props(default)] zh: bool) -> Element {
         StatValue { class: "@max-[8em]/stat:text-2xl", "aria-live": "polite", if paid() { "$0" } else { "$860" } }
         StatDescription {
           Button {
-            class: "mt-2 px-2.5",
+            class: "mt-2 px-2.5 focus-visible:outline-hidden",
             variant: ButtonVariant::Secondary,
             size: ButtonSize::Sm,
             onclick: move |_| paid.toggle(),

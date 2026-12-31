@@ -20,7 +20,7 @@ impl StatGroupOrientation {
   pub const fn class(self) -> &'static str {
     match self {
       Self::Horizontal => {
-        "grid-flow-col divide-x auto-cols-[minmax(min(100%,12rem),1fr)] overflow-x-auto snap-x snap-mandatory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        "grid-flow-col divide-x auto-cols-[minmax(min(100%,12rem),1fr)] overflow-x-auto snap-x snap-mandatory focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[color:var(--dxui-focus,var(--card-foreground))]"
       }
       Self::Vertical => "grid-flow-row divide-y",
     }
@@ -206,6 +206,20 @@ mod tests {
     assert!(groups.next().unwrap().contains(r#"tabindex="-1""#));
     assert!(!groups.next().unwrap().contains("tabindex"));
     assert_eq!(html.matches("tabindex=").count(), 2);
+  }
+
+  #[test]
+  fn horizontal_focus_color_can_change_without_losing_the_inset() {
+    let default = stat_group_class(StatGroupOrientation::Horizontal, "");
+    assert!(default.contains("focus-visible:outline-2"));
+    assert!(default.contains("var(--dxui-focus,var(--card-foreground))"));
+    let custom =
+      stat_group_class(StatGroupOrientation::Horizontal, "focus-visible:outline-foreground");
+    assert!(custom.contains("focus-visible:outline-foreground"));
+    assert!(!custom.contains("--dxui-focus"));
+    assert!(custom.contains("focus-visible:outline-2"));
+    assert!(custom.contains("focus-visible:-outline-offset-4"));
+    assert!(!stat_group_class(StatGroupOrientation::Vertical, "").contains("focus-visible:"));
   }
 
   #[test]

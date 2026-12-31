@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- Horizontal Stat groups keep a visible inset outline when scrolling
+  with the keyboard, including in forced colors. Use `--dxui-focus`
+  to override the card foreground. Refresh `stat.rs` and rebuild Tailwind.
 - Dock adds the bottom safe area to its height. DockItem shows the
   current page separately from keyboard focus, including in forced
   colors, and respects both motion preferences. Refresh `dock.rs` and

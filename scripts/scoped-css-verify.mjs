@@ -251,6 +251,28 @@ fn main() {
     } finally {
       await page.close();
     }
+  } else if (name === "stat") {
+    const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
+    try {
+      await page.setContent(`<!doctype html><style>${scoped}</style><main style="--card-foreground: navy; --ring: white">${html}</main>`);
+      const list = page.locator("dl").first();
+      await page.keyboard.press("Tab");
+      assert.ok(await list.evaluate((el) => el.matches(":focus-visible") && el.scrollWidth > el.clientWidth));
+      for (const [token, color] of [["", "rgb(0, 0, 128)"], ["green", "rgb(0, 128, 0)"]]) {
+        await list.evaluate((el, value) => el.style.setProperty("--dxui-focus", value), token);
+        assert.deepEqual(await list.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return [style.outlineStyle, style.outlineWidth, style.outlineOffset, style.outlineColor];
+        }), ["solid", "2px", "-4px", color]);
+      }
+      await page.emulateMedia({ forcedColors: "active" });
+      assert.ok(await list.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return style.outlineStyle === "solid" && style.outlineColor !== style.backgroundColor;
+      }));
+    } finally {
+      await page.close();
+    }
   } else if (name === "dock") {
     const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
     try {
@@ -494,6 +516,16 @@ try {
   const manifest = readFileSync("Cargo.toml", "utf8").replace(/members = \[[^\]]+\]/, 'members = ["crates/*"]');
   writeFileSync(join(vendor, "Cargo.toml"), manifest);
   await compare("button", ["button"], button);
+  await compare("stat", ["stat"], `
+    StatGroup { "aria-label": "Metrics",
+      for title in ["Sales", "Subscribers", "Cancellations"] {
+        Stat { StatTitle { "{title}" } StatValue { "100" } }
+      }
+    }
+    StatGroup { orientation: StatGroupOrientation::Vertical,
+      Stat { StatTitle { "Sales" } StatValue { "100" } }
+    }
+  `);
   await compare("dock", ["dock"], `
     Dock { "aria-label": "Main",
       DockItem { active: true, svg { "aria-hidden": "true" } DockLabel { "Home" } }

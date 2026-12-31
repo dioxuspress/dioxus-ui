@@ -1907,6 +1907,15 @@ the vertical list's existing tab order from [M269](rfcs/0124-stat.md).
 [RFC 0192](rfcs/0192-stat-group-focus.md) for horizontal list
 focus and the handoff to nested actions.
 
+### Next candidate for M338
+
+Open Rating at 320 × 568 with forced colors in Chromium 149.
+Select the third star in Product quality with Space, then press
+ArrowRight. The fourth radio receives focus and the score reads
+4 / 5, but the stars and focus indicator disappear in both
+palettes. Check the five and ten star controls, the read-only
+average and the existing Touch targets.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
