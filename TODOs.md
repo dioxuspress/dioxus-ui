@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M361).
-- Next: Prepare 0.12.0 for publication.
+- Active plan: 1 of 2 tasks complete (M361).
+- Next: Refresh the four withdrawn lockfile entries before publication.
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
 - Previous plan: 1 of 1 task complete (M358).
@@ -152,8 +152,14 @@
 
 Follow the [release plan](docs/release.md#0120-release-plan).
 
-- TODO M361.1 Prepare all four packages, migration notes and installation guides for 0.12.0.
+- DONE M361.1 Prepare all four packages, migration notes and installation guides for 0.12.0.
   - Verify the versioned release gate, API comparisons and registry dry run.
+  - DONE (`b6d0f037`). All 812 tests, 102 feature checks, the strict
+    API comparisons with v0.11.0 and both example install modes passed.
+    All packages verified in the dry run with the warnings tracked below.
+- TODO M361.2 Replace the four withdrawn versions reported by the registry dry run.
+  - Update only pin-project-lite and the three serde packages in Cargo.lock.
+    Recheck Rust 1.88, the release gate and all four packaged lockfiles.
 
 After the local checks, record the merged revision, crates.io publication,
 tag, GitHub release and consumer checks on the delivery thread.
