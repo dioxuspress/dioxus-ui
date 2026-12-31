@@ -26,7 +26,7 @@ pub fn CommandPaletteDemo(#[props(default)] zh: bool) -> Element {
 
   rsx! {
     Command {
-      class: "mx-auto h-auto max-w-sm rounded-xl border border-border shadow-sm focus-within:ring-2 focus-within:ring-ring",
+      class: "mx-auto my-1 h-auto w-[calc(100%-0.5rem)] max-w-sm rounded-xl border border-border shadow-sm focus-within:ring-2 focus-within:ring-[color:var(--dxui-focus,var(--foreground))]",
       on_select: move |value: String| chosen.set(value),
       label { class: "flex items-center border-b border-border ps-3",
         span { class: "sr-only", if zh { "筛选命令" } else { "Filter commands" } }
@@ -36,7 +36,7 @@ pub fn CommandPaletteDemo(#[props(default)] zh: bool) -> Element {
           path { d: "m15 15 6 6" }
         }
         CommandInput {
-          class: "min-w-0 text-base focus-visible:outline-transparent",
+          class: "min-w-0 text-base focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-transparent",
           value: search,
           placeholder: if zh { "搜索…" } else { "Search…" },
           oninput: move |event: FormEvent| query.set(event.value()),
@@ -58,7 +58,7 @@ pub fn CommandPaletteDemo(#[props(default)] zh: bool) -> Element {
                   key: "{id}",
                   id: "command-palette-{id}",
                   value: *id,
-                  class: "group cursor-pointer gap-1 wrap-anywhere",
+                  class: "group cursor-pointer gap-1 wrap-anywhere forced-colors:data-highlighted:outline-solid forced-colors:data-highlighted:outline-2 forced-colors:-outline-offset-2",
                   if zh { "{cn}" } else { "{en}" }
                   CommandShortcut { class: "hidden group-data-highlighted:block",
                     span { "aria-hidden": "true", "↵" }

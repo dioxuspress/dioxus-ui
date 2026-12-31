@@ -53,7 +53,7 @@ pub fn FileInputDropzoneDemo(#[props(default)] zh: bool) -> Element {
           }
           Label {
             r#for: "file-dropzone-picker",
-            class: "relative mx-auto mt-1 flex min-h-11 max-w-full items-center justify-center rounded-md border border-border bg-background px-3 py-2 leading-normal focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
+            class: "relative mx-auto mt-1 flex min-h-11 max-w-full items-center justify-center rounded-md border border-border bg-background px-3 py-2 leading-normal focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[color:var(--dxui-focus,var(--foreground))]",
             if zh { "选择文件" } else { "Choose files" }
             FileInput {
               id: "file-dropzone-picker",

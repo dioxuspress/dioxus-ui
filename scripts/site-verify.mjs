@@ -5389,8 +5389,10 @@ async function checkCommandLanguage(page) {
   const preview = (id) => article.locator(`[data-example-module="command_${id}"] [data-site-example-preview]`);
   const inline = preview("palette");
   const input = inline.getByRole("combobox");
+  const palette = inline.locator("[data-dxui-listbox]");
   const language = page.locator("[data-site-lang-toggle]");
   await expect(input).toHaveAccessibleName("Filter commands");
+  const restingShadow = await palette.evaluate((el) => getComputedStyle(el).boxShadow);
   await checkForcedCommand(input, "command-palette-calendar", "command-palette-search");
   await input.click();
   await page.keyboard.type(" se ");
@@ -5398,6 +5400,9 @@ async function checkCommandLanguage(page) {
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(inline.getByRole("status").last()).toHaveText("Selected Settings");
+  await checkExampleRing(input, palette);
+  await page.keyboard.press("Tab");
+  await expect(palette).toHaveCSS("box-shadow", restingShadow);
   await language.click();
   await expect(input).toHaveValue(" se ");
   await expect(input).toHaveAccessibleName("筛选命令");
@@ -5410,7 +5415,7 @@ async function checkCommandLanguage(page) {
   await expect(inline.getByRole("status").last()).toHaveText("已选择设置");
   await input.fill("资料");
   await inline.getByRole("option", { name: "个人资料" }).click();
-  await expect(input).toBeFocused();
+  await checkExampleRing(input, palette);
   await language.click();
   await expect(inline.getByRole("option")).toHaveAccessibleName("Profile");
   await expect(inline.getByRole("status").last()).toHaveText("Selected Profile");

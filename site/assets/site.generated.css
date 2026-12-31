@@ -1226,6 +1226,9 @@
   .w-\[200\%\] {
     width: 200%;
   }
+  .w-\[calc\(100\%-0\.5rem\)\] {
+    width: calc(100% - 0.5rem);
+  }
   .w-\[calc\(100\%-2rem\)\] {
     width: calc(100% - 2rem);
   }
@@ -4374,9 +4377,6 @@
   .focus-within\:outline-\[color\:var\(--dxui-focus\,var\(--foreground\)\)\]:focus-within {
     outline-color: var(--dxui-focus,var(--foreground));
   }
-  .focus-within\:outline-ring:focus-within {
-    outline-color: var(--ring);
-  }
   @media (hover: hover) {
     .hover\:border-foreground:hover {
       border-color: var(--foreground);
@@ -6478,6 +6478,10 @@
     .forced-colors\:data-highlighted\:outline-2[data-highlighted] {
       outline-style: var(--tw-outline-style);
       outline-width: 2px;
+    }
+    .forced-colors\:data-highlighted\:outline-solid[data-highlighted] {
+      --tw-outline-style: solid;
+      outline-style: solid;
     }
     .forced-colors\:data-\[active\=true\]\:outline-2[data-active="true"] {
       outline-style: var(--tw-outline-style);

@@ -2097,6 +2097,25 @@ Run copied examples with both installation paths and 0.11.0.
 [M349](../TODOs.md#m349-example-container-focus) follows
 [RFC 0204](rfcs/0204-example-container-focus.md).
 
+### Next candidate for M350
+
+Start with the normal Input and Textarea primitives and their CLI
+templates. The email and message examples supply no focus classes.
+In Chromium 149 at 375 × 660, focus `#input-states-email` and
+`#textarea-basic-message` in each preset. Sample the middle of the
+left ring against the background 6 px away. Both fields fell below
+3:1 in 11 of 33 presets in each language. The minimum was 1.37:1
+in Pastel. Applying `--dxui-focus: var(--foreground)` just to the
+fields raised the minimum to 5.45:1. The invalid email already
+measured 5.17:1 on Pastel.
+
+Check Default, Ghost and Soft, destructive states, caller overrides,
+forced colors, scoped CSS and copied apps before changing defaults.
+Keep the palette tokens available to custom themes. Recheck Select,
+Native Select and the grouped Combobox next. All three also measured
+1.37:1 on Pastel. Distinguish development defaults from what users
+can copy with the published 0.11.0 crate and CLI.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

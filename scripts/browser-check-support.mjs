@@ -11,17 +11,17 @@ import { gzipSync } from "node:zlib";
 import { chromium, expect } from "@playwright/test";
 
 // Check the target of the preceding keyboard action without refocusing it.
-export async function checkExampleOutline(control, offset = "0px") {
+export async function checkExampleOutline(control, offset = "0px", indicator = control) {
   await expect(control).toBeFocused();
-  await expect(control).toHaveCSS("outline-style", "solid");
-  await expect(control).toHaveCSS("outline-width", "2px");
-  await expect(control).toHaveCSS("outline-offset", offset);
-  await checkExampleFocusColors(control, "outlineColor");
+  await expect(indicator).toHaveCSS("outline-style", "solid");
+  await expect(indicator).toHaveCSS("outline-width", "2px");
+  await expect(indicator).toHaveCSS("outline-offset", offset);
+  await checkExampleFocusColors(indicator, "outlineColor");
 }
 
-export async function checkExampleRing(control) {
+export async function checkExampleRing(control, indicator = control) {
   await expect(control).toBeFocused();
-  await checkExampleFocusColors(control, "boxShadow");
+  await checkExampleFocusColors(indicator, "boxShadow");
 }
 
 // The default theme can give --ring and --foreground similar colors.
@@ -905,8 +905,12 @@ export async function checkDropzone(root, lang) {
   await expect(input).toHaveAttribute("accept", ".pdf,.png,.json");
   await expect(toggle).toHaveAttribute("type", "button");
   for (const control of [input, toggle]) expect((await control.evaluate(hitGrid)).misses).toEqual([]);
+  const label = root.locator("label");
+  await input.focus();
+  await checkExampleOutline(input, "2px", label);
   await toggle.press("Enter");
   await expect(input).toBeDisabled();
+  await expect(label).toHaveCSS("outline-style", "none");
   await expect(toggle).toHaveText(zh ? "启用拖放区" : "Enable dropzone");
   await send(area, [["blocked.png", 1]]);
   await expect(accepted).toHaveText(names);
@@ -914,7 +918,7 @@ export async function checkDropzone(root, lang) {
   await toggle.press("Space");
   await expect(input).toBeEnabled();
   await input.focus();
-  await expect(root.locator("label")).toHaveCSS("outline-style", "solid");
+  await checkExampleOutline(input, "2px", label);
   const [picker] = await Promise.all([
     root.page().waitForEvent("filechooser", { timeout: 5000 }),
     input.press("Enter"),

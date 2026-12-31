@@ -501,6 +501,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(parts).toHaveCount(5);
       await checkTransitions(page, parts, module);
     } else if (module === "command_palette") {
+      await page.setViewportSize({ width: 320, height: 568 });
       const input = page.getByRole("combobox", { name: "筛选命令" });
       await expect(input).toHaveCSS("min-height", "44px");
       await checkForcedCommand(input, "command-palette-calendar", "command-palette-search");
@@ -510,6 +511,12 @@ async function runApp(cwd, module, features, recipe) {
       await expect(page.getByRole("option")).toHaveAccessibleName("账单");
       await page.keyboard.press("Enter");
       await expect(page.getByRole("status").last()).toHaveText("已选择账单");
+      const palette = page.locator("[data-dxui-listbox]");
+      await checkExampleRing(input, palette);
+      assert.ok(await palette.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return box.top >= 2 && box.left >= 2 && box.right <= innerWidth - 2;
+      }));
     } else if (module === "command_dialog") {
       const trigger = page.getByRole("button", { name: "打开命令面板" });
       await page.evaluate(() => navigator.clipboard.writeText("pending"));

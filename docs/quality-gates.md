@@ -914,7 +914,9 @@ For the dropzone, send mixed batches through both the picker
 and drop area. Include a 10,000,000 byte PDF, a PNG one byte
 over, a double extension and an empty JSON file. Check the
 accepted order, the reason for each rejection and a disabled
-drop. Re-enable the picker, choose a valid file and check that
+drop. Verify the visible label's 2 px outline and gap while
+its transparent input is focused. The outline disappears on
+disable. Re-enable the picker, choose a valid file and check that
 old errors clear. Change languages with an error and the area
 disabled. Run `npm run verify:example-installs -- --run file_input_dropzone`
 and repeat with `--copy`.
@@ -1107,7 +1109,10 @@ each button. Run `npm run verify:example-installs -- --run toolbar_workbench`
 and repeat with `--copy` for the two standalone entries.
 
 On Command, click or tap the input, filter in both languages and switch
-languages with a query and selection. Open the install palette. Check
+languages with a query and selection. Check the outer ring after
+selection and the original shadow after Tab. Verify the input and
+highlighted option in forced colors. See [RFC 0204](rfcs/0204-example-container-focus.md).
+Open the install palette. Check
 composition, Escape, focus return, a fresh query on reopen and a 320 px
 square viewport with 200% text. Deny clipboard writes, compare the
 manual fallback with the selected command and restore permission.
