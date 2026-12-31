@@ -72,6 +72,27 @@ export async function checkOtpSelection(field, group, selectLast = "Shift+ArrowL
   await at(0, "start");
   await field.blur();
   await expect(caret).toHaveCount(0);
+
+  // Filtering a separator must leave the next edit beside the inserted digits.
+  await field.fill("1234");
+  await field.evaluate((el) => el.setSelectionRange(2, 2));
+  await at(2, "start");
+  await field.press("-");
+  expect(await field.evaluate((el) => el.selectionStart)).toBe(2);
+  await field.press("9");
+  await expect(field).toHaveValue("12934");
+  await field.press("Backspace");
+  await expect(field).toHaveValue("1234");
+  await field.page().keyboard.insertText("5-");
+  await expect(field).toHaveValue("12534");
+  await at(3, "start");
+  await field.press("9");
+  await expect(field).toHaveValue("125934");
+  await field.evaluate((el) => el.setSelectionRange(2, 4));
+  await field.page().keyboard.insertText("7-89");
+  await expect(field).toHaveValue("127893");
+  await at(5, "start");
+  await field.blur();
 }
 
 export async function checkExampleRing(control, indicator = control) {

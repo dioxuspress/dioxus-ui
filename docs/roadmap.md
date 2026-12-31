@@ -2291,6 +2291,22 @@ Preserve the direction of any surviving selection.
 [M359](../TODOs.md#m359-input-otp-filtered-edits) follows
 [RFC 0214](rfcs/0214-input-otp-filtered-edits.md).
 
+### Next candidate for M360
+
+Check pointer placement in Input OTP. At 375 × 660, select Touch
+and enter `123456`. Blur before pressing the center of each slot.
+All 96 clicks and taps focused the field across Chrome 159 and
+WebKit 26.5, English and Chinese, LTR and RTL. All 80 presses on
+slots 2 through 6 placed the caret at offset 6. The transparent
+input lays out text differently from the visible digits.
+
+Try both halves of each digit, the separator and trailing empty
+slots. Compare native offsets and the next edit to the intended
+logical boundary. Include non-BMP letters, RTL and double text.
+Preserve keyboard and label focus, drag selection, long presses
+and the native mobile keyboard. Keep the single input and avoid
+measuring slot geometry on every keystroke.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the

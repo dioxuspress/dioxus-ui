@@ -33,6 +33,9 @@ for commit messages.
 
 ### Fixed
 
+- InputOtp preserves the caret and selection when filtering typing
+  or paste in the middle of a code. Existing copies can update
+  `input_otp.rs`.
 - InputOtp shows the native caret before a character, in the first
   empty slot or after the last digit. The slot class helper uses
   `::after` for the line. Update `input_otp.rs` and rebuild Tailwind

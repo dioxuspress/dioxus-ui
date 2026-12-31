@@ -80,6 +80,10 @@ rsx! {
   which root they are missing.
 - A page script filters the native value before Dioxus reads it, so a
   rejected character never stays in the input for Backspace to remove.
+  In the current source, pasting `5-` before `3` in `1234` leaves the
+  caret after `5`. Typing `9` then gives `125934`. Only the first
+  `length` allowed characters survive, even when editing a full code.
+  In 0.11.0 filtering moves the caret to the end.
 - A disabled input fires no event.
 
 ## Accessibility Notes

@@ -44,11 +44,25 @@ export async function run(dioxus) {
   const onInput = () => {
     const pattern = allowed[input.inputMode] || allowed.text;
     const length = Number(input.dataset.length) || 0;
-    const next = Array.from(input.value)
-      .filter((ch) => pattern.test(ch))
-      .slice(0, length)
-      .join("");
-    if (next !== input.value) input.value = next;
+    const { value, selectionStart, selectionEnd, selectionDirection } = input;
+    // Reassigning the value moves the caret to the end. Track the retained
+    // UTF-16 offsets while counting code points against the slot limit.
+    let next = "";
+    let kept = 0, offset = 0;
+    let start = 0, end = 0;
+    for (const ch of value) {
+      if (kept >= length) break;
+      offset += ch.length;
+      if (!pattern.test(ch)) continue;
+      next += ch;
+      kept++;
+      if (offset <= selectionStart) start = next.length;
+      if (offset <= selectionEnd) end = next.length;
+    }
+    if (next !== value) {
+      input.value = next;
+      if (selectionStart !== null) input.setSelectionRange(start, end, selectionDirection);
+    }
     syncSelection();
   };
   let finish;

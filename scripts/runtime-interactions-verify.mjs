@@ -2136,12 +2136,22 @@ async function runBrowserAssertions() {
     await expect(selected).toHaveCount(5);
     await otpInput.press("Tab");
     await expect(letters).toBeFocused();
-    await letters.evaluate((el) => el.setSelectionRange(1, 3, "backward"));
+    // Model an input event with a live range spanning a non-BMP letter.
+    await letters.evaluate((el) => {
+      el.value = "A-𐐀-2Z";
+      el.setSelectionRange(2, 5, "backward");
+      el.dispatchEvent(new InputEvent("input", { bubbles: true }));
+    });
+    await expect(letters).toHaveValue("A𐐀2");
+    expect(await letters.evaluate((el) => [el.selectionStart, el.selectionEnd, el.selectionDirection]))
+      .toEqual([1, 3, "backward"]);
     await expect(selected).toHaveText(["𐐀"]);
     await expect(caret).toHaveCount(0);
     await letters.evaluate((el) => el.setSelectionRange(3, 3));
     await expect(caret).toHaveText("2");
     await expect(caret).toHaveAttribute("data-otp-caret", "start");
+    await page.keyboard.insertText("-");
+    expect(await letters.evaluate((el) => el.selectionStart)).toBe(3);
     await letters.evaluate((el) => el.setSelectionRange(3, 4));
     await expect(selected).toHaveText(["2"]);
     await page.keyboard.insertText("-9");
