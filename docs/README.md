@@ -233,7 +233,8 @@ Read in this order:
 226. [RFC 0192: Stat group focus](rfcs/0192-stat-group-focus.md)
 227. [RFC 0193: Rating contrast](rfcs/0193-rating-contrast.md)
 228. [RFC 0194: Menu focus](rfcs/0194-menu-focus.md)
-229. [TODO Plan](../TODOs.md)
+229. [RFC 0195: Sidebar focus](rfcs/0195-sidebar-focus.md)
+230. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

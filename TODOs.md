@@ -2,9 +2,9 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M339).
-- Next: No active tasks remain in M339. See the
-  [M340 candidate](docs/roadmap.md#next-candidate-for-m340).
+- Active plan: 0 of 1 task complete (M340).
+- Next: M340.1
+- Previous plan: 1 of 1 task complete (M339).
 - Previous plan: 1 of 1 task complete (M338).
 - Previous plan: 1 of 1 task complete (M337).
 - Previous plan: 1 of 1 task complete (M336).
@@ -126,6 +126,14 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M340 Sidebar focus
+
+Follow [RFC 0195](docs/rfcs/0195-sidebar-focus.md) from
+`9c63bae8` and the [completion criteria](#completion-criteria).
+
+- TODO M340.1 Keep Sidebar keyboard focus and the current item visible through collapse and mobile dismissal.
+  - Verify motion preferences, Touch corners, scoped CSS and both bilingual installation paths.
 
 ### M339 Menu focus
 

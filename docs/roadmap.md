@@ -1945,6 +1945,10 @@ still lasts 150 ms with reduced motion. Check both sidebar
 examples and keep the [M296](rfcs/0151-sidebar-preview-reflow.md)
 focus return and Touch behavior.
 
+[M340](../TODOs.md#m340-sidebar-focus) follows
+[RFC 0195](rfcs/0195-sidebar-focus.md) for Sidebar keyboard focus,
+current page visibility, Touch corners and motion preferences.
+
 ## Fields and themes
 
 [M237](../TODOs.md#m237-raised-fields-and-theme-preview) extends the
