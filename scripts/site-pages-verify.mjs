@@ -28,12 +28,13 @@ async function withoutScripts(browser, url) {
   const special = `<&"'> $& <script>`;
   const template = '<title></title><div id="main"></div>';
   await page.setContent(renderPage(template, { base, css: "test.css", wasm: "test.wasm" },
-    ["test", special, special], [["test", special]]));
+    ["components/button", special, special], [["blocks", special]]));
   await expect(page.locator("h1")).toHaveText(special);
   await expect(page.locator("a")).toHaveText(special);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", special);
   await expect(page).toHaveTitle(title(special));
-  await expect(page.locator("script")).toHaveCount(0);
+  await expect(page.locator("script")).toHaveCount(1);
+  assert.match(await page.locator("script").textContent(), /dxui-lang/);
   const seen = new Set();
   for (const [path, heading] of routes) {
     const response = await page.goto(url + "/" + (path ? path + "/" : ""));
@@ -69,6 +70,79 @@ async function withoutScripts(browser, url) {
   assert.equal(seen.size, routes.size);
   console.log(`Checked ${seen.size - 1} static routes and a 404 at ${base}/ without JS`);
   await page.close();
+}
+
+async function delayedWasm(browser, url) {
+  // Keep the release module running but hold its binary until the shell is checked.
+  for (const [path, query, stored, locale, lang, heading, next, override = null] of [
+    ["", "?lang=ZH_tw", "en", "en-US", "zh-CN", "dioxus-shadcn", "Dialog 对话框", "zh"],
+    ["docs/getting-started", "?lang=unknown", "zh", "en-US", "zh-CN", "安装指南", "Button 按钮"],
+    ["docs/getting-started", "?lang=%09zh%0A", "en", "en-US", "zh-CN", "安装指南", "Button 按钮", "zh"],
+    ["docs/theming", "", "zh", "en-US", "zh-CN", "主题定制", "Theme Controller 主题切换"],
+    ["blocks", "", "zh", "en-US", "zh-CN", "页面区块（Blocks）", "Settings 账户设置页"],
+    ["components/dialog", "", "fr", "zh-CN", "zh-CN", "Dialog 对话框", "安装指南"],
+    ["blocks/settings", "?lang=zh", null, "en-US", "zh-CN", "Settings 账户设置页", "Button 按钮", "zh"],
+    ["missing/page", "", null, "zh-CN", "zh-CN", "页面未找到", "dioxus-shadcn"],
+    ["docs/theming", "?lang=en", "zh", "zh-CN", "en", "Theming", "Theme Controller", "en"],
+    ["blocks", "", "en", "zh-CN", "en", "Blocks", "Settings"],
+    ["components/dialog", "?lang=zhx", "invalid", "fr-FR", "en", "Dialog", "Installation"],
+  ]) {
+    const page = await browser.newPage({ locale, viewport: { width: 375, height: 812 } });
+    const csp = await watchCspViolations(page);
+    await page.addInitScript((value) => {
+      if (value === null) {
+        Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Blocked", "SecurityError"); } });
+      } else {
+        localStorage.setItem("dxui-lang", value);
+      }
+    }, stored);
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    await page.route("**/*.wasm", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    try {
+      const target = url + "/" + (path ? path + "/" : "") + query;
+      const requested = page.waitForRequest("**/*.wasm");
+      await page.goto(target, { waitUntil: "domcontentloaded" });
+      await requested;
+      const shell = page.locator("#site-boot-shell");
+      await expect(shell).toBeVisible();
+      assert.equal(await page.locator("html").getAttribute("lang"), lang, target);
+      await expect(shell.locator("h1")).toHaveText(heading);
+      await expect(page).toHaveTitle(title(heading));
+      const lead = await shell.locator("p").textContent();
+      const meta = page.locator('meta[name="description"]');
+      await expect(meta).toHaveAttribute("content", lead);
+      assert.equal(/[\u4e00-\u9fff]/.test(lead), lang === "zh-CN", lead);
+      await expect(shell.locator("nav a").first()).toHaveText(next);
+      for (const href of await shell.locator("nav a").evaluateAll((links) => links.map((a) => a.href))) {
+        const link = new URL(href);
+        assert.equal(link.searchParams.get("lang"), override);
+        assert.ok(href.startsWith(url + "/") && routes.has(link.pathname.slice(base.length + 1).replace(/\/$/, "")), href);
+      }
+      assert.equal(page.url(), target);
+      release();
+      await expect(shell).toHaveCount(0);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page).toHaveTitle(title(heading));
+      const h1 = page.locator("#site-main > article h1").first();
+      await expect(h1).toHaveText(heading);
+      const summary = await h1.evaluate((node) => node.nextElementSibling.textContent);
+      if (path === "missing/page") assert.match(summary, /路径 .*missing\/page.* 不存在/);
+      else assert.equal(summary, lead, target);
+      await expect(meta).toHaveAttribute("content", summary);
+      const label = path === "missing/page" ? "返回首页简介" : next;
+      const links = page.locator(path && path !== "missing/page" ? "aside a" : "main a");
+      await expect(links.filter({ hasText: label }).first()).toBeAttached();
+      assert.deepEqual(await csp.violations(), []);
+    } finally {
+      release();
+      await page.close();
+    }
+  }
+  console.log("Boot and mounted languages matched with Wasm delayed");
 }
 
 async function mounted(browser, url) {
@@ -167,6 +241,7 @@ try {
   const browser = await launchBrowser("scripts/site-pages-verify.mjs");
   try {
     await withoutScripts(browser, server.url);
+    await delayedWasm(browser, server.url);
     await mounted(browser, server.url);
     if (process.argv.includes("--timings")) {
       await timings(browser, server.url, 1280, 900);

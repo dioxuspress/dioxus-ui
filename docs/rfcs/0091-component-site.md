@@ -132,8 +132,14 @@ experiment improves time to interaction beyond run-to-run variation.
 
 M234.4 replaces the generic skeleton with an escaped heading, summary
 and links for each of 117 routes plus a separate 404. Static HTML uses
-English. Once mounted, the selected language drives the title and
-description on client navigation, including history traversal. The
+English with scripts disabled. M364.2 resolves the language during HTML
+parsing when scripts run. The query overrides stored and browser
+preferences. Carry only an explicit language choice into the links.
+The [Chinese metadata](../../site/i18n/zh/pages.json) feeds the static
+writer and Rust lookups for components and blocks. The static 404 has
+a generic summary until the router supplies the missing path.
+Once mounted, the selected language drives the title and description on
+client navigation, including history traversal. The
 static content is removed. The [artifact checks](../quality-gates.md)
 passed at `/` and `/showcase/`. An incremental build left multiple asset
 hashes in the directory. Selecting the first file preloaded a stale binary

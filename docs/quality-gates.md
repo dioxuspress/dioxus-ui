@@ -1652,10 +1652,13 @@ references even if the directory still contains older hashed files.
 The static check uses Chromium at 320 px without JavaScript for all
 117 routes and a real HTTP 404. It checks escaping, titles, descriptions,
 links, theme boot and preloads. With scripts on, it serves those files
-under strict CSP and checks the guides, block index, component, block,
-missing page, back and forward, Chinese titles and Dialog focus. Append
-`--timings` for five paired cold and warm runs on the Dialog page. These
-are local measurements without network or CPU throttling.
+under strict CSP and delays Wasm at 375 px. Compare the title, language,
+summary and navigation before and after mount on Home, both guides,
+the block index, a component, a block and a missing page. Cover explicit
+language overrides, invalid tags, blocked storage and browser preferences.
+Then check history, language switching and Dialog focus. Append
+`--timings` for five cold and warm pairs at 1280 and 375 px, with gzip
+bytes per asset. These local runs use no network or CPU throttling.
 
 Use `npm run verify:site -- --csp` for just the Web script checks.
 They verify the response policy and catch policy violations and page

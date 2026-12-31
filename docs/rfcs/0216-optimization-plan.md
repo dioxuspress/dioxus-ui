@@ -153,3 +153,18 @@ cold and 1,401 warm in all four runs. Gzip body sizes were identical
 across builds and widths. Wasm accounted for 1,789,951 bytes (95.9%),
 CSS for 50,162 and JS for 26,436. Prioritize Wasm bytes in M364.3.
 Repeat the paired runs before attributing a timing change to a patch.
+
+## M364.2 Language during startup
+
+The [Pages shell](0091-component-site.md#development-results) now
+resolves the language before Wasm mounts. Delaying the binary used to
+leave `/?lang=ZH_tw` in English. A second test with
+`?lang=%09zh%0A` caught a switch back to English on mount. Passing the
+three browser inputs directly through wasm-bindgen preserves whitespace
+for the Rust tag parser.
+
+The 11 cases in `verify:site-pages` passed at `/` and `/showcase/`.
+The 102 component and 11 block translations match the 0.12.0 strings.
+With JavaScript disabled all 117 routes and the 404 keep English links.
+Both the original and translated builds also requested a missing
+`/favicon.ico` in Chrome. Inlining the header mark removes that request.

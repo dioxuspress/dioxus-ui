@@ -6,6 +6,22 @@ import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
 
 const escapeHtml = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const zh = JSON.parse(readFileSync(new URL("../site/i18n/zh/pages.json", import.meta.url), "utf8"));
+
+// Keep the script identical on every route for CSP. Only the escaped HTML varies.
+const bootLanguage = `<script>(() => {
+  const shell = document.currentScript.parentElement;
+  const tag = value => /^(zh|en)(?:[-_]|$)/i.exec(value?.trim())?.[1].toLowerCase();
+  const query = tag(new URLSearchParams(location.search).get("lang"));
+  let stored;
+  try { stored = tag(localStorage.getItem("dxui-lang")); } catch {}
+  if (query) for (const link of shell.querySelectorAll("a")) link.search = "?lang=" + query;
+  if ((query || stored || tag(navigator.language || navigator.languages?.[0])) !== "zh") return;
+  document.documentElement.lang = "zh-CN";
+  for (const node of shell.querySelectorAll("[data-zh]")) node.textContent = node.dataset.zh;
+  if (document.title !== "dioxus-shadcn") document.title = shell.querySelector("h1").textContent + " · dioxus-shadcn";
+  document.querySelector('meta[name="description"]').content = shell.querySelector("p").textContent;
+})();</script>`;
 
 // Reuse the prefix dx compiled into the router and its hashed module URL.
 export function siteEntry(html) {
@@ -17,10 +33,10 @@ export function siteEntry(html) {
 function pages() {
   const blocks = new URL("../crates/dioxus-shadcn-cli/blocks/", import.meta.url);
   const list = [
-    ["", "dioxus-shadcn", "Accessible Rust components for Dioxus 0.7 and Tailwind CSS v4. Copy the source or enable individual Cargo features.", "components/dialog"],
-    ["docs/getting-started", "Installation", "Install the CLI and set up Tailwind for copied source or a crate dependency.", "components/button"],
-    ["docs/theming", "Theming", "Try 33 theme presets on an editable form. Customize density, corners and raised controls.", "components/theme-controller"],
-    ["blocks", "Blocks", "Build screens with reusable Dioxus components and their dependencies.", "blocks/settings"],
+    ["", "dioxus-shadcn", "Rust components for Dioxus 0.7. Enable just the Cargo features you need, or copy the source and style it with Tailwind CSS v4.", "components/dialog"],
+    ["docs/getting-started", "Installation", "Use the components as copied source or as a crate dependency.", "components/button"],
+    ["docs/theming", "Theming", "Try 33 presets on one form. Your edits stay in place and the rest of the site keeps its theme.", "components/theme-controller"],
+    ["blocks", "Blocks", "Whole screens built from the components, copied into your app with their components.", "blocks/settings"],
     ["404.html", "Page not found", "This page does not exist. Browse the component catalog or check the address.", ""],
   ];
   for (const { slug, title, description } of buildDocsCatalog().catalog) {
@@ -34,6 +50,7 @@ function pages() {
 }
 
 export function renderPage(template, { base, css, wasm }, [path, name, summary], links) {
+  const [zhName, zhSummary] = zh[path];
   const title = escapeHtml(path ? name + " · dioxus-shadcn" : name);
   const description = escapeHtml(summary);
   const head = `<title>${title}</title>
@@ -41,15 +58,16 @@ export function renderPage(template, { base, css, wasm }, [path, name, summary],
     <link rel="stylesheet" href="${base}/assets/${escapeHtml(css)}">
     <link rel="preload" href="${base}/assets/${escapeHtml(wasm)}" as="fetch" type="application/wasm" crossorigin>`;
   const nav = links.map(([route, label]) =>
-    `<a class="underline underline-offset-4" href="${base}/${route ? escapeHtml(route) + "/" : ""}">${escapeHtml(label)}</a>`,
+    `<a class="underline underline-offset-4" href="${base}/${route ? escapeHtml(route) + "/" : ""}" data-zh="${escapeHtml(zh[route][0])}">${escapeHtml(label)}</a>`,
   ).join("\n        ");
   const boot = `<div id="site-boot-shell" class="min-h-screen bg-background text-foreground [:has([data-site-root])_&]:hidden">
       <header class="border-b border-border"><div class="mx-auto flex h-14 max-w-6xl items-center px-4 font-semibold">dioxus-shadcn</div></header>
       <main class="mx-auto max-w-6xl px-4 py-8${path ? " md:ps-72" : ""}">
-        <h1 class="text-3xl font-bold">${escapeHtml(name)}</h1>
-        <p class="mt-2 text-lg text-muted-foreground">${description}</p>
+        <h1 class="text-3xl font-bold" data-zh="${escapeHtml(zhName)}">${escapeHtml(name)}</h1>
+        <p class="mt-2 text-lg text-muted-foreground" data-zh="${escapeHtml(zhSummary)}">${description}</p>
         <nav class="mt-6 flex flex-wrap gap-4 text-sm font-medium">${nav}</nav>
       </main>
+      ${bootLanguage}
     </div>`;
   return template.replace(/<title>[^<]*<\/title>/, () => head)
     .replace('<div id="main"></div>', () => boot + '\n    <div id="main"></div>');
@@ -75,6 +93,9 @@ function writeSite(dir) {
   const template = html.replace(/<title>[^<]*<\/title>\s*<meta name="description"[^>]*>\s*<link rel="stylesheet"[^>]*>\s*<link rel="preload"[^>]*>/, "<title></title>")
     .replace(/<div id="site-boot-shell"[\s\S]*?(?=<div id="main">)/, "");
   const routes = pages();
+  for (const [path] of routes) {
+    if (!zh[path]?.[0] || !zh[path][1]) throw new Error(`Missing Chinese page metadata for /${path}`);
+  }
   const catalog = new Map(routes.map((entry) => [entry[0], entry]));
   for (const page of routes) {
     const [path, , , next] = page;

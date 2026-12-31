@@ -1750,6 +1750,7 @@ dependencies = [
  "dioxus-shadcn",
  "gloo-timers",
  "pulldown-cmark",
+ "serde_json",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
