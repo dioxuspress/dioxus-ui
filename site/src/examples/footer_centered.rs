@@ -4,7 +4,7 @@ use dioxus_shadcn::{Footer, FooterLayout};
 #[component]
 pub fn FooterCenteredDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev";
+  let site = "https://dxui.dev";
   let links = [
     ("docs/getting-started", "Install", "安装"),
     ("components/button", "Button", "按钮"),

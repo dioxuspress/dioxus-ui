@@ -6,7 +6,7 @@ use dioxus_shadcn::{
 #[component]
 pub fn NavbarSurfaceDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev";
+  let site = "https://dxui.dev";
   let mut open = use_signal(|| false);
   let mut following = use_signal(|| false);
   let bar = "flex-wrap gap-2 rounded-lg border px-[min(6%,1rem)] py-2 wrap-break-word";

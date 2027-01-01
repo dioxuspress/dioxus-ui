@@ -6,7 +6,7 @@ use dioxus_shadcn::{
 #[component]
 pub fn MegamenuColumnsDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev/components";
+  let site = "https://dxui.dev/components";
   let groups = [
     (
       "Navigation",

@@ -9,7 +9,7 @@
 - **源码拷贝 CLI（`dxui`）**：按需将组件源码复制到你的应用仓库中，支持自由深度定制
 - **Cargo Crate 依赖模式**：偏好通过 Cargo 管理版本更新的项目也可直接按特性（feature）引入
 
-当前共提供 **102 个组件**、`dxui` 命令行工具以及在线交互预览站 [`ui.dioxuspress.dev`](https://ui.dioxuspress.dev/)。最新版本 `0.12.0` 已发布至 crates.io：[`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) 与 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli)。如需基于未修改 `dioxus-shadcn` 的商业化 OKLCH 皮肤、SaaS 区块与 Web + Desktop 同源整屏模板，请参阅 [DxCraft](https://dxcraft.dev/)。
+当前共提供 **102 个组件**、`dxui` 命令行工具以及在线交互预览站 [`dxui.dev`](https://dxui.dev/)。最新版本 `0.12.0` 已发布至 crates.io：[`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) 与 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli)。如需基于未修改 `dioxus-shadcn` 的商业化 OKLCH 皮肤、SaaS 区块与 Web + Desktop 同源整屏模板，请参阅 [DxCraft](https://dxcraft.dev/)。
 
 ## 产品定位与架构形态
 
@@ -45,7 +45,7 @@ dioxus-ui/
 │  ├─ runtime-web-verification/
 │  ├─ runtime-desktop-verification/
 │  └─ fullstack-hydration/       # 全栈 SSR + 水合一致性验证示例
-├─ site/                         # 在线组件展示站源码（ui.dioxuspress.dev）
+├─ site/                         # 在线组件展示站源码（dxui.dev）
 └─ docs/
    └─ rfcs/                      # 架构与交互规范 RFC
 ```
@@ -54,7 +54,7 @@ dioxus-ui/
 
 ## 快速使用
 
-试用完整示例时，打开 [Dialog](https://ui.dioxuspress.dev/components/dialog/)，
+试用完整示例时，打开 [Dialog](https://dxui.dev/components/dialog/)，
 选择 **Crate** 或 **拷贝源码**，在表单示例下展开 **示例依赖**。
 复制该示例的配置、「代码」和 Web 入口。单独安装 Dialog 时无需引入表单用到的
 Button、Input 和 Label。
@@ -270,7 +270,7 @@ claude plugin install dioxus-ui@dioxuspress --scope user
 使用 0.11.0 时请先关闭「立体外观」和「减少动效」。
 版本说明与浏览器验证见 [RFC 0093](docs/rfcs/0093-raised-fields-and-theme-preview.md)。
 
-`site/` 是一个完整的 Dioxus Web 应用（在线地址：[`https://ui.dioxuspress.dev/`](https://ui.dioxuspress.dev/)），按分类展示全部组件的实时交互预览（Preview）、源码标签页（Code）、安装命令、33 套主题预设切换与明暗模式对比（[RFC 0052](docs/rfcs/0052-component-site.md)）。本地启动预览站：
+`site/` 是一个完整的 Dioxus Web 应用（在线地址：[`https://dxui.dev/`](https://dxui.dev/)），按分类展示全部组件的实时交互预览（Preview）、源码标签页（Code）、安装命令、33 套主题预设切换与明暗模式对比（[RFC 0052](docs/rfcs/0052-component-site.md)）。本地启动预览站：
 
 ```bash
 dx serve --package dioxus-ui-site
@@ -278,7 +278,7 @@ dx serve --package dioxus-ui-site
 
 - 修改站点使用的样式类后运行：`npm run css:site`
 - 修改组件注册表、目录或主题预设后运行：`npm run site:catalog`
-- 每次推送到 `main` 分支都会通过 `.github/workflows/pages.yml` 自动构建并部署至 <https://ui.dioxuspress.dev/>。
+- 每次推送到 `main` 分支都会通过 `.github/workflows/pages.yml` 自动构建并部署至 <https://dxui.dev/>。
 
 ## 本地验证与研发门禁
 

@@ -1,7 +1,7 @@
 use dioxus::prelude::*;
 use dioxus_shadcn::{Tooltip, TooltipContent, TooltipTrigger};
 
-const GUIDE: &str = "https://ui.dioxuspress.dev/components/tooltip";
+const GUIDE: &str = "https://dxui.dev/components/tooltip";
 
 async fn copy_guide() -> bool {
   #[cfg(target_arch = "wasm32")]

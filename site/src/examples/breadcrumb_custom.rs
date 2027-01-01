@@ -57,13 +57,13 @@ pub fn BreadcrumbCustomDemo(#[props(default)] zh: bool) -> Element {
         class: "border-t border-border pt-2",
         BreadcrumbList {
           BreadcrumbItem {
-            BreadcrumbLink { href: "https://ui.dioxuspress.dev/blocks?lang={lang}", class: link,
+            BreadcrumbLink { href: "https://dxui.dev/blocks?lang={lang}", class: link,
               if zh { "区块" } else { "Blocks" }
             }
           }
           BreadcrumbItem {
             span { "aria-hidden": "true", "·" }
-            BreadcrumbLink { href: "https://ui.dioxuspress.dev/blocks/files?lang={lang}", class: link,
+            BreadcrumbLink { href: "https://dxui.dev/blocks/files?lang={lang}", class: link,
               if zh { "文件管理器" } else { "Files" }
             }
           }

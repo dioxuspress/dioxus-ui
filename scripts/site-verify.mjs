@@ -3018,7 +3018,7 @@ async function checkNavbarAndFooter(page) {
       }
       for (const link of await previews.getByRole("link").all()) {
         const url = new URL(await link.getAttribute("href"));
-        assert.equal(url.origin, "https://ui.dioxuspress.dev");
+        assert.equal(url.origin, "https://dxui.dev");
         assert.equal(url.searchParams.get("lang"), lang);
         assert.ok(routes.some(({ path }) => path === url.pathname), url.href);
       }
@@ -4841,7 +4841,7 @@ async function checkBreadcrumbLanguage(page) {
   await page.setViewportSize({ width: 320, height: 568 });
   const article = await visit(page, "/components/breadcrumb?lang=en");
   const preview = article.locator("[data-site-example-preview]");
-  const site = "https://ui.dioxuspress.dev";
+  const site = "https://dxui.dev";
   const repo = "https://github.com/dioxuspress/dioxus-ui";
   for (const lang of ["en", "zh"]) {
     const zh = lang === "zh";
@@ -4885,7 +4885,7 @@ async function checkTooltipLanguage(page) {
   const preview = (name) => article.locator(`[data-example-module="tooltip_${name}"] [data-site-example-preview]`);
   const basic = preview("basic");
   const copy = basic.getByRole("button");
-  const url = "https://ui.dioxuspress.dev/components/tooltip";
+  const url = "https://dxui.dev/components/tooltip";
   await expect(copy).toHaveAccessibleName("Copy link");
   await expect(basic.locator("code")).toHaveText(url);
   await checkTouchTargets(article, 9, "button");
@@ -5852,7 +5852,7 @@ async function checkNavigationAndProgress(page) {
         assert.equal(new Set(links).size, 15);
         for (const href of links) {
           const target = new URL(href);
-          assert.equal(target.origin, "https://ui.dioxuspress.dev");
+          assert.equal(target.origin, "https://dxui.dev");
           assert.ok(routes.some(({ path }) => path === target.pathname), href);
           assert.equal(target.hash, target.pathname === "/" ? "#catalog" : "");
           assert.equal(target.searchParams.get("lang"), lang);
@@ -7411,7 +7411,7 @@ async function checkNavigation(page) {
             destinations.add(path);
             for (const el of document.querySelectorAll("main [id]")) destinations.add(path + "#" + el.id);
             for (const a of document.querySelectorAll("[data-site-example-preview] a[href], [data-site-reference] a[href]")) {
-              if (a.origin === location.origin || a.origin === "https://ui.dioxuspress.dev") {
+              if (a.origin === location.origin || a.origin === "https://dxui.dev") {
                 linksToCheck.push([path, a.pathname + a.hash]);
               }
             }

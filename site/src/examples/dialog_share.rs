@@ -5,7 +5,7 @@ use dioxus_shadcn::{
   use_density,
 };
 
-const PREVIEW_URL: &str = "https://ui.dioxuspress.dev/components/dialog";
+const PREVIEW_URL: &str = "https://dxui.dev/components/dialog";
 
 async fn copy_preview_url() -> bool {
   #[cfg(target_arch = "wasm32")]

@@ -10,7 +10,7 @@
 - a packaged crate for users who prefer dependency-based usage
 
 It ships 102 components, the `dxui` CLI, and a
-[component site](https://ui.dioxuspress.dev/). Version 0.12.0 is
+[component site](https://dxui.dev/). Version 0.12.0 is
 on crates.io as [`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) and
 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli). For
 commercial Arc-grade OKLCH skins, SaaS blocks, and complete Web + Desktop
@@ -65,7 +65,7 @@ Example run commands are documented in [examples/README.md](examples/README.md).
 
 ## Usage
 
-For a runnable example, open [Dialog](https://ui.dioxuspress.dev/components/dialog/),
+For a runnable example, open [Dialog](https://dxui.dev/components/dialog/),
 choose **Crate** or **Source copy**, then expand **Dependencies** under
 the form. Copy the setup, the Code tab and the Web entry point for that
 example. Its button, input and label are optional for a bare Dialog.
@@ -408,7 +408,7 @@ when either generated file is stale, and `npm run verify:site` checks every
 route in a browser.
 
 On each push to `main`, `.github/workflows/pages.yml` builds and checks
-the site for <https://ui.dioxuspress.dev/>. `npm run site:pages` writes
+the site for <https://dxui.dev/>. `npm run site:pages` writes
 a static introduction for each route and a separate `404.html`.
 
 ## Documentation
