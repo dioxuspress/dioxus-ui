@@ -3,7 +3,7 @@
 ## Progress
 
 - Active plan: 21 of 22 tasks complete (M362–M370).
-- Next: [M369.3](#m369-visual-and-accessibility-review) Test VoiceOver and NVDA.
+- Next: [M369.3](#m369-visual-and-accessibility-review) Test NVDA with Chrome on Windows.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -367,11 +367,12 @@ Build on the existing example source, install picker and clipboard flow.
   - Record spoken labels, state changes, validation errors and focus order
     for site search, playground, theme controls, Dialog and OTP. Retest
     fixes and link unresolved failures to the affected workflow.
-  - Open after `b8f724e4`. [Safari 27.3 on macOS 27.3](docs/rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
-    covered keyboard navigation, control states and validation with
-    VoiceOver on. Captured speech could not be matched to the controls.
-    Verify the five workflows with a listener or VoiceOver captions.
-    Windows NVDA with Chrome remains untested.
+  - [VoiceOver 10 and Safari 27.3 on macOS 27.3](docs/rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
+    covered all five workflows. The OTP count was read on focus.
+    After the [feedback fix](docs/rfcs/0216-optimization-plan.md#feedback-confirmation)
+    (`99b1508b`), VoiceOver reported all three successful submissions
+    and the validation error. WebKit, Chrome and the Pages PR checks
+    passed. Open for NVDA with Chrome on Windows.
 
 ### M370 Release review
 
