@@ -932,8 +932,8 @@ async function runApp(cwd, module, features, recipe) {
       const nav = page.getByRole("navigation", { name: basic ? "组件路径" : "文件路径" });
       const link = nav.getByRole("link", { name: basic ? "组件目录" : "文件管理器" });
       await expect(link).toHaveAttribute("href", basic
-        ? "https://ui.dioxuspress.dev/?lang=zh#catalog"
-        : "https://ui.dioxuspress.dev/blocks/files?lang=zh");
+        ? "https://dxui.dev/?lang=zh#catalog"
+        : "https://dxui.dev/blocks/files?lang=zh");
       await expect(nav.locator('[aria-current="page"]')).toHaveText(basic ? "面包屑" : "设计");
       await expect(page.getByRole("link")).toHaveCount(basic ? 2 : 4);
       await expect(link).toHaveCSS("min-height", "44px");
@@ -948,7 +948,7 @@ async function runApp(cwd, module, features, recipe) {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     } else if (module === "tooltip_basic") {
       const copy = page.getByRole("button", { name: "复制链接" });
-      const url = "https://ui.dioxuspress.dev/components/tooltip";
+      const url = "https://dxui.dev/components/tooltip";
       await expect(page.locator("code")).toHaveText(url);
       await page.context().clearPermissions();
       await page.context().grantPermissions(["clipboard-read"]);
@@ -1644,7 +1644,7 @@ async function runApp(cwd, module, features, recipe) {
       await expect(links).toHaveCount(8);
       const paths = ["navbar", "megamenu", "link", "hero", "footer", "join", "filter", "validator"];
       assert.deepEqual(await links.evaluateAll((els) => els.map((el) => el.href)),
-        paths.map((slug) => "https://ui.dioxuspress.dev/components/" + slug + "?lang=zh"));
+        paths.map((slug) => "https://dxui.dev/components/" + slug + "?lang=zh"));
       await links.first().press("Escape");
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await expect(links).toHaveCount(0);

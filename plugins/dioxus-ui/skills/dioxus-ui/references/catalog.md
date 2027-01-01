@@ -6,7 +6,7 @@ Synced with `dioxus-shadcn` **0.13.0** (102 public components across 8 categorie
 
 - **Crate mode**: add the feature under `dioxus-shadcn = { version = "0.13", default-features = false, features = [...] }` and import from `dioxus_shadcn::<module>` (or crate root re-exports).
 - **Source-copy mode**: run `dxui add <slug>` and import from `crate::components::ui::<module>`.
-- **Live docs & examples**: `https://ui.dioxuspress.dev/components/<slug>`
+- **Live docs & examples**: `https://dxui.dev/components/<slug>`
 
 ## Actions (10)
 

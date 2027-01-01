@@ -6,7 +6,7 @@ use dioxus_shadcn::{
 #[component]
 pub fn FooterNewsletterDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev";
+  let site = "https://dxui.dev";
   let mut email = use_signal(String::new);
   let mut submitted = use_signal(|| false);
   let link = "flex min-h-[44px] min-w-[44px] items-center underline-offset-4 hover:underline";

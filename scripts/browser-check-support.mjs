@@ -1428,7 +1428,7 @@ export async function checkLinkExample(root, lang) {
   for (const [index, [slug, en, cn]] of destinations.entries()) {
     const link = links.nth(index);
     await expect(link).toHaveAccessibleName(zh ? cn : en);
-    await expect(link).toHaveAttribute("href", `https://ui.dioxuspress.dev/components/${slug}?lang=${lang}`);
+    await expect(link).toHaveAttribute("href", `https://dxui.dev/components/${slug}?lang=${lang}`);
     expect(await link.getAttribute("target")).toBeNull();
   }
   const external = links.last();
@@ -2043,7 +2043,7 @@ export async function checkHero(root, module, lang) {
       showcase ? `/?lang=${lang}#catalog` : `/docs/theming?lang=${lang}`];
     for (const [i, name] of names.entries()) {
       const link = root.getByRole("link", { name, exact: true });
-      await expect(link).toHaveAttribute("href", `https://ui.dioxuspress.dev${paths[i]}`);
+      await expect(link).toHaveAttribute("href", `https://dxui.dev${paths[i]}`);
     }
     return;
   }

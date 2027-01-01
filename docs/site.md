@@ -164,7 +164,7 @@ axe-core in each.
 ## Deployment
 
 Every push to `main` starts a build for
-<https://ui.dioxuspress.dev/> through `.github/workflows/pages.yml`.
+<https://dxui.dev/> through `.github/workflows/pages.yml`.
 The workflow optimizes the release WASM and runs `npm run site:pages -- "$SITE_DIR"`.
 Each deep link gets its own HTML. Unknown paths use `404.html` with HTTP 404.
 The initial text is English and the app applies the selected language

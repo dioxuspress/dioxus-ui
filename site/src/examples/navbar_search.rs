@@ -6,7 +6,7 @@ use dioxus_shadcn::{
 #[component]
 pub fn NavbarSearchDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev";
+  let site = "https://dxui.dev";
   let mut query = use_signal(String::new);
   let term = query.read().trim().to_lowercase();
   let pages = [("button", "Button", "按钮"), ("card", "Card", "卡片"), ("input", "Input", "输入框")];

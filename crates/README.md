@@ -15,7 +15,7 @@ crate and enable only the components you use.
 Most apps need only `dioxus-shadcn-cli` or `dioxus-shadcn`.
 
 For a complete demo, choose **Crate** or **Source copy** on the
-[component site](https://ui.dioxuspress.dev/components/dialog/).
+[component site](https://dxui.dev/components/dialog/).
 Expand **Dependencies** under the example for the full setup and Web entry point.
 
 Each library crate follows semver on its whole public API, and every public
@@ -215,7 +215,7 @@ with a migration note in the changelog. The Web renderer is tested in a
 browser, including an axe-core accessibility audit. Desktop, iOS, and Android
 run a self-test of the main overlays.
 
-- [Component site](https://ui.dioxuspress.dev/)
+- [Component site](https://dxui.dev/)
 - [Component docs](https://github.com/dioxuspress/dioxus-ui/tree/main/docs/components)
 - [Changelog](https://github.com/dioxuspress/dioxus-ui/blob/main/CHANGELOG.md)
 - [Repository](https://github.com/dioxuspress/dioxus-ui)

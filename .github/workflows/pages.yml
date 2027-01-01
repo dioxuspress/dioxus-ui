@@ -54,7 +54,7 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      # The site is served from https://ui.dioxuspress.dev/.
+      # The site is served from https://dxui.dev/.
       - name: Build the site
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/target
