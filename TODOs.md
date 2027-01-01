@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 21 of 22 tasks complete (M362–M370).
-- Next: [M369.3](#m369-visual-and-accessibility-review) Confirm NVDA speech and keyboard focus in the five workflows and record the Windows test versions.
+- Active plan: 22 of 22 tasks complete (M362–M370).
+- Outcome: [M370.2](#m370-release-review) recommends 0.13.0. Versions remain unchanged.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -363,7 +363,7 @@ Build on the existing example source, install picker and clipboard flow.
     copy. The tester also confirmed that a long press opened the Android
     Paste menu and the code pasted successfully (`ff7f074c`).
     `npm run verify:docs` passed.
-- TODO M369.3 Test VoiceOver and NVDA with named browser versions.
+- DONE M369.3 Test VoiceOver and NVDA with named browser versions.
   - Record spoken labels, state changes, validation errors and focus order
     for site search, playground, theme controls, Dialog and OTP. Retest
     fixes and link unresolved failures to the affected workflow.
@@ -378,7 +378,10 @@ Build on the existing example source, install picker and clipboard flow.
     and all three confirmations.
   - The tester reported six passing Windows Chrome page checks
     (`220a60a8`). Theme selection and color validation ran separately.
-    NVDA speech, keyboard focus and test versions remain open.
+  - DONE (`8114d885`). On Windows 11 Pro 26H2 x64 with Chrome
+    159.0.8154.113 and NVDA 2025.3.2, the tester confirmed normal
+    speech across all five workflows. The helper drove focus and
+    input. `npm run verify:docs` and `npm run verify:release-docs` passed.
 
 ### M370 Release review
 
