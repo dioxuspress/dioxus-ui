@@ -35,6 +35,10 @@ const decode = (channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 
 // Browsers paint 8-bit sRGB, so contrast is measured on the quantized color.
 const quantize = (encoded) => Math.round(encoded * 255) / 255;
 
+export const hexColor = (color) => "#" + linearSrgb(color)
+  .map((channel) => Math.round(encode(channel) * 255).toString(16).padStart(2, "0"))
+  .join("").toUpperCase();
+
 // Relative luminance of a color, or of `overlay` at `alpha` over `color`,
 // blended in gamma-encoded 8-bit sRGB as browsers paint it.
 export const luminance = (color, overlay = null, alpha = 0) => {

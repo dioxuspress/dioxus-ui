@@ -76,6 +76,8 @@ pub(crate) fn overlay_trigger(
   let controls = default_attribute(&attributes, "aria-controls", root.content_id());
   // Popover placement still needs the generated key when the app owns the DOM id.
   let anchor = (id.is_none() && root.kind == "popover").then(|| root.trigger_id());
+  let modal = matches!(root.kind, "dialog" | "alert-dialog" | "drawer" | "sheet");
+  let mut trigger = use_signal(|| None::<std::rc::Rc<MountedData>>);
 
   rsx! {
     button {
@@ -88,6 +90,17 @@ pub(crate) fn overlay_trigger(
       "aria-controls": controls,
       "data-dxui-anchor": anchor,
       "data-state": if open { "open" } else { "closed" },
+      onmounted: move |event| trigger.set(Some(event.data())),
+      // Safari may focus an ancestor during a tap. Focus before the click so
+      // shortcuts that call click() still return to their original control.
+      onmouseup: move |event| async move {
+        if !modal || open || event.trigger_button() != Some(dioxus::html::input_data::MouseButton::Primary) {
+          return;
+        }
+        if let Some(button) = trigger() {
+          let _ = button.set_focus(true).await;
+        }
+      },
       onclick: move |_| root.set_open.call(!open),
       ..attributes,
       {children}

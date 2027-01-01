@@ -13,7 +13,7 @@ dxui add toast
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["toast"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["toast"] }
 ```
 
 ## API Surface

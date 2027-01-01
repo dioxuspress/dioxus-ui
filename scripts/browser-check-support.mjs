@@ -22,6 +22,11 @@ export async function checkExampleOutline(control, offset = "0px", indicator = c
 // The input is transparent. Check the actual slot colors as well as the
 // characters the browser replaces, including across the group separator.
 export async function checkOtpSelection(field, group, selectLast = "Shift+ArrowLeft") {
+  // iOS can suppress the native edit menu on a zero-opacity input.
+  // Only the slots should paint the digits and caret.
+  await expect(field).toHaveCSS("opacity", "1");
+  await expect(field).toHaveCSS("color", "rgba(0, 0, 0, 0)");
+  await expect(field).toHaveCSS("caret-color", "rgba(0, 0, 0, 0)");
   const selected = group.locator("[data-otp-selected]");
   const caret = group.locator("[data-otp-caret]");
   const at = async (index, side) => {
@@ -465,6 +470,18 @@ async function expectModalFocus(control) {
   })).toBe(true);
 }
 
+// Run before keyboard activation. WebKit can focus a surrounding tab panel
+// instead of the button when a touch opens the modal.
+async function checkModalPointerReturn(trigger, first, close) {
+  const touch = await trigger.page().evaluate(() => navigator.maxTouchPoints > 0);
+  const press = (button) => touch ? button.tap() : button.click();
+  await press(trigger);
+  await expect(first).toBeFocused();
+  await press(close);
+  await expect(close).toBeHidden();
+  await expect(trigger).toBeFocused();
+}
+
 // Close comes last, either beside the title or in the Drawer footer.
 export async function checkDialogCloseFocus(root, module) {
   const page = root.page();
@@ -478,6 +495,8 @@ export async function checkDialogCloseFocus(root, module) {
   const first = drawer ? buttons.first() :
     sides ? panel.getByRole("button", { name: /^(Done|完成)$/ }) : panel.getByRole("textbox");
   const close = panel.getByRole("button", { name: drawer ? /^(Cancel|取消)$/ : /^(Close|关闭)$/ });
+  await expect(triggers).toHaveCount(sides ? 4 : 1);
+  for (const trigger of await triggers.all()) await checkModalPointerReturn(trigger, first, close);
   if (module === "drawer_basic") {
     // Double text makes the step buttons large enough to mask missed corners.
     await triggers.press("Enter");
@@ -510,7 +529,6 @@ export async function checkDialogCloseFocus(root, module) {
   if (engine === "chromium") await page.emulateMedia({ forcedColors: "active" });
   try {
     await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
-    await expect(triggers).toHaveCount(sides ? 4 : 1);
     for (const trigger of await triggers.all()) {
       await trigger.press("Enter");
       await expectModalFocus(first);
@@ -574,6 +592,7 @@ export async function checkAlertDialogFocus(root, transfer) {
   const cancel = panel.getByRole("button", { name: /^(Cancel|取消)$/ });
   const action = panel.getByRole("button").last();
   const field = panel.getByRole("textbox");
+  if (transfer) await checkModalPointerReturn(trigger, field, cancel);
   const size = await page.evaluate(() => document.documentElement.style.fontSize);
   if (engine === "chromium") await page.emulateMedia({ forcedColors: "active" });
   try {

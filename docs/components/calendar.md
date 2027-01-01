@@ -29,7 +29,7 @@ copied app. The source tab imports the calendar parts from `calendar`,
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["calendar"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["calendar"] }
 ```
 
 ```rust

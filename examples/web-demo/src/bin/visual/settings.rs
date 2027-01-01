@@ -25,7 +25,7 @@ pub fn NotificationSettings(zh: bool) -> Element {
     (false, false) => "Saved",
   };
   rsx! {
-    Card { class: "settings p-5 sm:p-7",
+    Card { class: "settings @container wrap-anywhere p-[min(5vw,1.25rem)] sm:p-7",
       div { class: "flex flex-wrap items-center justify-between gap-2",
         h3 { class: "text-xl font-semibold tracking-tight", if zh { "邮件通知" } else { "Email alerts" } }
         Badge {
@@ -37,7 +37,7 @@ pub fn NotificationSettings(zh: bool) -> Element {
       }
       div { class: "my-5 divide-y divide-border border-y border-border",
         for (index, (name, detail)) in rows.into_iter().enumerate() {
-          div { class: "flex items-center justify-between gap-4 py-[var(--dxui-row-space,1rem)]",
+          div { class: "flex flex-col items-start gap-2 py-[var(--dxui-row-space,1rem)] @[12rem]:flex-row @[12rem]:items-center @[12rem]:justify-between @[12rem]:gap-4",
             div {
               p { class: "font-medium", "{name}" }
               p { class: "mt-1 text-sm text-muted-foreground", "{detail}" }
@@ -56,7 +56,7 @@ pub fn NotificationSettings(zh: bool) -> Element {
         }
         Dialog { open: open(), on_open_change: move |value| open.set(value),
           DialogTrigger {
-            class: button_class(ButtonVariant::Primary, ButtonSize::Md, use_density(), "min-w-24"),
+            class: button_class(ButtonVariant::Primary, ButtonSize::Md, use_density(), "min-w-[min(100%,6rem)]"),
             if zh { "保存" } else { "Save" }
           }
           DialogOverlay {}

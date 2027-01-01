@@ -12,7 +12,7 @@ dxui add typography
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["typography"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["typography"] }
 ```
 
 ## API Surface

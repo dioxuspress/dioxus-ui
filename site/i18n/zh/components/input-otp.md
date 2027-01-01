@@ -56,7 +56,7 @@ rsx! {
 
 建议将 `InputOtp` 与可见的 `Label` 以及应用维护的描述或错误提示文本搭配使用。可通过 `aria-labelledby` 或 `id` 配合 `Label` 为输入框命名；根组件与隐藏输入框均支持透传全局属性。`InputOtpHiddenInput` 渲染带有 `inputmode` 和可选 `autocomplete="one-time-code"` 的原生文本输入框，使表单、屏幕阅读器和移动端验证码键盘都能访问真实的输入控件。
 
-隐藏输入框以零不透明度覆盖在所有槽位上方，因此点击任意槽位都会使其获得焦点。请将其渲染在根节点为 `relative` 定位的 `InputOtp` 内部。视觉槽位仅作为验证码的展示镜像。校验、提交以及重新发送倒计时逻辑请保留在应用层处理。
+将原生输入框放在 `InputOtp` 内部，让它覆盖所有数字格。点按任意一格，都会聚焦到同一个输入框。数字格负责显示数字、光标和选区。校验、提交和重发倒计时由应用处理。
 
 按 Tab 键进入验证码输入框时，整组数字外围会出现焦点轮廓。四周各留出 6 像素，避免滚动容器裁掉轮廓。移开焦点后，激活的数字格仍会高亮。可以用 `--dxui-focus` 自定义轮廓颜色，默认沿用 `--foreground`。使用 0.11.0 时，请保留示例中 `InputOtp` 上的焦点样式。
 
@@ -73,6 +73,8 @@ rsx! {
 用 `r#for` 和 `id` 关联 `Label` 与 `InputOtpHiddenInput`，点击标签即可聚焦验证码输入框。窄屏下可为分组和槽位设置 `min-w-0 flex-1` 来平分可用宽度。触控模式下，覆盖所有槽位的原生输入框仍至少有 44 像素高。
 
 处理纯数字验证码时，请将 `InputOtpHiddenInput` 与 `InputOtpInputMode::Numeric` 搭配使用。`autocomplete` 默认值为 `one-time-code`；若应用不希望启用平台原生的短信验证码自动填充，请传入 `None`。
+
+请保留原生输入框的正常不透明度。0.12.0 使用的 `opacity-0` 可能导致 iPhone Safari 不显示“粘贴”菜单。当前源码只将输入框的文字、光标和选区设为透明。使用源码拷贝时，先用 `dxui diff input-otp` 检查差异，再更新 `input_otp.rs` 并重新构建 Tailwind。
 
 ## 质量门禁
 

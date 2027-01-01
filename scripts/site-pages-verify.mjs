@@ -28,12 +28,13 @@ async function withoutScripts(browser, url) {
   const special = `<&"'> $& <script>`;
   const template = '<title></title><div id="main"></div>';
   await page.setContent(renderPage(template, { base, css: "test.css", wasm: "test.wasm" },
-    ["test", special, special], [["test", special]]));
+    ["components/button", special, special], [["blocks", special]]));
   await expect(page.locator("h1")).toHaveText(special);
   await expect(page.locator("a")).toHaveText(special);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", special);
   await expect(page).toHaveTitle(title(special));
-  await expect(page.locator("script")).toHaveCount(0);
+  await expect(page.locator("script")).toHaveCount(1);
+  assert.match(await page.locator("script").textContent(), /dxui-lang/);
   const seen = new Set();
   for (const [path, heading] of routes) {
     const response = await page.goto(url + "/" + (path ? path + "/" : ""));
@@ -71,6 +72,79 @@ async function withoutScripts(browser, url) {
   await page.close();
 }
 
+async function delayedWasm(browser, url) {
+  // Keep the release module running but hold its binary until the shell is checked.
+  for (const [path, query, stored, locale, lang, heading, next, override = null] of [
+    ["", "?lang=ZH_tw", "en", "en-US", "zh-CN", "dioxus-shadcn", "Dialog 对话框", "zh"],
+    ["docs/getting-started", "?lang=unknown", "zh", "en-US", "zh-CN", "安装指南", "Button 按钮"],
+    ["docs/getting-started", "?lang=%09zh%0A", "en", "en-US", "zh-CN", "安装指南", "Button 按钮", "zh"],
+    ["docs/theming", "", "zh", "en-US", "zh-CN", "主题定制", "Theme Controller 主题切换"],
+    ["blocks", "", "zh", "en-US", "zh-CN", "页面区块（Blocks）", "Settings 账户设置页"],
+    ["components/dialog", "", "fr", "zh-CN", "zh-CN", "Dialog 对话框", "安装指南"],
+    ["blocks/settings", "?lang=zh", null, "en-US", "zh-CN", "Settings 账户设置页", "Button 按钮", "zh"],
+    ["missing/page", "", null, "zh-CN", "zh-CN", "页面未找到", "dioxus-shadcn"],
+    ["docs/theming", "?lang=en", "zh", "zh-CN", "en", "Theming", "Theme Controller", "en"],
+    ["blocks", "", "en", "zh-CN", "en", "Blocks", "Settings"],
+    ["components/dialog", "?lang=zhx", "invalid", "fr-FR", "en", "Dialog", "Installation"],
+  ]) {
+    const page = await browser.newPage({ locale, viewport: { width: 375, height: 812 } });
+    const csp = await watchCspViolations(page);
+    await page.addInitScript((value) => {
+      if (value === null) {
+        Object.defineProperty(window, "localStorage", { get() { throw new DOMException("Blocked", "SecurityError"); } });
+      } else {
+        localStorage.setItem("dxui-lang", value);
+      }
+    }, stored);
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    await page.route("**/*.wasm", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    try {
+      const target = url + "/" + (path ? path + "/" : "") + query;
+      const requested = page.waitForRequest("**/*.wasm");
+      await page.goto(target, { waitUntil: "domcontentloaded" });
+      await requested;
+      const shell = page.locator("#site-boot-shell");
+      await expect(shell).toBeVisible();
+      assert.equal(await page.locator("html").getAttribute("lang"), lang, target);
+      await expect(shell.locator("h1")).toHaveText(heading);
+      await expect(page).toHaveTitle(title(heading));
+      const lead = await shell.locator("p").textContent();
+      const meta = page.locator('meta[name="description"]');
+      await expect(meta).toHaveAttribute("content", lead);
+      assert.equal(/[\u4e00-\u9fff]/.test(lead), lang === "zh-CN", lead);
+      await expect(shell.locator("nav a").first()).toHaveText(next);
+      for (const href of await shell.locator("nav a").evaluateAll((links) => links.map((a) => a.href))) {
+        const link = new URL(href);
+        assert.equal(link.searchParams.get("lang"), override);
+        assert.ok(href.startsWith(url + "/") && routes.has(link.pathname.slice(base.length + 1).replace(/\/$/, "")), href);
+      }
+      assert.equal(page.url(), target);
+      release();
+      await expect(shell).toHaveCount(0);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page).toHaveTitle(title(heading));
+      const h1 = page.locator("#site-main > article h1").first();
+      await expect(h1).toHaveText(heading);
+      const summary = await h1.evaluate((node) => node.nextElementSibling.textContent);
+      if (path === "missing/page") assert.match(summary, /路径 .*missing\/page.* 不存在/);
+      else assert.equal(summary, lead, target);
+      await expect(meta).toHaveAttribute("content", summary);
+      const label = path === "missing/page" ? "返回首页简介" : next;
+      const links = page.locator(path && path !== "missing/page" ? "aside a" : "main a");
+      await expect(links.filter({ hasText: label }).first()).toBeAttached();
+      assert.deepEqual(await csp.violations(), []);
+    } finally {
+      release();
+      await page.close();
+    }
+  }
+  console.log("Boot and mounted languages matched with Wasm delayed");
+}
+
 async function mounted(browser, url) {
   const page = await browser.newPage({ locale: "en-US" });
   const errors = [];
@@ -85,8 +159,9 @@ async function mounted(browser, url) {
     const lead = await page.locator("#site-main > article h1 + p").first().textContent();
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", lead);
     await expect(page.locator("main")).toHaveCount(1);
-    const assets = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
-    for (const ext of [".wasm", ".css"]) {
+    const assets = await page.evaluate(() => performance.getEntriesByType("resource")
+      .map((entry) => new URL(entry.name).pathname));
+    for (const ext of [".wasm", ".css", ".js"]) {
       assert.equal(assets.filter((name) => name.endsWith(ext)).length, 1, "one " + ext + " request per document");
     }
     assert.deepEqual(await csp.violations(), []);
@@ -116,10 +191,10 @@ async function mounted(browser, url) {
   await page.close();
 }
 
-async function timings(browser, url) {
+async function timings(browser, url, width, height) {
   const runs = { cold: [], warm: [] };
   for (let i = 0; i < 5; i++) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const context = await browser.newContext({ viewport: { width, height } });
     for (const set of Object.values(runs)) {
       const page = await context.newPage();
       await page.goto(url + "/components/dialog/", { waitUntil: "domcontentloaded" });
@@ -130,6 +205,7 @@ async function timings(browser, url) {
         while (!trigger() && performance.now() - start < 10000) await frame();
         const ready = performance.now();
         const button = trigger();
+        if (!button) throw new Error("Dialog trigger did not mount within 10 seconds");
         const rect = button.getBoundingClientRect();
         if (!button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) {
           throw new Error("Dialog trigger is not reachable");
@@ -143,12 +219,18 @@ async function timings(browser, url) {
         const entries = performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation"));
         return { ready, focused, bytes: entries.reduce((sum, entry) => sum + entry.transferSize, 0) };
       });
+      if (i === 0 && set === runs.cold) {
+        const sizes = await page.evaluate(() => performance.getEntriesByType("resource")
+          .map((entry) => [new URL(entry.name).pathname, entry.encodedBodySize])
+          .filter(([path]) => /\.(css|js|wasm)$/.test(path)));
+        console.log("gzip asset bytes", JSON.stringify(sizes));
+      }
       set.push(result);
       await page.close();
     }
     await context.close();
   }
-  console.log(browser.version(), "1280x900 loopback gzip, five paired runs", JSON.stringify(runs));
+  console.log(browser.version(), `${width}x${height} loopback gzip, five paired runs`, JSON.stringify(runs));
   for (const [label, samples] of Object.entries(runs)) {
     const median = (field) => samples.map((run) => run[field]).sort((a, b) => a - b)[2];
     console.log(label, "median", median("ready").toFixed(1), "ms to trigger,", median("focused").toFixed(1), "ms to focus,", median("bytes"), "bytes transferred");
@@ -160,8 +242,12 @@ try {
   const browser = await launchBrowser("scripts/site-pages-verify.mjs");
   try {
     await withoutScripts(browser, server.url);
+    await delayedWasm(browser, server.url);
     await mounted(browser, server.url);
-    if (process.argv.includes("--timings")) await timings(browser, server.url);
+    if (process.argv.includes("--timings")) {
+      await timings(browser, server.url, 1280, 900);
+      await timings(browser, server.url, 375, 812);
+    }
   } finally {
     await browser.close();
   }

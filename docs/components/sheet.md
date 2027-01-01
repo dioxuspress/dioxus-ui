@@ -13,7 +13,7 @@ dxui add sheet
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["sheet"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["sheet"] }
 ```
 
 ## API Surface

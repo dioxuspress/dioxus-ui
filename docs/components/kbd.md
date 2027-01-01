@@ -11,7 +11,7 @@ dxui add kbd
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["kbd"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["kbd"] }
 ```
 
 ## API Surface

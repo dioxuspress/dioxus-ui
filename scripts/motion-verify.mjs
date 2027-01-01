@@ -258,6 +258,56 @@ async function panels(page) {
   console.log("Drawer, AlertDialog and four Sheet sides passed motion, focus and dismissal checks");
 }
 
+async function uploadProgress(page) {
+  const upload = page.locator("#upload");
+  const bar = upload.getByRole("progressbar", { name: "File upload" });
+  const fill = bar.locator(":scope > div");
+  const percent = () => bar.evaluate((node) =>
+    Math.round(100 * node.firstElementChild.getBoundingClientRect().width / node.getBoundingClientRect().width));
+  async function edit(name, count) {
+    const button = upload.getByRole("button", { name });
+    await button.press("Enter");
+    await expect(button).toBeFocused();
+    await expect(bar).toHaveAttribute("aria-valuenow", String(count));
+    await expect(bar).toHaveAttribute("aria-valuetext", count + " of 5 files");
+    await expect(upload.getByRole("status")).toHaveText(count + " of 5 files");
+  }
+
+  await upload.evaluate((node) => {
+    node.style.setProperty("--dxui-duration-fast", "2s");
+    node.style.setProperty("--dxui-ease", "linear");
+  });
+  await expect(fill).toHaveCSS("transition-duration", "2s");
+  await expect(fill).toHaveCSS("transition-timing-function", "linear");
+  await edit("Add", 4);
+  // Interrupt halfway between 60% and 80% without a wall-clock sleep.
+  await fill.evaluate((node) => {
+    const [transition] = node.getAnimations();
+    transition.pause();
+    transition.currentTime = 1000;
+  });
+  await expect.poll(percent).toBe(70);
+  await edit("Remove", 3);
+  expect(await fill.evaluate(running)).toEqual(["width"]);
+  await upload.evaluate((node) => node.dataset.dxuiMotion = "off");
+  await expect.poll(percent).toBe(60);
+  await edit("Add", 4);
+  expect(await fill.evaluate(running)).toEqual([]);
+  expect(await percent()).toBe(80);
+  await upload.evaluate((node) => delete node.dataset.dxuiMotion);
+  await edit("Remove", 3);
+  expect(await fill.evaluate(running)).toEqual(["width"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(percent).toBe(60);
+  await edit("Add", 4);
+  expect(await fill.evaluate(running)).toEqual([]);
+  expect(await percent()).toBe(80);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await edit("Remove", 3);
+  expect(await fill.evaluate(running)).toEqual(["width"]);
+  return fill.evaluateHandle((node) => node.getAnimations()[0]);
+}
+
 async function effects(page) {
   await page.goto(new URL("/effects", page.url()).href);
   const main = page.locator("main");
@@ -339,10 +389,14 @@ async function effects(page) {
     await main.evaluate((node) => delete node.dataset.dxuiMotion);
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  const width = await uploadProgress(page);
   const handles = await busy.evaluateHandle((node) => node.getAnimations({ subtree: true }));
   expect(await handles.evaluate((items) => items.length)).toBe(13);
   await main.getByRole("link", { name: "Back to settings" }).click();
   await expect(page.locator("#raised")).toBeVisible();
+  await expect.poll(() => width.evaluate((effect) => effect.playState)).toBe("idle");
+  await width.dispose();
+  console.log("Upload progress passed reversal, focus, preferences and unmount checks");
   await expect.poll(() => handles.evaluate((items) => items.every((item) => item.playState === "idle"))).toBe(true);
   await handles.dispose();
   console.log("Hover3D, Aura, Swap, Carousel, Countdown and 13 decorative animations passed");

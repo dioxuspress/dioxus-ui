@@ -2,7 +2,7 @@
 //! HTML for the component site (M199.2), so the site shows the localized
 //! reference instead of linking to GitHub.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
@@ -100,6 +100,28 @@ fn main() {
 
   let out_dir = PathBuf::from(std::env::var("OUT_DIR").expect("cargo sets OUT_DIR"));
   fs::write(out_dir.join("references.rs"), out).expect("write the rendered references");
+
+  // The static Pages shell reads the same copy. Keep lookups static in Wasm.
+  println!("cargo:rerun-if-changed=i18n/zh/pages.json");
+  let pages: BTreeMap<String, [String; 2]> =
+    serde_json::from_str(include_str!("i18n/zh/pages.json")).expect("read Chinese page metadata");
+  let mut source = String::new();
+  for kind in ["component", "block"] {
+    writeln!(
+      source,
+      "fn zh_{kind}_meta(slug: &str) -> Option<(&'static str, &'static str)> {{ match slug {{"
+    )
+    .expect("write to a string");
+    let prefix = format!("{kind}s/");
+    for (route, [title, description]) in &pages {
+      if let Some(slug) = route.strip_prefix(&prefix) {
+        writeln!(source, "{slug:?} => Some(({title:?}, {description:?})),")
+          .expect("write to a string");
+      }
+    }
+    source.push_str("_ => None, } }\n");
+  }
+  fs::write(out_dir.join("zh_pages.rs"), source).expect("write Chinese page metadata");
 }
 
 /// Markdown from a docs page under `dir` to HTML, with its links rewritten and

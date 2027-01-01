@@ -12,7 +12,7 @@ dxui add alert
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["alert"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["alert"] }
 ```
 
 ## API Surface

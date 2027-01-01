@@ -20,7 +20,7 @@ src/components/ui/calendar.rs
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["date-time-picker"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["date-time-picker"] }
 ```
 
 ```rust

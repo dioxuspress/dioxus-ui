@@ -1171,6 +1171,9 @@
   .min-w-\[min\(6rem\,100\%\)\] {
     min-width: min(6rem, 100%);
   }
+  .min-w-\[min\(100\%\,6rem\)\] {
+    min-width: min(100%, 6rem);
+  }
   .min-w-\[min\(calc\(100vw-16px\)\,max\(8rem\,var\(--dxui-anchor-width\,0px\)\)\)\] {
     min-width: min(calc(100vw - 16px), max(8rem, var(--dxui-anchor-width,0px)));
   }
@@ -1206,6 +1209,9 @@
   }
   .basis-1\/2 {
     flex-basis: calc(1 / 2 * 100%);
+  }
+  .basis-28 {
+    flex-basis: calc(var(--spacing) * 28);
   }
   .basis-36 {
     flex-basis: calc(var(--spacing) * 36);
@@ -2268,9 +2274,6 @@
   .p-4 {
     padding: calc(var(--spacing) * 4);
   }
-  .p-5 {
-    padding: calc(var(--spacing) * 5);
-  }
   .p-6 {
     padding: calc(var(--spacing) * 6);
   }
@@ -2306,6 +2309,9 @@
   }
   .p-\[min\(5cqi\,0\.75rem\)\] {
     padding: min(5cqi, 0.75rem);
+  }
+  .p-\[min\(5vw\,1\.25rem\)\] {
+    padding: min(5vw, 1.25rem);
   }
   .p-px {
     padding: 1px;
@@ -2790,6 +2796,9 @@
   .underline-offset-4 {
     text-underline-offset: 4px;
   }
+  .caret-transparent {
+    caret-color: transparent;
+  }
   .opacity-0 {
     opacity: 0%;
   }
@@ -3164,6 +3173,18 @@
   }
   .peer-disabled\:opacity-70:is(:where(.peer):disabled ~ *) {
     opacity: 70%;
+  }
+  .selection\:bg-transparent ::selection {
+    background-color: transparent;
+  }
+  .selection\:bg-transparent::selection {
+    background-color: transparent;
+  }
+  .selection\:text-transparent ::selection {
+    color: transparent;
+  }
+  .selection\:text-transparent::selection {
+    color: transparent;
   }
   .file\:me-3::file-selector-button {
     margin-inline-end: calc(var(--spacing) * 3);
@@ -4433,6 +4454,31 @@
     .\@\[24em\]\/timeline\:group-data-\[orientation\=horizontal\]\/timeline\:after\:w-auto:is(:where(.group\/timeline)[data-orientation="horizontal"] *)::after {
       content: var(--tw-content);
       width: auto;
+    }
+  }
+  @container (width >= 12rem) {
+    .\@\[12rem\]\:flex-row {
+      flex-direction: row;
+    }
+    .\@\[12rem\]\:items-center {
+      align-items: center;
+    }
+    .\@\[12rem\]\:justify-between {
+      justify-content: space-between;
+    }
+    .\@\[12rem\]\:gap-4 {
+      gap: calc(var(--spacing) * 4);
+    }
+  }
+  @container (width >= 14rem) {
+    .\@\[14rem\]\:w-16 {
+      width: calc(var(--spacing) * 16);
+    }
+    .\@\[14rem\]\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .\@\[14rem\]\:flex-nowrap {
+      flex-wrap: nowrap;
     }
   }
   @container card (width >= 24rem) {

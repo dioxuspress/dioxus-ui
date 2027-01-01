@@ -11,7 +11,7 @@ dxui add link
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["link"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["link"] }
 ```
 
 ## API Surface

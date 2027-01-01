@@ -11,7 +11,7 @@ dxui add button-group
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["button-group"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["button-group"] }
 ```
 
 ## API Surface

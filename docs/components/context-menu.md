@@ -12,7 +12,7 @@ dxui add context-menu
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["context-menu"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["context-menu"] }
 ```
 
 ## API Surface

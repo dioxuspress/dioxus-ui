@@ -7,47 +7,56 @@
 - source-copy mode through `dxui add`
 - crate mode through `dioxus-shadcn` feature flags
 
-Both modes ship in 0.1.0, 0.2.0, 0.3.0, 0.4.0, 0.4.1, 0.4.2, and 0.5.0. The `0.6.x` API surface is accepted;
-before `1.0`, a breaking change bumps the minor version and comes with a
-changelog migration note.
+Both modes ship in [0.13.0](#0130-release-plan) for Dioxus 0.7 and
+Rust 1.88 or newer. Before 1.0, a breaking change bumps the minor
+version and comes with a changelog migration note.
 
 ## Package Set
 
-Published crates (0.1.0 and 0.2.0 on crates.io since 2026-10-05, 0.3.0,
-0.4.0, 0.4.1, and 0.4.2 since 2026-10-06, 0.5.0 and 0.6.0 since
-2026-10-07):
+Publish in dependency order.
 
-```text
-dioxus-shadcn-core
-dioxus-shadcn-primitives
-dioxus-shadcn
-dioxus-shadcn-cli
-```
+1. [dioxus-shadcn-core](https://crates.io/crates/dioxus-shadcn-core/0.13.0)
+2. [dioxus-shadcn-primitives](https://crates.io/crates/dioxus-shadcn-primitives/0.13.0)
+3. [dioxus-shadcn](https://crates.io/crates/dioxus-shadcn/0.13.0)
+4. [dioxus-shadcn-cli](https://crates.io/crates/dioxus-shadcn-cli/0.13.0)
 
-Publishing order:
+## 0.13.0 release plan
 
-1. `dioxus-shadcn-core`
-2. `dioxus-shadcn-primitives`
-3. `dioxus-shadcn`
-4. `dioxus-shadcn-cli`
+Follow the [M370 review](rfcs/0216-optimization-plan.md#m3702-release-recommendation).
+Keep Dioxus 0.7 and Rust 1.88. Update the four packages together with
+their internal requirements, lockfile, bilingual install instructions,
+plugin and migration notes. Keep older version references in upgrade
+examples. Scoped scans need a current lockfile and cached dependencies.
+
+Run the full release gate, Rust 1.88 checks, strict minor API comparisons
+against `v0.12.0` and both customized example installs. Verify all four
+archives with `cargo publish --workspace --locked --dry-run`. Merge by
+pull request after CI passes. Wait for the main release gate and Pages.
+
+Publish from the merged revision in dependency order. If an upload
+times out, check the registry before resuming. Verify each archive's
+checksum and source revision, then tag the same commit as `v0.13.0`.
+Check both languages on the deployed site and run the published CLI
+in fresh crate and copy apps. Include migration steps in the GitHub release.
 
 ## 0.12.0 release plan
 
-Follow the [M360 review](roadmap.md#m360-release-review). Keep Dioxus 0.7
-and Rust 1.88. Release the four packages together. Update internal dependency
-requirements, the lockfile, installation examples, bilingual site, plugin
-metadata and migration notes. Preserve workarounds labeled for 0.11.0.
+Completed after the [M360 review](roadmap.md#m360-release-review).
+The [release tag and migration notes](https://github.com/dioxuspress/dioxus-ui/releases/tag/v0.12.0),
+[main CI](https://github.com/dioxuspress/dioxus-ui/actions/runs/52953762167)
+and [Pages deployment](https://github.com/dioxuspress/dioxus-ui/actions/runs/52953762146)
+share [commit a8ea651f](https://github.com/dioxuspress/dioxus-ui/commit/a8ea651f55459fab09fb5140b695a2a16fb4a395).
+Each downloaded archive matched its registry checksum and named that
+commit in `.cargo_vcs_info.json`. The three library API comparisons
+against `v0.11.0` and the locked workspace dry run passed.
 
-Compare all three libraries with `v0.11.0` using the minor lints below.
-Run the full release gate on the versioned tree, then verify all four
-packages with `cargo publish --workspace --dry-run`. Merge through a
-reviewed build and check the main branch release gate before uploading.
-If an upload times out, check the index and resume only missing packages.
-
-Tag the merged commit as `v0.12.0` once all four versions appear in the
-registry. Verify fresh crate and source-copy consumers with the published
-CLI, confirm the installation commands on the deployed site and include
-the migration notes in the GitHub release.
+The [English](https://ui.dioxuspress.dev/docs/getting-started/?lang=en)
+and [Chinese](https://ui.dioxuspress.dev/docs/getting-started/?lang=zh)
+guides used `cargo install dioxus-shadcn-cli --version "0.12"` and
+`version = "0.12"` for the styled crate. In separate fresh apps, the
+published CLI installed Button and Input OTP via `dxui init --crate --scoped`
+and via `dxui init --copy` followed by `dxui add button input-otp`.
+Both passed `dxui doctor`, server rendering and the Wasm build check.
 
 ## Feature Policy
 
@@ -56,7 +65,7 @@ The styled crate should keep `default = []`.
 Users opt into components:
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "dialog"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["button", "dialog"] }
 ```
 
 Feature names should match registry names where possible:
@@ -157,7 +166,7 @@ From 1.0, a 1.x release keeps working for code written against an earlier
 | --- | --- |
 | The public API of `dioxus-shadcn-core`, `dioxus-shadcn-primitives`, and `dioxus-shadcn` | `npm run verify:semver` against the last tag; an `rc` may not break it either |
 | The source-copy templates | The template parity test, which holds each template equal to its crate module, so the semver check covers them |
-| The `dxui` commands and flags (`init`, `add`, `list`, `diff`, `--root`, `--overwrite`) | The CLI tests and `scripts/generated-fixture-smoke.sh` |
+| The `dxui` commands and flags, including `doctor`, `init --copy` and `init --crate --scoped` | The CLI tests and `scripts/generated-fixture-smoke.sh` |
 
 Two dependencies are released differently:
 
@@ -182,13 +191,20 @@ Each `rc-feedback` issue is closed with one of these notes:
 - **Deferred.** Not for 1.0; the reason and a re-evaluate command go in the
   TODO plan's Deferred list.
 
-1.0.0 is released when an issue from outside the project exists and none is
-open:
+Before recommending 1.0, verify at least one report from an external
+developer who built an app with the candidate under review. Inspect the
+version, app and resolution in each report. Exclude test issues, bots
+and maintainer reports. Resolve or explicitly defer every open report
+and recheck API compatibility after the last candidate restart.
 
 ```bash
-gh issue list -R dioxuspress/dioxus-ui --label rc-feedback --state all --json author -q '[.[]|select(.author.login!="yuxuetr")]|length'
-gh issue list -R dioxuspress/dioxus-ui --label rc-feedback --state open --json number -q length
+gh issue list -R dioxuspress/dioxus-ui --label rc-feedback --state all --limit 1000 --json number,author,state,url
+gh issue list -R dioxuspress/dioxus-ui --label rc-feedback --state open --limit 1000 --json number -q length
 ```
+
+On 2026-12-31 the only result was closed test issue
+[#1](https://github.com/dioxuspress/dioxus-ui/issues/1). There were
+zero open reports and no qualifying outside feedback.
 
 ## Release Gates
 
@@ -808,8 +824,8 @@ ran unoptimized.
 ## Dioxus Next
 
 `npm run verify:dioxus-next` runs the Stage 14 checks against the newest
-Dioxus 0.8 version (see [Quality Gates](quality-gates.md)). Each run is
-recorded here until 0.7.0 moves to Dioxus 0.8.
+Dioxus 0.8 version (see [Quality Gates](quality-gates.md)). Record each
+trial here. The 0.13.0 packages still target Dioxus 0.7.
 
 | Date | Dioxus | `dx` | Result |
 | --- | --- | --- | --- |

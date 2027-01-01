@@ -4,6 +4,9 @@ use dioxus_shadcn::{
   Badge, BadgeStyle, BadgeVariant, Button, ButtonSize, ButtonVariant, CardSurface, CardVariant,
   DensityProvider, Input, InputSize, InputVariant, Switch, SwitchSize, UiDensity,
 };
+// Exercise the exact copyable example under the motion checks.
+#[path = "../../../../site/src/examples/progress_upload.rs"]
+mod progress_upload;
 #[path = "visual/settings.rs"]
 mod settings;
 use settings::NotificationSettings;
@@ -85,6 +88,7 @@ fn Effects() -> Element {
           SonnerTitle { "Saving changes" }
         }
       }
+      div { id: "upload", progress_upload::ProgressUploadDemo {} }
       Link { to: Route::Settings {}, "Back to settings" }
     }
   }
@@ -164,13 +168,13 @@ fn Settings() -> Element {
   rsx! {
     style { {include_str!("../../../../site/assets/themes.css")} }
     main {
-      class: "min-h-screen bg-background text-foreground",
+      class: "min-h-screen bg-background wrap-anywhere text-foreground",
       class: if palette() == "dark" { "dark" },
       "data-theme": palette(),
       div { class: "mx-auto max-w-6xl px-4 py-8 sm:px-10 sm:py-14",
         header { class: "mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5",
           h1 { class: "text-2xl font-semibold tracking-tight", "Notification settings" }
-          div { class: "flex items-center gap-4 text-sm",
+          div { class: "flex flex-wrap items-center gap-4 text-sm",
             select {
               id: "palette",
               class: "rounded-md border border-input bg-background px-3 py-2",
@@ -210,7 +214,7 @@ fn Inspector(density: UiDensity) -> Element {
   let mut guides = use_signal(|| [false, true, false]);
   let mut values = use_signal(|| ["16".to_string(), "24".to_string(), "32".to_string()]);
   rsx! {
-    section { class: "min-w-0", "data-density": "{density:?}",
+    section { class: "@container min-w-0", "data-density": "{density:?}",
       h2 { class: "mb-4 font-semibold", "{density:?}" }
       div { class: "toolbar flex flex-wrap items-center gap-2",
         for size in [ButtonSize::Xs, ButtonSize::Sm, ButtonSize::Md, ButtonSize::Lg] {
@@ -232,10 +236,10 @@ fn Inspector(density: UiDensity) -> Element {
           ("Padding", InputSize::Md, SwitchSize::Md),
           ("Gap", InputSize::Lg, SwitchSize::Lg),
         ].into_iter().enumerate() {
-          div { class: "flex items-center gap-3",
-            span { class: "w-16 shrink-0", "{label}" }
+          div { class: "flex flex-wrap items-center gap-3 @[14rem]:flex-nowrap",
+            span { class: "w-full shrink-0 @[14rem]:w-16", "{label}" }
             Input {
-              size, class: "min-w-0", "aria-label": "{label} in pixels",
+              size, class: "min-w-0 flex-1", "aria-label": "{label} in pixels",
               value: values()[index].clone(),
               on_value_change: move |value| values.write()[index] = value,
             }
@@ -257,7 +261,7 @@ fn Inspector(density: UiDensity) -> Element {
 fn ControlStates() -> Element {
   use ButtonVariant::*;
   rsx! {
-    div { class: "states mt-8 grid gap-5 border-t border-border pt-6",
+    div { class: "states @container mt-8 grid gap-5 border-t border-border pt-6",
       div { class: "tones flex flex-wrap items-center gap-3",
         for tone in [Primary, Secondary, Destructive, Outline, Soft, Dash, Ghost, Link] {
           Button { variant: tone, "{tone:?}" }
@@ -281,7 +285,7 @@ fn ControlStates() -> Element {
           Input { variant, value: "{variant:?}", "aria-label": "{variant:?} field" }
         }
       }
-      div { class: "grid grid-cols-2 gap-3 text-sm",
+      div { class: "grid grid-cols-1 gap-3 text-sm @[14rem]:grid-cols-2",
         for variant in [CardVariant::Border, CardVariant::Dash, CardVariant::Muted, CardVariant::Primary] {
           CardSurface { variant, class: "p-4", "{variant:?}" }
         }

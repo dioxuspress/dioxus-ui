@@ -159,8 +159,9 @@ const INPUT_OTP_SLOT_ACTIVE_CLASS: &str = "border-ring ring-2 ring-ring";
 const INPUT_OTP_SLOT_INVALID_CLASS: &str = "border-destructive ring-2 ring-destructive";
 const INPUT_OTP_SLOT_DISABLED_CLASS: &str = "cursor-not-allowed bg-muted text-muted-foreground";
 const INPUT_OTP_SEPARATOR_BASE_CLASS: &str = "flex items-center px-1 text-muted-foreground";
-const INPUT_OTP_HIDDEN_INPUT_BASE_CLASS: &str =
-  "absolute inset-0 h-full w-full cursor-text opacity-0 disabled:cursor-not-allowed";
+// Zero opacity can suppress the iOS edit menu. Hide only the paint
+// duplicated by the slots and the group's focus outline.
+const INPUT_OTP_HIDDEN_INPUT_BASE_CLASS: &str = "absolute inset-0 h-full w-full cursor-text appearance-none bg-transparent text-transparent caret-transparent outline-none selection:bg-transparent selection:text-transparent forced-color-adjust-none disabled:cursor-not-allowed";
 
 impl InputOtpInputMode {
   /// The input's `inputmode` value: `numeric` or `text`.

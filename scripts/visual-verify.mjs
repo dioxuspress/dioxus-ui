@@ -91,6 +91,35 @@ async function settings(page) {
   await page.locator("#language").click();
 }
 
+async function reflow(page) {
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 760 });
+    for (const dir of ["ltr", "rtl"]) {
+      await page.locator("main").evaluate((node, dir) => node.dir = dir, dir);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), dir + " at 200%").toBe(width);
+      const regions = page.locator(".settings, .states, .toolbar, #inspectors");
+      expect(await regions.evaluateAll((nodes) => nodes.every((node) =>
+        node.scrollWidth <= node.clientWidth + 1)), dir + " control groups at 200%").toBe(true);
+      for (const view of [page.locator("#plain"), page.locator("#raised")]) {
+        const save = view.locator("[aria-haspopup=dialog]");
+        await save.press("Enter");
+        const dialog = view.getByRole("dialog");
+        await expect(dialog.getByRole("button").first()).toBeFocused();
+        expect(await dialog.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+        await page.keyboard.press("Tab");
+        await expect(dialog.getByRole("button").last()).toBeFocused();
+        await expect(dialog.getByRole("button").last()).toBeInViewport();
+        await page.keyboard.press("Escape");
+        await expect(save).toBeFocused();
+      }
+      await page.locator("#language").click();
+    }
+  }
+  await page.locator("main").evaluate((node) => node.removeAttribute("dir"));
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+}
+
 async function controls(page) {
   const view = page.locator("#raised");
   await page.setViewportSize({ width: 1120, height: 960 });
@@ -273,6 +302,7 @@ try {
   expect(await mobileCsp.violations()).toEqual([]);
   await mobile.close();
   await settings(page);
+  await reflow(page);
   await controls(page);
   expect(await csp.violations()).toEqual([]);
   console.log("Visual comparison passed under strict CSP");

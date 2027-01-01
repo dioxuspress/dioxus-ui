@@ -75,8 +75,11 @@ rows share the dependency cache. For independent cold builds use
 `npm run verify:delivery -- --cold`. Every warm sample recompiles the app.
 Compare timings only with the same hardware, cache mode and toolchain.
 
-The script also lists copied UI files and measures minified CSS with app
-scanning off. The scoped cases use explicit library files as a reference.
+The script renders Button alone and with Dialog under selected features,
+all features and source copies. The copied totals count each file once.
+Subtract the Button total to include the extra module declarations in
+the Dialog cost. The CSS comparison disables app scanning and uses
+explicit library files as a reference for the scoped cases.
 The code check compares unused features with two rendered controls and
 fails if a delta is closer to the smaller rendered cost than to repeat
 noise. This detects component-sized regressions. Keep the printed deltas
@@ -86,8 +89,10 @@ Run `cargo test -p dioxus-shadcn-cli --test setup` and
 `npm run verify:scoped-css` with Chromium after changing feature gates,
 module layout or CLI sources. The browser test compiles real SSR apps
 with an in-tree path dependency, switches between broad and scoped
-scans and compares computed styles. It also removes the density input to
-check for an accidentally broad scan and simulates a local patch upgrade.
+scans and compares computed styles. It also adds and removes Dialog in
+a Button app, verifies that a theme write repairs the stale CSS, removes
+the density input to check for an accidentally broad scan and simulates
+a local patch upgrade.
 
 The setup tests snapshot the complete app directory around `dxui doctor`.
 They check copy, crate and mixed installations, stale CSS, a missing lock,
@@ -132,7 +137,10 @@ motion preferences, shine and pointer, keyboard and touch activation of
 the child. It checks that Aura keeps its blur without expanding the
 scroll area, clipping the wrapper or blocking the button. It also
 checks a controlled timer, Swap, Carousel, 13 running animations
-and cancellation on navigation. Pair it with `npm run verify:controls` for
+and cancellation on navigation. The site's upload example reverses
+at 70% while the status and progress value change immediately.
+Both motion opt-outs interrupt the fill and navigation cancels it.
+Pair it with `npm run verify:controls` for
 the TextRotate interval and listener checks in both delivery modes.
 Run `npm run verify:site -- --csp` for the [Fade recipe](rfcs/0090-motion-and-lifecycle.md#fade-decision).
 It exercises the actual feedback and member examples, including interruption
@@ -261,8 +269,26 @@ Chromium checks applied styles, rename and focus return, sorting, filtering
 and row selection under strict CSP. These checks use local packages and
 cached dependencies. They do not verify a published tarball.
 
-Repeat the two Web commands with `--customize` to exercise a consumer
-edit after the clipboard comparison.
+Use the playground check after editing the Button configurator, feedback
+form or rename dialog. Run the two commands sequentially on the same ports.
+
+```bash
+npm run verify:example-installs -- --run --playground
+npm run verify:example-installs -- --run --playground --copy
+```
+
+After checking the unedited bilingual examples, Chromium configures the
+Chinese previews at 320 and 375 px with Tab and touch. Each copy must
+report denied access, preserve the clipboard and succeed on retry.
+The four runs per preview must produce identical code and control classes.
+Button uses its own RSX with the Button-only dependencies from Variants.
+The two forms use the original source plus the Web entry with the current
+values and Touch density. Each command launches three isolated apps under
+strict CSP and compares the preview with both viewport widths. It checks
+the busy Button, corrects a validation error and saves a pending rename.
+
+Use `--customize` on the standard Dialog and DataTable examples to
+exercise a consumer edit after the clipboard comparison.
 
 ```bash
 npm run verify:example-installs -- --run --customize
@@ -545,7 +571,11 @@ Tailwind does not know must not conflict. A constant used as another
 element's whole `class` is not paired with the base class. It does not
 validate user-provided classes or conflicts between two state classes.
 
-`npm run verify:class-merge-table` fails when the class merge table in
+Run `npm run verify:class-merge-table` with the Chromium revision pinned
+by Playwright. Clear `DIOXUS_UI_BROWSER_EXECUTABLE` when it points to
+another version. The generator reads the browser's supported properties.
+The check compares every pair of slot sets before and after compaction.
+It fails when the class merge table in
 `dioxus-shadcn-core` or the template copy differs from what
 `node scripts/class-merge-table.mjs` generates from Tailwind, or when
 Tailwind would generate a utility for a name in the copied helpers. `npm run
@@ -1644,7 +1674,7 @@ npm run verify:example-installs -- --copy --run "${demos[@]}"
 
 Run `npm run verify:site-pages -- "$SITE_DIR"` on the actual Pages
 directory after `npm run site:pages -- "$SITE_DIR"`. Use the output path
-reported by `dx build --release --package dioxus-ui-site --platform web`.
+reported by the [Pages build](#ci-plan) with `--profile site-release`.
 Repeat with `--base-path showcase` on the build to exercise a subdirectory.
 The writer reads the prefix and follows the JS, WASM and stylesheet
 references even if the directory still contains older hashed files.
@@ -1652,10 +1682,14 @@ references even if the directory still contains older hashed files.
 The static check uses Chromium at 320 px without JavaScript for all
 117 routes and a real HTTP 404. It checks escaping, titles, descriptions,
 links, theme boot and preloads. With scripts on, it serves those files
-under strict CSP and checks the guides, block index, component, block,
-missing page, back and forward, Chinese titles and Dialog focus. Append
-`--timings` for five paired cold and warm runs on the Dialog page. These
-are local measurements without network or CPU throttling.
+under strict CSP and delays Wasm at 375 px. Compare the title, language,
+summary and navigation before and after mount on Home, both guides,
+the block index, a component, a block and a missing page. Cover explicit
+language overrides, invalid tags, blocked storage and browser preferences.
+Then check history, language switching, Dialog focus and a single
+request each for JS, CSS and Wasm, including URLs with a query. Append
+`--timings` for five cold and warm pairs at 1280 and 375 px, with gzip
+bytes per asset. These local runs use no network or CPU throttling.
 
 Use `npm run verify:site -- --csp` for just the Web script checks.
 They verify the response policy and catch policy violations and page
@@ -1860,7 +1894,7 @@ custom domain. To reproduce, set `SITE_DIR` to the public directory
 printed by the build. Run the remaining commands in the same checkout.
 
 ```bash
-dx build --release --package dioxus-ui-site --platform web
+dx build --release --package dioxus-ui-site --platform web --profile site-release
 for wasm in "$SITE_DIR"/assets/*.wasm; do
   wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext --enable-mutable-globals -o "$wasm" "$wasm"
 done

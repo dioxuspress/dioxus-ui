@@ -132,6 +132,15 @@ fn init_checks_all_destinations_before_writing() {
   fs::remove_dir_all(root).unwrap();
 }
 
+fn resolve(root: &Path) {
+  let output = Command::new(env!("CARGO"))
+    .current_dir(root)
+    .args(["metadata", "--offline", "--format-version=1"])
+    .output()
+    .unwrap();
+  assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+}
+
 fn consumer(name: &str, features: &str) -> PathBuf {
   let root = project(name);
   let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
@@ -139,9 +148,12 @@ fn consumer(name: &str, features: &str) -> PathBuf {
   package(
     &root,
     "consumer",
-    &format!("ui = {{ package = 'dioxus-shadcn', path = '{library}', features = [{features}] }}"),
+    &format!(
+      "ui = {{ package = 'dioxus-shadcn', path = '{library}', features = [{features}] }}\ndioxus = '0.7'"
+    ),
   );
   fs::copy(workspace.join("Cargo.lock"), root.join("Cargo.lock")).unwrap();
+  resolve(&root);
   root
 }
 
@@ -166,6 +178,7 @@ fn scoped_switches_preserve_custom_css_and_copies() {
   }
   let manifest = fs::read_to_string(root.join("Cargo.toml")).unwrap();
   fs::write(root.join("Cargo.toml"), manifest.replace("'button'", "'date-picker'")).unwrap();
+  resolve(&root);
   let report = cli(&root, SCOPED, true);
   assert!(report.contains("calendar") && report.contains("date-picker"));
   let picker = fs::read_to_string(root.join(CSS)).unwrap();
@@ -220,6 +233,7 @@ fn scoped_rejects_unknown_layout_before_writing() {
     fs::write(&manifest, text.replace("0.1.0", version)).unwrap();
   };
   set_version("0.12.0");
+  resolve(&root);
   let error = cli(&root, SCOPED, false);
   assert!(error.contains("unsupported dioxus-shadcn module layout"));
   assert!(error.contains("dxui init --crate"));
@@ -229,16 +243,36 @@ fn scoped_rejects_unknown_layout_before_writing() {
   fs::write(src.join("button.rs"), "").unwrap();
   let layout = "pub mod density;\n#[cfg(feature = \"button\")]\npub mod button;\n";
   fs::write(src.join("lib.rs"), layout).unwrap();
-  for version in ["0.11.1", "0.12.0"] {
+  for version in ["0.11.1", "0.12.0", "0.13.0"] {
     set_version(version);
+    resolve(&root);
     assert!(cli(&root, SCOPED, true).contains(version));
     let css = fs::read_to_string(root.join(CSS)).unwrap();
     assert!(css.contains("/button.rs") && css.contains("/density.rs"));
   }
-  let css = fs::read(root.join(CSS)).unwrap();
-  set_version("0.13.0");
+  set_version("0.14.0");
+  resolve(&root);
+  let before = snapshot(&root);
   assert!(cli(&root, SCOPED, false).contains("unsupported dioxus-shadcn version"));
-  assert_eq!(fs::read(root.join(CSS)).unwrap(), css);
+  assert_eq!(snapshot(&root), before);
+  set_version("0.12.0");
+  resolve(&root);
+  for extra in [
+    "#[cfg(any(\nfeature = \"button\"\nmod hidden;\n",
+    "#[cfg(feature = \"no\")]\n#[cfg(feature = \"button\")]\nmod button;\n",
+    "#[cfg(feature = \"button\", feature = \"button\")]\nmod button;\n",
+  ] {
+    fs::write(src.join("lib.rs"), format!("{layout}{extra}")).unwrap();
+    let before = snapshot(&root);
+    for args in [SCOPED, &["add", "button"], &["theme", "add", "nord"]] {
+      assert!(cli(&root, args, false).contains("gate"));
+      assert_eq!(before, snapshot(&root));
+    }
+  }
+  fs::remove_file(root.join("Cargo.lock")).unwrap();
+  let before = snapshot(&root);
+  assert!(cli(&root, SCOPED, false).contains("cargo fetch"));
+  assert_eq!(before, snapshot(&root));
   fs::remove_dir_all(root).unwrap();
 }
 
@@ -309,8 +343,6 @@ fn doctor(root: &Path, success: bool) -> String {
 #[test]
 fn doctor_reports_mixed_roots_stale_scans_and_missing_files() {
   let root = consumer("doctor-mixed", "'date-picker'");
-  let manifest = root.join("Cargo.toml");
-  fs::write(&manifest, fs::read_to_string(&manifest).unwrap() + "dioxus = '0.7'\n").unwrap();
   cli(&root, SCOPED, true);
   let report = doctor(&root, true);
   for word in
@@ -334,6 +366,40 @@ fn doctor_reports_mixed_roots_stale_scans_and_missing_files() {
   for word in ["class_merge.rs", "pub mod button", "dxui add button"] {
     assert!(report.contains(word), "{word}: {report}");
   }
+  fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn scoped_writes_match_manual_repair_in_both_directions() {
+  let root = consumer("dialog-drift", "'button'");
+  let sheet = root.join(CSS);
+  let manifest = root.join("Cargo.toml");
+  let button = fs::read_to_string(&manifest).unwrap();
+  cli(&root, SCOPED, true);
+  cli(&root, &["theme", "add", "nord"], true);
+  let custom = "@source '../extra';\r\n.app { color: navy }";
+  fs::write(&sheet, fs::read_to_string(&sheet).unwrap() + custom).unwrap();
+  let initial = fs::read_to_string(&sheet).unwrap();
+  fs::write(&manifest, button.replace("'button'", "'button', 'dialog'")).unwrap();
+  for (enabled, args) in [(true, &["add", "label"][..]), (false, &["theme", "add", "nord"])] {
+    if !enabled {
+      fs::write(&manifest, &button).unwrap();
+    }
+    resolve(&root);
+    let stale = fs::read(&sheet).unwrap();
+    assert!(doctor(&root, false).contains("dxui init --crate --scoped"));
+    cli(&root, SCOPED, true);
+    let expected = fs::read_to_string(&sheet).unwrap();
+    assert_eq!(expected.contains("/dialog.rs\";"), enabled);
+    assert!(expected.ends_with(custom));
+    cli(&root, SCOPED, true);
+    assert_eq!(fs::read_to_string(&sheet).unwrap(), expected);
+    fs::write(&sheet, stale).unwrap();
+    cli(&root, args, true);
+    assert_eq!(fs::read_to_string(&sheet).unwrap(), expected);
+    assert!(doctor(&root, true).contains("mode: mixed"));
+  }
+  assert_eq!(fs::read_to_string(&sheet).unwrap(), initial);
   fs::remove_dir_all(root).unwrap();
 }
 
@@ -378,17 +444,7 @@ fn doctor_checks_copy_script_dependencies_and_does_not_create_a_lock() {
   // A fresh resolve can reject the only cached version if it was yanked.
   let workspace_lock = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.lock");
   fs::copy(workspace_lock, root.join("Cargo.lock")).unwrap();
-  let refresh_lock = || {
-    assert!(
-      Command::new("cargo")
-        .args(["fetch", "--offline"])
-        .current_dir(&root)
-        .status()
-        .unwrap()
-        .success()
-    );
-  };
-  refresh_lock();
+  resolve(&root);
   let report = doctor(&root, false);
   for word in ["mode: copy", "serde", "serde_json", "wasm-bindgen", "Cargo.toml"] {
     assert!(report.contains(word), "{word}: {report}");
@@ -398,7 +454,7 @@ fn doctor_checks_copy_script_dependencies_and_does_not_create_a_lock() {
     "app",
     "dioxus = '0.7'\nserde = '1'\n[target.'cfg(target_arch = \"wasm32\")'.dependencies]\nserde_json = '1'\nwasm-bindgen = '0.2'",
   );
-  refresh_lock();
+  resolve(&root);
   assert!(doctor(&root, true).contains("dialog"));
   let manifest = root.join("Cargo.toml");
   let healthy = fs::read_to_string(&manifest).unwrap();
