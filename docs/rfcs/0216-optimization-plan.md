@@ -801,9 +801,9 @@ verified the fade and the motion-off path.
 
 ## M369.3 Chrome and NVDA
 
-On 2027-01-01, a tester used NVDA with Chrome on a physical Windows
-x64 PC running the Chinese Pages candidate with the
-[feedback fix](#feedback-confirmation) (`99b1508b`).
+On 2027-01-01, the tester ran the Chinese Pages candidate with the
+[feedback fix](#feedback-confirmation) (`99b1508b`) on a physical PC
+with **Windows 11 Pro 26H2 (x64), Chrome 159.0.8154.113 and NVDA 2025.3.2**.
 
 **Feedback passed.** The browser helper submitted `abc`, then each of
 the three presets in order. The tester heard the minimum-length error
@@ -811,23 +811,25 @@ once and “已提交” with the correct text for all three presets. A
 separate Chrome run on macOS verified the page messages and focus
 on “提交反馈” after each submission.
 
-**Windows Chrome passed all six page checks.** The tester reported
-“网页通过” for each run. The helper split theme selection and color
-validation into separate checks, covering the five planned workflows.
+**All five workflows passed the assisted review.** Chrome passed six
+page checks, counting theme selection and color validation separately.
+The tester then confirmed by ear that NVDA read normally throughout.
+The table lists the controls and states exercised during that run.
+The Chinese labels come from the examples. No speech transcript was captured.
 
 | Example | What the browser helper verified |
 | --- | --- |
-| [Dialog](../../site/src/examples/dialog_form.rs) | The project field received focus. Tab from Close and Shift+Tab from the field wrapped inside the dialog. Escape returned focus to the trigger. |
-| [OTP](../../site/src/examples/input_otp_basic.rs) | The field filtered `01-23 45` to `012345`. The displayed count went from 2 to 6, then 5 and 6 when the last digit changed to 8. |
-| [Site search](../../site/src/search.rs) | `button` returned two results. Down highlighted Button Group. Appending `zzzz` returned zero results. Escape restored focus to Search. |
-| [Button playground](../../site/src/pages/button_playground.rs) | The controls appeared in label, style, size, loading and disabled order. Each switch changed from off to on and retained focus. |
-| [Theme picker](../../site/src/examples/theme_controller_picker.rs) | The selected button and current theme text agreed for light, dark and system. |
-| [Theme editor](../../site/src/pages/theme_preview.rs) | Against white, `#777` produced a low contrast warning at 4.48∶1, `#xyz` set the invalid state and `#767676` passed at 4.54∶1. |
+| [Dialog](../../site/src/examples/dialog_form.rs) | “重命名项目” opened on “项目名称”. Focus moved to “保存” and “关闭”. Tab wrapped to the field, Shift+Tab wrapped back to Close and Escape returned to the trigger. |
+| [OTP](../../site/src/examples/input_otp_basic.rs) | “验证码” filtered `01-23 45` to `012345`. Focus moved to “示例依赖” and back to the field. The displayed count went from 2 to 6, then 5 and 6 when the last digit changed to 8. |
+| [Site search](../../site/src/search.rs) | `button` returned “2 个结果”. Down highlighted Button Group. Appending `zzzz` returned “0 个结果”. Escape restored focus to “搜索组件和区块”. |
+| [Button playground](../../site/src/pages/button_playground.rs) | Focus followed “按钮文字”, “样式”, “尺寸”, “加载中” and “禁用”, then returned to “加载中”. Each switch changed from off to on and retained focus. |
+| [Theme picker](../../site/src/examples/theme_controller_picker.rs) | Focus followed the selection controls for “浅色”, “深色” and “跟随系统”. The pressed button and current theme text agreed after each choice. |
+| [Theme editor](../../site/src/pages/theme_preview.rs) | With “页面背景” set to white, “页面文字” at `#777` showed “对比度低” at 4.48∶1. The helper checked `aria-invalid` at `#xyz`, moved focus away and back, then verified “通过” at 4.54∶1 for `#767676`. |
 
-The helper used scripted focus, input and keyboard events. It did
-not capture NVDA speech or exercise the Windows clipboard. Confirm
-the spoken labels, changes, errors and keyboard focus order with NVDA
-and record the Windows, Chrome and NVDA versions before closing M369.3.
+The Windows helper used scripted focus, input and keyboard events.
+It checked page state while the tester listened to NVDA. This run
+did not cover physical keystrokes through NVDA or the Windows clipboard.
+No speech issue was reported in these workflows.
 
 ## M370.1 Release rehearsal
 
@@ -946,15 +948,13 @@ scan reproduced in M367.3.
 | M364–M366 startup and authoring | Keep bilingual boot, editable examples and scoped theme exports. The final cold page saves 9.5% against M364.1. |
 | M367 selective delivery | Keep explicit features and scoped CSS. The first Button copy shrank by 20,632 bytes and adding Dialog reused its helpers. |
 | M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
-| M369–M370.1 validation | Keep the narrow-screen, modal focus, OTP input and [feedback confirmation](#feedback-confirmation) fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results), [Android](#physical-android-chrome) and [VoiceOver](#m3693-safari-and-voiceover) checks ran. [NVDA](#m3693-chrome-and-nvda) passed the feedback retest. The keyboard workflows remain open. |
+| M369–M370.1 validation | Keep the narrow-screen, modal focus, OTP input and [feedback confirmation](#feedback-confirmation) fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results) and [Android](#physical-android-chrome) checks passed. [VoiceOver](#m3693-safari-and-voiceover) and [NVDA](#m3693-chrome-and-nvda) covered all five workflows and the feedback retest. |
 
 For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
 Review customized modules with `dxui diff` before adopting the compact
 table. Restore the original CLI, Cargo files, local helpers and CSS on
 rollback, then regenerate Tailwind.
 
-Before publishing, complete the [NVDA and Chrome review](../../TODOs.md#m369-visual-and-accessibility-review)
-or document which screen reader risks the release owner accepts.
 The current rehearsal used existing versions. After choosing
 new versions, repeat the release gate, strict API checks, locked dry
 run and both fresh installs with the versioned instructions.

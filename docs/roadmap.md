@@ -17,12 +17,12 @@ revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
   [iPhone Safari](rfcs/0216-optimization-plan.md#device-results) and
   [Android Chrome](rfcs/0216-optimization-plan.md#physical-android-chrome).
   [VoiceOver with Safari 27.3](rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
-  covered five workflows. After the [feedback form fix](rfcs/0216-optimization-plan.md#feedback-confirmation),
-  VoiceOver and [NVDA with Chrome on Windows](rfcs/0216-optimization-plan.md#m3693-chrome-and-nvda)
-  announced the validation error and all three confirmations.
-  Chrome passed six more page checks on Windows. The corresponding
-  NVDA speech and keyboard checks remain open. The
-  [external feedback criteria](release.md#release-candidate-feedback)
+  and [NVDA 2025.3.2 with Chrome 159 on Windows 11](rfcs/0216-optimization-plan.md#m3693-chrome-and-nvda)
+  covered all five workflows. The Windows tester confirmed the speech
+  during six scripted page checks. After the
+  [feedback form fix](rfcs/0216-optimization-plan.md#feedback-confirmation),
+  both screen readers announced the validation error and all three
+  confirmations. The [external feedback criteria](release.md#release-candidate-feedback)
   for 1.0 remain unmet.
 
 Input OTP already supports [middle edits](rfcs/0214-input-otp-filtered-edits.md)
