@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { expect } from "@playwright/test";
 import { launchBrowser, serveSitePages, watchCspViolations } from "./browser-check-support.mjs";
 import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
-import { renderPage, siteEntry } from "./site-pages.mjs";
+import { renderPage, renderRobots, renderSitemap, siteEntry, siteOrigin } from "./site-pages.mjs";
 
 const root = process.argv[2];
 if (!root) throw new Error("usage: npm run verify:site-pages -- <prepared Pages directory> [--timings]");
@@ -32,9 +32,13 @@ async function withoutScripts(browser, url) {
   await expect(page.locator("h1")).toHaveText(special);
   await expect(page.locator("a")).toHaveText(special);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", special);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${siteOrigin}${base}/components/button/`);
   await expect(page).toHaveTitle(title(special));
   await expect(page.locator("script")).toHaveCount(1);
   assert.match(await page.locator("script").textContent(), /dxui-lang/);
+  await page.setContent(renderPage(template, { base, css: "test.css", wasm: "test.wasm" },
+    ["404.html", "Page not found", "Missing page."], [["", "dioxus-shadcn"]]));
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   const seen = new Set();
   for (const [path, heading] of routes) {
     const response = await page.goto(url + "/" + (path ? path + "/" : ""));
@@ -45,6 +49,14 @@ async function withoutScripts(browser, url) {
     const description = await meta.getAttribute("content");
     assert.ok(description?.length > 15, path);
     await expect(page.locator("main p")).toHaveText(description);
+    if (path === "missing/page") {
+      await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    } else {
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        `${siteOrigin}${base}/${path ? path + "/" : ""}`,
+      );
+    }
     const links = await page.locator("main nav a").evaluateAll((nodes) => nodes.map((a) => a.href));
     assert.ok(links.length, path);
     for (const link of links) {
@@ -237,10 +249,46 @@ async function timings(browser, url, width, height) {
   }
 }
 
+async function crawlMetadata(url) {
+  const sampleSitemap = renderSitemap(base, [
+    ["", "dioxus-shadcn"],
+    ["404.html", "Page not found"],
+    ["components/dialog", "Dialog"],
+  ]);
+  assert.doesNotMatch(sampleSitemap, /404\.html/);
+  assert.match(sampleSitemap, new RegExp(`<loc>${siteOrigin}${base}/components/dialog/</loc>`));
+
+  const robotsRes = await fetch(url + "/robots.txt");
+  assert.equal(robotsRes.status, 200, "robots.txt status");
+  assert.match(robotsRes.headers.get("content-type") ?? "", /text\/plain/);
+  const robotsBody = await robotsRes.text();
+  assert.equal(robotsBody, renderRobots(base));
+  assert.match(robotsBody, new RegExp(`^Sitemap: ${siteOrigin}${base}/sitemap\\.xml$`, "m"));
+
+  const sitemapRes = await fetch(url + "/sitemap.xml");
+  assert.equal(sitemapRes.status, 200, "sitemap.xml status");
+  assert.match(sitemapRes.headers.get("content-type") ?? "", /application\/xml/);
+  const sitemapBody = await sitemapRes.text();
+  assert.ok(sitemapBody.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n'));
+  assert.doesNotMatch(sitemapBody, /404\.html|ui\.dioxuspress\.dev/);
+  const locs = [...sitemapBody.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  const expected = [...routes.keys()]
+    .filter((path) => path !== "missing/page")
+    .map((path) => `${siteOrigin}${base}/${path ? path + "/" : ""}`);
+  assert.equal(locs.length, expected.length, "sitemap URL count");
+  assert.equal(new Set(locs).size, locs.length, "sitemap URLs must be unique");
+  assert.deepEqual([...locs].sort(), [...expected].sort(), "sitemap URLs must match static routes");
+
+  const missingMetadata = await fetch(url + "/missing.xml");
+  assert.equal(missingMetadata.status, 404, "unknown dotted files still return 404");
+  console.log(`Checked robots.txt and sitemap.xml (${locs.length} URLs) at ${base}/`);
+}
+
 const server = await serveSitePages(root, base);
 try {
   const browser = await launchBrowser("scripts/site-pages-verify.mjs");
   try {
+    await crawlMetadata(server.url);
     await withoutScripts(browser, server.url);
     await delayedWasm(browser, server.url);
     await mounted(browser, server.url);
