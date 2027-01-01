@@ -685,8 +685,8 @@ The repeat run on the same phone covered the shortcut correction in
 scroll offset to the touch coordinates hit the intended button.
 The seven default-size cases above required a touch pointer event,
 a click and a focus check on both open and close. The search check
-exercised the programmatic path without a hardware keyboard. Android
-Chrome still needs a separate physical run.
+exercised the programmatic path without a hardware keyboard. See the
+[separate Android run](#physical-android-chrome) below.
 
 WebKit 26.5 failed the initial touch tests on the old site. Chromium
 149 passed the mouse control. Both passed the eight modal examples
@@ -729,6 +729,28 @@ same input and selection checks under strict CSP.
 tester tapped the field twice and successfully pasted the code on the
 local candidate with the `41287a8b` fix. This result covers that gesture
 on the candidate. The published 0.12.0 page still has the older styles.
+
+### Physical Android Chrome
+
+The Redmi K30i 5G ran Android 12 and Chrome 151.0.7922.71. USB port
+forwarding exposed the local Pages build with the `41287a8b` input
+styles and strict CSP at a loopback origin. The Chrome DevTools
+Protocol sent touch and editing commands to one Chinese test tab.
+The figures below are rounded CSS pixels from the phone.
+
+| Check | Result |
+| --- | --- |
+| OTP keyboard | Tapping the example without scrolling reduced the visual viewport from 393 × 766 to 393 × 418. The field spanned y=189 to 229 within the smaller viewport. |
+| OTP editing | Selecting the initial `12` and inserting `01-23 45` produced `012345`. Tapping the left half of slot three put the caret at offset two. Delete followed by `8` produced `018345` in the input and slots, with the caret at offset three. |
+| OTP paste | After clearing the field, a Ctrl+V command with `012345` on the clipboard produced a trusted `paste` event followed by trusted `beforeinput` and `input` events of type `insertFromPaste`. The input and all six slots retained the leading zero. |
+| Modal focus | Rename, all four Sheet positions, Drawer and AlertDialog opened with focus inside. Close or Cancel hid each panel, released the scroll lock and returned focus to its own button. |
+| Filter Sheet | With the keyword field focused and text enlarged to 200%, swipes moved the panel from 0 to 87 to 87 to 0 px. Page scroll stayed at 986 px throughout the swipes. Close restored focus to Filters, released the lock and dismissed the keyboard. |
+| Code copy | On the OTP source tab, tapping Copy resolved the clipboard write. The button showed “已复制” and the status read “已复制到剪贴板”. Both reset after two seconds. The test did not read the clipboard. |
+
+The paste result covers the browser shortcut. An earlier fill showed
+all six digits without a `paste` event. A remote long press registered
+touch events but did not establish whether the Android Paste menu
+appeared. The menu gesture still needs a human observation.
 
 ## M370.1 Release rehearsal
 
@@ -847,16 +869,16 @@ scan reproduced in M367.3.
 | M364–M366 startup and authoring | Keep bilingual boot, editable examples and scoped theme exports. The final cold page saves 9.5% against M364.1. |
 | M367 selective delivery | Keep explicit features and scoped CSS. The first Button copy shrank by 20,632 bytes and adding Dialog reused its helpers. |
 | M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
-| M369–M370.1 validation | Keep the narrow-screen, modal focus and OTP input fixes. Both fresh app modes and rollback passed. The [iPhone checks](#device-results) passed. Physical Android Chrome and spoken feedback are still open. |
+| M369–M370.1 validation | Keep the narrow-screen, modal focus and OTP input fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results) and [Android](#physical-android-chrome) checks passed. Spoken feedback remains open. |
 
 For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
 Review customized modules with `dxui diff` before adopting the compact
 table. Restore the original CLI, Cargo files, local helpers and CSS on
 rollback, then regenerate Tailwind.
 
-Before publishing, resolve the [two open checks](../../TODOs.md#m369-visual-and-accessibility-review)
-or document which device and screen reader risks the release owner
-accepts. The current rehearsal used existing versions. After choosing
+Before publishing, complete the [VoiceOver and NVDA review](../../TODOs.md#m369-visual-and-accessibility-review)
+or document which screen reader risks the release owner accepts.
+The current rehearsal used existing versions. After choosing
 new versions, repeat the release gate, strict API checks, locked dry
 run and both fresh installs with the versioned instructions.
 

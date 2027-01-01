@@ -13,10 +13,10 @@ revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
   visual quality, physical devices and assistive technology.
 - The [M370 review](rfcs/0216-optimization-plan.md#m3702-release-recommendation)
   recommends 0.13.0 for the changed scoped CLI workflow.
-  On [iPhone Safari](rfcs/0216-optimization-plan.md#device-results),
-  the revised modals and search returned focus to the right control.
-  Physical Android Chrome and spoken screen reader feedback still
-  need testing. The
+  The revised modals restored focus on both
+  [iPhone Safari](rfcs/0216-optimization-plan.md#device-results) and
+  [Android Chrome](rfcs/0216-optimization-plan.md#physical-android-chrome).
+  Spoken feedback from VoiceOver and NVDA still needs testing. The
   [external feedback criteria](release.md#release-candidate-feedback)
   for 1.0 remain unmet.
 
@@ -25,7 +25,9 @@ and [click or tap placement](rfcs/0215-input-otp-pointer.md). On iPhone
 the numeric keyboard left the field visible. After the
 [input style change](rfcs/0216-optimization-plan.md#native-otp-editing-menu),
 the tester could paste a code after two taps in ordinary Safari on the
-local candidate. The published 0.12.0 site still uses the old styles.
+local candidate. On the Redmi K30i 5G, Chrome kept the field in view
+and pasted all six digits via Ctrl+V, including the leading zero.
+The published 0.12.0 site still uses the old styles.
 
 ## Overlays and motion
 
