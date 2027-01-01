@@ -768,8 +768,7 @@ the reported text. Sampling may miss short or repeated phrases.
 When Safari omitted the focused element during text selection,
 VoiceOver still read “contents selected” with the OTP or color field
 name before the caret moved. The OTP count describes the field on
-focus. It is not a live region. Keep the Windows NVDA and Chrome check
-open separately.
+focus. It is not a live region. See the separate [Windows results](#m3693-chrome-and-nvda).
 
 ### Feedback confirmation
 
@@ -799,6 +798,22 @@ no status region before submission. Both passed with the revised
 example. The check verifies the same node receives successive messages
 and stale text clears on validation, editing or reset. Chrome also
 verified the fade and the motion-off path.
+
+## M369.3 Chrome and NVDA
+
+On 2027-01-01, a tester used NVDA with Chrome on a physical Windows
+x64 PC running the Chinese Pages candidate with the
+[feedback fix](#feedback-confirmation) (`99b1508b`).
+
+**Feedback passed.** The browser helper submitted `abc`, then each of
+the three presets in order. The tester heard the minimum-length error
+once and “已提交” with the correct text for all three presets. A
+separate Chrome run on macOS verified the page messages and focus
+on “提交反馈” after each submission.
+
+Record the Windows, Chrome and NVDA versions and check the spoken
+labels, state changes and focus order in Dialog, OTP, site search,
+the Button playground and theme controls, including color validation.
 
 ## M370.1 Release rehearsal
 
@@ -917,7 +932,7 @@ scan reproduced in M367.3.
 | M364–M366 startup and authoring | Keep bilingual boot, editable examples and scoped theme exports. The final cold page saves 9.5% against M364.1. |
 | M367 selective delivery | Keep explicit features and scoped CSS. The first Button copy shrank by 20,632 bytes and adding Dialog reused its helpers. |
 | M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
-| M369–M370.1 validation | Keep the narrow-screen, modal focus, OTP input and [feedback confirmation](#feedback-confirmation) fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results), [Android](#physical-android-chrome) and [VoiceOver](#m3693-safari-and-voiceover) checks ran. NVDA remains open. |
+| M369–M370.1 validation | Keep the narrow-screen, modal focus, OTP input and [feedback confirmation](#feedback-confirmation) fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results), [Android](#physical-android-chrome) and [VoiceOver](#m3693-safari-and-voiceover) checks ran. [NVDA](#m3693-chrome-and-nvda) passed the feedback retest. The keyboard workflows remain open. |
 
 For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
 Review customized modules with `dxui diff` before adopting the compact

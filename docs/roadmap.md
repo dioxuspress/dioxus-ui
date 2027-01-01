@@ -18,8 +18,9 @@ revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
   [Android Chrome](rfcs/0216-optimization-plan.md#physical-android-chrome).
   [VoiceOver with Safari 27.3](rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
   covered five workflows. After the [feedback form fix](rfcs/0216-optimization-plan.md#feedback-confirmation),
-  VoiceOver announced all three confirmations with focus on Submit.
-  Windows NVDA with Chrome remains open. The
+  VoiceOver and [NVDA with Chrome on Windows](rfcs/0216-optimization-plan.md#m3693-chrome-and-nvda)
+  announced the validation error and all three confirmations.
+  The NVDA keyboard checks remain open. The
   [external feedback criteria](release.md#release-candidate-feedback)
   for 1.0 remain unmet.
 
