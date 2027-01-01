@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 2 of 3 tasks complete (M371).
-- Next: Correct the CLI install command found during registry verification.
+- Active plan: 3 of 3 tasks complete (M371).
+- Outcome: [0.13.0](docs/release.md#0130-release-plan) published and both install modes verified.
 - Previous plan: 22 of 22 tasks complete (M362–M370).
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
@@ -169,9 +169,12 @@ Follow the [release plan](docs/release.md#0130-release-plan).
     optimized site checks, motion, strict API comparisons, the full
     release gate and a new locked four-package dry run passed.
 
-- TODO M371.3 Correct the [CLI installation command](docs/release.md#cli-installation-correction) for the 0.13.0 release.
+- DONE M371.3 Correct the [CLI installation command](docs/release.md#cli-installation-correction) for the 0.13.0 release.
   - Check Cargo's parser, the README files, both home page modes and the
     bilingual guide. Preserve the dependency requirement in Cargo.toml.
+  - DONE (`9b853029`). Cargo 1.88 and 1.101 accepted the full version.
+    The README files, bilingual guides, both home page modes and both
+    customized example installs passed their checks.
 
 ## Previous plan
 
