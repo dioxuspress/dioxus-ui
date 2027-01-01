@@ -1,3 +1,6 @@
+[application]
+public_dir = "public"
+
 [web.app]
 # Set here rather than with `document::Title`, which runs through eval.
 title = "dioxus-shadcn"

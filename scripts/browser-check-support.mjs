@@ -2812,6 +2812,7 @@ function strictPolicy(html) {
 const contentTypes = {
   ".css": "text/css",
   ".html": "text/html",
+  ".ico": "image/x-icon",
   ".js": "text/javascript",
   ".json": "application/json",
   ".png": "image/png",
@@ -2830,7 +2831,7 @@ export async function serveSitePages(root, base) {
     const pathname = new URL(request.url, "http://localhost").pathname;
     const path = pathname.startsWith(base + "/") ? pathname.slice(base.length + 1) : null;
     const asset = /^assets\/[\w.-]+$/.test(path);
-    const metadata = path === "robots.txt" || path === "sitemap.xml";
+    const metadata = ["robots.txt", "sitemap.xml", "favicon.ico", "favicon.svg"].includes(path);
     const route = path !== null && /^(?:[\w-]+\/)*[\w-]*$/.test(path);
     const file = asset || metadata ? path : route ? join(path, "index.html") : null;
     const found = file && existsSync(join(root, file));
