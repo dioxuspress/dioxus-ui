@@ -20,7 +20,8 @@ revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
   covered five workflows. After the [feedback form fix](rfcs/0216-optimization-plan.md#feedback-confirmation),
   VoiceOver and [NVDA with Chrome on Windows](rfcs/0216-optimization-plan.md#m3693-chrome-and-nvda)
   announced the validation error and all three confirmations.
-  The NVDA keyboard checks remain open. The
+  Chrome passed six more page checks on Windows. The corresponding
+  NVDA speech and keyboard checks remain open. The
   [external feedback criteria](release.md#release-candidate-feedback)
   for 1.0 remain unmet.
 

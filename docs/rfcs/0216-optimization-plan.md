@@ -811,9 +811,23 @@ once and “已提交” with the correct text for all three presets. A
 separate Chrome run on macOS verified the page messages and focus
 on “提交反馈” after each submission.
 
-Record the Windows, Chrome and NVDA versions and check the spoken
-labels, state changes and focus order in Dialog, OTP, site search,
-the Button playground and theme controls, including color validation.
+**Windows Chrome passed all six page checks.** The tester reported
+“网页通过” for each run. The helper split theme selection and color
+validation into separate checks, covering the five planned workflows.
+
+| Example | What the browser helper verified |
+| --- | --- |
+| [Dialog](../../site/src/examples/dialog_form.rs) | The project field received focus. Tab from Close and Shift+Tab from the field wrapped inside the dialog. Escape returned focus to the trigger. |
+| [OTP](../../site/src/examples/input_otp_basic.rs) | The field filtered `01-23 45` to `012345`. The displayed count went from 2 to 6, then 5 and 6 when the last digit changed to 8. |
+| [Site search](../../site/src/search.rs) | `button` returned two results. Down highlighted Button Group. Appending `zzzz` returned zero results. Escape restored focus to Search. |
+| [Button playground](../../site/src/pages/button_playground.rs) | The controls appeared in label, style, size, loading and disabled order. Each switch changed from off to on and retained focus. |
+| [Theme picker](../../site/src/examples/theme_controller_picker.rs) | The selected button and current theme text agreed for light, dark and system. |
+| [Theme editor](../../site/src/pages/theme_preview.rs) | Against white, `#777` produced a low contrast warning at 4.48∶1, `#xyz` set the invalid state and `#767676` passed at 4.54∶1. |
+
+The helper used scripted focus, input and keyboard events. It did
+not capture NVDA speech or exercise the Windows clipboard. Confirm
+the spoken labels, changes, errors and keyboard focus order with NVDA
+and record the Windows, Chrome and NVDA versions before closing M369.3.
 
 ## M370.1 Release rehearsal
 
