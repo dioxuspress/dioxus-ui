@@ -8,8 +8,17 @@ for commit messages.
 
 ## [Unreleased]
 
+## [0.13.0] - 2027-01-01
+
+This release keeps scoped Tailwind scans in sync with component and
+theme changes. It improves the bilingual site and fixes editing and
+focus issues found on mobile devices.
+
 ### Migration
 
+- Run `cargo install dioxus-shadcn-cli --version "0.13"`. For crate
+  mode, set the `dioxus-shadcn` requirement to `"0.13"` across your app
+  and workspace. Dioxus 0.7 and Rust 1.88 remain supported.
 - Scoped scans now use locked, offline Cargo metadata. Run `cargo fetch`
   in the app first, or `cargo fetch --offline` with a populated cache.
   After changing features, run `dxui init --crate --scoped` before
@@ -38,6 +47,7 @@ for commit messages.
 - In projects with scoped scans, `dxui add` and `dxui theme add` refresh
   managed sources. Unsupported layouts fail before writing. `dxui doctor`
   remains read-only.
+- Screen readers announce successful submissions in the feedback example.
 - The home gallery, installation controls and copied settings form
   fit narrow screens at double text size. The upload example honors
   custom motion timing and reduced motion.

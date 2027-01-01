@@ -12,7 +12,7 @@ dxui add toggle
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["toggle"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["toggle"] }
 ```
 
 ## API Surface

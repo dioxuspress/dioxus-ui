@@ -303,8 +303,8 @@ pub(super) fn ThemePreview(zh: bool, mut palette: Signal<Palette>) -> Element {
       }
       if raised() || reduce() {
         p { class: "mt-2 text-sm font-medium",
-          if zh { "立体外观和局部减少动效需要 0.12 版组件和配套样式表。使用 0.11.0 时，请关闭这两个选项。" }
-          else { "Raised and local motion control require the 0.12 components and matching stylesheet. Turn both off for 0.11.0." }
+          if zh { "立体外观和局部减少动效需要 0.12 或更高版本的组件和配套样式表。使用 0.11.0 时，请关闭这两个选项。" }
+          else { "Raised and local motion control require version 0.12 or later and a matching stylesheet. Turn both off for 0.11.0." }
         }
       }
       CodeBlock {

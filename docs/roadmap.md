@@ -2,9 +2,9 @@
 
 ## After 0.12.0
 
-The [published packages and site](release.md#0120-release-plan) share
+The [0.12.0 packages and site](release.md#0120-release-plan) share
 revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
-[active plan](../TODOs.md#active-plan) build on Dioxus 0.7.
+[release plan](release.md#0130-release-plan) build on Dioxus 0.7.
 
 - M362–M363 verify existing apps upgrading from 0.10 and 0.11.
 - M364–M366 address the English boot screen on Chinese links, measure
@@ -34,7 +34,7 @@ local candidate. On the Redmi K30i 5G, Chrome kept the field in view.
 The tester long-pressed the field and pasted the code from the Android
 menu. A separate Ctrl+V check preserved all six digits, including the
 leading zero.
-The published 0.12.0 site still uses the old styles.
+The 0.13.0 site includes the revised input and modal focus behavior.
 
 ## Overlays and motion
 
@@ -2601,7 +2601,7 @@ at nine tap points each in both writing directions.
    Merge template changes with local edits. Take `class_merge.rs` and
    `class_merge_table.rs` from the same revision. For reduced motion in
    the two sample apps, include Input, Checkbox and DataTableRow as well
-   as Button and Dialog. Rebuild Tailwind. See [the change log](../CHANGELOG.md#unreleased)
+   as Button and Dialog. Rebuild Tailwind. See [the change log](../CHANGELOG.md#0120---2026-12-31)
    for direct calls to the two blocks with new embedding props.
 3. Enable raised surfaces explicitly. Remove `data-dxui-surface="raised"`
    to return to the default finish. Use `data-dxui-motion="off"` on a

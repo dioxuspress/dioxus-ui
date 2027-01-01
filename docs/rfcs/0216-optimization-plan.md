@@ -950,7 +950,7 @@ scan reproduced in M367.3.
 | M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
 | M369–M370.1 validation | Keep the narrow-screen, modal focus, OTP input and [feedback confirmation](#feedback-confirmation) fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results) and [Android](#physical-android-chrome) checks passed. [VoiceOver](#m3693-safari-and-voiceover) and [NVDA](#m3693-chrome-and-nvda) covered all five workflows and the feedback retest. |
 
-For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
+For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#0130---2027-01-01).
 Review customized modules with `dxui diff` before adopting the compact
 table. Restore the original CLI, Cargo files, local helpers and CSS on
 rollback, then regenerate Tailwind.

@@ -298,7 +298,7 @@ pub fn GettingStarted() -> Element {
           code { class: INLINE_CODE, "src/components/ui" }
           " 目录。0.11.0 版 CLI 生成的代码需要在应用的 Cargo.toml 中设置 "
           code { class: INLINE_CODE, "edition = \"2024\"" }
-          "。0.12 版 CLI 新生成的组件也支持 2021 版。"
+          "。新版 CLI 生成的组件也支持 2021 版。"
         }
       } else {
         p { class: P,
@@ -306,7 +306,7 @@ pub fn GettingStarted() -> Element {
           code { class: INLINE_CODE, "src/components/ui" }
           ". Source copied by CLI 0.11.0 requires "
           code { class: INLINE_CODE, "edition = \"2024\"" }
-          " in your app’s Cargo.toml. Fresh copies from CLI 0.12 also support edition 2021."
+          " in your app’s Cargo.toml. Fresh copies from the current CLI also support edition 2021."
         }
       }
       CodeBlock {
@@ -349,9 +349,9 @@ pub fn GettingStarted() -> Element {
       h2 { class: H2, if zh { "样式表与令牌扫描" } else { "Stylesheet" } }
       p { class: P,
         if zh {
-          "dxui init 自动识别安装模式。0.12 版 CLI 也可显式选择模式。用 dxui init --copy 离线创建本地模块，或用 dxui init --crate 检查当前应用的依赖并刷新扫描路径。两者都保留已有副本。"
+          "dxui init 自动识别安装模式。也可显式选择模式。用 dxui init --copy 离线创建本地模块，或用 dxui init --crate 检查当前应用的依赖并刷新扫描路径。两者都保留已有副本。"
         } else {
-          "Run dxui init to detect the mode. CLI 0.12 also supports dxui init --copy for offline setup and dxui init --crate to check the app dependency and refresh the scan. Both preserve local copies."
+          "Run dxui init to detect the mode. Use dxui init --copy for offline setup or dxui init --crate to check the app dependency and refresh the scan. Both preserve local copies."
         }
       }
       if zh {

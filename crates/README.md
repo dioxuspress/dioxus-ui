@@ -27,7 +27,7 @@ primitive types its components take ([RFC 0079](https://github.com/dioxuspress/d
 ## Copy the source
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.12"
+cargo install dioxus-shadcn-cli --version "0.13"
 dxui init
 dxui add button dialog
 ```
@@ -70,10 +70,10 @@ use components::ui::button::{Button, ButtonVariant};
 
 ```toml
 [dependencies]
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "dialog"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["button", "dialog"] }
 ```
 
-In 0.12, enabling just `button` skips
+In 0.13, enabling just `button` skips
 `dioxus-shadcn-primitives`. Adding `dialog` brings it in automatically.
 Use `cargo tree -p dioxus-shadcn --edges normal --depth 1` in your
 app to see the resolved dependencies. Version 0.11.0 always
@@ -98,7 +98,7 @@ also writes an `@source` line for the crate's source, after the import, from
 
 ```css
 @import "tailwindcss";
-@source "/home/me/.cargo/registry/src/index.crates.io-…/dioxus-shadcn-0.12.0/src";
+@source "/home/me/.cargo/registry/src/index.crates.io-…/dioxus-shadcn-0.13.0/src";
 ```
 
 The path names one version, so run `dxui init` again after upgrading the
@@ -121,8 +121,7 @@ link under `--root`, such as a linked `src/components`, and names it.
 
 ### Scoped scanning
 
-The published 0.12.0 CLI supports the 0.11 and 0.12 module layouts.
-The development CLI also accepts the same validated layout on 0.13.
+CLI 0.13 supports the 0.11, 0.12 and 0.13 module layouts.
 It can scan just the resolved component files,
 including shared helpers and transitive features such as Calendar for
 DatePicker. For the default build, after saving the app dependency run
@@ -136,11 +135,11 @@ Check the printed feature list. Cargo can unify extra features from the
 workspace. Use `--root path/to/member` to select an app. Refresh after a
 feature change, checkout move or upgrade and before compiling CSS in CI.
 Plain `dxui init` refreshes an existing managed scan in its current mode.
-The development CLI resolves scoped scans offline with a locked graph.
+CLI 0.13 resolves scoped scans offline with a locked graph.
 If Cargo needs to update the lockfile, run `cargo fetch` first. Use
 `cargo fetch --offline` when all dependencies are already cached.
 After opting into scoped scanning, `dxui add` and `dxui theme add`
-also refresh that region in the development CLI. If you only edited
+also refresh that region. If you only edited
 Cargo.toml, run the commands above before compiling CSS.
 Use `dxui init --crate` to return to a broad scan for other versions,
 target-specific dependencies or non-default feature selections.
@@ -168,7 +167,8 @@ repair. Copied scripts are checked for the Web target. Customized files
 are allowed. Use `dxui diff` to compare their content, and `cargo check`
 to validate your application code.
 
-When updating an older copy to 0.12, keep
+Existing 0.12 copies can keep their merge helpers. When refreshing
+from 0.11, take
 `src/components/ui/class_merge.rs` and `class_merge_table.rs` from the
 same CLI version. The compact index changed their internal interface.
 Review `dxui diff button` (or another installed component) and reconcile

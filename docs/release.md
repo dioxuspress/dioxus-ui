@@ -7,18 +7,18 @@
 - source-copy mode through `dxui add`
 - crate mode through `dioxus-shadcn` feature flags
 
-Both modes ship in [0.12.0](#0120-release-plan) for Dioxus 0.7 and
+Both modes ship in [0.13.0](#0130-release-plan) for Dioxus 0.7 and
 Rust 1.88 or newer. Before 1.0, a breaking change bumps the minor
 version and comes with a changelog migration note.
 
 ## Package Set
 
-Published on 2026-12-31 in dependency order.
+Publish in dependency order.
 
-1. [dioxus-shadcn-core](https://crates.io/crates/dioxus-shadcn-core/0.12.0)
-2. [dioxus-shadcn-primitives](https://crates.io/crates/dioxus-shadcn-primitives/0.12.0)
-3. [dioxus-shadcn](https://crates.io/crates/dioxus-shadcn/0.12.0)
-4. [dioxus-shadcn-cli](https://crates.io/crates/dioxus-shadcn-cli/0.12.0)
+1. [dioxus-shadcn-core](https://crates.io/crates/dioxus-shadcn-core/0.13.0)
+2. [dioxus-shadcn-primitives](https://crates.io/crates/dioxus-shadcn-primitives/0.13.0)
+3. [dioxus-shadcn](https://crates.io/crates/dioxus-shadcn/0.13.0)
+4. [dioxus-shadcn-cli](https://crates.io/crates/dioxus-shadcn-cli/0.13.0)
 
 ## 0.13.0 release plan
 
@@ -52,7 +52,7 @@ against `v0.11.0` and the locked workspace dry run passed.
 
 The [English](https://ui.dioxuspress.dev/docs/getting-started/?lang=en)
 and [Chinese](https://ui.dioxuspress.dev/docs/getting-started/?lang=zh)
-guides use `cargo install dioxus-shadcn-cli --version "0.12"` and
+guides used `cargo install dioxus-shadcn-cli --version "0.12"` and
 `version = "0.12"` for the styled crate. In separate fresh apps, the
 published CLI installed Button and Input OTP via `dxui init --crate --scoped`
 and via `dxui init --copy` followed by `dxui add button input-otp`.
@@ -65,7 +65,7 @@ The styled crate should keep `default = []`.
 Users opt into components:
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "dialog"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["button", "dialog"] }
 ```
 
 Feature names should match registry names where possible:
@@ -825,7 +825,7 @@ ran unoptimized.
 
 `npm run verify:dioxus-next` runs the Stage 14 checks against the newest
 Dioxus 0.8 version (see [Quality Gates](quality-gates.md)). Record each
-trial here. The published 0.12.0 packages still target Dioxus 0.7.
+trial here. The 0.13.0 packages still target Dioxus 0.7.
 
 | Date | Dioxus | `dx` | Result |
 | --- | --- | --- | --- |
