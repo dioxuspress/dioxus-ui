@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 2 tasks complete (M371).
-- Next: Resolve the Drawer focus failure in the release build checks.
+- Active plan: 2 of 2 tasks complete (M371).
+- Outcome: The 0.13.0 packages passed the release checks after the Drawer fix.
 - Previous plan: 22 of 22 tasks complete (M362–M370).
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
@@ -161,9 +161,13 @@ Follow the [release plan](docs/release.md#0130-release-plan).
     per library against v0.12.0 and both install modes passed. All four
     archives compiled in the locked dry run. The optimized site passed
     the PR checks across 117 routes in both languages.
-- TODO M371.2 Preserve [Drawer focus](docs/rfcs/0216-optimization-plan.md#m3712-drawer-focus-during-a-display-transition) when reopening at the end of a display transition.
+- DONE M371.2 Preserve [Drawer focus](docs/rfcs/0216-optimization-plan.md#m3712-drawer-focus-during-a-display-transition) when reopening at the end of a display transition.
   - Reproduce the missing layout, test both distributions and repeat
     the release checks before publishing.
+  - DONE ([fix](https://github.com/dioxuspress/dioxus-ui/commit/daa48120f5764af5ea97816890367568cdd54abf)).
+    Both Drawer install modes, development and
+    optimized site checks, motion, strict API comparisons, the full
+    release gate and a new locked four-package dry run passed.
 
 Record the merged revision, Pages, published archives, tag, GitHub
 release and fresh consumer checks on the delivery thread.
