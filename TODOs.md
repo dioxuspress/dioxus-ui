@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 20 of 22 tasks complete (M362–M370).
-- Next: [M369.2 and M369.3](#m369-visual-and-accessibility-review) Test physical Android Chrome, VoiceOver and NVDA.
+- Active plan: 21 of 22 tasks complete (M362–M370).
+- Next: [M369.3](#m369-visual-and-accessibility-review) Test VoiceOver and NVDA.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -346,7 +346,7 @@ Build on the existing example source, install picker and clipboard flow.
     exports ran. `verify:site` passed 117 routes, 182 examples and
     33 presets on 11 pages. `verify:visual`, `verify:controls` and
     280 additional double-text comparisons passed.
-- TODO M369.2 Exercise physical iOS Safari and Android Chrome devices.
+- DONE M369.2 Exercise physical iOS Safari and Android Chrome devices.
   - Record OS, browser and device for OTP paste and middle edits, soft
     keyboard visibility, sheet scrolling, focus return and code copying.
     Keep emulation results separate from each device result.
@@ -356,7 +356,12 @@ Build on the existing example source, install picker and clipboard flow.
     [native paste after two taps](docs/rfcs/0216-optimization-plan.md#native-otp-editing-menu)
     on the revised input. OTP middle edits, Sheet scrolling and focus
     return passed. The published HTTPS site reported a successful code
-    copy. Only the physical Android Chrome run remains for M369.2.
+    copy.
+  - DONE (`bc82cec5`). [Android Chrome 151](docs/rfcs/0216-optimization-plan.md#physical-android-chrome)
+    on a Redmi K30i 5G passed OTP paste via Ctrl+V, middle edits,
+    keyboard visibility, 200% Sheet scrolling, focus return and code
+    copy. Android long-press menu visibility remains unconfirmed.
+    `npm run verify:docs` passed.
 - TODO M369.3 Test VoiceOver and NVDA with named browser versions.
   - Record spoken labels, state changes, validation errors and focus order
     for site search, playground, theme controls, Dialog and OTP. Retest
