@@ -2816,8 +2816,10 @@ const contentTypes = {
   ".json": "application/json",
   ".png": "image/png",
   ".svg": "image/svg+xml",
+  ".txt": "text/plain; charset=utf-8",
   ".wasm": "application/wasm",
   ".woff2": "font/woff2",
+  ".xml": "application/xml; charset=utf-8",
 };
 
 // Serve real Pages files without an SPA fallback. Missing routes must
@@ -2828,8 +2830,9 @@ export async function serveSitePages(root, base) {
     const pathname = new URL(request.url, "http://localhost").pathname;
     const path = pathname.startsWith(base + "/") ? pathname.slice(base.length + 1) : null;
     const asset = /^assets\/[\w.-]+$/.test(path);
+    const metadata = path === "robots.txt" || path === "sitemap.xml";
     const route = path !== null && /^(?:[\w-]+\/)*[\w-]*$/.test(path);
-    const file = asset ? path : route ? join(path, "index.html") : null;
+    const file = asset || metadata ? path : route ? join(path, "index.html") : null;
     const found = file && existsSync(join(root, file));
     const key = found ? file : "404.html";
     if (!cache.has(key)) {

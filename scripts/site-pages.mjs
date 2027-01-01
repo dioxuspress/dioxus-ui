@@ -4,8 +4,10 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
 
+export const siteOrigin = "https://dxui.dev";
 const escapeHtml = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+const routeUrl = (base, path) => `${siteOrigin}${base}/${path ? path + "/" : ""}`;
 const zh = JSON.parse(readFileSync(new URL("../site/i18n/zh/pages.json", import.meta.url), "utf8"));
 
 // Keep the script identical on every route for CSP. Only the escaped HTML varies.
@@ -42,7 +44,7 @@ function pages() {
   for (const { slug, title, description } of buildDocsCatalog().catalog) {
     list.push(["components/" + slug, title, description, "docs/getting-started"]);
   }
-  for (const file of readdirSync(blocks).filter((file) => file.endsWith(".json"))) {
+  for (const file of readdirSync(blocks).filter((file) => file.endsWith(".json")).sort()) {
     const { name, description, dependencies } = JSON.parse(readFileSync(new URL(file, blocks), "utf8"));
     list.push(["blocks/" + name, name[0].toUpperCase() + name.slice(1), description, "components/" + dependencies[0]]);
   }
@@ -53,8 +55,11 @@ export function renderPage(template, { base, css, wasm }, [path, name, summary],
   const [zhName, zhSummary] = zh[path];
   const title = escapeHtml(path ? name + " · dioxus-shadcn" : name);
   const description = escapeHtml(summary);
+  const canonical = path === "404.html"
+    ? ""
+    : `\n    <link rel="canonical" href="${escapeHtml(routeUrl(base, path))}">`;
   const head = `<title>${title}</title>
-    <meta name="description" content="${description}">
+    <meta name="description" content="${description}">${canonical}
     <link rel="stylesheet" href="${base}/assets/${escapeHtml(css)}">
     <link rel="preload" href="${base}/assets/${escapeHtml(wasm)}" as="fetch" type="application/wasm" crossorigin>`;
   const nav = links.map(([route, label]) =>
@@ -71,6 +76,18 @@ export function renderPage(template, { base, css, wasm }, [path, name, summary],
     </div>`;
   return template.replace(/<title>[^<]*<\/title>/, () => head)
     .replace('<div id="main"></div>', () => boot + '\n    <div id="main"></div>');
+}
+
+export function renderSitemap(base, routes) {
+  const urls = routes
+    .filter(([path]) => path !== "404.html")
+    .map(([path]) => `  <url><loc>${escapeHtml(routeUrl(base, path))}</loc></url>`)
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
+export function renderRobots(base) {
+  return `User-agent: *\nAllow: /\n\nSitemap: ${siteOrigin}${base}/sitemap.xml\n`;
 }
 
 function writeSite(dir) {
@@ -90,7 +107,10 @@ function writeSite(dir) {
   const wasm = referencedAsset(js, /\.wasm$/);
   const css = referencedAsset(wasm, /^site\.generated.*\.css$/);
   // Strip our own insertions so re-running the writer is deterministic.
-  const template = html.replace(/<title>[^<]*<\/title>\s*<meta name="description"[^>]*>\s*<link rel="stylesheet"[^>]*>\s*<link rel="preload"[^>]*>/, "<title></title>")
+  const template = html.replace(
+    /<title>[^<]*<\/title>\s*<meta name="description"[^>]*>(?:\s*<link rel="canonical"[^>]*>)?\s*<link rel="stylesheet"[^>]*>\s*<link rel="preload"[^>]*>/,
+    "<title></title>",
+  )
     .replace(/<div id="site-boot-shell"[\s\S]*?(?=<div id="main">)/, "");
   const routes = pages();
   for (const [path] of routes) {
@@ -105,7 +125,9 @@ function writeSite(dir) {
     mkdirSync(output, { recursive: true });
     writeFileSync(join(output, path === "404.html" ? path : "index.html"), renderPage(template, { base, css, wasm }, page, links));
   }
-  console.log(`Wrote ${routes.length - 1} routes and 404.html at ${base}/ in ${dir}`);
+  writeFileSync(join(dir, "sitemap.xml"), renderSitemap(base, routes));
+  writeFileSync(join(dir, "robots.txt"), renderRobots(base));
+  console.log(`Wrote ${routes.length - 1} routes, 404.html, sitemap.xml and robots.txt at ${base}/ in ${dir}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) writeSite(process.argv[2]);
