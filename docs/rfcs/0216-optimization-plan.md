@@ -748,6 +748,40 @@ The figures below are rounded CSS pixels from the phone.
 | Filter Sheet | With the keyword field focused and text enlarged to 200%, swipes moved the panel from 0 to 87 to 87 to 0 px. Page scroll stayed at 986 px throughout the swipes. Close restored focus to Filters, released the lock and dismissed the keyboard. |
 | Code copy | On the OTP source tab, tapping Copy resolved the clipboard write. The button showed “已复制” and the status read “已复制到剪贴板”. Both reset after two seconds. The test did not read the clipboard. |
 
+## M369.3 Safari and VoiceOver
+
+On 2027-01-01, Safari 27.3 on macOS 27.3 ran the Chinese Pages
+candidate with the `41287a8b` input styles and strict CSP. VoiceOver 10
+was on. The table records keyboard actions and Safari accessibility
+observations. The last column lists the speech checks still open.
+
+| Workflow | Observed in Safari | Listen for on retest |
+| --- | --- | --- |
+| [Site search](../../site/src/search.rs) | From the search button, Command+K opened 113 results. Typing `button` narrowed the list to two. Down moved the active result from Button to Button Group. Appending `zzzz` exposed “没有匹配结果”. Escape returned to “搜索组件和区块”. | Search field name, result count, active result, empty state and return to the trigger. |
+| [Button playground](../../site/src/pages/button_playground.rs) | Tab moved from “按钮文字” through “样式”, “尺寸”, “加载中” and “禁用”. Space turned on each switch. The preview became disabled. Shift+Tab returned to “加载中”. Reset cleared both switches. | Each control's name, selected size and both switch states. |
+| [Theme controls](../../site/src/examples/theme_controller_picker.rs) | Right moved focus without selecting. Space selected light, dark and system in turn. “当前主题为…” followed each selection. In the [editor](../../site/src/pages/theme_preview.rs), white with `#777` showed 4.48∶1 and “对比度低”. `#xyz` left the previous ratio in place. `#767676` showed 4.54∶1 and “通过”. Reset restored Nord. | Selected theme, invalid hex input, low contrast and recovery. |
+| [Dialog](../../site/src/examples/dialog_form.rs) | “重命名项目” opened with focus on “项目名称”. Tab reached “保存”, “关闭” and the field again. Shift+Tab wrapped to “关闭”. Escape restored the trigger. | Dialog title and description, field label, action names and restored focus. |
+| [OTP](../../site/src/examples/input_otp_basic.rs) | Safari exposed one “验证码” field. Replacing `12` with `01-23 45` produced `012345`. Tab reached the dependency disclosure. Deleting and retyping the last digit changed the count from six to five and back. | A single field label and the six-digit progress description on focus and after edits. |
+
+Safari sometimes omitted the focused element while the OTP or color
+field text was selected. Right exposed the field again, and editing
+updated the intended value. Check the spoken focus on the first Tab,
+before moving the caret.
+
+For an explicit error, use the local [feedback form](../../site/src/examples/textarea_form.rs).
+Tab from “版本反馈” through the three examples to “提交反馈”.
+Submitting fewer than 12 characters kept focus on the button and
+showed “请至少输入 12 个字符再提交。” Choosing the first example
+cleared the error and submitting it showed a confirmation. Check
+whether the reader announces both messages without moving focus.
+
+**Speech unverified.** System audio contained isolated punctuation
+and key names across different actions, even after switching search
+to English. The capture could not establish which page announcements
+reached the listener. Repeat with a listener or the VoiceOver caption
+panel and record the phrases alongside each action. The Windows NVDA
+and Chrome run remains separate.
+
 ## M370.1 Release rehearsal
 
 The rehearsal used `58a57a51` with package versions at 0.12.0 and
@@ -865,7 +899,7 @@ scan reproduced in M367.3.
 | M364–M366 startup and authoring | Keep bilingual boot, editable examples and scoped theme exports. The final cold page saves 9.5% against M364.1. |
 | M367 selective delivery | Keep explicit features and scoped CSS. The first Button copy shrank by 20,632 bytes and adding Dialog reused its helpers. |
 | M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
-| M369–M370.1 validation | Keep the narrow-screen, modal focus and OTP input fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results) and [Android](#physical-android-chrome) checks passed. Spoken feedback remains open. |
+| M369–M370.1 validation | Keep the narrow-screen, modal focus and OTP input fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results) and [Android](#physical-android-chrome) checks passed. [Spoken feedback](#m3693-safari-and-voiceover) remains open. |
 
 For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
 Review customized modules with `dxui diff` before adopting the compact
