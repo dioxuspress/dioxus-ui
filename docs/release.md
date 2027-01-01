@@ -13,7 +13,7 @@ version and comes with a changelog migration note.
 
 ## Package Set
 
-Publish in dependency order.
+Published on 2027-01-01 in dependency order.
 
 1. [dioxus-shadcn-core](https://crates.io/crates/dioxus-shadcn-core/0.13.0)
 2. [dioxus-shadcn-primitives](https://crates.io/crates/dioxus-shadcn-primitives/0.13.0)
@@ -22,22 +22,28 @@ Publish in dependency order.
 
 ## 0.13.0 release plan
 
-Follow the [M370 review](rfcs/0216-optimization-plan.md#m3702-release-recommendation).
-Keep Dioxus 0.7 and Rust 1.88. Update the four packages together with
-their internal requirements, lockfile, bilingual install instructions,
-plugin and migration notes. Keep older version references in upgrade
-examples. Scoped scans need a current lockfile and cached dependencies.
+Completed after the [M370 review](rfcs/0216-optimization-plan.md#m3702-release-recommendation)
+and the [modal focus fix](rfcs/0216-optimization-plan.md#m3712-drawer-focus-during-a-display-transition).
+The [release](https://github.com/dioxuspress/dioxus-ui/releases/tag/v0.13.0),
+[main CI](https://github.com/dioxuspress/dioxus-ui/actions/runs/53099004360)
+and [initial Pages deployment](https://github.com/dioxuspress/dioxus-ui/actions/runs/53099004375)
+share [commit dab42fa2](https://github.com/dioxuspress/dioxus-ui/commit/dab42fa269fad496ec2888ee2f6bb067056561ee).
+All four downloaded archives matched the locked dry run byte for byte,
+their registry checksums and the tagged source revision. The three
+libraries passed strict API comparisons against v0.12.0.
 
-Run the full release gate, Rust 1.88 checks, strict minor API comparisons
-against `v0.12.0` and both customized example installs. Verify all four
-archives with `cargo publish --workspace --locked --dry-run`. Merge by
-pull request after CI passes. Wait for the main release gate and Pages.
+### CLI installation correction
 
-Publish from the merged revision in dependency order. If an upload
-times out, check the registry before resuming. Verify each archive's
-checksum and source revision, then tag the same commit as `v0.13.0`.
-Check both languages on the deployed site and run the published CLI
-in fresh crate and copy apps. Include migration steps in the GitHub release.
+Cargo 1.88 and 1.101 reject the short `--version "0.13"` in the README
+bundled with 0.13.0. Install the CLI with
+`cargo install dioxus-shadcn-cli --version "0.13.0" --locked`. Fresh
+crate and copy apps with Button and Input OTP passed `dxui doctor`,
+server rendering and Wasm compilation with this command.
+
+Keep `version = "0.13"` for the crate dependency. Check the full CLI
+version separately on the home page, in both installation guides and
+in the README files. Test Cargo's version parser offline before release.
+Keep the published archives and tag unchanged.
 
 ## 0.12.0 release plan
 
