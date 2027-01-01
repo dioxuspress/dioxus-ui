@@ -254,7 +254,8 @@ Read in this order:
 247. [RFC 0213: Input OTP caret](rfcs/0213-input-otp-caret.md)
 248. [RFC 0214: Input OTP filtered edits](rfcs/0214-input-otp-filtered-edits.md)
 249. [RFC 0215: Input OTP pointer placement](rfcs/0215-input-otp-pointer.md)
-250. [TODO Plan](../TODOs.md)
+250. [RFC 0216: Adoption and site improvements after 0.12.0](rfcs/0216-optimization-plan.md)
+251. [TODO Plan](../TODOs.md)
 
 ## Project Principles
 

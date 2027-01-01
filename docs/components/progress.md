@@ -11,7 +11,7 @@ dxui add progress
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["progress"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["progress"] }
 ```
 
 ## API Surface
@@ -27,6 +27,11 @@ dioxus-shadcn = { version = "0.12", default-features = false, features = ["progr
 Use the task's own units. For three files out of five, pass `value: 3.0`
 and `max: 5.0`. Supply the file count as `aria-valuetext` if it helps
 readers interpret the percentage.
+
+To match the upload example's timing to the buttons, set
+`indicator_class: "duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)]"`.
+The fill can reverse while moving. Update the count and accessible
+value immediately, even if motion is off.
 
 In the working tree, a zero, negative or nonfinite maximum renders
 an empty bar with a maximum of 100. Values clamp to the range and NaN

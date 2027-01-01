@@ -10,7 +10,7 @@
 - a packaged crate for users who prefer dependency-based usage
 
 It ships 102 components, the `dxui` CLI, and a
-[component site](https://dxui.dev/). Version 0.12.0 is
+[component site](https://dxui.dev/). Version 0.13.0 is
 on crates.io as [`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) and
 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli). For
 commercial Arc-grade OKLCH skins, SaaS blocks, and complete Web + Desktop
@@ -75,25 +75,26 @@ The Chinese Web entry uses
 ### Source-Copy Mode
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.12"
+cargo install dioxus-shadcn-cli --version "0.13"
 
 dxui init
 dxui add button dialog input
 ```
 
 Source copied by `dxui` 0.11.0 uses Rust 2024 let chains. Check that
-the app's `Cargo.toml` uses `edition = "2024"`. Fresh 0.12 CLI
+the app's `Cargo.toml` uses `edition = "2024"`. Fresh 0.13 CLI
 copies also compile with edition 2021. Running `dxui add` again keeps
 the old syntax in existing files.
 
-The 0.12 CLI adds two explicit choices. `dxui init --copy` creates
+The CLI supports two explicit choices. `dxui init --copy` creates
 local modules offline, even before Cargo can resolve the project.
 `dxui init --crate` requires the app's dependency and refreshes its
 Tailwind scan without creating empty modules. Both keep existing copies.
-Use `dxui init` for automatic detection on either version.
+Use `dxui init` for automatic detection.
 
-For smaller Tailwind builds, use
-`dxui init --crate --scoped`. It follows Cargo's resolved default features.
+For smaller Tailwind builds, run `cargo fetch` and then
+`dxui init --crate --scoped`. CLI 0.13 reads the locked dependency graph
+offline. Repeat both steps after changing features.
 See [scoped scanning](crates/README.md#scoped-scanning) for refresh and
 migration steps.
 
@@ -237,7 +238,7 @@ repository-relative `@source` lines, match the generated stylesheet;
 
 #### Raised surfaces
 
-Use the matching 0.12 crate or copies and the current `dxui init`
+Use the matching 0.13 crate or copies and the current `dxui init`
 stylesheet. Put the switch on a wrapper inside the theme you want.
 
 ```rust
@@ -275,7 +276,7 @@ for timing variables, a copyable fade and measured cost.
 
 ```toml
 [dependencies]
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "input", "dialog"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["button", "input", "dialog"] }
 ```
 
 ```rust
@@ -641,6 +642,7 @@ a static introduction for each route and a separate `404.html`.
 - [RFC 0213: Input OTP caret](docs/rfcs/0213-input-otp-caret.md)
 - [RFC 0214: Input OTP filtered edits](docs/rfcs/0214-input-otp-filtered-edits.md)
 - [RFC 0215: Input OTP pointer placement](docs/rfcs/0215-input-otp-pointer.md)
+- [RFC 0216: Adoption and site improvements after 0.12.0](docs/rfcs/0216-optimization-plan.md)
 
 ## Verification Shortcuts
 

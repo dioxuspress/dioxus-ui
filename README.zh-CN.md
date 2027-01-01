@@ -9,7 +9,7 @@
 - **源码拷贝 CLI（`dxui`）**：按需将组件源码复制到你的应用仓库中，支持自由深度定制
 - **Cargo Crate 依赖模式**：偏好通过 Cargo 管理版本更新的项目也可直接按特性（feature）引入
 
-当前共提供 **102 个组件**、`dxui` 命令行工具以及在线交互预览站 [`dxui.dev`](https://dxui.dev/)。最新版本 `0.12.0` 已发布至 crates.io：[`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) 与 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli)。如需基于未修改 `dioxus-shadcn` 的商业化 OKLCH 皮肤、SaaS 区块与 Web + Desktop 同源整屏模板，请参阅 [DxCraft](https://dxcraft.dev/)。
+当前共提供 **102 个组件**、`dxui` 命令行工具以及在线交互预览站 [`dxui.dev`](https://dxui.dev/)。最新版本 `0.13.0` 已发布至 crates.io：[`dioxus-shadcn`](https://crates.io/crates/dioxus-shadcn) 与 [`dioxus-shadcn-cli`](https://crates.io/crates/dioxus-shadcn-cli)。如需基于未修改 `dioxus-shadcn` 的商业化 OKLCH 皮肤、SaaS 区块与 Web + Desktop 同源整屏模板，请参阅 [DxCraft](https://dxcraft.dev/)。
 
 ## 产品定位与架构形态
 
@@ -64,17 +64,17 @@ Button、Input 和 Label。
 ### 方式一：源码拷贝模式（Source-Copy Mode）
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.12"
+cargo install dioxus-shadcn-cli --version "0.13"
 
 dxui init
 dxui add button dialog input
 ```
 
-0.12 版 CLI 支持显式选择模式。新复制的组件兼容 Rust 2021 和 2024 版。`dxui init --copy` 可在 Cargo 解析项目之前离线创建本地模块。
+0.13 版 CLI 支持显式选择模式。新复制的组件兼容 Rust 2021 和 2024 版。`dxui init --copy` 可在 Cargo 解析项目之前离线创建本地模块。
 `dxui init --crate` 要求当前应用依赖组件库，只刷新 Tailwind 扫描路径。两种模式都保留已有副本。
 也可以继续用 `dxui init` 自动识别。
 
-可用 `dxui init --crate --scoped`，让 Tailwind 只扫描 Cargo 默认构建解析出的组件及其辅助模块。
+0.13 版 CLI 离线读取锁定的依赖图。先运行 `cargo fetch`，再运行 `dxui init --crate --scoped`，让 Tailwind 只扫描 Cargo 默认构建解析出的组件及其辅助模块。
 修改特性、升级依赖或移动项目后请重新运行。已有未标记的整库扫描行时，按提示检查并移除对应行。
 非默认特性构建请用 `dxui init --crate` 恢复整库扫描。详见[扫描说明](crates/README.md#scoped-scanning)。
 
@@ -166,7 +166,7 @@ div { "data-theme": "nord", class: "min-h-screen bg-background text-foreground",
 
 #### 试用立体外观
 
-使用 0.12 版 crate 或同版本的组件副本，以及配套的 `dxui init` 样式表。在所选主题内为一组组件加上作用域。
+使用 0.13 版 crate 或同版本的组件副本，以及配套的 `dxui init` 样式表。在所选主题内为一组组件加上作用域。
 
 ```rust
 div { "data-dxui-surface": "raised",
@@ -199,7 +199,7 @@ Spinner、Loading 和 Sonner 遵循系统减少动态效果设置。在祖先元
 
 ```toml
 [dependencies]
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["button", "input", "dialog"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["button", "input", "dialog"] }
 ```
 
 ```rust

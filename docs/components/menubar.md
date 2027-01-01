@@ -12,7 +12,7 @@ dxui add menubar
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["menubar"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["menubar"] }
 ```
 
 ## API Surface

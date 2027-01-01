@@ -1,8 +1,8 @@
 //! Read-only project checks. A customized copy is valid (use `diff` for content).
 use super::{
   SCRIPT_CRATES, SCRIPT_TARGET, app_dependencies, app_path, cargo_metadata, crate_source,
-  crate_source_paths, entry_files, load_blocks, load_registry, parse_mod_line, print_help,
-  refresh_crate_sources, resolve_entries, scan, styled_dependency,
+  crate_source_paths, entry_files, load_blocks, load_registry, locked_metadata, parse_mod_line,
+  print_help, refresh_crate_sources, resolve_entries, scan, styled_dependency,
 };
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -31,9 +31,7 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
     _ => return Err("usage: dxui doctor [--root <path>]".into()),
   };
   println!("app: {}", root.display());
-  let metadata = cargo_metadata(&root, &["--locked", "--offline"]).map_err(|error| {
-    format!("{error}\nCheck the app Cargo.toml, Cargo.lock and cached dependencies. Run `cargo fetch` in the app before retrying.")
-  })?;
+  let metadata = locked_metadata(&root)?;
   let css = read(&root, "assets/dioxus-shadcn.css")?;
   let scoped = scan::is_scoped(&css);
   let package = styled_dependency(&metadata, scoped)?;

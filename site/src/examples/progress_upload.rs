@@ -17,6 +17,7 @@ pub fn ProgressUploadDemo(#[props(default)] zh: bool) -> Element {
         span { role: "status", dir: "auto", class: "text-sm text-muted-foreground tabular-nums", "{files}" }
       }
       Progress {
+        indicator_class: "duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)]",
         value: f32::from(count),
         max: 5.0,
         "aria-labelledby": "progress-upload-label",

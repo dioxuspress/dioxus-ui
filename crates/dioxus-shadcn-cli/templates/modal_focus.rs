@@ -63,7 +63,7 @@ export async function run(dioxus) {
     if (!scope.isConnected || scope.hidden || scope.contains(event.target)) return;
     dioxus.send("escape");
   };
-  const wrapFocus = (target) => {
+  const focusAndReveal = (target) => {
     target.focus();
     // WebKit can leave a read-only field almost entirely clipped after focus().
     if (locksScroll && document.activeElement === target && scope.scrollHeight > scope.clientHeight) {
@@ -83,14 +83,18 @@ export async function run(dioxus) {
     const active = document.activeElement;
     if (event.shiftKey && (active === first || active === scope)) {
       event.preventDefault();
-      wrapFocus(last);
+      focusAndReveal(last);
     } else if (!event.shiftKey && active === last) {
       event.preventDefault();
-      wrapFocus(first);
+      focusAndReveal(first);
     }
   };
   if (listenEscape) document.addEventListener("keydown", onDocumentKeyDown);
   await new Promise((resolve) => requestAnimationFrame(resolve));
+  // Reopening as the exit animation ends can leave display:none for one frame.
+  if (scope.isConnected && !scope.hidden && !scope.getClientRects().length) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
   if (!scope.isConnected || scope.hidden) {
     if (listenEscape) document.removeEventListener("keydown", onDocumentKeyDown);
     // A closing button can take focus before the initial focus frame.
@@ -101,7 +105,7 @@ export async function run(dioxus) {
   scope.addEventListener("keydown", onKeyDown);
   // A user may have reached a control during the opening frame.
   if (!scope.contains(document.activeElement)) {
-    (scope.querySelector("[data-dxui-autofocus]") ?? focusables()[0] ?? scope).focus();
+    focusAndReveal(scope.querySelector("[data-dxui-autofocus]") ?? focusables()[0] ?? scope);
   }
   await new Promise((resolve) => {
     const observer = new MutationObserver(() => {

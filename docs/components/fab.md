@@ -12,7 +12,7 @@ dxui add fab
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["fab"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["fab"] }
 ```
 
 ## API Surface

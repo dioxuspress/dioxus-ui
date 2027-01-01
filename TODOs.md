@@ -2,8 +2,10 @@
 
 ## Progress
 
-- Active plan: 2 of 2 tasks complete (M361).
-- Next: Local release checks complete. See the [release plan](docs/release.md#0120-release-plan).
+- Active plan: 2 of 2 tasks complete (M371).
+- Outcome: The 0.13.0 packages passed the release checks after the Drawer fix.
+- Previous plan: 22 of 22 tasks complete (M362–M370).
+- Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
 - Previous plan: 1 of 1 task complete (M358).
@@ -147,6 +149,283 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M371 Release 0.13.0
+
+Follow the [release plan](docs/release.md#0130-release-plan).
+
+- DONE M371.1 Prepare all four packages, guides and migration notes for 0.13.0.
+  - Check Rust 1.88, the release gate, strict API comparisons, both
+    customized example installs and a locked registry dry run.
+  - DONE (`de24f548`). Rust 1.88, the full release gate, 202 checks
+    per library against v0.12.0 and both install modes passed. All four
+    archives compiled in the locked dry run. The optimized site passed
+    the PR checks across 117 routes in both languages.
+- DONE M371.2 Preserve [Drawer focus](docs/rfcs/0216-optimization-plan.md#m3712-drawer-focus-during-a-display-transition) when reopening at the end of a display transition.
+  - Reproduce the missing layout, test both distributions and repeat
+    the release checks before publishing.
+  - DONE ([fix](https://github.com/dioxuspress/dioxus-ui/commit/daa48120f5764af5ea97816890367568cdd54abf)).
+    Both Drawer install modes, development and
+    optimized site checks, motion, strict API comparisons, the full
+    release gate and a new locked four-package dry run passed.
+
+Record the merged revision, Pages, published archives, tag, GitHub
+release and fresh consumer checks on the delivery thread.
+
+## Previous plan
+
+Follow [RFC 0216](docs/rfcs/0216-optimization-plan.md), the
+[completion criteria](#completion-criteria) and [status rules](#status-rules).
+Start from [v0.12.0](https://github.com/dioxuspress/dioxus-ui/releases/tag/v0.12.0)
+on Dioxus 0.7. Work in order. Record a failing case and a passing control
+before each fix. Keep the six historical TODOs outside this count.
+
+| Priority | Milestones | Outcome |
+| --- | --- | --- |
+| P0 | [M362](#m362-release-audit), [M363](#m363-consumer-upgrades) | Verify upgrades from both previous minor lines in real apps. |
+| P1 | [M364](#m364-site-startup), [M365](#m365-component-playground), [M366](#m366-theme-editor) | Start in the right language, configure a component and copy a working result. |
+| P1 | [M367](#m367-selective-delivery) | Reduce first-use costs and keep scoped styles current. |
+| P2 | [M368](#m368-motion), [M369](#m369-visual-and-accessibility-review) | Check motion, visual quality, physical devices and assistive technology. |
+| Review | [M370](#m370-release-review) | Decide whether the changes warrant 0.13.0. |
+
+If a consumer or device is unavailable, record the missing check, leave
+the task open and continue independent work. Keep downstream changes in
+their own plans. This queue ends at a recommendation. Merging, publishing
+and deployment are separate operations.
+
+### M362 Release audit
+
+- DONE M362.1 Reconcile the roadmap, release guide and feedback criteria.
+  - Link the four published crates, tag and [Pages run](https://github.com/dioxuspress/dioxus-ui/actions/runs/52953762146)
+    to the same revision. Check current installation commands in both languages.
+    Separate shipped work such as middle-slot OTP editing from open items.
+    Preserve historical tasks and use the current repository for feedback
+    queries. Run `npm run verify:docs` and `npm run verify:release-docs`.
+  - DONE (`2d4637dc`). Both checks passed. The [four archives](docs/release.md#package-set),
+    release tag and Pages build agree on `a8ea651f`. Chrome verified both
+    live guides and Data Table manifests. Only the closed test issue matched.
+
+### M363 Consumer upgrades
+
+Use M362's published packages. Record the locked versions, changed files,
+rebuild steps, regressions and rollback for each consumer. Share only
+reproducible library findings in this public repository.
+
+- DONE M363.1 Verify a DioxusPress upgrade from 0.10 to 0.12.
+  - Compare the same documentation route before and after the upgrade.
+    Check server HTML, hydration, narrow sidebar labels, keyboard navigation
+    and theme overrides after refreshing Tailwind. Record defects in the
+    upstream feedback log.
+  - DONE (`7f3da4a9`). [Paired Chrome checks](docs/rfcs/0216-optimization-plan.md#m3631-documentation-site-upgrade)
+    matched on both versions. Full-scan CSS grew by 5,036 gzip bytes.
+- DONE M363.2 Verify the dependent fullstack application on the updated framework.
+  - Use the compatible framework revision from M363.1. Check the resolved
+    UI versions, a deep link, a form submission and an overlay across
+    hydration and client navigation. Investigate any duplicate UI versions.
+  - DONE (`b1b229fd`). [Aligned dependencies](docs/rfcs/0216-optimization-plan.md#m3632-fullstack-dependency-alignment)
+    eliminated three duplicate library versions. Chrome verified the dialog
+    and rejected form submission before and after client navigation.
+- DONE M363.3 Verify a customized 0.11 application on Web and Desktop.
+  - Upgrade the styled and core crates together. Compare focus rings,
+    custom shadows, menus near window edges and reduced motion. Reproduce
+    shared failures with generic fixtures and link a fix or follow-up.
+  - DONE (`422bb0ed`). [Web and macOS](docs/rfcs/0216-optimization-plan.md#m3633-custom-theme-upgrade)
+    kept the focus ring, custom shadow and menu placement. Both removed
+    the 150 ms color transition with local motion disabled on 0.12.0.
+
+### M364 Site startup
+
+Use the optimized Pages build from the M362 baseline. Recheck after M365–M368.
+
+- DONE M364.1 Measure first load and first usable interaction.
+  - Run `npm run verify:site-pages -- <pages-dir> --timings` on repeated
+    builds. Record five cold/warm pairs, median time to open and focus Dialog,
+    transferred bytes and gzip sizes by asset. Include a narrow-screen trace.
+  - DONE (`5a0f9c00`). [Paired measurements](docs/rfcs/0216-optimization-plan.md#m3641-startup-measurements)
+    put Wasm at 95.9% of compressed assets on both builds and widths.
+- DONE M364.2 Resolve the boot language before Wasm mounts.
+  - Delay Wasm on Home, Installation, a component, a block and 404. Check
+    heading, summary, links, title and HTML language before and after mount.
+    Cover query over storage over browser language, invalid values and blocked
+    storage. Preserve usable script-free HTML, history and strict CSP.
+  - DONE (`1240fd10`). [Delayed Wasm](docs/rfcs/0216-optimization-plan.md#m3642-language-during-startup)
+    passed 11 cases at root and under `/showcase/`. The PR sample passed
+    on the Pages build, including EN/ZH layout on all 117 routes at 320 and 375 px.
+- DONE M364.3 Reduce the largest measured startup cost.
+  - Compare one change at a time against M364.1. Keep a repeatable gain
+    above run-to-run variation with no extra asset fetches or slower first
+    interaction. Record rejected experiments. Recheck all routes and 404.
+  - DONE (`3d257d13`). The [site profile](docs/rfcs/0216-optimization-plan.md#m3643-smaller-pages-build)
+    saved 196,056 cold bytes. Focus arrived 141–176 ms earlier at 10 Mbps.
+    The 404, 117 routes, 182 examples and 33 presets on 11 pages passed.
+
+### M365 Component playground
+
+Build on the existing example source, install picker and clipboard flow.
+
+- DONE M365.1 Configure Button and copy the selected RSX.
+  - Change label, variant, size, loading and disabled state. Match preview
+    and output after reset and language switches. Compile copied labels
+    containing quotes, braces, newlines and Chinese text as literal data.
+  - DONE (`e724e677`). [Button](docs/rfcs/0216-optimization-plan.md#m3651-configuring-a-text-button)
+    passed 32 combinations at each of three widths. Crate and source-copy
+    clipboard samples compiled and matched the preview through SSR.
+- DONE M365.2 Cover a stateful form and a composed Dialog.
+  - Edit a field, show validation and open the dialog from the example.
+    Preserve the draft across language and install-mode changes. Verify
+    Escape, focus return, reset and independent examples on one page.
+  - DONE (`ec8e9211`). [Form drafts](docs/rfcs/0216-optimization-plan.md#m3652-taking-a-form-draft-into-an-app)
+    passed in Chrome and WebKit. Both isolated installs, 812 workspace
+    tests and the Pages PR sample passed. Three Web entries compiled
+    against the published 0.12.0 crate.
+- DONE M365.3 Verify the complete configure-to-install workflow.
+  - At 320 and 375 px, reach controls and Copy by keyboard and touch.
+    Exercise clipboard denial. Paste each configured example into fresh
+    crate and source-copy apps and run it. Compare visible states and
+    required imports with the preview under strict CSP.
+  - DONE (`f1e5b5f1`). Both [playground install runs](docs/rfcs/0216-optimization-plan.md#m3653-configured-web-installs)
+    passed 24 keyboard and simulated touch combinations. Six isolated
+    Web apps matched the previews under strict CSP at 320 and 375 px.
+
+### M366 Theme editor
+
+- DONE M366.1 Extend the local theme draft with color and shadow controls.
+  - Edit foreground/background pairs and elevation alongside radius,
+    density and motion. Show contrast feedback for readable and failing
+    pairs. Reject invalid values. Reset must leave the site theme intact.
+  - DONE (`adb0d3f0`). [Theme edits](docs/rfcs/0216-optimization-plan.md#m3661-local-color-and-shadow-edits)
+    passed in Chrome and WebKit across 33 presets. At 320 px and 200%
+    text both languages now fit. All 812 tests and Pages PR checks passed.
+- DONE M366.2 Export reproducible CSS and Rust for both install modes.
+  - Apply the copied preset command, scoped CSS and wrapper to the M365
+    examples. Compare computed colors, focus, shadows and corners in light
+    and dark themes, including an open overlay and an unaffected sibling.
+  - DONE (`4cd7a4e4`). [Scoped exports](docs/rfcs/0216-optimization-plan.md#m3662-reusing-the-preview-in-an-app)
+    passed the Pages PR checks and four theme and install combinations.
+    Focus, shadows and corners matched, the sibling kept its preset and
+    both installs produced identical screenshots for each open dialog.
+
+### M367 Selective delivery
+
+- DONE M367.1 Attribute first-use costs to the right files and builds.
+  - Repeat `npm run verify:delivery` and `npm run verify:scoped-css`.
+    Compare native, crate, copied and all-features Button, then add Dialog.
+    Count shared files once. Record clean and incremental build times
+    separately from source, JS, Wasm and CSS bytes.
+  - DONE (`1637063e`). All [12 paired releases](docs/rfcs/0216-optimization-plan.md#m3671-first-and-second-imports)
+    repeated exactly. Dialog added 39,294 copied bytes and 31,208 gzip
+    code bytes in the copy. All 279 SSR elements matched both CSS scans.
+- DONE M367.2 Test a smaller shared merge table against M367.1.
+  - Apply the [decision tests](docs/rfcs/0088-selective-delivery.md#decision-tests).
+    Retain a change only if copied source and release transfer both shrink
+    beyond noise with class overrides, SSR and template parity intact.
+  - DONE (`9dbe4d0b4ea39743661f1d5df76b26501e448e77`). [Compaction](docs/rfcs/0216-optimization-plan.md#m3672-compact-class-merge-data)
+    saved 20,632 copied bytes and 1,280–1,438 gzip bytes across six
+    releases. All 427,716 subset checks, 812 workspace tests, both
+    browser checks and generated app builds passed.
+- DONE M367.3 Keep scoped CSS correct across dependency and feature changes.
+  - Add and remove Dialog in a Button app. Check that read-only `dxui doctor`
+    identifies drift and the suggested refresh is idempotent, preserving
+    custom CSS. Compare manual refresh with an automatic refresh during
+    explicit CLI writes. Keep automation only if it removes a stale build
+    without changing unmanaged styles. Test moved, offline and mixed apps.
+    Verify 0.11, 0.12 and a temporary 0.13 candidate layout. Reject unknown
+    versions and malformed gates before writing any files.
+  - DONE (`f16cfdbf`). [Scoped refresh](docs/rfcs/0216-optimization-plan.md#m3673-refresh-scoped-scans-on-explicit-writes)
+    matched manual repair in both directions. Offline 0.11, 0.12 and
+    temporary 0.13 apps kept edits. Rust 1.88, 813 workspace tests
+    and all 27 browser comparisons passed.
+
+### M368 Motion
+
+- DONE M368.1 Choose an interaction from real demand.
+  - Review [motion requests](docs/roadmap.md#motion-demand) and existing
+    blocks for enter/exit, list reorder, number changes and loading states.
+    Record the smallest unmet case or demonstrate existing coverage.
+  - DONE (`c0c6ae6f`). [Motion review](docs/rfcs/0216-optimization-plan.md#m3681-motion-demand)
+    found no matching issues. The upload fill ignored both timing
+    overrides. Select that reversible case for the CSS trial.
+- DONE M368.2 Verify an opt-in example for the selected interaction.
+  - Extend an existing example where coverage is missing. Add a primitive
+    only if a CSS recipe cannot deliver the interaction. Run
+    `npm run verify:motion` in Chromium and WebKit. Check reversal,
+    unmount, keyboard focus, local and system motion preferences, and no
+    added cost in the unrelated M367 Button build beyond measured noise.
+  - DONE (`5a468599`). [Upload timing](docs/rfcs/0216-optimization-plan.md#m3682-reversible-upload-feedback)
+    passed Chromium and WebKit reversal, preference, focus and unmount
+    checks. Both fresh installs passed. All 12 release sizes matched
+    M367.2 and all 813 workspace tests passed.
+
+### M369 Visual and accessibility review
+
+- DONE M369.1 Review the integrated site and exported examples.
+  - Run `npm run verify:site`, `npm run verify:visual` and `npm run verify:controls`.
+    Compare default and raised surfaces side by side on the same form,
+    toolbar and open dialog. Review spacing, borders and shadows in idle,
+    hover, pressed and disabled states. Cover both languages, all presets,
+    light/dark, RTL and 200% text.
+    Check focus, contrast, clipped labels and page overflow at 320 and
+    375 px. Attach before/after evidence for corrected screens.
+  - DONE (`58a57a51`). [Reflow and visual results](docs/rfcs/0216-optimization-plan.md#m3691-narrow-screens-with-larger-text)
+    reduced extra width at 320 px from 208 and 58 px to zero. Both
+    exports ran. `verify:site` passed 117 routes, 182 examples and
+    33 presets on 11 pages. `verify:visual`, `verify:controls` and
+    280 additional double-text comparisons passed.
+- DONE M369.2 Exercise physical iOS Safari and Android Chrome devices.
+  - Record OS, browser and device for OTP paste and middle edits, soft
+    keyboard visibility, sheet scrolling, focus return and code copying.
+    Keep emulation results separate from each device result.
+  - [iPhone Safari 27.3.1](docs/rfcs/0216-optimization-plan.md#device-results)
+    passed (`1e06a4b7`). The tester confirmed keyboard visibility on
+    the published site and
+    [native paste after two taps](docs/rfcs/0216-optimization-plan.md#native-otp-editing-menu)
+    on the revised input. OTP middle edits, Sheet scrolling and focus
+    return passed. The published HTTPS site reported a successful code
+    copy.
+  - DONE (`bc82cec5`). [Android Chrome 151](docs/rfcs/0216-optimization-plan.md#physical-android-chrome)
+    on a Redmi K30i 5G passed OTP paste via Ctrl+V, middle edits,
+    keyboard visibility, 200% Sheet scrolling, focus return and code
+    copy. The tester also confirmed that a long press opened the Android
+    Paste menu and the code pasted successfully (`ff7f074c`).
+    `npm run verify:docs` passed.
+- DONE M369.3 Test VoiceOver and NVDA with named browser versions.
+  - Record spoken labels, state changes, validation errors and focus order
+    for site search, playground, theme controls, Dialog and OTP. Retest
+    fixes and link unresolved failures to the affected workflow.
+  - [VoiceOver 10 and Safari 27.3 on macOS 27.3](docs/rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
+    covered all five workflows. The OTP count was read on focus.
+    After the [feedback fix](docs/rfcs/0216-optimization-plan.md#feedback-confirmation)
+    (`99b1508b`), VoiceOver reported all three successful submissions
+    and the validation error. WebKit, Chrome and the Pages PR checks
+    passed.
+  - [NVDA with Chrome on Windows x64](docs/rfcs/0216-optimization-plan.md#m3693-chrome-and-nvda)
+    passed the feedback retest (`f90a636d`). The tester heard the error
+    and all three confirmations.
+  - The tester reported six passing Windows Chrome page checks
+    (`220a60a8`). Theme selection and color validation ran separately.
+  - DONE (`8114d885`). On Windows 11 Pro 26H2 x64 with Chrome
+    159.0.8154.113 and NVDA 2025.3.2, the tester confirmed normal
+    speech across all five workflows. The helper drove focus and
+    input. `npm run verify:docs` and `npm run verify:release-docs` passed.
+
+### M370 Release review
+
+- DONE M370.1 Rehearse both install paths and the release checks.
+  - Run `npm run verify:release`, strict API comparisons against `v0.12.0`,
+    and a locked workspace packaging dry run for candidate crates.
+    Repeat M364 and M367 measurements on the final build. Verify fresh
+    installs, copied edits, upgrade and rollback with the candidate CLI.
+  - DONE (`e75876a3`). The [rehearsal](docs/rfcs/0216-optimization-plan.md#m3701-release-rehearsal)
+    passed `verify:release`, strict API checks, locked packaging,
+    both customized installs and both rollback comparisons. Two Pages
+    builds matched. All 12 render pairs reproduced the M367.2 sizes.
+- DONE M370.2 Recommend a site update, patch, minor release or hold.
+  - Summarize M363–M370.1 evidence, missing device results, migration
+    notes and blockers. Check the [version policy](docs/release.md#versioning-policy)
+    and external feedback before revisiting 1.0. Leave versions unchanged.
+  - DONE (`cf0ae386`). [Recommend 0.13.0](docs/rfcs/0216-optimization-plan.md#m3702-release-recommendation)
+    for the scoped CLI workflow. The migration and release docs passed.
+    The sole feedback report was a closed test. Versions are unchanged.
 
 ### M361 Release 0.12.0
 

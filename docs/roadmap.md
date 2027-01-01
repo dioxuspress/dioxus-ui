@@ -1,5 +1,41 @@
 # Roadmap
 
+## After 0.12.0
+
+The [0.12.0 packages and site](release.md#0120-release-plan) share
+revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
+[release plan](release.md#0130-release-plan) build on Dioxus 0.7.
+
+- M362–M363 verify existing apps upgrading from 0.10 and 0.11.
+- M364–M366 address the English boot screen on Chinese links, measure
+  startup and take a configured example and theme into both install modes.
+- M367–M369 measure the cost of the first component and check motion,
+  visual quality, physical devices and assistive technology.
+- The [M370 review](rfcs/0216-optimization-plan.md#m3702-release-recommendation)
+  recommends 0.13.0 for the changed scoped CLI workflow.
+  The revised modals restored focus on both
+  [iPhone Safari](rfcs/0216-optimization-plan.md#device-results) and
+  [Android Chrome](rfcs/0216-optimization-plan.md#physical-android-chrome).
+  [VoiceOver with Safari 27.3](rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
+  and [NVDA 2025.3.2 with Chrome 159 on Windows 11](rfcs/0216-optimization-plan.md#m3693-chrome-and-nvda)
+  covered all five workflows. The Windows tester confirmed the speech
+  during six scripted page checks. After the
+  [feedback form fix](rfcs/0216-optimization-plan.md#feedback-confirmation),
+  both screen readers announced the validation error and all three
+  confirmations. The [external feedback criteria](release.md#release-candidate-feedback)
+  for 1.0 remain unmet.
+
+Input OTP already supports [middle edits](rfcs/0214-input-otp-filtered-edits.md)
+and [click or tap placement](rfcs/0215-input-otp-pointer.md). On iPhone
+the numeric keyboard left the field visible. After the
+[input style change](rfcs/0216-optimization-plan.md#native-otp-editing-menu),
+the tester could paste a code after two taps in ordinary Safari on the
+local candidate. On the Redmi K30i 5G, Chrome kept the field in view.
+The tester long-pressed the field and pasted the code from the Android
+menu. A separate Ctrl+V check preserved all six digits, including the
+leading zero.
+The 0.13.0 site includes the revised input and modal focus behavior.
+
 ## Overlays and motion
 
 [M238 and M239](rfcs/0094-overlay-appearance-and-motion.md) extend the
@@ -2565,7 +2601,7 @@ at nine tap points each in both writing directions.
    Merge template changes with local edits. Take `class_merge.rs` and
    `class_merge_table.rs` from the same revision. For reduced motion in
    the two sample apps, include Input, Checkbox and DataTableRow as well
-   as Button and Dialog. Rebuild Tailwind. See [the change log](../CHANGELOG.md#unreleased)
+   as Button and Dialog. Rebuild Tailwind. See [the change log](../CHANGELOG.md#0120---2026-12-31)
    for direct calls to the two blocks with new embedding props.
 3. Enable raised surfaces explicitly. Remove `data-dxui-surface="raised"`
    to return to the default finish. Use `data-dxui-motion="off"` on a
@@ -2727,7 +2763,7 @@ gains the month Calendar that the copied calendar helpers made possible.
 
 ## Stage 14: 0.7.0 Dioxus 0.8
 
-Historical target. See the [current plan](#component-experience-after-0101).
+Historical target. See the [current plan](#after-0120).
 
 Goal: move to Dioxus 0.8 before 1.0, so 1.x does not start on a Dioxus line
 that is about to be replaced.
@@ -2775,11 +2811,11 @@ Stage 14 ends; the `rc` releases start after `v0.7.0` (M217 to M219 in the
 
 ## Not Planned Before 1.0
 
-Each item is re-evaluated by the command in the
-[TODO Plan](../TODOs.md#deferred-re-evaluate-when):
+Use the [historical criteria](../TODOs.md#deferred-re-evaluate-when)
+with the current issue tracker. For example, check requests for swipe
+gestures with `gh issue list -R dioxuspress/dioxus-ui --state all --search "swipe"`.
 
-- form state and validation, chart tooltips, swipe gestures, a DOM portal,
-  editing an Input OTP slot in the middle, and
+- form state and validation, chart tooltips, swipe gestures, a DOM portal and
   right-to-left Slider, Resizable, and Calendar keys
 - generating templates from the crate, while `CRATE_ONLY` in the parity test
   stays at 10 entries or fewer

@@ -220,6 +220,14 @@ enum InitMode {
   Scoped,
 }
 
+fn read_stylesheet(path: &Path) -> Result<String, Box<dyn Error>> {
+  match fs::read_to_string(path) {
+    Ok(css) => Ok(css),
+    Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(DEFAULT_CSS.to_owned()),
+    Err(error) => Err(format!("cannot read {}: {error}", path.display()).into()),
+  }
+}
+
 fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
   if matches!(args, [flag] if flag == "--help" || flag == "-h") {
     print_help();
@@ -227,37 +235,32 @@ fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
   }
   let (root, mode) = parse_init(args)?;
   let path = app_path(&root, Path::new("assets/dioxus-shadcn.css"))?;
-  let css = match fs::read_to_string(&path) {
-    Ok(css) => css,
-    Err(error) if error.kind() == std::io::ErrorKind::NotFound => DEFAULT_CSS.to_owned(),
-    Err(error) => return Err(format!("cannot read {}: {error}", path.display()).into()),
-  };
+  let css = read_stylesheet(&path)?;
   if mode == InitMode::Copy {
     init_project(&root)?;
     println!("initialized local modules in {}", root.display());
     return Ok(());
   }
-  let scoped = mode == InitMode::Scoped || (mode == InitMode::Auto && scan::is_scoped(&css));
+  if mode == InitMode::Scoped || (mode == InitMode::Auto && scan::is_scoped(&css)) {
+    if let Some(refreshed) = scoped_css(&root, &css)? {
+      fs::create_dir_all(root.join("assets"))?;
+      fs::write(&path, refreshed)?;
+    }
+    println!("initialized dioxus-shadcn in {}", root.display());
+    return Ok(());
+  }
   let sources = if mode == InitMode::Auto && !scan::managed(&css) {
     crate_sources(&root)?
   } else {
     let metadata = cargo_metadata(&root, &[])?;
-    let package = styled_dependency(&metadata, scoped)?
+    let package = styled_dependency(&metadata, false)?
       .ok_or("add dioxus-shadcn to the app's [dependencies] or use `dxui init --copy`")?;
     let source = crate_source(package, &fs::canonicalize(&root)?)?;
-    if scoped
-      || scan::managed(&css)
+    if scan::managed(&css)
       || (crate_source_paths(&css).is_empty()
         && !css.lines().any(|line| source_path(line) == Some(&source)))
     {
-      let lines = if scoped {
-        let features = scan::features(&metadata, package)?;
-        println!("dioxus-shadcn {} features [{}]", package["version"], features.join(", "));
-        scan::scoped(package, &features, &source)
-          .map_err(|error| format!("{error}. Use `dxui init --crate` for a broad scan"))?
-      } else {
-        format!("@source \"{source}\";\n")
-      };
+      let lines = format!("@source \"{source}\";\n");
       let refreshed = scan::update(&css, &source, &lines).map_err(|error| {
         format!("{}: {error}. Broad fallback: `dxui init --crate`", path.display())
       })?;
@@ -283,6 +286,27 @@ fn init_command(args: &[OsString]) -> Result<(), Box<dyn Error>> {
     }
   }
   Ok(())
+}
+
+// A failed layout check must not update Cargo.lock, even on first setup.
+fn scoped_css(root: &Path, css: &str) -> Result<Option<String>, Box<dyn Error>> {
+  let metadata = locked_metadata(root)?;
+  let package = styled_dependency(&metadata, true)?
+    .ok_or("add dioxus-shadcn to the app's [dependencies] or use `dxui init --copy`")?;
+  let source = crate_source(package, &fs::canonicalize(root)?)?;
+  let features = scan::features(&metadata, package)?;
+  let lines = scan::scoped(package, &features, &source)
+    .map_err(|error| format!("{error}. Use `dxui init --crate` for a broad scan"))?;
+  let refreshed = scan::update(css, &source, &lines)
+    .map_err(|error| format!("{error}. Broad fallback: `dxui init --crate`"))?;
+  println!("dioxus-shadcn {} features [{}]", package["version"], features.join(", "));
+  Ok((refreshed != css).then_some(refreshed))
+}
+
+fn locked_metadata(root: &Path) -> Result<serde_json::Value, Box<dyn Error>> {
+  cargo_metadata(root, &["--locked", "--offline"]).map_err(|error| {
+    format!("{error}\nCheck the app Cargo.toml, Cargo.lock and cached dependencies. Run `cargo fetch` in the app before retrying.").into()
+  })
 }
 
 /// Returns the `src` directory of every `dioxus-shadcn` package in the
@@ -986,8 +1010,11 @@ fn add_themes(root: &Path, names: &[String]) -> Result<Vec<String>, Box<dyn Erro
   }
 
   let path = app_path(root, Path::new("assets/dioxus-shadcn.css"))?;
-  let mut css = fs::read_to_string(&path)
+  let css = fs::read_to_string(&path)
     .map_err(|error| format!("cannot read {}: {error}; run `dxui init` first", path.display()))?;
+  let refreshed = if scan::is_scoped(&css) { scoped_css(root, &css)? } else { None };
+  let changed = refreshed.is_some();
+  let mut css = refreshed.unwrap_or(css);
   let mut added = Vec::new();
 
   for (name, preset) in presets {
@@ -1002,7 +1029,7 @@ fn add_themes(root: &Path, names: &[String]) -> Result<Vec<String>, Box<dyn Erro
     added.push(name.clone());
   }
 
-  if !added.is_empty() {
+  if changed || !added.is_empty() {
     fs::write(&path, css)?;
   }
 
@@ -1221,7 +1248,13 @@ fn add_entries(root: &Path, names: &[String], overwrite: bool) -> Result<Added, 
     .map(|(source, target)| Ok((source, target, app_path(root, Path::new(target))?)))
     .collect::<Result<Vec<_>, Box<dyn Error>>>()?;
 
+  let path = app_path(root, Path::new("assets/dioxus-shadcn.css"))?;
+  let css = read_stylesheet(&path)?;
+  let refreshed = if scan::is_scoped(&css) { scoped_css(root, &css)? } else { None };
   init_project(root)?;
+  if let Some(css) = refreshed {
+    fs::write(path, css)?;
+  }
   let mut files = Vec::new();
   for (source, target, path) in targets {
     let status = write_component_file(&path, embedded_asset_content(source)?, overwrite)?;
@@ -1351,7 +1384,7 @@ fn write_component_file(
 
 fn print_help() {
   println!(
-    "dxui\n\nUsage:\n  dxui doctor [--root <path>]\n  dxui init [--copy | --crate [--scoped]] [--root <path>]\n  dxui add <component|block>... [--root <path>] [--overwrite]\n  dxui diff [<component|block>...] [--root <path>]\n  dxui list [blocks]\n  dxui theme list\n  dxui theme add <theme>... [--root <path>]\n  dxui --version\n\nCommands:\n  doctor  Check setup with locked offline Cargo metadata, without writing files\n  init    Detect the project mode and refresh the crate @source when present\n          --copy   Set up local modules offline, preserving Cargo and existing CSS\n          --crate  Require the app dependency and refresh its Tailwind source\n          --scoped Scan the resolved default features with --crate\n  add     Copy components, or blocks with their components, into a project\n  diff    Show how the project's copies, or the named ones, differ from the templates\n  list    List the components, or the blocks\n  theme   List theme presets, or add them to assets/dioxus-shadcn.css"
+    "dxui\n\nUsage:\n  dxui doctor [--root <path>]\n  dxui init [--copy | --crate [--scoped]] [--root <path>]\n  dxui add <component|block>... [--root <path>] [--overwrite]\n  dxui diff [<component|block>...] [--root <path>]\n  dxui list [blocks]\n  dxui theme list\n  dxui theme add <theme>... [--root <path>]\n  dxui --version\n\nCommands:\n  doctor  Check setup with locked offline Cargo metadata, without writing files\n  init    Detect the project mode and refresh the crate @source when present\n          --copy   Set up local modules offline, preserving Cargo and existing CSS\n          --crate  Require the app dependency and refresh its Tailwind source\n          --scoped Scan locked default features offline with --crate (run cargo fetch first)\n  add     Copy components or blocks and refresh an existing scoped scan\n  diff    Show how the project's copies, or the named ones, differ from the templates\n  list    List the components, or the blocks\n  theme   List presets, or add them to assets/dioxus-shadcn.css and refresh a scoped scan"
   );
 }
 

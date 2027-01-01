@@ -12,7 +12,7 @@ dxui add scroll-area
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["scroll-area"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["scroll-area"] }
 ```
 
 ## API Surface

@@ -29,14 +29,17 @@ checkSteps("ci.yml", [
   "npm run verify:site-catalog",
   "npm run verify:site -- --pr",
 ]);
+const siteBuild = "dx build --release --package dioxus-ui-site --platform web --profile site-release";
 checkSteps("pages.yml", [
   "npx playwright install --with-deps chromium",
+  siteBuild,
   'npm run site:pages -- "$SITE_DIR"',
   'npm run verify:site-pages -- "$SITE_DIR"',
   'npm run verify:site -- --artifact "$SITE_DIR"',
   "uses: actions/upload-pages-artifact",
   "path: ${{ env.SITE_DIR }}",
 ]);
+assert.ok(qualityGates.includes(siteBuild), "Document the Pages release profile");
 
 const ciPlanStart = qualityGates.indexOf("## CI Plan");
 const runtimeGateStart = qualityGates.indexOf("## Runtime Web Verification Gate");

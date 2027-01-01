@@ -26,6 +26,80 @@ pub struct Example {
   pub render: fn(bool) -> Element,
 }
 
+/// These previews share their fields with the Web entry on the same card.
+#[derive(Clone, Copy, PartialEq)]
+pub enum FormDraft {
+  Feedback { note: Signal<String>, attempted: Signal<bool>, submitted: Signal<Option<String>> },
+  Rename { name: Signal<String>, draft: Signal<String> },
+}
+
+impl FormDraft {
+  pub fn new(module: &str) -> Option<Self> {
+    match module {
+      "textarea_form" => Some(Self::Feedback {
+        note: Signal::new(String::new()),
+        attempted: Signal::new(false),
+        submitted: Signal::new(None),
+      }),
+      "dialog_form" => Some(Self::Rename {
+        name: Signal::new(dialog_form::PROJECT.to_owned()),
+        draft: Signal::new(dialog_form::PROJECT.to_owned()),
+      }),
+      _ => None,
+    }
+  }
+
+  pub fn render(self, zh: bool) -> Element {
+    match self {
+      Self::Feedback { note, attempted, submitted } => {
+        textarea_form::feedback_form(zh, note, attempted, submitted)
+      }
+      Self::Rename { name, draft } => dialog_form::rename_dialog(zh, name, draft),
+    }
+  }
+
+  pub fn reset(self) {
+    match self {
+      Self::Feedback { mut note, mut attempted, mut submitted } => {
+        note.set(String::new());
+        attempted.set(false);
+        submitted.set(None);
+      }
+      Self::Rename { mut name, mut draft } => {
+        name.set(dialog_form::PROJECT.to_owned());
+        draft.set(dialog_form::PROJECT.to_owned());
+      }
+    }
+  }
+
+  pub fn props(self, props: &mut Vec<String>) {
+    // Rust expressions keep braces in the values out of RSX interpolation.
+    match self {
+      Self::Feedback { note, attempted, submitted } => {
+        if !note.read().is_empty() {
+          props.push(format!("note: {:?}.to_string()", note.read().as_str()));
+        }
+        if attempted() {
+          props.push("attempted: true".to_string());
+        }
+        if let Some(sent) = submitted.read().as_ref() {
+          props.push(format!("submitted: {sent:?}.to_string()"));
+        }
+      }
+      Self::Rename { name, draft } => {
+        let name = name.read();
+        let draft = draft.read();
+        if *name != dialog_form::PROJECT {
+          props.push(format!("name: {:?}.to_string()", name.as_str()));
+        }
+        if *draft != *name {
+          props.push(format!("draft: {:?}.to_string()", draft.as_str()));
+        }
+      }
+    }
+  }
+}
+
 impl CopySetup {
   fn rewrite(&self, source: &str) -> String {
     // The catalog generator verifies exactly one flat component import.

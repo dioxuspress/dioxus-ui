@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDocsCatalog, sourceCopies } from "./docs-catalog-builder.mjs";
+import { hexColor, parseOklch } from "./oklch-contrast.mjs";
 
 // Writes the site's catalog from the docs catalog builder (RFC 0052), so the
 // site sidebar, catalog.md, and routes.md share one source, and the site's
@@ -89,7 +90,15 @@ function renderSiteThemes(presets) {
   const themes = presets
     .map((preset) => {
       const title = preset.name.charAt(0).toUpperCase() + preset.name.slice(1);
-      return `  Theme { name: ${rustString(preset.name)}, title: ${rustString(title)}, dark: ${preset.dark} },\n`;
+      const tokens = new Map([...preset.css.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, token, color]) => [token, color]));
+      const colors = ["background", "foreground", "primary", "primary-foreground"]
+        .map((token) => rustString(hexColor(parseOklch(tokens.get(token)))));
+      return `  Theme {
+    name: ${rustString(preset.name)},
+    title: ${rustString(title)},
+    dark: ${preset.dark},
+    colors: [${colors.join(", ")}],
+  },\n`;
     })
     .join("");
   return (
@@ -99,6 +108,7 @@ function renderSiteThemes(presets) {
     `  pub name: &'static str,\n` +
     `  pub title: &'static str,\n` +
     `  pub dark: bool,\n` +
+    `  pub colors: [&'static str; 4],\n` +
     `}\n\n` +
     `pub const THEMES: &[Theme] = &[\n${themes}];\n`
   );

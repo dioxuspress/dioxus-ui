@@ -11,7 +11,7 @@ dxui add validator
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["validator"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["validator"] }
 ```
 
 ## API Surface

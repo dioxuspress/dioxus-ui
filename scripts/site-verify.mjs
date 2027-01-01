@@ -276,7 +276,9 @@ async function expectExamples(page, route) {
     const source = section.locator("[data-site-example-source]");
     await expect(source).toBeVisible();
     const args = bilingual ? "#[props(default)] zh: bool" : "";
-    if (!(await source.textContent())?.includes(`fn ${demo}(${args})`)) {
+    const signature = (await source.textContent())?.split(`fn ${demo}(`)[1]?.split(") -> Element")[0]?.trim();
+    const configurable = module === "textarea_form" || module === "dialog_form";
+    if (configurable ? !signature?.startsWith(args + ",") : signature !== args) {
       throw new Error(`${route.path}: the ${title} example has no source`);
     }
     await expectReadable(page, `${route.path} ${title} source`);
@@ -450,11 +452,12 @@ async function checkFadeRecipes(page) {
     await submit.first().press("Enter");
     await expect(status).toContainText(expected);
     await expect(submit.first()).toBeFocused();
-    const fade = await status.evaluateHandle((node) => node.getAnimations().find((a) => a.transitionProperty === "opacity"));
+    const message = slug === "textarea" ? status.locator("p") : status;
+    const fade = await message.evaluateHandle((node) => node.getAnimations().find((a) => a.transitionProperty === "opacity"));
     assert.equal(await fade.evaluate((animation) => animation?.playState), "running", module);
     if (slug === "textarea") {
       await preset.press("Enter");
-      await expect(status).toHaveCount(0);
+      await expect(status).toBeEmpty();
       await view.evaluate((node) => node.dataset.dxuiMotion = "off");
       await submit.press("Enter");
     } else {
@@ -465,8 +468,8 @@ async function checkFadeRecipes(page) {
     }
     await expect.poll(() => fade.evaluate((animation) => animation.playState)).toBe("idle");
     await fade.dispose();
-    await expect(status).toHaveCSS("opacity", "1");
-    assert.equal(await status.evaluate((node) => node.getAnimations().length), 0);
+    await expect(message).toHaveCSS("opacity", "1");
+    assert.equal(await message.evaluate((node) => node.getAnimations().length), 0);
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   console.log("Status fade recipes passed on the feedback and member screens");
@@ -604,6 +607,44 @@ async function checkGallery(page, zh, activate) {
   await expect(page.locator('[data-component="dialog"]')).toBeVisible();
 }
 
+async function checkHomeReflow(page, home) {
+  const original = page.viewportSize();
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 760 });
+    for (const dir of ["ltr", "rtl"]) {
+      await home.evaluate((node, dir) => node.dir = dir, dir);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, dir + " home at 200%");
+      const controls = home.locator(".settings, .settings button, [data-site-gallery] select, [data-site-gallery] button");
+      assert.ok(await controls.evaluateAll((nodes) => nodes.every((node) => {
+        const { left, right } = node.getBoundingClientRect();
+        return left >= 0 && right <= innerWidth && node.scrollWidth <= node.clientWidth + 1;
+      })), dir + " settings and gallery controls at 200%");
+      const languages = home.getByText(/^(bash|rust)$/);
+      await expect(languages).toHaveCount(2);
+      assert.ok(await languages.evaluateAll((labels) => labels.every((label) => {
+        const text = label.getBoundingClientRect();
+        const copy = label.parentElement.querySelector("[data-site-copy]").getBoundingClientRect();
+        return text.bottom <= copy.top || text.right <= copy.left || copy.right <= text.left;
+      })), dir + " visible language next to Copy");
+      const labels = home.locator("#catalog, [data-example-mode]").or(languages);
+      const broken = await labels.evaluateAll((nodes) => nodes.flatMap((node) => {
+        const text = node.firstChild;
+        return Array.from(text.data.matchAll(/[A-Za-z]+/g), (match) => {
+          const word = new Range();
+          word.setStart(text, match.index);
+          word.setEnd(text, match.index + match[0].length);
+          return word.getClientRects().length > 1 ? match[0] : null;
+        }).filter(Boolean);
+      }));
+      assert.deepEqual(broken, [], dir + " whole words in home labels at 200%");
+    }
+  }
+  await home.evaluate((node) => node.removeAttribute("dir"));
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await page.setViewportSize(original);
+}
+
 async function checkHome(browser) {
   for (const touch of [false, true]) {
     const page = await browser.newPage({ hasTouch: touch, viewport: touch ? { width: 320, height: 740 } : viewport });
@@ -666,6 +707,7 @@ async function checkHome(browser) {
       await activate(home.getByRole("link", { name: zh ? "浏览组件" : "Browse components" }));
       await expect(home.locator("#catalog")).toBeFocused();
       await expect(home.locator("#catalog")).toBeInViewport({ ratio: 1 });
+      if (touch) await checkHomeReflow(page, home);
       await checkGallery(page, zh, activate);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), page.viewportSize().width);
     }
@@ -2432,6 +2474,7 @@ async function checkSearch(browser) {
 
 async function checkThemeExport(page, article) {
   const code = article.locator("[data-theme-wrapper]");
+  const css = article.locator("[data-theme-css]");
   const command = article.locator("[data-theme-command]");
   const copy = async (snippet) => {
     const shown = await snippet.textContent();
@@ -2450,9 +2493,102 @@ async function checkThemeExport(page, article) {
     assert.match(rust, /"data-dxui-surface": "raised"/);
     assert.match(rust, /"data-dxui-motion": "off"/);
     assert.match(rust, /UiDensity::Compact/);
-    assert.match(rust, /--dxui-radius-control: 14px/);
+    assert.match(rust, /"data-dxui-project": ""/);
+    assert.doesNotMatch(rust, /style:|--dxui-radius/);
+    const rule = await copy(css);
+    assert.match(rule, /^\[data-dxui-project\]\[data-theme="acid"\] \{/);
+    assert.match(rule, /--dxui-radius-control: 14px;/);
+    assert.match(rule, /--dxui-radius-surface: 28px;/);
     assert.doesNotMatch(rust, /Egret|Notes/);
   }
+}
+
+async function checkThemeEdits(page) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const article = await visit(page, "/docs/theming?lang=en");
+  const header = page.locator("#site-theme");
+  await header.selectOption("dark");
+  const preview = article.locator("[data-site-theme-preview]");
+  const editor = article.locator("[data-theme-edits]");
+  await expect(editor).toBeAttached();
+  await editor.locator("summary").press("Enter");
+  const ratios = editor.getByRole("status");
+  const field = (id) => editor.locator("#preview-" + id);
+  const action = preview.getByRole("button", { name: /^(Preview project|预览项目)$/ });
+  const primary = (target) => target.evaluate((el) => getComputedStyle(el).getPropertyValue("--primary").trim());
+  const original = await primary(preview);
+  const shadow = () => action.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished.catch(() => {})));
+    return getComputedStyle(el).boxShadow;
+  });
+  const initialShadow = await shadow();
+  const project = preview.locator("#project-name");
+  await project.fill("Retain me");
+  for (const preset of presets) {
+    await article.locator("#preview-preset").selectOption(preset);
+    await expect(preview).toHaveAttribute("data-theme", preset);
+    await expect(ratios).toHaveText([/Pass/, /Pass/]);
+    const reference = article.locator(`[data-site-presets] [data-theme="${preset}"]`);
+    assert.equal(await primary(preview), await primary(reference));
+  }
+  await article.locator("#preview-preset").selectOption("nord");
+  await expect(preview).toHaveAttribute("data-theme", "nord");
+  await field("background").fill("#fff");
+  await field("foreground").fill("#777");
+  await expect(ratios.first()).toContainText("4.48");
+  await expect(ratios.first()).toContainText("Low");
+  await field("foreground").fill("#767676");
+  await expect(ratios.first()).toContainText("Pass");
+  await field("primary").fill("#123");
+  await field("primary-foreground").fill("#fff");
+  await expect(action).toHaveCSS("background-color", "rgb(17, 34, 51)");
+  await expect(action).toHaveCSS("color", "rgb(255, 255, 255)");
+  await field("primary").fill("#fff");
+  await expect(ratios.last()).toContainText("1.00");
+  await expect(ratios.last()).toContainText("Low");
+  await field("primary").fill("#000");
+  await expect(ratios.last()).toContainText("21.00");
+  await field("primary").fill("#abc;display:none");
+  await expect(field("primary")).toHaveAttribute("aria-invalid", "true");
+  assert.equal(await primary(preview), "#000000");
+  const css = article.locator("[data-theme-css]");
+  await expect(css).toContainText("--primary: #000000;");
+  await expect(css).not.toContainText("display:none");
+  await field("shadow").selectOption("soft");
+  const soft = await shadow();
+  await field("shadow").selectOption("deep");
+  const deep = await shadow();
+  await expect(css).toContainText("--dxui-depth-surface:");
+  assert.equal(await css.textContent(), await article.locator("style").textContent());
+  await field("shadow").selectOption("flat");
+  assert.equal(new Set([initialShadow, soft, deep, await shadow()]).size, 4);
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(ratios.last()).toContainText("通过");
+  await expect(field("shadow")).toHaveValue("flat");
+  await article.locator("#preview-preset").selectOption("dracula");
+  await expect(preview).toHaveAttribute("data-theme", "dracula");
+  assert.equal(await primary(preview), await primary(article.locator('[data-site-presets] [data-theme="dracula"]')));
+  await article.locator("#preview-preset").selectOption("nord");
+  await expect(preview).toHaveAttribute("data-theme", "nord");
+  assert.equal(await primary(preview), original);
+  await field("foreground").fill("bad");
+  await expect(field("foreground")).toHaveAttribute("aria-invalid", "true");
+  await article.getByRole("button", { name: "重置外观" }).press("Enter");
+  await expect(field("foreground")).toHaveAttribute("aria-invalid", "false");
+  await expect(field("shadow")).toHaveValue("auto");
+  await expect(css).toHaveCount(0);
+  await expect.poll(shadow).toBe(initialShadow);
+  await expect(project).toHaveValue("Retain me");
+  await expect(header).toHaveValue("dark");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+  await page.evaluate(() => document.documentElement.style.fontSize = "200%");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.locator("[data-site-lang-toggle]").click();
+  await expect(editor.locator("summary")).toHaveText("Colors and shadows");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.evaluate(() => document.documentElement.style.fontSize = "");
+  await header.selectOption("system");
+  await page.setViewportSize(viewport);
 }
 
 async function checkThemePreview(page) {
@@ -2541,7 +2677,7 @@ async function checkThemePreview(page) {
     await raised.press("Space");
     const wrapper = article.locator("[data-theme-wrapper]");
     await expect(wrapper).not.toContainText("data-dxui-surface");
-    await expect(wrapper).toContainText("--radius: 16px");
+    await expect(article.locator("[data-theme-css]")).toContainText("--radius: 16px;");
     await expect(name).toHaveCSS("height", "40px");
     await expect(name).toHaveCSS("border-radius", "14px");
     await expect(preview.locator("textarea")).toHaveValue("Notes");
@@ -3217,12 +3353,14 @@ async function checkTextareaLanguage(page) {
   const note = form.getByRole("textbox");
   const submit = form.getByRole("button", { name: "Submit feedback" });
   const receipt = form.getByRole("status");
+  await expect(receipt).toBeEmpty();
+  await expect(receipt).toHaveCSS("position", "absolute");
   for (const draft of ["abcd", "测试字符", "   ", "abcdefghijk", "汉".repeat(11), "  文𠮷123456789  "]) {
     await note.fill(draft);
     await submit.press("Enter");
     await expect(note).toHaveAttribute("aria-invalid", "true");
     await expect(note).toHaveValue(draft);
-    await expect(receipt).toHaveCount(0);
+    await expect(receipt).toBeEmpty();
   }
   const message = article.getByLabel("Message", { exact: true });
   await article.getByLabel("Soft compact note").fill("draft");
@@ -3242,17 +3380,22 @@ async function checkTextareaLanguage(page) {
   await expect(note).toHaveValue("  文𠮷123456789  ");
   await expect(note).toHaveAccessibleDescription(/至少输入 12 个字符/);
   const send = form.getByRole("button", { name: "提交反馈" });
+  // VoiceOver missed receipts when the live region mounted with the message.
+  const region = await receipt.evaluateHandle((node) => node);
   for (const text of ["abcdefghijkl", "汉".repeat(12), "文𠮷1234567890", "x".repeat(100)]) {
     await note.fill("  " + text + "\n");
+    await expect(receipt).toBeEmpty();
     await expect(note).toHaveAttribute("aria-invalid", "false");
     await send.press("Enter");
     await expect(send).toBeFocused();
     await expect(note).toHaveValue("");
     await expect(receipt).toHaveText("已提交：“" + text + "”");
+    assert.ok(await receipt.evaluate((node, original) => node === original, region));
     assert.ok(await form.evaluate((node) => node.scrollWidth <= node.clientWidth));
   }
+  await region.dispose();
   await send.press("Enter");
-  await expect(receipt).toHaveCount(0);
+  await expect(receipt).toBeEmpty();
   let draft;
   for (const index of [1, 2, 3]) {
     await form.getByRole("button", { name: "示例 " + index }).press("Enter");
@@ -3264,7 +3407,7 @@ async function checkTextareaLanguage(page) {
   await toggle.click();
   await expect(receipt).toHaveText('Sent: "' + draft + '"');
   await form.getByRole("button", { name: "Preset 1" }).press("Enter");
-  await expect(receipt).toHaveCount(0);
+  await expect(receipt).toBeEmpty();
   await form.getByRole("button", { name: "Clear" }).press("Enter");
   await expect(note).toHaveValue("");
   await expect(note).toHaveAttribute("aria-invalid", "false");
@@ -3887,7 +4030,10 @@ async function checkOtpLanguage(page) {
   const last = preview.locator('[data-index="5"]');
   await last.scrollIntoViewIfNeeded();
   const box = await last.boundingBox();
-  await page.mouse.click(box.x + box.width - 2, box.y + box.height / 2);
+  const x = box.x + box.width - 2;
+  const y = box.y + box.height / 2;
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await page.touchscreen.tap(x, y);
+  else await page.mouse.click(x, y);
   await expect(code).toBeFocused();
   await code.blur();
   await preview.getByText("Verification code").click();
@@ -4452,6 +4598,137 @@ async function checkButtonHover(page) {
     await page.emulateMedia({ forcedColors: "none" });
   }
   await page.mouse.move(0, 0);
+}
+
+async function checkFormDrafts(page) {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const lang = page.locator("[data-site-lang-toggle]");
+  const mode = (name) => page.locator(`[data-example-mode="${name}"]`);
+  const entry = (card) => card.locator("[data-example-entry] code");
+  const reset = (card) => card.getByRole("button", { name: "重置", exact: true });
+  const draft = '白 "A" {user} \\ <b>';
+  const article = await visit(page, "/components/dialog?lang=en");
+  const rename = article.locator('[data-example-module="dialog_form"]');
+  const trigger = rename.locator('button[aria-haspopup="dialog"]');
+  const field = rename.getByRole("textbox");
+  const terms = article.locator('[data-example-module="dialog_scrollable"]');
+  await terms.getByRole("button", { name: "Review release terms" }).press("Enter");
+  await terms.getByRole("button", { name: "Accept & publish" }).press("Enter");
+  await trigger.press("Enter");
+  await expect(field).toBeFocused();
+  await field.fill(draft);
+  await field.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(rename.getByText("Project: dioxus-shadcn", { exact: true })).toBeVisible();
+  await lang.click();
+  await mode("source").click();
+  await expect(entry(rename)).toContainText(JSON.stringify(draft));
+  await trigger.press("Enter");
+  await expect(field).toHaveValue(draft);
+  await rename.getByRole("button", { name: "保存" }).press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(rename.getByText("项目：" + draft, { exact: true })).toBeVisible();
+  await reset(rename).click();
+  await expect(entry(rename)).toContainText("DialogFormDemo { zh: true }");
+  await expect(terms.getByRole("status")).toHaveText("已接受条款。");
+  await trigger.press("Enter");
+  await expect(field).toHaveValue("dioxus-shadcn");
+  await field.press("Escape");
+  await expect(trigger).toBeFocused();
+
+  const text = await visit(page, "/components/textarea?lang=en");
+  const form = text.locator('[data-example-module="textarea_form"]');
+  const note = form.getByRole("textbox");
+  const message = text.getByLabel("Message", { exact: true });
+  await message.fill("independent");
+  await note.fill("𠮷\n{x}");
+  await form.getByRole("button", { name: "Submit feedback" }).click();
+  await form.getByRole("tab", { name: "Code" }).click();
+  await mode("source").click();
+  await lang.click();
+  await mode("crate").click();
+  await expect(entry(form)).toContainText(JSON.stringify("𠮷\n{x}"));
+  await expect(entry(form)).toContainText("attempted: true");
+  await form.getByRole("tab", { name: "预览" }).click();
+  await expect(note).toHaveValue("𠮷\n{x}");
+  await expect(note).toHaveAttribute("aria-invalid", "true");
+  await reset(form).click();
+  await expect(note).toHaveValue("");
+  await expect(note).toHaveAttribute("aria-invalid", "false");
+  await expect(text.getByLabel("留言", { exact: true })).toHaveValue("independent");
+  await form.getByRole("button", { name: "提交反馈" }).click();
+  await form.getByRole("button", { name: "清空" }).click();
+  await expect(note).toHaveAttribute("aria-invalid", "false");
+  await note.fill(draft);
+  await form.getByRole("button", { name: "提交反馈" }).click();
+  await expect(entry(form)).toContainText(JSON.stringify(draft));
+  await form.getByRole("button", { name: "清空" }).click();
+  await expect(form.locator("[data-site-example-preview]").getByRole("status")).toBeEmpty();
+  await expect(entry(form)).toContainText("TextareaFormDemo { zh: true }");
+  await page.setViewportSize(viewport);
+}
+
+async function checkButtonPlayground(page) {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const article = await visit(page, "/components/button?lang=en");
+  const panel = article.locator("[data-button-playground]");
+  await expect(panel).toBeVisible();
+  const button = panel.locator("[data-button-preview] button");
+  const field = panel.getByRole("textbox");
+  const source = panel.locator("pre code");
+  const copy = async () => {
+    await panel.locator("[data-site-copy]").press("Enter");
+    const text = await source.textContent();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+    return text;
+  };
+  const lang = page.locator("[data-site-lang-toggle]");
+  await article.locator('[data-example-mode="crate"]').first().click();
+  await expect(button).toHaveText("Save changes");
+  const initial = await source.textContent();
+  await panel.getByLabel("Size", { exact: true }).selectOption("Lg");
+  const [loading, disabled] = await panel.getByRole("switch").all();
+  await loading.press("Space");
+  await expect(button).toHaveAttribute("aria-busy", "true");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const lines = await button.evaluate((b) => b.clientHeight / parseFloat(getComputedStyle(b).lineHeight));
+  assert.ok(lines <= 2, `Large loading Button wraps to ${lines} lines at 320px and 200% text`);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ""; });
+  const label = '保存 "A" {user} \\ 文件\n</code><script>bad()</script>';
+  await field.fill(label);
+  await panel.getByLabel("Variant", { exact: true }).selectOption("Dash");
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveAttribute("aria-busy", "true");
+  await expect(button).toHaveClass(/\bborder-dashed\b/);
+  await expect(button).toHaveClass(/\bh-12\b/);
+  assert.equal(await button.textContent(), label);
+  await expect(panel.locator("script")).toHaveCount(0);
+  const code = await copy();
+  assert.match(code, /^use dioxus_shadcn::/);
+  assert.ok(code.includes(JSON.stringify(label)));
+  assert.match(code, /ButtonVariant::Dash[\s\S]+ButtonSize::Lg[\s\S]+loading: true,[\s\S]+disabled: false,/);
+  await lang.click();
+  await expect(field).toHaveValue(label);
+  await expect(source).toHaveText(code);
+  await article.locator('[data-example-mode="source"]').first().click();
+  assert.equal(await copy(), code.replace("dioxus_shadcn::", "crate::components::ui::button::"));
+  await disabled.press("Space");
+  await loading.press("Space");
+  await expect(button).toBeDisabled();
+  await expect(button).not.toHaveAttribute("aria-busy", "true");
+  await expect(source).toContainText("loading: false,");
+  await expect(source).toContainText("disabled: true,");
+  await expectNoSidewaysScroll(page, "Button playground");
+  await panel.getByRole("button", { name: "重置", exact: true }).click();
+  await expect(button).toBeEnabled();
+  await expect(button).toHaveText("保存更改");
+  await expect(source).toContainText("保存更改");
+  await expect(panel.locator("select").first()).toHaveValue("Primary");
+  await expect(panel.locator("select").last()).toHaveValue("Md");
+  await lang.click();
+  await article.locator('[data-example-mode="crate"]').first().click();
+  assert.equal(await copy(), initial);
+  await page.setViewportSize(viewport);
 }
 
 async function checkButtonLanguage(page) {
@@ -6438,6 +6715,23 @@ async function checkPanelLanguage(page) {
   const basic = preview("drawer_basic");
   const open = button(basic, "设置每日目标");
   const goal = basic.getByRole("dialog", { name: "运动目标" });
+  // A previous display transition can leave the reopened panel without
+  // a layout box for the first focus frame. Reproduce it without timers.
+  await open.evaluate(async (trigger) => {
+    trigger.focus();
+    trigger.click();
+    await new Promise(requestAnimationFrame);
+    const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+    if (panel.hidden || document.activeElement !== trigger) throw new Error("Missed the opening frame");
+    panel.style.transition = "none";
+    panel.style.display = "none";
+    await new Promise(requestAnimationFrame);
+    panel.style.removeProperty("display");
+    panel.style.removeProperty("transition");
+  });
+  await expect(button(goal, "减少目标")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
   for (const exit of ["取消", "Escape", "提交"]) {
     await open.press("Enter");
     await expect(button(goal, "减少目标")).toBeFocused();
@@ -6708,7 +7002,7 @@ async function checkExampleLayout(page) {
       await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(await block.locator("code").textContent());
     }
     await expect(entry).toContainText("UiDensity::Touch");
-    await expect(entry).toContainText("DialogFormDemo { zh: true }");
+    await expect(entry).toContainText('DialogFormDemo { zh: true, name: "Example".to_string() }');
   }
   await card.getByRole("button", { name: "紧凑", exact: true }).click();
   await expect(entry).toContainText("UiDensity::Compact");
@@ -7441,7 +7735,7 @@ async function checkNavigation(page) {
           for (const button of document.querySelectorAll("main [data-site-copy]")) {
             const rect = button.getBoundingClientRect();
             if (!rect.width) continue;
-            const pre = button.parentElement.querySelector("pre")?.getBoundingClientRect();
+            const pre = button.closest(":has(> pre)")?.querySelector(":scope > pre")?.getBoundingClientRect();
             if (!pre || rect.bottom > pre.top || rect.right > root.clientWidth) failures.push([path, "Copy"]);
           }
         }
@@ -7483,6 +7777,7 @@ async function run() {
           await checkTextFieldVisibility(await safari.newPage({ hasTouch: true }));
           await checkNativeSelectLanguage(await safari.newPage({ hasTouch: true }));
           await checkInputGroupLanguage(await safari.newPage({ hasTouch: true }));
+          await checkOtpLanguage(await safari.newPage({ hasTouch: true }));
           await checkTagsInputLanguage(await safari.newPage({ hasTouch: true }));
           await checkColorEdits(await safari.newPage({ hasTouch: true }));
           await checkCartEdits(await safari.newPage({ hasTouch: true }));
@@ -7499,6 +7794,7 @@ async function run() {
       const navigation = await context.newPage();
       const navErrors = await watchSite(navigation);
       await checkThemePreview(navigation);
+      await checkThemeEdits(navigation);
       await checkDialogHeaders(navigation);
       await checkDialogLanguage(navigation);
       await checkAlertLanguage(navigation);
@@ -7516,6 +7812,8 @@ async function run() {
       await checkRadioLanguage(navigation);
       await checkSwitchLanguage(navigation);
       await checkCarouselLanguage(navigation);
+      await checkButtonPlayground(navigation);
+      await checkFormDrafts(navigation);
       await checkButtonLanguage(navigation);
       await checkButtonHover(navigation);
       await checkButtonProject(navigation);

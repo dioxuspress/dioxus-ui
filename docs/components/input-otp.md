@@ -12,7 +12,7 @@ dxui add input-otp
 ## Crate Feature
 
 ```toml
-dioxus-shadcn = { version = "0.12", default-features = false, features = ["input-otp"] }
+dioxus-shadcn = { version = "0.13", default-features = false, features = ["input-otp"] }
 ```
 
 ## API Surface
@@ -100,10 +100,9 @@ renders a native text input with `inputmode` and optional
 `autocomplete="one-time-code"` so forms, screen readers, and mobile OTP
 keyboards have a real control.
 
-The input covers the slots with zero opacity, so a press anywhere on them
-focuses it. Render it inside `InputOtp`, whose root is `relative`. Visual
-slots are presentation mirrors of the code. Keep validation,
-submission, and resend timers in the application.
+Render the input inside `InputOtp` so it covers every slot. A tap on any
+slot focuses the same input. The slots show the digits, caret and
+selection. Keep validation, submission and resend timers in the app.
 
 Pair `Label` and `InputOtpHiddenInput` with `r#for` and `id` so clicking
 the label focuses the code. In a narrow row, let groups and slots share
@@ -142,6 +141,12 @@ own per-slot inputs.
 Use `InputOtpHiddenInput` with `InputOtpInputMode::Numeric` for numeric codes.
 The default autocomplete value is `one-time-code`; pass `None` when an app does
 not want platform OTP autofill.
+
+Keep the input at normal opacity. In 0.12.0 the input uses `opacity-0`,
+which can hide the Paste menu in iPhone Safari. The current source makes
+the input's text, caret and selection transparent instead. For a source
+copy, review `dxui diff input-otp`, update `input_otp.rs` and rebuild
+Tailwind.
 
 ## Quality Gates
 

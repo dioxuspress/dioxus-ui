@@ -233,6 +233,10 @@
     container-type: inline-size;
     container-name: appearance;
   }
+  .\@container\/button {
+    container-type: inline-size;
+    container-name: button;
+  }
   .\@container\/card {
     container-type: inline-size;
     container-name: card;
@@ -1085,6 +1089,9 @@
   .min-h-full {
     min-height: 100%;
   }
+  .min-h-min {
+    min-height: min-content;
+  }
   .min-h-screen {
     min-height: 100vh;
   }
@@ -1397,6 +1404,9 @@
   .min-w-\[min\(6rem\,100\%\)\] {
     min-width: min(6rem, 100%);
   }
+  .min-w-\[min\(100\%\,6rem\)\] {
+    min-width: min(100%, 6rem);
+  }
   .min-w-\[min\(100\%\,9rem\)\] {
     min-width: min(100%, 9rem);
   }
@@ -1468,6 +1478,9 @@
   }
   .basis-44 {
     flex-basis: calc(var(--spacing) * 44);
+  }
+  .basis-48 {
+    flex-basis: calc(var(--spacing) * 48);
   }
   .basis-52 {
     flex-basis: calc(var(--spacing) * 52);
@@ -1602,6 +1615,9 @@
   }
   .resize-none {
     resize: none;
+  }
+  .resize-y {
+    resize: vertical;
   }
   .snap-x {
     scroll-snap-type: x var(--tw-scroll-snap-strictness);
@@ -2830,9 +2846,6 @@
   .p-4 {
     padding: calc(var(--spacing) * 4);
   }
-  .p-5 {
-    padding: calc(var(--spacing) * 5);
-  }
   .p-6 {
     padding: calc(var(--spacing) * 6);
   }
@@ -2889,6 +2902,9 @@
   }
   .p-\[min\(5cqi\,1rem\)\] {
     padding: min(5cqi, 1rem);
+  }
+  .p-\[min\(5vw\,1\.25rem\)\] {
+    padding: min(5vw, 1.25rem);
   }
   .p-px {
     padding: 1px;
@@ -2949,6 +2965,9 @@
   }
   .px-\[min\(4\%\,0\.625rem\)\] {
     padding-inline: min(4%, 0.625rem);
+  }
+  .px-\[min\(4\%\,1\.25rem\)\] {
+    padding-inline: min(4%, 1.25rem);
   }
   .px-\[min\(4\%\,1rem\)\] {
     padding-inline: min(4%, 1rem);
@@ -3498,6 +3517,9 @@
   .underline-offset-4 {
     text-underline-offset: 4px;
   }
+  .caret-transparent {
+    caret-color: transparent;
+  }
   .opacity-0 {
     opacity: 0%;
   }
@@ -3927,6 +3949,18 @@
   }
   .peer-disabled\:opacity-70:is(:where(.peer):disabled ~ *) {
     opacity: 70%;
+  }
+  .selection\:bg-transparent ::selection {
+    background-color: transparent;
+  }
+  .selection\:bg-transparent::selection {
+    background-color: transparent;
+  }
+  .selection\:text-transparent ::selection {
+    color: transparent;
+  }
+  .selection\:text-transparent::selection {
+    color: transparent;
   }
   .file\:me-3::file-selector-button {
     margin-inline-end: calc(var(--spacing) * 3);
@@ -5162,6 +5196,9 @@
     .max-sm\:px-1 {
       padding-inline: var(--spacing);
     }
+    .max-sm\:px-\[4\%\] {
+      padding-inline: 4%;
+    }
     .max-sm\:data-\[placement\=top-center\]\:left-0[data-placement="top-center"] {
       left: 0px;
     }
@@ -5774,6 +5811,9 @@
     .\@max-\[16rem\]\:basis-full {
       flex-basis: 100%;
     }
+    .\@max-\[16rem\]\:grid-cols-1 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
     .\@max-\[16rem\]\:grid-cols-\[auto_auto\] {
       grid-template-columns: auto auto;
     }
@@ -5809,6 +5849,10 @@
     }
     .\@max-\[12rem\]\:justify-self-end {
       justify-self: flex-end;
+    }
+    .\@max-\[12rem\]\:text-xl {
+      font-size: var(--text-xl);
+      line-height: var(--tw-leading, var(--text-xl--line-height));
     }
   }
   @container (width < 9rem) {
@@ -6168,6 +6212,18 @@
     .\@\[12rem\]\:col-start-2 {
       grid-column-start: 2;
     }
+    .\@\[12rem\]\:flex-row {
+      flex-direction: row;
+    }
+    .\@\[12rem\]\:items-center {
+      align-items: center;
+    }
+    .\@\[12rem\]\:justify-between {
+      justify-content: space-between;
+    }
+    .\@\[12rem\]\:gap-4 {
+      gap: calc(var(--spacing) * 4);
+    }
     .\@\[12rem\]\:text-2xl {
       font-size: var(--text-2xl);
       line-height: var(--tw-leading, var(--text-2xl--line-height));
@@ -6211,6 +6267,11 @@
       flex-direction: column;
     }
   }
+  @container appearance (width >= 17rem) {
+    .\@\[17rem\]\/appearance\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @container (width >= 17rem) {
     .\@min-\[17rem\]\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6225,6 +6286,13 @@
     .\@\[18rem\]\:hidden {
       display: none;
     }
+  }
+  @container button (width >= 18rem) {
+    .\@\[18rem\]\/button\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (width >= 18rem) {
     .\@\[18rem\]\:text-3xl {
       font-size: var(--text-3xl);
       line-height: var(--tw-leading, var(--text-3xl--line-height));
@@ -6295,6 +6363,19 @@
     }
     .\@\[36rem\]\/example\:gap-x-6 {
       column-gap: calc(var(--spacing) * 6);
+    }
+  }
+  @container button (width >= 40rem) {
+    .\@\[40rem\]\/button\:grid-cols-\[1fr_20rem\] {
+      grid-template-columns: 1fr 20rem;
+    }
+    .\@\[40rem\]\/button\:border-s {
+      border-inline-start-style: var(--tw-border-style);
+      border-inline-start-width: 1px;
+    }
+    .\@\[40rem\]\/button\:border-t-0 {
+      border-top-style: var(--tw-border-style);
+      border-top-width: 0px;
     }
   }
   @container (width >= 42rem) {
@@ -7178,9 +7259,15 @@
     --tw-outline-style: solid;
     outline-style: solid;
   }
+  .\[\&\>button\]\:static > button {
+    position: static;
+  }
   .\[\&\>button\]\:size-\[min\(3\.5rem\,64px\)\] > button {
     width: min(3.5rem, 64px);
     height: min(3.5rem, 64px);
+  }
+  .\[\&\>button\]\:flex-auto > button {
+    flex: auto;
   }
   .\[\&\>button\]\:grow > button {
     flex-grow: 1;

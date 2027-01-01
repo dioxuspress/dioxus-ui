@@ -33,6 +33,7 @@ const cli = cargo(["build", "--locked", "-p", "dioxus-shadcn-cli", "--message-fo
   .trim().split("\n").map(JSON.parse).find((item) => item.target?.name === "dxui" && item.executable).executable;
 const native = 'button { "Save" }';
 const button = 'Button { "Save" }';
+const dialog = button + ' Dialog { DialogTrigger { "Open" } DialogOverlay {} DialogContent { DialogTitle { "Title" } DialogClose { "Close" } } }';
 const click = (body) => body.replace("{", "{ onclick: move |_| {},");
 const cases = [
   ["native", [], native],
@@ -44,21 +45,24 @@ const cases = [
   ["all", features, button],
   ["copy", [], button],
   ["swap", ["button", "swap"], button + ' Swap { active: false, on: rsx! { "On" }, off: rsx! { "Off" } }'],
-  ["dialog", ["button", "dialog"], button + ' Dialog { DialogTrigger { "Open" } DialogOverlay {} DialogContent { DialogTitle { "Title" } DialogClose { "Close" } } }'],
+  ["dialog", ["button", "dialog"], dialog],
+  ["allDialog", features, dialog],
+  ["copyDialog", [], dialog],
 ];
 
 function bytes(data) {
   return { raw: data.length, gzip: gzipSync(data, { level: 9 }).length };
 }
 
-async function measureCss(app) {
+async function measureCss(app, withDialog) {
   const input = readFileSync(join(app, "assets/dioxus-shadcn.css"), "utf8")
     .replace('@import "tailwindcss";', '@import "tailwindcss" source(none);');
   const src = join(styled, "src");
   const buttonFile = join(src, "button.rs");
   const scoped = [buttonFile, join(src, "density.rs")];
   const paths = {
-    tokens: [], broad: [src], copy: [join(app, "src/components/ui")], button: scoped,
+    tokens: [], broad: [src], button: scoped,
+    copy: [join(app, "src/components/ui")], copyDialog: [join(withDialog, "src/components/ui")],
     swap: [...scoped, join(src, "swap.rs")], dialog: [...scoped, join(src, "dialog.rs")],
     missingDensity: [buttonFile],
   };
@@ -79,11 +83,14 @@ async function measureCss(app) {
     }
     if (files.length) checkButton();
     else assert.ok(!css.includes(".bg-primary {"));
+    if (name === "copy" || name === "copyDialog") {
+      assert.equal(css.includes(".overscroll-contain {"), name === "copyDialog", name);
+    }
     sizes[name] = bytes(transform({ filename: "input.css", code: Buffer.from(css), minify: true }).code);
   }
   console.log("CSS bytes", sizes);
   assert.ok(sizes.tokens.gzip < sizes.button.gzip && sizes.button.gzip < sizes.broad.gzip);
-  assert.ok(sizes.copy.gzip < sizes.broad.gzip);
+  assert.ok(sizes.copy.gzip < sizes.copyDialog.gzip && sizes.copyDialog.gzip < sizes.broad.gzip);
 }
 
 function build(app, cache) {
@@ -112,6 +119,7 @@ function verify(results) {
   console.log("Paired gzip deltas (bytes)", {
     noise, unused: delta("unused", "native"), unusedDialog: delta("unusedDialog"), all: delta("all"),
     clickable: delta("buttonClick", "nativeClick"), copy: delta("copy"), swap: delta("swap"), dialog: delta("dialog"),
+    allDialog: delta("allDialog", "all"), copyDialog: delta("copyDialog", "copy"),
   });
   assert.ok(rendered > noise, "Repeat noise obscures rendered components");
   const limit = (noise + rendered) / 2;
@@ -121,6 +129,11 @@ function verify(results) {
   checkUnused("unused", "native");
   checkUnused("unusedDialog");
   checkUnused("all");
+  checkUnused("allDialog", "dialog");
+  for (const base of ["all", "copy"]) {
+    const name = base + "Dialog";
+    assert.ok(delta(name, base).every((diff) => diff > noise), `${name} missing a measurable Dialog`);
+  }
   assert.throws(() => checkUnused("swap"), /swap retained/);
   assert.throws(() => checkUnused("dialog"), /dialog retained/);
 }
@@ -131,6 +144,7 @@ try {
   for (const [name, enabled, body] of cases) {
     const app = join(dir, name);
     const cache = join(cold ? app : dir, "target");
+    const copy = name === "copy" || name === "copyDialog";
     mkdirSync(join(app, "src"), { recursive: true });
     copyFileSync("Cargo.lock", join(app, "Cargo.lock"));
     let imports = "";
@@ -138,8 +152,16 @@ try {
     if (enabled.length) {
       dependency = `dioxus-shadcn = { path = ${JSON.stringify(styled)}, default-features = false, features = ${JSON.stringify(enabled)} }`;
       if (body.includes("Button")) imports = "use dioxus_shadcn::*;";
-    } else if (name === "copy") {
+    } else if (copy) {
       imports = "mod components { pub mod ui; }\nuse components::ui::button::Button;";
+      if (name === "copyDialog") {
+        imports += "\nuse components::ui::dialog::*;";
+        dependency = `serde = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+serde_json = "1"
+wasm-bindgen = "0.2"`;
+      }
     }
     writeFileSync(join(app, "Cargo.toml"), `[package]
 name = "dxsize"
@@ -158,20 +180,29 @@ codegen-units = 1
     const main = join(app, "src/main.rs");
     const source = `use dioxus::prelude::*;\n${imports}\nfn main() { dioxus::launch(app); }\nfn app() -> Element { rsx! { ${body} } }\n`;
     writeFileSync(main, source);
-    if (name === "copy") {
+    if (copy) {
       execFileSync(cli, ["init"], { cwd: app });
       execFileSync(cli, ["add", "button"], { cwd: app });
       const ui = join(app, "src/components/ui");
+      if (name === "copyDialog") {
+        execFileSync(cli, ["add", "dialog"], { cwd: app });
+        const previous = join(dir, "copy/src/components/ui");
+        for (const file of readdirSync(previous)) {
+          if (file === "mod.rs") continue;
+          assert.deepEqual(readFileSync(join(ui, file)), readFileSync(join(previous, file)), file);
+        }
+      }
       const files = Object.fromEntries(readdirSync(ui).map((file) => [file, readFileSync(join(ui, file)).length]));
-      console.log("Copied UI bytes", files, "total", Object.values(files).reduce((a, b) => a + b));
-      await measureCss(app);
+      console.log(name, "UI bytes", files, "total", Object.values(files).reduce((a, b) => a + b));
     }
     const first = build(app, cache);
     writeFileSync(main, source);
     const repeat = build(app, cache);
     results[name] = [first, repeat];
     console.log(name, cold || name === "native" ? "cold" : "shared", first, "warm", repeat);
+    if (cold) rmSync(cache, { recursive: true });
   }
+  await measureCss(join(dir, "copy"), join(dir, "copyDialog"));
   verify(results);
 } finally {
   rmSync(dir, { recursive: true, force: true });

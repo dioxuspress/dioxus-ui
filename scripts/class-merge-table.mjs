@@ -83,8 +83,8 @@ const probes = (root) => [
   ["Integer", [`${root}-13`, `${root}-2`]],
   ["Decimal", [`${root}-2.25`, `${root}-0.5`]],
   ["Fraction", [`${root}-1/3`]],
-  ...Object.entries(kinds).map(([kind, values]) => [`Literal(Kind::${kind})`, values.map((value) => `${root}-[${value}]`)]),
-  ...Object.keys(kinds).map((kind) => [`Hinted(Kind::${kind})`, [`${root}-[${kind.toLowerCase()}:var(--x)]`, `${root}-(${kind.toLowerCase()}:--x)`]]),
+  ...Object.entries(kinds).map(([kind, values]) => [`Literal(${kind})`, values.map((value) => `${root}-[${value}]`)]),
+  ...Object.keys(kinds).map((kind) => [`Hinted(${kind})`, [`${root}-[${kind.toLowerCase()}:var(--x)]`, `${root}-(${kind.toLowerCase()}:--x)`]]),
   ["Var", [`${root}-[var(--x)]`, `${root}-(--x)`]],
   ["Other", [`${root}-[foo(1)]`]],
 ];
@@ -142,13 +142,9 @@ const slotKey = (token) => {
   return [...keys].sort().join("\n");
 };
 
-const slotNames = new Map();
 const sets = new Map();
 const setIndex = (key) => {
-  if (!sets.has(key)) {
-    for (const slot of key.split("\n")) if (!slotNames.has(slot)) slotNames.set(slot, slotNames.size);
-    sets.set(key, sets.size);
-  }
+  if (!sets.has(key)) sets.set(key, sets.size);
   return sets.get(key);
 };
 
@@ -217,11 +213,35 @@ const propertyRows = Object.keys(longhands)
   })
   .sort(([a], [b]) => (a < b ? -1 : 1));
 
+// Two slots in exactly the same rows are indistinguishable to the subset
+// test. Assign each distinct membership one ID, in ascending order per row.
+const membership = new Map();
+for (const [key, row] of sets) {
+  for (const slot of key.split("\n")) {
+    if (!membership.has(slot)) membership.set(slot, []);
+    membership.get(slot).push(row);
+  }
+}
+const columns = new Map([...membership.values()].map((rows) => [rows.join(","), rows]));
+const compact = Array.from({ length: sets.size }, () => []);
+for (const [id, rows] of [...columns.values()].entries()) {
+  for (const row of rows) compact[row].push(id);
+}
+if (check) {
+  const original = [...sets.keys()].map((key) => key.split("\n"));
+  for (const [i, inner] of original.entries()) {
+    for (const [j, outer] of original.entries()) {
+      if (inner.every((key) => outer.includes(key)) !== compact[i].every((id) => compact[j].includes(id))) {
+        throw new Error(`Compaction changed the subset decision for rows ${i} and ${j}`);
+      }
+    }
+  }
+}
+
 // Names are stored reversed, so Tailwind's source scan of an app that copies
 // the table finds no class names in it and generates no CSS for them.
 const reverse = (text) => [...text].reverse().join("");
 const byReversed = ([a], [b]) => (reverse(a) < reverse(b) ? -1 : reverse(a) > reverse(b) ? 1 : 0);
-const slotOf = (slot) => slotNames.get(slot);
 const quote = (text) => JSON.stringify(reverse(text));
 // Preserve the binary search order. The delimiters let const evaluation
 // compute offsets without writing thousands of integers into copied apps.
@@ -253,9 +273,9 @@ const lines = [
   ...Object.keys(kinds).map((kind) => `  (${quote(kind.toLowerCase())}, Kind::${kind}),`),
   "];",
   "",
-  `/// Slot sets, sorted. A slot is a longhand in one writing direction; ${slotNames.size} in all.`,
+  `/// Sorted sets of ${columns.size} IDs. Directional longhands that always occur together share an ID.`,
   "pub(super) const SETS: &[&[u16]] = &[",
-  ...[...sets.keys()].map((key) => `  &[${key.split("\n").map(slotOf).sort((a, b) => a - b).join(", ")}],`),
+  ...compact.map((row) => `  &[${row.join(", ")}],`),
   "];",
   "",
   `/// Reversed names, byte boundaries including a final sentinel, and slot set IDs.
@@ -287,9 +307,11 @@ const fn offsets<const N: usize>(text: &str) -> [u16; N] {
   ...[...groups.keys()].map((key) => `  &[${key.split(" ").map((value) => [value]).sort(byReversed).map(([value]) => quote(value)).join(", ")}],`),
   "];",
   "",
+  "use self::{Kind::*, Value::*};",
+  "",
   "/// Functional roots, by reversed name, with the value forms Tailwind accepts for each.",
   "pub(super) const ROOTS: &[(&str, &[(Value, u16)])] = &[",
-  ...[...rootRows].sort(byReversed).map(([root, rules]) => `  (${quote(root)}, &[${rules.map(([form, set]) => `(Value::${form}, ${set})`).join(", ")}]),`),
+  ...[...rootRows].sort(byReversed).map(([root, rules]) => `  (${quote(root)}, &[${rules.map(([form, set]) => `(${form}, ${set})`).join(", ")}]),`),
   "];",
   "",
 ];
@@ -333,5 +355,5 @@ if (check && stale.length > 0) {
 }
 console.log(
   `${check ? "class merge tables are current" : "wrote the class merge tables"}: ${staticRows.length} static utilities, ` +
-    `${rootRows.length} roots (${skippedRoots} with no form), ${groups.size} keyword groups, ${sets.size} slot sets, ${slotNames.size} slots`,
+    `${rootRows.length} roots (${skippedRoots} with no form), ${groups.size} keyword groups, ${sets.size} slot sets, ${membership.size} slots in ${columns.size} IDs`,
 );

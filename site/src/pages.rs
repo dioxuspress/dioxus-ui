@@ -7,10 +7,11 @@ use dioxus_shadcn::{
 use crate::Route;
 use crate::blocks::BLOCKS;
 use crate::catalog::{CATEGORIES, Category, Component};
-use crate::examples::EXAMPLES;
+use crate::examples::{EXAMPLES, FormDraft};
 use crate::highlight::highlight_html;
 use crate::i18n::{self, SiteLang, use_site_lang};
 
+mod button_playground;
 mod theme_preview;
 
 const H1: &str = "text-3xl font-bold tracking-normal";
@@ -162,11 +163,11 @@ fn CodeBlock(
   let label = copy_label.unwrap_or_else(|| if zh { "复制代码" } else { "Copy code" }.to_string());
 
   rsx! {
-    div { class: "relative mt-4 rounded-md border border-border",
-      div { class: "flex min-h-12 items-center ps-4 pe-24 font-mono text-xs font-medium text-muted-foreground",
-        "{lang}"
+    div { class: "mt-4 rounded-md border border-border",
+      div { class: "flex min-h-12 flex-wrap items-center justify-between gap-1 py-2 ps-4 pe-2 [&>button]:static",
+        span { class: "font-mono text-xs font-medium text-muted-foreground", "{lang}" }
+        CopyButton { text: code, label }
       }
-      CopyButton { text: code, label }
       pre { class: CODE_BLOCK, tabindex: "0", ..attributes,
         code { class: "language-{lang}", dangerous_inner_html: highlighted }
       }
@@ -180,8 +181,8 @@ pub fn Home() -> Element {
   let zh = lang == SiteLang::Zh;
 
   rsx! {
-    article { "data-site-page": "home",
-      div { class: "grid items-center gap-6 pb-4 min-[56rem]:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:py-4",
+    article { class: "wrap-anywhere", "data-site-page": "home",
+      div { class: "grid grid-cols-1 items-center gap-6 pb-4 min-[56rem]:grid-cols-[0.94fr_1.06fr] lg:gap-8 lg:py-4",
         div { class: "mx-auto w-full max-w-xl",
           h1 { class: "text-[clamp(2.25rem,9vw,3.75rem)] leading-[1.08] font-bold tracking-[-0.03em] min-[56rem]:text-[clamp(3rem,5.3vw,3.75rem)]", "dioxus-shadcn" }
           p { class: "mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg",
@@ -297,7 +298,7 @@ pub fn GettingStarted() -> Element {
           code { class: INLINE_CODE, "src/components/ui" }
           " 目录。0.11.0 版 CLI 生成的代码需要在应用的 Cargo.toml 中设置 "
           code { class: INLINE_CODE, "edition = \"2024\"" }
-          "。0.12 版 CLI 新生成的组件也支持 2021 版。"
+          "。新版 CLI 生成的组件也支持 2021 版。"
         }
       } else {
         p { class: P,
@@ -305,7 +306,7 @@ pub fn GettingStarted() -> Element {
           code { class: INLINE_CODE, "src/components/ui" }
           ". Source copied by CLI 0.11.0 requires "
           code { class: INLINE_CODE, "edition = \"2024\"" }
-          " in your app’s Cargo.toml. Fresh copies from CLI 0.12 also support edition 2021."
+          " in your app’s Cargo.toml. Fresh copies from the current CLI also support edition 2021."
         }
       }
       CodeBlock {
@@ -348,9 +349,9 @@ pub fn GettingStarted() -> Element {
       h2 { class: H2, if zh { "样式表与令牌扫描" } else { "Stylesheet" } }
       p { class: P,
         if zh {
-          "dxui init 自动识别安装模式。0.12 版 CLI 也可显式选择模式。用 dxui init --copy 离线创建本地模块，或用 dxui init --crate 检查当前应用的依赖并刷新扫描路径。两者都保留已有副本。"
+          "dxui init 自动识别安装模式。也可显式选择模式。用 dxui init --copy 离线创建本地模块，或用 dxui init --crate 检查当前应用的依赖并刷新扫描路径。两者都保留已有副本。"
         } else {
-          "Run dxui init to detect the mode. CLI 0.12 also supports dxui init --copy for offline setup and dxui init --crate to check the app dependency and refresh the scan. Both preserve local copies."
+          "Run dxui init to detect the mode. Use dxui init --copy for offline setup or dxui init --crate to check the app dependency and refresh the scan. Both preserve local copies."
         }
       }
       if zh {
@@ -400,9 +401,9 @@ pub fn GettingStarted() -> Element {
       }
       p { class: P,
         if zh {
-          "可用 dxui init --crate --scoped 只扫描默认构建解析到的组件和辅助模块。按提示移除旧的整库扫描行，修改特性或升级后重新运行。非默认构建请用 dxui init --crate 恢复整库扫描。"
+          "先用 cargo fetch 准备依赖，再运行 dxui init --crate --scoped，只扫描默认构建需要的组件和辅助模块。按提示移除旧的整库扫描行，修改特性或升级后重复这两步。非默认构建请用 dxui init --crate 恢复整库扫描。"
         } else {
-          "For smaller CSS, run dxui init --crate --scoped for the default build. Remove the old library scan line if prompted. Rerun after feature or version changes. Use dxui init --crate for non-default builds."
+          "For smaller CSS in the default build, run cargo fetch and then dxui init --crate --scoped. Remove the old library scan line if prompted. Repeat both steps after feature or version changes. Use dxui init --crate for non-default builds."
         }
       }
       p { class: P,
@@ -453,10 +454,10 @@ pub fn GettingStarted() -> Element {
 #[component]
 pub fn Theming() -> Element {
   let zh = use_site_lang()() == SiteLang::Zh;
-  let mut preset = use_signal(|| "nord");
+  let mut palette = use_signal(|| theme_preview::Palette::new("nord"));
 
   rsx! {
-    article { "data-site-page": "theming",
+    article { "data-site-page": "theming", class: "wrap-anywhere",
       h1 { class: H1, if zh { "主题定制" } else { "Theming" } }
       p { class: LEAD,
         if zh {
@@ -465,7 +466,7 @@ pub fn Theming() -> Element {
           "Try 33 presets on one form. Your edits stay in place and the rest of the site keeps its theme."
         }
       }
-      theme_preview::ThemePreview { zh, preset }
+      theme_preview::ThemePreview { zh, palette }
       h2 { class: H2, if zh { "语义化颜色令牌" } else { "Tokens" } }
       if zh {
         p { class: P,
@@ -546,20 +547,20 @@ pub fn Theming() -> Element {
         code: "// main.rs\nlet mut theme = use_signal(|| Theme::System);\nrsx! {\n  ThemeController { theme: theme(), on_theme_change: move |stored| theme.set(stored) }\n  // theme.set(Theme::Preset(\"nord\".into())) from any control\n  App {}\n}"
           .to_string()
       }
-      ul { class: "mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3", "data-site-presets": "",
+      ul { class: "mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3", "data-site-presets": "",
         for theme in crate::themes::THEMES {
           li {
             key: "{theme.name}",
             "data-theme": theme.name,
             class: "rounded-lg border border-border bg-background p-4 text-foreground",
-            div { class: "flex items-baseline justify-between gap-2",
+            div { class: "flex flex-wrap items-baseline justify-between gap-2",
               h3 {
                 button {
                   class: "min-h-9 font-semibold underline decoration-current/40 underline-offset-4 hover:decoration-current",
                   r#type: "button",
                   "aria-label": if zh { "预览 {theme.title}" } else { "Preview {theme.title}" },
                   onclick: move |_| {
-                    preset.set(theme.name);
+                    palette.set(theme_preview::Palette::new(theme.name));
                     #[cfg(target_arch = "wasm32")]
                     crate::focus_section("preview-preset");
                   },
@@ -579,7 +580,7 @@ pub fn Theming() -> Element {
                 span { key: "{swatch}", class: "h-6 flex-1 rounded-sm border border-border {swatch}" }
               }
             }
-            div { class: "mt-3 flex items-center gap-2",
+            div { class: "mt-3 flex flex-wrap items-center gap-2",
               span { class: "rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground",
                 if zh { "主色" } else { "Primary" }
               }
@@ -672,6 +673,9 @@ pub fn ComponentPage(slug: String) -> Element {
             }
           }
         }
+      }
+      if component.slug == "button" {
+        button_playground::ButtonPlayground { zh }
       }
       h2 { class: "sr-only", if zh { "交互示例" } else { "Examples" } }
       for (index, example) in examples {
@@ -847,7 +851,7 @@ fn InstallPicker() -> Element {
   let mut mode = use_context::<Signal<InstallMode>>();
   rsx! {
     div {
-      class: "inline-flex rounded-md border border-border p-0.5 text-xs font-medium",
+      class: "inline-flex max-w-full flex-wrap rounded-md border border-border p-0.5 text-xs font-medium [&>button]:flex-auto",
       role: "group",
       "aria-label": if zh { "示例接入方式" } else { "Example installation" },
       for (value, key, label) in [
@@ -903,7 +907,7 @@ fn main() {{
     crate::examples::settings_source(local)
   );
   rsx! {
-    div { class: "border-t border-border p-4",
+    div { class: "border-t border-border py-4 sm:px-4",
       InstallPicker {}
       p { class: "mt-4 text-sm",
         if zh { "在新建的 Rust 二进制项目中运行以下命令。" } else { "Run in a new Rust binary project." }
@@ -934,25 +938,7 @@ fn ExampleCard(index: usize) -> Element {
   let local = mode() == InstallMode::Source;
   let commands = format!("dxui init\ndxui add {}", example.features.join(" "));
   let demo_zh = zh && example.bilingual;
-  let props = if demo_zh { " zh: true " } else { "" };
-  let demo = format!("{} {{{props}}}", example.demo);
-  let content = match density() {
-    UiDensity::Comfortable => demo,
-    value => {
-      let (provider, kind) = if local {
-        (
-          "crate::components::ui::density::DensityProvider",
-          "crate::components::ui::utils::UiDensity",
-        )
-      } else {
-        ("dioxus_shadcn::DensityProvider", "dioxus_shadcn::UiDensity")
-      };
-      format!("{provider} {{ density: {kind}::{value:?},\n      {demo}\n    }}")
-    }
-  };
-  let entry = format!(
-    "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {content}\n  }});\n}}"
-  );
+  let draft = use_hook(|| FormDraft::new(example.module));
   let manifest = example.manifest((!local).then_some(version_requirement()));
   let source = if local { example.local_source() } else { example.source.to_string() };
 
@@ -1012,7 +998,19 @@ fn ExampleCard(index: usize) -> Element {
               #[cfg(target_arch = "wasm32")]
               crate::reveal_preview_field();
             },
-            DensityProvider { density: density(), ExampleRender { index, zh: demo_zh } }
+            DensityProvider { density: density(), ExampleRender { index, zh: demo_zh, draft } }
+          }
+          if let Some(form) = draft {
+            div { class: "mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3",
+              p { class: "min-w-0 flex-1 basis-48 text-sm text-muted-foreground wrap-anywhere",
+                if zh { "下方「示例依赖」中的 Web 入口会包含当前表单内容。" }
+                else { "The Web entry point under Dependencies includes your current form values." }
+              }
+              Button { variant: ButtonVariant::Ghost, size: ButtonSize::Sm, class: "min-h-10",
+                onclick: move |_| form.reset(),
+                if zh { "重置" } else { "Reset" }
+              }
+            }
           }
         }
         TabsContent { value: "code",
@@ -1095,12 +1093,9 @@ fn ExampleCard(index: usize) -> Element {
               if zh { "运行步骤" } else { "Setup guide" }
             }
           }
-          CopyButton {
-            text: entry.clone(),
+          WebEntry {
+            demo: example.demo, zh: demo_zh, local, density: density(), draft,
             label: if zh { format!("复制{shown_title}的 Web 入口") } else { format!("Copy Web entry for {shown_title}") },
-          }
-          pre { class: "rounded-b-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
-            code { class: "language-rust", dangerous_inner_html: highlight_html(&entry, "rust") }
           }
         }
       }
@@ -1110,10 +1105,57 @@ fn ExampleCard(index: usize) -> Element {
 
 /// Renders an example in its own scope, so its hooks belong to it.
 #[component]
-fn ExampleRender(index: usize, zh: bool) -> Element {
+fn ExampleRender(index: usize, zh: bool, draft: Option<FormDraft>) -> Element {
+  if let Some(form) = draft {
+    return form.render(zh);
+  }
   match EXAMPLES.get(index) {
     Some(example) => (example.render)(zh),
     None => rsx! {},
+  }
+}
+
+/// Editing a field should only re-highlight the entry, not the entire demo.
+#[component]
+fn WebEntry(
+  demo: &'static str,
+  zh: bool,
+  local: bool,
+  density: UiDensity,
+  draft: Option<FormDraft>,
+  label: String,
+) -> Element {
+  let mut props = Vec::new();
+  if zh {
+    props.push("zh: true".to_string());
+  }
+  if let Some(form) = draft {
+    form.props(&mut props);
+  }
+  let props = if props.is_empty() { String::new() } else { format!(" {} ", props.join(", ")) };
+  let demo = format!("{demo} {{{props}}}");
+  let content = match density {
+    UiDensity::Comfortable => demo,
+    value => {
+      let (provider, kind) = if local {
+        (
+          "crate::components::ui::density::DensityProvider",
+          "crate::components::ui::utils::UiDensity",
+        )
+      } else {
+        ("dioxus_shadcn::DensityProvider", "dioxus_shadcn::UiDensity")
+      };
+      format!("{provider} {{ density: {kind}::{value:?},\n      {demo}\n    }}")
+    }
+  };
+  let entry = format!(
+    "fn main() {{\n  dioxus::launch(|| rsx! {{\n    document::Stylesheet {{ href: asset!(\"/assets/app.css\") }}\n    {content}\n  }});\n}}"
+  );
+  rsx! {
+    CopyButton { key: "{entry}", text: entry.clone(), label }
+    pre { class: "rounded-b-md bg-muted p-4 font-mono text-sm whitespace-pre-wrap [overflow-wrap:anywhere]",
+      code { class: "language-rust", dangerous_inner_html: highlight_html(&entry, "rust") }
+    }
   }
 }
 
