@@ -367,10 +367,11 @@ Build on the existing example source, install picker and clipboard flow.
   - Record spoken labels, state changes, validation errors and focus order
     for site search, playground, theme controls, Dialog and OTP. Retest
     fixes and link unresolved failures to the affected workflow.
-  - Open after `58a57a51`. VoiceOver was off and this session lacked
-    macOS accessibility automation access. No Windows NVDA session
-    was available. Browser checks cover the DOM, contrast and focus.
-    No spoken output was verified for the five workflows.
+  - Open after `b8f724e4`. [Safari 27.3 on macOS 27.3](docs/rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
+    covered keyboard navigation, control states and validation with
+    VoiceOver on. Captured speech could not be matched to the controls.
+    Verify the five workflows with a listener or VoiceOver captions.
+    Windows NVDA with Chrome remains untested.
 
 ### M370 Release review
 
