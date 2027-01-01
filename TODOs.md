@@ -360,7 +360,8 @@ Build on the existing example source, install picker and clipboard flow.
   - DONE (`bc82cec5`). [Android Chrome 151](docs/rfcs/0216-optimization-plan.md#physical-android-chrome)
     on a Redmi K30i 5G passed OTP paste via Ctrl+V, middle edits,
     keyboard visibility, 200% Sheet scrolling, focus return and code
-    copy. Android long-press menu visibility remains unconfirmed.
+    copy. The tester also confirmed that a long press opened the Android
+    Paste menu and the code pasted successfully (`ff7f074c`).
     `npm run verify:docs` passed.
 - TODO M369.3 Test VoiceOver and NVDA with named browser versions.
   - Record spoken labels, state changes, validation errors and focus order
