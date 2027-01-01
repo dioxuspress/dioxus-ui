@@ -2,20 +2,11 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
+import { buildDocsCatalog, readWorkspaceVersion } from "./docs-catalog-builder.mjs";
 
 const repoRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const pluginRoot = join(repoRoot, "plugins/dioxus-ui");
 const referencesDir = join(pluginRoot, "skills/dioxus-ui/references");
-
-export function readWorkspaceVersion(root = repoRoot) {
-  const cargoToml = readFileSync(join(root, "Cargo.toml"), "utf8");
-  const match = cargoToml.match(/^\[workspace\.package\][^[]*?^version = "([^"]+)"/m);
-  if (!match) {
-    throw new Error("Cargo.toml is missing [workspace.package] version");
-  }
-  return match[1];
-}
 
 export function loadBlocks(root = repoRoot) {
   const blocksDir = join(root, "crates/dioxus-shadcn-cli/blocks");

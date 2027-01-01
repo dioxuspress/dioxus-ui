@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { sourceCopies, versionRequirement } from "./docs-catalog-builder.mjs";
+import { readWorkspaceVersion, sourceCopies, versionRequirement } from "./docs-catalog-builder.mjs";
 
 const { examples: all, roots } = sourceCopies();
 const wiring = "pub mod components {\n  pub mod ui;\n}\n\n";
@@ -43,6 +43,7 @@ const examples = all.filter(({ module, slug }) =>
   selected.size ? selected.has(module) : !clipboard || ["dialog", "data-table"].includes(slug),
 );
 const version = versionRequirement();
+const cliVersion = readWorkspaceVersion();
 
 const buttonLabel = '保存 "A" {user} \\ 𠮷\n</code>';
 const shortNote = '𠮷\n"{x}"';
@@ -198,7 +199,8 @@ async function copiedExamples() {
     for (const lang of ["en", "zh"]) {
       await page.goto(`${server.url}/docs/getting-started?lang=${lang}`);
       const guide = page.locator(`[data-site-lang="${lang}"] main [data-site-page="getting-started"]`);
-      await expect(guide.locator("code.language-bash").first()).toContainText(`cargo install dioxus-shadcn-cli --version "${version}"`);
+      const command = (await guide.locator("code.language-bash").first().innerText()).split("\n")[0];
+      assert.equal(command, `cargo install dioxus-shadcn-cli --version "${cliVersion}" --locked`);
       await expect(guide.locator("code.language-toml").first()).toContainText(`version = "${version}"`);
       const feature = guide.locator("[data-guide-web-feature]");
       const web = await copy(feature.locator("[data-site-copy]"), feature.locator("pre code"));
@@ -1724,13 +1726,15 @@ async function runApp(cwd, module, features, recipe) {
   }
 }
 
-const copied = clipboard && examples.length ? await copiedExamples() : null;
 const cli = (sourceCopy || runWeb) && buildCli();
 const mode = sourceCopy ? "copy" : "crate";
 const root = mkdtempSync(join(tmpdir(), "dxui-example-installs-"));
 const crate = join(process.cwd(), "crates/dioxus-shadcn");
 const failures = [];
 try {
+  // --list exercises Cargo's version parser without installing or fetching a package.
+  execFileSync("cargo", ["install", "dioxus-shadcn-cli", "--version", cliVersion, "--locked", "--offline", "--list", "--root", root]);
+  const copied = clipboard && examples.length ? await copiedExamples() : null;
   let wasm = 0;
   for (const example of [...examples, ...standalone]) {
     const { module, demo, features, script, block } = example;

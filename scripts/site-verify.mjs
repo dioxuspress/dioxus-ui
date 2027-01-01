@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import assert from "node:assert/strict";
 import { expect, webkit } from "@playwright/test";
-import { buildDocsCatalog, siteExamples } from "./docs-catalog-builder.mjs";
+import { buildDocsCatalog, readWorkspaceVersion, siteExamples } from "./docs-catalog-builder.mjs";
 import {
   accessibilityViolations,
   buttonLabelOverflow,
@@ -89,6 +89,7 @@ const server = artifact
   ? await serveSitePages(artifact, "")
   : serveDioxusWebWithStrictCsp({ packageName: "dioxus-ui-site", port: 45241 });
 const viewport = { width: 1280, height: 900 };
+const cliInstall = `cargo install dioxus-shadcn-cli --version "${readWorkspaceVersion()}" --locked`;
 // Blocks (RFC 0073), one route each.
 const blockNames = readdirSync(new URL("../crates/dioxus-shadcn-cli/blocks/", import.meta.url))
   .filter((file) => file.endsWith(".json"))
@@ -697,6 +698,7 @@ async function checkHome(browser) {
       for (const mode of ["source", "crate"]) {
         await activate(home.locator('[data-example-mode="' + mode + '"]'));
         const local = mode === "source";
+        await expect(home.locator("code.language-bash")).toContainText(cliInstall);
         await expect(home.locator("code.language-bash")).toContainText(local ? "dxui add badge button card dialog switch" : "--features badge,button,card,dialog,switch");
         const source = home.locator("code.language-rust");
         await expect(source).toContainText(local ? "use crate::components::ui" : "use dioxus_shadcn::");
@@ -7640,6 +7642,7 @@ async function checkNavigation(page) {
   await expect(sidebar.locator('[aria-current="page"]')).toBeInViewport({ ratio: 1 });
   await sidebar.getByRole("link", { name: "Installation", exact: true }).click();
   await expect(page.locator('[data-site-page="getting-started"]')).toBeVisible();
+  await expect(page.locator("main code.language-bash").first()).toContainText(cliInstall);
   await page.locator("header").getByRole("link", { name: "Components" }).click();
   await expect(page.locator("#catalog")).toBeFocused();
   await expect(page.locator("#catalog")).toBeInViewport({ ratio: 1 });

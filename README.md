@@ -75,7 +75,7 @@ The Chinese Web entry uses
 ### Source-Copy Mode
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.13"
+cargo install dioxus-shadcn-cli --version "0.13.0" --locked
 
 dxui init
 dxui add button dialog input

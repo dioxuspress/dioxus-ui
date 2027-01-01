@@ -64,7 +64,7 @@ Button、Input 和 Label。
 ### 方式一：源码拷贝模式（Source-Copy Mode）
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.13"
+cargo install dioxus-shadcn-cli --version "0.13.0" --locked
 
 dxui init
 dxui add button dialog input
