@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 1 of 1 task complete (M371).
-- Outcome: The four 0.13.0 packages passed local release checks.
+- Active plan: 1 of 2 tasks complete (M371).
+- Next: Resolve the Drawer focus failure in the release build checks.
 - Previous plan: 22 of 22 tasks complete (M362–M370).
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
@@ -161,6 +161,9 @@ Follow the [release plan](docs/release.md#0130-release-plan).
     per library against v0.12.0 and both install modes passed. All four
     archives compiled in the locked dry run. The optimized site passed
     the PR checks across 117 routes in both languages.
+- TODO M371.2 Preserve [Drawer focus](docs/rfcs/0216-optimization-plan.md#m3712-drawer-focus-during-a-display-transition) when reopening at the end of a display transition.
+  - Reproduce the missing layout, test both distributions and repeat
+    the release checks before publishing.
 
 Record the merged revision, Pages, published archives, tag, GitHub
 release and fresh consumer checks on the delivery thread.

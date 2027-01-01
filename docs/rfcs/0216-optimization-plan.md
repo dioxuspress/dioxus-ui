@@ -966,3 +966,19 @@ The other issue concerns a plugin. There is no qualifying outside
 candidate report. Reassess 1.0 when the query yields a verified app
 report from an external developer and all candidate issues have a
 recorded disposition.
+
+## M371.2 Drawer focus during a display transition
+
+On the 0.13.0 branch, [Linux CI](https://github.com/dioxuspress/dioxus-ui/actions/runs/53092981201/attempts/1)
+missed Decrease after switching languages. The local development build
+also missed the first action in the second Drawer at double text size.
+Chromium 149 recorded a close at 363 ms, a reopen at 502 ms and the old
+display transition ending at 508 ms. The open panel had no visible
+focus targets in that frame. Focusing the panel failed too. The trigger
+kept focus while the document was scroll locked.
+
+Reproduce the missing layout for one opening frame in the site test.
+Allow the shared modal script one more frame only when the open panel
+has no layout box. Keep the close and removal checks before locking
+scroll and preserve focus already inside. Check Escape, focus return,
+both installation modes, the release gate and the packaged scripts.
