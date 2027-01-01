@@ -3,7 +3,7 @@
 ## Progress
 
 - Active plan: 21 of 22 tasks complete (M362–M370).
-- Next: [M369.3](#m369-visual-and-accessibility-review) Finish the five NVDA keyboard workflows and record the Windows test versions.
+- Next: [M369.3](#m369-visual-and-accessibility-review) Confirm NVDA speech and keyboard focus in the five workflows and record the Windows test versions.
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -375,8 +375,10 @@ Build on the existing example source, install picker and clipboard flow.
     passed.
   - [NVDA with Chrome on Windows x64](docs/rfcs/0216-optimization-plan.md#m3693-chrome-and-nvda)
     passed the feedback retest (`f90a636d`). The tester heard the error
-    and all three confirmations. The five keyboard workflows and
-    test versions remain open.
+    and all three confirmations.
+  - The tester reported six passing Windows Chrome page checks
+    (`220a60a8`). Theme selection and color validation ran separately.
+    NVDA speech, keyboard focus and test versions remain open.
 
 ### M370 Release review
 
