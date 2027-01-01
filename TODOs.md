@@ -2,8 +2,8 @@
 
 ## Progress
 
-- Active plan: 0 of 1 task complete (M371).
-- Next: Prepare 0.13.0 for publication.
+- Active plan: 1 of 1 task complete (M371).
+- Outcome: The four 0.13.0 packages passed local release checks.
 - Previous plan: 22 of 22 tasks complete (M362–M370).
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
@@ -154,9 +154,13 @@
 
 Follow the [release plan](docs/release.md#0130-release-plan).
 
-- TODO M371.1 Prepare all four packages, guides and migration notes for 0.13.0.
+- DONE M371.1 Prepare all four packages, guides and migration notes for 0.13.0.
   - Check Rust 1.88, the release gate, strict API comparisons, both
     customized example installs and a locked registry dry run.
+  - DONE (`de24f548`). Rust 1.88, the full release gate, 202 checks
+    per library against v0.12.0 and both install modes passed. All four
+    archives compiled in the locked dry run. The optimized site passed
+    the PR checks across 117 routes in both languages.
 
 Record the merged revision, Pages, published archives, tag, GitHub
 release and fresh consumer checks on the delivery thread.
