@@ -2,8 +2,9 @@
 
 ## Progress
 
-- Active plan: 22 of 22 tasks complete (M362–M370).
-- Outcome: [M370.2](#m370-release-review) recommends 0.13.0. Versions remain unchanged.
+- Active plan: 0 of 1 task complete (M371).
+- Next: Prepare 0.13.0 for publication.
+- Previous plan: 22 of 22 tasks complete (M362–M370).
 - Previous plan: 2 of 2 tasks complete (M361).
 - Previous plan: 4 of 4 tasks complete (M360).
 - Previous plan: 1 of 1 task complete (M359).
@@ -148,6 +149,19 @@
   old version and publication conditions are outside the active queue.
 
 ## Active plan
+
+### M371 Release 0.13.0
+
+Follow the [release plan](docs/release.md#0130-release-plan).
+
+- TODO M371.1 Prepare all four packages, guides and migration notes for 0.13.0.
+  - Check Rust 1.88, the release gate, strict API comparisons, both
+    customized example installs and a locked registry dry run.
+
+Record the merged revision, Pages, published archives, tag, GitHub
+release and fresh consumer checks on the delivery thread.
+
+## Previous plan
 
 Follow [RFC 0216](docs/rfcs/0216-optimization-plan.md), the
 [completion criteria](#completion-criteria) and [status rules](#status-rules).
@@ -401,8 +415,6 @@ Build on the existing example source, install picker and clipboard flow.
   - DONE (`cf0ae386`). [Recommend 0.13.0](docs/rfcs/0216-optimization-plan.md#m3702-release-recommendation)
     for the scoped CLI workflow. The migration and release docs passed.
     The sole feedback report was a closed test. Versions are unchanged.
-
-## Previous plan
 
 ### M361 Release 0.12.0
 

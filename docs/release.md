@@ -20,6 +20,25 @@ Published on 2026-12-31 in dependency order.
 3. [dioxus-shadcn](https://crates.io/crates/dioxus-shadcn/0.12.0)
 4. [dioxus-shadcn-cli](https://crates.io/crates/dioxus-shadcn-cli/0.12.0)
 
+## 0.13.0 release plan
+
+Follow the [M370 review](rfcs/0216-optimization-plan.md#m3702-release-recommendation).
+Keep Dioxus 0.7 and Rust 1.88. Update the four packages together with
+their internal requirements, lockfile, bilingual install instructions,
+plugin and migration notes. Keep older version references in upgrade
+examples. Scoped scans need a current lockfile and cached dependencies.
+
+Run the full release gate, Rust 1.88 checks, strict minor API comparisons
+against `v0.12.0` and both customized example installs. Verify all four
+archives with `cargo publish --workspace --locked --dry-run`. Merge by
+pull request after CI passes. Wait for the main release gate and Pages.
+
+Publish from the merged revision in dependency order. If an upload
+times out, check the registry before resuming. Verify each archive's
+checksum and source revision, then tag the same commit as `v0.13.0`.
+Check both languages on the deployed site and run the published CLI
+in fresh crate and copy apps. Include migration steps in the GitHub release.
+
 ## 0.12.0 release plan
 
 Completed after the [M360 review](roadmap.md#m360-release-review).
