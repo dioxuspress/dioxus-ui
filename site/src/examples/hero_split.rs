@@ -6,7 +6,7 @@ use dioxus_shadcn::{
 #[component]
 pub fn HeroSplitDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev";
+  let site = "https://dxui.dev";
   let density = use_density();
   let action = "h-auto max-w-full scroll-mt-20 px-[min(5%,1rem)] py-2.5 text-center";
 

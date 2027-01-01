@@ -55,7 +55,7 @@ export function renderCatalogReference(root = repoRoot) {
     "",
     `- **Crate mode**: add the feature under \`dioxus-shadcn = { version = "${version.split(".").slice(0, 2).join(".")}", default-features = false, features = [...] }\` and import from \`dioxus_shadcn::<module>\` (or crate root re-exports).`,
     "- **Source-copy mode**: run `dxui add <slug>` and import from `crate::components::ui::<module>`.",
-    "- **Live docs & examples**: `https://ui.dioxuspress.dev/components/<slug>`",
+    "- **Live docs & examples**: `https://dxui.dev/components/<slug>`",
     "",
   ];
 

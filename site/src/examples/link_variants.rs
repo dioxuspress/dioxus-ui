@@ -4,7 +4,7 @@ use dioxus_shadcn::{Link, LinkUnderline, LinkVariant};
 #[component]
 pub fn LinkVariantsDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev/components";
+  let site = "https://dxui.dev/components";
   let guides = [
     ("button", LinkVariant::Default, "Button examples", "按钮示例"),
     ("card", LinkVariant::Primary, "Card layouts", "卡片布局"),

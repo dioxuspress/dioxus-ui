@@ -7,7 +7,7 @@ use dioxus_shadcn::{
 #[component]
 pub fn NavigationMenuBasicDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev";
+  let site = "https://dxui.dev";
   let trigger = "h-auto py-2.5 max-w-full gap-2 px-2 after:size-1.5 after:shrink-0 after:rotate-45 after:border-r after:border-b aria-expanded:after:rotate-225";
 
   rsx! {

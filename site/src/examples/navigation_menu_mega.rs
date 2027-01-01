@@ -8,7 +8,7 @@ use dioxus_shadcn::{
 pub fn NavigationMenuMegaDemo(#[props(default)] zh: bool) -> Element {
   let mut area = use_signal(|| "work".to_string());
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev/blocks";
+  let site = "https://dxui.dev/blocks";
   let areas = [
     (
       "work",

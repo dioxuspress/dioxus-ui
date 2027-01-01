@@ -4,7 +4,7 @@ use dioxus_shadcn::{Footer, FooterLayout, FooterNav, FooterTitle};
 #[component]
 pub fn FooterColumnsDemo(#[props(default)] zh: bool) -> Element {
   let lang = if zh { "zh" } else { "en" };
-  let site = "https://ui.dioxuspress.dev";
+  let site = "https://dxui.dev";
   let groups = [
     ("Layout", "布局", &[
       ("components/navbar", "Navbar", "导航栏"),
