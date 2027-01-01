@@ -42,7 +42,9 @@ focus issues found on mobile devices.
   `input_otp.rs` and rebuild Tailwind.
 - Dialog, AlertDialog, Sheet and Drawer return focus to the opening
   button after a tap in Safari. Reopening a scrollable modal now brings
-  its initially focused field into view. For copied components, review
+  its initially focused field into view. A modal reopened as the exit
+  transition ends retries focus if the panel has no layout box yet.
+  For copied components, review
   changes to `overlay_root.rs` and `modal_focus.rs` with `dxui diff`.
 - In projects with scoped scans, `dxui add` and `dxui theme add` refresh
   managed sources. Unsupported layouts fail before writing. `dxui doctor`

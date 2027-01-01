@@ -982,3 +982,12 @@ Allow the shared modal script one more frame only when the open panel
 has no layout box. Keep the close and removal checks before locking
 scroll and preserve focus already inside. Check Escape, focus return,
 both installation modes, the release gate and the packaged scripts.
+
+The [regression check](../../scripts/site-verify.mjs) hid the goal
+panel for one frame. It failed on the original Pages build and passed
+12 consecutive times on the revised development build. Chrome 159 and
+WebKit 26.5 each passed five rounds on the revised Pages build. The
+double-text action sequence failed on the second run before the fix
+and passed 65 consecutive runs after it. Both Drawer examples passed
+in fresh crate and copy apps. The motion suite, all 62 strict CSP
+fixtures and the full release gate passed.

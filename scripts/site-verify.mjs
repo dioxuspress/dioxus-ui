@@ -6715,6 +6715,23 @@ async function checkPanelLanguage(page) {
   const basic = preview("drawer_basic");
   const open = button(basic, "设置每日目标");
   const goal = basic.getByRole("dialog", { name: "运动目标" });
+  // A previous display transition can leave the reopened panel without
+  // a layout box for the first focus frame. Reproduce it without timers.
+  await open.evaluate(async (trigger) => {
+    trigger.focus();
+    trigger.click();
+    await new Promise(requestAnimationFrame);
+    const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+    if (panel.hidden || document.activeElement !== trigger) throw new Error("Missed the opening frame");
+    panel.style.transition = "none";
+    panel.style.display = "none";
+    await new Promise(requestAnimationFrame);
+    panel.style.removeProperty("display");
+    panel.style.removeProperty("transition");
+  });
+  await expect(button(goal, "减少目标")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
   for (const exit of ["取消", "Escape", "提交"]) {
     await open.press("Enter");
     await expect(button(goal, "减少目标")).toBeFocused();

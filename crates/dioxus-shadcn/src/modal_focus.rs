@@ -92,6 +92,10 @@ export async function run(dioxus) {
   };
   if (listenEscape) document.addEventListener("keydown", onDocumentKeyDown);
   await new Promise((resolve) => requestAnimationFrame(resolve));
+  // Reopening as the exit animation ends can leave display:none for one frame.
+  if (scope.isConnected && !scope.hidden && !scope.getClientRects().length) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
   if (!scope.isConnected || scope.hidden) {
     if (listenEscape) document.removeEventListener("keydown", onDocumentKeyDown);
     // A closing button can take focus before the initial focus frame.
