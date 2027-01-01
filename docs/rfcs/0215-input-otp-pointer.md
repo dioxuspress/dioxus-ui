@@ -50,8 +50,10 @@ events per engine read zero slot rectangles.
 Both `verify:example-installs` modes passed for `input_otp_basic`.
 The strict CSP and ordinary runtime checks verified UTF-16 offsets
 1 and 3 around `𐐀`. Site JS, Wasm and CSS together grew by 798 gzip
-bytes over M359. CSS stayed at 49,641 bytes. Hardware keyboards on
-phones, native long-press menus and screen readers remain untested.
+bytes over M359. CSS stayed at 49,641 bytes. This run did not cover
+hardware keyboards on phones, native long-press menus or screen readers.
+The [Android follow-up](0216-optimization-plan.md#physical-android-chrome)
+later confirmed paste from the native long-press menu.
 
 ## Integration review
 

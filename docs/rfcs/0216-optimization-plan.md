@@ -742,15 +742,11 @@ The figures below are rounded CSS pixels from the phone.
 | --- | --- |
 | OTP keyboard | Tapping the example without scrolling reduced the visual viewport from 393 × 766 to 393 × 418. The field spanned y=189 to 229 within the smaller viewport. |
 | OTP editing | Selecting the initial `12` and inserting `01-23 45` produced `012345`. Tapping the left half of slot three put the caret at offset two. Delete followed by `8` produced `018345` in the input and slots, with the caret at offset three. |
-| OTP paste | After clearing the field, a Ctrl+V command with `012345` on the clipboard produced a trusted `paste` event followed by trusted `beforeinput` and `input` events of type `insertFromPaste`. The input and all six slots retained the leading zero. |
+| OTP paste, shortcut | After clearing the field, a Ctrl+V command with `012345` on the clipboard produced a trusted `paste` event followed by trusted `beforeinput` and `input` events of type `insertFromPaste`. The input and all six slots retained the leading zero. |
+| OTP paste, manual | On the same phone, the tester long-pressed the OTP field in Chrome, saw “粘贴” (Paste) in the Android menu and successfully pasted the code. |
 | Modal focus | Rename, all four Sheet positions, Drawer and AlertDialog opened with focus inside. Close or Cancel hid each panel, released the scroll lock and returned focus to its own button. |
 | Filter Sheet | With the keyword field focused and text enlarged to 200%, swipes moved the panel from 0 to 87 to 87 to 0 px. Page scroll stayed at 986 px throughout the swipes. Close restored focus to Filters, released the lock and dismissed the keyboard. |
 | Code copy | On the OTP source tab, tapping Copy resolved the clipboard write. The button showed “已复制” and the status read “已复制到剪贴板”. Both reset after two seconds. The test did not read the clipboard. |
-
-The paste result covers the browser shortcut. An earlier fill showed
-all six digits without a `paste` event. A remote long press registered
-touch events but did not establish whether the Android Paste menu
-appeared. The menu gesture still needs a human observation.
 
 ## M370.1 Release rehearsal
 

@@ -25,8 +25,10 @@ and [click or tap placement](rfcs/0215-input-otp-pointer.md). On iPhone
 the numeric keyboard left the field visible. After the
 [input style change](rfcs/0216-optimization-plan.md#native-otp-editing-menu),
 the tester could paste a code after two taps in ordinary Safari on the
-local candidate. On the Redmi K30i 5G, Chrome kept the field in view
-and pasted all six digits via Ctrl+V, including the leading zero.
+local candidate. On the Redmi K30i 5G, Chrome kept the field in view.
+The tester long-pressed the field and pasted the code from the Android
+menu. A separate Ctrl+V check preserved all six digits, including the
+leading zero.
 The published 0.12.0 site still uses the old styles.
 
 ## Overlays and motion
