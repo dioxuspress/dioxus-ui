@@ -105,9 +105,11 @@ pub(crate) fn feedback_form(
           if zh { "清空" } else { "Clear" }
         }
       }
-      if let Some(sent) = submitted() {
-        p { class: "text-sm text-muted-foreground [overflow-wrap:anywhere] transition-opacity duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] starting:opacity-0 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none", role: "status",
-          if zh { "已提交：“{sent}”" } else { "Sent: \"{sent}\"" }
+      div { role: "status", class: "empty:sr-only",
+        if let Some(sent) = submitted() {
+          p { class: "text-sm text-muted-foreground [overflow-wrap:anywhere] transition-opacity duration-[var(--dxui-duration-fast,135ms)] ease-[var(--dxui-ease,ease-out)] starting:opacity-0 motion-reduce:transition-none in-[[data-dxui-motion=off]]:transition-none",
+            if zh { "已提交：“{sent}”" } else { "Sent: \"{sent}\"" }
+          }
         }
       }
     }

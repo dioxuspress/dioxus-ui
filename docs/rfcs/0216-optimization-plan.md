@@ -751,36 +751,54 @@ The figures below are rounded CSS pixels from the phone.
 ## M369.3 Safari and VoiceOver
 
 On 2027-01-01, Safari 27.3 on macOS 27.3 ran the Chinese Pages
-candidate with the `41287a8b` input styles and strict CSP. VoiceOver 10
-was on. The table records keyboard actions and Safari accessibility
-observations. The last column lists the speech checks still open.
+candidate with the `41287a8b` input styles and strict CSP. System audio
+alone was inconclusive. AppleScript sampled VoiceOver 10's **last
+phrase** while the local Safari test window was in front. We compared
+changes with the focused element in Safari. The excerpts below show
+the reported text. Sampling may miss short or repeated phrases.
 
-| Workflow | Observed in Safari | Listen for on retest |
+| Workflow | Observed in Safari | VoiceOver output |
 | --- | --- | --- |
-| [Site search](../../site/src/search.rs) | From the search button, Command+K opened 113 results. Typing `button` narrowed the list to two. Down moved the active result from Button to Button Group. Appending `zzzz` exposed “没有匹配结果”. Escape returned to “搜索组件和区块”. | Search field name, result count, active result, empty state and return to the trigger. |
-| [Button playground](../../site/src/pages/button_playground.rs) | Tab moved from “按钮文字” through “样式”, “尺寸”, “加载中” and “禁用”. Space turned on each switch. The preview became disabled. Shift+Tab returned to “加载中”. Reset cleared both switches. | Each control's name, selected size and both switch states. |
-| [Theme controls](../../site/src/examples/theme_controller_picker.rs) | Right moved focus without selecting. Space selected light, dark and system in turn. “当前主题为…” followed each selection. In the [editor](../../site/src/pages/theme_preview.rs), white with `#777` showed 4.48∶1 and “对比度低”. `#xyz` left the previous ratio in place. `#767676` showed 4.54∶1 and “通过”. Reset restored Nord. | Selected theme, invalid hex input, low contrast and recovery. |
-| [Dialog](../../site/src/examples/dialog_form.rs) | “重命名项目” opened with focus on “项目名称”. Tab reached “保存”, “关闭” and the field again. Shift+Tab wrapped to “关闭”. Escape restored the trigger. | Dialog title and description, field label, action names and restored focus. |
-| [OTP](../../site/src/examples/input_otp_basic.rs) | Safari exposed one “验证码” field. Replacing `12` with `01-23 45` produced `012345`. Tab reached the dependency disclosure. Deleting and retyping the last digit changed the count from six to five and back. | A single field label and the six-digit progress description on focus and after edits. |
+| [Site search](../../site/src/search.rs) | Command+K opened 113 results. Type `button`, press Down, append `zzzz` and press Escape. With no matches, Tab and Shift+Tab also reached Close and the input. | “2 个结果”, “Button Group 按钮组 操作与命令 (2 of 2)” and “0 个结果”. The input read “搜索 … expanded combo box”. Escape returned to “搜索组件和区块 dialog pop up button”. |
+| [Button playground](../../site/src/pages/button_playground.rs) | Tab from the label through style, size, loading and disabled. Space toggled each switch. Shift+Tab returned to loading. Reset cleared both. | “按钮文字 保存更改 text entry area”, “主要 样式”, “中号 尺寸”, “加载中 off switch”, “on 加载中 switch”, “禁用 off switch” and “on 禁用 switch”. |
+| [Theme controls](../../site/src/examples/theme_controller_picker.rs) | Right moved focus. Space selected light, dark and system. In the [editor](../../site/src/pages/theme_preview.rs), use white with `#777`, `#xyz` and `#767676`. Reset restored Nord. | “当前主题为浅色”, “当前主题为深色” and “当前主题为跟随系统”. The editor read “页面文字 4.48∶1 · 对比度低”, “页面文字 edit text invalid data” and “页面文字 4.54∶1 · 通过”. |
+| [Dialog](../../site/src/examples/dialog_form.rs) | Tab cycled from the project field through Save and Close. Shift+Tab wrapped to Close. Escape restored the trigger. | “项目名称 edit text 重命名项目 关闭对话框前，键盘焦点会留在框内。 web dialog”, “保存 button”, “关闭 button” and “重命名项目 dialog pop up button has keyboard focus”. |
+| [OTP](../../site/src/examples/input_otp_basic.rs) | One field accepted `01-23 45` as `012345`. Tab reached the dependency disclosure. Shift+Tab returned to the field. Delete the last digit and enter another one. | “验证码 已输入 2 位，共 6 位。” and, on return, “验证码 已输入 6 位，共 6 位。” Two edit runs produced digit feedback, including “5” and “8”, without a separate count in the samples. |
 
-Safari sometimes omitted the focused element while the OTP or color
-field text was selected. Right exposed the field again, and editing
-updated the intended value. Check the spoken focus on the first Tab,
-before moving the caret.
+When Safari omitted the focused element during text selection,
+VoiceOver still read “contents selected” with the OTP or color field
+name before the caret moved. The OTP count describes the field on
+focus. It is not a live region. Keep the Windows NVDA and Chrome check
+open separately.
 
-For an explicit error, use the local [feedback form](../../site/src/examples/textarea_form.rs).
-Tab from “版本反馈” through the three examples to “提交反馈”.
-Submitting fewer than 12 characters kept focus on the button and
-showed “请至少输入 12 个字符再提交。” Choosing the first example
-cleared the error and submitting it showed a confirmation. Check
-whether the reader announces both messages without moving focus.
+### Feedback confirmation
 
-**Speech unverified.** System audio contained isolated punctuation
-and key names across different actions, even after switching search
-to English. The capture could not establish which page announcements
-reached the listener. Repeat with a listener or the VoiceOver caption
-panel and record the phrases alongside each action. The Windows NVDA
-and Chrome run remains separate.
+In the [feedback form](../../site/src/examples/textarea_form.rs), Tab from
+“版本反馈” through the three examples to “提交反馈”. Submitting `abc`
+kept focus on the button and announced “请至少输入 12 个字符再提交。”
+Shift+Tab back to the field repeated that message with “invalid data”.
+On the original candidate, submitting each of the three
+valid presets displayed a receipt, but none of the three appeared in
+the sampled speech. Submitting the empty field on the same button
+produced the validation message again.
+
+The error message changed inside an existing live region. The receipt
+and its status region mounted together. The revised example keeps
+`role="status"` mounted from the first render. Only the receipt fades
+in. The empty region stays outside the grid layout.
+
+**Safari retest passed.** With focus still on “提交反馈”, VoiceOver
+reported “已提交” followed by the correct text for **three of three**
+presets, up from zero of three. The same short input still produced
+the validation message. This change affects the site example and its
+copied source. It does not change the Textarea component API.
+
+The [browser regression check](../../scripts/site-verify.mjs) failed on
+the previous build in both WebKit 26.5 and Chrome 159 because there was
+no status region before submission. Both passed with the revised
+example. The check verifies the same node receives successive messages
+and stale text clears on validation, editing or reset. Chrome also
+verified the fade and the motion-off path.
 
 ## M370.1 Release rehearsal
 
@@ -899,14 +917,14 @@ scan reproduced in M367.3.
 | M364–M366 startup and authoring | Keep bilingual boot, editable examples and scoped theme exports. The final cold page saves 9.5% against M364.1. |
 | M367 selective delivery | Keep explicit features and scoped CSS. The first Button copy shrank by 20,632 bytes and adding Dialog reused its helpers. |
 | M368 motion | Reuse the existing Progress timing tokens. Reduced motion, interruption and unmount passed without a new dependency or public API. |
-| M369–M370.1 validation | Keep the narrow-screen, modal focus and OTP input fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results) and [Android](#physical-android-chrome) checks passed. [Spoken feedback](#m3693-safari-and-voiceover) remains open. |
+| M369–M370.1 validation | Keep the narrow-screen, modal focus, OTP input and [feedback confirmation](#feedback-confirmation) fixes. Both fresh app modes and rollback passed. The [iPhone](#device-results), [Android](#physical-android-chrome) and [VoiceOver](#m3693-safari-and-voiceover) checks ran. NVDA remains open. |
 
 For an upgrade from 0.12, follow the [migration notes](../../CHANGELOG.md#unreleased).
 Review customized modules with `dxui diff` before adopting the compact
 table. Restore the original CLI, Cargo files, local helpers and CSS on
 rollback, then regenerate Tailwind.
 
-Before publishing, complete the [VoiceOver and NVDA review](../../TODOs.md#m369-visual-and-accessibility-review)
+Before publishing, complete the [NVDA and Chrome review](../../TODOs.md#m369-visual-and-accessibility-review)
 or document which screen reader risks the release owner accepts.
 The current rehearsal used existing versions. After choosing
 new versions, repeat the release gate, strict API checks, locked dry

@@ -452,11 +452,12 @@ async function checkFadeRecipes(page) {
     await submit.first().press("Enter");
     await expect(status).toContainText(expected);
     await expect(submit.first()).toBeFocused();
-    const fade = await status.evaluateHandle((node) => node.getAnimations().find((a) => a.transitionProperty === "opacity"));
+    const message = slug === "textarea" ? status.locator("p") : status;
+    const fade = await message.evaluateHandle((node) => node.getAnimations().find((a) => a.transitionProperty === "opacity"));
     assert.equal(await fade.evaluate((animation) => animation?.playState), "running", module);
     if (slug === "textarea") {
       await preset.press("Enter");
-      await expect(status).toHaveCount(0);
+      await expect(status).toBeEmpty();
       await view.evaluate((node) => node.dataset.dxuiMotion = "off");
       await submit.press("Enter");
     } else {
@@ -467,8 +468,8 @@ async function checkFadeRecipes(page) {
     }
     await expect.poll(() => fade.evaluate((animation) => animation.playState)).toBe("idle");
     await fade.dispose();
-    await expect(status).toHaveCSS("opacity", "1");
-    assert.equal(await status.evaluate((node) => node.getAnimations().length), 0);
+    await expect(message).toHaveCSS("opacity", "1");
+    assert.equal(await message.evaluate((node) => node.getAnimations().length), 0);
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
   console.log("Status fade recipes passed on the feedback and member screens");
@@ -3352,12 +3353,14 @@ async function checkTextareaLanguage(page) {
   const note = form.getByRole("textbox");
   const submit = form.getByRole("button", { name: "Submit feedback" });
   const receipt = form.getByRole("status");
+  await expect(receipt).toBeEmpty();
+  await expect(receipt).toHaveCSS("position", "absolute");
   for (const draft of ["abcd", "测试字符", "   ", "abcdefghijk", "汉".repeat(11), "  文𠮷123456789  "]) {
     await note.fill(draft);
     await submit.press("Enter");
     await expect(note).toHaveAttribute("aria-invalid", "true");
     await expect(note).toHaveValue(draft);
-    await expect(receipt).toHaveCount(0);
+    await expect(receipt).toBeEmpty();
   }
   const message = article.getByLabel("Message", { exact: true });
   await article.getByLabel("Soft compact note").fill("draft");
@@ -3377,17 +3380,22 @@ async function checkTextareaLanguage(page) {
   await expect(note).toHaveValue("  文𠮷123456789  ");
   await expect(note).toHaveAccessibleDescription(/至少输入 12 个字符/);
   const send = form.getByRole("button", { name: "提交反馈" });
+  // VoiceOver missed receipts when the live region mounted with the message.
+  const region = await receipt.evaluateHandle((node) => node);
   for (const text of ["abcdefghijkl", "汉".repeat(12), "文𠮷1234567890", "x".repeat(100)]) {
     await note.fill("  " + text + "\n");
+    await expect(receipt).toBeEmpty();
     await expect(note).toHaveAttribute("aria-invalid", "false");
     await send.press("Enter");
     await expect(send).toBeFocused();
     await expect(note).toHaveValue("");
     await expect(receipt).toHaveText("已提交：“" + text + "”");
+    assert.ok(await receipt.evaluate((node, original) => node === original, region));
     assert.ok(await form.evaluate((node) => node.scrollWidth <= node.clientWidth));
   }
+  await region.dispose();
   await send.press("Enter");
-  await expect(receipt).toHaveCount(0);
+  await expect(receipt).toBeEmpty();
   let draft;
   for (const index of [1, 2, 3]) {
     await form.getByRole("button", { name: "示例 " + index }).press("Enter");
@@ -3399,7 +3407,7 @@ async function checkTextareaLanguage(page) {
   await toggle.click();
   await expect(receipt).toHaveText('Sent: "' + draft + '"');
   await form.getByRole("button", { name: "Preset 1" }).press("Enter");
-  await expect(receipt).toHaveCount(0);
+  await expect(receipt).toBeEmpty();
   await form.getByRole("button", { name: "Clear" }).press("Enter");
   await expect(note).toHaveValue("");
   await expect(note).toHaveAttribute("aria-invalid", "false");
@@ -4655,7 +4663,7 @@ async function checkFormDrafts(page) {
   await form.getByRole("button", { name: "提交反馈" }).click();
   await expect(entry(form)).toContainText(JSON.stringify(draft));
   await form.getByRole("button", { name: "清空" }).click();
-  await expect(form.locator("[data-site-example-preview]").getByRole("status")).toHaveCount(0);
+  await expect(form.locator("[data-site-example-preview]").getByRole("status")).toBeEmpty();
   await expect(entry(form)).toContainText("TextareaFormDemo { zh: true }");
   await page.setViewportSize(viewport);
 }

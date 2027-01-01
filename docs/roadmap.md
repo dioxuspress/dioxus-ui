@@ -16,9 +16,10 @@ revision `a8ea651f`. [RFC 0216](rfcs/0216-optimization-plan.md) and the
   The revised modals restored focus on both
   [iPhone Safari](rfcs/0216-optimization-plan.md#device-results) and
   [Android Chrome](rfcs/0216-optimization-plan.md#physical-android-chrome).
-  [Safari 27.3](rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
-  covered keyboard navigation and accessibility states in five workflows.
-  Spoken feedback from VoiceOver and NVDA still needs verification. The
+  [VoiceOver with Safari 27.3](rfcs/0216-optimization-plan.md#m3693-safari-and-voiceover)
+  covered five workflows. After the [feedback form fix](rfcs/0216-optimization-plan.md#feedback-confirmation),
+  VoiceOver announced all three confirmations with focus on Submit.
+  Windows NVDA with Chrome remains open. The
   [external feedback criteria](release.md#release-candidate-feedback)
   for 1.0 remain unmet.
 
