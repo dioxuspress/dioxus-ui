@@ -70,6 +70,8 @@ pub(crate) fn block_reference_html(lang: SiteLang, slug: &str) -> Option<String>
 
 /// The crate version these pages document, such as `0.3.0`.
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+const CLI_INSTALL: &str =
+  concat!("cargo install dioxus-shadcn-cli --version \"", env!("CARGO_PKG_VERSION"), "\" --locked");
 
 /// The version requirement for `Cargo.toml`, such as `0.3`.
 fn version_requirement() -> &'static str {
@@ -310,7 +312,7 @@ pub fn GettingStarted() -> Element {
         }
       }
       CodeBlock {
-        code: format!("cargo install dioxus-shadcn-cli --version \"{}\"\n\ndxui init\ndxui add button dialog", version_requirement())
+        code: format!("{CLI_INSTALL}\n\ndxui init\ndxui add button dialog")
       }
       if zh {
         p { class: P,
@@ -893,9 +895,7 @@ fn SettingsSetup() -> Element {
       features.join(",")
     )
   };
-  let commands = format!(
-    "cargo install dioxus-shadcn-cli --version {version}\ncargo add dioxus@0.7 --features web\n{install}"
-  );
+  let commands = format!("{CLI_INSTALL}\ncargo add dioxus@0.7 --features web\n{install}");
   let source = format!(
     r#"{}
 fn main() {{

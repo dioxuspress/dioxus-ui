@@ -295,12 +295,16 @@ function sourceStats(repoRoot, sourcePath) {
   };
 }
 
-export function versionRequirement(repoRoot = defaultRepoRoot) {
+export function readWorkspaceVersion(repoRoot = defaultRepoRoot) {
   const cargo = readFileSync(join(repoRoot, "Cargo.toml"), "utf8");
   const workspace = cargo.split("[workspace.package]")[1]?.split(/\n\[/)[0];
-  const match = /^version = "(\d+\.\d+)\.\d+"/m.exec(workspace ?? "");
+  const match = /^version = "(\d+\.\d+\.\d+)"/m.exec(workspace ?? "");
   if (!match) throw new Error("Missing workspace.package.version in Cargo.toml");
   return match[1];
+}
+
+export function versionRequirement(repoRoot = defaultRepoRoot) {
+  return readWorkspaceVersion(repoRoot).split(".").slice(0, 2).join(".");
 }
 
 function buildCatalogItems(repoRoot, publicComponentNames) {

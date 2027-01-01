@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { buildDocsCatalog, versionRequirement } from "./docs-catalog-builder.mjs";
+import { buildDocsCatalog, readWorkspaceVersion, versionRequirement } from "./docs-catalog-builder.mjs";
 
 const {
   repoRoot,
@@ -23,6 +23,7 @@ const {
 
 const failures = [];
 const version = versionRequirement(repoRoot);
+const cliVersion = readWorkspaceVersion(repoRoot);
 const guides = ["README.md", "README.zh-CN.md", "crates/README.md", "docs/design.md", "docs/release.md"];
 const components = new Set(catalog.map((item) => item.docs_path));
 for (const file of readdirSync(join(repoRoot, "docs/components"))) {
@@ -35,8 +36,8 @@ for (const path of guides) {
     if (/^dioxus-shadcn\s*=/.test(line) && !line.includes(`version = "${version}"`)) {
       failures.push(`${path}: expected dioxus-shadcn ${version}, found ${line}`);
     }
-    if (/^cargo install dioxus-shadcn-cli\b/.test(line) && line !== `cargo install dioxus-shadcn-cli --version "${version}"`) {
-      failures.push(`${path}: expected dioxus-shadcn-cli --version "${version}"`);
+    if (/^cargo install dioxus-shadcn-cli\b/.test(line) && line !== `cargo install dioxus-shadcn-cli --version "${cliVersion}" --locked`) {
+      failures.push(`${path}: expected dioxus-shadcn-cli --version "${cliVersion}" --locked`);
     }
   }
 }

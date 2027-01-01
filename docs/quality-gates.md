@@ -475,7 +475,13 @@ from registry entries, templates, component docs, crate features, and crate
 modules. It also verifies every public component has static catalog grouping
 metadata. It derives the install requirement from `workspace.package.version`,
 compares every component's bare command and feature line and checks the
-install versions in the README files and guides. It writes no catalog artifacts.
+install versions in the README files and guides. Cargo dependencies use
+the major and minor version. The CLI install command uses the full version
+and `--locked`. The catalog check writes no artifacts.
+
+`npm run verify:example-installs` checks that Cargo accepts the CLI version
+using `--offline --list` in a temporary install root. With `--clipboard` or
+`--run`, it also checks the command in both languages on the installation page.
 
 `npm run verify:docs-catalog-page` checks that
 `docs/components/catalog.md` matches the Markdown rendered from the shared

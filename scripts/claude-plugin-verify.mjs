@@ -2,11 +2,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDocsCatalog } from "./docs-catalog-builder.mjs";
+import { buildDocsCatalog, readWorkspaceVersion } from "./docs-catalog-builder.mjs";
 import {
   loadBlocks,
   loadThemes,
-  readWorkspaceVersion,
   renderGeneratedPluginFiles,
 } from "./claude-plugin-sync.mjs";
 

@@ -27,7 +27,7 @@ primitive types its components take ([RFC 0079](https://github.com/dioxuspress/d
 ## Copy the source
 
 ```bash
-cargo install dioxus-shadcn-cli --version "0.13"
+cargo install dioxus-shadcn-cli --version "0.13.0" --locked
 dxui init
 dxui add button dialog
 ```
