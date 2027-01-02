@@ -1685,6 +1685,12 @@ Repeat with `--base-path showcase` on the build to exercise a subdirectory.
 The writer reads the prefix and follows the JS, WASM and stylesheet
 references even if the directory still contains older hashed files.
 
+Keep the three-layer mark at the site root in SVG and ICO. Every page
+must resolve the same pair under the deployment prefix. Check the MIME
+types, decode both assets and inspect the 16 and 32 px ICO frames on
+light and dark backgrounds. The full diamond should remain visible at
+both sizes.
+
 The static check uses Chromium at 320 px without JavaScript for all
 117 routes and a real HTTP 404. It checks escaping, titles, descriptions,
 links, theme boot and preloads. With scripts on, it serves those files

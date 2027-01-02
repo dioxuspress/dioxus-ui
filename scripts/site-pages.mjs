@@ -75,6 +75,7 @@ export function renderPage(template, { base, css, wasm }, [path, name, summary],
       ${bootLanguage}
     </div>`;
   return template.replace(/<title>[^<]*<\/title>/, () => head)
+    .replace(/(<link rel="icon" href=")(?:\/[\w.-]+)*\/(favicon\.(?:ico|svg)")/g, (_, start, file) => start + base + "/" + file)
     .replace('<div id="main"></div>', () => boot + '\n    <div id="main"></div>');
 }
 

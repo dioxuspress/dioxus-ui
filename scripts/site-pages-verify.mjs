@@ -43,6 +43,12 @@ async function withoutScripts(browser, url) {
   for (const [path, heading] of routes) {
     const response = await page.goto(url + "/" + (path ? path + "/" : ""));
     assert.equal(response.status(), path === "missing/page" ? 404 : 200, path);
+    const icons = await page.locator('link[rel="icon"]').evaluateAll(nodes =>
+      nodes.map(node => [node.href, node.type, node.sizes.value]));
+    assert.deepEqual(icons, [
+      [url + "/favicon.ico", "image/x-icon", "16x16 32x32"],
+      [url + "/favicon.svg", "image/svg+xml", "any"],
+    ], path);
     await expect(page).toHaveTitle(title(heading));
     await expect(page.locator("main h1")).toHaveText(heading);
     const meta = page.locator('meta[name="description"]');
@@ -70,6 +76,13 @@ async function withoutScripts(browser, url) {
     assert.ok(css.endsWith(".css") && wasm.endsWith(".wasm"), path);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, path);
     if (!path) {
+      for (const [href] of icons) {
+        await page.evaluate(async src => {
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+        }, href);
+      }
       await page.setViewportSize({ width: 1280, height: 900 });
       const heading = await page.locator("main h1").boundingBox();
       const brand = await page.locator("header div").boundingBox();
@@ -250,6 +263,17 @@ async function timings(browser, url, width, height) {
 }
 
 async function crawlMetadata(url) {
+  for (const [file, type] of [["favicon.svg", "image/svg+xml"], ["favicon.ico", "image/x-icon"]]) {
+    const icon = await fetch(url + "/" + file);
+    assert.equal(icon.status, 200, file);
+    assert.equal(icon.headers.get("content-type")?.split(";")[0], type);
+    const bytes = Buffer.from(await icon.arrayBuffer());
+    if (file.endsWith(".ico")) {
+      assert.equal(bytes.readUInt16LE(2), 1);
+      assert.equal(bytes.readUInt16LE(4), 2);
+      assert.deepEqual([bytes[6], bytes[7], bytes[22], bytes[23]], [16, 16, 32, 32]);
+    }
+  }
   const sampleSitemap = renderSitemap(base, [
     ["", "dioxus-shadcn"],
     ["404.html", "Page not found"],
